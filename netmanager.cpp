@@ -30,6 +30,7 @@
 #include "gatekeeper.h"
 #include "lib.h"
 
+
 extern Lib lib;
 extern NodeInfo local_node_info;
 extern Settings settings;
