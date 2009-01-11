@@ -1,0 +1,335 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "asyncfile.h"
+#include <assert.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include <iostream>
+
+class AsyncFileObject {
+	int fd;
+	Mutex mx;
+	byte mode;
+	int clients;
+	bool Open(const std::string& fname, byte m);
+	
+public:
+	AsyncFileObject();
+	static bool Attach(AsyncFile* p_afile);
+	static void Detach(AsyncFile* p_afile);
+	int Read(byte* p_buf, int64 offset, int64 length);
+	int Write(const byte* p_buf, int64 offset, int64 length);
+	int64 Size();
+};
+
+int64 AsyncFileObject::Size()
+{
+	return lseek(fd, 0, SEEK_END);
+}
+
+bool AsyncFileObject::Open(const std::string& fname, byte m)
+{
+	int flags;
+	if(m & AsyncFile::WRITE) flags = O_RDWR;
+	else flags = O_RDONLY;
+	if(m & AsyncFile::CREATE) flags |= O_CREAT;
+	mode = m;
+	fd = open(fname.c_str(), flags);
+	
+	if(fd < 0) return false;
+	
+	if( (m & AsyncFile::CREATE) && fchmod(fd, S_IRUSR | S_IWUSR) == -1) {
+		close(fd); //TODO unlink?
+		return false;
+	}
+		
+	return true;
+}
+
+
+AsyncFileObject::AsyncFileObject()
+{
+	fd = -1;
+	clients = 0;
+	mode = 0;
+}
+
+AsyncFile::AsyncFile()
+{
+	p_afobject = 0;
+	mode = 0;
+}
+
+bool AsyncFile::Open(const std::string& fname, byte m)
+{
+	if(fname.empty() || m == 0) return false;
+	assert(p_afobject == 0);
+	name = fname;
+	mode = m;
+	return AsyncFileObject::Attach(this);
+}
+
+void AsyncFile::Close()
+{
+	assert(p_afobject);
+	AsyncFileObject::Detach(this);
+}
+
+int AsyncFile::Read(byte* p_buf, int64 offset, int64 length)
+{
+	return p_afobject->Read(p_buf, offset, length);
+}
+	
+int AsyncFile::Write(const byte* p_buf, int64 offset, int64 length)
+{
+	return p_afobject->Write(p_buf, offset, length);
+}
+
+int64 AsyncFile::Size()
+{
+	return p_afobject->Size();
+}
+
+static std::map <std::string, AsyncFileObject*> af_objects;
+static Mutex mx_af_objects;
+
+void AsyncFileObject::Detach(AsyncFile* p_afile)
+{
+	MLock lock(mx_af_objects);
+	
+	AsyncFileObject* p = af_objects[p_afile->name];
+	
+	p_afile->p_afobject = 0;
+	
+	p->clients--;
+	
+	if(p->clients == 0) {
+		close(p->fd);
+		af_objects.erase(p_afile->name);
+		delete p;
+	}
+}
+
+bool AsyncFileObject::Attach(AsyncFile* p_afile)
+{
+	MLock lock(mx_af_objects);
+	
+	AsyncFileObject* p;
+	
+	if(af_objects.find(p_afile->name) == af_objects.end()) {
+		p = new AsyncFileObject;
+		
+		if(!p->Open(p_afile->name, p_afile->mode)) {
+			delete p;
+			return false;
+		}
+		
+		af_objects[p_afile->name] = p;
+	}
+	
+	p = af_objects[p_afile->name];
+	
+	if((p->mode | AsyncFile::CREATE) != (p_afile->mode | AsyncFile::CREATE)) {
+		 return false; 
+	}
+	
+	p->clients++;
+	p_afile->p_afobject = p;
+	
+	return true;
+	
+}
+
+int AsyncFileObject::Read(byte* p_buf, int64 offset, int64 length)
+{
+	MLock lock(mx);
+	return pread(fd, p_buf, length, offset);
+}
+
+int AsyncFileObject::Write(const byte* p_buf, int64 offset, int64 length)
+{
+	assert(mode & AsyncFile::WRITE);
+	MLock lock(mx);
+	return pwrite(fd, p_buf, length, offset);
+}
+
+
+/*void AsyncFile::Validator(void*)
+{
+	while(true) {
+		usleep(100);
+		MLock lock(mx_validation);
+		if(!validation_requests.empty()) {
+			ValidationRequest req = validation_requests.front();
+			MLock lock1(req.p_afile->mx);
+			assert(req.p_afile->p_tigertree && req.p_afile->p_map);
+			
+			TigerTree* p_tt = req.p_afile->p_tigertree;
+			if(p_tt->IsValidRange(req.p_afile->fd, req.offset, req.length)) 
+				req.p_afile->p_map->SetValid(req.offset, req.length);
+			else {
+				verb.Print("Downloaded range " + itos64(req.offset) + "-" +
+						itos64(req.offset + req.length - 1) + 
+						" is invalid. Will be redownloaded.");
+//				std::cout << "  INVALID" << std::endl;
+				req.p_afile->p_map->SetPresent(req.offset, req.length, false);
+			}
+			req.p_afile->requests--;
+			validation_requests.pop_front();
+		}
+	}
+}
+
+bool AsyncFile::StartValidator()
+{
+	pthread_create(&validator_thread, 0, &AsyncFile::Validator, 0);
+	validator_started = true;
+	return true;
+}
+*/
+/*AsyncFile* AsyncFile::Attach(const std::string& fname, byte m)
+{
+	//modes are not fully supported
+	
+	MLock lock(mx_async_files);
+	AsyncFile* p;
+	if(async_files.find(fname) == async_files.end()) {
+		
+		if(m & WRITE) flags = O_RDWR;
+		else flags = O_RDONLY;
+		if(m & CREATE) flags |= O_CREAT;
+		
+		int f = open(fname.c_str(), flags);
+		
+		if(f < 0) return 0;
+		if( (m & CREATE) && fchmod(f, S_IRUSR | S_IWUSR) == -1) {
+			close(f); //TODO unlink?
+			return 0;
+		}
+		
+		p = new AsyncFile;
+		p->fd = f;
+		p->mode = m;
+		p_name = fname;
+		async_files[fname] = p;
+	}
+	
+	p = async_files[fname];
+	
+	if(p->mode | CREATE != m | CREATE) return 0; 
+	
+	p->clients++;
+	
+	return p;
+}
+
+void AsyncFile::Detach(const std::string& fname)
+{
+	MLock lock(mx_async_files);
+	
+	AsyncFile* p = async_files[fname];
+	
+	p->clients--;
+	
+	if(p->clients == 0) {
+		close(p->fd);
+		async_files.erase(p->name);
+		delete p;
+	}
+}*/
+/*
+void AsyncFile::GetIncompleteRange(int64& offset, int64& length, int64 max)
+{
+	MLock lock(mx);
+	offset = p_map->SeekIncomplete();
+	
+	for(length = 0; length <= max && !p_map->AtEnd() && !p_map->IsPresent(offset + length); )
+		length += p_map->ChunkSize()
+}
+
+bool AsyncFile::Open(const std::string& fname, bool part = false, int64 sz = 0)
+{
+	int flags;
+	if(part) flags = O_RDRW;
+	else flags = O_RDONLY;
+	
+	assert(!part && sz == 0);
+	if(sz) flags |= O_CREAT;
+	
+	fd = open(fname.c_str(), flags);
+	if(fd < 0) return false;
+	fchmod(f, S_IRUSR | S_IWUSR);
+	
+	if(sz && lseek(fd, 0, SEEK_END) < sz) {
+		char ch = 0;
+		if(pwrite(f, &ch, 1, sz - 1) <= 0) {
+			close(fd);
+			return false;
+		}
+	}
+	 
+	if(part) {
+		p_map = new FileMap;
+		if(!p_map->Open(FullMapName(), sz)) {
+			close(fd);
+			return false;
+		}
+		
+		TigerTree tt;
+		if(tt.Open(FullTigerName()))
+			SetTigerTree(tt);
+	}
+	
+	return true;
+	
+}*/
+
+
+/*bool AsyncFile::IsTigerNeed() 
+{
+	return p_tigertree == 0;
+}
+
+void AsyncFile::Validate(int64 offset, int64 length)
+{
+	MLock lock(mx);
+	assert(p_tigertree);
+	
+	int64 minimal_range = p_tigertree->MinimalRange();
+	int64 right = offset + length;
+	if(right % minimal_range)
+		right = right - right % minimal_range + minimal_range;
+	
+	if(right > size) right = size;
+	for(int64 i = offset - offset % minimal_range; i < right; i += minimal_range) {
+		int64 len = MIN(minimal_range, right - i);
+		assert(len>0);
+		assert(i + len <= size);
+		if(p_map->IsPresent(i, len) && !p_map->IsValid(i, len)) {
+			MLock lock1(mx_validation);
+			requests++;
+			validation_requests.push_back(ValidationRequest(this, i, len));
+		}
+	}
+
+	
+//	std::cout << std::endl;
+}
+*/

@@ -1,0 +1,180 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include <signal.h>
+#include "settings.h"
+#include "statistics.h"
+#include "verbose.h"
+#include "lib.h"
+#include "netmanager.h"
+#include "hubcache.h"
+#include "downloadmanager.h"
+#include "searchmanager.h"
+#include "gatekeeper.h"
+#include "trafmanager.h"
+#include "uploadmanager.h"
+#include "webui.h"
+#include <sys/types.h>
+#include <dirent.h>
+#include <sys/stat.h>
+#include "misc.h"
+#include "telnet.h"
+#include "remoteui.h"
+
+Settings settings;
+Statistics statistics;
+Verbose verbose;
+HubCache hub_cache;
+DownloadManager download_manager;
+NetManager net_manager;
+SearchManager search_manager;
+Gatekeeper gatekeeper;
+Lib lib;
+TrafManager traf_manager;
+UploadManager upload_manager;
+WebUI webui;
+Telnet telnet;
+//UIServer ui_server;
+//RemoteManager remote_manager;
+
+NodeInfo local_node_info;
+
+bool shutdown = false;
+		
+void Shutdown(int n = 0);
+int Run();
+
+int main(int argc, char *argv[]){
+	signal (SIGPIPE, SIG_IGN);
+	signal (SIGINT, Shutdown);
+	verbose.SetLevel(2);
+	bool daemon = false;
+	for (int i = 1; i < argc; ++i) {
+		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) {
+			std::cout << "List of options:" << std::endl;
+			std::cout << "-h, --help           This help list" << std::endl;
+			std::cout << "-d, --daemon         Daemon mode (work in background)" << std::endl;
+			std::cout << "-v n, --verbose n    Set verbose level to n" << std::endl;
+			return 0;
+			
+		}
+		if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) {
+			daemon = true;
+			verbose.SetLevel(0);
+		}
+		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) {
+			if( i == argc - 1 ) {
+				std::cout << "Use -v n, where n -- verbose level";
+				return 1;
+			}
+			verbose.SetLevel(atoi(argv[++i]));
+		}
+	}
+	
+	if(daemon)
+		if(fork()>0) return 0;
+	verbose.Print("Starting Sharelin");
+	return Run();
+}
+
+void Shutdown(int n)
+{
+	shutdown = true;
+	//verbose.Fixme("OnKill not handled");
+	//sharelin.ShutDown();
+	//std::cout << "OnKill" << std::endl;
+}
+
+void CheckDir(const std::string dir)
+{
+	if(!opendir(dir.c_str())) {
+		verbose.Print(dir + " dir does not exist. Creating.");
+		mkdir(dir.c_str(), S_IRWXU);
+	}
+}
+
+int Run()
+{
+	verbose.Print("Loading settings");
+	settings.Load();
+	
+	local_node_info.guid = GenerateGuid();
+	strncpy((char*)&local_node_info.vendor, "SHLN", 4);
+	local_node_info.address.ip = settings.net.listen_ip;
+	local_node_info.address.port = settings.net.listen_port;
+	
+	verbose.Print("Starting hub cache");
+	hub_cache.Start();
+	
+	verbose.Print("Starting file lib");
+	lib.Start();
+	local_node_info.lib_status = lib.Status();
+	
+	verbose.Print("Starting net manager");
+	net_manager.Start();
+	
+	verbose.Print("Starting download manager");
+	download_manager.Start();
+	
+	verbose.Print("Starting gatekeeper");
+	gatekeeper.Start();
+	
+//	ui_server.Start();
+	if(!settings.net.remote_ui_ranges.empty()) {
+		if( settings.net.webui_port ) {
+			verbose.Print("Starting web UI");
+			webui.Start(settings.net.webui_port);
+		}
+		
+		if( settings.net.telnet_port ) {
+			verbose.Print("Starting telnet");
+			telnet.Start(settings.net.telnet_port);
+		}
+		
+	}
+	
+	//remote manager is under construction
+//	if(settings.net.remote_port)
+//		remote_manager.StartCore(); //TODO can be disabled by user
+	
+	CheckDir(settings.general.complete_folder.c_str());
+	CheckDir(settings.general.incomplete_folder.c_str());
+	CheckDir((settings.general.incomplete_folder + "/inf").c_str());
+	
+	while(!shutdown) { 
+		usleep(250 * 1000);
+		net_manager.Tic();
+		download_manager.Tic();
+		search_manager.Tic();
+		upload_manager.Tic();
+		gatekeeper.Tic();
+		lib.Tic();
+		hub_cache.Tic();
+		webui.Tic();
+		traf_manager.Tic();
+		telnet.Tic();
+	}
+	
+	gatekeeper.Shutdown();
+	net_manager.Shutdown();
+	download_manager.Shutdown();
+	upload_manager.Shutdown();
+	
+	return 0;
+}
+

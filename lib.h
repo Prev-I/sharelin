@@ -1,0 +1,91 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef LIB_H
+#define LIB_H
+#include "libitem.h"
+#include <string>
+#include <set>
+#include "queryhashtable.h"
+#include "thread.h"
+//#include "tree"
+#include "sharedcache.h"
+class Lib;
+class G2Node;
+class Sharelin;
+
+class Hasher: public Thread {
+	int task;
+	int delay;
+	Lib* p_lib;
+	uint32 finished;
+	
+	void Run(); //thread
+	bool SyncFiles();
+	bool HashCache();
+	void UpdateLib();
+	
+	
+public:
+	enum task_t {FULL_SCAN, SYNC_FILES};
+	
+	enum speed_t {FAST = 0, NORMAL = 250, SLOW = 500};
+	void Shutdown();
+	Hasher(Lib* p);
+	void Stop();
+	void Start(int t);
+	uint32 Finished();
+};
+
+
+class Lib {
+	friend class Hasher;
+	SharedCache* p_cache;
+	//Tree<std::string>* p_files_tree;
+	
+	//Sharelin* p_sharelin;
+	Hasher* p_hasher;
+	QueryHashTable hash_table;
+	mutable Mutex mx_cache;
+	Mutex mx_qht;
+	LibStatus status;
+
+protected:
+	bool UrnSearch(const HashSet& urns, FileInfo& fi);
+	
+
+public:
+	void Find(const Packet_Q2& q2, std::vector<QueryHit>& hits); //for Q2 requests
+	bool GetByHash(const HashSHA1& hash, FileInfo& fi) const; //for uploaders
+	bool GetByHash(const HashMD5& hash, FileInfo& fi) const; //for uploaders
+	bool GetByHash(const HashTTR& hash, FileInfo& fi) const; //for uploaders
+	bool GetByHash(const HashBP& hash, FileInfo& fi) const; //for uploaders
+	bool GetByHash(const HashED2K& hash, FileInfo& fi) const; //for uploaders
+	void Start();
+	Lib();
+	void OnSearch(const G2Packet& packet, RequestSender* p_sender);
+	
+	LibStatus Status();
+	void UpdateQHT(G2Node* p_node = 0);
+	void Tic();
+
+	
+};
+QueryHit MakeHit(const FileInfo& fi, byte interest);
+
+#endif //LIB_H
