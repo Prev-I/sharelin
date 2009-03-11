@@ -89,6 +89,7 @@ namespace ui {
 	const std::string key_resume = 	"resume";
 	const std::string key_home = 		"home";
 	const std::string key_settings = 	"settings";
+	const std::string key_statistics = "statistics";
 	const std::string key_none = 		"";
 
 struct bad_command{};

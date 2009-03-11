@@ -58,6 +58,7 @@ public:
 	History GetHistory();
 	void Shutdown();
 	int CountUploads();
+	int QueueSize();
 };
 
 

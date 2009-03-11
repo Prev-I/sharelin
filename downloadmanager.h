@@ -29,10 +29,13 @@
 //class SourceSearch;
 class Link;
 
+typedef std::map <std::string, int64> CompletedDownloads;
+
 class DownloadManager {
 	Mutex mx;
 	std::map<uint, Download*> downloads;
 	Download* FindByHash(const Hash* p_hash);
+	CompletedDownloads recently;
 	//SourceSearch* p_search;
 	
 public:
@@ -55,6 +58,7 @@ public:
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	int CountDownloads();
 	int CountDownloaders();
+	CompletedDownloads GetDownloaded();
 	
 };
 

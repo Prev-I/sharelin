@@ -1,5 +1,8 @@
 #include "telnet.h"
+#include "statistics.h"
+#include "misc.h"
 extern bool shutdown;
+extern Statistics statistics;
 
 
 class TelnetClient: public UIClient, public UIController
@@ -55,6 +58,16 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	if(cmd == ui::key_set) {
 			if(rq.Has(ui::key_verb))
 				verbose.SetLevel(rq.GetInt(ui::key_verb));
+	}
+	else if (cmd == ui::key_statistics) {
+		SendString("Uptime: " + itos(time(0) - statistics.time_started) + "s\r\n");
+		SendString("Max uptime: " + itos(statistics.max_uptime) + "s\r\n");
+		SendString("Uploaded: " + itos(statistics.upload / 1024) + "Mb\r\n");
+		SendString("Total uploaded: " + itos(statistics.total_upload / 1024) + "Mb\r\n");
+		SendString("Active uploads: " + itos(upload_manager.CountUploads() - upload_manager.QueueSize()) + "\r\n");
+		SendString("Queued uploads: " + itos(upload_manager.QueueSize()) + "\r\n");
+		SendString("Bandwidth in: " + itos(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");
+		SendString("Bandwidth out: " + itos(traf_manager.GetAvrOut() / 1024) + "Kbps\r\n");
 	}
 	else if (cmd == ui::key_quit) {
 		SendString("Bye\r\n");
@@ -255,6 +268,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		}
 	}
 	else SendString("Unknown command\r\n");
+	ShowPromt();
 }
 
 void TelnetClient::OnDataArrived()

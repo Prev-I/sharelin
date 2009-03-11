@@ -23,6 +23,8 @@
 #include <fstream>
 #include <vector>
 
+class Verbose;
+
 class Verbose {
 	int level;
 	Mutex mx;

@@ -22,18 +22,19 @@
 #include "types.h"
 #include "thread.h"
 class Statistics {
-	uint32 uploaded_mb; //megabytes
-	uint32 uploaded_bytes; //bytes
-	uint32 time_started;
-	uint32 max_uptime;
 	uint32 time_saved;
 	void Update();
 	bool enabled;
 	Mutex mx_save;
 	
 public:
+	uint64 upload; //Kb
+	uint64 total_upload; //Kb
+	time_t time_started;
+	time_t max_uptime;
+	
 	void Save();
-	void Uploaded(int n);
+	void Uploaded(uint n);
 	void Enable();
 	Statistics();
 	~Statistics();

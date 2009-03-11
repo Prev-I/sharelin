@@ -21,6 +21,7 @@ extern SearchManager search_manager;
 extern TrafManager traf_manager;
 
 const int MAX_DEEP = 10;
+const int MAX_TEMPLATE_SIZE = 120 * 1024;
 
 std::map <std::string, Template> templates;
 
@@ -41,6 +42,7 @@ std::string Nobr(const std::string& str);
 void AddHTMLPair(html::Table& tbl, std::string key, std::string val);
 std::string RankedNumber(int64 x);
 //std::string NobrHumanReadable(int64 x);
+bool LoadTemplateChain(const std::string& fname, std::string& out, int deep = 0);
 
 std::string MakeLink(const std::string& target, const std::string& text)
 {
@@ -163,6 +165,7 @@ bool OnTag(std::string key, std::string& out)
 	else if (key == "avr_bw_out") out = itos(traf_manager.GetAvrOut());
 	else if (key == "downloads") out = HtmlDownloads();
 	else if (key == "downloaders") out = HtmlDownloaders();
+//	else if (key == "recentlydownloaded") out = HtmlRecentlyDownloaded();
 	else if (key == ToLower(opt::user_name)) out = settings.general.user_name;
 	else if (key == ToLower(opt::max_hubs)) out = itos(settings.net.max_hubs);
 	else if (key == "max_bw_in_kb") out = itos(settings.net.max_bw_in / 1024);
@@ -202,7 +205,7 @@ bool OnTag(std::string key, std::string& out)
 	return true;
 }
 
-std::string TemplateKey(std::string key)
+/*std::string TemplateKey(std::string key)
 {
 	key = ToLower(key);
 	if(key == "current_settings") return KeyCurrentSettings();
@@ -254,7 +257,7 @@ std::string TemplateKey(std::string key)
 	}
 	else return "FIXME: unknown key: " + key;
 }
-
+*/
 std::string HtmlDownloaders()
 {
 	std::vector<DownloaderInfo> dlrinf;
@@ -314,6 +317,39 @@ std::string HtmlDownloaders()
 
 	return tbl.Get();
 
+}
+
+std::string HtmlRecentlyDownloaded()
+{
+	FancyColor(0);
+	CompletedDownloads dls = download_manager.GetDownloaded();
+	Template tpl = LoadTemplate("recentlydownloaded");
+	tpl.SetValue("fancycolor", FancyColor());
+	Template tpl_row = LoadTemplate("recentlydownloaded_row");
+	
+	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
+		tpl_row.ClearValues();
+		tpl_row.SetValue("fancycolor", FancyColor());
+		tpl_row.SetValue("name", i->first);
+		tpl_row.SetValue("size", HumanReadable(i->second));
+		tpl.Append("items", tpl_row);
+	}
+
+	return tpl.Get();
+
+}
+
+std::string::size_type GetNextTag(const std::string& str, std::string::size_type pos, std::string& tag)
+{
+	std::string::size_type pos_begin = str.find("##", pos);
+	if(pos_begin == std::string::npos) return std::string::npos;
+	
+	std::string::size_type pos_end = str.find("##", pos_begin + 1);
+	if(pos_end == std::string::npos) return std::string::npos;
+	
+	tag = str.substr(pos_begin + 2, pos_end - pos_begin - 2);
+	
+	return pos_begin;
 }
 
 
@@ -555,8 +591,8 @@ std::string HtmlUploads()
 		
 		for(int i = 0; i < inf.size(); i++) {
 			if(!inf[i].queued) continue;
-			assert(!Trim(inf[i].file_name).empty());
-			assert(!AdaptString(inf[i].file_name).empty());
+			//assert(!Trim(inf[i].file_name).empty());
+			//assert(!AdaptString(inf[i].file_name).empty());
 
 			row.Clear();
 			
@@ -812,16 +848,56 @@ void Template::Set(const std::string& s)
 	tpl = s;
 }
 
-bool Template::Load(const std::string& fname, int max_size)
+bool LoadTemplateChain(const std::string& fname, std::string& out, int deep)
 {
+	if(deep > MAX_DEEP) return false;
+	
 	std::ifstream f(fname.c_str());
-	std::string s;
+	std::string line;
+	
+	if(!f) return false;
+	while(std::getline(f, line)) {
+		std::string tag;
+		std::string::size_type pos = 0;
+		while((pos = GetNextTag(line, pos, tag)) != std::string::npos) {
+			if(ToLower(tag).find("tpl:") != std::string::npos) {
+				std::string tmp;
+				if(LoadTemplateChain(tag.substr(tag.find(":") + 1), tmp), deep + 1)
+					line.replace(pos, 4 + tag.size(), tmp);
+			}
+			pos++;
+		}
+		
+		out += line + "\n";
+		if(out.size() > MAX_TEMPLATE_SIZE) 
+			  return false;
+	}
+	
+	return true;
+}
+
+bool Template::Load(const std::string& fname)
+{
+	return LoadTemplateChain(fname, tpl);
+/*	std::ifstream f(fname.c_str());
+	std::string line;
 	
 	tpl = "";
 	
 	if(!f) return false;
-	while(std::getline(f, s)) {
-		tpl += s + "\n";
+	while(std::getline(f, line)) {
+		std::string tag;
+		std::string::size_type pos = 0;
+		while((pos = GetNextTag(line, pos, tag)) != std::string::npos) {
+			if(ToLower(tag).find("tpl:") != std::string::npos) {
+				Template t;
+				if(t.Load(tag.substr(tag.find(":") + 1)))
+					line.replace(pos, 4 + tag.size(), t.tpl);
+			}
+			pos++;
+		}
+		
+		tpl += line + "\n";
 		if(tpl.size() > max_size) {
 			  tpl.clear();
 			  return false;
@@ -829,6 +905,7 @@ bool Template::Load(const std::string& fname, int max_size)
 	}
 	
 	return true;
+	*/
 }
 
 void Template::SetValue(const std::string& key, const std::string& value)
@@ -879,13 +956,7 @@ std::string Template::Get(int deep) const
 		//look for this tag in local values
 		std::map<std::string, std::string>::const_iterator it_local = values.find(ToLower(str_tag));
 		if(it_local == values.end()) {
-			if(!OnTag(str_tag, content)) {
-				Template tpl;
-				if(tpl.Load("webui/" + ToLower(str_tag) + ".tpl")) 
-					content = tpl.Get(deep + 1);
-				else
-					content = "FIXME: no template " + ToUpper(str_tag);
-			}
+			OnTag(str_tag, content);
 		}
 		else 
 			content = it_local->second; //found in local
@@ -898,7 +969,7 @@ std::string Template::Get(int deep) const
 	return ret;
 }
 	
-Template GetTemplate(const std::string& str)
+/*Template GetTemplate(const std::string& str)
 {
 	std::map<std::string, Template>::iterator i = templates.find(ToLower(str));
 	if(i != templates.end()) return i->second;
@@ -906,10 +977,17 @@ Template GetTemplate(const std::string& str)
 		verbose.Fixme("Can't find web template " + ToUpper(str));
 		return Template("FIXME: no template " + str);
 	}
+}*/
+
+Template::Template(const std::string& fname)
+{
+	if(!Load(fname))
+		tpl = "Failed to load template: " + fname;
 }
 
-void LoadTemplates()
+/*void LoadTemplates()
 {
+	assert(0);
 	std::set<std::string> files;
 	FindFiles("webui", files, false, 0);
 	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
@@ -925,4 +1003,4 @@ void LoadTemplates()
 			}
 		}
 	}
-}
+}*/

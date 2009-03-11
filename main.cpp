@@ -113,6 +113,8 @@ int Run()
 	verbose.Print("Loading settings");
 	settings.Load();
 	
+	statistics.Enable();
+	
 	local_node_info.guid = GenerateGuid();
 	strncpy((char*)&local_node_info.vendor, "SHLN", 4);
 	local_node_info.address.ip = settings.net.listen_ip;

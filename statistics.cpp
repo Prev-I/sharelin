@@ -24,6 +24,10 @@
 #include "statistics.h"
 extern Settings settings;
 extern Verbose verbose;
+
+const std::string key_total_upload = 		"TotalUpload";
+const std::string key_max_uptime = 		"MaxUptime";
+
 Statistics::Statistics()
 {
 	enabled = false;
@@ -32,8 +36,8 @@ Statistics::Statistics()
 
 void Statistics::Enable()
 {
-	uploaded_mb = 0;
-	uploaded_bytes = 0;
+	upload = 0;
+	total_upload = 0;
 	time_started = time(0);
 	max_uptime = 0;
 	time_saved = time(0);
@@ -42,14 +46,11 @@ void Statistics::Enable()
 		enabled = true;
 		std::ifstream f(settings.general.stats_file.c_str());
 		std::string s;
-		while(getline(f, s)) {
-			int sep_pos = s.find(":");
-			if(sep_pos != std::string::npos) {
-				std::string name = ToLower(Trim(s.substr(0, sep_pos)));
-				std::string value = Trim(s.substr(sep_pos + 1));
-				if(name == "maxuptime") max_uptime = atoi(value.c_str());
-				else if(name == "uploadedmb") uploaded_mb = atoi(value.c_str());
-			}
+		while(f) {
+			std::string name, value;
+			f >> name >> value;
+			if(name == key_total_upload) total_upload = atoi(value.c_str());
+			else if(name == key_max_uptime) max_uptime = atoi(value.c_str());
 		}
 		verbose.Print("Statistics enabled");
 	}
@@ -67,15 +68,15 @@ void Statistics::Save()
 		verbose.Fixme("Statistics::Save !f.good()");
 		return;
 	}
-	f << "MaxUptime: " << max_uptime << std::endl;
-	f << "UploadedMB: " << uploaded_mb << std::endl;
+	f << key_total_upload << " " << total_upload << std::endl;
+	f << key_max_uptime << " " <<  max_uptime << std::endl;
 	f.close();
 }
 void Statistics::Update()
 {
 	if( !enabled ) return;
-	uploaded_mb += uploaded_bytes / (1024 * 1024);
-	uploaded_bytes = uploaded_bytes % (1024 * 1024);
+	//uploaded_mb += uploaded_bytes / (1024 * 1024);
+	//uploaded_bytes = uploaded_bytes % (1024 * 1024);
 	
 	uint32 uptime = time(0) - time_started;
 	if (uptime > max_uptime) max_uptime = uptime;
@@ -85,9 +86,13 @@ void Statistics::Update()
 	
 }
 
-void Statistics::Uploaded(int n)
+void Statistics::Uploaded(uint n)
 {
-	uploaded_bytes += n;
+	upload += n / 1024;
+	total_upload += n / 1024;
+//	uploaded_gb += uploaded_b / (1024 * 1024 * 1024);
+//	uploaded_b = uploaded_b % (1024 * 1024 * 1024);
+	
 	Update();
 }
 

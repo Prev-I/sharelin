@@ -19,6 +19,7 @@
 #include <arpa/inet.h>
 #include "g2node.h"
 #include "types.h"
+#include <stdlib.h>
 
 HubInfo::HubInfo()
 {

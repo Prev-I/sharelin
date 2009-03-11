@@ -41,7 +41,7 @@
 
 #define MIN(a, b) (a < b) ? a : b;
 
-static const char* sharelin_full_name = "Sharelin 0.1.0-alpha8";
+static const char* sharelin_full_name = "Sharelin 0.1.0-alpha9";
 
 const int64 INFINITY = 0xffffffffffffffLL;
 

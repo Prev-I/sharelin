@@ -403,6 +403,12 @@ void DownloadManager::Shutdown()
 	
 }
 
+CompletedDownloads DownloadManager::GetDownloaded()
+{
+	MLock lock(mx);
+	return recently;
+}
+
 void DownloadManager::Tic()
 {
 	//p_search->Tic();
@@ -411,6 +417,8 @@ void DownloadManager::Tic()
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end();) {
 		i->second->Tic();
 		if(i->second->IsComplete()) {
+			DownloadInfo inf = i->second->GetInfo();
+			recently[inf.file_name] = inf.file_size;
 			std::map<uint, Download*>::iterator it_next = i;
 			it_next++;
 			//p_search->Remove(i->first);

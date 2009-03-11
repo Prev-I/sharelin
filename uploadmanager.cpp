@@ -92,6 +92,11 @@ int UploadManager::CountUploads()
 	return uploaders.size();
 }
 
+int UploadManager::QueueSize()
+{
+	return queue_size;
+}
+
 void UploadManager::AddToHistory(const std::string& fname, int64 size, int32 ip, const std::string& nick)
 {
 	if(size == 0) return;

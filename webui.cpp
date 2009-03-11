@@ -283,7 +283,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 	std::string page = LoadTemplate("header").Get();
 	const std::string cmd = request.GetCommand();
 	if(cmd == ui::key_none) {
-		SendHtml(GetTemplate("index")); //frame page
+		SendHtml(LoadTemplate("index")); //frame page
 		return true;
 	}
 	if(cmd == ui::key_home) page += LoadTemplate("home").Get();
@@ -350,6 +350,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 		if(!status_only) {
 			page += LoadTemplate("downloads").Get();
 			page += LoadTemplate("downloaders").Get();
+			page += HtmlRecentlyDownloaded();
 		}
 	}
 		
@@ -474,7 +475,7 @@ std::string ApplySettings(const ui::Command& rq)
 
 bool WebUI::Start(int port) 
 {
-	LoadTemplates();
+//	LoadTemplates();
 	return UIServer::Start(port);
 }
 

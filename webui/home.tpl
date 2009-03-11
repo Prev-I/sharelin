@@ -1,7 +1,7 @@
 
 <h2 align=center>##full_name##</h2>
 <br>
-##linkform##
+##tpl:webui/linkform.tpl##
 	<br>
 <h3 align = center>Status</h3>
 	<table cellspacing = 0 cellpadding = 0 border = 0 align = center><tr><td>

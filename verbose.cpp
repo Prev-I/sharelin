@@ -21,7 +21,6 @@
 #include "verbose.h"
 #include "thread.h"
 
-
 void Verbose::SetLevel(int n){
 	level = n;
 }

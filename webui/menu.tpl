@@ -9,7 +9,7 @@
 			<tr>
 				<td align = center valign = bottom>
 					<a href = "/home" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/img/overview.png" border = 0>
+						<img src = "/webui/img/overview.png" border = 0>
 						<p><b>Home</b></p>
 					</a>
 				</td>
@@ -18,7 +18,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/dl" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/img/download.png" border = 0>
+						<img src = "/webui/img/download.png" border = 0>
 						<p><b>Downloads</b></p>
 					</a>
 				</td>
@@ -27,7 +27,7 @@
 		
 				<td align = center valign = bottom>
 					<a href = "/upl" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/img/upload.png" border = 0>
+						<img src = "/webui/img/upload.png" border = 0>
 						<p><b>Uploads</b></p>
 					</a>
 				</td>
@@ -36,7 +36,7 @@
 		
 				<td align = center valign = bottom>
 					<a href = "/srch" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/img/search.png" border = 0>
+						<img src = "/webui/img/search.png" border = 0>
 						<p><b>Search</b></p>
 					</a>
 				</td>
@@ -45,7 +45,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/settings" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/img/settings.png" border = 0>
+						<img src = "/webui/img/settings.png" border = 0>
 						<p><b>Settings</b></p>
 					</a>
 				</td>
