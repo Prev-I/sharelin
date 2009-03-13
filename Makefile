@@ -112,11 +112,11 @@ downloader.o: misc.h verbose.h settings.h packets.h partialfile.h asyncfile.h
 downloader.o: filemap.h trafmanager.h
 tigertree.o: tigertree.h tiger.h ttr.h hash.h types.h misc.h verbose.h
 tigertree.o: thread.h settings.h
-webui.o: webui.h remoteui.h searchmanager.h thread.h types.h hash.h
-webui.o: g2packet.h misc.h verbose.h settings.h packets.h downloadmanager.h
-webui.o: download.h period.h downloader.h asyncsocket.h trafmeter.h buffer.h
-webui.o: partialfile.h asyncfile.h filemap.h uploadmanager.h uploader.h
-webui.o: upfile.h lib.h libitem.h queryhashtable.h sharedcache.h
+webui.o: asyncsocket.h types.h trafmeter.h thread.h settings.h verbose.h
+webui.o: webui.h remoteui.h searchmanager.h hash.h g2packet.h misc.h
+webui.o: packets.h downloadmanager.h download.h period.h downloader.h
+webui.o: buffer.h partialfile.h asyncfile.h filemap.h uploadmanager.h
+webui.o: uploader.h upfile.h lib.h libitem.h queryhashtable.h sharedcache.h
 webui.o: trafmanager.h netmanager.h html.h link.h webuihtml.h
 asyncfile.o: asyncfile.h thread.h types.h
 trafmanager.o: trafmanager.h thread.h settings.h types.h asyncsocket.h
@@ -146,7 +146,7 @@ telnet.o: g2packet.h misc.h verbose.h settings.h packets.h downloadmanager.h
 telnet.o: download.h period.h downloader.h asyncsocket.h trafmeter.h buffer.h
 telnet.o: partialfile.h asyncfile.h filemap.h uploadmanager.h uploader.h
 telnet.o: upfile.h lib.h libitem.h queryhashtable.h sharedcache.h
-telnet.o: trafmanager.h netmanager.h
+telnet.o: trafmanager.h netmanager.h statistics.h
 link.o: misc.h verbose.h thread.h settings.h types.h link.h hash.h
 base32.o: base32.h
 tiger.o: tiger.h

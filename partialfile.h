@@ -26,7 +26,7 @@ class Download;
 
 struct PartialFileError {};
 
-class PartialFile: protected AsyncFile, public virtual FileMap
+class PartialFile: protected AsyncFileWrite, public virtual FileMap
 {
 	friend class PFThread;
 	TigerTree* p_tiger;

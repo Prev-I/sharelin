@@ -312,7 +312,7 @@ bool PartialFile::Create(const std::string& fname, int64 sz)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, CREATE | WRITE)) {
+	if(!AsyncFileWrite::Create(settings.general.incomplete_folder + "/" + fname)) {
 		verbose.Fixme("can't create partial file");
 		return false;
 	}
@@ -356,11 +356,11 @@ bool PartialFile::Open(const std::string& fname)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, WRITE)) {
+	if(!AsyncFileWrite::Create(settings.general.incomplete_folder + "/" + fname)) {
 		verbose.Fixme("can't open partial file");
 		return false;
 	}
-	size = AsyncFile::Size();
+	size = AsyncFileWrite::Size();
 	
 	if(IsFileExists(InfPathName() + ".map")) {
 		FileMap::Load(InfPathName() + ".map");

@@ -26,22 +26,43 @@ class AsyncFileObject;
 class AsyncFile {
 	friend class AsyncFileObject;
 	AsyncFileObject* p_afobject;
-	Mutex mx;
-	std::string name;
-	byte mode;
 	int64 position;
 	
 public:
 	
-	static const byte READ = 1;
-	static const byte WRITE = 1 << 1;
-	static const byte CREATE = 1 << 2;
 	AsyncFile();
-	virtual bool Open(const std::string& fname, byte m);
+	AsyncFile(const AsyncFile& f);
+	AsyncFile& operator=(const AsyncFile& f);
+	virtual bool Open(const std::string& fname, int m);
+	//virtual bool LoadMap(const std::string& mapname);
+	//virtual bool CreateMap(const std::string& mapname);
 	virtual void Close();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);
 	virtual int64 Size();
+	virtual bool Good();
+	
+};
+
+class AsyncFileGeneric: protected AsyncFile {
+public:
+	void Close();
+	int64 Size();
+	bool Good();
+};
+
+class AsyncFileRead: public AsyncFileGeneric {
+public:
+	int Read(byte* p_buf, int64 offset, int64 length);
+	bool Open(const std::string& fname);
+	
+};
+
+class AsyncFileWrite: public AsyncFileGeneric {
+public:
+	int Write(byte* p_buf, int64 offset, int64 length);
+	bool Open(const std::string& fname);
+	bool Create(const std::string& fname);
 	
 };
 
