@@ -23,35 +23,88 @@
 #include <sys/stat.h>
 #include <iostream>
 
-class AsyncFileObject {
-	int fd;
-	Mutex mx;
-	byte mode;
-	int clients;
-	std::string file_name;
-	void ExpandMode();
-	bool broken;
-	
-public:
-	AsyncFileObject();
-	static AsyncFileObject* Open(const std::string& fname, int m);
-	void Close();
-	static bool Attach(AsyncFile* p_afile);
-	static void Detach(AsyncFile* p_afile);
-	int Read(byte* p_buf, int64 offset, int64 length);
-	int Write(const byte* p_buf, int64 offset, int64 length);
-	int64 Size();
-	void AddClient();
-	bool Good();
-};
+AsyncFile::AsyncFile ()
+{
+	fd = -1;
+	mode = 0;
+	broken = false;
+}
 
-AsyncFile::AsyncFile(const AsyncFile& f)
+bool AsyncFile::Open(const std::string& fname, int m)
+{
+	MLock lock(mx);
+	assert(fd < 0);
+	fd = open(fname.c_str(), m);
+	if(fd < 0) return false;
+	
+	if( (m & O_CREAT) && fchmod(fd, S_IRUSR | S_IWUSR) == -1) {
+		close(fd); //TODO unlink?
+		return false;
+	}
+	
+	file_name = fname;
+	
+	return true;
+}
+
+bool AsyncFile::ChangeMode(int m)
+{
+	//TODO clear TRUNC bit
+	
+	//Try to expand mode
+	MLock lock(mx);
+	close(fd);
+	fd = open(file_name.c_str(), m);
+	if(fd < 0) {
+		//Fall back to read only
+		fd = open(file_name.c_str(), mode);
+		if(fd < 0) broken = true;
+		return false;
+	}
+		
+	mode = m;
+	
+	return true;
+}
+
+void AsyncFile::Close()
+{
+	MLock lock(mx);
+	close(fd);
+	fd = -1;
+	mode = 0;
+}
+
+int64 AsyncFile::Size()
+{
+	return lseek(fd, 0, SEEK_END);
+}
+
+AsyncFile::~AsyncFile()
+{
+	if(fd >= 0) Close();
+}
+
+int AsyncFile::Read(byte* p_buf, int64 offset, int64 length)
+{
+	MLock lock(mx);
+	return broken ? -1 : pread(fd, p_buf, length, offset);
+}
+
+int AsyncFile::Write(const byte* p_buf, int64 offset, int64 length)
+{
+	MLock lock(mx);
+	return broken ? -1 : pwrite(fd, p_buf, length, offset);
+}
+
+
+/*AsyncFile::AsyncFile(const AsyncFile& f)
 {
 	p_afobject = f.p_afobject;
 	p_afobject->AddClient();
-}
+}*/
 
-AsyncFile& AsyncFile::operator=(const AsyncFile& f)
+/*AsyncFile& AsyncFile::operator=(const AsyncFile& f)
 {
 	if(&f != this){
 		p_afobject = f.p_afobject;
@@ -59,13 +112,13 @@ AsyncFile& AsyncFile::operator=(const AsyncFile& f)
 	}
 	
 	return *this;
-}
+}*/
 
-void AsyncFileObject::AddClient()
+/*void AsyncFileObject::AddClient()
 {
 	++clients;
-}
-
+}*/
+/*
 int64 AsyncFileObject::Size()
 {
 	return lseek(fd, 0, SEEK_END);
@@ -120,34 +173,38 @@ bool AsyncFileGeneric::Good()
 AsyncFileObject::AsyncFileObject()
 {
 	fd = -1;
-	clients = 0;
+//	clients = 0;
 	mode = 0;
 	broken = false;
 }
 
 AsyncFile::AsyncFile()
 {
-	p_afobject = 0;
+//	p_afobject = 0;
 }
 
 bool AsyncFile::Open(const std::string& fname, int m)
 {
 	if(fname.empty() || m == 0) return false;
 	assert(p_afobject == 0);
-	p_afobject = AsyncFileObject::Open(fname, m);
-	return p_afobject;
+	return AsyncFileObject::Attach(p_afobject, fname, m);
+	//return p_afobject;
 }
 
 void AsyncFile::Close()
 {
-	assert(p_afobject);
-	p_afobject->Close();
-	p_afobject = 0;
+	std::cout << "CCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCCC" << std::endl;
+	AsyncFileObject::Detach(p_afobject);
+		
+	//assert(p_afobject);
+	//p_afobject->Close();
+	//p_afobject = 0;
 }
 
 bool AsyncFile::Good()
 {
 	
+	//return p_afobject == 0 ? false : p_afobject->Good();
 	return p_afobject == 0 ? false : p_afobject->Good();
 }
 
@@ -166,7 +223,7 @@ int64 AsyncFile::Size()
 	return p_afobject->Size();
 }
 
-static std::map <std::string, AsyncFileObject*> af_objects;
+static std::map <std::string, AsyncFileObject::Ptr> af_objects;
 static Mutex mx_af_objects;
 
 int AsyncFileObject::Read(byte* p_buf, int64 offset, int64 length)
@@ -182,27 +239,28 @@ int AsyncFileObject::Write(const byte* p_buf, int64 offset, int64 length)
 	return broken ? -1 : pwrite(fd, p_buf, length, offset);
 }
 
-AsyncFileObject* AsyncFileObject::Open(const std::string& fname, int m)
+bool AsyncFileObject::Attach(AsyncFileObject::Ptr& p_object, const std::string& fname, int m)
 {
 	MLock lock(mx_af_objects);
 	
-	AsyncFileObject* p;
+	Ptr p;
 	
-	std::map <std::string, AsyncFileObject*>::iterator it = af_objects.find(fname);
+	std::map <std::string, AsyncFileObject::Ptr>::iterator it = af_objects.find(fname);
 	
 	if(it == af_objects.end()) {
 		int fd;
 		fd = open(fname.c_str(), m);
-		if(fd < 0) return 0;
+		if(fd < 0) return false;
 	
 		if( (m & O_CREAT) && fchmod(fd, S_IRUSR | S_IWUSR) == -1) {
 			close(fd); //TODO unlink?
-			return 0;
+			return false;
 		}
 		
-		p = new AsyncFileObject;
+		p = Ptr(new AsyncFileObject);
 		p->fd = fd;
-		p->clients = 1;
+		p->file_name = fname;
+		//p->clients = 1;
 		p->mode = m;
 		af_objects[fname] = p;
 		
@@ -219,17 +277,40 @@ AsyncFileObject* AsyncFileObject::Open(const std::string& fname, int m)
 				//Fall back to read only
 				p->fd = open(fname.c_str(), O_RDONLY);
 				if(p->fd < 0) p->broken = true;
-				return 0;
+				return false;
 			}
 			p->mode = O_RDWR;
 		}
-		p->clients++;
+		//p->clients++;
 	}
 	
-	return p;
+	p_object = p;
+	return true;
 }
 
-void AsyncFileObject::Close()
+AsyncFileObject::~AsyncFileObject()
+{
+	std::cout << "DESTROYING ASYNCFILEOBJECT*******************************" << std::endl;
+		
+	assert(0);
+	
+}
+
+void AsyncFileObject::Detach(AsyncFileObject::Ptr& p)
+{
+	std::cout << "DETACH: " << p.use_count() << std::endl;
+	if(p) {
+		std::map<std::string, AsyncFileObject::Ptr>::iterator it = af_objects.find(p->file_name);
+		//assert(it->second.get());
+		std::cout << p->file_name << std::endl;
+		std::cout << "DETACH2: " << it->second.use_count() << std::endl;
+		p.reset();
+		std::cout << "DETACH3: " << it->second.use_count() << std::endl;
+		if(it->second.unique()) af_objects.erase(it);
+	}
+}
+*/
+/*void AsyncFileObject::Close()
 {
 	if(--clients == 0) {
 		
@@ -238,16 +319,11 @@ void AsyncFileObject::Close()
 		mx_af_objects.Unlock();
 		
 		close(fd);
-/*		if(p_map) {
-			p_map->Save();
-			delete p_map;
-			p_map = 0;
-		}*/
 		
 		delete this;
 	}
 }	
-
+*/
 
 /*void AsyncFile::Validator(void*)
 {

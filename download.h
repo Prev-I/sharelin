@@ -125,7 +125,6 @@ public:
 	void AddSource(const SourceHost& source);
 	//void AddSource(const address4 addr, GUID g, const std::vector<address4>& hubs);
 	void OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 offset, int64 total);
-	void OnIdleDownloader(Downloader* p_dl);
 	void Tic();
 	//void Detach(Downloader* p_dl, int reason);
 	void SetHostMaxDownloaders(const address4& addr, int max);

@@ -81,7 +81,7 @@ FileMap::FileMap()
 	at_end = false;
 }
 
-bool FileMap::IsEmpty()
+bool FileMap::Empty()
 {
 	return p_datamap == 0;
 }
@@ -150,12 +150,22 @@ void FileMap::ResetToBegin()
 	pos = 0;
 }
 
-bool FileMap::IsComplete()
+bool FileMap::Complete()
 {
-	if(IsEmpty()) return false;
+	if(Empty()) return false;
 	
 	MLock lock(mx);
 	for(int i = 0; i < map_size; i++) if(p_datamap[i] != 0xFF) return false;
+	
+	return true;
+}
+
+bool FileMap::Verified()
+{
+	if(Empty()) return false;
+	
+	MLock lock(mx);
+	for(int i = 0; i < map_size; i++) if(p_validmap[i] != 0xFF) return false;
 	
 	return true;
 }
@@ -323,7 +333,7 @@ bool FileMap::Load(const std::string& fname)
 
 int FileMap::Progress()
 {
-	if(IsEmpty()) return 0;
+	if(Empty()) return 0;
 	
 	int64 invalid_size = CountMissingChunks() * CHUNK_SIZE;
 	assert(file_size > 0);

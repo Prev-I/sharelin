@@ -21,12 +21,16 @@
 #include "asyncfile.h"
 #include "thread.h"
 #include "filemap.h"
+#include <boost/shared_ptr.hpp>
+#include <fcntl.h>
+
 class TigerTree;
 class Download;
 
 struct PartialFileError {};
 
-class PartialFile: protected AsyncFileWrite, public virtual FileMap
+
+class PartialFile: protected AsyncFile, public virtual FileMap
 {
 	friend class PFThread;
 	TigerTree* p_tiger;
@@ -41,8 +45,10 @@ class PartialFile: protected AsyncFileWrite, public virtual FileMap
 	int64 size;
 	
 public:
+	typedef boost::shared_ptr<PartialFile> Ptr;
+	
 	bool Create(const std::string& fname, int64 sz);
-	bool Open(const std::string& fname);
+	bool Open(const std::string& fname, int mode);
 	int Write(const byte* p_buf, int64 offset, int64 length, int64 total);
 	void Close();
 	PartialFile();
@@ -50,11 +56,10 @@ public:
 	PartialFile(const std::string& fname, int64 sz = 0);
 	//bool SetSize(int64 sz);
 	int64 Size();
+	bool Verified();
 	bool NeedTigerTree();
 	void SetTigerTree(const TigerTree& tiger);
-	bool IsComplete();
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
-	bool NeedDownloaders();
 	static void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
 	int MinimalRange() const;
 };

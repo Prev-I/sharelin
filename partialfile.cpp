@@ -214,14 +214,7 @@ PartialFile::PartialFile()
 {
 	p_tiger = 0;
 	requests = 0;
-	size = 0;
-}
-
-bool PartialFile::NeedDownloaders()
-{
-	return !FileMap::IsComplete();
-	//if(p_map) return p_map && !p_map->IsComplete();
-	//else return true;
+	//size = 0;
 }
 
 bool PartialFile::NeedTigerTree()
@@ -241,13 +234,13 @@ void PartialFile::SetTigerTree(const TigerTree& tiger)
 	//PrintHex(p_tiger->Root(), 24);
 	if(!p_tiger->Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
 		verbose.Fixme("Can't save tiger tree for " + file_name);
-	Validate(0, size);
+	Validate(0, Size());
 
 }
 
 bool PartialFile::GetUnavailable(int64& offset, int64& length, int64 max_len)
 {
-	if(size)
+	if(Size())
 		return FileMap::GetUnavailable(offset, length, max_len);
 	else {
 		offset = length = 0;
@@ -258,7 +251,8 @@ bool PartialFile::GetUnavailable(int64& offset, int64& length, int64 max_len)
 
 int64 PartialFile::Size()
 {
-	return size;
+	
+	return AsyncFile::Size();
 }
 
 bool PartialFile::SetSize(int64 sz)
@@ -277,7 +271,7 @@ bool PartialFile::SetSize(int64 sz)
 	}
 	
 	FileMap::Create(sz);
-	size = sz;
+	//size = sz;
 	return SaveMap();
 //		verb.Fixme("Can't save file map");
 //		return false
@@ -298,6 +292,11 @@ bool PartialFile::SetSize(int64 sz)
 	
 }
 
+bool PartialFile::Verified()
+{
+	return FileMap::Verified() && requests == 0;
+}
+
 bool PartialFile::SaveMap()
 {
 	return FileMap::Save(InfPathName() + ".map");
@@ -312,7 +311,7 @@ bool PartialFile::Create(const std::string& fname, int64 sz)
 {
 	file_name = fname;
 	
-	if(!AsyncFileWrite::Create(settings.general.incomplete_folder + "/" + fname)) {
+	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, O_CREAT | O_RDWR)) {
 		verbose.Fixme("can't create partial file");
 		return false;
 	}
@@ -352,26 +351,31 @@ bool PartialFile::Create(const std::string& fname, int64 sz)
 */		
 }
 
-bool PartialFile::Open(const std::string& fname)
+//bool PartialFile::LoadPartialData()
+//{
+//	assert(!file_name.empty());
+//}
+
+bool PartialFile::Open(const std::string& fname, int mode)
 {
 	file_name = fname;
 	
-	if(!AsyncFileWrite::Create(settings.general.incomplete_folder + "/" + fname)) {
+	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, mode)) {
 		verbose.Fixme("can't open partial file");
 		return false;
 	}
-	size = AsyncFileWrite::Size();
+//	size = AsyncFile::Size();
 	
 	if(IsFileExists(InfPathName() + ".map")) {
 		FileMap::Load(InfPathName() + ".map");
 	}
-	else FileMap::Create(size);
+	else FileMap::Create(Size());
 	
 	if(IsFileExists(InfPathName() + ".tt")) {
 		verbose.Print("Loading tiger tree for " + fname );
 		
 		p_tiger = new TigerTree;
-		if(p_tiger->Load(InfPathName() + ".tt", size) && p_tiger->Validate()) {
+		if(p_tiger->Load(InfPathName() + ".tt", Size()) && p_tiger->Validate()) {
 			verbose.Print("Tiger tree for " + file_name + " succesfully loaded.");
 		}
 		else {
@@ -385,11 +389,6 @@ bool PartialFile::Open(const std::string& fname)
 	return true;
 }
 
-bool PartialFile::IsComplete()
-{
-	return FileMap::IsComplete() && requests == 0;
-}
-
 int PartialFile::Write(const byte* p_buf, int64 offset, int64 length, int64 total)
 {
 	//we don't want to rewrite valid chunks
@@ -398,7 +397,7 @@ int PartialFile::Write(const byte* p_buf, int64 offset, int64 length, int64 tota
 		SetSize(total);
 	
 	MLock lock(mx);
-	assert(size && !IsEmpty());
+	assert(Size() && !FileMap::Empty());
 	for(int64 i = offset; i < offset + length;) {
 		//if(p_map->IsChunkValid(i)) continue; //no need to overwrite valid chunk
 		int64 right = i + ChunkSize() - i % ChunkSize();
@@ -429,7 +428,7 @@ void PartialFile::OnRequestCompleted()
 void PartialFile::Validate(int64 offset, int64 length)
 {
 //	MLock lock(mx);
-	if(p_tiger == 0 || IsEmpty()) return;
+	if(p_tiger == 0 || FileMap::Empty()) return;
 	//assert(p_tiger && p_map);
 	
 	int64 minimal_range = p_tiger->MinimalRange();
@@ -437,11 +436,11 @@ void PartialFile::Validate(int64 offset, int64 length)
 	if(right % minimal_range)
 		right = right - right % minimal_range + minimal_range;
 	
-	if(right > size) right = size;
+	if(right > Size()) right = Size();
 	for(int64 i = offset - offset % minimal_range; i < right; i += minimal_range) {
 		int64 len = MIN(minimal_range, right - i);
 		assert(len > 0);
-		assert(i + len <= size);
+		assert(i + len <= Size());
 		if(IsPresent(i, len) && !IsValid(i, len)) {
 			pf_thread.RequestValidation(this, i, len);
 		}

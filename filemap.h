@@ -45,10 +45,11 @@ protected:
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
 	bool Load(const std::string& fname);
 	void Create(int64 sz);
-	bool IsEmpty();
+	bool Empty();
 	bool AtEnd();
 	void ResetToBegin();
-	virtual bool IsComplete();
+	virtual bool Complete();
+	virtual bool Verified();
 	int GetPos();
 	void SetToEnd();
 

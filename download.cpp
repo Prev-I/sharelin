@@ -95,7 +95,7 @@ bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED
 	
 bool Download::Load(const std::string& fname)
 {
-	if(!PartialFile::Open(fname)) return false;
+	if(!PartialFile::Open(fname, O_WRONLY)) return false;
 	
 	file_name = fname;
 	
@@ -178,7 +178,7 @@ void Download::Start()
 	verbose.Print("Names: " + itos(names.size()));
 	verbose.Print("Sources: " + itos(sources.size()));
 	status = ACTIVE;
-	if(!PartialFile::IsComplete()) {
+	if(!Complete()) {
 		ConnectSources();
 		StartSearch();
 	}
@@ -198,7 +198,7 @@ void Download::ConnectSources()
 	int count = 0;
 	std::map<address4, SourceHost>::iterator i;
 	MLock lock(mx_data);
-	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders();) {
+	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && !Complete();) {
 		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < i->second.max_downloads) {
 			i->second.downloads++;
 			
@@ -261,7 +261,7 @@ void Download::Tic()
 			else StartSearch();
 		}
 	
-		if(NeedDownloaders() && period_connect_sources.Set()) {
+		if(!Complete() && period_connect_sources.Set()) {
 			verbose.Print("Creating more downloaders.");
 			ConnectSources();
 		}
@@ -272,7 +272,7 @@ void Download::Tic()
 	
 		MLock lock(mx_net);
 	
-		if(PartialFile::IsComplete()) {
+		if(Complete() && Verified()) {
 			TerminateAllDownloaders();
 			PartialFile::Close();
 			status = MOVING;
@@ -283,7 +283,7 @@ void Download::Tic()
 	
 	std::vector<Downloader*>::iterator i;
 		
-		//Let everyone to do something
+	//Let everyone to do something
 	for(i = downloaders.begin(); i != downloaders.end(); i++)
 		(*i)->Tic();
 		
@@ -316,11 +316,50 @@ void Download::Tic()
 		
 		//Distribute tasks
 	for(i = downloaders.begin(); i != downloaders.end(); i++) {
-		if( (*i)->Status() == Downloader::IDLE ) {
-			OnIdleDownloader(*i);
-		}
-	}
+		if( (*i)->Status() != Downloader::IDLE ) continue; //Only for idle downloaders
+		
+		Downloader& dl = **i;
+		
+		bool task = false; //No task
+		
+		if(status == ACTIVE) {
+			dl.sha1 = sha1;
+			dl.ttr = ttr;
 	
+			if(NeedTigerTree() && !ttr.IsEmpty()) {
+				dl.offset = 0;
+				dl.length = 0;
+				dl.get_tiger = true;
+				task = true; //Valid task (getting tiger)
+			}
+			else if(!Complete()) { //need downloaders
+				std::map<int64, int64> ranges = dl.GetRanges(); //If downloader has only part of file
+				dl.get_tiger = false;
+		
+				if(ranges.empty())//Can request any range
+					if(GetUnavailable(dl.offset, dl.length, 100 * 1024)) task = true;
+				else {
+					//Selecting range that downloader has, but we don't
+					std::map<int64, int64>::iterator itr;
+			
+					for(itr = ranges.begin(); itr != ranges.end() && !task; itr++) {
+						const int part_size = 1024 * 100;
+						for(int64 i = itr->first; i < itr->second && !task; i += part_size) {
+							int len = MIN(part_size, itr->second - i);
+							assert(len > 0);
+							if(!IsPresent(i, len)) { //Found needed part
+								dl.offset = i;
+								dl.length = len;
+								task = true;
+							}
+						}
+					}
+				}
+			}
+		}
+		if(task) dl.BeginRequest();
+		else dl.Close();	
+	}		
 	//TRACE("UNLOCK in Tic()");
 
 	
@@ -333,8 +372,7 @@ void Download::SetStatus(status_t s)
 
 bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 {
-	if(status != ACTIVE) 
-		return false;
+	if(status != ACTIVE || Complete()) return false;
 	
 	MLock lock(mx_data);
 	
@@ -346,7 +384,7 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		if(i->second.downloads < i->second.max_downloads && 
 		  traf_manager.AllowDownload() && 
 		  Downloader::Count() < settings.net.max_downloads &&
-		  NeedDownloaders()) 
+		  !Complete()) 
 		{
 			verbose.PrintAdv("Connected to " + AddrToStr(i->first) + " indirectly. IP: " +
 					IpToStr(p_askt->GetHostIp()));
@@ -355,7 +393,7 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 			MLock lock_net(mx_net);
 			downloaders.push_back(p);
 			lock.Unlock();
-			OnIdleDownloader(p);
+			//OnIdleDownloader(p);
 		}
 		//TRACE("UNLOCK in HandleGIV");
 		return true; //Handled anyway
@@ -379,75 +417,6 @@ void Download::GetDownloadersInfo(std::vector<DownloaderInfo>& vec)
 	}
 }
 
-void Download::OnIdleDownloader(Downloader* p_dl)
-{
-	if(status != ACTIVE) {
-		p_dl->Close();
-		return;
-	}
-	//MLock lock(p_dl->mx);
-	//MLock lock3(mx_file);
-	
-	p_dl->sha1 = sha1;
-	p_dl->ttr = ttr;
-	
-	if(NeedTigerTree() && !ttr.IsEmpty()) {
-/*		int count = 0;
-		std::vector<Downloader*>::iterator idl;
-		for(idl = downloaders.begin(); idl != downloaders.end(); idl++)
-			if((*idl)->get_tiger)
-				count++;
-		if(count < 5) { //5 downloaders on tiger tree.
-		*/
-			p_dl->offset = 0;
-			p_dl->length = 0;
-			p_dl->get_tiger = true;
-			p_dl->BeginRequest();
-			return;
-		//}
-	}
-	
-//	MLock lock2(mx);
-	if(!NeedDownloaders()){ //no need more downloaders
-		p_dl->Close();
-		//TerminateDownloader(p_dl);
-		//return;
-	} else {
-		std::map<int64, int64> ranges = p_dl->GetRanges();
-		p_dl->get_tiger = false;
-		
-		if(ranges.empty()) {//can request any range
-			if(GetUnavailable(p_dl->offset, p_dl->length, 100 * 1024))
-				p_dl->BeginRequest();
-			else 
-				p_dl->Close();
-		} else {
-			bool found = false;
-			std::map<int64, int64>::iterator itr;
-			
-			for(itr = ranges.begin(); itr != ranges.end() && !found; itr++) {
-				const int part_size = 1024 * 100;
-				for(int64 i = itr->first; i < itr->second && !found; i += part_size) {
-					int len = MIN(part_size, itr->second - i);
-					assert(len > 0);
-					if(!IsPresent(i, len)) {
-						p_dl->offset = i;
-						p_dl->length = len;
-						found = true;
-					}
-				}
-				
-			}
-			
-			if(found) 
-				p_dl->BeginRequest();
-			else
-				p_dl->Close();//TerminateDownloader(p_dl);	
-		}
-		
-	}	
-}
-
 bool Download::IsComplete()
 {
 	return status == FINISHED;
@@ -455,7 +424,7 @@ bool Download::IsComplete()
 
 void Download::OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 offset, int64 total)
 {
-	if(status != ACTIVE) return;
+	if(status != ACTIVE || PartialFile::Complete()) return;
 	
 	if(AsyncFile::Size() == 0) {
 		verbose.Fixme("Download::OnReceived: got some data, but file size is unknown. Dropping.");
@@ -597,10 +566,8 @@ DownloadInfoEx Download::GetInfoEx()
 	GetNames(inf.names);
 	GetSources(inf.sources);
 	//const FileMap* p_map = p_partial->GetMap();
-	std::copy(GetFileMap(), GetFileMap() + FileMap::Size(), 
-			std::back_inserter(inf.file_map));
-	std::copy(GetValidMap(), GetValidMap() + FileMap::Size(), 
-			std::back_inserter(inf.valid_map));
+	std::copy(GetFileMap(), GetFileMap() + FileMap::Size(), std::back_inserter(inf.file_map));
+	std::copy(GetValidMap(), GetValidMap() + FileMap::Size(), std::back_inserter(inf.valid_map));
 	inf.valid_min = MinimalRange();
 	inf.chunk_size = ChunkSize();
 	

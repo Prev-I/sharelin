@@ -21,49 +21,24 @@
 #include "thread.h"
 #include "types.h"
 
-class AsyncFileObject;
-
 class AsyncFile {
-	friend class AsyncFileObject;
-	AsyncFileObject* p_afobject;
-	int64 position;
+	int fd;
+	Mutex mx;
+	byte mode;
+	std::string file_name;
+	bool broken;
 	
 public:
-	
+	bool ChangeMode(int m);
 	AsyncFile();
-	AsyncFile(const AsyncFile& f);
-	AsyncFile& operator=(const AsyncFile& f);
-	virtual bool Open(const std::string& fname, int m);
-	//virtual bool LoadMap(const std::string& mapname);
-	//virtual bool CreateMap(const std::string& mapname);
-	virtual void Close();
+	bool Open(const std::string& fname, int m);
+	void Close();
+	virtual int64 Size();
+	bool Good();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);
-	virtual int64 Size();
-	virtual bool Good();
-	
+	virtual ~AsyncFile();
 };
-
-class AsyncFileGeneric: protected AsyncFile {
-public:
-	void Close();
-	int64 Size();
-	bool Good();
-};
-
-class AsyncFileRead: public AsyncFileGeneric {
-public:
-	int Read(byte* p_buf, int64 offset, int64 length);
-	bool Open(const std::string& fname);
-	
-};
-
-class AsyncFileWrite: public AsyncFileGeneric {
-public:
-	int Write(byte* p_buf, int64 offset, int64 length);
-	bool Open(const std::string& fname);
-	bool Create(const std::string& fname);
-	
-};
+//class AsyncFileObject;
 
 #endif //ASYNCFILE_H
