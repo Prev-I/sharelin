@@ -22,55 +22,7 @@
 #include "verbose.h"
 #include "misc.h"
 
-extern Verbose verbose;
-
 const int CHUNK_SIZE = 1024;
-
-/*FileMap::FileMap(const std::string& fname, int64 sz)
-{
-	p_datamap = 0;
-	p_validmap = 0;
-	map_size = 0;
-	pos = 0;
-	at_end = false;
-	file_name = fname;
-	file_size = sz;
-	
-	if( !( IsFileExists(fname) && Load(fname) && size * 8 * CHUNK_SIZE >= sz ) ) {
-		int size_bits = sz / CHUNK_SIZE + (sz % CHUNK_SIZE ? 1 : 0);
-		size = size_bits / 8 + (size_bits % 8 ? 1 : 0);
-		assert(size);
-	
-		p_datamap = new byte[size];
-		memset(p_datamap, 0, size);
-		p_validmap = new byte[size];
-		memset(p_validmap, 0, size);
-	
-		if(size_bits % 8) {
-			p_datamap[size - 1] = 0xff << size_bits % 8;
-			p_validmap[size - 1] = 0xff << size_bits % 8;
-		}
-	
-		verbose.PrintDev("Creating file map for: " + fname + " sz: " + itos64(sz) + " bits: " +
-			itos(size_bits) + " map_size: " + itos(size));
-
-		int f = open(file_name.c_str(), O_CREAT | O_TRUNC);
-		if(f < 0) throw FileMapError();
-		if(fchmod(f, S_IRUSR | S_IWUSR) == -1) {
-			close(f);
-			throw FileMapError();
-		}
-		close(f);
-		
-		if(!Save()){
-			throw FileMapError();
-			close(f);
-		}
-	}
-	
-	
-}
-*/
 
 FileMap::FileMap() 
 {
@@ -140,6 +92,7 @@ bool FileMap::GetValidBit(int64 offset /*bits*/)
 
 bool FileMap::AtEnd()
 {
+	if(Empty()) throw file_map_empty();
 	assert(map_size > 0);
 	return pos == map_size * 8;
 }
@@ -172,6 +125,8 @@ bool FileMap::Verified()
 
 bool FileMap::GetUnavailable(int64& offset, int64& length, int64 max_len)
 {
+	if(Empty()) return false;
+	
 	MLock lock(mx);
 	
 	assert(max_len >= CHUNK_SIZE * 8);
@@ -238,6 +193,7 @@ bool FileMap::IsPresent(int64 offset, int64 len)
 
 void FileMap::SetValid(int64 offset, int64 len)
 {
+	if(Empty()) throw file_map_empty();
 	assert(len > 0);
 	
 	int64 start = offset / CHUNK_SIZE;
@@ -256,6 +212,7 @@ void FileMap::SetPresent(int64 offset, int64 len, bool bpresent)
 	//if(offset + len >= file_size) return false;
 	//assert(p_datamap);
 	//assert(len >= CHUNK_SIZE);
+	if(Empty()) throw file_map_empty();
 	assert(len > 0);
 	int64 start = offset / CHUNK_SIZE;
 	if(offset % CHUNK_SIZE) start++;
@@ -326,7 +283,7 @@ bool FileMap::Load(const std::string& fname)
 	read(f, p_datamap, map_size);
 	read(f, p_validmap, map_size);
 	close(f);
-	verbose.PrintDev("Loaded file map for: " + fname + " size: " + itos(map_size));
+	verb.dev << "Loaded file map for: " << fname << " size: " << itos(map_size) << verb.flush;
 	return true;
 	
 }

@@ -28,7 +28,6 @@
 //#include "remotemanager.h"
 
 extern Lib lib;
-extern Verbose verbose;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
 //extern RemoteManager remote_manager;
@@ -103,9 +102,8 @@ bool G2Node::HandleG2(){
 			ReadPacket(buffer.Get(), buffer.Size(), &pk);
 		} catch(bad_packet packet_dump)
 		{
-			verbose.Print("Cant build packet from host " + IpToStr(info.address.ip));//std::cout << "Can't construct packet: ";
+			verb.bas << "Can't build packet from host " << IpToStr(info.address.ip) << verb.flush;//std::cout << "Can't construct packet: ";
 			PrintDebug(packet_dump.dump);
-			std::cout << std::endl;
 			ForceDisconnect();
 			//buffer.Pop(sz);
 			return false;
@@ -114,9 +112,7 @@ bool G2Node::HandleG2(){
 		try{
 			HandlePacket(pk);
 		}catch(bad_packet){
-			verbose.Print("Host " + IpToStr(Address().ip) + 
-				" has sent a corrupted packet " + PacketName(pk.Type()),
-				Verbose::ADV);
+			verb.adv << "Host " << IpToStr(Address().ip)  << " has sent a corrupted packet " << PacketName(pk.Type()) << verb.flush;
 			pk.Show();
 			ForceDisconnect();
 		}
@@ -171,7 +167,7 @@ void G2Node::OnSend()
 	int pack_size = g2send_queue.front().Pack(&p_pack);
 	int n = AsyncSocket::Send(p_pack, pack_size);
 	if(n <= 0) {
-		verbose.Fixme("G2Node::OnSend, n <= 0");
+		verb.fix << "G2Node::OnSend, n <= 0" << verb.flush;
 		ForceDisconnect();
 	}
 	delete[] p_pack;
@@ -230,13 +226,13 @@ int G2Node::Handshake()
 			SplitStr(first_line, header, ' ');
 			
 			if(header.size() < 2) {
-				verbose.Print("Handshake with " + IpToStr(GetHostIp()) + 
-						" failed. Unrecognized answer.");
+				verb.bas << "Handshake with " << IpToStr(GetHostIp()) << 
+						" failed. Unrecognized answer." << verb.flush;
 				return FAILED;
 			}
 			if(header[0] != "GNUTELLA/0.6") {
-				verbose.Print("Handshake with " + IpToStr(GetHostIp()) + 
-						" failed. Unrecognized answer.");
+				verb.bas << "Handshake with " << IpToStr(GetHostIp()) << 
+						" failed. Unrecognized answer." << verb.flush;
 				return FAILED;
 			}
 			
@@ -248,8 +244,8 @@ int G2Node::Handshake()
 						hub_cache.Add(hubs[i].address, hubs[i].timestamp);
 				}
 				
-				verbose.Print("Handshake with " + IpToStr(GetHostIp()) + 
-						" failed: " + first_line.substr(13));
+				verb.bas << "Handshake with " << IpToStr(GetHostIp()) << 
+						" failed: " << first_line.substr(13) << verb.flush;
 				handshake_state = FAILED;
 			}
 			else {
@@ -272,7 +268,7 @@ int G2Node::Handshake()
 }
 
 void G2Node::OnConnect(){
-	verbose.Print("Connected to " + IpToStr(GetHostIp()) + ". Handshaking.");
+	verb.bas << "Connected to " << IpToStr(GetHostIp()) << ". Handshaking." << verb.flush;
 	//remote_manager.Update("ID = G2NODE EVENT = CONNECTED ADDRESS = " + 
 	//		AddrToStr(Address()) + " ACTION = HANDSHAKING");
 	handshake_state = START;
@@ -285,7 +281,7 @@ void G2Node::Connect(uint32 ip, uint16 port){
 	assert(g2mode == false);
 	assert(handshake_state == NONE);
 	idle = false;
-	verbose.Print("Connecting to: " + AddrToStr(address4(ip, port)));
+	verb.bas << "Connecting to: " << AddrToStr(address4(ip, port)) << verb.flush;
 	state = CONNECTING;
 	info.address = address4(ip, port);
 	if( !AsyncSocket::Connect(ip, port, 10) ) {
@@ -314,7 +310,7 @@ void G2Node::Reset()
 	
 }
 void G2Node::ForceDisconnect() {
-	verbose.Print("Closing connection to: " + IpToStr(GetHostIp()));
+	verb.bas << "Closing connection to: " << IpToStr(GetHostIp()) << verb.flush;
 	Close();
 	Reset();
 }
@@ -326,7 +322,7 @@ void G2Node::OnReceive(){
 	if( n > 0 ) 
 		buffer.Put(buf, n);
 	else {
-		verbose.Print("Error in socket");
+		verb.bas << "Error in socket" << verb.flush;
 		Close();
 		Reset();
 		return;
@@ -341,7 +337,7 @@ void G2Node::OnReceive(){
 				g2mode = true;
 				lni_time = time(0);
 				lib.UpdateQHT(this);
-				verbose.Print("Succesfuly connected to: " + IpToStr(GetHostIp()));
+				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;
 			
 			case FAILED:
@@ -349,14 +345,14 @@ void G2Node::OnReceive(){
 				break;
 			
 			case ERROR:
-				verbose.Print("Error during handshake with " + IpToStr(GetHostIp()));
+				verb.bas << "Error during handshake with " << IpToStr(GetHostIp()) << verb.flush;
 				ForceDisconnect();
 				///p_sharelin->RemoveHub(info.address);
 				break;
 		}
 	}
 	if(buffer.Size() > 30 * 1024) {
-		verbose.Print("Warning! Buffer overflow in connection " + IpToStr(GetHostIp()) + ". Terminating connection");
+		verb.adv << "Warning! Buffer overflow in connection " << IpToStr(GetHostIp()) << ". Terminating connection" << verb.flush;
 		Close();
 		Reset();
 	}
@@ -365,12 +361,12 @@ void G2Node::OnReceive(){
 void G2Node::Tic()
 {
 	if( g2mode && (lni_time + 2 * 60 < time(0)) ) {//TODO make it not so rude
-		verbose.Print("Connection to host " + IpToStr(GetHostIp()) + " stalled. Closing.");
+		verb.bas << "Connection to host " << IpToStr(GetHostIp()) << " stalled. Closing." << verb.flush;
 		ForceDisconnect();
 	}
 	
 	if(!g2mode && create_time + 10 < time(0)) {
-		verbose.Print("Handshake with " + IpToStr(GetHostIp()) + " stalled. Closing.");
+		verb.bas << "Handshake with " << IpToStr(GetHostIp()) << " stalled. Closing." << verb.flush;
 		ForceDisconnect();
 	}
 		
@@ -399,21 +395,21 @@ void G2Node::OnClose(int err)
 	if(err) hub_cache.Remove(info.address);
 	switch (err) {
 		case 0: 
-			verbose.Print("Host " + str_ip + " has disconnected");
+			verb.bas << "Host " << str_ip << " has disconnected" << verb.flush;
 			break;
 		
 		case 60:
 			if( IsConnecting() ) {
-				verbose.Print("Timeout during connect to " + str_ip, Verbose::ADV);
+				verb.adv << "Timeout during connect to " << str_ip << verb.flush;
 			}
 			break;
 		
 		case 61:
-			verbose.Print("Host " + str_ip + " has refused connection" );
+			verb.bas << "Host " << str_ip << " has refused connection" << verb.flush;
 			break;
 		
 		default:
-			verbose.Print("Connection to host " + str_ip + " closed with unknown reason: " + itos(err));
+			verb.bas << "Connection to host " << str_ip << " closed with unknown reason: " << itos(err) << verb.flush;
 	}
 	
 	Reset();

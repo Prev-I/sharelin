@@ -31,7 +31,6 @@
 #include "download.h"
 #include "hash.h"
 extern Settings settings;
-extern Verbose verbose;
 
 class PFThread: public Thread {
 	struct reqValidation {
@@ -120,14 +119,14 @@ void PFThread::Run()
 			uint64 ttr[3];
 			tt_digest(&ctx, (byte*)ttr);
 			
-			assert(p_partial->p_tiger);
 			
-			TigerTree* p_tt = p_partial->p_tiger;
+			TigerTree& tt = p_partial->tiger;
+			assert(!tt.Empty());
 			
 			std::string s = "PFThread: " + p_partial->file_name + " range: " + 
 					itos64(req.offset) + "-" + itos(req.offset + req.length - 1);
 			
-			if(p_tt->IsValidRange(req.offset, req.length, ttr)) {
+			if(tt.IsValidRange(req.offset, req.length, ttr)) {
 				p_partial->SetValid(req.offset, req.length);
 				
 				//this is if we didn't have a map: restore it
@@ -138,13 +137,13 @@ void PFThread::Run()
 			}
 			else {
 				s += " invalid.";
-				verbose.Print("Downloaded range " + itos64(req.offset) + "-" +
-						itos64(req.offset + req.length - 1) + 
-						" is invalid. Will be redownloaded.");
+				verb.bas << "Downloaded range " << itos64(req.offset) << "-" <<
+						itos64(req.offset + req.length - 1) <<
+						" is invalid. Will be redownloaded." << verb.flush;
 				p_partial->SetPresent(req.offset, req.length, false);
 			}
 			s += " Requests left: " + itos(p_partial->requests-1);
-			verbose.PrintDev(s);
+			verb.dev << s << verb.flush;
 			p_partial->requests--;
 			p_partial->OnRequestCompleted();
 		}
@@ -214,7 +213,6 @@ void PartialFile::Close()
 
 PartialFile::PartialFile()
 {
-	p_tiger = 0;
 	requests = 0;
 	moving = false;
 	//size = 0;
@@ -222,21 +220,20 @@ PartialFile::PartialFile()
 
 bool PartialFile::NeedTigerTree()
 {
-	return p_tiger == 0 && AsyncFile::Size();
+	return tiger.Empty() && AsyncFile::Size();
 }
 
-void PartialFile::SetTigerTree(const TigerTree& tiger)
+void PartialFile::SetTigerTree(const TigerTree& tt)
 {	
 	MLock lock(mx);
 	
-	if(p_tiger) delete p_tiger;
-	
-	p_tiger = new TigerTree(tiger);
+	tiger = tt;
+	//p_tiger = new TigerTree(tiger);
 	//if(p_tiger->Validate()) std::cout << "VALID" << std::endl;
 	//else std::cout << "INVALID" << std::endl;
 	//PrintHex(p_tiger->Root(), 24);
-	if(!p_tiger->Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
-		verbose.Fixme("Can't save tiger tree for " + file_name);
+	if(!tiger.Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
+		verb.fix << "Can't save tiger tree for " << file_name << verb.flush;
 	Validate(0, Size());
 
 }
@@ -314,57 +311,23 @@ bool PartialFile::Create(const std::string& fname, int64 sz)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AsyncFile::WRITE | AsyncFile::READ | AsyncFile::CREATE)) {
-		verbose.Fixme("can't create partial file");
+	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AsyncFile::WRITE | AsyncFile::CREATE | AsyncFile::READ)) {
+		verb.fix << "can't create partial file" << verb.flush;
 		return false;
 	}
 	
 	if(sz) SetSize(sz);
 	
 	return true;
-/*	if(AsyncFile::Size() && sz) assert(AsyncFile::Size() == sz);
-	if(AsyncFile::Size() == 0 && sz) UpdateSize(sz);
-	
-	if(!UpdateSize(AsyncFile::Size())) {
-			verbose.Fixme("can't set partial size");
-			throw PartialFileError();
-	}*/
-/*	if(size == 0 && sz) {
-		if(!SetSize(sz)) {
-			verbose.Fixme("can't set partial size");
-			throw PartialFileError();
-		}
-	}
-			*/
-	
-	
-/*	if(size && IsFileExists(InfPathName() + ".tt")) {
-		verbose.Print("Loading tiger tree for " + fname );
-		
-		p_tiger = new TigerTree;
-		if(p_tiger->Load(InfPathName() + ".tt", size) && p_tiger->Validate()) {
-			verbose.Print("Tiger tree for " + name + " succesfully loaded.");
-		}
-		else {
-			delete p_tiger;
-			p_tiger = 0;
-			verbose.Print("Can't load tiger tree for " + fname);
-		}
-	}
-*/		
 }
 
-//bool PartialFile::LoadPartialData()
-//{
-//	assert(!file_name.empty());
-//}
 
 bool PartialFile::Open(const std::string& fname, int mode)
 {
 	file_name = fname;
 	
 	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, mode)) {
-		verbose.Fixme("can't open partial file");
+		verb.fix << "can't open partial file" << verb.flush;
 		return false;
 	}
 //	size = AsyncFile::Size();
@@ -375,16 +338,14 @@ bool PartialFile::Open(const std::string& fname, int mode)
 	else FileMap::Create(Size());
 	
 	if(IsFileExists(InfPathName() + ".tt")) {
-		verbose.Print("Loading tiger tree for " + fname );
+		verb.bas << "Loading tiger tree for " + fname << verb.flush;
 		
-		p_tiger = new TigerTree;
-		if(p_tiger->Load(InfPathName() + ".tt", Size()) && p_tiger->Validate()) {
-			verbose.Print("Tiger tree for " + file_name + " succesfully loaded.");
+//		p_tiger = new TigerTree;
+		if(tiger.Load(InfPathName() + ".tt", Size())) {
+			verb.bas << "Tiger tree for " << file_name << " succesfully loaded." << verb.flush;
 		}
 		else {
-			delete p_tiger;
-			p_tiger = 0;
-			verbose.Print("Can't load tiger tree for " + fname);
+			verb.bas << "Can't load tiger tree for " << fname << verb.flush;
 		}
 	}
 	
@@ -411,7 +372,7 @@ int PartialFile::Write(const byte* p_buf, int64 offset, int64 length, int64 tota
 	}
 	
 	SetPresent(offset, length);
-	if(p_tiger) Validate(offset, length);
+	if(!tiger.Empty()) Validate(offset, length);
 	SaveMap();
 	return 1;
 /*	int n = AsyncFile::Write(p_buf, offset, length);
@@ -431,10 +392,10 @@ void PartialFile::OnRequestCompleted()
 void PartialFile::Validate(int64 offset, int64 length)
 {
 //	MLock lock(mx);
-	if(p_tiger == 0 || FileMap::Empty()) return;
+	if(tiger.Empty() || FileMap::Empty()) return;
 	//assert(p_tiger && p_map);
 	
-	int64 minimal_range = p_tiger->MinimalRange();
+	int64 minimal_range = tiger.MinimalRange();
 	int64 right = offset + length;
 	if(right % minimal_range)
 		right = right - right % minimal_range + minimal_range;
@@ -452,7 +413,5 @@ void PartialFile::Validate(int64 offset, int64 length)
 
 int PartialFile::MinimalRange() const
 {
-	if(p_tiger) return p_tiger->MinimalRange();
-	else return 0;
-		
+	return tiger.Empty() ? 0 : tiger.MinimalRange();
 }

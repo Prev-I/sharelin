@@ -22,11 +22,11 @@
 #include "statistics.h"
 #include "trafmanager.h"
 #include "lib.h"
+#include "verbose.h"
 
 extern Lib lib;
 extern TrafManager traf_manager;
 extern Settings settings;
-extern Verbose verbose;
 extern Statistics statistics;
 
 const char* msg_cant_parse = 		"HTTP/1.1 503 parse error";
@@ -91,7 +91,7 @@ void Uploader::OnReceive()
 	str_buffer += std::string(buf, n);
 	if(str_buffer.find("\r\n\r\n") == std::string::npos) {
 		if (str_buffer.size() >= 10*1024) {
-			verbose.Print("Warning! Buffer overflow in uploader " + IpToStr(GetHostIp()) + ". Terminating connection");
+			verb.bas << "Warning! Buffer overflow in uploader " << IpToStr(GetHostIp()) << ". Terminating connection" << verb.flush;
 			Close();
 			return;
 		}
@@ -103,7 +103,7 @@ void Uploader::OnReceive()
 		else throw request_error(msg_cant_parse);
 	}catch (request_error err)
 	{
-		verbose.Print("Refusing request from " + IpToStr(GetHostIp()) + ". Reason: " + err.msg);
+		verb.bas << "Refusing request from " << IpToStr(GetHostIp()) << ". Reason: " << err.msg << verb.flush;
 		char s[100];
 		strcpy(s, err.msg);
 		strcat(s, "\r\n\r\n");
@@ -274,7 +274,7 @@ bool Uploader::OnRequest()
 	
 	if(upfile.IsClosed()) {
 		if(!upfile.Open(lib_file.fullname)){
-			verbose.Fixme("Uploader cant open file " + lib_file.fullname);
+			verb.fix << "Uploader cant open file " << lib_file.fullname << verb.flush;
 			throw request_error(msg_internal_error);
 		}
 	}
@@ -335,7 +335,7 @@ void Uploader::Tic()
 	
 //	if(queue_pos && (last_time + settings.net.poll_max < time(0)) ) {
 	if(last_time + settings.net.poll_max < time(0) ) {
-		verbose.Print("Uploader wait limit: " + IpToStr(GetHostIp()));
+		verb.bas << "Uploader wait limit: " << IpToStr(GetHostIp()) << verb.flush;
 		ModifyPollFlags(0, POLLOUT);
 		Terminate();
 		assert(IsClosed());
@@ -354,8 +354,8 @@ void Uploader::Tic()
 void Uploader::StartUpload()
 {
 //	p_sharelin->AddToHistory(lib_file.Name(), GetHostIp());
-	verbose.Print("Sending range: " + itos64(left) + "-" + itos64(right) + " " + lib_file.Name() +
-		       " to " + IpToStr(GetHostIp()));
+	verb.bas << "Sending range: " << itos64(left) << "-" << itos64(right) << " " << 
+			lib_file.Name() << " to " << IpToStr(GetHostIp()) << verb.flush;
 	active = true;
 	bw_limit = false;
 	AsyncSocket::ModifyPollFlags(POLLOUT);
@@ -371,7 +371,7 @@ void Uploader::OnSend()
 	char* p_bulk = new char[bulk_size];
 	int n = upfile.Get(p_bulk, bulk_size);
 	if(n <= 0 ) {
-		verbose.Fixme("OnSend() upfile.get <= 0");
+		verb.fix << "OnSend() upfile.get <= 0" << verb.flush;
 		active = false;
 		Close();
 		return;
@@ -379,7 +379,7 @@ void Uploader::OnSend()
 	n = Send(p_bulk, n);
 	delete [] p_bulk;
 	if(n <= 0) {
-		verbose.Fixme("OnSend() send <= 0");
+		verb.fix << "OnSend() send <= 0" << verb.flush;
 		active = false;
 		Close();
 		return;

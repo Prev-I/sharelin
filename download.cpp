@@ -41,7 +41,6 @@
 #include "searchmanager.h"
 
 extern Settings settings;
-extern Verbose verbose;
 extern TrafManager traf_manager;
 extern SearchManager search_manager;
 
@@ -84,19 +83,23 @@ bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED
 	assert(!file_name.empty());
 	
 	return PartialFile::Create(file_name, sz);
-/*	try {
-		p_partial = new PartialFile(file_name, sz);
-	}
-	catch (...) {
-		return false;
-	}
-	return true;*/
 }
 	
+std::string Download::MapFileName()
+{
+	return settings.general.incomplete_folder + "/inf/" + file_name + ".map";
+}
+
+std::string Download::TigerFileName()
+{
+	return settings.general.incomplete_folder + "/inf/" + file_name + ".tt";
+}
+
 bool Download::Load(const std::string& fname)
 {
-	if(!PartialFile::Open(fname, AsyncFile::WRITE)) return false;
-	
+	if(!PartialFile::Open(fname, AsyncFile::READ | AsyncFile::WRITE)) return false;
+	//if(FileMap::Load(FileMapName(), AsyncFile::Size()))
+	//	verbose.Print("FileMap
 	file_name = fname;
 	
 	if(fname.find("sha1_") == 0) sha1.SetFromBase32(fname.substr(5));
@@ -173,10 +176,10 @@ HashED2K Download::GetED2K()
 
 void Download::Start()
 {
-	verbose.Print("Starting download of: " + file_name);
+	verb.bas << "Starting download of: " + file_name << verb.flush;
 	//verbose.Print("SHA1: " + sha1.GetBase32());
-	verbose.Print("Names: " + itos(names.size()));
-	verbose.Print("Sources: " + itos(sources.size()));
+	verb.bas << "Names: " << itos(names.size()) << verb.flush;
+	verb.bas << "Sources: " << itos(sources.size()) << verb.flush;
 	status = ACTIVE;
 	if(!Complete()) {
 		ConnectSources();
@@ -211,7 +214,7 @@ void Download::ConnectSources()
 		}
 		else i++;
 	}
-	verbose.Print(itos(count) + " downloader(s) created");
+	verb.bas << itos(count) << " downloader(s) created" << verb.flush;
 }
 
 void Download::AddSource(const SourceHost& src)
@@ -262,7 +265,7 @@ void Download::Tic()
 		}
 	
 		if(!Complete() && period_connect_sources.Set()) {
-			verbose.Print("Creating more downloaders.");
+			verb.bas << "Creating more downloaders." << verb.flush;
 			ConnectSources();
 		}
 	
@@ -296,13 +299,12 @@ void Download::Tic()
 				assert(sources.find((*i)->Address()) != sources.end());
 				const SourceHost& src = sources[(*i)->Address()];
 				if(!src.hubs.empty()) {
-					verbose.PrintAdv("Failed to connect to " + 
-							AddrToStr(src.address) + 
-							" to download file. Pushing.");
+					verb.adv << "Failed to connect to " << AddrToStr(src.address) <<
+							" to download file. Pushing." << verb.flush;
 					p_downloadmgr->RequestPush(src.guid, *src.hubs.begin());
 				}
 			}
-			verbose.PrintDev("TIC: Deleting downloader " + IpToStr((*i)->GetHostIp()));
+			verb.dev << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 			
 			mx_data.Lock();
 			DetachDownloader(*i);
@@ -398,8 +400,8 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		  Downloader::Count() < settings.net.max_downloads &&
 		  !Complete()) 
 		{
-			verbose.PrintAdv("Connected to " + AddrToStr(i->first) + " indirectly. IP: " +
-					IpToStr(p_askt->GetHostIp()));
+			verb.adv << "Connected to " << AddrToStr(i->first) << " indirectly. IP: " <<
+					IpToStr(p_askt->GetHostIp()) << verb.flush;
 			i->second.downloads++;
 			Downloader* p = new Downloader(this, i->first, p_askt);
 			MLock lock_net(mx_net);
@@ -439,7 +441,7 @@ void Download::OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 of
 	if(status != ACTIVE || PartialFile::Complete()) return;
 	
 	if(AsyncFile::Size() == 0) {
-		verbose.Fixme("Download::OnReceived: got some data, but file size is unknown. Dropping.");
+		verb.fix << "Download::OnReceived: got some data, but file size is unknown. Dropping." << verb.flush;
 		return;
 	}
 	assert(Write(buf, offset, len, total) > 0);
@@ -460,7 +462,7 @@ void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
 		nodes += pwr;
 	}
 	
-	verbose.PrintDev("Got tiger tree. Nodes:" + itos(len/24) + " c_height:" + itos(height) + " c_nodes:" + itos(nodes));
+	verb.dev << "Got tiger tree. Nodes:" << itos(len/24) << " c_height:" << itos(height) << " c_nodes:" << itos(nodes) << verb.flush;
 	
 	assert(Size() > 0);
 	
@@ -472,11 +474,11 @@ void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
 	std::cout << tiger.Validate() << std::endl;
 	assert(ttr.IsEmpty() == false);
 	if(memcmp(p_buf, ttr.Get(), 24) || !tiger.Validate()) {
-		verbose.Fixme("Tiger tree is invalid");
+		verb.fix << "Tiger tree is invalid" << verb.flush;
 		//tiger_tree.Clear();
 		return;
 	}
-	verbose.PrintDev("Tiger tree is valid");
+	verb.dev << "Tiger tree is valid" << verb.flush;
 	PrintHex(ttr.Get(), 24);
 	SetTigerTree(tiger);
 }

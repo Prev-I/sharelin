@@ -49,7 +49,7 @@ void TelnetClient::ShowPromt()
 void TelnetClient::OnCommand_SET(ui::Command rq)
 {
 	if(rq.Has(ui::key_verb))
-		verbose.SetLevel(rq.GetInt(ui::key_verb));
+		verb.SetLevel(rq.GetInt(ui::key_verb));
 }
 
 void TelnetClient::ProceedRequest(ui::Command rq)
@@ -57,7 +57,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	const std::string cmd = rq.GetCommand();
 	if(cmd == ui::key_set) {
 			if(rq.Has(ui::key_verb))
-				verbose.SetLevel(rq.GetInt(ui::key_verb));
+				verb.SetLevel(rq.GetInt(ui::key_verb));
 	}
 	else if (cmd == ui::key_statistics) {
 		SendString("Uptime: " + itos(time(0) - statistics.time_started) + "s\r\n");

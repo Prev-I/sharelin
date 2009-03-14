@@ -21,10 +21,10 @@
 #include "g2node.h"
 #include "lib.h"
 #include "netmanager.h"
+#include "verbose.h"
 
 extern NetManager net_manager;
 extern Settings settings;
-extern Verbose verbose;
 extern NodeInfo local_node_info;
 
 
@@ -48,27 +48,27 @@ void Hasher::Start(int t)
 }
 void Hasher::Stop()
 {
-	verbose.Fixme("Canceling hasher");
+	verb.fix << "Canceling hasher" << verb.flush;
 	Thread::Cancel();
 	Thread::Wait();
-	verbose.Fixme("Hasher canceled");
+	verb.fix << "Hasher canceled" << verb.flush;
 	finished = time(0);
 }
 
 bool Hasher::SyncFiles()
 {
-	verbose.Print("Synchronizing cache file structure");
+	verb.bas << "Synchronizing cache file structure" << verb.flush;
 	//find all files from shared folders
 	std::set<std::string> allfiles;
 	for(int i = 0; i < settings.lib.folders.size(); i++)
 		FindFiles(settings.lib.folders[i], allfiles, true, 1);
 	
-	verbose.Print("Total shared files: " + itos(allfiles.size()));
+	verb.bas << "Total shared files: " + itos(allfiles.size()) << verb.flush;
 	//gather all file names from cache
 	SharedCache* p_cache = p_lib->p_cache;
 	std::set<std::string> cachefiles;
 	
-	verbose.Print("Comparing file lists");
+	verb.bas << "Comparing file lists" << verb.flush;
 	MLock lock(p_lib->mx_cache);
 	p_cache->GetFileNames(cachefiles);
 	std::vector<std::string> files_to_remove;
@@ -80,10 +80,10 @@ bool Hasher::SyncFiles()
 			allfiles.erase(p);
 	}
 	
-	verbose.Print("Files to remove: " + itos(files_to_remove.size()));
+	verb.bas << "Files to remove: " <<  itos(files_to_remove.size()) << verb.flush;
 	for(int i = 0; i < files_to_remove.size(); i++)
 		p_cache->RemoveByName(files_to_remove[i]);
-	verbose.Print("Files to add: " + itos(allfiles.size()));
+	verb.bas << "Files to add: " << itos(allfiles.size()) << verb.flush;
 	for(std::set<std::string>::iterator i = allfiles.begin(); i != allfiles.end(); i++) 
 		p_cache->Add(*i);
 	
@@ -94,7 +94,7 @@ bool Hasher::HashCache()
 {
 	SharedCache* p_cache = p_lib->p_cache;
 	uint32 timestamp = time(0);
-	verbose.Print("Hashing");
+	verb.bas << "Hashing" << verb.flush;
 	
 	bool cache_changed = false;
 	for(;;) {
@@ -110,14 +110,14 @@ bool Hasher::HashCache()
 		
 		FileInfo fi;
 		fi.fullname = fname;
-		verbose.Print("Hashing: " + fname);
+		verb.bas << "Hashing: " << fname << verb.flush;
 		time_t tm_start = time(0);
 		
 		if(HashFile(fi.fullname.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
 			time_t tm_delay = time(0) - tm_start;
 			if(tm_delay == 0) tm_delay = 1;
-			verbose.Print("Hashing of " + fname + " finished. Rate: " + 
-					HumanReadable(fi.size / tm_delay) + "ps");
+			verb.bas << "Hashing of " << fname << " finished. Rate: " << 
+					HumanReadable(fi.size / tm_delay) + "ps" << verb.flush;
 			fi.hashed = time(0);
 			p_lib->mx_cache.Lock();
 			p_cache->Add(fi);
@@ -137,7 +137,7 @@ bool Hasher::HashCache()
 
 void Hasher::Run() 
 {
-	verbose.Print("Hasher started");
+	verb.bas << "Hasher started" << verb.flush;
 	bool changed = false;
 	switch( task ) {
 		case SYNC_FILES:
@@ -154,8 +154,8 @@ void Hasher::Run()
 		UpdateLib();
 	}
 	
-	verbose.Print("Hashing finished");
-	verbose.Print("Hasher is shutting down");
+	verb.bas << "Hashing finished" << verb.flush;
+	verb.bas << "Hasher is shutting down" << verb.flush;
 	finished = time(0);
 }
 
@@ -183,9 +183,9 @@ void Lib::Start()
 	}
 	else {
 		if(settings.lib.folders.empty())
-			verbose.Print("No folders in sharelin.conf. Please add some.");
+			verb.bas << "No folders in sharelin.conf. Please add some." << verb.flush;
 		else 
-			verbose.Print("lib.dat not found. Hashing folders.");
+			verb.bas << "lib.dat not found. Hashing folders." << verb.flush;
 	}
 	
 	p_hasher->Start(Hasher::FULL_SCAN);
@@ -273,7 +273,7 @@ QueryHit MakeHit(const FileInfo& fi, byte interest)
 void Lib::Tic()
 {
 	if(p_hasher->Finished() && (p_hasher->Finished() + 60*60 < time(0)) ) {
-		verbose.Print("Starting hasher");
+		verb.bas << "Starting hasher" << verb.flush;
 		p_hasher->Start(Hasher::FULL_SCAN);
 	}
 }
@@ -285,7 +285,7 @@ void Lib::Find(const Packet_Q2& q2, std::vector<QueryHit>& hits)
 //		std::cout << "." << std::flush;
 		FileInfo fi;
 		if(UrnSearch(q2.urns, fi)) {
-			verbose.Print("URN match: " + fi.fullname);
+			verb.bas << "URN match: " << fi.fullname << verb.flush;
 			hits.push_back(MakeHit(fi, q2.interest));
 			return;
 		}

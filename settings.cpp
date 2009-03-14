@@ -114,7 +114,7 @@ bool Settings::Load()
 {
 	
 	if(!IsFileExists(config_file.c_str())) {
-		verbose.Print(config_file + " not found. It will be created with default settings. You should tweak it manually.");
+		verb.bas << config_file << " not found. It will be created with default settings. You should tweak it manually." << verb.flush;
 		Save(config_file);
 		return true;
 	}

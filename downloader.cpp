@@ -24,7 +24,6 @@
 #include "downloader.h"
 #include <string.h>
 
-extern Verbose verbose;
 extern Settings settings;
 extern TrafManager traf_manager;
 
@@ -102,7 +101,7 @@ void Downloader::OnClose(int err)
 
 void Downloader::OnConnect()
 {
-	verbose.Print("Downloader connected: " + AddrToStr(address));
+	verb.bas << "Downloader connected: " + AddrToStr(address) << verb.flush;
 //	p_download->OnIdleDownloader(this);
 	status = IDLE;
 }
@@ -183,10 +182,10 @@ void Downloader::OnReceive()
 				if(queued) {
 					str_busy += " Waiting in queue " + itos(queue.pos) + 
 							" of " + itos(queue.total);
-					verbose.Print(str_busy);
+					verb.bas << str_busy << verb.flush;
 				}
 				else {
-					verbose.Print(str_busy);
+					verb.bas << str_busy << verb.flush;
 					Terminate(BUSY);
 				}
 			}
@@ -198,8 +197,8 @@ void Downloader::OnReceive()
 	else {
 		int left = length - buffer.Size();
 		if(received > left) {
-			verbose.Fixme("Received more than need. Need: " + 
-					itos(left) + " got: " + itos(received));
+			verb.bas << "Received more than need. Need: " <<
+					itos(left) << " got: " << itos(received) << verb.flush;
 			Terminate(ERROR);
 			return;
 		}
@@ -250,7 +249,7 @@ int Downloader::ProcessReply()
 	
 	int reply_code;
 	if(sscanf(lines[0].c_str(), "HTTP/1.1 %d", &reply_code) < 1) {
-		verbose.Fixme("Bad reply: " + lines[0]);
+		verb.fix << "Bad reply: " << lines[0] << verb.flush;
 		return -1;
 	}
 	
@@ -296,7 +295,7 @@ int Downloader::ProcessReply()
 		if(i->find("X-PerHost:") == 0) {
 			unsigned int n = 0;
 			if (sscanf(i->c_str(), "X-PerHost: %d", &n) <= 0) {
-				verbose.Fixme("Bad reply: " + *i);
+				verb.fix << "Bad reply: " << *i << verb.flush;
 				return -1;
 			}
 			
@@ -347,7 +346,7 @@ int Downloader::ProcessReply()
 		if(i->find("Content-Range: bytes=") == 0) {
 			int64 left, right;
 			if(sscanf(i->c_str(), "Content-Range: bytes=%llu-%llu/%llu", &left, &right, &total) < 3){
-				verbose.Fixme("Bad reply: " + *i);
+				verb.fix << "Bad reply: " << *i << verb.flush;
 				return -1;
 			}
 			
@@ -363,12 +362,12 @@ int Downloader::ProcessReply()
 		if(!get_tiger) {
 		 	if(offset != send_offset || length != send_length) {
 				if(!p_download->IsRequiredRange(send_offset, send_length)) {
-					verbose.PrintAdv("Host " + IpToStr(GetHostIp()) + 
-							" wants to sent range that is not required");
+					verb.adv << "Host " << IpToStr(GetHostIp()) << 
+							" wants to sent range that is not required" << verb.flush;
 					return -1;
 				}
-				verbose.PrintAdv("Host " + IpToStr(GetHostIp()) + 
-						" is sending not requested but required range");
+				verb.adv << "Host " << IpToStr(GetHostIp()) <<
+						" is sending not requested but required range" << verb.flush;
 				offset = send_offset;
 				length = send_length;
 /*				std::cout << "Bad range. Need: " << offset << "-" << 
@@ -378,7 +377,7 @@ int Downloader::ProcessReply()
 				return -1;
 				*/
 			}
-			verbose.Print("Getting: " + itos64(offset) + "-" + itos64(offset + length - 1), Verbose::ALL);
+			verb.all << "Getting: " << itos64(offset) << "-" << itos64(offset + length - 1) << verb.flush;
 		}
 	}
 	
@@ -499,7 +498,7 @@ void Downloader::Tic()
 		 }
 	}
 	else if(last_time + 15 < time(0)) {
-		verbose.Print("Downloader stalled: " + IpToStr(GetHostIp()));
+		verb.bas << "Downloader stalled: " << IpToStr(GetHostIp()) << verb.flush;
 		//p_download->Detach(this, ERROR);
 		Terminate(TIMEOUT);
 	}

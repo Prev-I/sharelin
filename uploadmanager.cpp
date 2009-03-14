@@ -25,7 +25,6 @@
 #include "uploader.h"
 
 extern Settings settings;
-extern Verbose verbose;
 extern TrafManager traf_manager;
 
 UploadManager::UploadManager()
@@ -130,7 +129,7 @@ bool UploadManager::PrecreateUploader()
 	if(queue_size < settings.net.queue_size) { //TODO max_queued can be == 0
 		if(queue_size || active == max_active || !traf_manager.AllowUpload()) {
 			queue_size++;
-			verbose.Print("Uploader queued. Queue size: " + itos(queue_size));
+			verb.bas << "Uploader queued. Queue size: " <<  itos(queue_size) << verb.flush;
 		}
 		return true;
 	}

@@ -23,8 +23,8 @@
 #include "filemap.h"
 #include <boost/shared_ptr.hpp>
 #include <fcntl.h>
+#include "tigertree.h"
 
-class TigerTree;
 class Download;
 
 struct PartialFileError {};
@@ -33,7 +33,7 @@ struct PartialFileError {};
 class PartialFile: protected AsyncFile, public virtual FileMap
 {
 	friend class PFThread;
-	TigerTree* p_tiger;
+	TigerTree tiger;
 	bool complete;
 	void Validate(int64 offset, int64 length);
 	Mutex mx;

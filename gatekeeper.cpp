@@ -23,10 +23,10 @@
 #include "settings.h"
 #include "downloadmanager.h"
 #include "uploadmanager.h"
+#include "verbose.h"
 
 const int MAX_CONNECTIONS = 50;
 
-extern Verbose verbose;
 extern Settings settings;
 extern UploadManager upload_manager;
 extern DownloadManager download_manager;
@@ -80,7 +80,7 @@ void Speaker::OnReceive()
 		std::string str(buf, n);
 		size_t pos = str.find(":");
 		if(pos != std::string::npos && pos + 1 + 16 * 2 <= str.size()) {
-			verbose.Print("Indirect connection established from " + IpToStr(GetHostIp()));
+			verb.bas << "Indirect connection established from " + IpToStr(GetHostIp()) << verb.flush;
 			Receive(buf, n);
 			GUID guid;
 			HexToBin(str.substr(pos + 1, 16 * 2), guid.bytes);
@@ -88,17 +88,17 @@ void Speaker::OnReceive()
 		}
 	}
 	else if(strncmp(buf, "GET ", 4) == 0 ) {
-		verbose.Print("Recieved GET request from " + IpToStr(GetHostIp()));
+		verb.bas << "Recieved GET request from " + IpToStr(GetHostIp()) << verb.flush;
 		p_gk->OnGET(this);
 	}
 	else if(strncmp(buf, "HEAD ", 5) == 0) {
-		verbose.Print("Recieved GET request from " + IpToStr(GetHostIp()));
+		verb.bas << "Recieved GET request from " + IpToStr(GetHostIp()) << verb.flush;
 		p_gk->OnHEAD(this);
 	}
 //			std::string s = "HTTP/1.1 503 Too many uploaders\r\n\r\n";
 	else {
-		verbose.Print("Failed to parse request.");
-		verbose.Print(std::string(buf, n));
+		verb.bas << "Failed to parse request." << verb.flush;
+		verb.bas << std::string(buf, n) << verb.flush;
 	}
 	
 	Close(); //If request handlers haven't assigned this socket.
@@ -153,7 +153,7 @@ void Gatekeeper::OnAccept(int skt)
 		Speaker* p = new Speaker(this);
 		p->Accept(skt);
 		speakers.push_back(p);
-		verbose.Print("Accepted incomming connection from " + IpToStr(p->GetHostIp()));
+		verb.bas << "Accepted incomming connection from " << IpToStr(p->GetHostIp()) << verb.flush;
 	}
 	else 
 		DropConnection(skt);
@@ -179,12 +179,12 @@ Gatekeeper::Gatekeeper()
 bool Gatekeeper::Start()
 {
 	if( !Bind(settings.net.listen_port) ) {
-		verbose.Fixme("Bind failed.");
+		verb.bas << "Bind failed." << verb.flush;
 		exit(1);
 	}
 	
 	if( !Listen(5) ){
-		verbose.Fixme("Listen failed.");
+		verb.fix << "Listen failed." << verb.flush;
 		exit(1);
 	}
 	

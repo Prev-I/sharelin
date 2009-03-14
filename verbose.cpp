@@ -15,52 +15,10 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
-
-#include <fstream>
-#include "misc.h"
+#include <iostream>
 #include "verbose.h"
-#include "thread.h"
 
-void Verbose::SetLevel(int n){
-	level = n;
-}
-
-Verbose::Verbose(int lev)
-{
-	level = lev;
-	log.open("sharelin.log", std::ios::out);
-	if(!log.good()) {
-		std::cout << "Can't open sharelin.log" << std::endl;
-	}
-}
-
-void Verbose::PrintAdv(const std::string& s)
-{
-	Print(s, ADV);
-}
-void Verbose::PrintDev(const std::string& s)
-{
-	Print(s, DEV);
-}
-/*void Verbose::GetHistory(std::vector& vec)
-{
-	MLock lock(mx);
-}
-*/
-void Verbose::Print(std::string s, int n)
-{
-	MLock lock(mx);
-	if(n <= level) {
-		std::cout << GetTimestamp();
-		std::cout << s << std::endl << std::flush;
-//		history.push(GetTimestamp() + s);
-//		if(history.size() == 300)
-//			history.pop();
-	}
-	if(n <= 3) 
-		if(log.good()) log << GetTimestamp() << s << std::endl;
-}
-std::string GetTimestamp(){
+std::string Timestamp(){
 	time_t rawtime;
   	struct tm * timeinfo;
   	char buffer [80];
@@ -73,11 +31,28 @@ std::string GetTimestamp(){
   	//std::cout << buffer ;
 }
 
-void Verbose::Fixme(std::string s, std::string f){
-	if(f == "")
-		std::cout << "FIXME: " << s << std::endl << std::flush;
-	else
-		std::cout << "FIXME: " << f << "(): " << s << std::endl << std::flush;
-	if(log.good()) log << "FIXME: " << s << " " << f << std::endl;
-	
+bool Verbose::Open(const std::string& fname)
+{
+	fout.open(fname.c_str(), std::ios::out);
+	return fout.good();
+}
+
+void Verbose::OnData(const std::string& data, int lev) 
+{
+	MLock lock(mx);
+	if(fout.good()) fout << Timestamp() << data << std::endl;
+	if(lev <= level) std::cout << Timestamp() << data << std::endl;
+}
+
+Verbose::Verbose(const std::string& fname): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME") 
+{
+	Open(fname);
+}
+
+VerboseLevel& VerboseLevel::operator<<(const VerboseFlush& f)
+{
+	MLock lock(mx);
+	p_verbose->OnData(prefix + buffer, level);
+	buffer.clear();
+	return *this;
 }

@@ -18,33 +18,61 @@
 
 #ifndef VERBOSE_H
 #define VERBOSE_H
-#include <string>
-#include "thread.h"
+#include <sstream>
 #include <fstream>
-#include <vector>
+#include "thread.h"
+#include <string>
 
+std::string Timestamp();
+	
 class Verbose;
 
-class Verbose {
+struct VerboseFlush{};
+
+class VerboseLevel {
+	std::string buffer;
+	Verbose* p_verbose;
 	int level;
+	std::string prefix;
 	Mutex mx;
-	Mutex mx_log;
-	std::fstream log;
-	void AppendLog(std::string s);
-//	std::queue<std::string> history;
 
 public:
-	enum Level {NONE=0, BASIC=1, ADV=2, DEV=3, ALL=4};
-	
-	void SetLevel(int n);
-	void Print(std::string s, int n = 1);
-	void PrintDev(const std::string& s);
-	void PrintAdv(const std::string& s);
-	void Fixme(std::string s, std::string f = "");
-//	void GetHistory(std::vector& vec);
-	Verbose(int lev = 1);
+	VerboseLevel(Verbose* p, int n, const std::string& s = ""): p_verbose(p), level(n), prefix(s) {}
+	template <typename T> VerboseLevel& operator<<(const T& data)
+	{
+		MLock lock(mx);
+		std::stringstream s;
+		s << data;
+		buffer += s.str();
+		return *this;
+	}
+	VerboseLevel& operator<<(const VerboseFlush& f);
 };
 
-std::string GetTimestamp();
+class Verbose {
+	friend class VerboseLevel;
+	void OnData(const std::string& data, int lev);
+	
+	std::ofstream fout;
+	int level;
+	Mutex mx;
+	
+public:
+	VerboseFlush flush;
+	Verbose(): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME") {}
+	Verbose(const std::string& fname);
+	void SetLevel(int n) { level = n; }
+	bool Open(const std::string& fname); 
+	void Close() { fout.close(); }
+	VerboseLevel bas;
+	VerboseLevel adv;
+	VerboseLevel dev;
+	VerboseLevel all;
+	VerboseLevel fix;
+};
+
+
 
 #endif //VERBOSE_H
+
+extern Verbose verb;

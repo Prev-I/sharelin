@@ -1,16 +1,17 @@
 #include "link.h"
 #include "remoteui.h"
 #include <cstring>
+#include "verbose.h"
 
 bool UIServer::Start(int port) 
 {
 	if(!Bind(port)) {
-		verbose.Print("Can't bind to port: " + itos(port));
+		verb.bas << "Can't bind to port: " << itos(port) << verb.flush;
 		return false;
 	}
 	
 	if(!Listen(4)) {
-		verbose.Print("Listen failed");
+		verb.bas << "Listen failed" << verb.flush;
 		return false;
 	}
 	

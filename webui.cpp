@@ -214,7 +214,7 @@ bool WebUIClient::GetObject(const std::string& name)
 	//buffer_out.Clear();
 	if(!IsFileExists(name)) {
 		SendString("HTTP/1.1 404 Not found\r\n\r\n");
-		verbose.Fixme("Can't find file: " + name);
+		verb.fix << "Can't find file: " << name << verb.flush;
 		return false ;
 	}
 	
@@ -268,7 +268,7 @@ bool WebUIClient::HandleRequest()
 				return true;
 		}
 		else {
-			verbose.Fixme("WebUI: can't parse request");
+			verb.fix << "WebUI: can't parse request" << verb.flush;
 		}
 	}
 	

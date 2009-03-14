@@ -22,7 +22,7 @@
 #include "g2node.h"
 #include "settings.h"
 #include "netmanager.h"
-extern Verbose verbose;
+#include "verbose.h"
 extern Settings settings;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
@@ -72,7 +72,7 @@ bool HubCache::Start()
 			
 	}
 	
-	verbose.Print("Hub cache has " + itos(cache.size()) + " addresses");
+	verb.bas << "Hub cache has " << itos(cache.size()) << " addresses" << verb.flush;
 	
 	return true;
 }
@@ -386,7 +386,7 @@ void HubCache::UpdateQueryKey(const address4& addr, uint32 qkey)
 void HubCache::Remove(const address4& addr)
 {
 	MLock lock(mx_cache);
-	verbose.Print("Removing address: "+ AddrToStr(addr), Verbose::DEV);
+	verb.dev << "Removing address: " << AddrToStr(addr) << verb.flush;
 	cache.get<key_address>().erase(addr);
 }
 

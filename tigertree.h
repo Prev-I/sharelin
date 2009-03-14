@@ -67,9 +67,10 @@ public:
 	void Clear();
 	bool Save(const std::string& fname);
 	bool Load(const std::string& fname, int64 file_size);
-	int64 MinimalRange();
+	int64 MinimalRange() const;
 	bool IsValidRange(const char* fname, int64 offset, int64 length);
 	bool IsValidRange(int64 offset, int64 length, uint64* p_hash);
+	bool Empty() const;
 	~TigerTree();
 };
 

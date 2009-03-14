@@ -157,6 +157,8 @@ public:
 	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
 	bool IsRequiredRange(int64 offset, int64 length);
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
+	std::string MapFileName();
+	std::string TigerFileName();
 	
 };
 

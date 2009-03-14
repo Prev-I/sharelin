@@ -52,10 +52,10 @@ void Statistics::Enable()
 			if(name == key_total_upload) total_upload = atoi(value.c_str());
 			else if(name == key_max_uptime) max_uptime = atoi(value.c_str());
 		}
-		verbose.Print("Statistics enabled");
+		verb.bas << "Statistics enabled" << verb.flush;
 	}
 	else 
-		verbose.Print("Statistics disabled");
+		verb.bas << "Statistics disabled" << verb.flush;
 }
 
 void Statistics::Save()
@@ -65,7 +65,7 @@ void Statistics::Save()
 	
 	std::ofstream f(settings.general.stats_file.c_str());
 	if( !f.good() ) {
-		verbose.Fixme("Statistics::Save !f.good()");
+		verb.fix << "Statistics::Save !f.good()" << verb.flush;
 		return;
 	}
 	f << key_total_upload << " " << total_upload << std::endl;

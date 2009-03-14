@@ -38,7 +38,7 @@
 
 Settings settings;
 Statistics statistics;
-Verbose verbose;
+Verbose verb;
 HubCache hub_cache;
 DownloadManager download_manager;
 NetManager net_manager;
@@ -62,7 +62,8 @@ int Run();
 int main(int argc, char *argv[]){
 	signal (SIGPIPE, SIG_IGN);
 	signal (SIGINT, Shutdown);
-	verbose.SetLevel(2);
+	verb.Open("sharelin.log");
+	verb.SetLevel(2);
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) {
 		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) {
@@ -75,20 +76,20 @@ int main(int argc, char *argv[]){
 		}
 		if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) {
 			daemon = true;
-			verbose.SetLevel(0);
+			verb.SetLevel(0);
 		}
 		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) {
 			if( i == argc - 1 ) {
 				std::cout << "Use -v n, where n -- verbose level";
 				return 1;
 			}
-			verbose.SetLevel(atoi(argv[++i]));
+			verb.SetLevel(atoi(argv[++i]));
 		}
 	}
 	
 	if(daemon)
 		if(fork()>0) return 0;
-	verbose.Print("Starting Sharelin");
+	verb.bas << "Starting Sharelin" << verb.flush;
 	return Run();
 }
 
@@ -103,14 +104,14 @@ void Shutdown(int n)
 void CheckDir(const std::string dir)
 {
 	if(!opendir(dir.c_str())) {
-		verbose.Print(dir + " dir does not exist. Creating.");
+		verb.bas << dir << " dir does not exist. Creating." << verb.flush;
 		mkdir(dir.c_str(), S_IRWXU);
 	}
 }
 
 int Run()
 {
-	verbose.Print("Loading settings");
+	verb.bas << "Loading settings" << verb.flush;
 	settings.Load();
 	
 	statistics.Enable();
@@ -120,31 +121,31 @@ int Run()
 	local_node_info.address.ip = settings.net.listen_ip;
 	local_node_info.address.port = settings.net.listen_port;
 	
-	verbose.Print("Starting hub cache");
+	verb.bas << "Starting hub cache" << verb.flush;
 	hub_cache.Start();
 	
-	verbose.Print("Starting file lib");
+	verb.bas << "Starting file lib" << verb.flush;
 	lib.Start();
 	local_node_info.lib_status = lib.Status();
 	
-	verbose.Print("Starting net manager");
+	verb.bas << "Starting net manager" << verb.flush;
 	net_manager.Start();
 	
-	verbose.Print("Starting download manager");
+	verb.bas << "Starting download manager" << verb.flush;
 	download_manager.Start();
 	
-	verbose.Print("Starting gatekeeper");
+	verb.bas << "Starting gatekeeper" << verb.flush;
 	gatekeeper.Start();
 	
 //	ui_server.Start();
 	if(!settings.net.remote_ui_ranges.empty()) {
 		if( settings.net.webui_port ) {
-			verbose.Print("Starting web UI");
+			verb.bas << "Starting web UI" << verb.flush;
 			webui.Start(settings.net.webui_port);
 		}
 		
 		if( settings.net.telnet_port ) {
-			verbose.Print("Starting telnet");
+			verb.bas << "Starting telnet" << verb.flush;
 			telnet.Start(settings.net.telnet_port);
 		}
 		

@@ -20,6 +20,7 @@
 #include "thread.h"
 #include "types.h"
 struct FileMapError {};
+struct file_map_empty {};
 class FileMap {
 	friend class Download;
 	Mutex mx;

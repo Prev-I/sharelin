@@ -34,7 +34,6 @@
 extern Lib lib;
 extern NodeInfo local_node_info;
 extern Settings settings;
-extern Verbose verbose;
 extern HubCache hub_cache;
 extern Gatekeeper gatekeeper;
 extern SearchManager search_manager;
@@ -173,7 +172,7 @@ void NetManager::Tic()
 		}
 		
 		if(neighbors.empty()) {
-			verbose.Print("Hub list is empty. Please populate it manually and check that your internet connection works properly.");
+			verb.bas << "Hub list is empty. Please populate it manually and check that your internet connection works properly." << verb.flush;
 			active = false;
 			exit(0);
 		}
@@ -200,7 +199,7 @@ void NetManager::Tic()
 	//don't want to think about it now. If we have overflow, stupid handle it:
 	MLock lock_hist(mx_hubs_history);
 	while(hubs_history.size() > 10 * 1000) {
-		verbose.Fixme("Overflow in net manager");
+		verb.fix << "Overflow in net manager" << verb.flush;
 		hubs_history.erase(hubs_history.begin());
 	}
 }
@@ -253,11 +252,11 @@ void NetManager::OnPacketPUSH(const G2Packet& packet)
 	Packet_PUSH push(packet);
 	
 	if(push.guid != local_node_info.guid) {
-		verbose.Fixme("Pushed wrong guid");
+		verb.fix << "Pushed wrong guid" << verb.flush;
 		return;
 	}
 	
-	verbose.Print("Connecting to " + AddrToStr(push.address) + " by push request");
+	verb.bas << "Connecting to " << AddrToStr(push.address) << " by push request" << verb.flush;
 	
 	gatekeeper.Connect(push.address.ip, push.address.port, local_node_info.guid);
 }
@@ -271,7 +270,7 @@ void NetManager::UpdateKHL()
 		if((*i)->IsG2Mode()) count++;
 	if(count < 2) return;
 	
-	verbose.Print("Updating KHL", verbose.DEV);
+	verb.dev << "Updating KHL" << verb.flush;
 	for(i = neighbors.begin(); i != neighbors.end(); i++){
 		if( ! (*i)->IsG2Mode() ) continue;
 		Packet_KHL khl;
@@ -302,7 +301,7 @@ void NetManager::UpdateKHL()
 }
 
 void NetManager::UpdateLNI(){
-	verbose.Print("Updating LNI", verbose.DEV);
+	verb.dev << "Updating LNI" << verb.flush;
 	Packet_LNI lni;
 	lni.address = local_node_info.address;
 	lni.guid = local_node_info.guid;
@@ -382,12 +381,12 @@ void NetManager::OnPacketQA(const G2Packet& packet, RequestSender* p_sender)
 	}
 	
 	search_manager.OnQueryAcknowledge(qa, p_sender->Address());
-	verbose.Print("Hub " + AddrToStr(hub_addr) + " has acknowledged search operation", Verbose::DEV);
+	verb.dev << "Hub " << AddrToStr(hub_addr) << " has acknowledged search operation" << verb.flush;
 }
 
 void NetManager::OnPacketKHLR(const G2Packet& packet, RequestSender* p_sender)
 {
-	verbose.Print("UDP KHLR (" + AddrToStr(p_sender->Address()) + ")", Verbose::DEV);
+	verb.dev << "UDP KHLR (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
 	Packet_KHL khl;
 	khl.timestamp = time(0);
 
@@ -446,7 +445,7 @@ void NetManager::OnPacketPO(const G2Packet& packet)
 	Packet_PO po(packet);
 	if(po.relay) {
 		if(settings.net.direct_able == 0 && !direct) {
-			verbose.Print("We are able to accept UDP");
+			verb.bas << "We are able to accept UDP" << verb.flush;
 			direct = true;
 		}
 	}
@@ -460,10 +459,10 @@ bool NetManager::IsDirect()
 
 bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 {
-	if(dynamic_cast<G2Node*>(p_sender)) 
-		verbose.Print("TCP >> " + PacketName(packet.Type()) + " (" + AddrToStr(p_sender->Address()) + ")", Verbose::ALL);
+	/*if(dynamic_cast<G2Node*>(p_sender)) 
+		verb.all << "TCP >> " << PacketName(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
 	else 
-		verbose.Print("UDP >> " + PacketName(packet.Type()) + " (" + AddrToStr(p_sender->Address()) + ")", Verbose::ALL);
+		verb.all << "UDP >> " << PacketName(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;*/
 	
 //	if(p_packet->Type() != G2_PACKET_Q2) 
 //		p_packet->Show();
@@ -499,7 +498,7 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			break;
 		
 		default:
-			verbose.Print("FIXME: packet type " + PacketName(packet.Type()) + " not supported.");
+			verb.fix << "packet type " << PacketName(packet.Type()) << " not supported." << verb.flush;
 			//p_packet->Show();
 	}
 	

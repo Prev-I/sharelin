@@ -39,7 +39,7 @@ void ShowHex(const byte* buf, int len, bool new_line)
 	if(new_line) std::cout << std::endl;
 }
 
-int64 TigerTree::MinimalRange()
+int64 TigerTree::MinimalRange() const
 {
 	return minimal_range;
 }
@@ -293,6 +293,11 @@ bool TigerTree::Save(const std::string& fname)
 	}
 	close(f);
 	return true;
+}
+
+bool TigerTree::Empty() const
+{
+	return tree.empty();
 }
 
 bool TigerTree::Load(const std::string& fname, int64 file_size)

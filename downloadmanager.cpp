@@ -28,7 +28,6 @@
 #include "link.h"
 
 extern Settings settings;
-extern Verbose verbose;
 extern SearchManager search_manager;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
@@ -186,7 +185,7 @@ uint DownloadManager::CreateDownload(const Link& link)
 	}
 	
 	if(!p->Save()) 
-		verbose.Fixme("Failed to save download info");
+		verb.fix << "Failed to save download info" << verb.flush;
 	
 	
 	MLock lock(mx);
@@ -309,7 +308,7 @@ uint DownloadManager::CreateDownload(GUID guid, uint id)
 	}
 	*/
 	if(!p->Save()) 
-		verbose.Fixme("Failed to save download info");
+		verb.fix << "Failed to save download info" << verb.flush;
 	
 	
 	MLock lock(mx);
@@ -355,7 +354,7 @@ void DownloadManager::GetDownloadersInfo(std::vector<DownloaderInfo>& vec)
 
 void DownloadManager::Start()
 {
-	verbose.Print("Loading downloads");
+	verb.bas << "Loading downloads" << verb.flush;
 	std::set<std::string> files;
 	FindFiles(settings.general.incomplete_folder, files, false, 0);
 	//MLock lock(mx);
@@ -368,13 +367,13 @@ void DownloadManager::Start()
 	
 			p->Start();
 		} else {
-			verbose.Fixme("Can't create download for " + *i);
+			verb.fix << "Can't create download for " << *i << verb.flush;
 			delete p;
 		}
 
 	
 	}
-	verbose.Print(itos(downloads.size()) + " download(s) created.");
+	verb.bas << itos(downloads.size()) << " download(s) created." << verb.flush;
 		
 }
 
