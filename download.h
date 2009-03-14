@@ -154,7 +154,6 @@ public:
 	void OnSearchResults(const std::vector<SearchResult>& results);
 	void UpdateFileSize(int64 sz);
 	bool SetPreferredName(const std::string& str);
-	void OnFileMoved();
 	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
 	bool IsRequiredRange(int64 offset, int64 length);
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);

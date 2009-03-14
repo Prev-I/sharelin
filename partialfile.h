@@ -43,6 +43,7 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 	inline std::string InfPathName();
 	bool SaveMap();
 	int64 size;
+	bool moving;
 	
 public:
 	typedef boost::shared_ptr<PartialFile> Ptr;
@@ -62,6 +63,9 @@ public:
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
 	static void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
 	int MinimalRange() const;
+	void Move(const std::string& name);
+	bool Moving();
+	
 };
 
 #endif //PARTIALFILE_H

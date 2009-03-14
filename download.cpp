@@ -95,7 +95,7 @@ bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED
 	
 bool Download::Load(const std::string& fname)
 {
-	if(!PartialFile::Open(fname, O_WRONLY)) return false;
+	if(!PartialFile::Open(fname, AsyncFile::WRITE)) return false;
 	
 	file_name = fname;
 	
@@ -274,10 +274,11 @@ void Download::Tic()
 	
 		if(Complete() && Verified()) {
 			TerminateAllDownloaders();
-			PartialFile::Close();
+			//PartialFile::Close();
 			status = MOVING;
-			PartialFile::RequestMove(settings.general.incomplete_folder + "/" + file_name, 
-						 settings.general.complete_folder + "/" + GetName(), this);
+			Move(settings.general.complete_folder + "/" + GetName());
+			//PartialFile::RequestMove(settings.general.incomplete_folder + "/" + file_name, 
+			//			 settings.general.complete_folder + "/" + GetName(), this);
 		}
 	}
 	
@@ -359,7 +360,18 @@ void Download::Tic()
 		}
 		if(task) dl.BeginRequest();
 		else dl.Close();	
-	}		
+	}
+	
+	if(status == MOVING && !Moving()) { //moved
+		if(IsFileExists(DownloadInfoName(file_name) + ".inf"))
+			unlink((DownloadInfoName(file_name) + ".inf").c_str());
+		if(IsFileExists(DownloadInfoName(file_name) + ".tt"))
+			unlink((DownloadInfoName(file_name) + ".tt").c_str());
+		if(IsFileExists(DownloadInfoName(file_name) + ".map"))
+			unlink((DownloadInfoName(file_name) + ".map").c_str());
+		status = FINISHED;
+		PartialFile::Close();
+	}
 	//TRACE("UNLOCK in Tic()");
 
 	
@@ -431,19 +443,6 @@ void Download::OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 of
 		return;
 	}
 	assert(Write(buf, offset, len, total) > 0);
-}
-
-void Download::OnFileMoved()
-{
-	//TODO error handling
-	assert(status == MOVING);
-	if(IsFileExists(DownloadInfoName(file_name) + ".inf"))
-		unlink((DownloadInfoName(file_name) + ".inf").c_str());
-	if(IsFileExists(DownloadInfoName(file_name) + ".tt"))
-		unlink((DownloadInfoName(file_name) + ".tt").c_str());
-	if(IsFileExists(DownloadInfoName(file_name) + ".map"))
-		unlink((DownloadInfoName(file_name) + ".map").c_str());
-	status = FINISHED;
 }
 
 void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)

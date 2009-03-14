@@ -46,25 +46,20 @@ class PFThread: public Thread {
 	};
 	
 	struct reqMove {
-		reqMove(const std::string& from_, const std::string& to_, Download* p_download_) {
-			to = to_;
-			from = from_;
-			p_download = p_download_;
-		}
-		std::string to;
-		std::string from;
-		Download* p_download;
+		reqMove(PartialFile* p, const std::string& name_): p_partial(p), name(name_) {}
+		PartialFile* p_partial;
+		std::string name;
 	};
 	
 	Mutex mx;
 	std::list <reqValidation> lst_vreq;
-	std::list <reqMove> lst_movereq;
+	std::list <reqMove> lst_Movereq;
 	void Run();
 	bool started;
 
 public:
 	void RequestValidation(PartialFile* p_partial, int64 offset, int64 length);
-	void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
+	void RequestMove(PartialFile* p_partial, const std::string& name);
 	PFThread();
 	void Cancel(PartialFile* p);
 };
@@ -153,10 +148,15 @@ void PFThread::Run()
 			p_partial->requests--;
 			p_partial->OnRequestCompleted();
 		}
-		else if(!lst_movereq.empty()) {
-			reqMove req = lst_movereq.front();
-			lst_movereq.pop_front();
+		else if(!lst_Movereq.empty()) {
+			reqMove req = lst_Movereq.front();
+			lst_Movereq.pop_front();
 			mx.Unlock();
+			if(req.p_partial->AsyncFile::Rename(req.name))
+				std::cout << "MOVE OK" << std::endl;
+			else 
+				std::cout << "MOVE FAILED" << std::endl;
+			req.p_partial->moving = false;
 /*
 //ONLY WHILE TESTING. BEGIN *************************************************
 //Normally this phase is not needed. Tiger tree must guarantee that at 
@@ -177,17 +177,18 @@ if(result_sha1 != sha1) {
 }
 //ONLY WHILE TESTING. END ***************************************************
 */
-			verbose.PrintDev("PFThread: moving " + req.from + " to " + req.to);
-			rename(req.from.c_str(), req.to.c_str());
-			verbose.PrintDev("PFThread: moving " + req.from + " to " + req.to + " finished.");
-			req.p_download->OnFileMoved();
 		}
 		else
 			mx.Unlock();
 	}
 }
 
-void PFThread::RequestMove(const std::string& from, const std::string& to, Download* p_handler)
+bool PartialFile::Moving()
+{
+	return moving;
+}
+
+void PFThread::RequestMove(PartialFile* p_partial, const std::string& name)
 {
 	MLock lock(mx);
 	if(!started) {
@@ -195,12 +196,13 @@ void PFThread::RequestMove(const std::string& from, const std::string& to, Downl
 		Start();
 	}
 	
-	lst_movereq.push_back(reqMove(from, to, p_handler));
+	lst_Movereq.push_back(reqMove(p_partial, name));
 }
 
-void PartialFile::RequestMove(const std::string& from, const std::string& to, Download* p_handler)
+void PartialFile::Move(const std::string& name)
 {
-	pf_thread.RequestMove(from, to, p_handler);
+	moving = true;
+	pf_thread.RequestMove(this, name);
 }
 
 void PartialFile::Close()
@@ -214,6 +216,7 @@ PartialFile::PartialFile()
 {
 	p_tiger = 0;
 	requests = 0;
+	moving = false;
 	//size = 0;
 }
 
@@ -311,7 +314,7 @@ bool PartialFile::Create(const std::string& fname, int64 sz)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, O_CREAT | O_RDWR)) {
+	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AsyncFile::WRITE | AsyncFile::READ | AsyncFile::CREATE)) {
 		verbose.Fixme("can't create partial file");
 		return false;
 	}

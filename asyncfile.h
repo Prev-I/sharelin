@@ -27,8 +27,14 @@ class AsyncFile {
 	byte mode;
 	std::string file_name;
 	bool broken;
+	int ConvertMode(int m);
 	
 public:
+	static const int CREATE = 1;
+	static const int READ = 1 << 1;
+	static const int WRITE = 1 << 2;
+	
+	bool Rename(const std::string& name);
 	bool ChangeMode(int m);
 	AsyncFile();
 	bool Open(const std::string& fname, int m);
