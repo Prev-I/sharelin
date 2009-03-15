@@ -18,6 +18,14 @@
 #include <iostream>
 #include "verbose.h"
 
+const int MAX_LINES = 350;
+
+Verbose::History Verbose::GetHistory()
+{
+	MLock lock(mx);
+	return history;
+}
+
 std::string Timestamp(){
 	time_t rawtime;
   	struct tm * timeinfo;
@@ -42,6 +50,10 @@ void Verbose::OnData(const std::string& data, int lev)
 	MLock lock(mx);
 	if(fout.good()) fout << Timestamp() << data << std::endl;
 	if(lev <= level) std::cout << Timestamp() << data << std::endl;
+	
+	history.push_front(std::pair<int, std::string>(lev, Timestamp() + data));
+	
+	if(history.size() > MAX_LINES) history.pop_back();
 }
 
 Verbose::Verbose(const std::string& fname): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME") 

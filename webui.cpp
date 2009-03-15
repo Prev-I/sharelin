@@ -355,6 +355,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 	}
 		
 	else if (cmd == ui::key_upl) page += HtmlUploads();
+	else if (cmd == ui::key_log) page += HtmlVerboseHistory();
 	else if (cmd == ui::key_srch) {
 		if(request.Has(ui::key_show)) 
 			page += HtmlSearchResults(request.GetInt(ui::key_show));

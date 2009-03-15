@@ -155,6 +155,7 @@ bool OnTag(std::string key, std::string& out)
 	if(key == "current_settings") out = KeyCurrentSettings();
 	else if (key == "full_name") out = sharelin_full_name;
 	else if (key == "neighbors") out = KeyNeighbors();
+	else if (key == "verbose_history") out = HtmlVerboseHistory();
 	else if (key == "total_downloads") out = itos(download_manager.CountDownloads());
 	else if (key == "total_downloaders") out = itos(download_manager.CountDownloaders());
 	else if (key == "total_uploads") out = itos(upload_manager.CountUploads());
@@ -258,6 +259,36 @@ bool OnTag(std::string key, std::string& out)
 	else return "FIXME: unknown key: " + key;
 }
 */
+
+std::string HtmlVerboseHistory()
+{
+	const std::string colorBAS = "#000000";
+	const std::string colorADV = "#FF6600";
+	const std::string colorDEV = "#0000FF";
+	
+	html::Table tbl = FancyTable();
+	tbl.align = html::CENTER;
+	
+	Verbose::History hist = verb.GetHistory();
+	for(Verbose::History::iterator i = hist.begin(); i != hist.end(); i++) {
+		html::Row row;
+		std::string color;
+		switch(i->first) {
+			case 1: color = colorBAS; break;
+			case 2: color = colorADV; break;
+			case 3: color = colorDEV; break;
+			default: continue;
+		}
+		row.Add(html::Cell("<font color = " + color + ">" + i->second + "</b></font>"));
+		tbl.Add(row);
+	}
+	const std::string legend = "Verbose levels: <font color = " + colorBAS + ">Basic</font>, " + 
+			"<font color = " + colorADV + ">advanced</font>, " +
+			"<font color = " + colorDEV + ">developer</font>";
+	std::string out = "<H2 align = center>Log</H2> <div align=center>" + legend + "</div>";
+	return out + tbl.Get();
+}
+
 std::string HtmlDownloaders()
 {
 	std::vector<DownloaderInfo> dlrinf;

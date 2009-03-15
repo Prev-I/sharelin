@@ -52,6 +52,8 @@ void Download::SetHostMaxDownloaders(const address4& addr, int max)
 
 Download::~Download()
 {
+	PartialFile::Close();
+
 	assert(downloaders.empty());
 	search_manager.Remove(search_guid);
 }
@@ -374,7 +376,6 @@ void Download::Tic()
 		if(IsFileExists(DownloadInfoName(file_name) + ".map"))
 			unlink((DownloadInfoName(file_name) + ".map").c_str());
 		status = FINISHED;
-		PartialFile::Close();
 	}
 	//TRACE("UNLOCK in Tic()");
 

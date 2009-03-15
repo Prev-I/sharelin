@@ -50,6 +50,14 @@
 					</a>
 				</td>
 				
+				<td width = 20></td>
+				
+				<td align = center valign = bottom>
+					<a href = "/log" target = "main" onClick="top.status.location='blank.tpl';">
+						<img src = "/webui/img/log.png" border = 0>
+						<p><b>View log</b></p>
+					</a>
+				</td>
 			</tr>
 
 		</table>

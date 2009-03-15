@@ -245,8 +245,8 @@ int Downloader::ProcessReply()
 	SplitStr(reply_buf, lines, "\r\n");
 	
 	//if(reply_buf.find("X-Available-Ranges") != std::string::npos) {
-		std::cout << "REPLY: " <<IpToStr(GetHostIp()) << std::endl;
-		for(int i = 0; i < lines.size(); i++) std::cout << lines[i] << std::endl;
+		//std::cout << "REPLY: " <<IpToStr(GetHostIp()) << std::endl;
+		//for(int i = 0; i < lines.size(); i++) std::cout << lines[i] << std::endl;
 	//}
 	
 	int reply_code;
@@ -470,8 +470,8 @@ bool Downloader::BeginRequest()
 	
 	waiting_reply = true;
 	//if(requested == TIGER) {
-		std::cout << "SENDING" << std::endl;
-		std::cout << req;
+		//std::cout << "SENDING" << std::endl;
+		//std::cout << req;
 	//}
 	buffer.Clear();
 	SendString(req);

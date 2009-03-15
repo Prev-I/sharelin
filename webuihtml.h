@@ -23,6 +23,8 @@ std::string HtmlUploads();
 std::string HtmlSearches();
 std::string HtmlSearchResults(ID id);
 std::string HtmlRecentlyDownloaded();
+std::string HtmlVerboseHistory();
+
 
 class Template {
 	std::string tpl;

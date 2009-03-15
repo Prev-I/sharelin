@@ -4,6 +4,7 @@
 #include <iostream>
 bool Link::FromString(std::string url)
 {
+	std::cout << "ENCODED: " << url << std::endl;
 	url = DecodeURL(url);
 	std::cout << "DECODED: " << url << std::endl;
 	if(ToLower(url).find("ed2k://") == 0) return FromStringEd2k(url);

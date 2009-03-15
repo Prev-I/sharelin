@@ -22,6 +22,7 @@
 #include <fstream>
 #include "thread.h"
 #include <string>
+#include <list>
 
 std::string Timestamp();
 	
@@ -50,7 +51,14 @@ public:
 };
 
 class Verbose {
-	friend class VerboseLevel;
+friend class VerboseLevel;
+
+public:
+	typedef std::list <std::pair <int, std::string> > History;
+	
+private:
+	History history;
+	
 	void OnData(const std::string& data, int lev);
 	
 	std::ofstream fout;
@@ -58,6 +66,7 @@ class Verbose {
 	Mutex mx;
 	
 public:
+	History GetHistory();
 	VerboseFlush flush;
 	Verbose(): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME") {}
 	Verbose(const std::string& fname);
