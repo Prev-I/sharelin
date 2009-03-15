@@ -83,6 +83,7 @@ class Downloader: public AsyncSocket {
 	std::string file_name;
 	bool abort;
 	bool waiting_reply;
+	int retry_after;
 	//DownloadTask mytask;
 	Download* p_download;
 	Buffer buffer;

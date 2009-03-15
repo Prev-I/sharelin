@@ -68,6 +68,7 @@ void Downloader::Reset()
 
 Downloader::Downloader(Download* p, const address4& addr, AsyncSocket* p_askt)
 {
+	retry_after = 0;
 	instance_count++;
 	pushed = true;
 	address = addr;
@@ -81,6 +82,7 @@ Downloader::Downloader(Download* p, const address4& addr, AsyncSocket* p_askt)
 
 Downloader::Downloader(Download* p, const address4& addr)
 {
+	retry_after = 0;
 	instance_count++;
 	pushed = false;
 	Reset();
@@ -243,8 +245,8 @@ int Downloader::ProcessReply()
 	SplitStr(reply_buf, lines, "\r\n");
 	
 	//if(reply_buf.find("X-Available-Ranges") != std::string::npos) {
-		//std::cout << "REPLY:" << std::endl;
-		//for(int i = 0; i < lines.size(); i++) std::cout << lines[i] << std::endl;
+		std::cout << "REPLY: " <<IpToStr(GetHostIp()) << std::endl;
+		for(int i = 0; i < lines.size(); i++) std::cout << lines[i] << std::endl;
 	//}
 	
 	int reply_code;
@@ -324,6 +326,9 @@ int Downloader::ProcessReply()
 			std::cout << "URL: " << url_tiger << std::endl;
 		}
 */
+		if(i->find("Retry-After:") == 0) {
+				sscanf(i->c_str(), "Retry-After: %llu", &retry_after);
+		}
 		if(i->find("Content-Length:") == 0) {
 			//TODO first read Content-Length. Compare it against length member
 			if(reply_code == 200) {
@@ -465,8 +470,8 @@ bool Downloader::BeginRequest()
 	
 	waiting_reply = true;
 	//if(requested == TIGER) {
-		//std::cout << "SENDING" << std::endl;
-		//std::cout << req;
+		std::cout << "SENDING" << std::endl;
+		std::cout << req;
 	//}
 	buffer.Clear();
 	SendString(req);
@@ -491,13 +496,14 @@ void Downloader::Tic()
 	
 	if(queued) {
 		 if(queued + queue.poll_min + 3 < time(0))  {
+			last_time = time(0);
 			queued = false;
 			//idle = true;
 			//p_download->OnIdleDownloader(this);
 			status = IDLE;
 		 }
 	}
-	else if(last_time + 15 < time(0)) {
+	else if(last_time + 20 < time(0)) {
 		verb.bas << "Downloader stalled: " << IpToStr(GetHostIp()) << verb.flush;
 		//p_download->Detach(this, ERROR);
 		Terminate(TIMEOUT);

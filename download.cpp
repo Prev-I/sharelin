@@ -60,7 +60,7 @@ Download::Download(DownloadManager* p_dm)
 {
 	p_downloadmgr = p_dm;
 	id = GenID();
-	period_connect_sources.Set(30 * 1000); //30 sec
+	period_connect_sources.Set(10 * 1000); //10 sec
 	period_save.Set(60 * 1000); //1 minute
 	search_active = false;
 	search_timeline = 0;
@@ -202,7 +202,8 @@ void Download::ConnectSources()
 	std::map<address4, SourceHost>::iterator i;
 	MLock lock(mx_data);
 	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && !Complete();) {
-		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < i->second.max_downloads) {
+		//FIXME make nice multiple connections
+		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
 			i->second.downloads++;
 			
 			MLock lock_net(mx_net);
@@ -234,7 +235,8 @@ void Download::DetachDownloader(Downloader* p)
 {
 	assert(sources[p->Address()].downloads > 0);
 	sources[p->Address()].downloads--;
-	sources[p->Address()].try_after = 600 + time(0);
+	sources[p->Address()].try_after = time(0) + (p->retry_after ? p->retry_after : 180);
+	if(p->retry_after) verb.adv << AddrToStr(p->Address()) << " will retry download in " << p->retry_after << verb.flush;
 	//delete(p);
 }
 
