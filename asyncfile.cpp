@@ -63,6 +63,11 @@ bool AsyncFile::Open(const std::string& fname, int m)
 	return true;
 }
 
+int AsyncFile::Mode()
+{
+	return mode;
+}
+
 bool AsyncFile::ChangeMode(int m)
 {
 	//TODO clear TRUNC bit

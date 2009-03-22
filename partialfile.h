@@ -26,9 +26,40 @@
 #include "tigertree.h"
 
 class Download;
+class PartialFile;
 
 struct PartialFileError {};
 
+class FileFragment: public FileMapFragment {
+	PartialFile* p_file;
+	byte* data;
+	int data_offset;
+public:
+	FileFragment();
+	~FileFragment();
+	bool GetRange(uint64& offset, int length);
+	int Write(const byte* p_buf, int len);
+	
+};
+
+FileFragment::FileFragment()
+{
+	p_file = 0;
+	data = new byte[CHUNK_SIZE];
+	data_offset = 0;
+}
+
+int FileFragment::Write(const byte* p_buf, int len)
+{
+/*	while(len > 0 && cur_chunk <= last_chunk) {
+		int size = cur_chunk == last_chunk ? last_chunk_size : CHUNK_SIZE;
+		int space_left = size - data_offset;
+		int put_len = MIN(len, space_left);
+		assert(put_len);
+		memcpy(data + data_offset, p_buf, put_len);
+		len -= put_len;
+	}*/
+}
 
 class PartialFile: protected AsyncFile, public virtual FileMap
 {

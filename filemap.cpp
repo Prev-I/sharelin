@@ -21,42 +21,130 @@
 #include <errno.h>
 #include "verbose.h"
 #include "misc.h"
+#include <math.h>
 
-const int CHUNK_SIZE = 1024;
+class ChunksTree {
+	int height;
+	int nodes;
+	int bottom;
+	int tiger_last;
+	std::vector <ChunkState> tree;
+
+public:
+	void Init(int count);
+	void SetState(int nchunk, ChunkState status);
+	void UpdateNode(int node);
+	bool GetRandomChunk(int& nchunk);
+	void Print();
+	void SetTigerDepth(int n);
+	ChunkState Root();
+};
+
+ChunkState ChunksTree::Root()
+{
+	return tree[0];
+}
+
+void ChunksTree::SetTigerDepth(int n)
+{
+	tiger_last = pow(2, n);
+}
+
+void ChunksTree::Print() {
+	for(int i = 0; i < tree.size(); i++) {
+		ChunkState c = tree[i];
+		if(c == 0) continue;
+		std::cout << i << ":";
+		if(2*i+1 < tree.size() && tree[2*i+1])
+			std::cout << 2*i+1 << ":";
+		if(2*i+2 < tree.size() && tree[2*i+2])
+			std::cout << 2*i+2 << ":";
+		if(c & CS_VALID) std::cout << "V";
+		if(c & CS_INVALID) std::cout << "I";
+		if(c & CS_ACTIVE) std::cout << "A";
+		if(c & CS_EMPTY) std::cout << "E";
+		if(c & CS_FULL) std::cout << "F";
+		std::cout << " ";
+		
+	}
+}
+
+void ChunksTree::Init(int count) 
+{
+	height = 1;
+	for(int i = 1; i < count; i *= 2 ) height++; 
+	
+	nodes = 0;
+	for(int i = 1, j = 1; i <= height; i++, j *= 2) nodes += j;
+	
+	bottom = nodes / 2;//nodes % 2 ? (nodes + 1) / 2 : nodes / 2;
+	
+	tree.resize(nodes);
+	
+	for(int i = 0; i < nodes; i++) tree[i] = CS_NONE;
+}
+
+void ChunksTree::SetState(int nchunk, ChunkState status)
+{
+	tree[bottom + nchunk] = status;
+	UpdateNode((bottom + nchunk - 1) / 2);
+}
+
+void ChunksTree::UpdateNode(int node)
+{
+	ChunkState c1 = tree[2*node + 1];
+	ChunkState c2 = tree[2*node + 2];
+	ChunkState st = c1 | c2;
+	
+	//Drop NEEDVALIDATION if insufficient chunks to validate
+	if(node > tiger_last && ( (c1 & CS_FULL) && (c2 & CS_FULL) == 0)) 
+		st &= ~CS_FULL;
+	
+	tree[node] = st;
+	
+	if(node) UpdateNode((node - 1) / 2);
+}
+
+bool ChunksTree::GetRandomChunk(int& nchunk)
+{
+	int empty_mask = CS_EMPTY | CS_INVALID;
+	
+	if(tree[0] & empty_mask) {
+		int node = 0;
+		while(node < bottom) {
+			if((tree[2*node + 1] & empty_mask) && (tree[2*node + 2] & empty_mask)) 
+				node = 2*node + 1 + rand()%2;
+			else node = 2*node + (tree[2*node + 1] & empty_mask ? 1 : 2);
+		}
+		nchunk = node - bottom;
+		std::cout << nchunk << std::endl;
+		return true;
+	}
+	else {
+		std::cout << "No random chunk" << std::endl;
+		return false;
+	}
+}
 
 FileMap::FileMap() 
 {
-	p_datamap = 0;
-	p_validmap = 0;
-	map_size = 0;
-	pos = 0;
-	at_end = false;
+	p_tree = new ChunksTree;
 }
 
 bool FileMap::Empty()
 {
-	return p_datamap == 0;
+	return chunks.empty();
 }
 
 void FileMap::Init()
 {
-	assert(p_datamap == 0);
-	assert(p_validmap == 0);
-	
-	int size_bits = file_size / CHUNK_SIZE + (file_size % CHUNK_SIZE ? 1 : 0);
-	map_size = size_bits / 8 + (size_bits % 8 ? 1 : 0);
-	
-	assert(map_size);
-	
-	p_datamap = new byte[map_size];
-	memset(p_datamap, 0, map_size);
-	p_validmap = new byte[map_size];
-	memset(p_validmap, 0, map_size);
-	
-	if(size_bits % 8) {
-		p_datamap[map_size - 1] = 0xff << size_bits % 8;
-		p_validmap[map_size - 1] = 0xff << size_bits % 8;
-	}
+	chunks.resize(file_size / CHUNK_SIZE);
+	if(file_size % CHUNK_SIZE) chunks.push_back(Chunk(file_size % CHUNK_SIZE));
+
+	p_tree->Init(chunks.size());
+	for(int i = 0; i < chunks.size(); i++) 
+		UpdateChunk(i, CS_EMPTY);
+
 }
 void FileMap::Create(int64 sz)
 {
@@ -74,180 +162,104 @@ int64 FileMap::ChunkSize() const
 
 FileMap::~FileMap()
 {
-	if(p_datamap) delete[] p_datamap;
-	if(p_validmap) delete[] p_validmap;
-}
-
-bool FileMap::GetPresentBit(int64 offset /*bits*/)
-{
-	byte b = p_datamap[offset / 8];
-	return b & (1 << (offset % 8));
-}
-
-bool FileMap::GetValidBit(int64 offset /*bits*/)
-{
-	byte b = p_validmap[offset / 8];
-	return b & (1 << (offset % 8));
-}
-
-bool FileMap::AtEnd()
-{
-	if(Empty()) throw file_map_empty();
-	assert(map_size > 0);
-	return pos == map_size * 8;
-}
-
-void FileMap::ResetToBegin()
-{
-	MLock lock(mx);
-	pos = 0;
+	delete p_tree;
 }
 
 bool FileMap::Complete()
 {
-	if(Empty()) return false;
-	
-	MLock lock(mx);
-	for(int i = 0; i < map_size; i++) if(p_datamap[i] != 0xFF) return false;
-	
-	return true;
+	return p_tree->Root() & (CS_EMPTY | CS_INVALID | CS_ACTIVE) == 0;
 }
 
 bool FileMap::Verified()
 {
-	if(Empty()) return false;
-	
-	MLock lock(mx);
-	for(int i = 0; i < map_size; i++) if(p_validmap[i] != 0xFF) return false;
-	
-	return true;
+	return p_tree->Root() & CS_VALID;
 }
 
 bool FileMap::GetUnavailable(int64& offset, int64& length, int64 max_len)
 {
-	if(Empty()) return false;
+	int nchunk;
 	
-	MLock lock(mx);
+	if(!p_tree->GetRandomChunk(nchunk)) return false;
 	
-	assert(max_len >= CHUNK_SIZE * 8);
-		
-	int64 origin_pos = pos;
-	while(pos < map_size * 8 && GetPresentBit(pos)) pos++;
-	if(pos == map_size * 8) {
-		pos = 0;
-		while(pos < origin_pos && GetPresentBit(pos)) pos++;
-		if(pos == origin_pos) 
-			return false;
+	offset = nchunk * CHUNK_SIZE;
+	length = 0;
+	for(int j = 0; nchunk + j < chunks.size() && length <= max_len; j++) {
+		//chunks[i + j].state = CS_ACTIVE;
+		length += chunks[nchunk + j].size;
 	}
-	
-	int64 max_bits = max_len / CHUNK_SIZE;
-	
-	int64 len_bits = 0;
-	
-	while( (pos + len_bits < map_size * 8) && (len_bits < max_bits) && !GetPresentBit(pos + len_bits))
-		len_bits++;
-	
-	assert(len_bits);
-	
-	offset = pos * CHUNK_SIZE;
-	
-	if((pos + len_bits) * CHUNK_SIZE > file_size) length = file_size - offset;
-	else length = len_bits * CHUNK_SIZE;
-	
-	pos += len_bits;
-	
-	return true;
-}
 
-void FileMap::SetPresentBit(int64 offset /*bit*/, bool bpresent)
-{
-	//std::cout << "Validating bit: " << offset << std::endl;
-	if(bpresent) p_datamap[offset / 8] |= (1 << (offset % 8));
-	else p_datamap[offset / 8] &= ~(1 << (offset % 8));
-}
-
-void FileMap::SetValidBit(int64 offset /*bit*/)
-{
-	//std::cout << "Validating bit: " << offset << std::endl;
-	p_validmap[offset / 8] |= (1 << (offset % 8));
+	return length;
 }
 
 bool FileMap::IsValid(int64 offset, int64 len) 
 {
-	if(p_validmap == 0) return false;
-	int64 i = offset - offset % CHUNK_SIZE;
-	for(; i < offset + len; i += CHUNK_SIZE)
-		if(!GetValidBit(i / CHUNK_SIZE)) 
+	for(int i = offset / CHUNK_SIZE; i < (offset + len) / CHUNK_SIZE; i++)
+		if(chunks[i].state != CS_VALID)
 			return false;
 	return true;
 }
 bool FileMap::IsPresent(int64 offset, int64 len)
 {
-	if(p_datamap == 0) return false;
-	int64 i = offset - offset % CHUNK_SIZE;
-	for(; i < offset + len; i += CHUNK_SIZE)
-		if(!GetPresentBit(i / CHUNK_SIZE)) 
+	for(int i = offset / CHUNK_SIZE; i < (offset + len) / CHUNK_SIZE; i++)
+		if(chunks[i].state != CS_FULL)
 			return false;
 	return true;
 }
 
 void FileMap::SetValid(int64 offset, int64 len)
 {
-	if(Empty()) throw file_map_empty();
-	assert(len > 0);
-	
-	int64 start = offset / CHUNK_SIZE;
-	if(offset % CHUNK_SIZE) start++;
-	
-	int64 stop = (offset + len) / CHUNK_SIZE;
-	if(offset + len == file_size && (offset + len) % CHUNK_SIZE)
-		stop++;
-	
-	for(int64 i = start; i < stop; i++)
-		SetValidBit(i);
-}
-void FileMap::SetPresent(int64 offset, int64 len, bool bpresent)
-{
-	//std::cout << "VALIDATING: off: " << offset<< "  len: " << len << std::endl;
-	//if(offset + len >= file_size) return false;
-	//assert(p_datamap);
-	//assert(len >= CHUNK_SIZE);
-	if(Empty()) throw file_map_empty();
-	assert(len > 0);
-	int64 start = offset / CHUNK_SIZE;
-	if(offset % CHUNK_SIZE) start++;
-	
-	int64 stop = (offset + len) / CHUNK_SIZE;
-	if(offset + len == file_size && (offset + len) % CHUNK_SIZE)
-		stop++;
-	
-	for(int64 i = start; i < stop; i++)
-		SetPresentBit(i, bpresent);
+	int i = offset / CHUNK_SIZE;
+	if(offset % CHUNK_SIZE) i++;
+	while(len > 0) {
+		UpdateChunk(i, CS_VALID);
+		len -= chunks[i].size;
+		i++;
+	}
 	
 }
 
-void FileMap::SetToEnd()
+void FileMap::UpdateChunk(int nchunk, ChunkState st)
+{
+	chunks[nchunk].state = st;
+	p_tree->SetState(nchunk, st);
+}
+
+void FileMap::SetPresent(int64 offset, int64 len, bool bpresent)
+{
+	ChunkState st = bpresent ? CS_FULL : CS_EMPTY;
+	int i = offset / CHUNK_SIZE;
+	if(offset % CHUNK_SIZE) i++;
+	while(len > 0) {
+		UpdateChunk(i, st);
+		len -= chunks[i].size;
+		i++;
+	}
+}
+
+/*void FileMap::SetToEnd()
 {
 	MLock lock(mx);
 	pos = map_size * 8;
-}
+}*/
 
 int FileMap::CountMissingChunks() 
 {
 	int count = 0;
-	for(int i = 0; i < map_size * 8; i++)
-		if(!GetPresentBit(i)) count++;
+	for(int i = 0; i < chunks.size(); i++)
+		if(chunks[i].state == CS_EMPTY)
+			++count;
 	return count;
 }
 
-int FileMap::GetPos()
+/*int FileMap::GetPos()
 {
 	return pos;
-}
+}*/
 
 bool FileMap::Save(const std::string& fname)
 {
-	MLock lock(mx);
+	return true;
+/*	MLock lock(mx);
 	int f = open(fname.c_str(), O_WRONLY | O_CREAT);
 	if(f >= 0) {
 		fchmod(f, S_IRUSR | S_IWUSR);
@@ -257,7 +269,7 @@ bool FileMap::Save(const std::string& fname)
 		close(f);
 		return true;
 	} 
-	else return false;
+	else return false;*/
 }
 
 /*int FileMap::SizeInBytes()
@@ -268,7 +280,8 @@ bool FileMap::Save(const std::string& fname)
 
 bool FileMap::Load(const std::string& fname)
 {
-	MLock lock(mx);
+	return true;
+/*	MLock lock(mx);
 	assert(p_datamap == 0);
 	int f = open(fname.c_str(), O_RDONLY);
 	if(f < 0) return false;
@@ -285,6 +298,7 @@ bool FileMap::Load(const std::string& fname)
 	close(f);
 	verb.dev << "Loaded file map for: " << fname << " size: " << itos(map_size) << verb.flush;
 	return true;
+	*/
 	
 }
 
@@ -297,17 +311,13 @@ int FileMap::Progress()
 	return 100 - int(100 * invalid_size / file_size);
 }
 
-int FileMap::Size() const
-{
-	return map_size;
-}
+//int FileMap::Size() const
+//{
+//	return map_size;
+//}
 	
-const byte* FileMap::GetFileMap() const
+const std::vector<Chunk>& FileMap::Get() const
 {
-	return p_datamap;
+	return chunks;
 }
 
-const byte* FileMap::GetValidMap() const
-{
-	return p_validmap;
-}

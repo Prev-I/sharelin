@@ -43,6 +43,7 @@ public:
 	bool Good();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);
+	int Mode();
 	virtual ~AsyncFile();
 };
 //class AsyncFileObject;

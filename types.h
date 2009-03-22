@@ -166,4 +166,5 @@ public:
 	virtual address4 Address() = 0;
 };
 
+
 #endif //TYPES_H

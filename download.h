@@ -46,8 +46,7 @@ struct DownloadInfo {
 struct DownloadInfoEx: public DownloadInfo {
 	DownloadInfoEx(const DownloadInfo& inf): DownloadInfo(inf) {}
 	DownloadInfoEx() {}
-	std::vector<byte> valid_map;
-	std::vector<byte> file_map;
+	std::vector<Chunk> chunks;
 	std::vector<std::string> names;
 	std::vector<address4> sources;
 	int chunk_size;

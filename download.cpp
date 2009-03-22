@@ -100,7 +100,10 @@ std::string Download::TigerFileName()
 bool Download::Load(const std::string& fname)
 {
 	if(!PartialFile::Open(fname, AsyncFile::READ | AsyncFile::WRITE)) return false;
-	//if(FileMap::Load(FileMapName(), AsyncFile::Size()))
+/*	if(FileMap::Load(FileMapName(), AsyncFile::Size()))
+		verb.dev << "Loaded file map for: " << fname << verb.flush;
+	else 
+		verb.dev << "Can't load file map for: " << fname << verb.flush;*/
 	//	verbose.Print("FileMap
 	file_name = fname;
 	
@@ -343,8 +346,10 @@ void Download::Tic()
 				std::map<int64, int64> ranges = dl.GetRanges(); //If downloader has only part of file
 				dl.get_tiger = false;
 		
-				if(ranges.empty())//Can request any range
+				if(ranges.empty()){//Can request any range
 					if(GetUnavailable(dl.offset, dl.length, 100 * 1024)) task = true;
+					std::cout << dl.offset << " - "<<dl.length << " / "<<Size() << std::endl;
+				}
 				else {
 					//Selecting range that downloader has, but we don't
 					std::map<int64, int64>::iterator itr;
@@ -569,9 +574,10 @@ DownloadInfoEx Download::GetInfoEx()
 	inf.tiger = !NeedTigerTree();
 	GetNames(inf.names);
 	GetSources(inf.sources);
+	inf.chunks = FileMap::Get();
 	//const FileMap* p_map = p_partial->GetMap();
-	std::copy(GetFileMap(), GetFileMap() + FileMap::Size(), std::back_inserter(inf.file_map));
-	std::copy(GetValidMap(), GetValidMap() + FileMap::Size(), std::back_inserter(inf.valid_map));
+//	std::copy(GetFileMap(), GetFileMap() + FileMap::Size(), std::back_inserter(inf.file_map));
+//	std::copy(GetValidMap(), GetValidMap() + FileMap::Size(), std::back_inserter(inf.valid_map));
 	inf.valid_min = MinimalRange();
 	inf.chunk_size = ChunkSize();
 	

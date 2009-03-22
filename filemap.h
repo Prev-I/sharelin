@@ -19,40 +19,60 @@
 #define FILEMAP_H
 #include "thread.h"
 #include "types.h"
-struct FileMapError {};
+struct file_map_error {};
 struct file_map_empty {};
+
+const uint16 CHUNK_SIZE = 1024;//16384;
+
+typedef unsigned char ChunkState;
+
+const ChunkState CS_NONE = 		0;
+const ChunkState CS_VALID = 		1;
+const ChunkState CS_INVALID = 	1 << 1;
+const ChunkState CS_ACTIVE = 		1 << 2;
+const ChunkState CS_EMPTY	 = 	1 << 3;
+const ChunkState CS_FULL = 		1 << 4;
+
+struct Chunk {
+	Chunk(uint16 sz = CHUNK_SIZE, ChunkState st = CS_NONE): state(st), size(sz) {}
+	uint16 size;
+	ChunkState state;
+};
+
+class FileMapFragment {
+protected:
+	int cur_chunk;
+	int last_chunk;
+	uint16 last_chunk_size;
+public:
+	FileMapFragment(): cur_chunk(0), total_chunks(0), last_chunk_size(0) {}
+//	bool Empty() {return (first_chunk == last_chunk) && (last_chunk_size == 0); }
+};
+
+class ChunksTree;
+
 class FileMap {
-	friend class Download;
 	Mutex mx;
-	byte* p_datamap;
-	byte* p_validmap;
-	int map_size; //in bytes
-	int64 file_size;
-	//int SizeInBytes();
-	inline bool GetPresentBit(int64 offset);
-	inline void SetPresentBit(int64 offset /*bit*/, bool bpresent = true);
-	inline bool GetValidBit(int64 offset);
-	inline void SetValidBit(int64 offset /*bit*/);
-	int64 pos;
-	bool at_end;
-	void Init();
+	std::vector <Chunk> chunks;
+	ChunksTree* p_tree;
+	uint64 file_size;
 
 protected:
+	void Init();
 	bool Save(const std::string& fname);
 	void SetPresent(int64 offset, int64 len, bool bpresent = true);
 	void SetValid(int64 offset, int64 len);
 	bool IsPresent(int64 offset, int64 len);
 	bool IsValid(int64 offset, int64 len);
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
+	bool GetEmptyFragment(FileMapFragment& fragment);
+	void SetEmptyFragment(const FileMapFragment& fragment);
 	bool Load(const std::string& fname);
 	void Create(int64 sz);
 	bool Empty();
-	bool AtEnd();
-	void ResetToBegin();
+	void UpdateChunk(int nchunk, ChunkState st);
 	virtual bool Complete();
 	virtual bool Verified();
-	int GetPos();
-	void SetToEnd();
 
 
 public:
@@ -63,9 +83,8 @@ public:
 	int CountMissingChunks();
 	int Progress();
 	int64 ChunkSize() const;
-	virtual int Size() const;
-	const byte* GetFileMap() const;
-	const byte* GetValidMap() const;
+	//virtual int Size() const;
+	const std::vector<Chunk>& Get() const;
 };
 
 #endif //FILEMAP_H

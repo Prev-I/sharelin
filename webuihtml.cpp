@@ -484,6 +484,20 @@ std::string HtmlDownloadInfo(uint32 id)
 
 	cnt.Add(tbl);
 	cnt.Add(html::LBreak());
+	std::string strc;
+	for(int i = 0; i < inf.chunks.size(); i++) {
+		switch (inf.chunks[i].state) {
+			case CS_EMPTY: strc += "E"; break;
+			case CS_FULL: strc +=  "F"; break;
+			case CS_VALID: strc += "V"; break;
+			case CS_INVALID: strc += "I"; break;
+			case CS_ACTIVE: strc += "A"; break;
+		};
+		strc += " ";
+		if((i + 1) % 70 == 0) strc += "<br>";
+	}
+	cnt.Add(strc);
+/*	cnt.Add(strc);
 	int64 chunks = (inf.file_size & inf.chunk_size) ? 
 			inf.file_size / inf.chunk_size + 1 : inf.file_size / inf.chunk_size;
 	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(inf.chunk_size) + "</b>"));
@@ -497,11 +511,6 @@ std::string HtmlDownloadInfo(uint32 id)
 	const std::string color_verified = "#0000FF";
 	const std::string color_not_verified = "#9999FF";
 	const std::string color_mixed = "#333366";
-	
-/*	const std::string color_unavailable = "#555555";
-	const std::string color_verified = "#0000FF";
-	const std::string color_not_verified = "#FF0000";
-	const std::string color_mixed = "#00FF00";*/
 	
 	assert(inf.file_map.size() == inf.valid_map.size());
 	int chunks_in_row = 0;
@@ -565,7 +574,7 @@ std::string HtmlDownloadInfo(uint32 id)
 			"<span style = \"color: " + color_not_verified + "\"><b>not&nbsp;verified</b></span>, "
 			"<span style = \"color: " + color_mixed + "\"><b>mixed</b></span>"
 		  );
-	
+	*/
 	return cnt.Get();
 
 }
