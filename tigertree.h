@@ -70,6 +70,7 @@ public:
 	int64 MinimalRange() const;
 	bool IsValidRange(const char* fname, int64 offset, int64 length);
 	bool IsValidRange(int64 offset, int64 length, uint64* p_hash);
+	int Height() const;
 	bool Empty() const;
 	~TigerTree();
 };

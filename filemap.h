@@ -22,7 +22,7 @@
 struct file_map_error {};
 struct file_map_empty {};
 
-const uint16 CHUNK_SIZE = 1024;//16384;
+const uint16 CHUNK_SIZE = 16384;
 
 typedef unsigned char ChunkState;
 
@@ -39,7 +39,7 @@ struct Chunk {
 	ChunkState state;
 };
 
-class FileMapFragment {
+/*class FileMapFragment {
 protected:
 	int cur_chunk;
 	int last_chunk;
@@ -48,16 +48,40 @@ public:
 	FileMapFragment(): cur_chunk(0), total_chunks(0), last_chunk_size(0) {}
 //	bool Empty() {return (first_chunk == last_chunk) && (last_chunk_size == 0); }
 };
+*/
 
-class ChunksTree;
-
-class FileMap {
-	Mutex mx;
-	std::vector <Chunk> chunks;
-	ChunksTree* p_tree;
-	uint64 file_size;
+class ChunksTree {
+	int height;
+	int nodes;
+	int bottom;
+	std::vector <ChunkState> tree;
 
 protected:
+	int tiger_height;
+	ChunkState Root();
+	void UpdateNode(int node, int reverse_height  = 0);
+	virtual void OnValidatableChunks(int left, int right) = 0;
+	
+public:
+	void Init(int count);
+	void SetState(int nchunk, ChunkState status);
+	bool GetRandomChunk(int& nchunk);
+	void Print();
+	void Clear();
+	void SetTigerHeight(int n);
+	ChunksTree();
+};
+
+class FileMap: public ChunksTree {
+	Mutex mx;
+	std::vector <Chunk> chunks;
+	uint64 file_size;
+	void Clear();
+
+protected:
+	void OnValidatableChunks(int left, int right);
+	virtual void RequestValidation(uint64 left, uint64 right) = 0;
+	void UpdateChunk(int nchunk, ChunkState st);
 	void Init();
 	bool Save(const std::string& fname);
 	void SetPresent(int64 offset, int64 len, bool bpresent = true);
@@ -65,14 +89,17 @@ protected:
 	bool IsPresent(int64 offset, int64 len);
 	bool IsValid(int64 offset, int64 len);
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
-	bool GetEmptyFragment(FileMapFragment& fragment);
-	void SetEmptyFragment(const FileMapFragment& fragment);
+//	bool GetEmptyFragment(FileMapFragment& fragment);
+	void SetEmpty(int first_chunk, int last_chunk);
 	bool Load(const std::string& fname);
 	void Create(int64 sz);
+	bool RandomEmptyRange(int& first, int& last);
 	bool Empty();
-	void UpdateChunk(int nchunk, ChunkState st);
 	virtual bool Complete();
 	virtual bool Verified();
+	ChunkState TestChunk(int nchunk);
+	int ChunkSize(int nchunk);
+	bool Has(ChunkState state);
 
 
 public:

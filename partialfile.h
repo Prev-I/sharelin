@@ -30,36 +30,29 @@ class PartialFile;
 
 struct PartialFileError {};
 
-class FileFragment: public FileMapFragment {
+class FileFragment: public NonCopyable {
+	friend class PartialFile;
+	int first_chunk;
+	int current_chunk;
+	int last_chunk;
+	uint16 last_chunk_size;
+	int data_offset;
+	
 	PartialFile* p_file;
 	byte* data;
-	int data_offset;
+	int WriteBuffer(const byte* p_buf, int len);
+	void Reset();
+	
 public:
 	FileFragment();
 	~FileFragment();
-	bool GetRange(uint64& offset, int length);
+	//void GetRange(uint64& offset, int& length);
+	uint64 Offset();
+	uint64 Length();
 	int Write(const byte* p_buf, int len);
+	void Cancel();
 	
 };
-
-FileFragment::FileFragment()
-{
-	p_file = 0;
-	data = new byte[CHUNK_SIZE];
-	data_offset = 0;
-}
-
-int FileFragment::Write(const byte* p_buf, int len)
-{
-/*	while(len > 0 && cur_chunk <= last_chunk) {
-		int size = cur_chunk == last_chunk ? last_chunk_size : CHUNK_SIZE;
-		int space_left = size - data_offset;
-		int put_len = MIN(len, space_left);
-		assert(put_len);
-		memcpy(data + data_offset, p_buf, put_len);
-		len -= put_len;
-	}*/
-}
 
 class PartialFile: protected AsyncFile, public virtual FileMap
 {
@@ -75,6 +68,9 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 	bool SaveMap();
 	int64 size;
 	bool moving;
+	void RequestValidation(uint64 left, uint64 right);
+	void OnValidationResult(uint64 offset, uint64 length, bool result);
+	int chunks_save;
 	
 public:
 	typedef boost::shared_ptr<PartialFile> Ptr;
@@ -85,6 +81,7 @@ public:
 	void Close();
 	PartialFile();
 	bool SetSize(int64 sz);
+	void OnChunk(int nchunk, const byte* data);
 	PartialFile(const std::string& fname, int64 sz = 0);
 	//bool SetSize(int64 sz);
 	int64 Size();
@@ -92,6 +89,10 @@ public:
 	bool NeedTigerTree();
 	void SetTigerTree(const TigerTree& tiger);
 	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
+	void CancelFragment(FileFragment* p);
+	bool RequestEmptyFragment(FileFragment& fragment);
+//	FileFragment::Ptr EmptyFragment();
+	bool NeedDownloaders();
 	static void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
 	int MinimalRange() const;
 	void Move(const std::string& name);

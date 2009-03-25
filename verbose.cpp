@@ -48,8 +48,8 @@ bool Verbose::Open(const std::string& fname)
 void Verbose::OnData(const std::string& data, int lev) 
 {
 	MLock lock(mx);
-	if(fout.good()) fout << Timestamp() << data << std::endl;
-	if(lev <= level) std::cout << Timestamp() << data << std::endl;
+	if(fout.good()) fout << Timestamp() << data << std::endl << std::flush;
+	if(lev <= level) std::cout << Timestamp() << data << std::endl << std::flush;
 	
 	history.push_front(std::pair<int, std::string>(lev, Timestamp() + data));
 	

@@ -29,16 +29,6 @@ extern TrafManager traf_manager;
 
 int Downloader::instance_count = 0;
 
-DownloadTask::DownloadTask()
-{
-	offset = 0;
-	length = 0;
-	keep_alive = false;
-	current = 0;
-	bool get_tiger = false;
-}
-
-
 address4 Downloader::Address() {
 	return address;
 }
@@ -58,8 +48,6 @@ void Downloader::Reset()
 {
 	bw_limit = false;
 	queue_pos = 0;
-	offset = 0;
-	length = 0;
 	abort = false;
 	last_time = time(0);
 	SetMaxIn(1024);
@@ -115,9 +103,12 @@ void Downloader::Abort()
 		Terminate(ABORT);
 	}
 }
-void Downloader::Terminate(int reason)
+
+void Downloader::Terminate(close_reason_t reason)
 {
 	close_reason = reason;
+	status = CLOSED;
+	verb.adv << "Terminating downloader" << verb.flush;
 	AsyncSocket::Close();
 }
 
@@ -129,6 +120,36 @@ int Downloader::CloseReason()
 int Downloader::Status()
 {
 	return status;
+}
+
+void Downloader::OnData(const byte* p_buf, int len)
+{
+	//return;
+	received_length += len;
+	
+//	if(task == TIGER) std::cout << "TIGER" << std::endl;
+//	if(task == FILE) std::cout << "FILE" << std::endl;
+	if( (received_length > content_length) || (task == FILE && received_length > fragment.Length()) ) {
+		verb.dev << "OnData: terminating downloader with error" << verb.flush;
+		Terminate(ERROR);
+		return;
+	}
+	
+	if(task == TIGER) {
+		buffer.Put(p_buf, len);
+		if(received_length == content_length) {
+			p_download->OnTiger(this, buffer.Get(), buffer.Size());
+			status = IDLE;
+		}
+	}
+	
+	if(task == FILE) {
+		//std::cout << "Writing fragment " << len << std::endl;
+		fragment.Write(p_buf, len);
+		if(received_length == content_length)
+			status = IDLE;
+	}
+
 }
 
 void Downloader::OnReceive()
@@ -148,7 +169,9 @@ void Downloader::OnReceive()
 		ModifyPollFlags(0, POLLIN);
 	}
 	
-	if(waiting_reply) {
+	int data_offset = 0;
+	
+	if(status == REPLY) {
 		
 		char* p = (char*)memmem(buf, received, "\r\n\r\n", 4);
 		if(p == 0) {
@@ -158,25 +181,32 @@ void Downloader::OnReceive()
 				//p_download->Detach(this, ERROR);
 				Terminate(ERROR);
 			}
-			return;
+		} else {
+			int len = 0;
+			for(char* c = buf; c != p; c++) len++;
+			reply_buf += std::string(buf, len);
+			data_offset = len + 4;
+			if(ProcessReply() == CLOSED) {
+				//exit(0);
+				return;
+			}
+//	return;
 		}
-		else 
-			for(char* c = buf; c != p; c++) reply_buf += *c;
-		
+	}
+	
+	if(status == DATA) {
+		//std::cout << data_offset << " " << received << std::endl << std::flush;
+		OnData((byte*)buf + data_offset, received - data_offset);
+	}
+	
 		//int code = ProcessReply();
-		switch (ProcessReply()) {
+/*		switch (ProcessReply()) {
 			case 200:
 			case 206: {
 				int count = 0;
 				//p += 4;
 				while(p + 4 + count != buf + received) count++;
 				if(count) buffer.Put((byte*)(p + 4), count);
-/*				{
-					buffer.Put((byte*)p, 1);
-					p++;
-					count++;
-				}*/
-//				received = count;
 			}
 			break;
 			case 503:{
@@ -206,7 +236,7 @@ void Downloader::OnReceive()
 		}
 		buffer.Put((byte*)buf, received);
 		if(buffer.Size() == length) {
-			if(get_tiger)
+			if(task == TIGER)
 				p_download->OnTiger(this, buffer.Get(), buffer.Size());
 			else 
 				p_download->OnReceived(this, buffer.Get(), buffer.Size(), offset, total);	
@@ -215,7 +245,7 @@ void Downloader::OnReceive()
 			//}
 		}
 	}
-	
+	*/
 }
 
 /*
@@ -239,7 +269,7 @@ void Downloader::OnReceive()
 Alt-Location: http://201.29.138.253:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:17Z, http://90.51.37.48:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:19Z, http://201.27.171.34:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:21Z, http://189.5.37.155:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:22Z, http://189.32.207.181:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:22Z, http://189.24.155.113:6346/uri-res/N2R?urn:sha1:Y5GDCJNZMNNJKFNOLPPLAL5O2ICL7IAG 2008-10-17T16:24Z
 */
 
-int Downloader::ProcessReply()
+Downloader::status_t Downloader::ProcessReply()
 {
 	std::vector<std::string> lines;
 	SplitStr(reply_buf, lines, "\r\n");
@@ -252,11 +282,15 @@ int Downloader::ProcessReply()
 	int reply_code;
 	if(sscanf(lines[0].c_str(), "HTTP/1.1 %d", &reply_code) < 1) {
 		verb.fix << "Bad reply: " << lines[0] << verb.flush;
-		return -1;
+		Terminate(ERROR);
+		return CLOSED;
 	}
-	
 	int64 send_offset = 0, send_length = 0, total = 0;
+//	usleep(1000000);
+//		return CLOSED;
+	
 	for(std::vector<std::string>::iterator i = lines.begin(); i != lines.end(); i++) {
+		
 		if(i->find("X-Available-Ranges: bytes ") == 0) {
 			std::vector<std::string> sranges;
 			SplitStr(i->substr(26), sranges, ",");
@@ -298,7 +332,9 @@ int Downloader::ProcessReply()
 			unsigned int n = 0;
 			if (sscanf(i->c_str(), "X-PerHost: %d", &n) <= 0) {
 				verb.fix << "Bad reply: " << *i << verb.flush;
-				return -1;
+				Terminate(ERROR);
+				return CLOSED;
+				//return -1;
 			}
 			
 			//if host is not G2 and allows too much PerHost, we just losing onet Tic
@@ -326,13 +362,14 @@ int Downloader::ProcessReply()
 			std::cout << "URL: " << url_tiger << std::endl;
 		}
 */
+		
 		if(i->find("Retry-After:") == 0) {
-				sscanf(i->c_str(), "Retry-After: %llu", &retry_after);
+				sscanf(i->c_str(), "Retry-After: %d", &retry_after);
 		}
 		if(i->find("Content-Length:") == 0) {
 			//TODO first read Content-Length. Compare it against length member
 			if(reply_code == 200) {
-				if(sscanf(i->c_str(), "Content-Length: %llu", &length) != 1) {
+				if(sscanf(i->c_str(), "Content-Length: %llu", &content_length) != 1) {
 				//	std::cout << "CANT PARSE CONTENT LENGTH" << std::endl;
 				}
 				else {
@@ -352,19 +389,67 @@ int Downloader::ProcessReply()
 			int64 left, right;
 			if(sscanf(i->c_str(), "Content-Range: bytes=%llu-%llu/%llu", &left, &right, &total) < 3){
 				verb.fix << "Bad reply: " << *i << verb.flush;
-				return -1;
+				Terminate(ERROR);
+				return CLOSED;
+//				return -1;
 			}
 			
 			send_offset = left;
 			send_length = right - left + 1;
-			if(length == 0) length = send_length;
+			if(content_length == 0) content_length = right - left + 1;
 			//p_download->UpdateFileSize(total);
 		}
 	}
-
+	switch (reply_code) {
+		case 200:
+		case 206: {
+/*	if(task == TIGER) std::cout << "TIGER" << std::endl;
+	else if(task == FILE) std::cout << "FILE" << std::endl;
+	else std::cout << "UNKNOWN" << std::endl;
+			std::cout << "*******************************************" << std::endl;*/
+			std::cout << send_offset << ":" << fragment.Offset() << "   " << send_length << ":" <<fragment.Length() << std::endl;
+			if( (task == FILE) && (send_offset != fragment.Offset() || send_length != fragment.Length()) ){
+				verb.fix << "Partial data not handled. Terminating downloader" << verb.flush;
+				Terminate(ERROR);
+				return CLOSED;
+			}
+			else {
+//				std::cout << "DATA" << std::endl << std::flush;
+				transfer_start = time(0);
+				status = DATA;
+			}
+				//return CLOSED;
+/*			int count = 0;
+			//p += 4;
+			while(p + 4 + count != buf + received) count++;
+			if(count) buffer.Put((byte*)(p + 4), count);
+			*/
+		}
+		break;
+		case 503:{
+			if(task == FILE)
+				fragment.Cancel();
+			std::string str_busy = "Host " + AddrToStr(address) + " busy to upload.";
+			if(queued) {
+				status = QUEUED;
+				str_busy += " Waiting in queue " + itos(queue.pos) + 
+						" of " + itos(queue.total);
+				verb.bas << str_busy << verb.flush;
+			}
+			else {
+				verb.bas << str_busy << verb.flush;
+				Terminate(BUSY);
+				return CLOSED;
+			}
+		}
+		break;
+		default:
+			Terminate(ERROR);
+			return CLOSED;
+	}
 	
-	if(reply_code == 206) {
-		if(!get_tiger) {
+/*	if(reply_code == 206) {
+		if(task == FILE) {
 		 	if(offset != send_offset || length != send_length) {
 				if(!p_download->IsRequiredRange(send_offset, send_length)) {
 					verb.adv << "Host " << IpToStr(GetHostIp()) << 
@@ -374,23 +459,24 @@ int Downloader::ProcessReply()
 				verb.adv << "Host " << IpToStr(GetHostIp()) <<
 						" is sending not requested but required range" << verb.flush;
 				offset = send_offset;
-				length = send_length;
+				length = send_length;*/
 /*				std::cout << "Bad range. Need: " << offset << "-" << 
 				offset + length - 1 << "   got: " <<
 				send_offset << "-" << send_offset + send_length - 1 << std::endl;
 				verb.Fixme("Bad reply: range");
 				return -1;
 				*/
-			}
+/*			}
 			verb.all << "Getting: " << itos64(offset) << "-" << itos64(offset + length - 1) << verb.flush;
 		}
 	}
-	
+*/	
 	//if(reply_code == 206 && mytask.file_size != total)
 	//	throw bad_reply("File size");
-	waiting_reply = false;
+//	waiting_reply = false;
 	reply_buf.clear();
-	return reply_code;
+	received_length = 0;
+	return status;
 	
 }
 //2QK6Y2Y3WEK7YRHOFV2OL36CX25FAN6Y
@@ -424,7 +510,7 @@ X-Content-URN: urn:md5:1ff39d0e540815125e7d2891de77b96a
 
 bool Downloader::BeginRequest()
 {
-	status = get_tiger ? TIGER : FILE;
+	//status = get_tiger ? TIGER : FILE;
 	
 	buffer.Clear();
 	//std::cout << "GOT TASK in " << IpToStr(GetHostIp()) << std::endl;
@@ -433,7 +519,7 @@ bool Downloader::BeginRequest()
 	
 	std::string req_object;
 	
-	if(get_tiger) 
+	if(task == TIGER) 
 		req_object = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.GetBase32();
 	else {
 		std::string str_hash;
@@ -452,14 +538,16 @@ bool Downloader::BeginRequest()
 	req += "Connection: Keep-Alive\r\n";
 	req += "X-Features: g2/1.0\r\n";
 	req += "X-Queue: 0.1\r\n";
-	if(get_tiger) req += "Accept: application/tigertree-breadthfirst\r\n";
-	if(get_tiger){// && !url_tiger.empty()) {
-		offset = 0;
-		length = 0;
+	if(task == TIGER) {
+		req += "Accept: application/tigertree-breadthfirst\r\n";
+		req += "Range: bytes=0-";
+		req += "\r\n";
+	} else if(task == FILE) {
+		req += "Range: bytes=" + itos64(fragment.Offset()) + "-";
+		if(fragment.Length()) req += itos64(fragment.Offset() + fragment.Length() - 1);
+		//std::cout << "LEN: " << fragment.Length() << std::endl;
+		req += "\r\n";
 	}
-	req += "Range: bytes=" + itos64(offset) + "-";
-	if(length) req += itos64(offset + length - 1);
-	req += "\r\n";
 	
 	//req += "Accept: application/dime, application/tigertree-breadthfirst\r\n";
 	//req += "Range: bytes=0-\r\n";
@@ -468,7 +556,8 @@ bool Downloader::BeginRequest()
 	req += "X-Nick: " + settings.general.user_name + "\r\n";
 	req += "\r\n";
 	
-	waiting_reply = true;
+	status = REPLY;
+	//waiting_reply = true;
 	//if(requested == TIGER) {
 		//std::cout << "SENDING" << std::endl;
 		//std::cout << req;
@@ -506,6 +595,12 @@ void Downloader::Tic()
 	else if(last_time + 20 < time(0)) {
 		verb.bas << "Downloader stalled: " << IpToStr(GetHostIp()) << verb.flush;
 		//p_download->Detach(this, ERROR);
+		Terminate(TIMEOUT);
+	}
+	
+	if(status == DATA) {
+		//Client too slow. Approx 256 bytes / sec
+		if(time(0) - transfer_start > 5 && GetAvrIn() < 256) 
 		Terminate(TIMEOUT);
 	}
 	
@@ -550,11 +645,11 @@ DownloaderInfo Downloader::GetInfo()
 	
 	if(IsConnecting()) inf.task = DownloaderInfo::CONNECTING;
 	else if(IsClosed()) inf.task = DownloaderInfo::CLOSING;
-	else if(get_tiger) inf.task = DownloaderInfo::TIGER;
+	else if(task == TIGER) inf.task = DownloaderInfo::TIGER;
 	else inf.task = DownloaderInfo::FILE;
 
-	inf.offset = offset;
-	inf.length = length;
+	inf.offset = fragment.Offset();
+	inf.length = fragment.Length();
 	inf.address = address;
 	
 	if(queued) {

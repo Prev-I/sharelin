@@ -23,18 +23,7 @@
 #include "types.h"
 #include "buffer.h"
 #include "hash.h"
-
-struct DownloadTask {
-	DownloadTask();
-	HashSHA1 sha1;
-	int64 offset;
-	int64 length;
-	int64 current;
-	bool keep_alive;
-	int64 file_size;
-	std::string file_name;
-	bool get_tiger;
-};
+#include "partialfile.h"
 
 struct QueueInfo {
 	QueueInfo(): pos(0), total(0), poll_max(0), poll_min(0), time_polled(0) {};
@@ -66,6 +55,13 @@ class Download;
 class Downloader: public AsyncSocket {
 	friend class Download;
 	
+public:
+	enum task_t {FILE = 1, TIGER};
+	enum status_t {IDLE = 1, DATA, REPLY, QUEUED, CONNECTING, CLOSED};
+	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, ABORT, CONNECT_TIMEOUT};
+	enum {NONE = 0};
+
+private:
 	static int instance_count;
 	
 	struct bad_reply {
@@ -73,12 +69,11 @@ class Downloader: public AsyncSocket {
 		bad_reply(const std::string& r):reason(r){}
 		bad_reply() {}
 	};
+	FileFragment fragment;
 	uint32 queued;
 	QueueInfo queue;
 	HashSHA1 sha1;
 	HashTTR ttr;
-	int64 offset;
-	int64 length;
 	int64 total;
 	std::string file_name;
 	bool abort;
@@ -94,26 +89,32 @@ class Downloader: public AsyncSocket {
 	uint32 last_time;
 	GUID guid;
 	std::vector<address4> hubs;
-	bool get_tiger;
 	Mutex mx;
 	void OnReceive();
 	void OnClose(int err);
 	void OnConnect();
 	bool BeginRequest();
-	int ProcessReply();
-	void Terminate(int reason);
-	int close_reason;
+	status_t ProcessReply();
+	void Terminate(close_reason_t reason);
+//	int close_reason;
 	void UpdateQueue(const std::string& str);
 	std::map<int64, int64> ranges;
 	void Reset();
 	bool pushed;
-	enum {IDLE, FILE, TIGER, QUEUED, CONNECTING};
-	int status;
+	
+	time_t transfer_start;
+	task_t task;
+	status_t status;
+	close_reason_t close_reason;
+	
+	int64 received_length;
+	int64 content_length;
+	
+	void OnData(const byte* p_buf, int len);
 	
 public:
 	//void Close();
 	std::map<int64, int64> GetRanges();
-	enum {NONE = 0, BUSY, ERROR, NOFILE, TIMEOUT, ABORT, CONNECT_TIMEOUT};
 	int GetStatus();
 	Downloader(Download* p, const address4& addr);
 	Downloader(Download* p, const address4& addr, AsyncSocket* p_askt);

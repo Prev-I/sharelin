@@ -23,31 +23,20 @@
 #include "misc.h"
 #include <math.h>
 
-class ChunksTree {
-	int height;
-	int nodes;
-	int bottom;
-	int tiger_last;
-	std::vector <ChunkState> tree;
 
-public:
-	void Init(int count);
-	void SetState(int nchunk, ChunkState status);
-	void UpdateNode(int node);
-	bool GetRandomChunk(int& nchunk);
-	void Print();
-	void SetTigerDepth(int n);
-	ChunkState Root();
-};
+ChunksTree::ChunksTree()
+{
+	tiger_height = 0;
+}
 
 ChunkState ChunksTree::Root()
 {
 	return tree[0];
 }
 
-void ChunksTree::SetTigerDepth(int n)
+void ChunksTree::SetTigerHeight(int n)
 {
-	tiger_last = pow(2, n);
+	tiger_height = n;
 }
 
 void ChunksTree::Print() {
@@ -90,19 +79,36 @@ void ChunksTree::SetState(int nchunk, ChunkState status)
 	UpdateNode((bottom + nchunk - 1) / 2);
 }
 
-void ChunksTree::UpdateNode(int node)
+void ChunksTree::UpdateNode(int node, int reverse_height)
 {
 	ChunkState c1 = tree[2*node + 1];
 	ChunkState c2 = tree[2*node + 2];
 	ChunkState st = c1 | c2;
 	
 	//Drop NEEDVALIDATION if insufficient chunks to validate
-	if(node > tiger_last && ( (c1 & CS_FULL) && (c2 & CS_FULL) == 0)) 
-		st &= ~CS_FULL;
+	//if(node > tiger_last && ( (c1 & CS_FULL) && (c2 & CS_FULL) == 0)) 
+	//	st &= ~CS_FULL;
 	
 	tree[node] = st;
 	
-	if(node) UpdateNode((node - 1) / 2);
+	//std::cout << "Cur: " << height - reverse_height << " Tig: " << tiger_height << std::endl;
+	
+	//Request validation if we are at level of tiger height and CS_FULL
+	if( tiger_height == height - reverse_height - 1 && (st == CS_FULL) ) {
+		int left = node;
+		int right = node;
+		for(int i = 0; i <= reverse_height; i++) {
+			left = 2 * left + 1;
+			right = 2 * right + (tree[2 * right + 2] != CS_NONE ? 2 : 1);
+		}
+		//std::cout << std::endl;
+		std::cout << "WANT VALIDATION " << left - bottom << " " << right - bottom << std::endl;
+		//std::cout << std::endl;
+		OnValidatableChunks(left - bottom, right - bottom);
+	}
+	//	if(node > (1 << tiger_height - 1) && node <= 
+	
+	if(node) UpdateNode((node - 1) / 2, reverse_height + 1);
 }
 
 bool ChunksTree::GetRandomChunk(int& nchunk)
@@ -117,7 +123,7 @@ bool ChunksTree::GetRandomChunk(int& nchunk)
 			else node = 2*node + (tree[2*node + 1] & empty_mask ? 1 : 2);
 		}
 		nchunk = node - bottom;
-		std::cout << nchunk << std::endl;
+		//std::cout << nchunk << std::endl;
 		return true;
 	}
 	else {
@@ -128,7 +134,6 @@ bool ChunksTree::GetRandomChunk(int& nchunk)
 
 FileMap::FileMap() 
 {
-	p_tree = new ChunksTree;
 }
 
 bool FileMap::Empty()
@@ -136,12 +141,17 @@ bool FileMap::Empty()
 	return chunks.empty();
 }
 
+void FileMap::OnValidatableChunks(int left, int right)
+{
+	RequestValidation(left * CHUNK_SIZE, right * CHUNK_SIZE + chunks[right].size);
+}
+
 void FileMap::Init()
 {
 	chunks.resize(file_size / CHUNK_SIZE);
 	if(file_size % CHUNK_SIZE) chunks.push_back(Chunk(file_size % CHUNK_SIZE));
 
-	p_tree->Init(chunks.size());
+	ChunksTree::Init(chunks.size());
 	for(int i = 0; i < chunks.size(); i++) 
 		UpdateChunk(i, CS_EMPTY);
 
@@ -162,24 +172,23 @@ int64 FileMap::ChunkSize() const
 
 FileMap::~FileMap()
 {
-	delete p_tree;
 }
 
 bool FileMap::Complete()
 {
-	return p_tree->Root() & (CS_EMPTY | CS_INVALID | CS_ACTIVE) == 0;
+	return Root() & (CS_EMPTY | CS_INVALID | CS_ACTIVE) == 0;
 }
 
 bool FileMap::Verified()
 {
-	return p_tree->Root() & CS_VALID;
+return Root() == CS_VALID;
 }
 
 bool FileMap::GetUnavailable(int64& offset, int64& length, int64 max_len)
 {
 	int nchunk;
 	
-	if(!p_tree->GetRandomChunk(nchunk)) return false;
+	if(!GetRandomChunk(nchunk)) return false;
 	
 	offset = nchunk * CHUNK_SIZE;
 	length = 0;
@@ -218,10 +227,50 @@ void FileMap::SetValid(int64 offset, int64 len)
 	
 }
 
+bool FileMap::RandomEmptyRange(int& first, int& last)
+{
+	//TODO make validation priority
+	if(!GetRandomChunk(first)) return false;
+	
+	int max_chunks = 8;
+
+	last = first;
+	//std::cout << chunks.size() << std::endl;
+	//exit(0);
+	while(last - first < max_chunks -1 && last < chunks.size()) {
+		last++;
+		if(chunks[last].state != CS_EMPTY && chunks[last].state != CS_INVALID) {
+			--last;
+			break;
+		}
+	}
+	
+	//std::cout << last - first << std::endl;
+	return true;
+}
+
+int FileMap::ChunkSize(int nchunk)
+{
+	return chunks[nchunk].size;
+}
+
+ChunkState FileMap::TestChunk(int nchunk)
+{
+	return chunks[nchunk].state;
+}
+
+void FileMap::SetEmpty(int first_chunk, int last_chunk) 
+{
+	MLock lock(mx);
+	for(int i = first_chunk; i <= last_chunk; i++)
+		UpdateChunk(i, CS_EMPTY);
+	
+}
+
 void FileMap::UpdateChunk(int nchunk, ChunkState st)
 {
 	chunks[nchunk].state = st;
-	p_tree->SetState(nchunk, st);
+	SetState(nchunk, st);
 }
 
 void FileMap::SetPresent(int64 offset, int64 len, bool bpresent)
@@ -242,11 +291,16 @@ void FileMap::SetPresent(int64 offset, int64 len, bool bpresent)
 	pos = map_size * 8;
 }*/
 
+bool FileMap::Has(ChunkState state)
+{
+	return Root() & state;
+}
+
 int FileMap::CountMissingChunks() 
 {
 	int count = 0;
 	for(int i = 0; i < chunks.size(); i++)
-		if(chunks[i].state == CS_EMPTY)
+		if(chunks[i].state & (CS_EMPTY | CS_ACTIVE | CS_INVALID) )
 			++count;
 	return count;
 }
@@ -258,18 +312,20 @@ int FileMap::CountMissingChunks()
 
 bool FileMap::Save(const std::string& fname)
 {
-	return true;
-/*	MLock lock(mx);
+	MLock lock(mx);
 	int f = open(fname.c_str(), O_WRONLY | O_CREAT);
 	if(f >= 0) {
 		fchmod(f, S_IRUSR | S_IWUSR);
-		write(f, (char*)&file_size, sizeof(int64));
-		write(f, p_datamap, map_size);
-		write(f, p_validmap, map_size);
+		for(int i = 0; i < chunks.size(); i++) {
+			write(f, (char*) &chunks[i].size, sizeof(uint16));
+			ChunkState state = chunks[i].state;
+			if(state == CS_ACTIVE) state = CS_EMPTY;
+			write(f, (char*) &state, 1);
+		}
 		close(f);
 		return true;
 	} 
-	else return false;*/
+	else return false;
 }
 
 /*int FileMap::SizeInBytes()
@@ -278,9 +334,64 @@ bool FileMap::Save(const std::string& fname)
 }
 */
 
+void ChunksTree::Clear()
+{
+	tree.clear();
+}
+
+void FileMap::Clear()
+{
+	chunks.clear();
+	ChunksTree::Clear();
+}
+
 bool FileMap::Load(const std::string& fname)
 {
-	return true;
+	std::cout << fname << std::endl;
+	Clear();
+	int f = open(fname.c_str(), O_RDONLY);
+	if(f >= 0) {
+		int flen = lseek(f, 0, SEEK_END);
+		if(flen < 0 || flen % 3) {
+				std::cout <<"ERROR1" << std::endl;
+			close(f);
+			exit(0);
+			return false;
+		}
+		chunks.resize(flen / 3);
+		ChunksTree::Init(chunks.size());
+		file_size = 0;
+		for(int i = 0; i < chunks.size(); i++) {
+			Chunk chunk;
+			if(read (f, (char*)&chunk.size, 2) != 2 || 
+			   read (f, (char*)&chunk.state, 1) != 1) {
+				std::cout <<"ERROR2" << std::endl;
+				close(f);
+				exit(0);
+				return false;
+			   }
+			chunks[i].size = chunk.size;
+			file_size += chunk.size;
+					ChunkState c = chunk.state;
+		if(c & CS_VALID) std::cout << "V";
+		if(c & CS_INVALID) std::cout << "I";
+		if(c & CS_ACTIVE) std::cout << "A";
+		if(c & CS_EMPTY) std::cout << "E";
+		if(c & CS_FULL) std::cout << "F";
+		std::cout << " ";
+UpdateChunk(i, chunk.state);
+			
+		}
+		close(f);
+		std::cout << std::endl;
+		exit(0);
+		return true;
+	}
+	else {
+		exit(0);
+		return false;
+	}
+	
 /*	MLock lock(mx);
 	assert(p_datamap == 0);
 	int f = open(fname.c_str(), O_RDONLY);

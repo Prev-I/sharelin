@@ -155,6 +155,14 @@ struct SearchInfo {
 	uint32 time_stop;
 };
 
+class NonCopyable {
+private:
+	NonCopyable(const NonCopyable&);
+	NonCopyable& operator=(const NonCopyable&);
+public:  
+	NonCopyable(){};
+};  
+
 typedef byte NodeType;
 const byte LEAF = 	1;
 const byte HUB = 	1 << 1;

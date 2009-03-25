@@ -271,7 +271,7 @@ void Download::Tic()
 			else StartSearch();
 		}
 	
-		if(!Complete() && period_connect_sources.Set()) {
+		if(NeedDownloaders() && period_connect_sources.Set()) {
 			verb.bas << "Creating more downloaders." << verb.flush;
 			ConnectSources();
 		}
@@ -281,8 +281,7 @@ void Download::Tic()
 	//TRACE("LOCK in Tic()");
 	
 		MLock lock(mx_net);
-	
-		if(Complete() && Verified()) {
+		if(Verified()) {
 			TerminateAllDownloaders();
 			//PartialFile::Close();
 			status = MOVING;
@@ -300,6 +299,7 @@ void Download::Tic()
 		
 	//Delete closed sockets
 	for(i = downloaders.begin(); i != downloaders.end();) {
+//			verb.adv << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 		if((*i)->IsClosed()) {
 			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) {
 				//let's push it
@@ -321,6 +321,13 @@ void Download::Tic()
 			//KillDownloader(*i);
 			i = downloaders.erase(i);
 		}
+		else if((*i)->IsQueued() && !NeedDownloaders()) {
+			mx_data.Lock();
+			DetachDownloader(*i);
+			mx_data.Unlock();
+			delete *i;
+			i = downloaders.erase(i);
+		}
 		else i++;
 	}
 		
@@ -337,20 +344,22 @@ void Download::Tic()
 			dl.ttr = ttr;
 	
 			if(NeedTigerTree() && !ttr.IsEmpty()) {
-				dl.offset = 0;
-				dl.length = 0;
-				dl.get_tiger = true;
+				dl.task = Downloader::TIGER;
 				task = true; //Valid task (getting tiger)
 			}
 			else if(!Complete()) { //need downloaders
 				std::map<int64, int64> ranges = dl.GetRanges(); //If downloader has only part of file
-				dl.get_tiger = false;
+				dl.task = Downloader::FILE;
 		
 				if(ranges.empty()){//Can request any range
-					if(GetUnavailable(dl.offset, dl.length, 100 * 1024)) task = true;
-					std::cout << dl.offset << " - "<<dl.length << " / "<<Size() << std::endl;
+					//if(GetUnavailable(dl.offset, dl.length, 100 * 1024)) task = true;
+					task = RequestEmptyFragment(dl.fragment);
+					//std::cout << dl.offset << " - "<<dl.length << " / "<<Size() << std::endl;
 				}
 				else {
+					
+					//TODO make it =)
+					/*
 					//Selecting range that downloader has, but we don't
 					std::map<int64, int64>::iterator itr;
 			
@@ -366,6 +375,7 @@ void Download::Tic()
 							}
 						}
 					}
+					*/
 				}
 			}
 		}

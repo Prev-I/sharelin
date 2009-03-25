@@ -45,8 +45,8 @@ netmanager.o: gatekeeper.h
 main.o: settings.h types.h statistics.h thread.h verbose.h lib.h libitem.h
 main.o: hash.h packets.h g2packet.h misc.h queryhashtable.h sharedcache.h
 main.o: netmanager.h period.h hubcache.h downloadmanager.h download.h
-main.o: downloader.h asyncsocket.h trafmeter.h buffer.h searchmanager.h
-main.o: partialfile.h asyncfile.h filemap.h tigertree.h gatekeeper.h
+main.o: downloader.h asyncsocket.h trafmeter.h buffer.h partialfile.h
+main.o: asyncfile.h filemap.h tigertree.h searchmanager.h gatekeeper.h
 main.o: trafmanager.h uploadmanager.h uploader.h upfile.h webui.h remoteui.h
 main.o: telnet.h
 misc.o: misc.h verbose.h thread.h settings.h types.h base32.h
@@ -70,8 +70,8 @@ settings.o: misc.h verbose.h thread.h settings.h types.h
 statistics.o: misc.h verbose.h thread.h settings.h types.h statistics.h
 webuihtml.o: webuihtml.h types.h settings.h misc.h verbose.h thread.h
 webuihtml.o: netmanager.h period.h html.h download.h hash.h downloader.h
-webuihtml.o: asyncsocket.h trafmeter.h buffer.h searchmanager.h g2packet.h
-webuihtml.o: packets.h partialfile.h asyncfile.h filemap.h tigertree.h
+webuihtml.o: asyncsocket.h trafmeter.h buffer.h partialfile.h asyncfile.h
+webuihtml.o: filemap.h tigertree.h searchmanager.h g2packet.h packets.h
 webuihtml.o: downloadmanager.h uploadmanager.h uploader.h upfile.h lib.h
 webuihtml.o: libitem.h queryhashtable.h sharedcache.h trafmanager.h
 thread.o: thread.h
@@ -86,8 +86,8 @@ uploader.o: trafmeter.h lib.h queryhashtable.h sharedcache.h statistics.h
 uploader.o: trafmanager.h
 gatekeeper.o: misc.h verbose.h thread.h settings.h types.h asyncsocket.h
 gatekeeper.o: trafmeter.h gatekeeper.h downloadmanager.h hash.h download.h
-gatekeeper.o: period.h downloader.h buffer.h searchmanager.h g2packet.h
-gatekeeper.o: packets.h partialfile.h asyncfile.h filemap.h tigertree.h
+gatekeeper.o: period.h downloader.h buffer.h partialfile.h asyncfile.h
+gatekeeper.o: filemap.h tigertree.h searchmanager.h g2packet.h packets.h
 gatekeeper.o: uploadmanager.h uploader.h upfile.h lib.h libitem.h
 gatekeeper.o: queryhashtable.h sharedcache.h
 period.o: period.h
@@ -103,14 +103,14 @@ asyncsocket.o: period.h misc.h verbose.h thread.h settings.h types.h
 asyncsocket.o: asyncsocket.h trafmeter.h
 upfile.o: upfile.h types.h misc.h verbose.h thread.h settings.h
 download.o: settings.h types.h downloader.h asyncsocket.h trafmeter.h
-download.o: thread.h buffer.h hash.h misc.h verbose.h download.h period.h
-download.o: searchmanager.h g2packet.h packets.h partialfile.h asyncfile.h
-download.o: filemap.h tigertree.h trafmanager.h downloadmanager.h ttr.h
+download.o: thread.h buffer.h hash.h partialfile.h asyncfile.h filemap.h
+download.o: tigertree.h misc.h verbose.h download.h period.h searchmanager.h
+download.o: g2packet.h packets.h trafmanager.h downloadmanager.h ttr.h
 download.o: tiger.h
 downloader.o: download.h types.h thread.h period.h hash.h downloader.h
-downloader.o: asyncsocket.h trafmeter.h buffer.h searchmanager.h g2packet.h
-downloader.o: misc.h verbose.h settings.h packets.h partialfile.h asyncfile.h
-downloader.o: filemap.h tigertree.h trafmanager.h
+downloader.o: asyncsocket.h trafmeter.h buffer.h partialfile.h asyncfile.h
+downloader.o: filemap.h tigertree.h searchmanager.h g2packet.h misc.h
+downloader.o: verbose.h settings.h packets.h trafmanager.h
 tigertree.o: tigertree.h tiger.h ttr.h hash.h types.h misc.h verbose.h
 tigertree.o: thread.h settings.h
 webui.o: asyncsocket.h types.h trafmeter.h thread.h settings.h verbose.h
@@ -124,9 +124,9 @@ trafmanager.o: trafmanager.h thread.h settings.h types.h asyncsocket.h
 trafmanager.o: trafmeter.h
 downloadmanager.o: downloadmanager.h thread.h types.h hash.h download.h
 downloadmanager.o: period.h downloader.h asyncsocket.h trafmeter.h buffer.h
+downloadmanager.o: partialfile.h asyncfile.h filemap.h tigertree.h
 downloadmanager.o: searchmanager.h g2packet.h misc.h verbose.h settings.h
-downloadmanager.o: packets.h partialfile.h asyncfile.h filemap.h tigertree.h
-downloadmanager.o: gatekeeper.h netmanager.h link.h
+downloadmanager.o: packets.h gatekeeper.h netmanager.h link.h
 partialfile.o: verbose.h thread.h settings.h types.h tigertree.h ttr.h
 partialfile.o: tiger.h filemap.h partialfile.h asyncfile.h misc.h download.h
 partialfile.o: period.h hash.h downloader.h asyncsocket.h trafmeter.h

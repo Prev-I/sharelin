@@ -300,6 +300,11 @@ bool TigerTree::Empty() const
 	return tree.empty();
 }
 
+int TigerTree::Height() const
+{
+	return height;
+}
+
 bool TigerTree::Load(const std::string& fname, int64 file_size)
 {
 	int f = open(fname.c_str(), O_RDONLY);

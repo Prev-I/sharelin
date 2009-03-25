@@ -110,6 +110,7 @@ void PFThread::Run()
 			TT_CONTEXT ctx;
 			tt_init(&ctx);
 			byte buf[1024];
+			//std::cout << "READING: " << req.offset << " " << req.length<< " " << p_partial->Size() << std::endl;
 			for(int64 i = req.offset; i < req.offset + req.length; i += 1024) {
 				int len = MIN(1024, req.offset + req.length - i);
 				int n = p_partial->Read(buf, i, len);
@@ -127,12 +128,13 @@ void PFThread::Run()
 					itos64(req.offset) + "-" + itos(req.offset + req.length - 1);
 			
 			if(tt.IsValidRange(req.offset, req.length, ttr)) {
-				p_partial->SetValid(req.offset, req.length);
+				p_partial->OnValidationResult(req.offset, req.length, true);
+				//p_partial->SetValid(req.offset, req.length);
 				
 				//this is if we didn't have a map: restore it
-				p_partial->SetPresent(req.offset, req.length);
+				//p_partial->SetPresent(req.offset, req.length);
 				
-				p_partial->SaveMap();
+				//p_partial->SaveMap();
 				s += " valid.";
 			}
 			else {
@@ -140,7 +142,8 @@ void PFThread::Run()
 				verb.bas << "Downloaded range " << itos64(req.offset) << "-" <<
 						itos64(req.offset + req.length - 1) <<
 						" is invalid. Will be redownloaded." << verb.flush;
-				p_partial->SetPresent(req.offset, req.length, false);
+				p_partial->OnValidationResult(req.offset, req.length, false);
+//				p_partial->SetPresent(req.offset, req.length, false);
 			}
 			s += " Requests left: " + itos(p_partial->requests-1);
 			verb.dev << s << verb.flush;
@@ -215,6 +218,7 @@ PartialFile::PartialFile()
 {
 	requests = 0;
 	moving = false;
+	chunks_save = 0;
 	//size = 0;
 }
 
@@ -234,7 +238,8 @@ void PartialFile::SetTigerTree(const TigerTree& tt)
 	//PrintHex(p_tiger->Root(), 24);
 	if(!tiger.Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
 		verb.fix << "Can't save tiger tree for " << file_name << verb.flush;
-	Validate(0, Size());
+	SetTigerHeight(tt.Height());
+	//Validate(0, Size());
 
 }
 
@@ -247,6 +252,21 @@ bool PartialFile::GetUnavailable(int64& offset, int64& length, int64 max_len)
 		max_len = 100 * 1024;
 		return true;
 	}
+}
+
+void PartialFile::OnValidationResult(uint64 offset, uint64 length, bool result)
+{
+	//assert(!result);
+	MLock lock(mx);
+//	std::cout << "SETTING VALID: ";
+	for(int i = offset; i < offset + length; i += CHUNK_SIZE) {
+//		std::cout << i / CHUNK_SIZE << " ";
+		UpdateChunk(i / CHUNK_SIZE, result ? CS_VALID : CS_INVALID);
+		
+	}
+	
+	SaveMap();
+//	std::cout << std::endl;
 }
 
 int64 PartialFile::Size()
@@ -343,6 +363,8 @@ bool PartialFile::Open(const std::string& fname, int mode)
 //		p_tiger = new TigerTree;
 		if(tiger.Load(InfPathName() + ".tt", Size())) {
 			verb.bas << "Tiger tree for " << file_name << " succesfully loaded." << verb.flush;
+			SetTigerHeight(tiger.Height());
+
 		}
 		else {
 			verb.bas << "Can't load tiger tree for " << fname << verb.flush;
@@ -385,8 +407,138 @@ int PartialFile::Write(const byte* p_buf, int64 offset, int64 length, int64 tota
 
 }
 
+FileFragment::FileFragment()
+{
+	p_file = 0;
+	data = new byte[CHUNK_SIZE];
+	data_offset = 0;
+}
+
+void FileFragment::Cancel()
+{
+	if(p_file) p_file->CancelFragment(this);
+}
+
+FileFragment::~FileFragment()
+{
+	//Give up
+	Cancel();
+	delete[] data;
+}
+
+int FileFragment::WriteBuffer(const byte* p_buf, int len)
+{
+	assert(p_file);
+	const int cur_chunk_size = current_chunk < last_chunk ? CHUNK_SIZE : last_chunk_size;
+	const int space_left = cur_chunk_size - data_offset;
+	const int amount = MIN(space_left, len);
+	memcpy(data + data_offset, p_buf, amount);
+	data_offset += amount;
+	if(data_offset == cur_chunk_size) {
+	//	std::cout << "WRITING" << std::endl;
+		p_file->OnChunk(current_chunk, data);
+		data_offset = 0;
+		++current_chunk;
+	}
+	return amount;
+	
+}
+
+void FileFragment::Reset()
+{
+	current_chunk = 0;
+	last_chunk = 0;
+	last_chunk_size = 0;
+	p_file = 0;
+}
+
+uint64 FileFragment::Offset()
+{
+	return uint64(first_chunk) * CHUNK_SIZE;
+}
+
+uint64 FileFragment::Length()
+{
+	uint64 x = uint64(last_chunk - first_chunk) * CHUNK_SIZE + last_chunk_size;
+	return x;
+}
+
+int FileFragment::Write(const byte* p_buf, int len)
+{
+	int i = 0;
+	while(i < len) {
+		if(current_chunk > last_chunk) {
+			verb.fix << "Downloaded length more than requested" << verb.flush;
+			return -1;
+		}
+		i += WriteBuffer(p_buf + i, len - i);
+	}
+	
+	assert(i == len);
+	
+	return len;
+}
+
+void PartialFile::OnChunk(int nchunk, const byte* data)
+{
+	MLock lock(mx);
+	if(TestChunk(nchunk) != CS_ACTIVE) {
+		std::cout << "ASSERT: " << nchunk << std::endl << std::flush;
+		assert(0);
+	}
+	AsyncFile::Write(data, nchunk * CHUNK_SIZE, ChunkSize(nchunk));
+	UpdateChunk(nchunk, CS_FULL);
+	
+	if(++chunks_save == 64) {
+		chunks_save = 0;
+		SaveMap();
+	}
+}
+
+bool PartialFile::NeedDownloaders()
+{
+	return FileMap::Has(CS_EMPTY | CS_INVALID);
+}
+
+void PartialFile::CancelFragment(FileFragment* p)
+{
+	MLock lock(mx);
+	
+	for(int i = p->current_chunk; i <= p->last_chunk; i++){
+		assert(TestChunk(i) == CS_ACTIVE);
+		UpdateChunk(i, CS_EMPTY);
+	}
+	p->Reset();
+}
+
+bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
+{
+	MLock lock(mx);
+	fragment.Reset();
+	if(RandomEmptyRange(fragment.first_chunk, fragment.last_chunk)) {
+		fragment.p_file = this;
+		fragment.current_chunk = fragment.first_chunk;
+		fragment.data_offset = 0;
+		fragment.last_chunk_size = ChunkSize(fragment.last_chunk);
+		for(int i = fragment.first_chunk; i <= fragment.last_chunk; i++) {
+			assert(TestChunk(i) == CS_EMPTY || TestChunk(i) == CS_INVALID);
+			UpdateChunk(i, CS_ACTIVE);
+		}
+		std::cout << "GIVING: " << fragment.first_chunk << "-" << fragment.last_chunk << std::endl;
+//		std::cout << "CHUNKS: " << fragment.last_chunk - fragment.first_chunk + 1 << std::endl;
+		return true;
+	}
+	
+	return false;
+}
+
 void PartialFile::OnRequestCompleted()
 {
+}
+
+void PartialFile::RequestValidation(uint64 left, uint64 right)
+{
+	pf_thread.RequestValidation(this, left, right - left);
 }
 
 void PartialFile::Validate(int64 offset, int64 length)
