@@ -41,6 +41,8 @@ class MLock;
 class Mutex{
 	friend class MLock;
 	pthread_mutex_t mutex;
+	pthread_t locker_id;
+	bool locked;
 	public:
 		Mutex();
 		void Lock();
@@ -48,9 +50,8 @@ class Mutex{
 };
 
 class MLock{
-	pthread_mutex_t* p_mutex;
+	Mutex* p_mutex;
 	public:
-		MLock(pthread_mutex_t& mutex);
 		MLock(Mutex& mutex);
 		void Unlock();
 		~MLock();

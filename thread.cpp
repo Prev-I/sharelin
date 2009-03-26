@@ -57,29 +57,30 @@ Mutex::Mutex()
 
 void Mutex::Lock()
 {
+	//assert if recursive locking
+	assert( !(locked && locker_id == pthread_self()) );
 	pthread_mutex_lock(&mutex);
+	locker_id = pthread_self();
+	locked = true;
 }
 
 void Mutex::Unlock()
 {
 	pthread_mutex_unlock(&mutex);
+	locked = false;
 }
 
-MLock::MLock(pthread_mutex_t& mutex)
-{
-	p_mutex = &mutex;
-	pthread_mutex_lock(p_mutex);
-}
 MLock::MLock(Mutex& mutex){
-	p_mutex = &mutex.mutex;
-	pthread_mutex_lock(p_mutex);
+	p_mutex = &mutex;
+	p_mutex->Lock();
+//	pthread_mutex_lock(p_mutex);
 }
 MLock::~MLock()
 {
-	pthread_mutex_unlock(p_mutex);
+	Unlock();
 }
 
 void MLock::Unlock()
 {
-	pthread_mutex_unlock(p_mutex);
+	p_mutex->Unlock();
 }
