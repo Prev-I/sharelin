@@ -25,9 +25,11 @@
 #include "hubcache.h"
 #include "lib.h"
 #include "netmanager.h"
+#include "searchmanager.h"
 //#include "remotemanager.h"
 
 extern Lib lib;
+extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
 //extern RemoteManager remote_manager;
@@ -337,6 +339,7 @@ void G2Node::OnReceive(){
 				g2mode = true;
 				lni_time = time(0);
 				lib.UpdateQHT(this);
+				search_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;
 			

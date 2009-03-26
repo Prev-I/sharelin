@@ -96,10 +96,8 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		
 		if(rq.Has(ui::key_srch)) {
 			GUID guid;
-			if(search_manager.GuidById(rq.GetInt(ui::key_srch), guid)) {
-				search_manager.Remove(guid);
+			if(search_manager.Remove(rq.GetInt(ui::key_srch)))
 				SendString("Search " + itos(rq.GetInt(ui::key_srch)) + " deleted.\r\n");
-			}
 			else
 				SendString("Can't remove search\r\n");
 		}
@@ -147,7 +145,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				s += "size: " + HumanReadable(inf[i].file_size) + "  ";
 				s += "srcs: " + itos(inf[i].downloaders) + "  ";
 				s += "rate: " + itos(inf[i].avr_in/1024) + "kbps" + "  ";
-				s += "done: " + itos(inf[i].progress) + "%";
+				s += "done: " + itos(Progress(inf[i].total_chunks - inf[i].missing_chunks, inf[i].total_chunks)) + "%";
 				s += "\r\n";
 				SendString(s);
 			}
@@ -176,10 +174,10 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 						
 						if(descr.max && descr.max != INFINITY) 
 							s += " max: " + HumanReadable(descr.max) + "  ";
-									s += "dur: ";
-						if(stat.active) s += itos(time(0) - stat.time_start);
-						else s += itos(stat.time_stop - stat.time_start);
-						s += "  ";
+						//			s += "dur: ";
+						//if(stat.active) s += itos(time(0) - stat.time_start);
+						//else s += itos(stat.time_stop - stat.time_start);
+						//s += "  ";
 						
 						s += "hits: " + itos(stat.hits) + "  ";
 									if(stat.active) s += "ACT";
@@ -194,9 +192,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			} else {
 				uint id = rq.GetInt(ui::key_srch);
 				std::vector<SearchResult> results;
-				GUID guid;
-				if(search_manager.GuidById(id, guid)) {
-					search_manager.GetResults(guid, results);
+				if(search_manager.GetUserSearch(id, 0, 0, &results)) {
 					std::map<HashSHA1, std::vector<SearchResult> > map_sha1;
 					for(std::vector<SearchResult>::iterator i = results.begin(); 
 										   i != results.end(); i++)

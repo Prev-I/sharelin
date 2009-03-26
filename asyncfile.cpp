@@ -131,7 +131,7 @@ bool AsyncFile::Rename(const std::string& name)
 	return !broken;
 }
 
-int64 AsyncFile::Size()
+uint64 AsyncFile::Size()
 {
 	return lseek(fd, 0, SEEK_END);
 }

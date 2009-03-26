@@ -84,35 +84,22 @@ protected:
 	void UpdateChunk(int nchunk, ChunkState st);
 	void Init();
 	bool Save(const std::string& fname);
-	void SetPresent(int64 offset, int64 len, bool bpresent = true);
-	void SetValid(int64 offset, int64 len);
-	bool IsPresent(int64 offset, int64 len);
-	bool IsValid(int64 offset, int64 len);
-	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
-//	bool GetEmptyFragment(FileMapFragment& fragment);
-	void SetEmpty(int first_chunk, int last_chunk);
 	bool Load(const std::string& fname);
 	void Create(int64 sz);
 	bool RandomEmptyRange(int& first, int& last);
 	bool Empty();
-	virtual bool Complete();
 	virtual bool Verified();
 	ChunkState TestChunk(int nchunk);
 	int ChunkSize(int nchunk);
 	bool Has(ChunkState state);
-	int CountChunks();
+	const std::vector<Chunk>& Get() const;
 
 
 public:
-	//FileMap(const std::string& fname, int64 sz);
 	FileMap();
 	~FileMap();
-	//bool GetNextRange(int64& offset, int64& len);
-	int CountMissingChunks();
-	int Progress();
-	int64 ChunkSize() const;
-	//virtual int Size() const;
-	const std::vector<Chunk>& Get() const;
+	int CountChunks(ChunkState mask = 0xFF);
+	
 };
 
 #endif //FILEMAP_H

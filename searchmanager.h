@@ -27,7 +27,6 @@
 #include "g2packet.h"
 #include "packets.h"
 
-class Sharelin;
 class HubCache;
 struct SearchResult
 {
@@ -55,47 +54,81 @@ struct SearchDescriptor {
 };
 
 struct SearchStatus {
-	SearchStatus(): hits(0), leaves(0), hubs(0), active(false), time_stop(0), time_start(0) {}
+	SearchStatus(): hits(0), leaves(0), hubs(0), active(false) {}
 	int hits;
 	int leaves;
 	int hubs;
 	bool active;
-	uint32 time_stop;
-	uint32 time_start;
 };
 
-struct Searcher {
-	Searcher(): id(0) {}
+class SearchClient {
+	friend class SearchCore;
+	friend class SearchManager;
+private:
 	std::set <address4> queried_hubs;
 	std::list <std::pair<address4, uint32> > query_hubs;
-	SearchDescriptor descriptor;
 	GUID guid;
-	std::vector<SearchResult> results;
 	Packet_Q2 BuildPacket();
 	Packet_Q2 BuildPacket(const address4& addr, uint32 qkey);
-	uint id;
-	SearchStatus status;
+	bool Test();
+	time_t start_time;
+	time_t end_time;
+	SearchDescriptor descriptor;
+protected:
+	virtual void OnSearchResult(const SearchResult& result) = 0;
+public:
+	bool SetSearch(const SearchDescriptor& descr);
+	SearchClient();
+
+	
 };
+
 
 typedef std::vector<SearchResult> SearchResults;
 
-class SearchManager {
-	Sharelin* p_sharelin;
-//	HubCache* p_hubcache;
-	Mutex mx;
-	std::map <GUID, Searcher> searches;
-	
+class UserSearch: public SearchClient {
+	friend class SearchManager;
+	ID id;
+	SearchResults results;
+	void OnSearchResult(const SearchResult& result);
+};
+
+class SearchCore {
+	std::map <GUID, SearchClient*> searches;
+
+protected:
+	Mutex mx_core;
+
 public:
 	void OnQueryHit(const Packet_QH2& qh2);
 	void OnQueryAcknowledge(const Packet_QA& qa, const address4& sender);
 	void OnQueryKey(const address4& addr, uint32 key);
 	void Tic();
-	GUID Create(const SearchDescriptor& descr, bool internal = false);
-	bool GetStatus(const GUID& guid, SearchStatus& stat);
+	bool Attach(SearchClient* p_client, const SearchDescriptor& descr, time_t duration);
+	void Detach(SearchClient* p_client);
+	void OnHub(G2Node* p);
+};
+
+class SearchManager: public SearchCore {
+	Mutex mx;
+	std::map <ID, UserSearch*> user_searches;
+	UserSearch* Find(ID id);
+public:
+	ID CreateUserSearch(const SearchDescriptor& descr);
+	std::set <ID> UserSearches();
+	int CountUserSearches();
+	bool GetUserSearch(ID id, SearchDescriptor* p_descr, SearchStatus* p_status, SearchResults* p_results);
+	bool GetUserSearchResult(ID sid, ID rid, SearchResult& search_result);
+	ID Create(const SearchDescriptor& descr);
+	bool Remove(ID id);
+	bool Stop(ID id);
+	bool Resume(ID id);
+//	GUID Create(const SearchDescriptor& descr, bool internal = false);
+	//GUID Create(const SearchDescriptor& descr, SearchClient* p_client);
+/*	bool GetStatus(const GUID& guid, SearchStatus& stat);
 	bool GetDescriptor(const GUID& guid, SearchDescriptor& descr);
 	void GetGuids(std::vector<GUID>& vec);
 	void GetResults(const GUID& guid, SearchResults& results);
-	void Remove(const GUID& guid);
 	void Stop(const GUID& guid);
 	SearchManager();
 	uint GetId(const GUID& guid);
@@ -103,8 +136,8 @@ public:
 	int DumpResults(const GUID& guid, SearchResults& results);
 	int CountSearches();
 	void GetSearches(std::set<ID>& ids);
-	bool GetSearch(ID id, SearchDescriptor* p_descr, SearchStatus* p_status, SearchResults* p_results);
 	void Resume(const GUID& guid);
+	*/
 };
 
 

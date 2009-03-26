@@ -32,14 +32,28 @@ class Downloader;
 struct DownloadTask;
 class SearchManager;
 class DownloadManager;
+
+struct DownloadRequest {
+	std::string base_name;
+	HashSHA1 sha1;
+	HashMD5 md5;
+	HashTTR ttr;
+	HashED2K ed2k;
+	HashBP bp;
+	uint64 size;
+};
+
+
 struct DownloadInfo {
 	std::string file_name;
 	int64 file_size;
 	int downloaders;
-	int progress;
+	int total_chunks;
+	int missing_chunks;
 	int avr_in;
 	int id;
 	bool paused;
+	bool moving;
 	int total_sources;
 };
 
@@ -49,7 +63,6 @@ struct DownloadInfoEx: public DownloadInfo {
 	std::vector<Chunk> chunks;
 	std::vector<std::string> names;
 	std::vector<address4> sources;
-	int chunk_size;
 	bool tiger;
 	HashSHA1 sha1;
 	HashTTR ttr;
@@ -59,7 +72,7 @@ struct DownloadInfoEx: public DownloadInfo {
 	
 };
 
-class Download: protected PartialFile{
+class Download: protected PartialFile, protected SearchClient{
 	struct SourceHost {
 		address4 address;
 		bool banned;
@@ -71,8 +84,8 @@ class Download: protected PartialFile{
 		GUID guid;
 	};
 	
-	bool search_active;
-	time_t search_timeline;
+	//bool search_active;
+	time_t search_time;
 	GUID search_guid;
 	//std::map <Downloader*, address4> downloaders;
 	std::vector <Downloader*> downloaders;
@@ -104,6 +117,7 @@ class Download: protected PartialFile{
 	void StartSearch();
 	void StopSearch();
 	void SetStatus(status_t s);
+	void OnSearchResult(const SearchResult& result);
 
 	
 	
@@ -123,7 +137,6 @@ public:
 	bool Open(const std::string& fname);
 	void AddSource(const SourceHost& source);
 	//void AddSource(const address4 addr, GUID g, const std::vector<address4>& hubs);
-	void OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 offset, int64 total);
 	void Tic();
 	//void Detach(Downloader* p_dl, int reason);
 	void SetHostMaxDownloaders(const address4& addr, int max);
@@ -154,7 +167,6 @@ public:
 	void UpdateFileSize(int64 sz);
 	bool SetPreferredName(const std::string& str);
 	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
-	bool IsRequiredRange(int64 offset, int64 length);
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	std::string MapFileName();
 	std::string TigerFileName();

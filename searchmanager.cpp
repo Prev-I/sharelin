@@ -23,12 +23,13 @@
 #include "g2packet.h"
 #include "settings.h"
 #include "netmanager.h"
+#include "g2node.h"
 
 extern Settings settings;
 extern HubCache hub_cache;
 extern NetManager net_manager;
 
-Packet_Q2 Searcher::BuildPacket()
+Packet_Q2 SearchClient::BuildPacket()
 {
 	Packet_Q2 q2;
 	q2.max = descriptor.max;
@@ -43,7 +44,7 @@ Packet_Q2 Searcher::BuildPacket()
 	return q2;	
 }
 	
-Packet_Q2 Searcher::BuildPacket(const address4& addr, uint32 qkey)
+Packet_Q2 SearchClient::BuildPacket(const address4& addr, uint32 qkey)
 {
 	Packet_Q2 q2 = BuildPacket();
 	
@@ -53,39 +54,66 @@ Packet_Q2 Searcher::BuildPacket(const address4& addr, uint32 qkey)
 	return q2;
 }
 
-void SearchManager::Tic()
+void SearchCore::OnHub(G2Node* p)
 {
-	MLock lock(mx);
+	verb.adv << "New neighboring hub connected: " << AddrToStr(p->Address()) << " Sending search requests." << verb.flush;
+	MLock lock(mx_core);
+	for(std::map <GUID, SearchClient*>::iterator i = searches.begin(); i != searches.end(); i++) {
+		Packet_Q2 pk = i->second->BuildPacket();
+		G2Packet q2(&pk);
+		p->Send(q2);
+	}
+	
+}
+
+void SearchCore::Tic()
+{
+	MLock lock(mx_core);
 	
 	bool need_qkeys = false;
 	std::map<address4, int> req_count;
-	for(std::map <GUID, Searcher>::iterator i = searches.begin(); i != searches.end(); i++) {
-		Searcher& srch = i->second;
-		
-		if(!srch.status.active) continue;
-		
-		if(srch.status.time_start + 5 * 60 < time(0)) { //5 min max search
-			srch.status.active = false;
-			srch.status.time_stop = time(0);
-			continue;
+	
+	//delete some searches
+	for(std::map <GUID, SearchClient*>::iterator i = searches.begin(); i != searches.end();) {
+		if(i->second->Test()) i++;
+		else {
+			i->second->start_time = 0;
+			i->second->end_time = 0;
+			std::map <GUID, SearchClient*>::iterator i_next = i;
+			i_next++;
+			searches.erase(i);
+			i = i_next;
 		}
+	}
+		
+	for(std::map <GUID, SearchClient*>::iterator i = searches.begin(); i != searches.end(); i++) {
+		SearchClient* p_client = i->second;
+		
+//		if(!srch.status.active) continue;
+		
+//		if(srch.status.time_start + 5 * 60 < time(0)) { //5 min max search
+//			srch.status.active = false;
+//			srch.status.time_stop = time(0);
+//			continue;
+//		}
 				 
-		if(srch.query_hubs.empty()) {
+		if(p_client->query_hubs.empty()) {
 			need_qkeys = true;
 			continue;
 		}
 		
-		address4 hub_addr = srch.query_hubs.front().first;
-		uint32 key = srch.query_hubs.front().second;
+		address4 hub_addr = p_client->query_hubs.front().first;
+		uint32 key = p_client->query_hubs.front().second;
+		
+		p_client->query_hubs.pop_front();
+		p_client->queried_hubs.insert(hub_addr);
 		
 		if(req_count[hub_addr]++ >= 4) continue;
 		
-		srch.query_hubs.pop_front();
-		srch.queried_hubs.insert(hub_addr);
 		
 		//std::cout << "RETURN TO: " << AddrToStr(p_sharelin->GetReturnAddress()) << std::endl;
 		if(address4 ret_addr = net_manager.GetReturnAddress()) {
-			Packet_Q2 pk = srch.BuildPacket(ret_addr, key);
+			Packet_Q2 pk = p_client->BuildPacket(ret_addr, key);
 			G2Packet q2(&pk);
 			//std::cout << AddrToStr(net_manager.GetReturnAddress()) << std::endl;
 			//std::cout << "Q2 TO: " << AddrToStr(hub_addr) << std::endl;
@@ -99,13 +127,31 @@ void SearchManager::Tic()
 	hub_cache.GatherQueryKeys(need_qkeys);
 }
 
-void SearchManager::Remove(const GUID& guid)
+void SearchCore::Detach(SearchClient* p_client)
 {
-	MLock lock(mx);
-	searches.erase(guid);
+	if(p_client == 0) return;
+	MLock lock(mx_core);
+	p_client->start_time = 0;
+	p_client->end_time = 0;
+	searches.erase(p_client->guid);
+
 }
 
-void SearchManager::Resume(const GUID& guid)
+SearchClient::SearchClient()
+{
+	start_time = 0;
+	end_time = 0;
+}
+	
+bool SearchClient::Test()
+{
+	assert(start_time);
+	if(end_time && time(0) > end_time) return false;
+	return true;
+}
+
+
+/*void SearchManager::Resume(const GUID& guid)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
@@ -113,18 +159,18 @@ void SearchManager::Resume(const GUID& guid)
 	is->second.status.time_start = time(0);
 	is->second.status.time_stop = 0;
 	is->second.status.active = true;
-}
+}*/
 
-void SearchManager::Stop(const GUID& guid)
+/*void SearchManager::Stop(const GUID& guid)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
 	if(is == searches.end()) return;
 	is->second.status.active = false;
 	is->second.status.time_stop = time(0);
-}
+}*/
 
-void SearchManager::GetResults(const GUID& guid, std::vector<SearchResult>& results)
+/*void SearchManager::GetResults(const GUID& guid, std::vector<SearchResult>& results)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
@@ -132,9 +178,9 @@ void SearchManager::GetResults(const GUID& guid, std::vector<SearchResult>& resu
 	
 	results = is->second.results;
 	
-}
+}*/
 	
-int SearchManager::DumpResults(const GUID& guid, SearchResults& results)
+/*int SearchManager::DumpResults(const GUID& guid, SearchResults& results)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
@@ -144,45 +190,87 @@ int SearchManager::DumpResults(const GUID& guid, SearchResults& results)
 	int sz =  is->second.results.size();
 	is->second.results.clear();
 	return sz;
-}
+}*/
 
-void SearchManager::GetGuids(std::vector<GUID>& vec)
+/*std::vector <GUID> SearchManager::Guids()
 {
 	MLock lock(mx);
+	std::vector <GUID>	vec;
 	for(std::map<GUID, Searcher>::iterator i = searches.begin(); i != searches.end(); i++)
 		vec.push_back(i->first);
-}
+	return vec;
+}*/
 
-GUID SearchManager::Create(const SearchDescriptor& descr, bool internal)
+bool SearchCore::Attach(SearchClient* p_client, const SearchDescriptor& descr, time_t duration)
 {
-	static uint search_id = 1;
+	MLock lock(mx_core);
 	
-	MLock lock(mx);
-	Searcher srch;
-	srch.guid = GenerateGuid();
-	//std::cout << BinToHex(srch.guid.bytes, 16) << std::endl;
-	if(internal) srch.id = 0;
-	else srch.id = search_id++;
-	srch.status.time_start = time(0);
-	srch.descriptor = descr;
-	srch.status.active = true;
-	hub_cache.GetQueryableHubs(srch.query_hubs);
+	if(p_client->start_time) return false; //already active
 	
-	Packet_Q2 pk = srch.BuildPacket();
+	p_client->guid = GenerateGuid();
+	p_client->descriptor = descr;
+	p_client->start_time = time(0);
+	p_client->end_time = time(0) + duration;
+	
+	Packet_Q2 pk = p_client->BuildPacket();
 	G2Packet q2(&pk);
-	//q2.Show();
 	net_manager.Dispatch(q2, HUB);
-	searches[srch.guid] = srch;
+	searches[p_client->guid] = p_client;
+	//TODO error handling
+	return true;
 	
-	//std::cout << "COUNT: " << searches.size() << std::endl;
-	return srch.guid;
 }
 
-int SearchManager::CountSearches()
+bool SearchManager::Remove(ID id)
+{
+	MLock lock(mx);
+	UserSearch* p_search = Find(id);
+	if(p_search) {
+		Detach(p_search);
+		user_searches.erase(p_search->id);
+		delete p_search;
+		return true;
+	} else return false;
+}
+
+bool SearchManager::Stop(ID id)
+{
+	MLock lock(mx);
+	UserSearch* p_search = Find(id);
+	if(p_search) {
+		Detach(p_search);
+		return true;
+	} else return false;
+}
+
+bool SearchManager::Resume(ID id)
+{
+	MLock lock(mx);
+	UserSearch* p_search = Find(id);
+	if(p_search) {
+		Attach(p_search, p_search->descriptor, 5 * 60);
+		return true;
+	} else return false;
+}
+
+ID SearchManager::Create(const SearchDescriptor& descr)
+{
+	static ID id = 1;
+	UserSearch* p_us = new UserSearch();
+	p_us->id = id++;
+	MLock lock(mx);
+	user_searches[p_us->id] = p_us;
+	
+	assert(Attach(p_us, descr, 5 * 60));
+	
+	return p_us->id;
+}
+
+/*int SearchManager::CountSearches()
 {
 	MLock lock(mx);
 	return searches.size();
-}
+}*/
 
 /*bool SearchManager::Stat(const GUID& guid, uint32 dur, int hits, int leaves, int hubs, bool active)
 {
@@ -198,69 +286,65 @@ int SearchManager::CountSearches()
 	return true;
 }
 */
-SearchManager::SearchManager()
-{
-}
 	
-void SearchManager::OnQueryKey(const address4& addr, uint32 key)
+void SearchCore::OnQueryKey(const address4& addr, uint32 key)
 {
 	//std::cout << "GOT QUERY KEY " << AddrToStr(addr)<< std::endl;
 	//add this hub to every active search
-	MLock lock(mx);
-	std::map<GUID, Searcher>::iterator i;
+	MLock lock(mx_core);
+	std::map<GUID, SearchClient*>::iterator i;
 	for(i = searches.begin(); i != searches.end(); i++) {
-		if(i->second.status.active) {
-			if(i->second.queried_hubs.find(addr) == i->second.queried_hubs.end()) {
-				i->second.query_hubs.push_back(std::pair<address4, uint32>(addr, key));
-				//std::cout << AddrToStr(addr) << "   " << key << std::endl;
-			}
+		if(i->second->queried_hubs.find(addr) == i->second->queried_hubs.end()) {
+			i->second->query_hubs.push_back(std::pair<address4, uint32>(addr, key));
+			//std::cout << AddrToStr(addr) << "   " << key << std::endl;
 		}
 	}
 }
 
 
-void SearchManager::OnQueryAcknowledge(const Packet_QA& qa, const address4& sender)
+
+void SearchCore::OnQueryAcknowledge(const Packet_QA& qa, const address4& sender)
 {
 //	std::cout << "GOT ACKNOWLEDGE " << std::endl;
-	MLock lock(mx);
-	std::map<GUID, Searcher>::iterator is = searches.find(qa.search_guid);
-	if(is == searches.end() || !is->second.status.active) return;
+	MLock lock(mx_core);
+	std::map<GUID, SearchClient*>::iterator is = searches.find(qa.search_guid);
+	if(is == searches.end()) return;
 	
 	address4 hub_addr = qa.from_address ? qa.from_address : sender;
-	is->second.queried_hubs.insert(hub_addr);
+	is->second->queried_hubs.insert(hub_addr);
 	
 	for(std::map<address4, uint16>::const_iterator i = qa.done_hubs.begin(); i != qa.done_hubs.end(); i++)
-		is->second.queried_hubs.insert(i->first);
+		is->second->queried_hubs.insert(i->first);
 	
 }
 
-bool SearchManager::GetStatus(const GUID& guid, SearchStatus& stat)
+/*bool SearchManager::GetStatus(const GUID& guid, SearchStatus& stat)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
 	if(is == searches.end()) return false;
 	stat = is->second.status;
 	return true;
-}
+}*/
 
-bool SearchManager::GetDescriptor(const GUID& guid, SearchDescriptor& descr)
+/*bool SearchManager::GetDescriptor(const GUID& guid, SearchDescriptor& descr)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
 	if(is == searches.end()) return false;
 	descr = is->second.descriptor;
 	return true;
-}
+}*/
 
-uint SearchManager::GetId(const GUID& guid)
+/*uint SearchManager::GetId(const GUID& guid)
 {
 	MLock lock(mx);
 	std::map<GUID, Searcher>::iterator is = searches.find(guid);
 	if(is == searches.end()) return 0;
 	return is->second.id;
-}
+}*/
 
-bool SearchManager::GuidById(uint id, GUID& guid)
+/*bool SearchManager::GuidById(uint id, GUID& guid)
 {
 	MLock lock(mx);
 	for(std::map<GUID, Searcher>::iterator i = searches.begin(); i != searches.end(); i++) {
@@ -270,14 +354,37 @@ bool SearchManager::GuidById(uint id, GUID& guid)
 		}
 	}
 	return false;
+}*/
+
+std::set <ID> SearchManager::UserSearches()
+{
+	std::set <ID> ids;
+	MLock lock(mx);
+	
+	for(std::map<ID, UserSearch*>::iterator i = user_searches.begin(); i != user_searches.end(); i++)
+		ids.insert(i->first);
+
+	return ids;
 }
 
-void SearchManager::OnQueryHit(const Packet_QH2& qh2)
+int SearchManager::CountUserSearches()
+{
+	MLock lock(mx);
+	return user_searches.size();
+}
+
+UserSearch* SearchManager::Find(ID id)
+{
+	std::map<ID, UserSearch*>::iterator i = user_searches.find(id);
+	return i == user_searches.end() ? 0 : i->second;
+}
+
+void SearchCore::OnQueryHit(const Packet_QH2& qh2)
 {
 //	std::cout << "GOT QUERY HIT " << std::endl;
-	MLock lock(mx);
-	std::map<GUID, Searcher>::iterator is = searches.find(qh2.search_guid);
-	if(is == searches.end() || !is->second.status.active) return;
+	MLock lock(mx_core);
+	std::map<GUID, SearchClient*>::iterator is = searches.find(qh2.search_guid);
+	if(is == searches.end()) return;
 	
 	SearchResult sr;
 	sr.sender_guid = qh2.sender_guid;
@@ -287,43 +394,76 @@ void SearchManager::OnQueryHit(const Packet_QH2& qh2)
 	sr.nick = qh2.nick;
 	
 	for(std::vector<QueryHit>::const_iterator i = qh2.hits.begin(); i != qh2.hits.end(); i++) {
-		int64 min = is->second.descriptor.min;
-		int64 max = is->second.descriptor.max;
+		int64 min = is->second->descriptor.min;
+		int64 max = is->second->descriptor.max;
 		if(min || max) {
 			int sz = i->size;
 			if(sz < min || sz > max) continue;
 		}
 		sr.hit = *i;
-		sr.id = is->second.results.size();
-		is->second.results.push_back(sr);
+		//sr.id = is->second.results.size();
+		//is->second.results.push_back(sr);
+		is->second->OnSearchResult(sr);
 	}
-	is->second.status.hits = is->second.results.size();
+	//is->second.status.hits = is->second.results.size();
 	
 //	std::cout << "RESULTS: " << is->second->CountResults() << std::endl;
-	if(is->second.results.size() >= settings.net.max_search_results) {
+/*	if(is->second.results.size() >= settings.net.max_search_results) {
 		is->second.status.time_stop = time(0);
 		is->second.status.active = false;
 	}
+	*/
 }
 
-void SearchManager::GetSearches(std::set<ID>& ids)
+/*void SearchManager::GetSearches(std::set<ID>& ids)
 {
 	MLock lock(mx);
 	for(std::map<GUID, Searcher>::iterator i = searches.begin(); i != searches.end(); i++)
 		if(i->second.id) ids.insert(i->second.id);
+}
+*/
 
+void UserSearch::OnSearchResult(const SearchResult& result)
+{
+	SearchResult r = result;
+	r.id = results.size(); //TODO remove id from struct
+	results.push_back(r);
 }
 
-bool SearchManager::GetSearch(ID id, SearchDescriptor* p_descr, SearchStatus* p_status, SearchResults* p_results)
+bool SearchManager::GetUserSearchResult(ID sid, ID rid, SearchResult& search_result)
 {
-	GUID guid;
-	if(!GuidById(id, guid)) return false;
+	MLock lock1(mx);
+	MLock lock2(mx_core);
 	
-	MLock lock(mx);
-	Searcher& srch = searches[guid];
-	if(p_descr) *p_descr = srch.descriptor;
-	if(p_status) *p_status = srch.status;
-	if(p_results) *p_results = srch.results;
+	std::map<ID, UserSearch*>::iterator i = user_searches.find(sid);
+	if(i == user_searches.end()) return false;
+	
+	UserSearch* p_search = i->second;
+	if(rid == 0 || p_search->results.size() <= rid) return false;
+	
+	search_result = p_search->results[rid];
+	
+	return true;
+}
+
+bool SearchManager::GetUserSearch(ID id, SearchDescriptor* p_descr, SearchStatus* p_status, SearchResults* p_results)
+{
+	MLock lock1(mx);
+	std::map<ID, UserSearch*>::iterator i = user_searches.find(id);
+	if(i == user_searches.end()) return false;
+	
+	UserSearch* p_search = user_searches[id];
+	
+	MLock lock2(mx_core);
+	
+	if(p_descr) *p_descr = p_search->descriptor;
+	if(p_status) {
+		SearchStatus status;
+		status.active = p_search->start_time;
+		status.hits = p_search->results.size();
+		*p_status = status;
+	}
+	if(p_results) *p_results = p_search->results;
 	return true;
 }
 

@@ -68,7 +68,7 @@ private:
 public:
 	History GetHistory();
 	VerboseFlush flush;
-	Verbose(): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME") {}
+	Verbose(): level(1), bas(this, 1), adv(this, 2), dev(this, 3), all(this, 4), fix(this, 1, "FIXME: ") {}
 	Verbose(const std::string& fname);
 	void SetLevel(int n) { level = n; }
 	bool Open(const std::string& fname); 

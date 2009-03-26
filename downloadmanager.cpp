@@ -220,7 +220,43 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 	return true;
 }
 
-uint DownloadManager::CreateDownload(GUID guid, uint id)
+uint DownloadManager::CreateDownload(const DownloadRequest& rq)
+{
+	HashSHA1 sha1;
+	HashTTR ttr;
+	if(!rq.bp.IsEmpty()) {
+		sha1 = rq.bp.GetSHA1();
+		ttr = rq.bp.GetTTR();
+	}
+	
+	//if we already has such download
+	if(FindByHash(&sha1) || FindByHash(&rq.md5) || FindByHash(&ttr) || 
+		  FindByHash(&rq.ed2k))
+		return 0; //if we have such download already
+	
+	Download* p = new Download(this);
+	p->SetPreferredName(rq.base_name);
+	if(!p->Create(&sha1, &ttr, &rq.ed2k, &rq.md5, rq.size)){
+		delete p;
+		return false;
+	}
+	
+	if(!p->Save()) 
+		verb.fix << "Failed to save download info" << verb.flush;
+	
+	
+	MLock lock(mx);
+	
+	downloads[p->GetID()] = p;
+	
+	//p_search->Add(p->GetID(), p->GetSHA1(), p->GetMD5(), p->GetTTR(), p->GetED2K());
+	
+	p->Start();
+	
+	return p->GetID();
+}
+
+/*uint DownloadManager::CreateDownload(GUID guid, uint id)
 {
 	std::vector<SearchResult> results;
 	search_manager.GetResults(guid, results);
@@ -258,10 +294,6 @@ uint DownloadManager::CreateDownload(GUID guid, uint id)
 			if(ttr.IsEmpty()) ttr = i->hit.ttr;
 			if(ed2k.IsEmpty()) ed2k = i->hit.ed2k;
 			if(md5.IsEmpty()) md5 = i->hit.md5;
-/*			p->AddHash(i->hit.sha1);
-			p->AddHash(i->hit.md5);
-			p->AddHash(i->hit.ttr);
-			p->AddHash(i->hit.ed2k);*/
 			p->AddName(i->hit.dn);
 			if(sz == 0) sz = i->hit.size;
 			p->AddSource(i->sender_address, i->sender_guid, i->hubs);
@@ -272,41 +304,7 @@ uint DownloadManager::CreateDownload(GUID guid, uint id)
 		return false;
 	}
 	
-/*	try {
-		p->Create();
-	}
-	catch (...) {
-		delete p;
-		return false;
-	}
-*/	
-	
 
-/*	p->AddHash(sha1);
-	p->AddHash(md5);
-	p->AddHash(ttr);
-	p->AddHash(ed2k);
-	
-	if(search_guid) {
-		std::vector<SearchResult> results;
-		search_manager.GetResults(search_guid, results);
-		for(std::vector<SearchResult>::iterator i = results.begin(); i != results.end(); i++) {
-			if( (!sha1.IsEmpty() && sha1 == i->hit.sha1) ||
-				(!md5.IsEmpty() && md5 == i->hit.md5) ||
-				(!ed2k.IsEmpty() && ed2k == i->hit.ed2k) ||
-				(!ttr.IsEmpty() && ttr == i->hit.ttr)) 
-			{
-				p->AddHash(i->hit.sha1);
-				p->AddHash(i->hit.md5);
-				p->AddHash(i->hit.ttr);
-				p->AddHash(i->hit.ed2k);
-				p->AddName(i->hit.dn);
-				p->SetFileSize(i->hit.size);
-				p->AddSource(i->sender_address, i->sender_guid, i->hubs);
-			}
-		}
-	}
-	*/
 	if(!p->Save()) 
 		verb.fix << "Failed to save download info" << verb.flush;
 	
@@ -321,7 +319,7 @@ uint DownloadManager::CreateDownload(GUID guid, uint id)
 	
 	return p->GetID();
 }
-
+*/
 /*void DownloadManager::Detach(uint id)
 {
 	MLock lock(mx);

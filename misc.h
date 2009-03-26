@@ -41,7 +41,7 @@
 
 #define MIN(a, b) (a < b) ? a : b;
 
-static const char* sharelin_full_name = "Sharelin 0.1.0";
+static const char* sharelin_full_name = "Sharelin 0.1.1";
 
 const int64 INFINITY = 0xffffffffffffffLL;
 
@@ -99,6 +99,7 @@ void DropConnection(int skt);
 bool ExtractParams(const std::string& str, std::multimap<std::string, std::string>& params, char sep);
 inline std::string ReadStringItem(const char*& p, char sep);
 std::string DecodeURL(std::string url);
+int Progress(int n, int total);
 //int ReadDir (std::string, std::vector<std::string>&, std::vector<std::string>&);
 
 

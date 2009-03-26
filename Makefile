@@ -53,13 +53,13 @@ misc.o: misc.h verbose.h thread.h settings.h types.h base32.h
 g2node.o: asyncsocket.h types.h trafmeter.h thread.h misc.h verbose.h
 g2node.o: settings.h g2packet.h packets.h hash.h g2node.h buffer.h hubcache.h
 g2node.o: period.h lib.h libitem.h queryhashtable.h sharedcache.h
-g2node.o: netmanager.h
+g2node.o: netmanager.h searchmanager.h
 g2packet.o: misc.h verbose.h thread.h settings.h types.h g2packet.h
 sharedcache.o: sharedcache.h hash.h types.h thread.h queryhashtable.h misc.h
 sharedcache.o: verbose.h settings.h
 searchmanager.o: searchmanager.h thread.h types.h hash.h g2packet.h misc.h
 searchmanager.o: verbose.h settings.h packets.h hubcache.h period.h
-searchmanager.o: netmanager.h
+searchmanager.o: netmanager.h g2node.h buffer.h asyncsocket.h trafmeter.h
 verbose.o: verbose.h thread.h
 lib.o: misc.h verbose.h thread.h settings.h types.h g2node.h buffer.h
 lib.o: asyncsocket.h trafmeter.h lib.h libitem.h hash.h packets.h g2packet.h

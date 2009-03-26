@@ -32,6 +32,11 @@
 #include <algorithm>
 extern Settings settings;
 
+int Progress(int n, int total)
+{
+	return 100 * n / total;
+}
+
 uint64 STRING_TO_NAME(const std::string& str)
 {
 	assert(str.size() <= 8);

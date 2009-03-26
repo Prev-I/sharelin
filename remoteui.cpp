@@ -298,25 +298,18 @@ int UIController::CreateSearch(const ui::Command& rq)
 	
 	if(rq.Has(ui::key_max)) descr.max = rq.GetInt64(ui::key_max);
 	
-	GUID guid = search_manager.Create(descr);
-	return search_manager.GetId(guid);
+	return search_manager.Create(descr);
 }
 
 void UIController::GetSearches(SearchesInfo& inf)
 //void Sharelin::GetSearches(std::vector<SearchInfo>& inf_vec)
 {
-	std::vector<GUID> search_guids;
-	search_manager.GetGuids(search_guids);
-	for(std::vector<GUID>::iterator ig = search_guids.begin(); ig != search_guids.end(); ig++) {
-		uint32 id = search_manager.GetId(*ig);
-		if(!id) continue;
-		
+	std::set<ID> ids = search_manager.UserSearches();
+	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
 		SearchDescriptor descr;
-		search_manager.GetDescriptor(*ig, descr);
-		
 		SearchStatus stat;
-		search_manager.GetStatus(*ig, stat);
-		inf[id] = std::pair<SearchDescriptor, SearchStatus>(descr, stat);
+		search_manager.GetUserSearch(*i, &descr, &stat, 0);
+		inf[*i] = std::pair<SearchDescriptor, SearchStatus>(descr, stat);
 	}
 
 }
@@ -325,18 +318,20 @@ uint UIController::CreateDownload(uint sid, uint rid)
 {
 	if(sid < 1 || rid < 0) return false;
 	
-	GUID guid;
-	if(!search_manager.GuidById(sid, guid)) return false;
-
-	std::vector<SearchResult> results;
-	search_manager.GetResults(guid, results);
-	//id is equal to index in vector. Should check it later.
-	if(rid >= results.size()) return false;
+	SearchResult result;
+	if(!search_manager.GetUserSearchResult(sid, rid, result)) return false;
 	
-	SearchResult dlres = results[rid];
-	assert(dlres.id == rid);
+	DownloadRequest rq;
+	QueryHit hit = result.hit;
+	rq.base_name = hit.dn;
+	rq.sha1 = hit.sha1;
+	rq.md5 = hit.md5;
+	rq.ttr = hit.ttr;
+	rq.ed2k = hit.ed2k;
+	rq.bp = hit.bp;
+	rq.size = hit.size;
 	
-	return download_manager.CreateDownload(guid, rid);
+	return download_manager.CreateDownload(rq);
 }
 
 void UIClient::Send(const char* buf, int len)

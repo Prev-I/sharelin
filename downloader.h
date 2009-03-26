@@ -58,7 +58,7 @@ class Downloader: public AsyncSocket {
 public:
 	enum task_t {FILE = 1, TIGER};
 	enum status_t {IDLE = 1, DATA, REPLY, QUEUED, CONNECTING, CLOSED};
-	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, ABORT, CONNECT_TIMEOUT, SLOW};
+	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, CONNECT_TIMEOUT, SLOW};
 	enum {NONE = 0};
 
 private:
@@ -76,8 +76,8 @@ private:
 	HashTTR ttr;
 	int64 total;
 	std::string file_name;
-	bool abort;
-	bool waiting_reply;
+	//bool abort;
+	//bool waiting_reply;
 	int retry_after;
 	//DownloadTask mytask;
 	Download* p_download;
@@ -122,7 +122,6 @@ public:
 	Downloader(Download* p, const address4& addr, AsyncSocket* p_askt);
 	address4 Address();
 	DownloaderInfo GetInfo();
-	void Abort();
 	void Tic();
 	static int Count();
 	bool IsDownloading();

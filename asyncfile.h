@@ -39,7 +39,7 @@ public:
 	AsyncFile();
 	bool Open(const std::string& fname, int m);
 	void Close();
-	virtual int64 Size();
+	virtual uint64 Size();
 	bool Good();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);

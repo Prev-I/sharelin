@@ -44,6 +44,9 @@ extern Settings settings;
 extern TrafManager traf_manager;
 extern SearchManager search_manager;
 
+const time_t SEARCH_DURATION = 3 * 60;
+const time_t SEARCH_INTERVAL = 3 * 60;
+
 void Download::SetHostMaxDownloaders(const address4& addr, int max)
 {
 	MLock lock(mx_data);
@@ -55,7 +58,8 @@ Download::~Download()
 	PartialFile::Close();
 
 	assert(downloaders.empty());
-	search_manager.Remove(search_guid);
+	//search_manager.Remove(search_guid);
+	StopSearch();
 }
 
 Download::Download(DownloadManager* p_dm)
@@ -64,8 +68,8 @@ Download::Download(DownloadManager* p_dm)
 	id = GenID();
 	period_connect_sources.Set(10 * 1000); //10 sec
 	period_save.Set(60 * 1000); //1 minute
-	search_active = false;
-	search_timeline = 0;
+	//search_active = false;
+	search_time = 0;
 	SetStatus(SUSPEND);
 }
 
@@ -186,9 +190,9 @@ void Download::Start()
 	verb.bas << "Names: " << itos(names.size()) << verb.flush;
 	verb.bas << "Sources: " << itos(sources.size()) << verb.flush;
 	status = ACTIVE;
-	if(!Complete()) {
-		ConnectSources();
+	if(NeedDownloaders()) {
 		StartSearch();
+		ConnectSources();
 	}
 }
 
@@ -206,7 +210,7 @@ void Download::ConnectSources()
 	int count = 0;
 	std::map<address4, SourceHost>::iterator i;
 	MLock lock(mx_data);
-	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && !Complete();) {
+	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders();) {
 		//FIXME make nice multiple connections
 		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
 			i->second.downloads++;
@@ -245,32 +249,33 @@ void Download::DetachDownloader(Downloader* p)
 	//delete(p);
 }
 
+void Download::OnSearchResult(const SearchResult& result)
+{
+	AddSource(result.sender_address, result.sender_guid, result.hubs);
+	if(!result.hit.dn.empty()) AddName(result.hit.dn);
+	AddHash(result.hit.ttr);
+	AddHash(result.hit.sha1);
+	AddHash(result.hit.md5);
+	AddHash(result.hit.ed2k);
+	if(Size() == 0 && result.hit.size) {
+		verb.adv << "Got file size" << verb.flush;
+		SetSize(result.hit.size);
+	}
+}
+
 void Download::Tic()
 {
 //	MLock lock(mx);
 	if(status == ACTIVE) {
 	
-		if(search_active) {
-			//get results
-			SearchResults results;
-			search_manager.DumpResults(search_guid, results);
-			for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
-				AddSource(i->sender_address, i->sender_guid, i->hubs);
-				if(!i->hit.dn.empty()) AddName(i->hit.dn);
-				AddHash(i->hit.ttr);
-				AddHash(i->hit.sha1);
-				AddHash(i->hit.md5);
-				AddHash(i->hit.ed2k);
-//				UpdateFileSize(i->hit.size);
-			}
-		
-		}
-		
-		if(search_timeline < time(0)) {
+/*		if(search_timeline < time(0)) {
 			if(search_active) StopSearch();
 			else StartSearch();
 		}
-	
+*/	
+		if(search_time + SEARCH_DURATION + SEARCH_INTERVAL < time(0) && NeedDownloaders())
+			StartSearch();
+			
 		if(NeedDownloaders() && period_connect_sources.Set()) {
 			verb.bas << "Creating more downloaders." << verb.flush;
 			ConnectSources();
@@ -347,38 +352,12 @@ void Download::Tic()
 				dl.task = Downloader::TIGER;
 				task = true; //Valid task (getting tiger)
 			}
-			else if(!Complete()) { //need downloaders
-				std::map<int64, int64> ranges = dl.GetRanges(); //If downloader has only part of file
+			else if(NeedDownloaders()) { //need downloaders
 				dl.task = Downloader::FILE;
-		
-				if(ranges.empty()){//Can request any range
-					//if(GetUnavailable(dl.offset, dl.length, 100 * 1024)) task = true;
-					task = RequestEmptyFragment(dl.fragment);
-					//std::cout << dl.offset << " - "<<dl.length << " / "<<Size() << std::endl;
-				}
-				else {
-					
-					//TODO make it =)
-					/*
-					//Selecting range that downloader has, but we don't
-					std::map<int64, int64>::iterator itr;
-			
-					for(itr = ranges.begin(); itr != ranges.end() && !task; itr++) {
-						const int part_size = 1024 * 100;
-						for(int64 i = itr->first; i < itr->second && !task; i += part_size) {
-							int len = MIN(part_size, itr->second - i);
-							assert(len > 0);
-							if(!IsPresent(i, len)) { //Found needed part
-								dl.offset = i;
-								dl.length = len;
-								task = true;
-							}
-						}
-					}
-					*/
-				}
+				task = RequestEmptyFragment(dl.fragment);
 			}
 		}
+		
 		if(task) dl.BeginRequest();
 		else dl.Close();	
 	}
@@ -404,7 +383,7 @@ void Download::SetStatus(status_t s)
 
 bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 {
-	if(status != ACTIVE || Complete()) return false;
+	if(status != ACTIVE || !NeedDownloaders()) return false;
 	
 	MLock lock(mx_data);
 	
@@ -416,7 +395,7 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		if(i->second.downloads < i->second.max_downloads && 
 		  traf_manager.AllowDownload() && 
 		  Downloader::Count() < settings.net.max_downloads &&
-		  !Complete()) 
+		  NeedDownloaders()) 
 		{
 			verb.adv << "Connected to " << AddrToStr(i->first) << " indirectly. IP: " <<
 					IpToStr(p_askt->GetHostIp()) << verb.flush;
@@ -452,17 +431,6 @@ void Download::GetDownloadersInfo(std::vector<DownloaderInfo>& vec)
 bool Download::IsComplete()
 {
 	return status == FINISHED;
-}
-
-void Download::OnReceived(Downloader* p_dl, const byte* buf, int64 len, int64 offset, int64 total)
-{
-	if(status != ACTIVE || PartialFile::Complete()) return;
-	
-	if(AsyncFile::Size() == 0) {
-		verb.fix << "Download::OnReceived: got some data, but file size is unknown. Dropping." << verb.flush;
-		return;
-	}
-	assert(Write(buf, offset, len, total) > 0);
 }
 
 void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
@@ -524,33 +492,26 @@ bool Download::Cancel()
 	status = FINISHED;
 }
 
-bool Download::IsRequiredRange(int64 offset, int64 length)
-{
-	if(offset + length > Size() || length < 1) return false;
-	
-	return !IsPresent(offset, length);
-}
 void Download::StartSearch()
 {
-//	assert(!search_active);
-	search_active = true;
-	search_timeline = time(0) + 300; //300 seconds
-	
+	search_time = time(0); 
 	SearchDescriptor descr;
 	descr.sha1 = sha1;
 	descr.ttr = ttr;
 	descr.md5 = md5;
 	descr.ed2k = ed2k;
 	descr.bp = bp;
-	search_guid = search_manager.Create(descr, true);
+	assert(search_manager.Attach(this, descr, SEARCH_DURATION));
+	//search_guid = search_manager.Create(descr, true);
 }
 
 void Download::StopSearch()
 {
 	//assert(search_active);
-	search_active = false;
-	search_timeline = time(0) + 600; //600 seconds
-	search_manager.Remove(search_guid);
+	search_manager.Detach(this);
+//	search_active = false;
+//	search_timeline = time(0) + 600; //600 seconds
+//	search_manager.Remove(search_guid);
 	
 }
 
@@ -562,10 +523,12 @@ DownloadInfo Download::GetInfo()
 	MLock lock(mx_net);
 	inf.downloaders = downloaders.size();
 	inf.avr_in = 0;
+	inf.moving = Moving();
 	std::vector<Downloader*>:: iterator i;
 	for(i = downloaders.begin(); i != downloaders.end(); i++) 
 		inf.avr_in += (*i)->GetAvrIn();
-	inf.progress = Progress();
+	inf.total_chunks = CountChunks();
+	inf.missing_chunks = CountChunks(CS_INVALID | CS_EMPTY | CS_ACTIVE);
 	inf.id = id;
 	inf.paused = status == SUSPEND;
 	inf.total_sources = sources.size();
@@ -589,7 +552,6 @@ DownloadInfoEx Download::GetInfoEx()
 //	std::copy(GetFileMap(), GetFileMap() + FileMap::Size(), std::back_inserter(inf.file_map));
 //	std::copy(GetValidMap(), GetValidMap() + FileMap::Size(), std::back_inserter(inf.valid_map));
 	inf.valid_min = MinimalRange();
-	inf.chunk_size = ChunkSize();
 	
 	return inf;
 	

@@ -30,6 +30,7 @@ class Download;
 class PartialFile;
 
 struct PartialFileError {};
+struct pf_size_unknown {};
 
 class FileFragment: public NonCopyable {
 	friend class PartialFile;
@@ -49,7 +50,6 @@ public:
 	std::map <uint64, uint64> ranges;
 	FileFragment();
 	~FileFragment();
-	//void GetRange(uint64& offset, int& length);
 	bool ForceRange(uint64 left, uint64 right);
 	uint64 Offset();
 	uint64 Length();
@@ -63,47 +63,43 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 {
 	friend class PFThread;
 	TigerTree tiger;
-	bool complete;
-	void Validate(int64 offset, int64 length);
 	Mutex mx;
-	void OnRequestCompleted();
 	int requests;
 	std::string file_name;
-	inline std::string InfPathName();
-	bool SaveMap();
-	int64 size;
 	bool moving;
-	void RequestValidation(uint64 left, uint64 right);
-	void OnValidationResult(uint64 offset, uint64 length, bool result);
 	int chunks_save;
 	
-public:
-	typedef boost::shared_ptr<PartialFile> Ptr;
-	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
+	inline std::string InfPathName();
+	bool SaveMap();
 	int ChunksRange(uint64 left, uint64 right, int& first_chunk, int& last_chunk);
+	void RequestValidation(uint64 left, uint64 right);
+	void OnValidationResult(uint64 offset, uint64 length, bool result);
 	
-	bool Create(const std::string& fname, int64 sz);
+	
+public:
+	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
+	
+	bool Create(const std::string& fname, uint64 sz);
 	bool Open(const std::string& fname, int mode);
-	int Write(const byte* p_buf, int64 offset, int64 length, int64 total);
 	void Close();
 	PartialFile();
-	bool SetSize(int64 sz);
-	void OnChunk(int nchunk, const byte* data);
-	PartialFile(const std::string& fname, int64 sz = 0);
+	bool SetSize(uint64 sz);
+	bool OnChunk(int nchunk, const byte* data);
+	PartialFile(const std::string& fname, uint64 sz = 0);
 	//bool SetSize(int64 sz);
-	int64 Size();
 	bool Verified();
 	bool NeedTigerTree();
 	void SetTigerTree(const TigerTree& tiger);
-	bool GetUnavailable(int64& offset, int64& length, int64 max_len);
 	void CancelFragment(FileFragment* p);
 	bool RequestEmptyFragment(FileFragment& fragment);
-//	FileFragment::Ptr EmptyFragment();
 	bool NeedDownloaders();
 	static void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
 	int MinimalRange() const;
 	void Move(const std::string& name);
 	bool Moving();
+	int CountChunks(ChunkState mask = 0xFF); //Thread safe
+	std::vector<Chunk> GetChunks();
+
 	
 };
 

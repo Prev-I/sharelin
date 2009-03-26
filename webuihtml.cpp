@@ -159,7 +159,7 @@ bool OnTag(std::string key, std::string& out)
 	else if (key == "total_downloads") out = itos(download_manager.CountDownloads());
 	else if (key == "total_downloaders") out = itos(download_manager.CountDownloaders());
 	else if (key == "total_uploads") out = itos(upload_manager.CountUploads());
-	else if (key == "total_searches") out = itos(search_manager.CountSearches());
+	else if (key == "total_searches") out = itos(search_manager.CountUserSearches());
 	else if (key == "hr_avr_bw_in") out = HumanReadable(traf_manager.GetAvrIn());
 	else if (key == "hr_avr_bw_out") out = HumanReadable(traf_manager.GetAvrOut());
 	else if (key == "avr_bw_in") out = itos(traf_manager.GetAvrIn());
@@ -326,9 +326,9 @@ std::string HtmlDownloaders()
 				stask = "Getting tiger tree";
 				break;
 			case DownloaderInfo::FILE:
-				stask = AdaptString(inf.file_name) + " (" + 
-						itos64(inf.offset) + "-" + 
-						itos64(inf.offset + inf.length - 1) + ")";
+				stask = AdaptString(inf.file_name);
+				if( !inf.queue_pos && !inf.queue_total) 
+					stask += " (" + itos64(inf.offset) + "-" + itos64(inf.offset + inf.length - 1) + ")";
 			break;
 		};
 	
@@ -409,7 +409,11 @@ std::string HtmlDownloads()
 		row.Add(RightCell(HumanReadable(inf[i].file_size))); Separate(row);
 		row.Add(RightCell(itos(inf[i].downloaders) + " (" + itos(inf[i].total_sources) + ")")); Separate(row);
 		row.Add(RightCell(itos(inf[i].avr_in/1024) + "kbps")); Separate(row);
-		row.Add(RightCell(itos(inf[i].progress) + "%")); Separate(row);
+		
+		if(inf[i].moving) row.Add(RightCell("Moving"));
+		else row.Add(RightCell(itos(Progress(inf[i].total_chunks - inf[i].missing_chunks, inf[i].total_chunks)) + "%")); 
+		Separate(row);
+		
 		html::Cell cell;
 		cell.align = html::CENTER;
 		cell.Add(html::Link("/dl?del=" + itos(inf[i].id), "delete"));
@@ -469,7 +473,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	AddHTMLPair(tbl, "Name:", inf.file_name);
 	AddHTMLPair(tbl, "Size:", itos64(inf.file_size) + " (" + 			
 			HumanReadable(inf.file_size)+ ")");
-	AddHTMLPair(tbl, "Progress:", itos(inf.progress) + "%");
+	AddHTMLPair(tbl, "Progress:", itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)) + "%");
 	AddHTMLPair(tbl, "Downloaders:", itos(inf.downloaders));
 	AddHTMLPair(tbl, "Average rate:", HumanReadable(inf.avr_in));
 	if(!inf.sha1.IsEmpty()) AddHTMLPair(tbl, "SHA1:", inf.sha1.GetBase32());
@@ -537,7 +541,7 @@ std::string HtmlDownloadInfo(uint32 id)
 
 //	cnt.Add(strc);
 	int64 chunks = inf.chunks.size();
-	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(inf.chunk_size) + "</b>"));
+	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(CHUNK_SIZE) + "</b>"));
 	
 	const int max_in_row = 100;
 	const int max_rows = 16;
@@ -555,7 +559,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	colors[CS_FULL] = "#9999FF";
 	colors[CS_VALID] = "#0000FF";
 	colors[CS_INVALID] = "#000000";
-	colors[CS_ACTIVE] = "#FF0077";
+	colors[CS_ACTIVE] = "#33DD55";
 	colors[0] = "#333366"; //mixed
 	
 	for(int i = 0; i < chunks; i += chunks_per_block) {
@@ -576,7 +580,7 @@ std::string HtmlDownloadInfo(uint32 id)
 //		cell.height = "5";
 		cell.Add(" ");
 		if(chunks_in_row == 0) {
-			row.Add(html::Cell(html::Label(RankedNumber(i * inf.chunk_size) + "&nbsp;&nbsp;", true, html::RIGHT)));
+			row.Add(html::Cell(html::Label(RankedNumber(i * CHUNK_SIZE) + "&nbsp;&nbsp;", true, html::RIGHT)));
 		}
 		row.Add(cell);
 		chunks_in_row++;
@@ -728,14 +732,13 @@ std::string HtmlSearches()
 	
 	SearchDescriptor descr;
 	SearchStatus stat;
-	std::set<ID> ids;
-	search_manager.GetSearches(ids);
+	std::set<ID> ids = search_manager.UserSearches();
 	tpl_searches.SetValue("items", "");
 	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
 		tpl_row.ClearValues();
 		tpl_row.SetValue("fancycolor", FancyColor());
 		ID id = *i;
-		if(!search_manager.GetSearch(id, &descr, &stat, 0)) continue;
+		if(!search_manager.GetUserSearch(id, &descr, &stat, 0)) continue;
 		tpl_row.SetValue("id", id);
 		
 		std::string str_criteria = Trim(descr.dn);
@@ -747,8 +750,8 @@ std::string HtmlSearches()
 		//row.Add(html::Link("/srch?show=" + itos(id), str_criteria, html::LEFT));
 		//Separate(row);		
 		
-		if(stat.active) tpl_row.SetValue("time", time(0) - stat.time_start);
-		else tpl_row.SetValue("time", stat.time_stop - stat.time_start);
+		if(stat.active) tpl_row.SetValue("time", 0);
+		else tpl_row.SetValue("time", 0);
 	
 		tpl_row.SetValue("hits", stat.hits);
 		//row.Add(RightCell(itos(stat.hits))); Separate(row);
@@ -864,7 +867,7 @@ void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 std::string HtmlSearchResults(ID id)
 {
 	SearchResults results;
-	if(!search_manager.GetSearch(id, 0, 0, &results)) return "Bad search ID";
+	if(!search_manager.GetUserSearch(id, 0, 0, &results)) return "Bad search ID";
 	
 	ResultGroups groups;
 	MakeResultGroups(results, groups);

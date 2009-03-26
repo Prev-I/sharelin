@@ -312,9 +312,20 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 					page += "Can't parse link";
 			}
 			else {
-				GUID guid;
-				if(search_manager.GuidById(request.GetUInt(ui::key_srch), guid))
-					id = download_manager.CreateDownload(guid, request.GetUInt(ui::key_id));
+				SearchResult search_result;
+				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
+					DownloadRequest rq;
+					QueryHit hit = search_result.hit;
+					rq.base_name = hit.dn;
+					rq.sha1 = hit.sha1;
+					rq.md5 = hit.md5;
+					rq.ttr = hit.ttr;
+					rq.ed2k = hit.ed2k;
+					rq.bp = hit.bp;
+					rq.size = hit.size;
+					id = download_manager.CreateDownload(rq);
+					
+				}
 			}
 			
 			if(id > 0) 
@@ -377,7 +388,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 			
 			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0) {	
 				page += "Created search. ID: " + 
-						itos(search_manager.GetId(search_manager.Create(descr)));
+						itos(search_manager.Create(descr));
 			}
 			else 
 				page += "Can't create search"; 
@@ -385,10 +396,8 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 		else if(request.Has(ui::key_del)) {
 			int id = request.GetInt(ui::key_del);
 			GUID guid;
-			if(search_manager.GuidById(id, guid)) {
-				search_manager.Remove(guid);
+			if(search_manager.Remove(id))
 				page += "Search " + itos(id) + " deleted.";
-			}
 			else
 				page += "Can't remove search " + itos(id);
 	
@@ -396,10 +405,8 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 		else if(request.Has(ui::key_stop)) {
 			int id = request.GetInt(ui::key_stop);
 			GUID guid;
-			if(search_manager.GuidById(id, guid)) {
-				search_manager.Stop(guid);
+			if(search_manager.Stop(id))
 				page += "Search " + itos(id) + " stopped.";
-			}
 			else
 				page += "Can't stop search " + itos(id);
 	
@@ -408,10 +415,8 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 		else if(request.Has(ui::key_resume)) {
 			int id = request.GetInt(ui::key_resume);
 			GUID guid;
-			if(search_manager.GuidById(id, guid)) {
-				search_manager.Resume(guid);
+			if(search_manager.Resume(id))
 				page += "Search " + itos(id) + " resumed.";
-			}
 			else
 				page += "Can't resume search " + itos(id);
 	
