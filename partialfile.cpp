@@ -417,6 +417,11 @@ FileFragment::FileFragment()
 void FileFragment::Cancel()
 {
 	if(p_file) p_file->CancelFragment(this);
+	current_chunk = 0;
+	last_chunk = 0;
+	last_chunk_size = 0;
+	skip = 0;
+	p_file = 0;
 }
 
 FileFragment::~FileFragment()
@@ -463,20 +468,67 @@ uint64 FileFragment::Length()
 	return x;
 }
 
-int FileFragment::Write(const byte* p_buf, int len)
+bool FileFragment::Write(const byte* p_buf, int len)
 {
+	if(skip) {
+		int min = MIN(skip, len);
+		skip -= min;
+		len -= min;
+		p_buf += min;
+	}
+	
 	int i = 0;
-	while(i < len) {
-		if(current_chunk > last_chunk) {
-			verb.fix << "Downloaded length more than requested" << verb.flush;
-			return -1;
-		}
+	while(i < len && current_chunk <= last_chunk) {
 		i += WriteBuffer(p_buf + i, len - i);
 	}
 	
-	assert(i == len);
+	/*if(current_chunk > last_chunk) {
+		int skip = MIN(skip_right, len - i);
+		skip_right -= skip;
+		len -= skip + i;
+		if(len) 
+			verb.fix << "Downloaded length more than requested" << verb.flush;
+	}*/
+
+	return len - i == 0;
+}
+
+bool FileFragment::ForceRange(uint64 left, uint64 right)
+{
+	assert(p_file);
+	p_file->CancelFragment(this);
+	return p_file->ForceRange(this, left, right);
+}
+
+void FileFragment::Set(PartialFile* p_file_, int first_chunk_, int last_chunk_, uint16 last_chunk_size_, int skip_)
+{
+	p_file = p_file_;
+	first_chunk = first_chunk_;
+	last_chunk = last_chunk_;
+	last_chunk_size = last_chunk_size_;
+	skip = skip_;
+	data_offset = 0;
+	current_chunk = first_chunk;
+}
+
+bool PartialFile::ForceRange(FileFragment* p_fragment, uint64 left, uint64 right)
+{
+	MLock lock(mx);
+
+	int first_chunk;
+	int last_chunk;
 	
-	return len;
+	if(ChunksRange(left, right, first_chunk, last_chunk) == 0 ) return false;
+	if(last_chunk - first_chunk > 16) return false;
+	
+	for(int i = first_chunk; i <= last_chunk; i++) {
+		if(TestChunk(i) & (CS_ACTIVE | CS_FULL | CS_VALID)) 
+			return false;
+	}
+	
+	p_fragment->Set(this, first_chunk, last_chunk, ChunkSize(last_chunk), uint64(first_chunk) * CHUNK_SIZE - left);
+	
+	return true;
 }
 
 void PartialFile::OnChunk(int nchunk, const byte* data)
@@ -508,28 +560,69 @@ void PartialFile::CancelFragment(FileFragment* p)
 		assert(TestChunk(i) == CS_ACTIVE);
 		UpdateChunk(i, CS_EMPTY);
 	}
-	p->Reset();
+}
+
+int PartialFile::ChunksRange(uint64 left, uint64 right, int& first_chunk, int& last_chunk)
+{
+	first_chunk = left / CHUNK_SIZE + (left % CHUNK_SIZE ? 1 : 0);
+	last_chunk = right / CHUNK_SIZE;
+	
+	if(last_chunk > CountChunks()) return 0;
+	if(first_chunk >= last_chunk) return 0;
+	
+	if(last_chunk * CHUNK_SIZE + ChunkSize(last_chunk) > right) last_chunk--;
+	assert(last_chunk * CHUNK_SIZE + ChunkSize(last_chunk) <= right);
+	return last_chunk - first_chunk + 1;
 }
 
 bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 {
 	MLock lock(mx);
 	fragment.Reset();
-	if(RandomEmptyRange(fragment.first_chunk, fragment.last_chunk)) {
-		fragment.p_file = this;
-		fragment.current_chunk = fragment.first_chunk;
-		fragment.data_offset = 0;
-		fragment.last_chunk_size = ChunkSize(fragment.last_chunk);
-		for(int i = fragment.first_chunk; i <= fragment.last_chunk; i++) {
-			assert(TestChunk(i) == CS_EMPTY || TestChunk(i) == CS_INVALID);
-			UpdateChunk(i, CS_ACTIVE);
+	int first_chunk, last_chunk;
+	if(fragment.ranges.empty()) {
+		 if(!RandomEmptyRange(first_chunk, last_chunk))
+			return false;
+	}
+	else {
+		std::map<uint64, uint64>::iterator it_range;
+		for(it_range = fragment.ranges.begin(); it_range != fragment.ranges.end(); it_range++) {
+			//if bad range
+			if(!ChunksRange(it_range->first, it_range->second, first_chunk, last_chunk)) 
+				continue;
+			
+			//set first_chunk to needed chunk
+			int i;
+			for(i = first_chunk; i <= last_chunk; i++) {
+				if(TestChunk(i) & (CS_EMPTY | CS_INVALID)) {
+					first_chunk = i;
+					break;
+				}
+			}
+			
+			//no needed found
+			if(i > last_chunk) continue;
+			
+			//set last_chunk now. First chunk is good
+			while( (i <= last_chunk) && (TestChunk(i) & (CS_EMPTY | CS_INVALID)) && (i - first_chunk < 8) )
+				i++;
+						
+			last_chunk = i - 1;
+			
+			break;
 		}
-		std::cout << "GIVING: " << fragment.first_chunk << "-" << fragment.last_chunk << std::endl;
-//		std::cout << "CHUNKS: " << fragment.last_chunk - fragment.first_chunk + 1 << std::endl;
-		return true;
+		
+		//no needed ranges found
+		return false;
 	}
 	
-	return false;
+	fragment.Set(this, first_chunk, last_chunk, ChunkSize(last_chunk), 0);
+	for(int i = first_chunk; i <= last_chunk; i++) {
+		assert(TestChunk(i) == CS_EMPTY || TestChunk(i) == CS_INVALID);
+		UpdateChunk(i, CS_ACTIVE);
+	}
+	
+	return true;
 }
 
 void PartialFile::OnRequestCompleted()

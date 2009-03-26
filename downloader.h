@@ -58,7 +58,7 @@ class Downloader: public AsyncSocket {
 public:
 	enum task_t {FILE = 1, TIGER};
 	enum status_t {IDLE = 1, DATA, REPLY, QUEUED, CONNECTING, CLOSED};
-	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, ABORT, CONNECT_TIMEOUT};
+	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, ABORT, CONNECT_TIMEOUT, SLOW};
 	enum {NONE = 0};
 
 private:
@@ -102,6 +102,8 @@ private:
 	void Reset();
 	bool pushed;
 	
+	std::string chat;
+	uint64 received_total;
 	time_t transfer_start;
 	task_t task;
 	status_t status;

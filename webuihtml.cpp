@@ -484,8 +484,45 @@ std::string HtmlDownloadInfo(uint32 id)
 
 	cnt.Add(tbl);
 	cnt.Add(html::LBreak());
-	std::string strc;
-	for(int i = 0; i < inf.chunks.size(); i++) {
+	//std::string strc;
+	//std::vector<std::pair<ChunkState, int> > seq;
+	
+/*	int row_max = 200;
+	
+	strc = "<table cellspacing = 1 cellpadding = 0 width = 100%>";
+	
+	for(int i = 0; i < inf.chunks.size(); i += row_max) {
+		
+		strc += "<tr height=3><td><table height=100% cellspacing=0 cellpadding = 0><tr>";
+		
+		for(int j = i; j < i + row_max && j < inf.chunks.size();) {
+			ChunkState cs = inf.chunks[j].state;
+			
+			std::string color;
+			switch (cs) {
+				case CS_EMPTY: color = "#EEEEEE"; break;
+				case CS_FULL: color = "#9999FF"; break;
+				case CS_VALID: color = "#0000FF"; break;
+				case CS_INVALID: color = "#FF0000"; break;
+				case CS_ACTIVE: color = "#DDDDDD"; break;
+			};
+			
+			int count = 0;
+			while(j < inf.chunks.size() && j < i + row_max && inf.chunks[j].state == cs) {
+				j++;
+				count++;
+			}
+			strc += "<td bgcolor=" + color + " width=" + itos(count * 3) + "></td>";
+			
+		}
+			
+		strc += "</tr></table></td></tr>";
+	}
+	
+	strc += "</table>";
+*/
+	
+/*	for(int i = 0; i < inf.chunks.size();) {
 		switch (inf.chunks[i].state) {
 			case CS_EMPTY: strc += "E"; break;
 			case CS_FULL: strc +=  "F"; break;
@@ -496,51 +533,43 @@ std::string HtmlDownloadInfo(uint32 id)
 		strc += " ";
 		if((i + 1) % 70 == 0) strc += "<br>";
 	}
-	cnt.Add(strc);
-/*	cnt.Add(strc);
-	int64 chunks = (inf.file_size & inf.chunk_size) ? 
-			inf.file_size / inf.chunk_size + 1 : inf.file_size / inf.chunk_size;
+	*/
+
+//	cnt.Add(strc);
+	int64 chunks = inf.chunks.size();
 	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(inf.chunk_size) + "</b>"));
 	
 	const int max_in_row = 100;
-	const int max_rows = 10;
+	const int max_rows = 16;
 	const int total_blocks = max_in_row * max_rows;
 	int chunks_per_block = chunks > total_blocks ? chunks / total_blocks + 1 : 1;
 	
-	const std::string color_unavailable = "#DDDDDD";
-	const std::string color_verified = "#0000FF";
-	const std::string color_not_verified = "#9999FF";
-	const std::string color_mixed = "#333366";
 	
-	assert(inf.file_map.size() == inf.valid_map.size());
 	int chunks_in_row = 0;
 	tbl.Clear();
 	tbl.spacing = "1";
 	html::Row row;
 
-	for(int i = 0; i < inf.file_map.size() * 8 && i < chunks; i += chunks_per_block) {
-		std::string color;
-		int navailable = 0;
-		int nverified = 0;
-		int ncount = 0;
-		for(int j = 0; j < chunks_per_block && i + j < chunks; j++) {
-			byte fb = inf.file_map[(i + j) / 8]; //file byte
-			byte vb = inf.valid_map[(i + j) / 8];
-			bool ff = fb & (1 << ((i + j) % 8)); //file flag
-			bool vf = vb & (1 << ((i + j) % 8));
-			
-			if(ff) navailable++;
-			if(vf) nverified++;
-			ncount++;
-		}
-		if(navailable == 0) color = color_unavailable;
-		else {
-			if(navailable == ncount && nverified == ncount)
-				color = color_verified;
-			else if (navailable == ncount && nverified == 0)
-				color = color_not_verified;
-			else color = color_mixed;
-		}
+	std::map<byte, std::string> colors;
+	colors[CS_EMPTY] = "#DDDDDD";
+	colors[CS_FULL] = "#9999FF";
+	colors[CS_VALID] = "#0000FF";
+	colors[CS_INVALID] = "#000000";
+	colors[CS_ACTIVE] = "#FF0077";
+	colors[0] = "#333366"; //mixed
+	
+	for(int i = 0; i < chunks; i += chunks_per_block) {
+		ChunkState cs = CS_NONE;
+		for(int j = 0; j < chunks_per_block && i + j < chunks; j++) 
+			cs |= inf.chunks[i + j].state;
+		
+	std::string color;
+		switch (cs) {
+			case CS_EMPTY: case CS_FULL: case CS_VALID: 
+			case CS_INVALID: case CS_ACTIVE: color = colors[cs]; break;
+			default: color = colors[0];
+		};
+		
 		html::Cell cell;
 		cell.bgcolor = color;
 		cell.width = "2";
@@ -569,12 +598,13 @@ std::string HtmlDownloadInfo(uint32 id)
 	}
 	cnt.Add(tbl);
 	
-	cnt.Add(	"<span style = \"color: " + color_unavailable + "\"><b>unavailable</b></span>, "
-			"<span style = \"color: " + color_verified + "\"><b>verified</b></span>, "
-			"<span style = \"color: " + color_not_verified + "\"><b>not&nbsp;verified</b></span>, "
-			"<span style = \"color: " + color_mixed + "\"><b>mixed</b></span>"
+	cnt.Add(	"<span style = \"color: " + colors[CS_EMPTY] + "\"><b>empty</b></span>, "
+			"<span style = \"color: " + colors[CS_FULL] + "\"><b>not&nbsp;verified</b></span>, "
+			"<span style = \"color: " + colors[CS_VALID] + "\"><b>valid</b></span>, "
+			"<span style = \"color: " + colors[CS_ACTIVE] + "\"><b>active</b></span>, "
+			"<span style = \"color: " + colors[0] + "\"><b>mixed</b></span>, "
+			"<span style = \"color: " + colors[CS_INVALID] + "\"><b>invalid</b></span>"
 		  );
-	*/
 	return cnt.Get();
 
 }

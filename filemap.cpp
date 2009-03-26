@@ -267,6 +267,11 @@ void FileMap::SetEmpty(int first_chunk, int last_chunk)
 	
 }
 
+int FileMap::CountChunks()
+{
+	return chunks.size();
+}
+
 void FileMap::UpdateChunk(int nchunk, ChunkState st)
 {
 	chunks[nchunk].state = st;
@@ -347,15 +352,13 @@ void FileMap::Clear()
 
 bool FileMap::Load(const std::string& fname)
 {
-	std::cout << fname << std::endl;
 	Clear();
 	int f = open(fname.c_str(), O_RDONLY);
 	if(f >= 0) {
 		int flen = lseek(f, 0, SEEK_END);
+		lseek(f, 0, SEEK_SET);
 		if(flen < 0 || flen % 3) {
-				std::cout <<"ERROR1" << std::endl;
 			close(f);
-			exit(0);
 			return false;
 		}
 		chunks.resize(flen / 3);
@@ -365,30 +368,18 @@ bool FileMap::Load(const std::string& fname)
 			Chunk chunk;
 			if(read (f, (char*)&chunk.size, 2) != 2 || 
 			   read (f, (char*)&chunk.state, 1) != 1) {
-				std::cout <<"ERROR2" << std::endl;
 				close(f);
-				exit(0);
 				return false;
 			   }
 			chunks[i].size = chunk.size;
 			file_size += chunk.size;
-					ChunkState c = chunk.state;
-		if(c & CS_VALID) std::cout << "V";
-		if(c & CS_INVALID) std::cout << "I";
-		if(c & CS_ACTIVE) std::cout << "A";
-		if(c & CS_EMPTY) std::cout << "E";
-		if(c & CS_FULL) std::cout << "F";
-		std::cout << " ";
-UpdateChunk(i, chunk.state);
+			UpdateChunk(i, chunk.state);
 			
 		}
 		close(f);
-		std::cout << std::endl;
-		exit(0);
 		return true;
 	}
 	else {
-		exit(0);
 		return false;
 	}
 	

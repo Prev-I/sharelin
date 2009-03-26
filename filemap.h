@@ -100,6 +100,7 @@ protected:
 	ChunkState TestChunk(int nchunk);
 	int ChunkSize(int nchunk);
 	bool Has(ChunkState state);
+	int CountChunks();
 
 
 public:

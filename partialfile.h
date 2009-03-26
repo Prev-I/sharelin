@@ -24,6 +24,7 @@
 #include <boost/shared_ptr.hpp>
 #include <fcntl.h>
 #include "tigertree.h"
+#include <set>
 
 class Download;
 class PartialFile;
@@ -37,6 +38,7 @@ class FileFragment: public NonCopyable {
 	int last_chunk;
 	uint16 last_chunk_size;
 	int data_offset;
+	int skip;
 	
 	PartialFile* p_file;
 	byte* data;
@@ -44,13 +46,16 @@ class FileFragment: public NonCopyable {
 	void Reset();
 	
 public:
+	std::map <uint64, uint64> ranges;
 	FileFragment();
 	~FileFragment();
 	//void GetRange(uint64& offset, int& length);
+	bool ForceRange(uint64 left, uint64 right);
 	uint64 Offset();
 	uint64 Length();
-	int Write(const byte* p_buf, int len);
+	bool Write(const byte* p_buf, int len);
 	void Cancel();
+	void Set(PartialFile* p_file_, int first_chunk_, int last_chunk_, uint16 last_chunk_size_, int skip_);
 	
 };
 
@@ -74,6 +79,8 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 	
 public:
 	typedef boost::shared_ptr<PartialFile> Ptr;
+	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
+	int ChunksRange(uint64 left, uint64 right, int& first_chunk, int& last_chunk);
 	
 	bool Create(const std::string& fname, int64 sz);
 	bool Open(const std::string& fname, int mode);
