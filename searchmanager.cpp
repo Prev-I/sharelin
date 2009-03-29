@@ -116,7 +116,7 @@ void SearchCore::Tic()
 			Packet_Q2 pk = p_client->BuildPacket(ret_addr, key);
 			G2Packet q2(&pk);
 			//std::cout << AddrToStr(net_manager.GetReturnAddress()) << std::endl;
-			//std::cout << "Q2 TO: " << AddrToStr(hub_addr) << std::endl;
+//			std::cout << "Q2 TO: " << AddrToStr(hub_addr) << std::endl;
 			//q2.Show();
 			//std::cout << searches.size() << std::endl;
 			net_manager.UdpSend(q2, hub_addr);
@@ -396,6 +396,9 @@ void SearchCore::OnQueryHit(const Packet_QH2& qh2)
 	for(std::vector<QueryHit>::const_iterator i = qh2.hits.begin(); i != qh2.hits.end(); i++) {
 		int64 min = is->second->descriptor.min;
 		int64 max = is->second->descriptor.max;
+		if(i->sha1.IsEmpty() && i->ttr.IsEmpty() && i->md5.IsEmpty() && i->ed2k.IsEmpty() && i->bp.IsEmpty()) 
+			continue;
+		
 		if(min || max) {
 			int sz = i->size;
 			if(sz < min || sz > max) continue;

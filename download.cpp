@@ -86,7 +86,7 @@ bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED
 	else if(!ttr.IsEmpty()) file_name = "ttr_" + ttr.GetBase32();
 	else if(!ed2k.IsEmpty()) file_name = "ed2k_" + ed2k.GetHex();
 	else if(!md5.IsEmpty()) file_name = "md5_" + md5.GetHex();
-	assert(!file_name.empty());
+	else return false;
 	
 	return PartialFile::Create(file_name, sz);
 }

@@ -521,7 +521,7 @@ std::string HumanReadable(int64 x)
 	std::string format;
 	long double y = x;
 	char buf[20];
-	if(x < 1000) sprintf(buf, "%db", x);
+	if(x < 1000) sprintf(buf, "llu b", x);
 	else if (x < 1024*1024) sprintf(buf, "%0.2Lf kb", y / 1024);
 	else if (x < 1024*1024*1024) sprintf(buf, "%0.2Lf mb", y / (1024 * 1024));
 	else sprintf(buf, "%0.2Lf gb", y / (1024 * 1024 * 1024));

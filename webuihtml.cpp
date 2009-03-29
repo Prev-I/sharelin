@@ -97,6 +97,7 @@ std::string AdaptString(std::string str)
 	const int max = 40;
 	
 	for(int i = 1; i < str.size(); i++) {
+//		if(str[i] == '<' || str[i] == '>') str.erase(i--, 1);
 		if(i % max == 0 && str.size() - i > 5)
 			str.insert(i, " "); 
 	}
