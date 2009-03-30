@@ -521,10 +521,11 @@ std::string HumanReadable(int64 x)
 	std::string format;
 	long double y = x;
 	char buf[20];
-	if(x < 1000) sprintf(buf, "llu b", x);
-	else if (x < 1024*1024) sprintf(buf, "%0.2Lf kb", y / 1024);
-	else if (x < 1024*1024*1024) sprintf(buf, "%0.2Lf mb", y / (1024 * 1024));
-	else sprintf(buf, "%0.2Lf gb", y / (1024 * 1024 * 1024));
+	memset(buf, 0, 20);
+	if(x < 1000) sprintf(buf, "%llu B", x);
+	else if (x < 1024*1024) sprintf(buf, "%0.2Lf KB", y / 1024);
+	else if (x < 1024*1024*1024) sprintf(buf, "%0.2Lf MB", y / (1024 * 1024));
+	else sprintf(buf, "%0.2Lf GB", y / (1024 * 1024 * 1024));
 	return std::string(buf);
 }
 
