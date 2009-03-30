@@ -100,6 +100,7 @@ class Download: protected PartialFile, protected SearchClient{
 	HashED2K ed2k;
 	Sharelin* p_sharelin;
 	DownloadManager* p_downloadmgr;
+	int tiger_downloaders;
 	Period period_connect_sources;
 	Period period_save;
 	Mutex mx_net;//_downloaders;
@@ -118,7 +119,7 @@ class Download: protected PartialFile, protected SearchClient{
 	void StopSearch();
 	void SetStatus(status_t s);
 	void OnSearchResult(const SearchResult& result);
-
+	bool NeedDownloaders();
 	
 	
 public:

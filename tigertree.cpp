@@ -47,7 +47,13 @@ int64 TigerTree::MinimalRange() const
 bool TigerTree::IsValidRange(int64 offset, int64 length, uint64* p_hash)
 {
 	int64 parent = (bottom + offset / minimal_range);
+	int64 len = length / minimal_range + (length % minimal_range ? 1 : 0);
+	while(len > 1) {
+		parent /= 2;
+		len = len % 2 ? len / 2 + 1 : len / 2;
+	}
 	assert(tree[parent]);
+	
 	return 0 == memcmp((byte*)p_hash, (byte*)tree[parent]->hash, 24);
 }
 

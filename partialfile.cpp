@@ -153,10 +153,7 @@ void PFThread::Run()
 			reqMove req = lst_Movereq.front();
 			lst_Movereq.pop_front();
 			mx.Unlock();
-			if(req.p_partial->AsyncFile::Rename(req.name))
-				std::cout << "MOVE OK" << std::endl;
-			else 
-				std::cout << "MOVE FAILED" << std::endl;
+			req.p_partial->AsyncFile::Rename(req.name);
 			req.p_partial->moving = false;
 /*
 //ONLY WHILE TESTING. BEGIN *************************************************
@@ -238,6 +235,7 @@ void PartialFile::SetTigerTree(const TigerTree& tt)
 	if(!tiger.Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
 		verb.fix << "Can't save tiger tree for " << file_name << verb.flush;
 	SetTigerHeight(tt.Height());
+	Verify();
 	//Validate(0, Size());
 
 }
@@ -245,8 +243,10 @@ void PartialFile::SetTigerTree(const TigerTree& tt)
 void PartialFile::OnValidationResult(uint64 offset, uint64 length, bool result)
 {
 	MLock lock(mx);
-	for(int i = offset; i < offset + length; i += CHUNK_SIZE) 
+	for(int i = offset; i < offset + length; i += CHUNK_SIZE) {
+		assert(TestChunk(i / CHUNK_SIZE) == CS_FULL);
 		UpdateChunk(i / CHUNK_SIZE, result ? CS_VALID : CS_INVALID);
+	}
 	
 	SaveMap();
 }
@@ -332,6 +332,7 @@ bool PartialFile::Open(const std::string& fname, int mode)
 		if(tiger.Load(InfPathName() + ".tt", Size())) {
 			verb.bas << "Tiger tree for " << file_name << " succesfully loaded." << verb.flush;
 			SetTigerHeight(tiger.Height());
+			Verify();
 
 		}
 		else {
@@ -352,7 +353,7 @@ FileFragment::FileFragment()
 
 void FileFragment::Cancel()
 {
-	if(p_file) p_file->CancelFragment(this);
+	if(p_file && last_chunk_size) p_file->CancelFragment(this);
 	current_chunk = 0;
 	last_chunk = 0;
 	last_chunk_size = 0;
@@ -376,7 +377,6 @@ int FileFragment::WriteBuffer(const byte* p_buf, int len)
 	memcpy(data + data_offset, p_buf, amount);
 	data_offset += amount;
 	if(data_offset == cur_chunk_size) {
-	//	std::cout << "WRITING" << std::endl;
 		p_file->OnChunk(current_chunk, data);
 		data_offset = 0;
 		++current_chunk;
@@ -433,7 +433,11 @@ bool FileFragment::ForceRange(uint64 left, uint64 right)
 {
 	assert(p_file);
 	p_file->CancelFragment(this);
-	return p_file->ForceRange(this, left, right);
+	if(p_file->ForceRange(this, left, right)) return true;
+	else {
+		Reset();
+		return false;
+	}
 }
 
 void FileFragment::Set(PartialFile* p_file_, int first_chunk_, int last_chunk_, uint16 last_chunk_size_, int skip_)
@@ -473,10 +477,6 @@ bool PartialFile::OnChunk(int nchunk, const byte* data)
 	
 	if(FileMap::CountChunks() <= nchunk) return false;
 	
-	if(TestChunk(nchunk) != CS_ACTIVE) {
-		std::cout << "ASSERT: " << nchunk << std::endl << std::flush;
-		assert(0);
-	}
 	AsyncFile::Write(data, nchunk * CHUNK_SIZE, ChunkSize(nchunk));
 	UpdateChunk(nchunk, CS_FULL);
 	

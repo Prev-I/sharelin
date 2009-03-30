@@ -190,6 +190,7 @@ void Download::Start()
 	verb.bas << "Names: " << itos(names.size()) << verb.flush;
 	verb.bas << "Sources: " << itos(sources.size()) << verb.flush;
 	status = ACTIVE;
+	tiger_downloaders = 0;
 	if(NeedDownloaders()) {
 		StartSearch();
 		ConnectSources();
@@ -210,10 +211,11 @@ void Download::ConnectSources()
 	int count = 0;
 	std::map<address4, SourceHost>::iterator i;
 	MLock lock(mx_data);
-	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders();) {
+	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders() && count < 15;) {
 		//FIXME make nice multiple connections
 		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
 			i->second.downloads++;
+			i->second.try_after = time(0) + 5 * 60;
 			
 			MLock lock_net(mx_net);
 			downloaders.push_back(new Downloader(this, i->first));
@@ -263,6 +265,11 @@ void Download::OnSearchResult(const SearchResult& result)
 	}
 }
 
+bool Download::NeedDownloaders()
+{
+	return PartialFile::NeedDownloaders() || (PartialFile::NeedTigerTree() && tiger_downloaders < 5);
+}
+
 void Download::Tic()
 {
 //	MLock lock(mx);
@@ -306,6 +313,8 @@ void Download::Tic()
 	for(i = downloaders.begin(); i != downloaders.end();) {
 //			verb.adv << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 		if((*i)->IsClosed()) {
+			if((*i)->task == Downloader::TIGER) tiger_downloaders--;
+			
 			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) {
 				//let's push it
 				assert(sources.find((*i)->Address()) != sources.end());
@@ -348,8 +357,9 @@ void Download::Tic()
 			dl.sha1 = sha1;
 			dl.ttr = ttr;
 	
-			if(NeedTigerTree() && !ttr.IsEmpty()) {
+			if(NeedTigerTree() && !ttr.IsEmpty() && tiger_downloaders < 5 ) {
 				dl.task = Downloader::TIGER;
+				tiger_downloaders++;
 				task = true; //Valid task (getting tiger)
 			}
 			else if(NeedDownloaders()) { //need downloaders

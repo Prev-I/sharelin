@@ -76,11 +76,14 @@ void ChunksTree::Init(int count)
 void ChunksTree::SetState(int nchunk, ChunkState status)
 {
 	tree[bottom + nchunk] = status;
-	UpdateNode((bottom + nchunk - 1) / 2);
+	if(bottom > 0) UpdateNode((bottom + nchunk - 1) / 2);
+	if(tiger_height >= height && status == CS_FULL) OnValidatableChunks(nchunk, nchunk);
 }
 
 void ChunksTree::UpdateNode(int node, int reverse_height)
 {
+	if(node >= bottom) return;
+	
 	ChunkState c1 = tree[2*node + 1];
 	ChunkState c2 = tree[2*node + 2];
 	ChunkState st = c1 | c2;
@@ -92,7 +95,7 @@ void ChunksTree::UpdateNode(int node, int reverse_height)
 	tree[node] = st;
 	
 	//Request validation if we are at level of tiger height and CS_FULL
-	if( tiger_height == height - reverse_height - 1 && (st == CS_FULL) ) {
+	if( (tiger_height == height - reverse_height - 1) && (st == CS_FULL) ) {
 		int left = node;
 		int right = node;
 		for(int i = 0; i <= reverse_height; i++) {
@@ -118,11 +121,9 @@ bool ChunksTree::GetRandomChunk(int& nchunk)
 			else node = 2*node + (tree[2*node + 1] & empty_mask ? 1 : 2);
 		}
 		nchunk = node - bottom;
-		//std::cout << nchunk << std::endl;
 		return true;
 	}
 	else {
-		std::cout << "No random chunk" << std::endl;
 		return false;
 	}
 }
@@ -134,6 +135,33 @@ FileMap::FileMap()
 bool FileMap::Empty()
 {
 	return chunks.empty();
+}
+
+int ChunksTree::Height()
+{
+	return height;
+}
+
+void FileMap::Verify()
+{
+	int min_range = 1;
+	
+	for(int i = tiger_height; i < ChunksTree::Height(); i++) min_range *= 2;
+	
+	for(int i = 0; i < chunks.size(); i += min_range) {
+		int left = i;
+		int right = i + min_range < chunks.size() ? i + min_range - 1: chunks.size() - 1;
+		
+		bool full = true;
+		for(int j = left; j <= right; j++) {
+			if(chunks[j].state != CS_FULL) {
+				full = false;
+				break;
+			}
+		}
+
+		if(full) OnValidatableChunks(left, right);
+	}
 }
 
 void FileMap::OnValidatableChunks(int left, int right)
@@ -191,7 +219,6 @@ bool FileMap::RandomEmptyRange(int& first, int& last)
 		}
 	}
 	
-	//std::cout << last - first << std::endl;
 	return true;
 }
 

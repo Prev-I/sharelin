@@ -768,7 +768,7 @@ std::string HtmlSearches()
 		tpl_row.Append("commands", "&nbsp;&nbsp;");
 		tpl_row.Append("commands", MakeLink("/srch?del=" + itos(id), "remove"));
 		
-		std::cout << tpl_row.Get() << std::endl;
+		//std::cout << tpl_row.Get() << std::endl;
 		
 		tpl_searches.Append("items", tpl_row);
 	}

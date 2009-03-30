@@ -64,7 +64,6 @@ typedef multi_index_container<
 
 class HubCache {
 	HubSet cache;
-	Sharelin* p_sharelin;
 	Mutex mx_cache;
 	bool gather_qkeys;
 	std::map<address4, uint32> pending_qkeys;

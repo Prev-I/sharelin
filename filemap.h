@@ -70,6 +70,7 @@ public:
 	void Clear();
 	void SetTigerHeight(int n);
 	ChunksTree();
+	int Height();
 };
 
 class FileMap: public ChunksTree {
@@ -93,6 +94,7 @@ protected:
 	int ChunkSize(int nchunk);
 	bool Has(ChunkState state);
 	const std::vector<Chunk>& Get() const;
+	void Verify();
 
 
 public:
