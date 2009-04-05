@@ -18,16 +18,31 @@
 
 #ifndef LIB_H
 #define LIB_H
-#include "libitem.h"
 #include <string>
 #include <set>
 #include "queryhashtable.h"
 #include "thread.h"
-//#include "tree"
+#include "searchmanager.h"
 #include "sharedcache.h"
 class Lib;
 class G2Node;
-class Sharelin;
+
+class LibItem{
+public:
+	int64 size;
+	uint32 hashed_time;
+
+	std::string path;
+	HashSHA1 sha1;
+	HashMD5 md5;
+	HashTTR ttr;
+	HashBP bp;
+	HashED2K ed2k;
+	std::string FullName() const;
+	std::string Name() const;
+	QueryHit Hit(byte ineterst = 0xff) const;
+	
+};
 
 class Hasher: public Thread {
 	int task;

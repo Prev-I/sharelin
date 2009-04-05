@@ -17,7 +17,6 @@
 */
 
 #include "misc.h"
-#include "libitem.h"
 #include "uploader.h"
 #include "statistics.h"
 #include "trafmanager.h"

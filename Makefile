@@ -5,7 +5,7 @@ DEPEND=makedepend -Y
 
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp lib.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp \
-thread.cpp hubcache.cpp libitem.cpp uploader.cpp gatekeeper.cpp period.cpp trafmeter.cpp \
+thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp period.cpp trafmeter.cpp \
 queryhashtable.cpp buffer.cpp types.cpp hash.cpp asyncsocket.cpp upfile.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp \
 partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp
@@ -63,6 +63,7 @@ verbose.o: verbose.h thread.h
 lib.o: misc.h verbose.h thread.h settings.h types.h g2node.h buffer.h
 lib.o: asyncsocket.h trafmeter.h lib.h libitem.h hash.h searchmanager.h
 lib.o: g2packet.h queryhashtable.h sharedcache.h netmanager.h period.h
+lib.o: base32.h
 transceiver.o: buffer.h types.h g2packet.h misc.h verbose.h thread.h
 transceiver.o: settings.h netmanager.h period.h transceiver.h trafmeter.h
 settings.o: misc.h verbose.h thread.h settings.h types.h
@@ -77,8 +78,6 @@ thread.o: thread.h
 hubcache.o: misc.h verbose.h thread.h settings.h types.h hubcache.h
 hubcache.o: g2packet.h buffer.h period.h g2node.h asyncsocket.h trafmeter.h
 hubcache.o: netmanager.h
-libitem.o: base32.h libitem.h hash.h types.h searchmanager.h thread.h
-libitem.o: g2packet.h misc.h verbose.h settings.h buffer.h
 uploader.o: misc.h verbose.h thread.h settings.h types.h libitem.h hash.h
 uploader.o: searchmanager.h g2packet.h buffer.h uploader.h upfile.h
 uploader.o: asyncsocket.h trafmeter.h lib.h queryhashtable.h sharedcache.h

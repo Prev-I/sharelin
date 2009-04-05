@@ -22,6 +22,7 @@
 #include "lib.h"
 #include "netmanager.h"
 #include "verbose.h"
+#include "base32.h"
 
 extern NetManager net_manager;
 extern Settings settings;
@@ -436,6 +437,36 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	}
 	if(return_address.empty()) p_sender->Send(qh);
 	else net_manager.UdpSend(qh, return_address);
+}
+
+std::string LibItem::FullName() const
+{
+	return path;
+}
+
+
+std::string LibItem::Name() const
+{
+	int pos = path.find_last_of('/');
+	if(pos == std::string::npos) return path;
+	return path.substr(pos + 1);
+}
+
+QueryHit LibItem::Hit(byte interest) const{
+	QueryHit hit;
+	hit.available = true;
+	hit.size = size;//Size();
+	hit.group = 0;
+	hit.partial = false;
+	//if(interest & Interest::DN) 
+		hit.dn = Name();
+	hit.sha1 = sha1;
+	hit.md5 = md5;
+	hit.ttr = ttr;
+	hit.bp = bp;
+	hit.ed2k = ed2k;
+	return hit;
+
 }
 
 void Lib::UpdateQHT(G2Node* p_node)
