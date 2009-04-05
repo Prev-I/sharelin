@@ -70,7 +70,7 @@ protected:
 	
 
 public:
-	void Find(const Packet_Q2& q2, std::vector<QueryHit>& hits); //for Q2 requests
+	//void Find(const G2Packet& q2, std::vector<QueryHit>& hits); //for Q2 requests
 	bool GetByHash(const HashSHA1& hash, FileInfo& fi) const; //for uploaders
 	bool GetByHash(const HashMD5& hash, FileInfo& fi) const; //for uploaders
 	bool GetByHash(const HashTTR& hash, FileInfo& fi) const; //for uploaders

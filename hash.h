@@ -176,6 +176,7 @@ std::string BinToHex(const byte* buf, int len);
 std::string BinToBase32(const byte* buf, int len);
 int HexToBin(const std::string& hex, byte* p);
 int Base32ToBin(const std::string& str, byte* buf);
+void ComposeHash(HashSHA1& sha1, HashTTR& ttr, HashBP& bp);
 
 //int HashFile(const char* fname, std::vector<Hash*> hashes);
 

@@ -37,7 +37,7 @@ QueryHit LibItem::Hit(byte interest) const{
 	hit.available = true;
 	hit.size = size;//Size();
 	hit.group = 0;
-	if(interest & Interest::PFS) hit.partial = false;
+	hit.partial = false;
 	//if(interest & Interest::DN) 
 		hit.dn = Name();
 	hit.sha1 = sha1;

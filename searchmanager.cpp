@@ -18,7 +18,6 @@
 
 #include "searchmanager.h"
 #include "misc.h"
-#include "packets.h"
 #include "hubcache.h"
 #include "g2packet.h"
 #include "settings.h"
@@ -29,27 +28,71 @@ extern Settings settings;
 extern HubCache hub_cache;
 extern NetManager net_manager;
 
-Packet_Q2 SearchClient::BuildPacket()
+G2Packet SearchClient::BuildPacket()
 {
-	Packet_Q2 q2;
-	q2.max = descriptor.max;
-	q2.guid = guid;
-	q2.min = descriptor.min;
-	q2.dn = descriptor.dn;
-	q2.urns.sha1 = descriptor.sha1;
-	q2.urns.md5 = descriptor.md5;
-	q2.urns.bp = descriptor.bp;
-	q2.urns.ttr = descriptor.ttr;
-	q2.urns.ed2k = descriptor.ed2k;
-	return q2;	
+	G2Packet q2(G2_PACKET_Q2, guid.bytes, 16);
+	
+	G2Packet::iterator child;
+	
+	if(descriptor.max || descriptor.min) {
+		child = q2.AddPacket(G2_PACKET_SZR);
+		child->Write64(descriptor.min);
+		child->Write64(descriptor.max);
+	}
+	
+	if(!descriptor.dn.empty())
+		q2.AddPacket(G2_PACKET_DN, (const byte*) descriptor.dn.c_str(), descriptor.dn.size());
+	
+	if(descriptor.bp.IsEmpty() && !descriptor.sha1.IsEmpty()) {
+		child = q2.AddPacket(G2_PACKET_URN);
+		child->WriteString("sha1");
+		child->WriteByte(0);
+		child->Write(descriptor.sha1.Get(), HashSHA1::Size());
+	}
+		
+	if(descriptor.bp.IsEmpty() && !descriptor.ttr.IsEmpty()) {
+		child = q2.AddPacket(G2_PACKET_URN);
+		child->WriteString("ttr");
+		child->WriteByte(0);
+		child->Write(descriptor.ttr.Get(), HashTTR::Size());
+	}
+	
+	if(!descriptor.md5.IsEmpty()) {
+		child = q2.AddPacket(G2_PACKET_URN);
+		child->WriteString("md5");
+		child->WriteByte(0);
+		child->Write(descriptor.md5.Get(), HashMD5::Size());
+	}
+	
+	if(!descriptor.ed2k.IsEmpty()) {
+		child = q2.AddPacket(G2_PACKET_URN);
+		child->WriteString("ed2k");
+		child->WriteByte(0);
+		child->Write(descriptor.ed2k.Get(), HashED2K::Size());
+	}
+	
+	if(!descriptor.bp.IsEmpty()) {
+		child = q2.AddPacket(G2_PACKET_URN);
+		child->WriteString("bp");
+		child->WriteByte(0);
+		child->Write(descriptor.bp.Get(), HashBP::Size());
+	}
+	
+	return q2;
 }
 	
-Packet_Q2 SearchClient::BuildPacket(const address4& addr, uint32 qkey)
+G2Packet SearchClient::BuildPacket(const address4& addr, uint32 qkey)
 {
-	Packet_Q2 q2 = BuildPacket();
+	G2Packet q2 = BuildPacket();
 	
-	if(addr) q2.udp = addr;
-	if(qkey) q2.qkey = qkey;
+	G2Packet::iterator udp = q2.AddPacket(G2_PACKET_UDP);
+	
+	if(!addr.empty()) {
+		udp->Write32(addr.ip);
+		udp->Write16(addr.port);
+	}
+	
+	if(qkey) udp->Write32(qkey);
 	
 	return q2;
 }
@@ -59,9 +102,7 @@ void SearchCore::OnHub(G2Node* p)
 	verb.adv << "New neighboring hub connected: " << AddrToStr(p->Address()) << " Sending search requests." << verb.flush;
 	MLock lock(mx_core);
 	for(std::map <GUID, SearchClient*>::iterator i = searches.begin(); i != searches.end(); i++) {
-		Packet_Q2 pk = i->second->BuildPacket();
-		G2Packet q2(&pk);
-		p->Send(q2);
+		p->Send(i->second->BuildPacket());
 	}
 	
 }
@@ -113,13 +154,11 @@ void SearchCore::Tic()
 		
 		//std::cout << "RETURN TO: " << AddrToStr(p_sharelin->GetReturnAddress()) << std::endl;
 		if(address4 ret_addr = net_manager.GetReturnAddress()) {
-			Packet_Q2 pk = p_client->BuildPacket(ret_addr, key);
-			G2Packet q2(&pk);
 			//std::cout << AddrToStr(net_manager.GetReturnAddress()) << std::endl;
 //			std::cout << "Q2 TO: " << AddrToStr(hub_addr) << std::endl;
 			//q2.Show();
 			//std::cout << searches.size() << std::endl;
-			net_manager.UdpSend(q2, hub_addr);
+			net_manager.UdpSend(p_client->BuildPacket(ret_addr, key), hub_addr);
 		}
 		else return;
 	}
@@ -212,9 +251,7 @@ bool SearchCore::Attach(SearchClient* p_client, const SearchDescriptor& descr, t
 	p_client->start_time = time(0);
 	p_client->end_time = time(0) + duration;
 	
-	Packet_Q2 pk = p_client->BuildPacket();
-	G2Packet q2(&pk);
-	net_manager.Dispatch(q2, HUB);
+	net_manager.Dispatch(p_client->BuildPacket(), HUB);
 	searches[p_client->guid] = p_client;
 	//TODO error handling
 	return true;
@@ -303,19 +340,49 @@ void SearchCore::OnQueryKey(const address4& addr, uint32 key)
 
 
 
-void SearchCore::OnQueryAcknowledge(const Packet_QA& qa, const address4& sender)
+void SearchCore::OnQueryAcknowledge(const G2Packet& qa, const address4& sender)
 {
-//	std::cout << "GOT ACKNOWLEDGE " << std::endl;
+	uint32 timestamp = 0;
+	GUID search_guid;
+	address4 from_address = sender;
+	uint32 retry_after = 0;
+	
+	qa.Read(search_guid.bytes, 16);
+	
 	MLock lock(mx_core);
-	std::map<GUID, SearchClient*>::iterator is = searches.find(qa.search_guid);
-	if(is == searches.end()) return;
+	std::map<GUID, SearchClient*>::iterator i_search = searches.find(search_guid);
+	if(i_search == searches.end()) return;
 	
-	address4 hub_addr = qa.from_address ? qa.from_address : sender;
-	is->second->queried_hubs.insert(hub_addr);
+	for(G2Packet::const_iterator i = qa.packets_begin(); i != qa.packets_end(); i++) {
+		switch(i->Type()) {
+			case G2_PACKET_TS: timestamp = i->Read32(); break;
+			case G2_PACKET_RA: 
+				retry_after = i->PayloadSize() == 4 ? i->Read32() : i->Read16(); 
+				break;
+			case G2_PACKET_FR:
+				from_address.ip = i->Read32();
+				from_address.port = i->PayloadSize() == 4 ? 0 : i->Read16(4);
+				break;
+			case G2_PACKET_D: {
+				address4 done_hub(i->Read32(), i->Read16(4));
+				//uint16 leaves = i->Read16();
+				i_search->second->queried_hubs.insert(done_hub);
+				//TODO something
+			}
+				break;
+			case G2_PACKET_S: {
+				address4 search_hub(i->Read32(), i->Read16(4));
+				uint32 ts = i->PayloadSize() == 6 ? 0 : i->Read32();
+				//TODO something
+			}
+				break;
+		}
+	}
 	
-	for(std::map<address4, uint16>::const_iterator i = qa.done_hubs.begin(); i != qa.done_hubs.end(); i++)
-		is->second->queried_hubs.insert(i->first);
-	
+	if(retry_after) 
+		hub_cache.UpdateRetryTime(from_address, retry_after);
+	else
+		hub_cache.Update(from_address);
 }
 
 /*bool SearchManager::GetStatus(const GUID& guid, SearchStatus& stat)
@@ -379,43 +446,75 @@ UserSearch* SearchManager::Find(ID id)
 	return i == user_searches.end() ? 0 : i->second;
 }
 
-void SearchCore::OnQueryHit(const Packet_QH2& qh2)
+void SearchCore::OnQueryHit(const G2Packet& qh)
 {
 //	std::cout << "GOT QUERY HIT " << std::endl;
+	GUID search_guid;
+	qh.Read(search_guid.bytes, 16, 1);
+	
 	MLock lock(mx_core);
-	std::map<GUID, SearchClient*>::iterator is = searches.find(qh2.search_guid);
+	std::map<GUID, SearchClient*>::iterator is = searches.find(search_guid);
 	if(is == searches.end()) return;
 	
-	SearchResult sr;
-	sr.sender_guid = qh2.sender_guid;
-	sr.sender_address = qh2.address;
-	sr.hubs = qh2.nh;
-	sr.vendor = qh2.vendor;
-	sr.nick = qh2.nick;
-	
-	for(std::vector<QueryHit>::const_iterator i = qh2.hits.begin(); i != qh2.hits.end(); i++) {
-		int64 min = is->second->descriptor.min;
-		int64 max = is->second->descriptor.max;
-		if(i->sha1.IsEmpty() && i->ttr.IsEmpty() && i->md5.IsEmpty() && i->ed2k.IsEmpty() && i->bp.IsEmpty()) 
-			continue;
+	std::vector <QueryHit> hits;
+	std::vector <address4> hubs;
+	address4 sender_address;
+	GUID sender_guid;
+	for(G2Packet::const_iterator i = qh.packets_begin(); i != qh.packets_end(); i++) {
+		switch (i->Type()) {
+			case G2_PACKET_GU: i->Read(sender_guid.bytes, 16); break;
+			case G2_PACKET_NA:
+				sender_address = address4(i->Read32(), i->Read16(4));
+				break;
+			case G2_PACKET_V: break; //TODO it
+			case G2_PACKET_H: {
+				QueryHit hit;
+				for(G2Packet::const_iterator ih = i->packets_begin(); ih != i->packets_end(); ih++) {
+					switch (ih->Type()) {
+						case G2_PACKET_URN:
+							ExtractUrn(*ih, hit.sha1, hit.ttr, hit.md5, hit.ed2k, hit.bp);
+							break;
+						case G2_PACKET_DN: 
+							if(ih->Find(G2_PACKET_SZ) == ih->packets_end()) {
+								hit.size = ih->Read32();
+								hit.dn = ih->ReadString(4);
+							}
+							else hit.dn = ih->ReadString();
+							break;
+						case G2_PACKET_SZ: 
+							hit.size = ih->PayloadSize() == 8 ? ih->Read64() : ih->Read32();
+							break;
+						//TODO other children
+					}
+				}
 		
-		if(min || max) {
-			int sz = i->size;
-			if(sz < min || sz > max) continue;
+				int64 min = is->second->descriptor.min;
+				int64 max = is->second->descriptor.max;
+				if(hit.sha1.IsEmpty() && hit.ttr.IsEmpty() && hit.md5.IsEmpty() && hit.ed2k.IsEmpty() && hit.bp.IsEmpty()) 
+					continue;
+				
+				if((min || max) && (hit.size < min || hit.size > max)) continue;
+				
+				ComposeHash(hit.sha1, hit.ttr, hit.bp);
+		
+				hits.push_back(hit);				
+			}
+				break;
+			case G2_PACKET_NH: hubs.push_back(address4(i->Read32(), i->Read16())); break;
+			
+			//TODO other children
 		}
-		sr.hit = *i;
-		//sr.id = is->second.results.size();
-		//is->second.results.push_back(sr);
+	}
+	
+	//TODO improve approach
+	for(int i = 0; i < hits.size(); i++) {
+		SearchResult sr;
+		sr.sender_guid = sender_guid;
+		sr.sender_address = sender_address;
+		sr.hubs = hubs;
+		sr.hit = hits[i];
 		is->second->OnSearchResult(sr);
 	}
-	//is->second.status.hits = is->second.results.size();
-	
-//	std::cout << "RESULTS: " << is->second->CountResults() << std::endl;
-/*	if(is->second.results.size() >= settings.net.max_search_results) {
-		is->second.status.time_stop = time(0);
-		is->second.status.active = false;
-	}
-	*/
 }
 
 /*void SearchManager::GetSearches(std::set<ID>& ids)

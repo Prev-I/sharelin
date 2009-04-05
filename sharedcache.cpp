@@ -150,8 +150,108 @@ bool SharedCache::FindByHash(const HashBP& bp, FileInfo& fi) const
 	return true;
 }
 
-void SharedCache::FindByKeywords(const std::set<std::string>& words, std::vector<FileInfo>& results)
+void SharedCache::Find(const std::string& dn, std::vector<FileInfo>& results)
 {
+	if(dn.size() < 3) return;
+	
+	std::string::size_type begin = 0, end = 0;
+	bool include;
+	std::list <std::string> incl, excl, incl_exact, excl_exact;
+	//std::cout << "Got dname: " << dn << std::endl;
+	while(begin < dn.size()) {
+		switch(dn[begin]){
+			case '-': include = false; begin++; break;
+			case '+': include = true; begin++; break;
+			case ' ': begin++; continue;
+			default: include = true;
+		}
+		if(begin >= dn.size()) break;
+		if(dn[begin] == ' ') continue;
+		
+		char sep = ' ';
+		bool exact = false;
+		if(dn[begin] == '"') {
+			sep = '"';
+			begin++;
+			exact = true;
+		}
+		if(begin >= dn.size()) break;
+		
+		end = dn.find(sep, begin);
+		end = (end != std::string::npos ? end : dn.size());
+		assert(begin < end);
+	
+		if(end - begin > 2) {
+			const std::string range = dn.substr(begin, end - begin);
+			//std::list <std::string>* p_lst = include ? &incl : &excl;
+			//std::list <std::string>* p_exact = include ? &incl_exact : &excl_exact;
+			if(include) {
+				if(exact) {
+					std::stringstream stream(range);
+					std::string word;
+					while(stream >> word) incl.push_back(word);
+					incl_exact.push_back(range);
+				}
+				else incl.push_back(range);
+			}
+			else {
+				if(exact) excl_exact.push_back(range);
+				else excl.push_back(range);
+			}
+		}
+		
+		begin = end + 1;
+	}
+	
+/*	std::cout << "incl: ";
+	for(std::list<std::string>::iterator i = incl.begin(); i != incl.end(); i++) std::cout << *i << "_";
+	std::cout << std::endl;
+	std::cout << "excl: ";
+	for(std::list<std::string>::iterator i = excl.begin(); i != excl.end(); i++) std::cout << *i << "_" ;
+	std::cout << std::endl;
+	std::cout << "incl_exact: ";
+	for(std::list<std::string>::iterator i = incl_exact.begin(); i != incl_exact.end(); i++) std::cout << *i << "_" ;
+	std::cout << std::endl;
+	std::cout << "excl_exact: ";
+	for(std::list<std::string>::iterator i = excl_exact.begin(); i != excl_exact.end(); i++) std::cout << *i << "_" ;
+	std::cout << std::endl;
+*/	
+	if(incl.empty()) return;
+	
+	std::list<files_set::iterator> res_iterators;
+	std::list<std::string>::iterator i = incl.begin();
+	std::map<std::string, std::set<files_set::iterator> > ::iterator it_kw = map_keywords.find(*i);
+	if(it_kw == map_keywords.end()) return;
+	std::copy(it_kw->second.begin(), it_kw->second.end(), std::back_inserter(res_iterators));
+	
+	i++;
+	
+	for(; i != incl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, true);
+	for(i = excl.begin(); i != excl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, false);
+	for(i = incl_exact.begin(); i != incl_exact.end() && !res_iterators.empty(); i++) {
+		for(std::list<files_set::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
+			if(ToLower((*it_res)->Name()).find(*i) == std::string::npos) it_res = res_iterators.erase(it_res);
+			else it_res++;
+		}
+	}
+	
+	for(i = excl_exact.begin(); i != excl_exact.end() && !res_iterators.empty(); i++) {
+		for(std::list<files_set::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
+			if(ToLower((*it_res)->Name()).find(*i) != std::string::npos) it_res = res_iterators.erase(it_res);
+			else it_res++;
+		}
+	}
+	
+	for(std::list<files_set::iterator>::iterator r = res_iterators.begin(); r != res_iterators.end() && results.size() < 15; r++) 
+		results.push_back(**r);//*(cache.get<key_id>().find(*r)));
+
+	/*	
+	std::set<files_set::iterator> kw_set = GetIterators(*i);
+	
+		
+*/
+	/*	
+	
 	std::set<std::string>::const_iterator i;
 	std::map<std::string, std::set<files_set::iterator> >::iterator it_kw;
 	std::set<files_set::iterator> result_ids;
@@ -173,9 +273,32 @@ void SharedCache::FindByKeywords(const std::set<std::string>& words, std::vector
 		if(result_ids.empty()) return;
 	}
 	
-	for(std::set<files_set::iterator>::iterator r = result_ids.begin(); r != result_ids.end(); r++) 
+	for(std::set<files_set::iterator>::iterator r = result_ids.begin(); r != result_ids.end() && results.size() < 15; r++) 
 		results.push_back(**r);//*(cache.get<key_id>().find(*r)));
+	*/
+}
+
+void SharedCache::ApplyKeyword(std::list<files_set::iterator>& lst, const std::string& kw, bool include)
+{
+	if(lst.empty()) return;
 	
+	std::map<std::string, std::set<files_set::iterator> > ::iterator it_kw = map_keywords.find(kw);
+	
+	if(include) {
+		if(it_kw == map_keywords.end()) lst.clear();
+		
+		for(std::list<files_set::iterator>::iterator i = lst.begin(); i != lst.end();) {
+			if(it_kw->second.find(*i) == it_kw->second.end()) i = lst.erase(i);
+			else i++;
+		}
+	} else {
+		if(it_kw == map_keywords.end()) return;
+		
+		for(std::list<files_set::iterator>::iterator i = lst.begin(); i != lst.end();) {
+			if(it_kw->second.find(*i) != it_kw->second.end()) i = lst.erase(i);
+			else i++;
+		}
+	}
 }
 
 void SharedCache::Save() 
@@ -246,6 +369,16 @@ void SharedCache::Load()
 			Add(fi);
 		}
 	}
+	
+/*	std::string dn = "kylie minogue -grow -\"santa baby\"";
+	std::list <FileInfo> lst;
+	Find(dn, lst);
+	
+	for(std::list <FileInfo>::iterator i = lst.begin(); i != lst.end(); i++) {
+		std::cout << i->fullname << std::endl;
+	}
+	exit(0);
+	*/
 }
 
 void SharedCache::RemoveByName(const std::string& fullname)

@@ -20,7 +20,6 @@
 #include "verbose.h"
 #include "misc.h"
 #include "settings.h"
-#include "packets.h"
 #include "g2packet.h"
 #include "gatekeeper.h"
 #include "searchmanager.h"
@@ -438,10 +437,13 @@ void DownloadManager::GetDownloadsInfo(std::vector<DownloadInfo>& vec)
 
 void DownloadManager::RequestPush(const GUID& guid, const address4& addr)
 {
-	Packet_PUSH push;
-	push.address = local_node_info.address;
-	push.guid = guid;
-	net_manager.UdpSend(G2Packet(&push), addr);
+	G2Packet push(G2_PACKET_PUSH);
+	push.Write32(addr.ip);
+	push.Write16(addr.port);
+	G2Packet::iterator child = push.AddPacket(G2_PACKET_TO);
+	child->Write(guid.bytes, 16);
+	
+	net_manager.UdpSend(push, addr);
 }
 
 bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)

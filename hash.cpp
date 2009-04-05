@@ -430,3 +430,13 @@ bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5
 	return true;
 }
 
+void ComposeHash(HashSHA1& sha1, HashTTR& ttr, HashBP& bp)
+{
+	if(sha1.IsEmpty() && !bp.IsEmpty()) sha1 = bp.GetSHA1();
+	if(ttr.IsEmpty() && !bp.IsEmpty()) ttr = bp.GetTTR();
+	
+	if( !(sha1.IsEmpty() || ttr.IsEmpty()) && bp.IsEmpty())
+		bp.Set(sha1, ttr);
+}
+
+

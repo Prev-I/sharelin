@@ -26,9 +26,9 @@
 #include <iostream>
 #include "netmanager.h"
 #include "transceiver.h"
-#include "verbose.h"
 
 extern Settings settings;
+extern Verbose verb;
 
 bool operator< (const PacketSequence& ps1, const PacketSequence& ps2)
 {
@@ -38,7 +38,7 @@ bool operator< (const PacketSequence& ps1, const PacketSequence& ps2)
 
 bool UdpTransceiver::Start()
 {
-	verb.bas << "Starting UDP transceiver on port: " + itos(settings.net.listen_port) << verb.flush;
+	verb.bas << "Starting UDP transceiver on port: " << itos(settings.net.listen_port) << verb.flush;
 	if((skt=socket(PF_INET, SOCK_DGRAM, 0))<0) return false;
 	
 	struct sockaddr_in sa;
@@ -56,14 +56,16 @@ bool UdpTransceiver::Start()
 	SetMaxOut(settings.net.max_bw_out * 0.05);
 
 	int r;
+	//TODO: no need to use 2 threads
 	r = pthread_create(&thread_sender, NULL, &start_Sender, this);
 	r = pthread_create(&thread_receiver, NULL, &start_Receiver, this);
-	
+	//TODO error handling
 	return true;
 }
 
 void* UdpTransceiver::start_Sender(void* p)
 {
+	//Trick to run non-static loop
 	((UdpTransceiver*)p)->SenderLoop();
 }
 
@@ -129,6 +131,7 @@ void UdpTransceiver::ReceiverLoop()
 
 void ArrivalCache::SweepOld()
 {
+	//Remove old fragments of not completed packet
 	std::map<PacketSequence, UdpPacket>::iterator i;
 	//std::cout << "SWEEPING" << std::endl;
 	for(i = cache.begin(); i != cache.end();) {
@@ -214,6 +217,7 @@ void UdpTransceiver::OnReceive(const byte* buf, int len, const address4& addr)
 		//if(pk.Type() == G2_PACKET_QH2)
 		//	std::cout << PacketName(pk.Type()) << "  " << AddrToStr(sender_addr)<< std::endl;
 
+		//little filter to prevent hosts from sending packets that we are unable to handle from UDP
 		switch(pk.Type()) {
 			case G2_PACKET_PI:
 			case G2_PACKET_PO:
@@ -221,22 +225,23 @@ void UdpTransceiver::OnReceive(const byte* buf, int len, const address4& addr)
 			case G2_PACKET_KHLR:
 			case G2_PACKET_QA:
 			case G2_PACKET_QKA:
+			case G2_PACKET_QKR:
 			case G2_PACKET_PUSH:
+			case G2_PACKET_CRAWLR:
 			{
 				RequestSenderUdp sender(sender_addr, this);
 				try{
 					p_net->OnPacket(pk, &sender);
 				}
 				catch (bad_packet) {
-					verb.fix << "Bad packet via UDP: " + PacketName(pk.Type()) << verb.flush;
-					pk.Show();
+					verb.fix << "Bad packet via UDP: " << NAME_TO_STRING(pk.Type()) << verb.flush;
+					pk.Print();
 				}
 			}
 			break;
 			default:
-				verb.fix << "Packet type " << PacketName(pk.Type()) << " via UDP. Dropped." << verb.flush;
+				verb.fix << "Packet type " + NAME_TO_STRING(pk.Type()) << " via UDP. Dropped." << verb.flush;
 		}
-		//std::cout << "Passing to sharelin" << std::endl;
 	}
 }
 
@@ -291,6 +296,7 @@ UdpPacket::~UdpPacket()
 
 bool ArrivalCache::GetG2Packet(G2Packet& g2packet, address4& address)
 {
+	//if there is complete G2 packet available, build it and return true
 	std::map<PacketSequence, UdpPacket>::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++)
 		if(i->second.IsCompleted()) 
@@ -310,6 +316,7 @@ bool ArrivalCache::GetG2Packet(G2Packet& g2packet, address4& address)
 
 void UdpPacket::BuildG2Packet(G2Packet& packet)
 {
+	//unite all parts and build G2 packet from it
 	assert(parts_counter == parts.size());
 	Buffer buffer;
 	for(int i = 0; i < parts.size(); i++)
@@ -319,7 +326,9 @@ void UdpPacket::BuildG2Packet(G2Packet& packet)
 		verb.fix << "Can't uncompress packet" << verb.flush;
 		throw bad_packet();
 	}
-	ReadPacket(buffer.Get(), buffer.Size(), &packet);
+	
+	packet.Set(buffer);
+	//ReadPacket(buffer.Get(), buffer.Size(), &packet);
 }
 
 
@@ -344,7 +353,7 @@ void UdpTransceiver::SenderLoop()
 	//return;
 	Period period_verb(5 * 1000); //5 sec
 	while(true){
-		//if(period_verb.Set()) verbose.Print("Transceiver::sender. Packets pending: " + itos(departure_cache.Size()), Verbose::ALL);
+		if(period_verb.Set()) verb.dev << "Transceiver::sender. Packets pending: " << itos(departure_cache.Size()) << verb.flush;
 		int timeout = GetMaxOut() / MTU;
 		usleep(timeout);
 		int buf_size = departure_cache.Get(buf, addr);
@@ -516,7 +525,6 @@ void UdpTransceiver::Send(const G2Packet& pk, const address4& addr)
 	if( departure_cache.cache.size() > 300 ) {
 		verb.fix << "Departure cache overflow" << verb.flush;
 	}
-	//verbose.Print("UDP << " + PacketName(pk.Type()) + " (" + AddrToStr(addr) + ")"  + " " + itos(departure_cache.cache.size()) + " pending", Verbose::ALL);
 //	verb.Print(PacketName(pk.Type()) +" >> UDP (" +AddrToStr(addr) +")", verb.DEV);
 	//verb.Print("UDP: sending " + pk.Name() + " to " + AddrToStr(addr));
 	departure_cache.mx.Lock();

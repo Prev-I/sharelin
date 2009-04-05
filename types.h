@@ -61,7 +61,8 @@ struct address4{
 	address4(const std::string& s);
 	uint32 ip;
 	uint16 port;
-	operator bool() const { return ip != 0; }
+	bool empty() const {return ip == 0;}
+	operator bool() const { return !empty(); }
 };
 
 struct UploadInfo{
@@ -78,12 +79,14 @@ struct GUID{
 	
 	GUID() { memset(bytes, 0, 16); }
 	GUID(const byte* p);
-	
+	bool empty() const {
+		for(int i = 0; i < 16; i++) 
+			if( bytes[i] ) return false;
+		return true;
+	}
 	operator bool() const 
 	{ 
-		for(int i = 0; i < 16; i++) 
-			if( bytes[i] ) return true;
-		return false;
+		return !empty();
 	}
 	
 };
@@ -142,6 +145,7 @@ struct HubInfo {
 	int poll_max;
 };
 */
+
 struct SearchInfo {
 	bool hash;
 	std::string keywords;

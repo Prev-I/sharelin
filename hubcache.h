@@ -23,7 +23,6 @@
 #include "thread.h"
 #include "g2packet.h"
 #include "types.h"
-#include "packets.h"
 #include <list>
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/member.hpp>

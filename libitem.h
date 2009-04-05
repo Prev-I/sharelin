@@ -19,7 +19,7 @@
 #ifndef LIBITEM_H
 #define LIBITEM_H
 #include "hash.h"
-#include "packets.h"
+#include "searchmanager.h"
 
 class LibItem{
 public:

@@ -50,15 +50,15 @@ protected:
 	void Connect(G2Node* p);
 	G2Node* RandomNeighborHub();
 	
-	void OnPacketKHL(const G2Packet& packet, G2Node* p_node);
-	void OnPacketKHLR(const G2Packet& packet, RequestSender* p_node);
+	void OnPacketKHL(const G2Packet& khl, G2Node* p_node);
+	void OnPacketKHLR(const G2Packet& khlr, RequestSender* p_node);
 //	void OnPacketQ2(const G2Packet& packet, RequestSender* p_sender);
 	//void OnPacketQH2(G2Packet* p_packet, RequestSender* p_sender);
-	void OnPacketQKA(const G2Packet& packet, RequestSender* p_sender);
-	void OnPacketQA(const G2Packet& packet, RequestSender* p_sender);
-	void OnPacketPUSH(const G2Packet& packet);
-	void OnPacketPI(const G2Packet& packet, RequestSender* p_sender);
-	void OnPacketPO(const G2Packet& packet);
+	void OnPacketQKA(const G2Packet& qka, RequestSender* p_sender);
+	void OnPacketQA(const G2Packet& qa, RequestSender* p_sender);
+	void OnPacketPUSH(const G2Packet& push);
+	void OnPacketPI(const G2Packet& pi, RequestSender* p_sender);
+	void OnPacketPO(const G2Packet& po);
 	void DispatchPing();
 	
 public:

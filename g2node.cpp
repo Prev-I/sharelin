@@ -20,7 +20,6 @@
 #include "misc.h"
 #include "g2packet.h"
 #include "verbose.h"
-#include "packets.h"
 #include "g2node.h"
 #include "hubcache.h"
 #include "lib.h"
@@ -86,69 +85,49 @@ void ExtractHubs(const std::string& s, std::vector<NodeInfo>& hubs)
 	
 }
 
-int G2Node::PacketSize()
+void G2Node::HandleG2()
 {
-
-	G2Header header;
-	if( ReadHeader(buffer.Get(), buffer.Size(), header) ) {
-		if(header.packet_size <= buffer.Size()) 
-			return header.packet_size;
-	}
-	return 0;
-}
-
-bool G2Node::HandleG2(){
-	if(int sz = PacketSize()) {
-		G2Packet pk;
-		try{
-			ReadPacket(buffer.Get(), buffer.Size(), &pk);
-		} catch(bad_packet packet_dump)
-		{
-			verb.bas << "Can't build packet from host " << IpToStr(info.address.ip) << verb.flush;//std::cout << "Can't construct packet: ";
-			PrintDebug(packet_dump.dump);
-			ForceDisconnect();
-			//buffer.Pop(sz);
-			return false;
-		}
-		buffer.Pop(sz);
-		try{
-			HandlePacket(pk);
-		}catch(bad_packet){
-			verb.adv << "Host " << IpToStr(Address().ip)  << " has sent a corrupted packet " << PacketName(pk.Type()) << verb.flush;
-			pk.Show();
-			ForceDisconnect();
-		}
+	while(buffer.Size()) {
+		try {
+			G2Packet pk(buffer);
 		
-		return true;
-	}
-	return false;
-	
-	
-}
-
-
-void G2Node::HandlePacket(const G2Packet& pk)
-{
-	
-	switch (pk.Type()){
-//		case G2Packet::PI:
-//			packet_PI pi(pk);
-//			p_handler->OnPacket(pk, this);
+			switch (pk.Type()){
+				case G2_PACKET_LNI: {
+					for(G2Packet::iterator i = pk.packets_begin(); i != pk.packets_end(); i++) {
+						switch(i->Type()) {
+							case G2_PACKET_NA: 
+								node_info.address.ip = i->Read32();
+								node_info.address.port = i->Read16(4);
+								break;
+							case G2_PACKET_GU:
+								i->Read(node_info.guid.bytes, 16);
+								break;
+							//TODO other packets
+							
+						}
+					}
+					//Packet_LNI lni(pk);
+					//node_info.Set(lni);
+					lni_time = time(0);
+				}
+				break;
 		
-		case G2_PACKET_LNI:
-			{
-				Packet_LNI lni(pk);
-				info = lni;
-				lni_time = time(0);
+			default:
+				p_net->OnPacket(pk, this);
 			}
+		}
+		catch (bad_packet) {
+			verb.adv << "Host " << IpToStr(Address().ip) << " has sent a corrupted packet" << verb.flush;
+			//TODO show packet
+			ForceDisconnect();
+			//TODO do something like security check
+		}
+		catch (packet_incomplete) {
 			break;
-		
-		default:
-			p_net->OnPacket(pk, this);
-		
-	}
-	
+		}
+	}	
 }
+
 
 bool G2Node::IsConnecting() const
 {
@@ -285,7 +264,7 @@ void G2Node::Connect(uint32 ip, uint16 port){
 	idle = false;
 	verb.bas << "Connecting to: " << AddrToStr(address4(ip, port)) << verb.flush;
 	state = CONNECTING;
-	info.address = address4(ip, port);
+	node_info.address = address4(ip, port);
 	if( !AsyncSocket::Connect(ip, port, 10) ) {
 		std::cout << "FIXME: G2Node::Connect() failed" << std::endl;
 		Reset();
@@ -303,7 +282,7 @@ void G2Node::Reset()
 //		 p_sharelin->OnDisconnectedG2(this);
 	handshake_state = NONE;
 	state = IDLE;
-	info = NodeInfo();
+	node_info = NodeInfo();
 	idle = true; 
 	buffer.Clear();
 	qkey_time = 0;
@@ -331,7 +310,7 @@ void G2Node::OnReceive(){
 	}
 	
 	if(g2mode) {
-		while(HandleG2());
+		HandleG2();
 	}
 	else {
 		switch ( Handshake() ) {
@@ -387,7 +366,7 @@ NodeType G2Node::Type() const
 	return HUB;
 }
 
-bool G2Node::IsG2Mode() const
+bool G2Node::G2Mode() const
 {
 	return g2mode;
 };
@@ -395,7 +374,7 @@ bool G2Node::IsG2Mode() const
 void G2Node::OnClose(int err)
 {
 	std::string str_ip = IpToStr(GetHostIp());
-	if(err) hub_cache.Remove(info.address);
+	if(err) hub_cache.Remove(node_info.address);
 	switch (err) {
 		case 0: 
 			verb.bas << "Host " << str_ip << " has disconnected" << verb.flush;
@@ -420,7 +399,7 @@ void G2Node::OnClose(int err)
 }
 NodeInfo G2Node::Info() const{
 	//MLock lock(mx_info);
-	return info;
+	return node_info;
 }
 
 G2Node::G2Node(NetManager* p, address4 addr){
@@ -434,5 +413,5 @@ bool G2Node::Idle(){
 	return idle;
 }
 address4 G2Node::Address(){
-	return info.address;
+	return node_info.address;
 }

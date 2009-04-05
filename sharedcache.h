@@ -27,6 +27,7 @@
 #include <string>
 #include "hash.h"
 #include <set>
+#include <list>
 #include "thread.h"
 using boost::multi_index_container;
 using namespace boost::multi_index;
@@ -76,6 +77,7 @@ class SharedCache {
 	files_set cache;
 	std::map <std::string, std::set<files_set::iterator> > map_keywords;
 	
+	void ApplyKeyword(std::list<files_set::iterator>& lst, const std::string& kw, bool include);
 	
 public:
 	SharedCache();
@@ -84,7 +86,7 @@ public:
 	bool FindByHash(const HashED2K& ed2k, FileInfo& fi) const;
 	bool FindByHash(const HashTTR& ttr, FileInfo& fi) const;
 	bool FindByHash(const HashBP& bp, FileInfo& fi) const;
-	void FindByKeywords(const std::set<std::string>& words, std::vector<FileInfo>& results);
+	void Find(const std::string& dn, std::vector <FileInfo>& results);
 	
 	bool GetToHash(std::string& filename);
 	void Load();

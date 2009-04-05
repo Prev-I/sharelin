@@ -31,7 +31,7 @@ class G2Node: public AsyncSocket, public RequestSender{
 	Buffer buffer;
 	bool g2mode;
 	bool idle;
-	NodeInfo info;
+	NodeInfo node_info;
 	int handshake_state;
 	bool accepted;
 	time_t lni_time;
@@ -40,11 +40,9 @@ class G2Node: public AsyncSocket, public RequestSender{
 	
 	enum handshake_flags {NONE, START, WAIT_RESULT, CONFIRM_RESULT, SUCCESS, FAILED, ERROR};
 	
-	void HandlePacket(const G2Packet& pk);
 	int Handshake();
-	int PacketSize();
 	void Reset();
-	bool HandleG2();
+	void HandleG2();
 	
 
 protected:
@@ -62,7 +60,7 @@ public:
 	void OnConnect();
 	void ForceDisconnect();
 	void Send(const G2Packet& pk);
-	bool IsG2Mode() const;
+	bool G2Mode() const;
 	bool IsConnecting() const;
 	bool IsHandshaking() const;
 	NodeInfo Info() const;

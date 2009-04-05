@@ -19,316 +19,62 @@
 #include "misc.h"
 #include "assert.h"
 #include "g2packet.h"
+#include <iostream>
 
-G2_PACKET G2Packet::Type() const
+struct Header {
+	G2_PACKET type;
+	bool compound;
+	bool big_endian;
+	int32 data_size;
+	int32 header_size;
+};
+
+void Print(const byte* s, int len)
 {
-	return type;
+	for(int i = 0; i < len; i++){
+		char c = *(s + i);
+		if(isalnum(c)) std::cout << c;
+		else 
+			printf("(%02X)", (uint8_t)c);
+	} 
+	std::cout << std::endl;
 }
 
-int ReadPacket(const byte* p, int size, G2Packet* p_packet)
+bool ReadHeader(const byte* p, int size, Header& hd)
 {
-	G2Header header;
-	if(ReadHeader(p, size, header) == 0) throw bad_packet();
-	int i = header.size;
-	assert(p);
-	//if( !p ) {throw bad_packet();}
-/*	std::cout << "type: " << PacketName(header.type) << std::endl;
-	std::cout << "compound: " << header.compound << std::endl;
-	std::cout << "big_endian: " << header.big_endian << std::endl;
-	std::cout << "header_size: " << header.size << std::endl;
-	std::cout << "payload_size: " << header.payload_length << std::endl;
-	std::cout << "packet_size: " << header.packet_size << std::endl;
-*/	
-	if(header.packet_size > size) {
-		throw bad_packet(std::string((const char*)p, size));}
-	
-	p_packet->SetType(header.type);
-	
-	if(header.compound && i < size) {
-		do{
-			//G2Packet* p = new G2Packet;
-			//assert(size - i > 0);
-			i += ReadPacket(p + i, size - i, p_packet->PutChild(G2Packet()));
-		}while(i < header.packet_size && p[i]);
-		
-		if(i < header.packet_size && p[i] == 0) i++;
-		
-		if(i == header.packet_size) return header.packet_size;
-	}
-	if(header.packet_size - i < 0) throw bad_packet();
-	p_packet->Write(p + i, header.packet_size - i);
-	return header.packet_size;
-}
-void G2Packet::WriteString(const std::string& s)
-{
-	Write((const byte*)s.c_str(), s.size());
-}
-
-G2Packet::G2Packet(const byte* p, int size){
-	p_data = 0;
-	data_size = 0;
-	pos = 0;
-	::ReadPacket(p, size, this);
-}
-
-const byte* ReadHeader(const byte* p, int size, G2Header& header)
-{
-	if(size < 1) return 0;
-	header.compound = false;
-	header.big_endian = false;
+	if (size < 1) return false;
 	byte cb = *p;
-	p++;
-	byte len_len = (cb & 0xC0) >> 6;
-	byte name_len = ((cb & 0x38) >> 3) + 1;
-	header.compound = (cb & 0x04);
-	header.big_endian = (cb & 0x02);
+	int len_len = (cb & 0xC0) >> 6;
+	int name_len = ((cb & 0x38) >> 3) + 1;
+	hd.compound = (cb & 0x04);
+	hd.big_endian = (cb & 0x02);
 	
-	if(len_len + 1 + name_len > size) return 0;
-	uint32 len = 0;
-	memcpy(&len, p, len_len);
-	header.size = 1 + len_len + name_len;
-	header.packet_size = 1 + len_len + name_len + len;
-	header.payload_length = len;
-	p += len_len;
+	hd.header_size = 1 + len_len + name_len;
+
+	if(hd.header_size > size) return false;
 	
-	char* p_name = new char[name_len + 1];
-	memcpy(p_name, p, name_len);
-	p_name[name_len] = 0;
-	header.type = StrToType(p_name);
-	delete[] p_name;
-	p += name_len;
+	hd.data_size = 0;
+	memcpy(&hd.data_size, p + 1, len_len);
+	//if(hd.header_size + hd.data_size > size) return false;
+
+	hd.type = 0;
 	
-	return p;
+	for(int i = 0; i < name_len; i++) 
+		((char*)(&hd.type))[i] = *(p + 1 + len_len + i);
 	
+//	std::cout << "RH: " << NAME_TO_STRING(hd.type) << " len_len=" << len_len << "  name_len=" << name_len << "  comp=" << hd.compound << " ds= " << hd.data_size << " hs= " <<hd.header_size << " sz=" << size<< std::endl;
 	
+	return true;
 }
 
-void G2Packet::SetType(G2_PACKET t)
+inline byte LenLength(int len)
 {
-	type = t;
+	return ((len & 0x000000ff)>0) + ((len & 0x0000ff00)>0) + ((len & 0x00ff0000)>0);
 }
 
-G2Packet* G2Packet::Child(G2_PACKET t) const{
-	for(int i = 0; i < children.size(); i++)
-		if(children[i]->type == t) return children[i];
-	return 0;
-
-}
-
-G2Packet* G2Packet::GetChild(G2_PACKET t) const{
-	G2Packet* p = Child(t);
-	if(!p)	throw bad_packet();
-	return p;
-}
-
-uint64 G2Packet::Read64() const
+inline byte NameLength(G2_PACKET t)
 {
-	uint64 x;
-	Read((byte*)&x, 8);
-	return x;
-}
-
-uint32 G2Packet::Read32() const
-{
-	uint32 x;
-	Read((byte*)&x, 4);
-	return x;
-	
-}
-
-uint16 G2Packet::Read16() const
-{
-	uint16 x;
-	Read((byte*)&x, 2);
-	return x;
-}
-
-byte G2Packet::ReadByte() const
-{
-	byte x;
-	Read(&x, 1);
-	return x;
-}
-
-void G2Packet::Read(byte* dest, int len) const
-{
-	if(data_size < len + pos) throw bad_packet();
-	memcpy(dest, p_data + pos, len);
-	//value.erase(0, len);
-	pos += len;
-}
-
-void G2Packet::WriteByte(byte b)
-{
-	Write((byte*)&b, 1);//value += std::string(1, (char)b);
-	//pos++;
-}
-
-void G2Packet::Write16(uint16 n)
-{
-	Write((byte*)&n, 2);
-	//pos += 2;
-}
-
-void G2Packet::Write32(uint32 n)
-{
-	Write((byte*)&n, 4);
-	//pos += 4;
-}
-
-void G2Packet::Write64(uint64 n)
-{
-	Write((byte*)&n, 8);
-	//pos += 8;
-}
-
-void G2Packet::Write(const byte* src, int len)
-{
-	if(p_data) 
-		p_data = (byte*)realloc(p_data, data_size + len);
-	else 
-		p_data = new byte[len];
-	memcpy(p_data + data_size, src, len);
-	data_size += len;
-	
-}
-
-int G2Packet::Size() const{
-	return data_size;
-}
-
-int G2Packet::BytesLeft() const
-{
-	return Size() - pos;
-}
-
-const byte* G2Packet::Payload() const
-{
-	return p_data;
-}
-
-G2Packet::G2Packet(G2_PACKET t){
-	type = t;
-	pos = 0;
-	p_data = 0;
-	data_size = 0;
-
-}
-
-
-G2Packet::~G2Packet(){
-	if(p_data) delete[] p_data;
-	for(int i = 0; i < children.size(); i++) delete children[i];
-	children.clear();
-}
-
-G2Packet::G2Packet(){
-	pos = 0;
-	p_data = 0;
-	data_size = 0;
-
-	type = G2_PACKET_NULL;
-}
-
-G2Packet::G2Packet(const G2Packet& g2p){
-	pos = g2p.pos;
-	pos = 0;
-	p_data = 0;
-	data_size = 0;
-	if(g2p.p_data) {
-		data_size = g2p.data_size;
-		p_data = new byte[data_size];
-		memcpy(p_data, g2p.p_data, data_size);
-	}
-	type = g2p.type;
-	for(int i = 0; i < g2p.children.size(); i++){
-		children.push_back(new G2Packet(*(g2p.children[i])));
-	}
-}
-
-G2Packet& G2Packet::operator= (const G2Packet& g2p){
-	if(&g2p == this) return *this;
-	for(int i = 0; i < children.size(); i++) delete children[i];
-	children.clear();
-	if(p_data) delete[] p_data;
-	pos = 0;
-	p_data = 0;
-	data_size = 0;
-	if(g2p.p_data) {
-		data_size = g2p.data_size;
-		p_data = new byte[data_size];
-		memcpy(p_data, g2p.p_data, data_size);
-	}
-	
-	type = g2p.type;
-	for(int i = 0; i < g2p.children.size(); i++)
-		children.push_back(new G2Packet(*(g2p.children[i])));
-	return *this;
-}
-
-G2Packet* G2Packet::PutChild(G2_PACKET t)
-{
-	G2Packet* p = new G2Packet(t);
-	children.push_back(p);
-	return p;
-}
-
-G2Packet* G2Packet::PutChild(const G2Packet& pk)
-{
-	G2Packet* p = new G2Packet(pk);
-	children.push_back(p);
-	return p;
-}
-
-int G2Packet::Pack(byte** p) const
-{
-	byte* p_children_pack = 0;
-	int sz_children = 0;
-	
-	for(int i = 0; i < children.size(); i++){
-		byte* p_pack = 0;
-		int n = children[i]->Pack(&p_pack);
-		p_children_pack = (byte*)realloc(p_children_pack, sz_children + n);
-		assert(p_pack);
-		memcpy(p_children_pack + sz_children, p_pack, n);
-		sz_children += n;
-		assert(p_pack);
-		delete[] p_pack;
-	}
-	bool compound = !children.empty();
-	
-	int sz_payload = sz_children + data_size;
-	if(compound) sz_payload += 1; //Place for zero byte
-	
-	byte header[12];
-	int n = BuildHeader(header, compound, sz_payload);
-	
-	*p = new byte[n + sz_payload];
-	memcpy(*p, header, n);
-	
-	int i = n;
-	if(compound) {
-		memcpy(*p + n, p_children_pack, sz_children);
-		(*p)[n + sz_children] = 0;
-		i += sz_children + 1;
-	}
-	assert(n + sz_payload - i == data_size);
-	if(p_data) memcpy(*p + i, p_data, data_size);
-	
-	if(p_children_pack) delete[] p_children_pack;
-	return n + sz_payload;
-	
-		
-	
-	
-}
-int G2Packet::BuildHeader(byte* p_buf, bool compound, int sz_payload) const{
-	byte* p = p_buf;//header;
-	
-	uint32 len = sz_payload;
-	G2_PACKET t = type;
-	byte type_len = 
-			((t & 0x000000ff) > 0) + 
+	return 	((t & 0x000000ff) > 0) + 
 			((t & 0x0000ff00) > 0) + 
 			((t & 0x00ff0000) > 0) + 
 			((t & 0xff000000) > 0) + 
@@ -336,90 +82,655 @@ int G2Packet::BuildHeader(byte* p_buf, bool compound, int sz_payload) const{
 			(((t >> 32) & 0x0000ff00) > 0) + 
 			(((t >> 32) & 0x00ff0000) > 0) + 
 			(((t >> 32) & 0xff000000) > 0);
-	
-	byte len_len = ((len & 0x000000ff)>0) + ((len & 0x0000ff00)>0) + ((len & 0x00ff0000)>0);
-	
-	byte b = 0;
-	b = b | (len_len << 6);
-	b = b | ((type_len-1) << 3);
-	if(compound) b = b | 0x04;
-	//b=b | 0x02; //big endian; TODO
-	*p = b;
-	p++;
-	if(len_len)
-	{
-		memcpy(p, (byte*)&len, len_len);
-		p += len_len;
-	}
-
-	bool deflate = false;
-	char name[type_len + 1];
-	TypeToStr(t, name);
-	memcpy(p, name, type_len);
-	p+=type_len;
-	*p = 0;
-	return 1 + len_len + type_len;
-}
-void G2Packet::GetChildren(G2_PACKET t, std::vector<G2Packet>* p_vec) const{
-	p_vec->clear();
-	for(int i = 0; i < children.size(); i++)
-		if(children[i]->type == t)
-			p_vec->push_back(*children[i]);
-	
 }
 
-void G2Packet::Show(std::string space) const{
-	char name[9];
-	TypeToStr(type, name);
-	std::cout <<space<< name << "=>";
-	for(int i = 0; i < data_size; i++){
-		char c = (char)p_data[i];
-		if(isalnum(c)) std::cout << c;
-		else 
-			printf("(%02X)", (uint8_t)c);
-	} 
-	
-	std::cout << " |" <<data_size<< std::endl;
-	for(int i = 0; i < children.size(); i++)
-		children[i]->Show(space + "   ");
-	
-}
-
-
-G2Packet::G2Packet(Packet* p)
+G2Packet::const_iterator G2Packet::packets_begin() const
 {
-	pos = 0;
-	p_data = 0;
-	data_size = 0;
-	p->Pack(*this);
+	const_iterator it;
+	it.it_child = children.begin();
+	return it;
 }
 
-
-
-void TypeToStr (uint64 t, char* s)
+G2Packet::const_iterator G2Packet::packets_end() const
 {
-	int i;
-	char c;
-	
-	for(i = 0; ( c = ((char*)(&t))[i] ) && (i < 8); i++) //ugly, i know
-		s[i] = c;
-	
-	s[i] = 0;
+	const_iterator it;
+	it.it_child = children.end();
+	return it;
 }
 
-uint64 StrToType(const char* s){
-	uint64 x = 0;
+const G2Packet* G2Packet::const_packet_iterator::operator->()
+{
+	return *it_child;
+
+}
+
+const G2Packet& G2Packet::const_packet_iterator::operator*()
+{
+	return **it_child;
+}
+
+const G2Packet::packet_iterator& G2Packet::packet_iterator::operator++()
+{
+	++it_child;
+	return *this;
+}
+
+const G2Packet::packet_iterator G2Packet::packet_iterator::operator++(int)
+{
+	packet_iterator i = *this;
+	++it_child;
+	return i;
+}
+
+const G2Packet::const_packet_iterator& G2Packet::const_packet_iterator::operator++()
+{
+	++it_child;
+	return *this;
+}
+
+int G2Packet::PayloadSize() const
+{
+	return length;
+}
+
+const G2Packet::const_packet_iterator G2Packet::const_packet_iterator::operator++(int)
+{
+	const_packet_iterator i = *this;
+	++it_child;
+	return i;
+}
+
+void G2Packet::Clear()
+{
+	if(p_payload) free(p_payload);
+	p_payload = 0;
+	length = 0;
+	reserved = 0;
+	type = 0;
 	
-	for(int i = 0; *s && i < 8; i++, s++) 
-		((char*)(&x))[i] = unsigned(*s);
+	for(G2Packets::iterator i = children.begin(); i != children.end(); i++) 
+		delete *i;
 	
+	children.clear();
+}
+
+void G2Packet::BadPacket() 
+{
+	throw bad_packet();
+}
+
+const byte* G2Packet::PayloadData() const 
+{
+	return p_payload;
+}
+
+void G2Packet::WriteByte(byte x)
+{
+	Write(&x, 1);
+}
+
+void G2Packet::Write16(uint16 x)
+{
+	Write((byte*)&x, 2);
+}
+
+
+void G2Packet::Write32(uint32 x)
+{
+	Write((byte*)&x, 4);
+}
+
+void G2Packet::Write64(uint64 x)
+{
+	Write((byte*)&x, 8);
+}
+
+void G2Packet::WriteString(const std::string& str)
+{
+	Write((const byte*)str.c_str(), str.size());
+}
+
+byte G2Packet::ReadByte(int offset) const
+{
+	byte x;
+	Read(&x, 1, offset);
 	return x;
 }
-std::string PacketName(G2_PACKET t)
+
+uint16 G2Packet::Read16(int offset) const
 {
-	char s[9];
-	TypeToStr(t, s);
-	return std::string(s);
+	uint16 x;;
+	Read((byte*)&x, 2, offset);
+	return x;
+}
+
+uint32 G2Packet::Read32(int offset) const
+{
+	uint32 x;;
+	Read((byte*)&x, 4, offset);
+	return x;
+}
+
+uint64 G2Packet::Read64(int offset) const
+{
+	uint64 x;;
+	Read((byte*)&x, 8, offset);
+	return x;
+}
+	
+std::string G2Packet::ReadString(int offset, std::string::size_type len) const
+{
+	if(len == std::string::npos) len = length - offset;
+	std::string s((char*)p_payload + offset, len);
+	return s;
+}
+
+std::string G2Packet::payload_read_iterator::ReadString(std::string::size_type len)
+{
+	if(len == std::string::npos) len = BytesLeft();
+	std::string s((const char*)p_packet->p_payload + offset, len);
+	offset += len;
+	return s;
+}
+
+uint16 G2Packet::payload_read_iterator::Read16()
+{
+	uint16 x;
+	Read((byte*)&x, 2);
+	return x;
+}
+
+uint32 G2Packet::payload_read_iterator::Read32()
+{
+	uint32 x;
+	Read((byte*)&x, 4);
+	return x;
+}
+
+uint64 G2Packet::payload_read_iterator::Read64()
+{
+	uint64 x;
+	Read((byte*)&x, 8);
+	return x;
+}
+
+byte G2Packet::payload_read_iterator::ReadByte()
+{
+	byte x;
+	Read(&x, 1);
+	return x;
+}
+
+G2_PACKET G2Packet::Type() const
+{
+	return type;
+}
+
+void G2Packet::Read(byte* buf, int len, int offset) const
+{
+	if(len + offset > length) throw packet_range();
+	memcpy(buf, p_payload + offset, len);
+}
+
+int G2Packet::CountPackets() const
+{
+	int count = children.size();
+	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+		count += (*i)->CountPackets();
+	return count;
+
+}
+
+G2Packet::~G2Packet()
+{
+	for(G2Packets::iterator i = children.begin(); i != children.end(); i++) 
+		delete *i;
+	
+	if(p_payload) delete[] p_payload;
+//	if(p_header) delete[] p_header;
+}
+
+void G2Packet::PackHeader(byte* header_cache, int& packet_count) const
+{
+	//if(p_header) delete[] p_header;
+	
+	data_size = length;
+	//int header_offset = 1;
+	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) {
+		const G2Packet& pk = **i;
+	//	pk.PackHeader(header_cache + header_offset * 12);
+		pk.PackHeader(header_cache, packet_count);
+		data_size += pk.header_size + pk.data_size;
+	}
+	
+	if(!children.empty() && p_payload) data_size++; //zero-byte
+	
+	byte len_len = LenLength(data_size);
+	byte name_len = NameLength(type);
+	
+	byte cb = 0x0;
+	cb |= len_len << 6;
+	cb |= (name_len - 1) << 3;
+	if(!children.empty()) cb |= 0x04;
+	
+	header_size = 1 + len_len + name_len;
+	//p_header = (byte*)malloc(header_size);
+	
+//	*p_header = cb;
+	byte* p_hc = header_cache + packet_count * 12;
+	packet_count++;
+	*p_hc = cb;
+			//header_cache = cb;
+	//memcpy(header_cache + 1, (char*)&data_size, len_len);
+	memcpy(p_hc + 1, (char*)&data_size, len_len);
+	
+	byte c;
+	for(int i = 0; ( c = ((byte*)(&type))[i] ) && (i < 8); i++)
+		p_hc[1 + len_len + i] = c;
+	//	header_cache[1 + len_len + i] = c;
+//char name[name_len + 1];
+//	TypeToStr(type, name);
+//	memcpy(p_header + 1 + len_len, name, name_len);
+}
+
+void G2Packet::Write(const byte* buf, int len)
+{
+	if(len + length > reserved) {
+		reserved += len + 50;
+		p_payload = (byte*)realloc(p_payload, reserved);
+	}
+	
+	memcpy(p_payload + length, buf, len);
+	length += len;
+}
+
+G2Packet::G2Packet(Buffer& buf)
+{
+	p_payload = 0;
+	reserved = 0;
+	length = 0;
+	
+	Set(buf);
+}
+
+int G2Packet::Set(Buffer& buf)
+{
+	Clear();
+	
+	try {
+		int n = Set(buf.Get(), buf.Size());
+		buf.Pop(n);
+		return n;
+	} 
+	catch(bad_packet) {
+		//just remove this packet from buffer and pass exception further
+		Header hd;
+		assert( ReadHeader(buf.Get(), buf.Size(), hd) );
+		buf.Pop(hd.header_size + hd.data_size);
+		throw bad_packet();
+	}
+}
+
+G2Packet::G2Packet(const byte* buf, int len)
+{
+	reserved = 0;
+	p_payload = 0;
+	length = 0;
+	//p_header = 0;
+	Set(buf, len);
+}
+
+int G2Packet::Set(const byte* buf, int len, bool root)
+{
+	Header hd;
+	
+	if( !ReadHeader(buf, len, hd) || hd.header_size + hd.data_size > len) {
+		if(root) throw packet_incomplete();
+		else throw bad_packet();
+	}
+	
+	type = hd.type;
+	
+	int offset = hd.header_size;
+	
+	int pos_end = hd.header_size + hd.data_size;
+	while(offset < pos_end && hd.compound && *(buf + offset)) {
+		//Header hd_child;
+		//if(!ReadHeader(buf + offset, pos_end - offset, hd_child)) throw bad_packet();
+		
+		G2Packet* p_pk = new G2Packet;
+		//offset += p_pk->Set(buf + offset, hd_child.header_size + hd_child.data_size);
+		offset += p_pk->Set(buf + offset, len - offset, false);
+		children.push_back(p_pk);
+		
+		//offset += hd_child.header_size + hd_child.data_size;
+	}
+	
+	if(offset < pos_end && hd.compound && *(buf + offset) == 0) offset++; //skip zero-byte
+	
+	if(p_payload) {
+		 delete[] p_payload;
+		 p_payload = 0;
+	}
+	
+	if(offset < pos_end) {
+		p_payload = (byte*)malloc(pos_end - offset);
+		memcpy(p_payload, buf + offset, pos_end - offset);
+		length = pos_end - offset;
+		reserved = length;
+	}
+	return hd.header_size + hd.data_size;
 }
 
 
+int G2Packet::Pack(byte** p_pack) const
+{
+	byte* header_cache = new byte[(1 + CountPackets()) * 12];
+	int packet_count = 0;
+	PackHeader(header_cache, packet_count);
+	packet_count = 0;
+	*p_pack = new byte[header_size + data_size];
+	//std::cout << Size() << std::endl;
+	
+	int sz = Pack(*p_pack, header_cache, packet_count);
+	delete[] header_cache;
+	return sz;
+}
+
+int G2Packet::Pack(byte* p_pack, byte* header_cache, int& packet_count) const
+{
+	int offset = header_size;
+	//int header_offset = 1;
+	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) 
+		offset += (*i)->Pack(p_pack + offset, header_cache, packet_count);
+		//offset += (*i)->Pack(p_pack + offset, header_cache + header_offset * 12);
+	memcpy(p_pack, header_cache + packet_count * 12, header_size);
+	packet_count++;
+	
+	if(p_payload) {
+		if(!children.empty()) p_pack[offset++] = 0;
+		memcpy(p_pack + offset, p_payload, length);
+	}
+	
+	return offset + length;
+}
+
+int G2Packet::Size() const
+{
+	int header_size = 1;
+	header_size += LenLength(DataSize());
+	header_size += NameLength(type);
+	
+//	std::cout << "Size(" << NAME_TO_STRING(type) << "): " << header_size << " " << DataSize() << " " << header_size + DataSize() << std::endl;
+	return header_size + DataSize();
+}
+
+int G2Packet::DataSize() const
+{
+	int data_size = 0;
+	
+	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+		data_size += (*i)->Size();
+	
+	if(!children.empty() && p_payload) data_size++; //zero byte;
+	
+	data_size += length;
+	
+	return data_size;
+}
+
+void G2Packet::payload_write_iterator::WriteString(const std::string& str)
+{
+	Write((const byte*)str.c_str(), str.size());
+}
+
+void G2Packet::payload_write_iterator::WriteByte(byte x)
+{
+	Write(&x, 1);
+}
+
+void G2Packet::payload_write_iterator::Write16(uint16 x)
+{
+	Write((byte*)&x, 2);
+}
+
+void G2Packet::payload_write_iterator::Write32(uint32 x)
+{
+	Write((byte*)&x, 4);
+}
+
+void G2Packet::payload_write_iterator::Write64(uint64 x)
+{
+	Write((byte*)&x, 8);
+}
+
+int G2Packet::payload_read_iterator::BytesLeft()
+{
+	return p_packet->length - offset;
+}
+
+void G2Packet::payload_write_iterator::Write(const byte* buf, int len)
+{
+	p_packet->Write(buf, len);
+/*	p_packet->p_payload = (byte*)realloc(p_packet->p_payload, offset + len);
+	p_packet->length = offset + len;
+	memcpy(p_packet->p_payload + offset, buf, len);
+	offset += len;*/
+}
+		
+void G2Packet::payload_read_iterator::Read(byte* buf, int len)
+{
+	if(len + offset > p_packet->length) throw bad_packet();
+	memcpy(buf, p_packet->p_payload + offset, len);
+	offset += len;
+}
+
+G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, const byte* buf, int len)
+{
+	G2Packet* p = new G2Packet(t, buf, len);
+	return iterator(children.insert(children.end(), p));
+}
+
+G2Packet::iterator G2Packet::AddPacket(G2_PACKET t)
+{
+	G2Packet* p = new G2Packet(t);
+	return iterator(children.insert(children.end(), p));
+}
+
+G2Packet::iterator G2Packet::AddPacket(const G2Packet& pk)
+{
+	return iterator(children.insert(children.end(), new G2Packet(pk)));
+}
+
+G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, uint64 x, int len)
+{
+	return AddPacket(t, (byte*)&x, len);
+}
+
+G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, const std::string& str)
+{
+	return AddPacket(t, (const byte*)str.c_str(), str.size());
+}
+
+G2Packet::packet_iterator::packet_iterator(const G2Packets::iterator& i)
+{
+	it_child = i;
+}
+
+G2Packet::G2Packet(G2_PACKET t, const byte* buf, int len)
+{
+	reserved = 0;
+	p_payload = (byte*)malloc(len);
+	memcpy(p_payload, buf, len);
+	
+	length = len;
+	
+	type = t;
+}
+
+byte& G2Packet::operator[](unsigned int index)
+{
+	if(index >= length) throw packet_range();
+	return p_payload[index];
+}
+
+const byte& G2Packet::operator[](unsigned int index) const
+{
+	if(index >= length) throw packet_range();
+	return p_payload[index];
+}
+
+G2Packet::G2Packet(G2_PACKET t)
+{
+	reserved = 0;
+	p_payload = 0;
+	length = 0;
+	type = t;
+}
+
+void G2Packet::CopyFrom(const G2Packet& pk)
+{
+	//global_count++;
+	if(pk.p_payload == 0 && p_payload) {
+		 delete[] p_payload;
+		 p_payload = 0;
+		 length = 0;
+		 reserved = 0;
+	}
+	
+	if(pk.p_payload) {
+		p_payload = (byte*)realloc(p_payload, pk.length);
+		length = pk.length;
+		reserved = length;
+		memcpy(p_payload, pk.p_payload, length);
+	}
+	
+	for(G2Packets::iterator i = children.begin(); i != children.end(); i++)
+		delete[] *i;
+	
+	children.clear();
+	
+	for(G2Packets::const_iterator i = pk.children.begin(); i != pk.children.end(); i++)
+		children.push_back(new G2Packet(**i));
+	
+	type = pk.type;
+}
+
+G2Packet::G2Packet()
+{
+	reserved = 0;
+	p_payload = 0;
+	length = 0;
+}
+
+G2Packet::G2Packet(const G2Packet& pk)
+{
+	reserved = 0;
+	p_payload = 0;
+	length = 0;
+	CopyFrom(pk);
+}
+
+G2Packet& G2Packet::operator=(const G2Packet& pk)
+{
+	if(this != &pk) CopyFrom(pk);
+	return *this;
+}
+
+G2Packet::payload_read_iterator G2Packet::payload_begin() const
+{
+	payload_read_iterator pld(this);
+	return pld;
+}
+
+G2Packet::payload_iterator G2Packet::payload_begin()
+{
+	payload_iterator pld(this);
+	return pld;
+}
+
+
+G2Packet::packet_iterator G2Packet::packets_begin()
+{
+	packet_iterator it;
+	it.it_child = children.begin();
+	return it;
+}
+
+G2Packet::packet_iterator G2Packet::packets_end()
+{
+	packet_iterator it;
+	it.it_child = children.end();
+	return it;
+}
+
+G2Packet::packet_iterator::packet_iterator()
+{
+}
+
+G2Packet::const_iterator G2Packet::Find(G2_PACKET t) const
+{
+	const_iterator i;
+	for(i = packets_begin(); i != packets_end() && i->Type() != t; i++);
+	return i;
+}
+
+G2Packet::iterator G2Packet::Find(G2_PACKET t)
+{
+	iterator i;
+	for(i = packets_begin(); i != packets_end() && i->Type() != t; i++);
+	return i;
+}
+
+G2Packet::packet_iterator::packet_iterator(const G2Packet::packet_iterator& it)
+{
+	it_child = it.it_child;
+}
+
+G2Packet::packet_iterator& G2Packet::packet_iterator::operator=(const G2Packet::packet_iterator& it)
+{
+	if(this != &it) it_child = it.it_child;
+	return *this;
+}
+
+bool operator!=(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2)
+{
+	return !(it1 == it2);
+}
+
+bool operator==(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2)
+{
+	return it1.it_child == it2.it_child;
+}
+
+bool operator!=(const G2Packet::iterator& it1, const G2Packet::iterator& it2)
+{
+	return !(it1 == it2);
+}
+
+bool operator==(const G2Packet::iterator& it1, const G2Packet::iterator& it2)
+{
+	return it1.it_child == it2.it_child;
+}
+
+G2Packet* G2Packet::packet_iterator::operator->()
+{
+	return *it_child;
+}
+
+G2Packet& G2Packet::packet_iterator::operator*()
+{
+	return **it_child;
+}
+
+void G2Packet::Print(int deep) const
+{
+	const std::string spaces(deep * 2, ' ');
+	
+	std::cout << spaces << NAME_TO_STRING(type) << "(" << length << "): ";
+	::Print(p_payload, length);
+	
+	for(G2Packet::const_iterator i = packets_begin(); i != packets_end(); i++)
+		i->Print(deep + 1);
+	
+}

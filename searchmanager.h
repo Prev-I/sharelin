@@ -25,9 +25,29 @@
 #include "hash.h"
 #include <list>
 #include "g2packet.h"
-#include "packets.h"
 
 class HubCache;
+
+struct QueryHit{
+	bool available;
+	//std::vector<Hash> urns;
+	HashSHA1 sha1;
+	HashMD5 md5;
+	HashTTR ttr;
+	HashED2K ed2k;
+	HashBP bp;
+	std::string url;
+	std::string dn;
+	std::string meta;
+	uint32 id;
+	uint16 cached_sources;
+	uint32 partial;
+	int64 size;
+	byte group;
+	std::string comment;
+	QueryHit(): available(false), partial(0), id(0), size(0), group(0){}
+};
+
 struct SearchResult
 {
 	QueryHit hit;
@@ -68,8 +88,8 @@ private:
 	std::set <address4> queried_hubs;
 	std::list <std::pair<address4, uint32> > query_hubs;
 	GUID guid;
-	Packet_Q2 BuildPacket();
-	Packet_Q2 BuildPacket(const address4& addr, uint32 qkey);
+	G2Packet BuildPacket();
+	G2Packet BuildPacket(const address4& addr, uint32 qkey);
 	bool Test();
 	time_t start_time;
 	time_t end_time;
@@ -100,8 +120,8 @@ protected:
 	Mutex mx_core;
 
 public:
-	void OnQueryHit(const Packet_QH2& qh2);
-	void OnQueryAcknowledge(const Packet_QA& qa, const address4& sender);
+	void OnQueryHit(const G2Packet& qh2);
+	void OnQueryAcknowledge(const G2Packet& qa, const address4& sender);
 	void OnQueryKey(const address4& addr, uint32 key);
 	void Tic();
 	bool Attach(SearchClient* p_client, const SearchDescriptor& descr, time_t duration);

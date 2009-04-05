@@ -250,7 +250,7 @@ QueryHit MakeHit(const FileInfo& fi, byte interest)
 	hit.available = true;
 	hit.size = fi.size;//Size();
 	hit.group = 0;
-	if(interest & Interest::PFS) hit.partial = false;
+	hit.partial = false;
 	//if(interest & Interest::DN) 
 		hit.dn = fi.Name();
 	hit.sha1 = fi.sha1;
@@ -278,7 +278,7 @@ void Lib::Tic()
 	}
 }
 
-void Lib::Find(const Packet_Q2& q2, std::vector<QueryHit>& hits)
+/*void Lib::Find(const G2Packet& q2, std::vector<QueryHit>& hits)
 {	
 	MLock lock(mx_cache);
 	if( !(q2.urns.sha1.IsEmpty() && q2.urns.md5.IsEmpty() && q2.urns.ttr.IsEmpty() && q2.urns.bp.IsEmpty() && q2.urns.ed2k.IsEmpty() ) ){
@@ -305,10 +305,6 @@ void Lib::Find(const Packet_Q2& q2, std::vector<QueryHit>& hits)
 			int x = rand()%results.size();
 			results.erase(results.begin() + x);
 		}
-/*		if(results.size() >= 10) {
-			std::cout << "DN: " << q2.dn << " RES: " << results.size() <<std::endl<< std::flush;
-		}
-		*/
 		for(int i = 0; i < results.size(); i++) {
 			int64& size = results[i].size;
 			if( ( (q2.min || q2.max) == false) || (size >= q2.min && size <= q2.max) )
@@ -321,69 +317,136 @@ void Lib::Find(const Packet_Q2& q2, std::vector<QueryHit>& hits)
 	}
 
 }
+*/
 
-void Lib::OnSearch(const G2Packet& packet, RequestSender* p_sender)
+void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 {
-	Packet_Q2 q2(packet);
-	//TODO: compound URNs
-	std::vector<QueryHit> hits;
-	Find(q2, hits);
+	address4 return_address;
+	std::string dname;
+	HashSet hash_set;
+	GUID search_guid;
+	q2.Read(search_guid.bytes, 16);
+	uint64 size_min = 0, size_max = 0;
+	bool urn_present = false;
 	
-	if(hits.empty()){
-		 return;
-	}
-	Packet_QH2 qh;
-	qh.sender_guid = local_node_info.guid;
-	qh.search_guid = q2.guid;
-	qh.address = local_node_info.address;
-	qh.hops = 0;
-	
-	net_manager.GetNeighbors(qh.nh);
-	//mx_nodes.Lock();
-	//for(int i = 0; i < nodes.size(); i++) qh.nh.push_back(nodes[i]->Info().address);
-	//mx_nodes.Unlock();
-	
-	qh.vendor = local_node_info.vendor;
-	qh.hits = hits;
-	qh.nick = settings.general.user_name;
-	G2Packet g2qh(&qh);
-	
-	if(q2.udp)
-	{
-		net_manager.UdpSend(g2qh, q2.udp);
-	}
-	else{
-		p_sender->Send(g2qh);
-	}
-}
-
-/*
-Tree<std::string>::Handle Lib::AddPath(const std::string& path)
-{
-	std::vector<std::string> parts;
-	SplitStr(path, parts, "/");
-	Tree<std::string>::Handle hplace = p_files_tree->Top();
-	Tree<std::string>::Handle hparent = p_files_tree->Top();
-	
-	for(int i = 0; i < parts.size(); i++) {
-//		std::cout << "adding: " << items[i] << std::endl;
-		Tree<std::string>::Handle hi = p_files_tree->GetChild(hparent);
-		while(hi) {
-			if(p_files_tree->Get(hi) == parts[i]) 
+	for(G2Packet::const_iterator i = q2.packets_begin(); i != q2.packets_end(); i++) {
+		switch (i->Type()) {
+			case G2_PACKET_UDP: return_address = address4(i->Read32(), i->Read16(4)); break;
+			case G2_PACKET_DN: dname = i->ReadString(); break;
+			case G2_PACKET_SZR: {
+				const int len = i->PayloadSize() == 8 ? 4 : 8;
+				i->Read((byte*)&size_min, len);
+				i->Read((byte*)&size_max, len, len);
+			}
 				break;
-			hi = p_files_tree->GetNext(hi);
-		}
-		if( hi ) hparent = hi;
-		else {
-			hparent = p_files_tree->Add(parts[i], hparent);
+			case G2_PACKET_URN:
+				ExtractUrn(*i, hash_set.sha1, hash_set.ttr, hash_set.md5, hash_set.ed2k, hash_set.bp);
+				ComposeHash(hash_set.sha1, hash_set.ttr, hash_set.bp);
+				urn_present = true;
+				
+				
+				break;
+			//TODO add I packet
 		}
 	}
-	return hparent;
+	//if(!dname.empty()) std::cout << dname << std::endl;
+	std::vector<FileInfo> hits;
+	if(urn_present) {
+		FileInfo fi;
+		if(UrnSearch(hash_set, fi)) {
+			hits.push_back(fi);
+			verb.bas << "URN match: " << fi.fullname << verb.flush;
+		}
+	} else {
+		p_cache->Find(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
+	} 
+	
+	if(hits.empty()) return;
+	
+	G2Packet qh(G2_PACKET_QH2);
+	qh.WriteByte(0);
+	qh.Write(search_guid.bytes, 16);
+	
+	G2Packet::iterator child;
+	
+	child = qh.AddPacket(G2_PACKET_NA);
+	child->Write32(local_node_info.address.ip);
+	child->Write16(local_node_info.address.port);
+	
+	child = qh.AddPacket(G2_PACKET_GU);
+	child->Write(local_node_info.guid.bytes, 16);
+	
+	std::vector <address4> hubs;
+	net_manager.GetNeighbors(hubs);
+	
+	//TODO add V packet
+	
+	child = qh.AddPacket(G2_PACKET_UPRO);
+	child = child->AddPacket(G2_PACKET_NICK);
+	child->WriteString(settings.general.user_name);
+	
+	for(int i = 0; i < hits.size(); i++) {
+		G2Packet::iterator child_h = qh.AddPacket(G2_PACKET_H);
 		
+		FileInfo& hit = hits[i];
+		
+		if(hit.bp.IsEmpty() && !hit.sha1.IsEmpty()) {
+			child = child_h->AddPacket(G2_PACKET_URN);
+			child->WriteString("sha1");
+			child->WriteByte(0);
+			child->Write(hit.sha1.Get(), HashSHA1::Size());
+		}
+					
+		if(hit.bp.IsEmpty() && !hit.ttr.IsEmpty()) {
+			child = child_h->AddPacket(G2_PACKET_URN);
+			child->WriteString("ttr");
+			child->WriteByte(0);
+			child->Write(hit.ttr.Get(), HashTTR::Size());
+		}
+	
+		if(!hit.md5.IsEmpty()) {
+			child = child_h->AddPacket(G2_PACKET_URN);
+			child->WriteString("md5");
+			child->WriteByte(0);
+			child->Write(hit.md5.Get(), HashMD5::Size());
+		}
+	
+		if(!hit.ed2k.IsEmpty()) {
+			child = child_h->AddPacket(G2_PACKET_URN);
+			child->WriteString("ed2k");
+			child->WriteByte(0);
+			child->Write(hit.ed2k.Get(), HashED2K::Size());
+		}
+	
+		if(!hit.ttr.IsEmpty()) {
+			child = child_h->AddPacket(G2_PACKET_URN);
+			child->WriteString("bp");
+			child->WriteByte(0);
+			child->Write(hit.bp.Get(), HashBP::Size());
+		}
+		
+		//TODO only if we have it
+		child_h->AddPacket(G2_PACKET_URL);
+		
+		child = child_h->AddPacket(G2_PACKET_SZ);
+		child->Write64(hit.size);
+		
+		child = child_h->AddPacket(G2_PACKET_DN);
+		child->WriteString(hit.Name());
+	}
+	if(return_address.empty()) p_sender->Send(qh);
+	else net_manager.UdpSend(qh, return_address);
 }
-*/		
+
 void Lib::UpdateQHT(G2Node* p_node)
 {
+	G2Packet qht_reset(G2_PACKET_QHT);
+	qht_reset.WriteByte(0);
+	qht_reset.Write32(hash_table.SizeInBits());
+	qht_reset.WriteByte(1);
+	if(p_node) p_node->Send(qht_reset);
+	else net_manager.Dispatch(qht_reset, HUB);
+	
 	//TODO this mechanism is BAD. Rewrite.
 	const int packet_size = 1024;
 	byte* inverted_qht = new byte[hash_table.Size()];
@@ -398,36 +461,25 @@ void Lib::UpdateQHT(G2Node* p_node)
 //	assert(compressed_table);
 	byte total = comp_len / packet_size + 1;
 	
-	Packet_QHT_Reset qht_reset;
-	qht_reset.table_size = hash_table.SizeInBits();
-	G2Packet pk_reset(&qht_reset);
-	
-	std::vector<G2Packet> vec;
-	vec.push_back(pk_reset);
 	uint32 x = 0;
 	for(byte n = 0; n < total; n++){
-		Packet_QHT_Patch patch;
-		patch.fragment = n + 1;
-		patch.total = total;
-		patch.deflate = 1;
-		const byte* p = compressed + n * packet_size;
+		G2Packet qht_patch(G2_PACKET_QHT);
+		qht_patch.WriteByte(1); //command
+		qht_patch.WriteByte(n + 1); //fragment no
+		qht_patch.WriteByte(total); //total fragments
+		qht_patch.WriteByte(1); //compressed
+		qht_patch.WriteByte(1); //g2
 		int left = comp_len - n * packet_size;
 		int len = (left > packet_size) ? packet_size : left;
-		patch.Set(p, len);
-		G2Packet pk_patch(&patch);
-		//patch.Pack(pk_patch);
-		vec.push_back(pk_patch);
+		qht_patch.Write(compressed + n * packet_size, len);
+		
+		if(p_node) p_node->Send(qht_patch);
+		else net_manager.Dispatch(qht_patch, HUB);
+		
 		x+=len;
 	}
 	delete [] compressed;
 	delete [] inverted_qht;
-	
-	for(int j = 0; j < vec.size(); j++) {
-		if(p_node)
-			p_node->Send(vec[j]);
-		else 
-			net_manager.Dispatch(vec[j], HUB);
-	}
 	
 }
 

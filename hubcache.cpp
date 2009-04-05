@@ -138,14 +138,14 @@ void HubCache::Tic()
 			if(i->try_after >= time(0)) continue;
 			
 			if(pending_qkeys.find(i->address) == pending_qkeys.end()) {
-				Packet_QKR qkr;
-				if(qkr.address = net_manager.GetReturnAddress()) {
-				//	std::cout << "REQ: " << AddrToStr(i->address) << std::endl;
-					net_manager.UdpSend(G2Packet(&qkr), i->address);
+				address4 return_address = net_manager.GetReturnAddress();
+				if(!return_address.empty()) {
+					G2Packet qkr(G2_PACKET_QKR);
+					G2Packet::iterator child = qkr.AddPacket(G2_PACKET_RNA);
+					child->Write32(return_address.ip);
+					child->Write16(return_address.port);
+					net_manager.UdpSend(qkr, i->address);
 					pending_qkeys[i->address] = time(0);
-					//request_qkeys.pop_front();
-				
-					//pending_qkeys.push_back(i->address);
 					--count;
 				}
 				else {
