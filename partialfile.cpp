@@ -55,6 +55,7 @@ class PFThread: public Thread {
 	std::list <reqMove> lst_Movereq;
 	void Run();
 	bool started;
+	void MoveFile(PartialFile* p_file, const std::string& name);
 
 public:
 	void RequestValidation(PartialFile* p_partial, int64 offset, int64 length);
@@ -91,6 +92,63 @@ void PFThread::RequestValidation(PartialFile* p_partial, int64 offset, int64 len
 	}
 	p_partial->requests++;
 	lst_vreq.push_back(reqValidation(p_partial, offset, length));
+}
+
+void PFThread::MoveFile(PartialFile* p_file, const std::string& name)
+{
+	verb.bas << "Moving file: " << p_file->file_name << " to " << name << verb.flush;
+	//assert(p_file->AsyncFile::Mode() & AsyncFile::READ);
+	
+	int f = open(name.c_str(), O_CREAT | O_WRONLY);
+	
+	if(f < 0) {
+		verb.bas << "Can't open file" << name << verb.flush;
+		return;
+	}
+	
+	if(fchmod(f, S_IRUSR | S_IWUSR) == -1) {
+		verb.bas << "Can't set file permissions for: " << name << verb.flush;
+		return;
+	}
+		
+	int64 i = 0;
+	const int BUF_SIZE = 64 * 1024;
+	char buf[BUF_SIZE];
+	const int64 size = p_file->Size();
+	for(int64 i = 0; i < size; i += BUF_SIZE) {
+		int len = MIN(BUF_SIZE, size - i);
+		if(p_file->Read((byte*)buf, i, len) < 0) {
+			verb.bas << "Read error: " << p_file->file_name << verb.flush;
+			return;
+		}
+	
+		if(write(f, buf, len) < 0) {
+			verb.bas << "Write error: " << name << verb.flush;
+			return;
+		}
+	}
+	close(f);
+	
+	MLock lock(p_file->mx);
+	//TODO: Close partial file here
+	if(!p_file->AsyncFile::Assign(name)) {
+		verb.bas << "Can't attach file: " << name << verb.flush;
+		return;
+	}
+	
+	unlink((settings.general.incomplete_folder + "/" + p_file->file_name).c_str());
+	
+	verb.bas << "File " << name << " has been successfully moved. " << verb.flush;
+/*	if(broken) unlink(name.c_str());
+	else {
+		MLock lock(mx);
+		close(fd);
+		unlink(file_name.c_str());
+		file_name = name;
+		fd = open(file_name.c_str(), ConvertMode(mode)); //TODO clear TRUNC bit
+		if(fd < 0) broken = true;
+	}
+*/	
 }
 
 void PFThread::Run()
@@ -153,7 +211,8 @@ void PFThread::Run()
 			reqMove req = lst_Movereq.front();
 			lst_Movereq.pop_front();
 			mx.Unlock();
-			req.p_partial->AsyncFile::Rename(req.name);
+			
+			MoveFile(req.p_partial, req.name);
 			req.p_partial->moving = false;
 /*
 //ONLY WHILE TESTING. BEGIN *************************************************
@@ -299,7 +358,7 @@ bool PartialFile::Create(const std::string& fname, uint64 sz)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AsyncFile::WRITE | AsyncFile::CREATE | AsyncFile::READ)) {
+	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AF_WRITE | AF_CREATE | AF_READ)) {
 		verb.fix << "can't create partial file" << verb.flush;
 		return false;
 	}

@@ -97,8 +97,8 @@ void Uploader::OnReceive()
 	}
 	
 	try {
-		if(strncmp(str_buffer.c_str(), "GET ", 4) == 0 || 
-				 strncmp(str_buffer.c_str(), "HEAD ", 5) == 0) OnRequest();
+		if(strncmp(str_buffer.c_str(), "GET ", 4) == 0 || strncmp(str_buffer.c_str(), "HEAD ", 5) == 0) 
+			OnRequest();
 		else throw request_error(msg_cant_parse);
 	}catch (request_error err)
 	{
@@ -266,32 +266,35 @@ bool Uploader::OnRequest()
 //LibItem li;
 	//std::cout << "name: " << cur_req.name << std::endl;
 	//std::cout << "size: " << cur_req.file_size << std::endl;
-	if( !upfile.IsClosed() && (upfile.Name() != lib_file.fullname) ) {
-		upfile.Close();
+	if(current_file_name != lib_file.fullname) {
+		afile.Close();
+		current_file_name.clear();
 		//TODO put to queue
 	}
 	
-	if(upfile.IsClosed()) {
-		if(!upfile.Open(lib_file.fullname)){
+	if(current_file_name.empty()) {
+		if(!afile.Open(lib_file.fullname, AF_READ)){
 			verb.fix << "Uploader cant open file " << lib_file.fullname << verb.flush;
 			throw request_error(msg_internal_error);
 		}
+		current_file_name = lib_file.fullname;
 	}
 	
 	if(head) {
 		left = 0;
-		right = (upfile.Size() <= 100 * 1024) ? upfile.Size() - 1 : 100 * 1024;
+		right = (afile.Size() <= 128 * 1024) ? afile.Size() - 1 : 128 * 1024;
 	}
 	
-	if(right == 0) right = upfile.Size() - 1;
+	if(right == 0) right = afile.Size() - 1;
 	
 	//if file in lib and upfile are of different length && right < length
-	if(upfile.Size() != lib_file.size && right >= upfile.Size() && left >= right) {
-		upfile.Close();
+	if(afile.Size() != lib_file.size || right >= afile.Size() || left >= right) {
+		//TODO message
+		afile.Close();
 		throw request_error(msg_bad_range);
 	}
 	
-	upfile.Set(left, right);
+	afile.Seek(left);
 	
 	SendString("HTTP/1.1 206 OK\r\n");
 	SendGeneralInfo();
@@ -299,7 +302,7 @@ bool Uploader::OnRequest()
 	std::string reply;
 	reply += "Content-Length: " + itos64(right - left + 1) + "\r\n";
 	reply += "Content-Range: bytes=" + itos64(left)+"-" + 
-			itos64(right) + "/" + itos64(upfile.Size()) + "\r\n";
+			itos64(right) + "/" + itos64(afile.Size()) + "\r\n";
 	reply += "\r\n";
 	Send((const byte*)reply.c_str(), reply.size());
 	if(!head) StartUpload();
@@ -365,11 +368,14 @@ void Uploader::OnSend()
 {
 	MLock lock(mx);
 	last_time = time(0);
-	int bulk_size = 1024;
+	const int bulk_size = 1024;
 	assert(bulk_size);
-	char* p_bulk = new char[bulk_size];
-	int n = upfile.Get(p_bulk, bulk_size);
+	byte* p_bulk = new byte[bulk_size];
+	int len = MIN(bulk_size, right - afile.Seek() + 1 );
+	int n = afile.Read(p_bulk, len);
+	//std::cout << "Left: " << left << " right: " << right << " seek: " << afile.Seek() << " len: " << len << " n: " << n << std::endl;
 	if(n <= 0 ) {
+		delete [] p_bulk;
 		verb.fix << "OnSend() upfile.get <= 0" << verb.flush;
 		active = false;
 		Close();
@@ -387,7 +393,7 @@ void Uploader::OnSend()
 	statistics.Uploaded(n);
 	
 	uploaded_total += n;
-	if(upfile.EndOfRange()) {
+	if(afile.Seek() > right) {
 		AsyncSocket::ModifyPollFlags(0, POLLOUT);
 		traf_manager.Register(this, SocketType::UNMANAGED);
 		active = false;

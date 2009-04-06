@@ -21,31 +21,54 @@
 #include "thread.h"
 #include "types.h"
 
-class AsyncFile {
+const int AF_CREATE = 1;
+const int AF_READ = 1 << 1;
+const int AF_WRITE = 1 << 2;
+
+class AsyncFile;
+
+class AFObject {
+	int refs;
 	int fd;
 	Mutex mx;
 	byte mode;
 	std::string file_name;
 	bool broken;
-	int ConvertMode(int m);
 	
 public:
-	static const int CREATE = 1;
-	static const int READ = 1 << 1;
-	static const int WRITE = 1 << 2;
-	
-	bool Rename(const std::string& name);
+	static bool Attach(AsyncFile* p_afile, const std::string& name, int mode);
+	static void Detach(AsyncFile* p_afile);
 	bool ChangeMode(int m);
-	AsyncFile();
-	bool Open(const std::string& fname, int m);
-	void Close();
 	virtual uint64 Size();
 	bool Good();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);
 	int Mode();
-	virtual ~AsyncFile();
+	bool Assign(const std::string& name);
+	AFObject();
 };
+
+class AsyncFile {
+	friend class AFObject;
+	AFObject* p_afobject;
+	int64 offset;
+public:
+	bool Open(const std::string& fname, int m);
+	uint64 Size();
+	bool Good();
+	int Read(byte* p_buf, int64 off, int64 len);
+	int Write(const byte* p_buf, int64 off, int64 len);
+	int Read(byte* p_buf, int64 len);
+	int Write(const byte* p_buf, int64 len);
+	int64 Seek(int64 off);
+	int64 Seek();
+	bool Assign(const std::string& name);
+	void Close();
+	AsyncFile();
+	~AsyncFile();
+};
+
+
 //class AsyncFileObject;
 
 #endif //ASYNCFILE_H

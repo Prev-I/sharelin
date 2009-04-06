@@ -103,7 +103,7 @@ std::string Download::TigerFileName()
 
 bool Download::Load(const std::string& fname)
 {
-	if(!PartialFile::Open(fname, AsyncFile::READ | AsyncFile::WRITE)) return false;
+	if(!PartialFile::Open(fname, AF_READ | AF_WRITE)) return false;
 /*	if(FileMap::Load(FileMapName(), AsyncFile::Size()))
 		verb.dev << "Loaded file map for: " << fname << verb.flush;
 	else 

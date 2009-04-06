@@ -19,8 +19,8 @@
 #ifndef UPLOADER_H
 #define UPLOADER_H
 #include "thread.h"
-#include "upfile.h"
 #include "asyncsocket.h"
+#include "asyncfile.h"
 #include "lib.h"
 #include "types.h"
 /*struct UploadInfo{
@@ -60,7 +60,7 @@ class Uploader: public AsyncSocket {
 	uint32 last_time;
 	int64 uploaded_total;
 	FileInfo lib_file;
-	UpFile upfile;
+	AsyncFile afile;
 	std::string str_buffer;
 	Mutex mx;
 	int32 poll_time;
@@ -70,6 +70,7 @@ class Uploader: public AsyncSocket {
 	void StartUpload();
 	bool OnRequest();
 //	Lib* p_lib;
+	std::string current_file_name;
 	
 protected:
 	void OnReceive();

@@ -25,27 +25,85 @@
 
 #define MIN(a, b) a < b ? a : b
 
-AsyncFile::AsyncFile ()
+int ConvertMode(int m)
+{
+	int mm = 0;
+	
+	if(m & AF_CREATE) mm |= O_CREAT;
+	
+	if((m & AF_READ) && (m & AF_WRITE)) mm |= O_RDWR;
+	else if (m & AF_READ) mm |= O_RDONLY;
+	else if (m & AF_WRITE) mm |= O_WRONLY;
+	
+	return mm;
+}
+
+static std::map <std::string, AFObject*> af_map;
+static Mutex af_mutex;
+
+bool AFObject::Attach(AsyncFile* p_afile, const std::string& name, int mode) 
+{
+	assert(p_afile->p_afobject == 0);
+	AFObject* p = 0;
+	MLock lock(af_mutex);
+	std::map <std::string, AFObject*>::iterator i = af_map.find(name);
+	if(i == af_map.end()) {
+		int fd = open(name.c_str(), ConvertMode(mode));
+		if(fd < 0) return false;
+	
+		if( (mode & AF_CREATE) && fchmod(fd, S_IRUSR | S_IWUSR) == -1) {
+			close(fd); //TODO unlink?
+			return false;
+		}
+		
+		p = new AFObject();
+		p->file_name = name;
+		p->mode = mode;
+		p->fd = fd;
+		p->refs = 1;
+		af_map[name] = p;
+	} else {
+		p = i->second;
+		if(p->mode | mode != p->mode) {
+			//we need to extand the mode
+			if(!p->ChangeMode(p->mode | mode)) 
+				return false;
+		}
+		
+		p->refs++;
+	}
+	
+	std::cout << "AFObject: opening " << name << " refs: " << p->refs << std::endl;
+	
+	p_afile->p_afobject = p;
+	
+	return true;
+}
+
+void AFObject::Detach(AsyncFile* p_afile)
+{
+	MLock lock(af_mutex);
+	if(p_afile->p_afobject) {
+		AFObject* p = p_afile->p_afobject;
+		p_afile->p_afobject = 0;
+		p->refs--;
+		if(p->refs == 0) {
+			std::cout << "AFObject: closing " << p->file_name << std::endl;
+			close(p->fd);
+			af_map.erase(p->file_name);
+			delete p;
+		}
+	}
+}
+
+AFObject::AFObject ()
 {
 	fd = -1;
 	mode = 0;
 	broken = false;
 }
 
-int AsyncFile::ConvertMode(int m)
-{
-	int mm = 0;
-	
-	if(m & CREATE) mm |= O_CREAT;
-	
-	if((m & READ) && (m & WRITE)) mm |= O_RDWR;
-	else if (m & READ) mm |= O_RDONLY;
-	else if (m & WRITE) mm |= O_WRONLY;
-	
-	return mm;
-}
-
-bool AsyncFile::Open(const std::string& fname, int m)
+/*bool AFObject::Open(const std::string& fname, int m)
 {
 	MLock lock(mx);
 	assert(fd < 0);
@@ -61,14 +119,14 @@ bool AsyncFile::Open(const std::string& fname, int m)
 	file_name = fname;
 	
 	return true;
-}
+}*/
 
-int AsyncFile::Mode()
+int AFObject::Mode()
 {
 	return mode;
 }
 
-bool AsyncFile::ChangeMode(int m)
+bool AFObject::ChangeMode(int m)
 {
 	//TODO clear TRUNC bit
 	
@@ -88,15 +146,29 @@ bool AsyncFile::ChangeMode(int m)
 	return true;
 }
 
-void AsyncFile::Close()
+/*void AFObject::Close()
 {
 	MLock lock(mx);
 	close(fd);
 	fd = -1;
 	mode = 0;
+}*/
+
+bool AFObject::Assign(const std::string& name)
+{
+	if(fd < 0) return false; //file isn't opened
+	MLock lock1(af_mutex);
+	MLock lock2(mx);
+	close(fd);
+	af_map.erase(file_name);
+	af_map[name] = this;
+	file_name = name;
+	fd = open(file_name.c_str(), ConvertMode(mode)); //TODO clear TRUNC bit
+	broken = fd < 0;
+	return !broken;
 }
 
-bool AsyncFile::Rename(const std::string& name)
+/*bool AFObject::Rename(const std::string& name)
 {
 	assert(fd >= 0);
 	
@@ -129,27 +201,101 @@ bool AsyncFile::Rename(const std::string& name)
 	}
 	
 	return !broken;
+}*/
+bool AFObject::Good()
+{
+	return !broken;
 }
 
-uint64 AsyncFile::Size()
+uint64 AFObject::Size()
 {
 	return lseek(fd, 0, SEEK_END);
 }
 
-AsyncFile::~AsyncFile()
+/*AFObject::~AFObject()
 {
 	if(fd >= 0) Close();
-}
+}*/
 
-int AsyncFile::Read(byte* p_buf, int64 offset, int64 length)
+int AFObject::Read(byte* p_buf, int64 offset, int64 length)
 {
 	MLock lock(mx);
 	return broken ? -1 : pread(fd, p_buf, length, offset);
 }
 
-int AsyncFile::Write(const byte* p_buf, int64 offset, int64 length)
+int AFObject::Write(const byte* p_buf, int64 offset, int64 length)
 {
 	MLock lock(mx);
 	return broken ? -1 : pwrite(fd, p_buf, length, offset);
 }
 
+AsyncFile::AsyncFile()
+{
+	p_afobject = 0;
+	offset = 0;
+}
+
+bool AsyncFile::Open(const std::string& fname, int m)
+{
+	return AFObject::Attach(this, fname, m);
+}
+
+uint64 AsyncFile::Size() 
+{
+	return p_afobject->Size();
+}
+
+bool AsyncFile::Good()
+{
+	return p_afobject->Good();
+}
+
+int AsyncFile::Read(byte* p_buf, int64 off, int64 len)
+{
+	return p_afobject->Read(p_buf, off, len);
+}
+
+int AsyncFile::Read(byte* p_buf, int64 len)
+{
+	int n = p_afobject->Read(p_buf, offset, len);
+	if(n > 0) offset += n;
+	return n;
+}
+
+int AsyncFile::Write(const byte* p_buf, int64 off, int64 len)
+{
+	return p_afobject->Write(p_buf, off, len);
+}
+
+int AsyncFile::Write(const byte* p_buf, int64 len)
+{
+	int n = p_afobject->Write(p_buf, offset, len);
+	if(n > 0) offset += n;
+	return n;
+}
+
+int64 AsyncFile::Seek(int64 off)
+{
+	offset = off;
+	return Seek();
+}
+
+int64 AsyncFile::Seek()
+{
+	return offset;
+}
+
+bool AsyncFile::Assign(const std::string& name)
+{
+	return p_afobject->Assign(name);
+}
+
+void AsyncFile::Close()
+{
+	AFObject::Detach(this);
+}
+
+AsyncFile::~AsyncFile()
+{
+	Close();
+}
