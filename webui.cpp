@@ -289,24 +289,27 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 	if(cmd == ui::key_home) page += LoadTemplate("home").Get();
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
+			DownloadRequest dlrq;
 			status_only = true;
 			uint id = 0;
 			if(request.Has(ui::key_link)) {
-				Link link;
-				if(link.FromString(request.GetString(ui::key_link))) {
+				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
 					std::string msg = "Adding link.";
-					msg += " Name: " + link.Name();
-					if(!link.GetSHA1().IsEmpty()) 
-						msg += " SHA1: " + link.GetSHA1().GetBase32();
-					if(!link.GetMD5().IsEmpty()) 
-						msg += " MD5: " + link.GetMD5().GetHex();
-					if(!link.GetTTR().IsEmpty()) 
-						msg += " TTR: " + link.GetTTR().GetBase32();
-					if(!link.GetED2K().IsEmpty()) 
-						msg += " ED2K: " + link.GetED2K().GetHex();
-					msg += " Size: " + itos64(link.Size());
+					
+					msg += " Name: " + dlrq.base_name;
+					
+					if(!dlrq.sha1.IsEmpty()) 
+						msg += " SHA1: " + dlrq.sha1.GetBase32();
+					if(!dlrq.md5.IsEmpty()) 
+						msg += " MD5: " + dlrq.md5.GetHex();
+					if(!dlrq.ttr.IsEmpty()) 
+						msg += " TTR: " + dlrq.ttr.GetBase32();
+					if(!dlrq.ed2k.IsEmpty()) 
+						msg += " ED2K: " + dlrq.ed2k.GetHex();
+					
+					msg += " Size: " + itos64(dlrq.size);
 					page += msg;
-					id = download_manager.CreateDownload(link);
+					id = download_manager.CreateDownload(dlrq);
 				}
 				else 
 					page += "Can't parse link";
@@ -314,16 +317,15 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 			else {
 				SearchResult search_result;
 				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
-					DownloadRequest rq;
 					QueryHit hit = search_result.hit;
-					rq.base_name = hit.dn;
-					rq.sha1 = hit.sha1;
-					rq.md5 = hit.md5;
-					rq.ttr = hit.ttr;
-					rq.ed2k = hit.ed2k;
-					rq.bp = hit.bp;
-					rq.size = hit.size;
-					id = download_manager.CreateDownload(rq);
+					dlrq.base_name = hit.dn;
+					dlrq.sha1 = hit.sha1;
+					dlrq.md5 = hit.md5;
+					dlrq.ttr = hit.ttr;
+					dlrq.ed2k = hit.ed2k;
+					dlrq.bp = hit.bp;
+					dlrq.size = hit.size;
+					id = download_manager.CreateDownload(dlrq);
 					
 				}
 			}

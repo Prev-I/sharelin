@@ -73,13 +73,15 @@ Download::Download(DownloadManager* p_dm)
 	SetStatus(SUSPEND);
 }
 
-bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED2K* p_ed2k, 
-			  const HashMD5* p_md5, int64 sz)
+bool Download::Create(const DownloadRequest& rq)
 {
-	if(p_sha1) AddHash(*p_sha1);
-	if(p_ttr) AddHash(*p_ttr);
-	if(p_ed2k) AddHash(*p_ed2k);
-	if(p_md5) AddHash(*p_md5);
+	sha1 = rq.sha1;
+	ttr = rq.ttr;
+	ed2k = rq.ed2k;
+	md5 = rq.md5;
+	
+	base_name = rq.base_name;
+	exact_source = rq.exact_source;
 	
 	//Selecting name
 	if(!sha1.IsEmpty()) file_name = "sha1_" + sha1.GetBase32();
@@ -88,7 +90,10 @@ bool Download::Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED
 	else if(!md5.IsEmpty()) file_name = "md5_" + md5.GetHex();
 	else return false;
 	
-	return PartialFile::Create(file_name, sz);
+	if(base_name.empty()) base_name = file_name;
+	
+	assert(rq.size);
+	return PartialFile::Create(file_name, rq.size);
 }
 	
 std::string Download::MapFileName()
@@ -137,7 +142,7 @@ bool Download::Load(const std::string& fname)
 			else if(s.find("src:") == 0)
 				AddSource(address4(s.substr(4)));
 			else if(s.find("pname:") == 0)
-				preffered_name = s.substr(6);
+				base_name = s.substr(6);
 	
 		}
 		f.close();
@@ -569,7 +574,7 @@ DownloadInfoEx Download::GetInfoEx()
 
 std::string Download::GetName()
 {
-	if(!preffered_name.empty()) return preffered_name;
+	if(!base_name.empty()) return base_name;
 	return names.empty() ? file_name : *names.begin();
 }
 
@@ -614,8 +619,8 @@ bool Download::Save()
 	if(!ttr.IsEmpty()) f << "ttr:" << ttr.GetHex() << std::endl;
 	if(!ed2k.IsEmpty()) f << "ed2k:" << ed2k.GetHex() << std::endl;
 		
-	if(!preffered_name.empty())
-		f << "pname:" << preffered_name << std::endl;
+	if(!base_name.empty())
+		f << "pname:" << base_name << std::endl;
 	
 	for(std::set<std::string>::iterator i = names.begin(); i != names.end(); i++) 
 		f << "name:" << *i << std::endl;
@@ -661,7 +666,7 @@ void Download::AddHash(const HashED2K& hash)
 bool Download::SetPreferredName(const std::string& str)
 {
 	if(ValidFileName(str)) {
-		preffered_name = str;
+		base_name = str;
 		return true;
 	}
 	return false;

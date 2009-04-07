@@ -542,6 +542,20 @@ int64 GetSizeValue(const char* str)
 	return val;
 }
 
+bool LeftMatch(const std::string& str_big, const std::string& str_small)
+{
+	if(str_big.size() < str_small.size()) return false;
+	
+	return str_big.compare(0, str_small.size(), str_small) == 0;
+}
+
+bool LeftMatchNoCase(const std::string& str_big, const std::string& str_small)
+{
+	if(str_big.size() < str_small.size()) return false;
+	
+	return ToLower(str_big).compare(0, str_small.size(), ToLower(str_small)) == 0;
+}
+
 inline std::string ReadStringItem(const char*& p, char sep) 
 {
 	while(*p == sep) p++; //Skip spaces

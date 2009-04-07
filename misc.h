@@ -59,6 +59,8 @@ std::string ToUpper(const std::string& str);
 void PrintByte(unsigned char x);
 std::string Trim(std::string s);
 
+bool LeftMatch(const std::string& str_big, const std::string& str_small);
+bool LeftMatchNoCase(const std::string& str_big, const std::string& str_small);
 bool IsRemoteUIAllowed(int32 ip);
 GUID GenerateGuid();
 bool Compress(byte* dst, uint& dst_len, const byte* src, uint src_len);

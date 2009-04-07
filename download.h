@@ -41,6 +41,7 @@ struct DownloadRequest {
 	HashED2K ed2k;
 	HashBP bp;
 	uint64 size;
+	std::string exact_source;
 };
 
 
@@ -98,6 +99,7 @@ class Download: protected PartialFile, protected SearchClient{
 	HashTTR ttr;
 	HashBP bp;
 	HashED2K ed2k;
+	
 	Sharelin* p_sharelin;
 	DownloadManager* p_downloadmgr;
 	int tiger_downloaders;
@@ -113,7 +115,8 @@ class Download: protected PartialFile, protected SearchClient{
 	void DetachDownloader(Downloader* p);
 	//void TerminateDownloader(Downloader* p_dl);
 	std::string GetName();
-	std::string preffered_name;
+	std::string base_name;
+	std::string exact_source;
 	enum status_t {ACTIVE, SUSPEND, MOVING, FINISHED} status;
 	void StartSearch();
 	void StopSearch();
@@ -130,8 +133,9 @@ public:
 	//Download(DownloadManager* p_dm, const std::string& fname, const std::string& pref_name = "", int64 sz = 0);
 	
 	Download(DownloadManager* p_dm);
-	bool Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED2K* p_ed2k, 
-			  const HashMD5* p_md5, int64 sz);
+	//bool Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED2K* p_ed2k, 
+	//		  const HashMD5* p_md5, int64 sz);
+	bool Create(const DownloadRequest& rq);
 	bool Load(const std::string& fname);
 	~Download();
 //	bool Create(const HashSHA1& hsha1, int64 sz);

@@ -41,8 +41,8 @@ class DownloadManager {
 public:
 	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
 	void OnSearchResults(uint id, const std::vector<SearchResult>& results);
-	uint CreateDownload(const Link& link);
-	uint CreateDownload(const DownloadRequest& rq);
+	//uint CreateDownload(const Link& link);
+	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);
 	void Tic();
 	DownloadManager();

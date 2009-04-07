@@ -2,7 +2,22 @@
 #include <map>
 #include "link.h"
 #include <iostream>
-bool Link::FromString(std::string url)
+#include "download.h"
+
+enum HashType {UNKNOWN = 0, ED2K, SHA1, BP, TTR, MD5};
+
+HashType GetHashType(const std::string& str);
+
+bool TranslateLink(std::string link, DownloadRequest& req)
+{
+	link = DecodeURL(link);
+	if(LeftMatchNoCase(link, "ed2k://")) return FromEd2k(link, req);
+	else if(LeftMatchNoCase(link, "magnet:?")) return FromMagnet(link, req);
+	
+	return false;
+}
+
+/*bool Link::FromString(std::string url)
 {
 	std::cout << "ENCODED: " << url << std::endl;
 	url = DecodeURL(url);
@@ -11,11 +26,11 @@ bool Link::FromString(std::string url)
 	else if (ToLower(url).find("magnet:?") == 0) return FromStringMagnet(url);
 	
 	return false;
-}
+}*/
 
-bool Link::FromStringEd2k(const std::string& str)
+bool FromEd2k(const std::string& str, DownloadRequest& req)
 {
-	if(ToLower(str).find("ed2k://|file|") != 0) return false;
+	if(!LeftMatchNoCase(str, "ed2k://|file|") ) return false;
 	
 	std::vector <std::string> parts;
 	SplitStr(str.substr(13), parts, '|');
@@ -25,14 +40,14 @@ bool Link::FromStringEd2k(const std::string& str)
 	
 	if(parts[2].size() != 32) return false;
 	
-	name = parts[0];
-	size = atoll(parts[1].c_str());
-	if(!ed2k.SetFromHex(parts[2])) return false;
+	req.base_name = parts[0];
+	req.size = atoll(parts[1].c_str());
+	if(!req.ed2k.SetFromHex(parts[2])) return false;
 	
 	return true;
 }
 
-void Link::AddSource(const address4& addr)
+/*void Link::AddSource(const address4& addr)
 {
 	sources.push_back(addr);
 }
@@ -40,9 +55,9 @@ void Link::AddSource(const address4& addr)
 std::vector <address4> Link::GetSources() const
 {
 	return sources;
-}
+}*/
 
-bool Link::FromStringMagnet(const std::string& str)
+bool FromMagnet(const std::string& str, DownloadRequest& req)
 {
 	std::string lnk = str.substr(8);
 	std::multimap <std::string, std::string> params;
@@ -54,34 +69,35 @@ bool Link::FromStringMagnet(const std::string& str)
 	for(mmit = params.begin(); mmit != params.end(); mmit++) {
 		std::cout << mmit->second << std::endl;
 		std::string par = ToLower(mmit->first);
-		if(par == "dn") name = mmit->second;
+		if(par == "dn") req.base_name = mmit->second;
 		else if(par == "xt") {
 			std::string hash = mmit->second.substr(mmit->second.find_last_of(":") + 1);
 			switch(GetHashType(mmit->second)) {
-				case ED2K: ed2k.SetFromHex(hash); break;
-				case SHA1: sha1.SetFromBase32(hash); break;
-				case TTR: ttr.SetFromBase32(hash); break;
-				case MD5: md5.SetFromHex(hash); break;
+				case ED2K: req.ed2k.SetFromHex(hash); break;
+				case SHA1: req.sha1.SetFromBase32(hash); break;
+				case TTR: req.ttr.SetFromBase32(hash); break;
+				case MD5: req.md5.SetFromHex(hash); break;
 				case BP: 
 				{
-					HashBP bp;
-					bp.SetFromBase32(hash); 
-					sha1 = bp.GetSHA1();
-					ttr = bp.GetTTR();
+					req.bp.SetFromBase32(hash); 
+					req.sha1 = req.bp.GetSHA1();
+					req.ttr = req.bp.GetTTR();
 					break;
 				}
 					
 			}
 		}
 		else if(par == "xl") 
-			size = atoll(mmit->second.c_str());
+			req.size = atoll(mmit->second.c_str());
+		else if(par == "xs") 
+			req.exact_source = mmit->second;
 	}
 	
 	return true;
 	
 }
 
-Link::HashType Link::GetHashType(const std::string& str)
+HashType GetHashType(const std::string& str)
 {
 	std::string link = ToLower(str);
 	if(str.find("urn:ed2k:") == 0) return ED2K;
@@ -95,7 +111,7 @@ Link::HashType Link::GetHashType(const std::string& str)
 	else return UNKNOWN;
 }
 
-void Link::AddHash(const HashSHA1& hash)
+/*void Link::AddHash(const HashSHA1& hash)
 {
 	if(!hash.IsEmpty()) sha1 = hash;
 }
@@ -169,3 +185,4 @@ HashED2K Link::GetED2K() const
 {
 	return ed2k;
 }
+*/

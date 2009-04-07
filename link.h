@@ -6,7 +6,13 @@
 #include <vector>
 #include <string>
 
-class Link
+struct DownloadRequest;
+
+bool TranslateLink(std::string link, DownloadRequest& req);
+bool FromEd2k(const std::string& str, DownloadRequest& req);
+bool FromMagnet(const std::string& str, DownloadRequest& req);
+
+/*class Link
 {
 	enum HashType {UNKNOWN = 0, ED2K, SHA1, BP, TTR, MD5};
 	HashType GetHashType(const std::string& str);
@@ -18,6 +24,7 @@ class Link
 	HashTTR ttr;
 	HashED2K ed2k;
 	std::vector <address4> sources; //FIXME dns?
+	std::string exact_source;
 
 public:
 	Link(): size(0) {}
@@ -44,5 +51,6 @@ public:
 	int64 Size() const;
 		
 };
+*/
 
 #endif //LINK_H

@@ -164,7 +164,7 @@ Download* DownloadManager::FindByHash(const Hash* p_hash)
 	return 0;
 }
 
-uint DownloadManager::CreateDownload(const Link& link)
+/*uint DownloadManager::CreateDownload(const Link& link)
 {
 	HashSHA1 sha1 = link.GetSHA1();
 	HashTTR ttr = link.GetTTR();
@@ -197,7 +197,7 @@ uint DownloadManager::CreateDownload(const Link& link)
 	
 	return p->GetID();
 	
-}
+}*/
 	
 int DownloadManager::CountDownloads()
 {
@@ -219,23 +219,25 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 	return true;
 }
 
-uint DownloadManager::CreateDownload(const DownloadRequest& rq)
+uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
-	HashSHA1 sha1;
-	HashTTR ttr;
 	if(!rq.bp.IsEmpty()) {
-		sha1 = rq.bp.GetSHA1();
-		ttr = rq.bp.GetTTR();
+		rq.sha1 = rq.bp.GetSHA1();
+		rq.ttr = rq.bp.GetTTR();
 	}
 	
 	//if we already has such download
-	if(FindByHash(&sha1) || FindByHash(&rq.md5) || FindByHash(&ttr) || 
-		  FindByHash(&rq.ed2k))
+	if(FindByHash(&rq.sha1) || FindByHash(&rq.md5) || FindByHash(&rq.ttr) || FindByHash(&rq.ed2k))
 		return 0; //if we have such download already
 	
+	if(rq.size == 0) {
+		verb.fix << "Size unknown, can't start download" << verb.flush;
+		return 0;
+	}
+	
 	Download* p = new Download(this);
-	p->SetPreferredName(rq.base_name);
-	if(!p->Create(&sha1, &ttr, &rq.ed2k, &rq.md5, rq.size)){
+	//p->SetPreferredName(rq.base_name);
+	if(!p->Create(rq)) {//&sha1, &ttr, &rq.ed2k, &rq.md5, rq.size)){
 		delete p;
 		return false;
 	}
