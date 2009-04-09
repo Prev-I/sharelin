@@ -42,7 +42,7 @@ NetManager::NetManager()
 {
 	p_udp = new UdpTransceiver(this);
 	active = true;
-	period_hubhist_clean.Set(5 * 60 * 1000); //5 minutes
+//	period_hubhist_clean.Set(5 * 60 * 1000); //5 minutes
 	period_nodeinfo.Set(60 * 1000); //1 minute
 	period_direct.Set(30 * 1000); //30 sec
 	direct = settings.net.direct_able == 1;
@@ -153,8 +153,29 @@ void NetManager::Tic()
 	
 	int max_hubs = settings.net.max_hubs;
 	
-	//Connect to new hubs
 	if(active && neighbors.size() < max_hubs) {
+		int need_hubs = max_hubs - neighbors.size();
+		
+		if(hubs_queue.size() < need_hubs)
+			hub_cache.GetAllHubs(hubs_queue);
+		
+		if(hubs_queue.empty()) 
+			verb.bas << "Hub list is empty. Help!" << verb.flush;
+		else {
+			while(neighbors.size() < max_hubs && !hubs_queue.empty()) {
+				address4 addr = hubs_queue.front();
+				hubs_queue.pop();
+				std::vector<G2Node*>::iterator it_neighb;
+				for(it_neighb = neighbors.begin(); it_neighb != neighbors.end(); it_neighb++) {
+					if(addr == (*it_neighb)->Address() || addr.ip == (*it_neighb)->GetHostIp())
+						continue;
+				}
+				neighbors.push_back(new G2Node(this, addr));
+			}
+		}
+	}
+	
+/*	if(active && neighbors.size() < max_hubs) {
 		std::vector<address4> hubs;
 		hub_cache.GetAllHubs(hubs);
 		
@@ -169,7 +190,6 @@ void NetManager::Tic()
 			//Don't try same hubs very often
 			MLock lock_hist(mx_hubs_history);
 			if(hubs_history.find(*i) == hubs_history.end()) {
-				neighbors.push_back(new G2Node(this, *i));
 				hubs_history[*i] = time(0);
 			}
 		}
@@ -205,6 +225,7 @@ void NetManager::Tic()
 		verb.fix << "Overflow in net manager" << verb.flush;
 		hubs_history.erase(hubs_history.begin());
 	}
+	*/
 }
 
 void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)

@@ -251,7 +251,15 @@ void HubCache::GetAllHubs(std::vector<address4>& vec)
 	MLock lock(mx_cache);
 	HubSet::index_iterator<key_timestamp>::type i;
 	for(i = cache.get<key_timestamp>().begin(); i != cache.get<key_timestamp>().end(); i++)
-		vec.push_back(i->address);;
+		vec.push_back(i->address);
+}
+
+void HubCache::GetAllHubs(std::queue<address4>& q)
+{
+	MLock lock(mx_cache);
+	HubSet::index_iterator<key_timestamp>::type i;
+	for(i = cache.get<key_timestamp>().begin(); i != cache.get<key_timestamp>().end(); i++)
+		q.push(i->address);
 }
 
 void HubCache::GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, int num)

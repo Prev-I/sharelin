@@ -28,6 +28,7 @@
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include "period.h"
+#include <queue>
 
 using boost::multi_index_container;
 using namespace boost::multi_index;
@@ -106,6 +107,7 @@ public:
 	//bool Get(address4& addr, const std::list<address4>& badlist);
 	void GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, int num);
 	void GetAllHubs(std::vector<address4>& vec);
+	void GetAllHubs(std::queue<address4>& q);
 	void Remove(const address4& addr);
 	int GetWithQkeys(std::vector<HubInfo>& v);
 	void UpdateQueryKey(const address4& addr, uint32 qkey);

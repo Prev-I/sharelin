@@ -25,7 +25,7 @@
 #include "types.h"
 #include "period.h"
 #include <time.h>
-
+#include <queue>
 class G2Node;
 class UdpTransceiver;;
 class RequestSender;
@@ -35,10 +35,11 @@ class NetManager {
 	std::vector<G2Node*> neighbors;
 	bool active;	
 	UdpTransceiver* p_udp;
-	std::map<address4, time_t> hubs_history;
+	std::queue<address4> hubs_queue;
+	//std::map<address4, time_t> hubs_history;
 	Mutex mx_net;
-	Mutex mx_hubs_history;
-	Period period_hubhist_clean;
+	//Mutex mx_hubs_history;
+	//Period period_hubhist_clean;
 	Period period_nodeinfo;
 	Period period_direct;
 	bool direct;
