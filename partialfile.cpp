@@ -32,34 +32,168 @@
 #include "hash.h"
 extern Settings settings;
 
-class PFThread: public Thread {
-	struct reqValidation {
-		reqValidation(PartialFile* p, int64 off, int64 len) {
-			p_partial = p;
-			offset = off;
-			length = len;
+class PFRequest {
+public:
+	PartialFile* p_partial;
+	virtual void ProcessRequest() = 0;
+};
+
+class PFRequestTigerTreeValidation: public PFRequest {
+public:
+	int64 offset;
+	int64 length;
+	void ProcessRequest();
+};
+
+class PFRequestMove: public PFRequest {
+public:
+	std::string name;
+	void ProcessRequest();
+};
+
+class PFRequestHashValidation: public PFRequest {
+public:
+	HashSHA1 sha1;
+	HashMD5 md5;
+	HashTTR ttr;
+	HashED2K ed2k;
+	void ProcessRequest();
+};
+
+void PFRequestHashValidation::ProcessRequest()
+{
+	verb.adv << "PFThread: validating file" << verb.flush;
+	
+	HashSHA1* p_sha1 = sha1.IsEmpty() ? 0 : new HashSHA1;
+	HashTTR* p_ttr = ttr.IsEmpty() ? 0 : new HashTTR;
+	HashMD5* p_md5 = md5.IsEmpty() ? 0 : new HashMD5;
+	HashED2K* p_ed2k = ed2k.IsEmpty() ? 0 : new HashED2K;
+	
+	HashFile(p_partial->FullName().c_str(), 0, p_sha1, p_md5, p_ttr, 0, p_ed2k, 0);
+	
+	bool valid = false;
+	
+	if(p_sha1 && *p_sha1 == sha1) valid = true;
+	if(p_md5 && *p_md5 == md5) valid = true;
+	if(p_ttr && *p_ttr == ttr) valid = true;
+	if(p_ed2k && *p_ed2k == ed2k) valid = true;
+	
+	if(p_sha1) delete p_sha1;
+	if(p_ttr) delete p_ttr;
+	if(p_ed2k) delete p_ed2k;
+	if(p_md5) delete p_md5;
+	
+	p_partial->OnValidationResult(0, p_partial->Size(), valid);
+}
+
+void PFRequestTigerTreeValidation::ProcessRequest()
+{
+	TT_CONTEXT ctx;
+	tt_init(&ctx);
+	byte buf[1024];
+	//std::cout << "READING: " << req.offset << " " << req.length<< " " << p_partial->Size() << std::endl;
+	for(int64 i = offset; i < offset + length; i += 1024) {
+		int len = MIN(1024, offset + length - i);
+		int n = p_partial->Read(buf, i, len);
+		assert(n > 0);
+		tt_update(&ctx, buf, n);
+	}
+	uint64 ttr[3];
+	tt_digest(&ctx, (byte*)ttr);
+			
+			
+	TigerTree& tt = p_partial->tiger;
+	assert(!tt.Empty());
+			
+	std::string s = "PFThread: " + p_partial->file_name + " range: " + 
+			itos64(offset) + "-" + itos(offset + length - 1);
+		
+	if(tt.IsValidRange(offset, length, ttr)) {
+		p_partial->OnValidationResult(offset, length, true);
+		//p_partial->SetValid(req.offset, req.length);
+				
+		//this is if we didn't have a map: restore it
+		//p_partial->SetPresent(req.offset, req.length);
+		
+		//p_partial->SaveMap();
+		s += " valid.";
+	}
+	else {
+		s += " invalid.";
+		verb.bas << "Downloaded range " << itos64(offset) << "-" <<
+				itos64(offset + length - 1) <<
+				" is invalid. Will be redownloaded." << verb.flush;
+		p_partial->OnValidationResult(offset, length, false);
+//		p_partial->SetPresent(req.offset, req.length, false);
+	}
+//	s += " Requests left: " + itos(p_partial->requests-1);
+//	verb.dev << s << verb.flush;
+}
+
+void PFRequestMove::ProcessRequest()
+{
+	struct error{};
+	verb.bas << "Moving file: " << p_partial->file_name << " to " << name << verb.flush;
+	//assert(p_file->AsyncFile::Mode() & AsyncFile::READ);
+	try {
+	int f = open(name.c_str(), O_CREAT | O_WRONLY);
+	
+	if(f < 0) {
+		verb.bas << "Can't open file" << name << verb.flush;
+		throw error();
+	}
+	
+	if(fchmod(f, S_IRUSR | S_IWUSR) == -1) {
+		verb.bas << "Can't set file permissions for: " << name << verb.flush;
+		throw error();
+	}
+		
+	int64 i = 0;
+	const int BUF_SIZE = 64 * 1024;
+	char buf[BUF_SIZE];
+	const int64 size = p_partial->Size();
+	for(int64 i = 0; i < size; i += BUF_SIZE) {
+		int len = MIN(BUF_SIZE, size - i);
+		if(p_partial->Read((byte*)buf, i, len) < 0) {
+			verb.bas << "Read error: " << p_partial->file_name << verb.flush;
+			throw error();
 		}
-		PartialFile* p_partial;
-		int64 offset;
-		int64 length;
-	};
 	
-	struct reqMove {
-		reqMove(PartialFile* p, const std::string& name_): p_partial(p), name(name_) {}
-		PartialFile* p_partial;
-		std::string name;
-	};
+		if(write(f, buf, len) < 0) {
+			verb.bas << "Write error: " << name << verb.flush;
+			throw error();
+		}
+	}
+	close(f);
 	
+	MLock lock(p_partial->mx);
+	//TODO: Close partial file here
+	if(!p_partial->AsyncFile::Assign(name)) {
+		verb.bas << "Can't attach file: " << name << verb.flush;
+		throw error();
+	}
+	
+	}catch (error) {	
+		p_partial->moving = false;
+		return;
+	}
+	unlink((p_partial->FullName()).c_str());
+	
+	verb.bas << "File " << name << " has been successfully moved. " << verb.flush;
+	
+	p_partial->moving = false;
+}
+
+class PFThread: public Thread {
 	Mutex mx;
-	std::list <reqValidation> lst_vreq;
-	std::list <reqMove> lst_Movereq;
+	std::list <PFRequest*> requests;
 	void Run();
 	bool started;
-	void MoveFile(PartialFile* p_file, const std::string& name);
-
+	void AddRequest(PFRequest* p);
 public:
-	void RequestValidation(PartialFile* p_partial, int64 offset, int64 length);
+	void RequestTigerTreeValidation(PartialFile* p_partial, int64 offset, int64 length);
 	void RequestMove(PartialFile* p_partial, const std::string& name);
+	void RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k);
 	PFThread();
 	void Cancel(PartialFile* p);
 };
@@ -74,81 +208,54 @@ PFThread::PFThread()
 void PFThread::Cancel(PartialFile* p)
 {
 	MLock lock(mx);
-	for(std::list<reqValidation>::iterator i = lst_vreq.begin(); i != lst_vreq.end();) {
-		if(i->p_partial == p)
-			i = lst_vreq.erase(i);
-		else
-			i++;
+	for(std::list<PFRequest*>::iterator i = requests.begin(); i != requests.end();) {
+		if((*i)->p_partial == p) i = requests.erase(i);
+		else i++;
 	}
 	
 }
 
-void PFThread::RequestValidation(PartialFile* p_partial, int64 offset, int64 length)
+void PFThread::AddRequest(PFRequest* p)
 {
 	MLock lock(mx);
+	
 	if(!started) {
 		started = true;
 		Start();
 	}
-	p_partial->requests++;
-	lst_vreq.push_back(reqValidation(p_partial, offset, length));
+	
+	p->p_partial->requests++;
+	
+	requests.push_back(p);
+	
 }
 
-void PFThread::MoveFile(PartialFile* p_file, const std::string& name)
+void PFThread::RequestTigerTreeValidation(PartialFile* p_partial, int64 offset, int64 length)
 {
-	verb.bas << "Moving file: " << p_file->file_name << " to " << name << verb.flush;
-	//assert(p_file->AsyncFile::Mode() & AsyncFile::READ);
-	
-	int f = open(name.c_str(), O_CREAT | O_WRONLY);
-	
-	if(f < 0) {
-		verb.bas << "Can't open file" << name << verb.flush;
-		return;
-	}
-	
-	if(fchmod(f, S_IRUSR | S_IWUSR) == -1) {
-		verb.bas << "Can't set file permissions for: " << name << verb.flush;
-		return;
-	}
-		
-	int64 i = 0;
-	const int BUF_SIZE = 64 * 1024;
-	char buf[BUF_SIZE];
-	const int64 size = p_file->Size();
-	for(int64 i = 0; i < size; i += BUF_SIZE) {
-		int len = MIN(BUF_SIZE, size - i);
-		if(p_file->Read((byte*)buf, i, len) < 0) {
-			verb.bas << "Read error: " << p_file->file_name << verb.flush;
-			return;
-		}
-	
-		if(write(f, buf, len) < 0) {
-			verb.bas << "Write error: " << name << verb.flush;
-			return;
-		}
-	}
-	close(f);
-	
-	MLock lock(p_file->mx);
-	//TODO: Close partial file here
-	if(!p_file->AsyncFile::Assign(name)) {
-		verb.bas << "Can't attach file: " << name << verb.flush;
-		return;
-	}
-	
-	unlink((settings.general.incomplete_folder + "/" + p_file->file_name).c_str());
-	
-	verb.bas << "File " << name << " has been successfully moved. " << verb.flush;
-/*	if(broken) unlink(name.c_str());
-	else {
-		MLock lock(mx);
-		close(fd);
-		unlink(file_name.c_str());
-		file_name = name;
-		fd = open(file_name.c_str(), ConvertMode(mode)); //TODO clear TRUNC bit
-		if(fd < 0) broken = true;
-	}
-*/	
+	PFRequestTigerTreeValidation* p = new PFRequestTigerTreeValidation;
+	p->p_partial = p_partial;
+	p->offset = offset;
+	p->length = length;
+	AddRequest(p);
+}
+
+void PFThread::RequestMove(PartialFile* p_partial, const std::string& name)
+{
+	PFRequestMove* p = new PFRequestMove;
+	p->p_partial = p_partial;
+	p->name = name;
+	AddRequest(p);
+}
+
+void PFThread::RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k)
+{
+	PFRequestHashValidation* p = new PFRequestHashValidation;
+	p->p_partial = p_partial;
+	p->sha1 = sha1;
+	p->ttr = ttr;
+	p->md5 = md5;
+	p->ed2k = ed2k;
+	AddRequest(p);
 }
 
 void PFThread::Run()
@@ -156,104 +263,26 @@ void PFThread::Run()
 	while(true) {
 		usleep(10);
 		
+		PFRequest* p_rq = 0;
+		
 		mx.Lock();
-		if(!lst_vreq.empty()) {
-			reqValidation req = lst_vreq.front();
-			lst_vreq.pop_front();
-			mx.Unlock();
-			PartialFile* p_partial = req.p_partial;
-			
-			//MLock lock(p_partial->mx);
-			
-			TT_CONTEXT ctx;
-			tt_init(&ctx);
-			byte buf[1024];
-			//std::cout << "READING: " << req.offset << " " << req.length<< " " << p_partial->Size() << std::endl;
-			for(int64 i = req.offset; i < req.offset + req.length; i += 1024) {
-				int len = MIN(1024, req.offset + req.length - i);
-				int n = p_partial->Read(buf, i, len);
-				assert(n > 0);
-				tt_update(&ctx, buf, n);
-			}
-			uint64 ttr[3];
-			tt_digest(&ctx, (byte*)ttr);
-			
-			
-			TigerTree& tt = p_partial->tiger;
-			assert(!tt.Empty());
-			
-			std::string s = "PFThread: " + p_partial->file_name + " range: " + 
-					itos64(req.offset) + "-" + itos(req.offset + req.length - 1);
-			
-			if(tt.IsValidRange(req.offset, req.length, ttr)) {
-				p_partial->OnValidationResult(req.offset, req.length, true);
-				//p_partial->SetValid(req.offset, req.length);
-				
-				//this is if we didn't have a map: restore it
-				//p_partial->SetPresent(req.offset, req.length);
-				
-				//p_partial->SaveMap();
-				s += " valid.";
-			}
-			else {
-				s += " invalid.";
-				verb.bas << "Downloaded range " << itos64(req.offset) << "-" <<
-						itos64(req.offset + req.length - 1) <<
-						" is invalid. Will be redownloaded." << verb.flush;
-				p_partial->OnValidationResult(req.offset, req.length, false);
-//				p_partial->SetPresent(req.offset, req.length, false);
-			}
-			s += " Requests left: " + itos(p_partial->requests-1);
-			verb.dev << s << verb.flush;
-			p_partial->requests--;
+		if(!requests.empty()) {
+			p_rq = requests.front();
+			requests.pop_front();
 		}
-		else if(!lst_Movereq.empty()) {
-			reqMove req = lst_Movereq.front();
-			lst_Movereq.pop_front();
-			mx.Unlock();
-			
-			MoveFile(req.p_partial, req.name);
-			req.p_partial->moving = false;
-/*
-//ONLY WHILE TESTING. BEGIN *************************************************
-//Normally this phase is not needed. Tiger tree must guarantee that at 
-//this point file is 100% good.
-std::string verif;
-HashSHA1 result_sha1;
-std::string str_sha1 = req.from.substr(req.from.find_last_of("_") + 1);
-HashSHA1 sha1;
-sha1.SetFromBase32(str_sha1);
-HashFile((req.from).c_str(), 0, &result_sha1, 0, 0, 0, 0);
-if(result_sha1 != sha1) {
-	std::string msg;
-	msg += "VERIFICATION FAILED.\n";
-	msg += "OLD NAME: " + req.from + "\n";
-	msg += "NEW NAME: " + req.to + "\n";
-	msg += "You shouldn't see this message. REPORT THIS BUG.\n";
-	verbose.Fixme(msg);
-}
-//ONLY WHILE TESTING. END ***************************************************
-*/
+		mx.Unlock();
+		
+		if(p_rq) {
+			p_rq->ProcessRequest();
+			p_rq->p_partial->requests--;
+			delete p_rq;
 		}
-		else
-			mx.Unlock();
 	}
 }
 
 bool PartialFile::Moving()
 {
 	return moving;
-}
-
-void PFThread::RequestMove(PartialFile* p_partial, const std::string& name)
-{
-	MLock lock(mx);
-	if(!started) {
-		started = true;
-		Start();
-	}
-	
-	lst_Movereq.push_back(reqMove(p_partial, name));
 }
 
 void PartialFile::Move(const std::string& name)
@@ -347,6 +376,20 @@ bool PartialFile::Verified()
 bool PartialFile::SaveMap()
 {
 	return FileMap::Save(InfPathName() + ".map");
+}
+
+bool PartialFile::Busy() const
+{
+	return requests > 0;
+}
+
+int PartialFile::Consistency()
+{
+	MLock lock(mx);
+	if(Root() == CS_VALID) return VALID;
+	else if (Root() == CS_INVALID) return INVALID;
+	else if (Root() == CS_FULL) return UNKNOWN;
+	else return INCOMPLETE;
 }
 
 std::string PartialFile::InfPathName()
@@ -625,12 +668,23 @@ bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 	return true;
 }
 
+void PartialFile::Validate(const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k)
+{
+	pf_thread.RequestHashValidation(this, sha1, ttr, md5, ed2k);
+}
+
 void PartialFile::RequestValidation(uint64 left, uint64 right)
 {
-	pf_thread.RequestValidation(this, left, right - left);
+	pf_thread.RequestTigerTreeValidation(this, left, right - left);
 }
 
 int PartialFile::MinimalRange() const
 {
 	return tiger.Empty() ? 0 : tiger.MinimalRange();
+}
+
+std::string PartialFile::FullName()
+{
+	MLock lock(mx);
+	return settings.general.incomplete_folder + "/" + file_name;
 }

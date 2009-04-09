@@ -25,6 +25,7 @@
 #include <fcntl.h>
 #include "tigertree.h"
 #include <set>
+#include "hash.h"
 
 class Download;
 class PartialFile;
@@ -61,6 +62,9 @@ public:
 
 class PartialFile: protected AsyncFile, public virtual FileMap
 {
+	friend class PFRequestTigerTreeValidation;
+	friend class PFRequestMove;
+	friend class PFRequestHashValidation;
 	friend class PFThread;
 	TigerTree tiger;
 	Mutex mx;
@@ -77,6 +81,7 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 	
 	
 public:
+	enum {UNKNOWN, VALID, INVALID, INCOMPLETE};
 	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
 	
 	bool Create(const std::string& fname, uint64 sz);
@@ -99,6 +104,10 @@ public:
 	bool Moving();
 	int CountChunks(ChunkState mask = 0xFF); //Thread safe
 	std::vector<Chunk> GetChunks();
+	bool Busy() const;
+	int Consistency();
+	void Validate(const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k);
+	std::string FullName();
 
 	
 };

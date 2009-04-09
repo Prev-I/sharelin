@@ -113,7 +113,6 @@ void SearchCore::Tic()
 	
 	bool need_qkeys = false;
 	std::map<address4, int> req_count;
-	
 	//delete some searches
 	for(std::map <GUID, SearchClient*>::iterator i = searches.begin(); i != searches.end();) {
 		if(i->second->Test()) i++;

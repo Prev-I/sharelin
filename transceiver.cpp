@@ -221,7 +221,7 @@ void UdpTransceiver::OnReceive(const byte* buf, int len, const address4& addr)
 		switch(pk.Type()) {
 			case G2_PACKET_PI:
 			case G2_PACKET_PO:
-			case G2_PACKET_QH2:
+			case G2_PACKET_QH2: 
 			case G2_PACKET_KHLR:
 			case G2_PACKET_QA:
 			case G2_PACKET_QKA:

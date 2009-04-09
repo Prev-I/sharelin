@@ -81,7 +81,8 @@ bool Download::Create(const DownloadRequest& rq)
 	md5 = rq.md5;
 	
 	base_name = rq.base_name;
-	exact_source = rq.exact_source;
+	for(std::map<address4, std::string>::const_iterator i = rq.sources.begin(); i != rq.sources.end(); i++)
+		AddSource(i->first, i->second);
 	
 	//Selecting name
 	if(!sha1.IsEmpty()) file_name = "sha1_" + sha1.GetBase32();
@@ -152,10 +153,11 @@ bool Download::Load(const std::string& fname)
 	return true;
 }
 
-void Download::AddSource(const address4& addr)
+void Download::AddSource(const address4& addr, const std::string& uri)
 {
 	SourceHost sh;
 	sh.address = addr;
+	sh.uri = uri;
 	AddSource(sh);
 }
 
@@ -275,6 +277,14 @@ bool Download::NeedDownloaders()
 	return PartialFile::NeedDownloaders() || (PartialFile::NeedTigerTree() && tiger_downloaders < 5);
 }
 
+void Download::DoMove()
+{
+	std::string prefix;
+	if(Consistency() == PartialFile::INVALID) prefix = "CORRUPTED_";
+	Move(settings.general.complete_folder + "/" + prefix + GetName());
+	status = MOVING;
+}
+
 void Download::Tic()
 {
 //	MLock lock(mx);
@@ -298,16 +308,21 @@ void Download::Tic()
 	//TRACE("LOCK in Tic()");
 	
 		MLock lock(mx_net);
-		if(Verified()) {
+		if(Consistency() != PartialFile::INCOMPLETE && !Busy()) {
 			TerminateAllDownloaders();
-			//PartialFile::Close();
-			status = MOVING;
-			Move(settings.general.complete_folder + "/" + GetName());
-			//PartialFile::RequestMove(settings.general.incomplete_folder + "/" + file_name, 
-			//			 settings.general.complete_folder + "/" + GetName(), this);
+		
+			if(Consistency() == PartialFile::UNKNOWN) {
+				Validate(sha1, ttr, md5, ed2k);
+				status = VALIDATING;
+			} 
+			else DoMove();
+			//busy() and Validate()
 		}
 	}
 	
+	
+	if(status == VALIDATING && !Busy()) DoMove();
+
 	std::vector<Downloader*>::iterator i;
 		
 	//Let everyone to do something
@@ -318,7 +333,7 @@ void Download::Tic()
 	for(i = downloaders.begin(); i != downloaders.end();) {
 //			verb.adv << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 		if((*i)->IsClosed()) {
-			if((*i)->task == Downloader::TIGER) tiger_downloaders--;
+//			if((*i)->task == Downloader::TIGER) tiger_downloaders--;
 			
 			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) {
 				//let's push it
@@ -362,13 +377,26 @@ void Download::Tic()
 			dl.sha1 = sha1;
 			dl.ttr = ttr;
 	
-			if(NeedTigerTree() && !ttr.IsEmpty() && tiger_downloaders < 5 ) {
+			if(NeedTigerTree() && dl.HasTiger()) {
 				dl.task = Downloader::TIGER;
-				tiger_downloaders++;
 				task = true; //Valid task (getting tiger)
 			}
 			else if(NeedDownloaders()) { //need downloaders
+				if(dl.file_uri.empty()) {
+					mx_data.Lock();
+					dl.file_uri = sources[dl.Address()].uri;
+					mx_data.Unlock();
+				
+					if(dl.file_uri.empty()) {
+						if(!sha1.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.GetBase32();
+						else if(!ttr.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.GetBase32();
+						else if(!md5.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.GetHex();
+						else if(!ed2k.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.GetHex();
+					}
+				}
+				
 				dl.task = Downloader::FILE;
+				
 				task = RequestEmptyFragment(dl.fragment);
 			}
 		}

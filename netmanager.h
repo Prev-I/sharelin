@@ -59,7 +59,7 @@ protected:
 	void OnPacketQA(const G2Packet& qa, RequestSender* p_sender);
 	void OnPacketPUSH(const G2Packet& push);
 	void OnPacketPI(const G2Packet& pi, RequestSender* p_sender);
-	void OnPacketPO(const G2Packet& po);
+	void OnPacketPO(const G2Packet& po, RequestSender* p_sender);
 	void DispatchPing();
 	
 public:

@@ -233,9 +233,7 @@ Downloader::status_t Downloader::ProcessReply()
 					fragment.ranges[left] = right;
 				}
 			}
-		}
-		
-		if(i->find("Alt-Location: ") == 0) {
+		} else if(i->find("Alt-Location: ") == 0) {
 			std::string str_locs = i->substr(14);
 			std::vector<std::string> locs;
 			SplitStr(str_locs, locs, ", ");
@@ -250,13 +248,13 @@ Downloader::status_t Downloader::ProcessReply()
 				
 				std::string str_addr = it_loc->substr(7, pos_uri - 7);
 				p_download->AddSource(address4(str_addr));
-				
-			
 			}
 			
-		}
-		
-		if(i->find("X-PerHost:") == 0) {
+		} else if(LeftMatch(*i, "X-Thex-URI")) {
+			//TODO parse string, get uri after v1(xml) thex is implemented.
+			if(!ttr.IsEmpty())
+				tiger_uri = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.GetBase32();
+		} else if(i->find("X-PerHost:") == 0) {
 			unsigned int n = 0;
 			if (sscanf(i->c_str(), "X-PerHost: %d", &n) <= 0) {
 				verb.fix << "Bad reply: " << *i << verb.flush;
@@ -269,43 +267,18 @@ Downloader::status_t Downloader::ProcessReply()
 			if(n > 5) n = 5;
 			
 			p_download->SetHostMaxDownloaders(address, n);
-		}
-		
-/*		if(i->find("X-Thex-URI: /gnutella/thex/v1?urn:tree:tiger/:") == 0) {
-			int len_tag = 12;
-			int len_prefix = 34;
-			int len_ttr = 39;
-			
-			if(i->size() < len_tag + len_prefix + len_ttr) throw bad_reply(*i);
-			int pos = i->find("depth");
-			if(pos == std::string::npos) throw bad_reply(*i);
-			
-			url_tiger = i->substr(12, len_prefix + len_ttr);
-			
-			if(sscanf(i->c_str() + pos, "depth=%d", &tiger_depth) != 1) {
-				std::cout << "BAD" << std::endl;
-			}
-			std::cout << "DEPTH: " << tiger_depth << std::endl;
-			std::cout << "URL: " << url_tiger << std::endl;
-		}
-*/
-		
-		if(i->find("Retry-After:") == 0) {
+		} else if(i->find("Retry-After:") == 0) {
 				sscanf(i->c_str(), "Retry-After: %d", &retry_after);
-		}
-		if(i->find("Content-Length:") == 0) {
+		} else if(i->find("Content-Length:") == 0) {
 			if(sscanf(i->c_str(), "Content-Length: %llu", &content_length) != 1) {
 				Terminate(ERROR);
 				return CLOSED;
 			}
-		}
-		if(i->find("X-Queue:") == 0) {
+		} else if(i->find("X-Queue:") == 0) {
 			queued = time(0);
 			status = QUEUED;
 			UpdateQueue(*i);
-		}
-		
-		if(i->find("Content-Range: bytes") == 0) {
+		} else if(i->find("Content-Range: bytes") == 0) {
 			int64 left, right;
 			if(sscanf(i->c_str(), "Content-Range: bytes%*c%llu-%llu/%llu", &left, &right, &total) < 3 || left >= right || total == 0){
 				verb.fix << "Bad reply: " << *i << verb.flush;
@@ -319,6 +292,7 @@ Downloader::status_t Downloader::ProcessReply()
 			//p_download->UpdateFileSize(total);
 		}
 	}
+	
 	switch (reply_code) {
 		case 200: case 206: {
 			if( (task == FILE) && (send_offset != fragment.Offset() || send_length != fragment.Length()) ){
@@ -372,9 +346,9 @@ bool Downloader::BeginRequest()
 	traf_manager.Register(this, SocketType::DOWNLOAD);
 
 	
-	std::string req_object;
+	std::string uri = task == TIGER ? tiger_uri : file_uri;
 	
-	if(task == TIGER) 
+/*	if(task == TIGER) 
 		req_object = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.GetBase32();
 	else {
 		std::string str_hash;
@@ -384,11 +358,12 @@ bool Downloader::BeginRequest()
 		else if(!p_download->GetMD5().IsEmpty()) str_hash = p_download->GetMD5().GetHex();
 
 		req_object = "/uri-res/N2R?urn:sha1:" + str_hash;//p_download->GetSHA1().GetBase32();
-	}
+	}*/
 	
 	
+	assert(!file_uri.empty());
 	std::string req;
-	req += "GET " + req_object + " HTTP/1.1\r\n";
+	req += "GET " + uri + " HTTP/1.1\r\n";
 	req += "Host: " + AddrToStr(address) + "\r\n";
 	req += "Connection: Keep-Alive\r\n";
 	req += "X-Features: g2/1.0\r\n";
@@ -473,6 +448,11 @@ void Downloader::UpdateQueue(const std::string& str)
 		sscanf(i->c_str(), "pollMax=%d", &queue.poll_max);
 	}
 	
+}
+
+bool Downloader::HasTiger()
+{
+	return !tiger_uri.empty();
 }
 
 DownloaderInfo Downloader::GetInfo()

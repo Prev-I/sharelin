@@ -41,7 +41,7 @@ struct DownloadRequest {
 	HashED2K ed2k;
 	HashBP bp;
 	uint64 size;
-	std::string exact_source;
+	std::map <address4, std::string> sources;
 };
 
 
@@ -83,6 +83,7 @@ class Download: protected PartialFile, protected SearchClient{
 		SourceHost();
 		std::vector<address4> hubs;
 		GUID guid;
+		std::string uri;
 	};
 	
 	//bool search_active;
@@ -117,12 +118,13 @@ class Download: protected PartialFile, protected SearchClient{
 	std::string GetName();
 	std::string base_name;
 	std::string exact_source;
-	enum status_t {ACTIVE, SUSPEND, MOVING, FINISHED} status;
+	enum status_t {ACTIVE, SUSPEND, MOVING, FINISHED, VALIDATING} status;
 	void StartSearch();
 	void StopSearch();
 	void SetStatus(status_t s);
 	void OnSearchResult(const SearchResult& result);
 	bool NeedDownloaders();
+	void DoMove();
 	
 	
 public:
@@ -154,7 +156,7 @@ public:
 	void AddHash(const HashMD5& hash);
 	void AddHash(const HashED2K& hash);
 	void AddName(const std::string& str);
-	void AddSource(const address4& addr);
+	void AddSource(const address4& addr, const std::string& uri = "");
 	void AddSource(const address4& addr, const GUID& g, const std::vector<address4>& hubs);
 	void AddBan(const address4& addr);
 	HashSHA1 GetSHA1();

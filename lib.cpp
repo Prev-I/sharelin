@@ -356,7 +356,9 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		FileInfo fi;
 		if(UrnSearch(hash_set, fi)) {
 			hits.push_back(fi);
-			verb.bas << "URN match: " << fi.fullname << verb.flush;
+			verb.bas << "URN match: " << fi.fullname;
+			if(!hash_set.sha1.IsEmpty()) verb.bas << " (" << hash_set.sha1.GetBase32() << ")";
+			verb.bas << verb.flush;
 		}
 	} else {
 		p_cache->Find(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;

@@ -116,7 +116,6 @@ void HubCache::Tic()
 	if(gather_qkeys) {
 		HubSet::index<key_qtime>::type::iterator i;
 /*		count = 6;
-		std::cout << "*************" << std::endl;
 		for(i = get<key_qtime>(cache).begin(); count; count--, i++)
 			std::cout << AddrToStr(i->address) << "   " << i->qtime << std::endl;
 		

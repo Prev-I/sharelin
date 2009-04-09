@@ -75,12 +75,9 @@ private:
 	HashSHA1 sha1;
 	HashTTR ttr;
 	int64 total;
-	std::string file_name;
-	//bool abort;
-	//bool waiting_reply;
 	int retry_after;
-	//DownloadTask mytask;
 	Download* p_download;
+	std::string tiger_uri;
 	Buffer buffer;
 	int queue_pos;
 	address4 address;
@@ -88,6 +85,7 @@ private:
 	bool bw_limit;
 	uint32 last_time;
 	GUID guid;
+	std::string file_uri;
 	std::vector<address4> hubs;
 	Mutex mx;
 	void OnReceive();
@@ -116,6 +114,7 @@ private:
 	
 public:
 	//void Close();
+	bool HasTiger();
 	std::map<int64, int64> GetRanges();
 	int GetStatus();
 	Downloader(Download* p, const address4& addr);
