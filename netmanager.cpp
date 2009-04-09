@@ -45,7 +45,6 @@ NetManager::NetManager()
 //	period_hubhist_clean.Set(5 * 60 * 1000); //5 minutes
 	period_nodeinfo.Set(60 * 1000); //1 minute
 	period_direct.Set(30 * 1000); //30 sec
-	direct = settings.net.direct_able == 1;
 }
 
 void NetManager::DispatchPing()
@@ -114,6 +113,7 @@ void NetManager::UdpSend(const G2Packet& pk, const address4& addr)
 
 bool NetManager::Start()
 {
+	direct = settings.net.direct_able == 1;
 	p_udp->Start();
 }
 
@@ -466,9 +466,11 @@ void NetManager::OnPacketQKA(const G2Packet& qka, RequestSender* p_sender)
 	hub_cache.UpdateQueryKey(queried_address, qkey);
 }
 
-void NetManager::OnPacketPO(const G2Packet& po)
+void NetManager::OnPacketPO(const G2Packet& po, RequestSender* p_sender)
 {
-	if(po.Find(G2_PACKET_PO) != po.packets_end()) {
+	//std::cout << "HERE" << std::endl;
+//	exit(0);
+	if(po.Find(G2_PACKET_RELAY) != po.packets_end() && dynamic_cast<RequestSenderUdp*>(p_sender)) {
 		if(settings.net.direct_able == 0 && !direct) {
 			verb.bas << "We are able to accept UDP" << verb.flush;
 			direct = true;
@@ -496,7 +498,7 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			OnPacketPI(packet, p_sender);
 			break;
 		case G2_PACKET_PO:
-			OnPacketPO(packet);
+			OnPacketPO(packet, p_sender);
 			break;
 		case G2_PACKET_Q2:
 			lib.OnSearch(packet, p_sender);
