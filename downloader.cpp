@@ -329,7 +329,8 @@ Downloader::status_t Downloader::ProcessReply()
 		}
 		break;
 		default:
-			Terminate(ERROR);
+			std::cout << lines[0] << std::endl;
+			Terminate(NOFILE);
 			return CLOSED;
 	}
 	

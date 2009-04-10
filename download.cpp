@@ -46,6 +46,7 @@ extern SearchManager search_manager;
 
 const time_t SEARCH_DURATION = 3 * 60;
 const time_t SEARCH_INTERVAL = 3 * 60;
+const int MAX_FAILURES = 3;
 
 void Download::SetHostMaxDownloaders(const address4& addr, int max)
 {
@@ -210,8 +211,8 @@ Download::SourceHost::SourceHost()
 	downloads = 0;
 	banned = false;
 	try_after = 0;
+	failures = 0;
 }
-
 
 void Download::ConnectSources()
 {
@@ -251,10 +252,14 @@ void Download::AddSource(const SourceHost& src)
 
 void Download::DetachDownloader(Downloader* p)
 {
-	assert(sources[p->Address()].downloads > 0);
-	sources[p->Address()].downloads--;
-	sources[p->Address()].try_after = time(0) + (p->retry_after ? p->retry_after : 180);
-	if(p->retry_after) verb.adv << AddrToStr(p->Address()) << " will retry download in " << p->retry_after << verb.flush;
+	if( p->CloseReason() == Downloader::NOFILE || sources[p->Address()].failures >= MAX_FAILURES) 
+		sources.erase(p->Address());
+	else {
+		assert(sources[p->Address()].downloads > 0);
+		sources[p->Address()].downloads--;
+		sources[p->Address()].try_after = time(0) + (p->retry_after ? p->retry_after : 180);
+		if(p->retry_after) verb.adv << AddrToStr(p->Address()) << " will retry download in " << p->retry_after << verb.flush;
+	}
 	//delete(p);
 }
 
@@ -338,13 +343,17 @@ void Download::Tic()
 			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) {
 				//let's push it
 				assert(sources.find((*i)->Address()) != sources.end());
-				const SourceHost& src = sources[(*i)->Address()];
-				if(!src.hubs.empty()) {
+				SourceHost& src = sources[(*i)->Address()];
+				src.failures++;
+				if(!src.hubs.empty() && src.failures < MAX_FAILURES) {
 					verb.adv << "Failed to connect to " << AddrToStr(src.address) <<
 							" to download file. Pushing." << verb.flush;
 					p_downloadmgr->RequestPush(src.guid, *src.hubs.begin());
 				}
+			} else {
+				sources[(*i)->Address()].failures = 0;
 			}
+			
 			verb.dev << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 			
 			mx_data.Lock();

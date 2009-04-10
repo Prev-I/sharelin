@@ -84,6 +84,7 @@ class Download: protected PartialFile, protected SearchClient{
 		std::vector<address4> hubs;
 		GUID guid;
 		std::string uri;
+		int failures;
 	};
 	
 	//bool search_active;

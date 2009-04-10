@@ -120,8 +120,8 @@ downloadmanager.o: partialfile.h asyncfile.h filemap.h tigertree.h
 downloadmanager.o: searchmanager.h g2packet.h misc.h verbose.h settings.h
 downloadmanager.o: gatekeeper.h netmanager.h link.h
 partialfile.o: verbose.h thread.h settings.h types.h tigertree.h ttr.h
-partialfile.o: tiger.h filemap.h partialfile.h asyncfile.h misc.h download.h
-partialfile.o: period.h hash.h downloader.h asyncsocket.h trafmeter.h
+partialfile.o: tiger.h filemap.h partialfile.h asyncfile.h hash.h misc.h
+partialfile.o: download.h period.h downloader.h asyncsocket.h trafmeter.h
 partialfile.o: buffer.h searchmanager.h g2packet.h
 filemap.o: filemap.h thread.h types.h verbose.h misc.h settings.h
 uploadmanager.o: uploadmanager.h thread.h period.h uploader.h asyncsocket.h
@@ -140,7 +140,10 @@ telnet.o: download.h period.h downloader.h asyncsocket.h trafmeter.h
 telnet.o: partialfile.h asyncfile.h filemap.h tigertree.h uploadmanager.h
 telnet.o: uploader.h lib.h queryhashtable.h sharedcache.h trafmanager.h
 telnet.o: netmanager.h statistics.h
-link.o: misc.h verbose.h thread.h settings.h types.h link.h hash.h
+link.o: misc.h verbose.h thread.h settings.h types.h link.h hash.h download.h
+link.o: period.h downloader.h asyncsocket.h trafmeter.h buffer.h
+link.o: partialfile.h asyncfile.h filemap.h tigertree.h searchmanager.h
+link.o: g2packet.h
 base32.o: base32.h
 tiger.o: tiger.h
 ttr.o: ttr.h tiger.h
