@@ -39,7 +39,8 @@ class DownloadManager {
 	//SourceSearch* p_search;
 	
 public:
-	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
+	std::vector<DownloaderInfo> GetDownloadersInfo();
+	std::vector<DownloadInfo> GetDownloadsInfo();
 	void OnSearchResults(uint id, const std::vector<SearchResult>& results);
 	//uint CreateDownload(const Link& link);
 	uint CreateDownload(DownloadRequest rq);
@@ -48,7 +49,6 @@ public:
 	DownloadManager();
 	//void Detach(uint id);
 	bool GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf);
-	void GetDownloadsInfo(std::vector<DownloadInfo>& vec);
 	void RequestPush(const GUID& guid, const address4& addr);
 	bool CancelDownload(uint id);
 	void Shutdown();

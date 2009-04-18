@@ -66,10 +66,12 @@ G2Node* NetManager::RandomNeighborHub()
 	return hubs[rand()%hubs.size()];
 }
 
-void NetManager::GetNeighborsInfo(std::vector<G2NodeInfo>& vec)
+std::vector<G2NodeInfo> NetManager::GetNeighborsInfo()
 {
-	MLock lock(mx_net);
+	std::vector<G2NodeInfo> vec;
 	std::vector<G2Node*>::iterator i;
+	
+	MLock lock(mx_net);
 	for(i = neighbors.begin(); i != neighbors.end(); i++){
 		G2NodeInfo inf;
 		inf.node_info = (*i)->Info();
@@ -78,6 +80,8 @@ void NetManager::GetNeighborsInfo(std::vector<G2NodeInfo>& vec)
 		inf.handshaking = (*i)->IsHandshaking();
 		vec.push_back(inf);
 	}
+	
+	return vec;
 }
 
 void NetManager::GetNeighbors(std::vector<address4>& vec)

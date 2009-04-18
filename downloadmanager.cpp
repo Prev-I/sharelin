@@ -343,12 +343,14 @@ bool DownloadManager::CancelDownload(uint id)
 		return false;
 }
 
-void DownloadManager::GetDownloadersInfo(std::vector<DownloaderInfo>& vec)
+std::vector<DownloaderInfo> DownloadManager::GetDownloadersInfo()
 {
+	std::vector<DownloaderInfo> vec;	
 	MLock lock(mx);
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
 		i->second->GetDownloadersInfo(vec);
 	}
+	return vec;
 }
 
 void DownloadManager::Start()
@@ -429,12 +431,14 @@ void DownloadManager::Tic()
 	}
 }
 
-void DownloadManager::GetDownloadsInfo(std::vector<DownloadInfo>& vec)
+std::vector<DownloadInfo> DownloadManager::GetDownloadsInfo()
 {
+	std::vector<DownloadInfo> vec;
 	MLock lock(mx);
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
 		vec.push_back(i->second->GetInfo());
 	}
+	return vec;
 }
 
 void DownloadManager::RequestPush(const GUID& guid, const address4& addr)

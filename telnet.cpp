@@ -68,6 +68,12 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		SendString("Queued uploads: " + itos(upload_manager.QueueSize()) + "\r\n");
 		SendString("Bandwidth in: " + itos(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");
 		SendString("Bandwidth out: " + itos(traf_manager.GetAvrOut() / 1024) + "Kbps\r\n");
+		
+/*		std::vector<UploadInfo> inf;
+		upload_manager.GetUploadsInfo(inf);
+		std::string upload_nicks;
+		for(int i = 0; i < inf.size(); i++)
+		SendString("*/
 	}
 	else if (cmd == ui::key_quit) {
 		SendString("Bye\r\n");
@@ -118,8 +124,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	}
 	else if (cmd == ui::key_list) {
 		if(rq.Has(ui::key_neighb)) {
-			std::vector <G2NodeInfo> inf;
-			net_manager.GetNeighborsInfo(inf);
+			std::vector <G2NodeInfo> inf = net_manager.GetNeighborsInfo();
 			SendString("G2 neighbors: \r\n");
 			for(int i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
@@ -134,8 +139,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		}
 		
 		if(rq.Has(ui::key_dl)) {
-			std::vector<DownloadInfo> inf;
-			download_manager.GetDownloadsInfo(inf);
+			std::vector<DownloadInfo> inf (download_manager.GetDownloadsInfo());
 			SendString("Downloads: \r\n");
 			for(int i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
@@ -226,8 +230,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		}
 		
 		if(rq.Has(ui::key_upl)) {
-			std::vector<UploadInfo> inf;
-			upload_manager.GetUploadsInfo(inf);
+			std::vector<UploadInfo> inf(upload_manager.GetUploadsInfo());
 			SendString("Uploads: \r\n");
 			for(int i = 0; i < inf.size(); i++) {
 				std::string s = "   ";

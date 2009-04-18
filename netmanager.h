@@ -64,7 +64,7 @@ protected:
 	
 public:
 	void Dispatch(const G2Packet& pk, NodeType node_type);
-	void GetNeighborsInfo(std::vector<G2NodeInfo>& vec);
+	std::vector<G2NodeInfo> GetNeighborsInfo();
 	void GetNeighbors(std::vector<address4>& vec);
 	void UdpSend(const G2Packet& pk, const address4& addr);
 	NetManager();

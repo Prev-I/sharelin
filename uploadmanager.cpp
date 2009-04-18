@@ -144,13 +144,15 @@ UploadManager::History UploadManager::GetHistory()
 	return history;
 }
 
-void UploadManager::GetUploadsInfo(std::vector<UploadInfo>& vec)
+std::vector<UploadInfo> UploadManager::GetUploadsInfo()
 {
+	std::vector<UploadInfo> vec;
 	MLock lock(mx_net);
 	std::vector<Uploader*>::iterator i;
 	for(i = uploaders.begin(); i != uploaders.end(); i++){
 		vec.push_back((*i)->GetUploadInfo());
 	}
+	return vec;
 }
 
 bool UploadManager::HandleRequest(AsyncSocket* p_askt)

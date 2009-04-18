@@ -51,7 +51,7 @@ private:
 
 public:
 	void AddToHistory(const std::string& fname, int64 size, int32 ip, const std::string& nick);
-	void GetUploadsInfo(std::vector<UploadInfo>& vec);
+	std::vector<UploadInfo> GetUploadsInfo();
 	bool HandleRequest(AsyncSocket* p_askt);
 	UploadManager();
 	void Tic();

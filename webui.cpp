@@ -286,7 +286,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 		SendHtml(LoadTemplate("index")); //frame page
 		return true;
 	}
-	if(cmd == ui::key_home) page += LoadTemplate("home").Get();
+	if(cmd == ui::key_home) page += HtmlHome();
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
 			DownloadRequest dlrq;
@@ -361,9 +361,10 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 			//ShowDownloads();
 			
 		if(!status_only) {
-			page += LoadTemplate("downloads").Get();
-			page += LoadTemplate("downloaders").Get();
-			page += HtmlRecentlyDownloaded();
+			page += HtmlDownloads();
+			//page += LoadTemplate("downloads").Get();
+			//page += LoadTemplate("downloaders").Get();
+			//page += HtmlRecentlyDownloaded();
 		}
 	}
 		
@@ -429,7 +430,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 	}
 		
 	else if(cmd == ui::key_settings) {
-		if(request.IsEmpty()) page += LoadTemplate("settings").Get();
+		if(request.IsEmpty()) page += HtmlSettings();
 		else page += ApplySettings(request);
 	}
 	else if(cmd == ui::key_kill) shutdown = true;
@@ -483,6 +484,7 @@ std::string ApplySettings(const ui::Command& rq)
 
 bool WebUI::Start(int port) 
 {
+	Template::SetRootDir("webui");
 //	LoadTemplates();
 	return UIServer::Start(port);
 }

@@ -12,6 +12,8 @@
 #include <fstream>
 #include "verbose.h"
 
+std::string Template::root_dir;
+
 extern Settings settings;
 extern Verbose verbose;
 extern NetManager net_manager;
@@ -42,7 +44,22 @@ std::string Nobr(const std::string& str);
 void AddHTMLPair(html::Table& tbl, std::string key, std::string val);
 std::string RankedNumber(int64 x);
 //std::string NobrHumanReadable(int64 x);
-bool LoadTemplateChain(const std::string& fname, std::string& out, int deep = 0);
+//bool LoadTemplateChain(const std::string& fname, std::string& out, int deep = 0);
+
+
+std::string SecondWord(const std::string& str)
+{
+	std::string out;
+	int i = 0;
+	while(i < str.size() && str[i] == ' ') i++;
+	while(i < str.size() && str[i] != ' ') i++;
+	while(i < str.size() && str[i] == ' ') i++;
+	int pos = i;
+	while(i < str.size() && str[i] != ' ') i++;
+	if(pos < i) out = str.substr(pos, i - pos);
+	
+	return out;
+}
 
 std::string MakeLink(const std::string& target, const std::string& text)
 {
@@ -52,7 +69,7 @@ std::string MakeLink(const std::string& target, const std::string& text)
 Template LoadTemplate(const std::string& str)
 {
 	Template tpl;
-	const std::string fname = "webui/" + str + ".tpl";
+	const std::string fname = str + ".tpl";
 	if(!tpl.Load(fname))
 		tpl.Set("Can't open template " + fname);
 	
@@ -72,7 +89,7 @@ std::string RankedNumber(int64 x)
 	
 }
 
-std::string FancyColor(bool noreset = true)
+/*std::string FancyColor(bool noreset = true)
 {
 	static uint x = 0;
 	
@@ -81,7 +98,7 @@ std::string FancyColor(bool noreset = true)
 	x++;
 	
 	return x % 2 ? "#FAFAFA" : "#DFDFDF";
-}
+}*/
 
 void AddHTMLPair(html::Table& tbl, std::string key, std::string val)
 {
@@ -155,7 +172,7 @@ bool OnTag(std::string key, std::string& out)
 	key = ToLower(key);
 	if(key == "current_settings") out = KeyCurrentSettings();
 	else if (key == "full_name") out = sharelin_full_name;
-	else if (key == "neighbors") out = KeyNeighbors();
+//	else if (key == "neighbors") out = KeyNeighbors();
 	else if (key == "verbose_history") out = HtmlVerboseHistory();
 	else if (key == "total_downloads") out = itos(download_manager.CountDownloads());
 	else if (key == "total_downloaders") out = itos(download_manager.CountDownloaders());
@@ -261,6 +278,36 @@ bool OnTag(std::string key, std::string& out)
 }
 */
 
+std::string HtmlHome()
+{
+	Template home("home.tpl");
+	home.Set("full_name", sharelin_full_name);
+	home.Set("total_downloads", download_manager.CountDownloads());
+	home.Set("total_uploads", upload_manager.CountUploads());
+	home.Set("total_searches", search_manager.CountUserSearches());
+	home.Set("hr_avr_bw_in", HumanReadable(traf_manager.GetAvrIn()));
+	home.Set("hr_avr_bw_out", HumanReadable(traf_manager.GetAvrOut()));
+
+//	Template row(home.SubTpl("download_row"));
+//	FancyColor color;
+	
+	std::vector <G2NodeInfo> inf(net_manager.GetNeighborsInfo());
+	
+	for(int i = 0; i < inf.size(); i++) {
+//		home.Set("color", color.Get());
+		home.Set("num", i + 1);
+		home.Set("address", AddrToStr(inf[i].node_info.address));
+		
+		if(inf[i].g2mode) home.Set("status", "connected");
+		else if(inf[i].connecting) home.Set("status", "connecting");
+		else if(inf[i].handshaking) home.Set("status", "handshaking");
+		
+//		home.Append("neighbors", row);
+	}
+	
+	return home.Get();
+}
+
 std::string HtmlVerboseHistory()
 {
 	const std::string colorBAS = "#000000";
@@ -292,8 +339,7 @@ std::string HtmlVerboseHistory()
 
 std::string HtmlDownloaders()
 {
-	std::vector<DownloaderInfo> dlrinf;
-	download_manager.GetDownloadersInfo(dlrinf);
+	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
 	
 	html::Table tbl = FancyTable();
 	tbl.width = "100%";
@@ -353,17 +399,17 @@ std::string HtmlDownloaders()
 
 std::string HtmlRecentlyDownloaded()
 {
-	FancyColor(0);
+	FancyColor color;
 	CompletedDownloads dls = download_manager.GetDownloaded();
 	Template tpl = LoadTemplate("recentlydownloaded");
-	tpl.SetValue("fancycolor", FancyColor());
+	tpl.Set("fancycolor", color.Get());
 	Template tpl_row = LoadTemplate("recentlydownloaded_row");
 	
 	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
 		tpl_row.ClearValues();
-		tpl_row.SetValue("fancycolor", FancyColor());
-		tpl_row.SetValue("name", i->first);
-		tpl_row.SetValue("size", HumanReadable(i->second));
+		tpl_row.Set("fancycolor", color.Get());
+		tpl_row.Set("name", i->first);
+		tpl_row.Set("size", HumanReadable(i->second));
 		tpl.Append("items", tpl_row);
 	}
 
@@ -387,25 +433,66 @@ std::string::size_type GetNextTag(const std::string& str, std::string::size_type
 
 std::string HtmlDownloads()
 {
-	std::vector<DownloadInfo> inf;
-	download_manager.GetDownloadsInfo(inf);
+	Template tpl("downloads.tpl");
 	
-	html::Table tbl = FancyTable();
-	tbl.width = "100%";
+	std::vector<DownloadInfo> downloads_info = download_manager.GetDownloadsInfo();
+	tpl.Set("total_downloads", downloads_info.size());
+	for(int i = 0; i < downloads_info.size(); i++) {
+		DownloadInfo inf = downloads_info[i];
+		tpl.Set("download_name", AdaptString(inf.file_name));
+		tpl.Set("download_size", HumanReadable(inf.file_size));
+		tpl.Set("download_rate", itos(inf.avr_in/1024) + "kbps");
+		tpl.Set("sources", inf.total_sources);
+		tpl.Set("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)) + "%");
+		tpl.Set("download_id", inf.id);
+		tpl.Set("dl_paused", inf.paused);
+	}
 	
-	html::Row row;
+	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
+	tpl.Set("total_downloaders", dlrinf.size());
+	for(int i = 0; i < dlrinf.size(); i++) {
+		tpl.Set("address", AddrToStr(dlrinf[i].address));
+		tpl.Set("pushed", dlrinf[i].pushed);
+			
+		std::string stask;
+		DownloaderInfo& inf = dlrinf[i];
+		switch (inf.task) {
+			case DownloaderInfo::CONNECTING:
+				stask = "Connecting";
+				break;
+			case DownloaderInfo::CLOSING:
+				stask = "Closing connection";
+				break;
+			case DownloaderInfo::TIGER:
+				stask = "Getting tiger tree";
+				break;
+			case DownloaderInfo::FILE:
+				stask = AdaptString(inf.file_name);
+				if( !inf.queue_pos && !inf.queue_total) 
+					stask += " (" + itos64(inf.offset) + "-" + itos64(inf.offset + inf.length - 1) + ")";
+			break;
+		};
+		tpl.Set("task", stask);
+	
+		if(inf.queue_pos || inf.queue_total) {
+			std::string squeue;
+			squeue += Nobr("Q " + itos(inf.queue_pos) + " of " + itos(inf.queue_total));
+			tpl.Set("downloader_rate", squeue);
+		}
+		else 
+			tpl.Set("downloader_rate", HumanReadable(inf.avr_in) + "ps");
+	}
 
-	row.Add(LeftCell("Name", true)); Separate(row);
-	row.Add(RightCell("Size", true)); Separate(row);
-	row.Add(RightCell("Sources", true)); Separate(row);
-	row.Add(CenterCell("Rate", true)); Separate(row);
-	row.Add(RightCell("Progress", true)); Separate(row);
-	row.Add(CenterCell("Commands", true));
+	CompletedDownloads dls = download_manager.GetDownloaded();
+	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
+		tpl.Set("recently_name", i->first);
+		tpl.Set("recently_size", HumanReadable(i->second));
+	}
 
-	tbl.Add(row);
-
-	for(int i = 0; i < inf.size(); i++) {
-		row.Clear();
+	return tpl.Get();
+	
+		
+/*		row.Clear();
 		row.Add(html::Link("/dl?info=" + itos(inf[i].id), LeftCell(AdaptString(inf[i].file_name)), html::CENTER)); Separate(row);
 		row.Add(RightCell(HumanReadable(inf[i].file_size))); Separate(row);
 		row.Add(RightCell(itos(inf[i].downloaders) + " (" + itos(inf[i].total_sources) + ")")); Separate(row);
@@ -424,13 +511,13 @@ std::string HtmlDownloads()
 		else
 			cell.Add(html::Link("/dl?stop=" + itos(inf[i].id), "pause"));
 		row.Add(cell);
-		tbl.Add(row);
-	}
+		tbl.Add(row);*/
 	
-	return tbl.Get();
+	
+	//return tpl.Get();
 }
 
-std::string KeyNeighbors()
+/*std::string KeyNeighbors()
 {
 	std::vector <G2NodeInfo> inf;
 	net_manager.GetNeighborsInfo(inf);
@@ -449,7 +536,7 @@ std::string KeyNeighbors()
 	}
 	
 	return tbl.Get();
-}
+}*/
 
 std::string KeyCurrentSettings()
 {
@@ -616,164 +703,131 @@ std::string HtmlDownloadInfo(uint32 id)
 
 std::string HtmlUploads()
 {
-	html::Container cnt;
-	std::vector<UploadInfo> inf;
-	upload_manager.GetUploadsInfo(inf);
-	cnt.Add(html::Header("Uploads (" + itos(inf.size()) + ")", 2, html::CENTER));
+	Template tpl("uploads.tpl");
+	std::vector<UploadInfo> inf = upload_manager.GetUploadsInfo();
+	tpl.Set("total_uploads", inf.size());
 	
-	if(!inf.empty()) {
-		cnt.Add(html::Header("Active", 3, html::CENTER));
-		
-		html::Table tbl = FancyTable();
-		tbl.width = "100%";
-		tbl.border = "0";
-		tbl.spacing = "0";
-		
-		html::Row row;
-		
-		row.Add(LeftCell("File", true)); Separate(row);
-		row.Add(RightCell("Uploaded", true)); Separate(row);
-		row.Add(RightCell("Rate", true)); Separate(row);
-		row.Add(LeftCell("Address", true)); Separate(row);
-		row.Add(LeftCell("Nick", true));
-		
-		tbl.Add(row);
-				
-		for(int i = 0; i < inf.size(); i++) {
-			if(inf[i].queued) continue;
-			
-			row.Clear();
-			
-			row.Add(LeftCell(AdaptString(inf[i].file_name))); Separate(row);
-			row.Add(RightCell(Nobr(HumanReadable(inf[i].size)))); Separate(row);
-			row.Add(RightCell(Nobr(itos(inf[i].avr_out/1024) + "kbps"))); Separate(row);
-			row.Add(LeftCell(IpToStr(inf[i].ip))); Separate(row);
-			row.Add(LeftCell(inf[i].nick)); 
-			
-			tbl.Add(row);
+	for(int i = 0; i < inf.size(); i++) {
+		if(inf[i].queued) {
+			tpl.Set("a_name", AdaptString(inf[i].file_name));
+			tpl.Set("a_size", HumanReadable(inf[i].size));
+			tpl.Set("a_rate", inf[i].avr_out/1024);
+			tpl.Set("a_address", IpToStr(inf[i].ip));
+			tpl.Set("a_nick", inf[i].nick);
+		} else {
+			tpl.Set("q_name", AdaptString(inf[i].file_name));
+			tpl.Set("q_address", IpToStr(inf[i].ip));
+			tpl.Set("q_nick", inf[i].nick);
 		}
-		cnt.Add(tbl);
-
-		cnt.Add(html::LBreak());
-		cnt.Add(html::Header("Queued", 3, html::CENTER));
-		
-		tbl.Clear();
-		row.Clear();
-		
-		row.Add(LeftCell("File", true)); Separate(row);
-		row.Add(LeftCell("Address", true));
-		tbl.Add(row);
-		
-		for(int i = 0; i < inf.size(); i++) {
-			if(!inf[i].queued) continue;
-			//assert(!Trim(inf[i].file_name).empty());
-			//assert(!AdaptString(inf[i].file_name).empty());
-
-			row.Clear();
-			
-			row.Add(LeftCell(AdaptString(inf[i].file_name))); Separate(row);
-			row.Add(LeftCell(IpToStr(inf[i].ip))); 
-			tbl.Add(row);
-		}
-		
-		cnt.Add(tbl);
 	}
-	
+
 	UploadManager::History hist = upload_manager.GetHistory();
-	if(!hist.empty()) {
-		UploadManager::History::iterator it_hist;
-		int64 sum = 0;
-		for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) 
-			sum += it_hist-> size;
-		
-		cnt.Add(html::LBreak());
-		cnt.Add(html::Header("History", 3, html::CENTER));
-		cnt.Add(html::Label("Total uploaded: " + HumanReadable(sum), true, html::CENTER));
-		cnt.Add(html::LBreak());
-		html::Table tbl = FancyTable();
-		tbl.width = "100%";
-		tbl.border = "0";
-		tbl.spacing = "0";
-		
-
-		html::Row row;
-		
-		row.Add(LeftCell("File", true)); Separate(row);
-		row.Add(RightCell("Uploaded", true)); Separate(row);
-		row.Add(LeftCell("Address", true)); Separate(row);
-		row.Add(LeftCell("Nick", true));
-		
-		tbl.Add(row);
-
-		row.Clear();
-		for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) {
-			row.Add(LeftCell(AdaptString(it_hist->file_name))); Separate(row);
-			row.Add(RightCell(HumanReadable(it_hist->size))); Separate(row);
-			row.Add(LeftCell(IpToStr(it_hist->ip))); Separate(row);
-			row.Add(LeftCell(it_hist->nick)); 
-			
-			tbl.Add(row);
-			row.Clear();
-		}
-		
-		cnt.Add(tbl);
+	tpl.Set("total_history", hist.size());
+	UploadManager::History::iterator it_hist;
+	
+	int64 sum = 0;
+	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) 
+		sum += it_hist-> size;
+	tpl.Set("total_size", HumanReadable(sum));
+	
+	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) {
+		tpl.Set("h_name", AdaptString(it_hist->file_name));
+		tpl.Set("h_size", HumanReadable(it_hist->size));
+		tpl.Set("h_address", IpToStr(it_hist->ip));
+		tpl.Set("h_nick", it_hist->nick);
 	}
 	
-	return cnt.Get();
+	return tpl.Get();
 	
+}
+
+std::string HtmlSettings()
+{
+	Template tpl("settings.tpl");
+	tpl.Set("username", settings.general.user_name);
+	tpl.Set("webuiport", settings.net.webui_port);
+	
+	std::string s;
+	IpRanges::iterator ir;
+	for(ir = settings.net.remote_ui_ranges.begin(); 
+			  ir != settings.net.remote_ui_ranges.end(); ir++) {
+		if(ir != settings.net.remote_ui_ranges.begin()) s += ", ";
+		s += IpToStr(ir->first);
+		if(ir->second) s += "-" + IpToStr(ir->second);
+	}
+	tpl.Set("remoteranges", s);
+	
+	tpl.Set("telnetport", settings.net.telnet_port);
+	tpl.Set("statistics", settings.general.stats_file);
+	tpl.Set("listenport", settings.net.listen_port);
+	tpl.Set("directable", settings.net.direct_able);
+	tpl.Set("max_bw_in_kb", settings.net.max_bw_in / 1024);
+	tpl.Set("max_bw_out_kb", settings.net.max_bw_out / 1024);
+	
+	s.clear();
+	for(std::vector<std::string>::iterator i = settings.lib.folders.begin(); 
+			  i != settings.lib.folders.end(); i++) 
+		s += *i + "; ";
+	tpl.Set("share", s);
+	
+	tpl.Set("complete", settings.general.complete_folder);
+	tpl.Set("incomplete", settings.general.incomplete_folder);
+	tpl.Set("maxhubs", settings.net.max_hubs);
+	tpl.Set("uploadsperhost", settings.net.uploads_per_host);
+	tpl.Set("maxuploads", settings.net.max_uploads);
+	tpl.Set("queuesize", settings.net.queue_size);
+	tpl.Set("maxdownloads", settings.net.max_downloads);
+	tpl.Set("hashrate", settings.lib.hash_rate);
+	
+	return tpl.Get();
 }
 
 std::string HtmlSearches()
 {
-	FancyColor(0);
-	Template tpl_searches = LoadTemplate("searches");
-	tpl_searches.SetValue("fancycolor", FancyColor());
-	
-	Template tpl_row = LoadTemplate("searches_row");
-	
+	Template tpl("searches.tpl");
 	SearchDescriptor descr;
 	SearchStatus stat;
 	std::set<ID> ids = search_manager.UserSearches();
-	tpl_searches.SetValue("items", "");
+	tpl.Set("total_searches", ids.size());
+	
 	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
-		tpl_row.ClearValues();
-		tpl_row.SetValue("fancycolor", FancyColor());
 		ID id = *i;
 		if(!search_manager.GetUserSearch(id, &descr, &stat, 0)) continue;
-		tpl_row.SetValue("id", id);
+		tpl.Set("id", id);
 		
 		std::string str_criteria = Trim(descr.dn);
 		if(descr.min) str_criteria += ", Min: " + HumanReadable(descr.min);
 		if(descr.max && descr.max != INFINITY) 
 			str_criteria += ", Max: " + HumanReadable(descr.max);
-		tpl_row.SetValue("name", str_criteria);
+		tpl.Set("criteria", str_criteria);
 		
 		//row.Add(html::Link("/srch?show=" + itos(id), str_criteria, html::LEFT));
 		//Separate(row);		
 		
-		if(stat.active) tpl_row.SetValue("time", 0);
-		else tpl_row.SetValue("time", 0);
+		//if(stat.active) tpl_row.Set("time", 0);
+		//else tpl_row.Set("time", 0);
 	
-		tpl_row.SetValue("hits", stat.hits);
+		tpl.Set("hits", stat.hits);
+		tpl.Set("active", stat.active);
 		//row.Add(RightCell(itos(stat.hits))); Separate(row);
 	
-		if(stat.active) tpl_row.SetValue("status", "Active");
-		else tpl_row.SetValue("status", "Finished");
 		
+//		if(stat.active) tpl_row.Set("status", "Active");
+//		else tpl_row.Set("status", "Finished");
+		tpl.Set("id", id);
 		
-		html::Cell cell;
+/*		html::Cell cell;
 			cell.align = html::CENTER;
 		if(stat.active) tpl_row.Append("commands", MakeLink("/srch?stop=" + itos(id), "stop"));
 		else tpl_row.Append("commands", MakeLink("/srch?resume=" + itos(id), "resume"));
 		tpl_row.Append("commands", "&nbsp;&nbsp;");
 		tpl_row.Append("commands", MakeLink("/srch?del=" + itos(id), "remove"));
 		
-		//std::cout << tpl_row.Get() << std::endl;
 		
-		tpl_searches.Append("items", tpl_row);
+		tpl_searches.Append("items", tpl_row);*/
 	}
 	
-	return tpl_searches.Get();
+	return tpl.Get();
 	
 	
 /*	html::Container cnt;
@@ -867,13 +921,15 @@ void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 
 std::string HtmlSearchResults(ID id)
 {
+	Template tpl("results.tpl");
+	
 	SearchResults results;
 	if(!search_manager.GetUserSearch(id, 0, 0, &results)) return "Bad search ID";
 	
 	ResultGroups groups;
 	MakeResultGroups(results, groups);
 	
-	html::Table tbl = FancyTable();
+/*	html::Table tbl = FancyTable();
 	tbl.spacing = "0";
 	tbl.width = "100%";
 	tbl.border = "0";
@@ -885,8 +941,10 @@ std::string HtmlSearchResults(ID id)
 		
 	tbl.Add(row);
 	row.Clear();
-	
+*/	
+	Template group("resultsgroup.tpl");
 	for(ResultGroups::reverse_iterator i = groups.rbegin(); i != groups.rend(); i++) {
+		group.ClearValues();
 		//row.Add(html::Link("/dl?srch=" + itos(id) + "&id=" + itos(i->second.id), 
 		//			AdaptString(i->second.hit.dn), html::LEFT));
 		html::Container cnt;
@@ -896,13 +954,17 @@ std::string HtmlSearchResults(ID id)
 		for(std::map<std::string, ID>::iterator itn = i->second.names.begin(); itn != i->second.names.end(); itn++) {
 			assert(!itn->first.empty());
 			assert(!AdaptString(itn->first).empty());
-			
-			cnt.Add(html::Link("/dl?srch=" + itos(id) + "&id=" + itos(itn->second), 
-					AdaptString(itn->first), html::LEFT, "status"));
+			group.Set("sid", id);
+			group.Set("rid", itn->second);
+			group.Set("name", AdaptString(itn->first));
+			//cnt.Add(html::Link("/dl?srch=" + itos(id) + "&id=" + itos(itn->second), 
+			//		AdaptString(itn->first), html::LEFT, "status"));
 			
 		}
-		
-		row.Add(cnt.Get());
+		tpl.Set("name", group);
+		tpl.Set("size", HumanReadable(i->second.hit.size));
+		tpl.Set("sources", i->first);
+/*		row.Add(cnt.Get());
 		
 		Separate(row);
 			
@@ -911,48 +973,50 @@ std::string HtmlSearchResults(ID id)
 		row.Add(RightCell(itos(i->first)));
 			
 		tbl.Add(row);
-		row.Clear();
+		row.Clear();*/
 	}
 		
-	return tbl.Get();
+	return tpl.Get();
 }
 
-void Template::Set(const std::string& s)
+void Template::Set(const std::string& text_)
 {
-	tpl = s;
+	lines.clear();
+	lines.push_back(text_);
 }
 
-bool LoadTemplateChain(const std::string& fname, std::string& out, int deep)
+bool Template::LoadChain(const std::string& name, int deep)
 {
 	if(deep > MAX_DEEP) return false;
 	
-	std::ifstream f(fname.c_str());
-	std::string line;
+	std::ifstream f((root_dir + name).c_str());
+	if(!f.good()) return false;
 	
-	if(!f) return false;
+	std::string line;
 	while(std::getline(f, line)) {
-		std::string tag;
-		std::string::size_type pos = 0;
-		while((pos = GetNextTag(line, pos, tag)) != std::string::npos) {
-			if(ToLower(tag).find("tpl:") != std::string::npos) {
-				std::string tmp;
-				if(LoadTemplateChain(tag.substr(tag.find(":") + 1), tmp), deep + 1)
-					line.replace(pos, 4 + tag.size(), tmp);
+		line = Trim(line);
+		if(LeftMatch(line, "#include ")) {
+			if(!LoadChain(Trim(line.substr(line.find(' '))), deep + 1)) {
+				line = "Error: " + line;
+				break;
 			}
-			pos++;
 		}
-		
-		out += line + "\n";
-		if(out.size() > MAX_TEMPLATE_SIZE) 
-			  return false;
+		else lines.push_back(line);
 	}
 	
 	return true;
+	
+	
+}
+
+void Template::SetRootDir(const std::string& dir)
+{
+	root_dir = dir + "/";
 }
 
 bool Template::Load(const std::string& fname)
 {
-	return LoadTemplateChain(fname, tpl);
+	return LoadChain(fname);
 /*	std::ifstream f(fname.c_str());
 	std::string line;
 	
@@ -982,24 +1046,30 @@ bool Template::Load(const std::string& fname)
 	*/
 }
 
-void Template::SetValue(const std::string& key, const std::string& value)
+void Template::Set(const std::string& key, const std::string& value)
 {
-	values[key] = value;
+	values[key].push_back(value);
 }
 
-void Template::SetValue(const std::string& key, int value)
+void Template::Set(const std::string& key, int value)
 {
-	values[key] = itos(value);
+	Set(key, itos(value));
+}
+
+void Template::Set(const std::string& key, const Template& tpl)
+{
+	Set(key, tpl.Get());
 }
 
 void Template::Append(const std::string& key, const std::string& value)
 {
-	values[key] += value;
+//	values[key] += value;
 }
 
 void Template::Append(const std::string& key, const Template& tpl)
 {
-	Append(key, tpl.Get());
+	
+//	Append(key, tpl.Get());
 }
 
 void Template::ClearValues()
@@ -1007,11 +1077,322 @@ void Template::ClearValues()
 	values.clear();
 }
 
-std::string Template::Get(int deep) const
+std::string Template::OnLine(const std::string& str) const
 {
-	if(deep > MAX_DEEP) return "FIXME: template error - deep substituting";
+
+	std::string out;
+	std::string::size_type offset = 0;
+	while(offset < str.size()) {
+		std::string::size_type pos = str.find("$", offset);
+		
+		if(pos == std::string::npos || pos + 1 == str.size()) {
+			out += str.substr(offset);
+			break;
+		}
+		
+		if(pos > offset) out += str.substr(offset, pos - offset);
+		
+		//go to the end of var
+		int i;
+		for(i = pos + 1; i < str.size() && (str[i] == '_' || isalpha(str[i])); i++);
+		
+		std::string name = str.substr(pos + 1, i - pos - 1);
+		
+		if(i < str.size() && str[i] == ' ') i++; //if we are on space, let's eat one
+		
+		offset = i;
+		
+		//substituting
+		if(name == "FANCY") {
+			out += color.Get();
+		}
+		else {
+			std::string val;
+			GetValue(name, val);
+			out += val;
+		}
+	}
+	return out;
+}
+
+/*std::string Template::ReadBlock(std::stringstream& s, const std::string& begin, const std::string& end) const
+{
+	std::string line;
+	std::string block;
+	int balance = 1;
 	
-	const std::string str_begin = "##";
+	while(getline(s, line)) {
+		line = Trim(line);
+		if(LeftMatch(line, begin)) balance++;
+		else if(LeftMatch(line, end)) {
+			balance--;
+			if(balance == 0) break;
+		}
+		block += line + '\n';
+	}
+	
+	return balance ? begin + " without " + end : block;
+}*/
+
+/*std::string Template::OnForeach(std::stringstream& s) const
+{
+	
+	int old_index = for_index;
+	Status old_status = status;
+	std::string block = ReadBlock(s, "#foreach", "#endfor");
+	std::string out;
+	status = GOOD;
+	while(status == GOOD) {
+		std::cout << for_index << std::endl;
+		std::string tmp = OnText(block);
+		if(status == GOOD || status == END_OF_ARRAY) out += tmp + '\n';
+		for_index++;
+	}
+	for_index = old_index;
+	status = old_status;
+	return out;
+	
+}*/
+
+bool Template::GetValue(const std::string& key, std::string& val) const
+{
+	std::map <std::string, Val>::const_iterator v = values.find(key);
+	if(v != values.end()) {
+		if(array_index < v->second.size()) val = v->second[array_index];
+		else {
+			throw out_of_range();
+//			val = "Error. Out of range: " + key;
+//			end_of_array = true;
+//			return false;
+		}
+		
+		if(array_index == v->second.size() - 1) end_of_array = true;
+	}
+	else {
+			throw out_of_range();
+		//val = "Error. Not defined: " + key;
+//		end_of_array = true;
+		return false;
+	}
+	
+	return true;
+}
+
+/*std::string Template::OnIf(std::stringstream& s, const std::string& str) const
+{
+//if $var
+//if $var = val
+	std::string block_if;
+	std::string block_else;
+	std::string line;
+	int balance = 1;
+	bool flag_if = true;
+	while(std::getline(s, line)) {
+		line = Trim(line);
+		if(line == "#endif") balance--;
+		else if(LeftMatch(line, "#if")) balance++;
+		else if(line == "#else") {
+			flag_if = false;
+			continue;
+		}
+		if(balance == 0) break;
+		if(flag_if) block_if += line + '\n';
+		else block_else += line + '\n';
+	}
+	
+	std::string::size_type eq = str.find('=');
+	std::string::size_type var_pos = str.find('$');
+	if(str.size() < 6 || eq == std::string::npos || var_pos >= eq) return "Expression: " + str;
+	std::string var = Trim(str.substr(var_pos + 1, eq - var_pos - 1));
+	std::string val = Trim(str.substr(eq + 1));
+	if(var.empty() || val.empty()) return "Expression: " + str;
+	
+	std::string tmp;
+	if(GetValue(var, tmp)) {
+		if(tmp == val)	return OnText(block_if);
+		else return OnText(block_else);
+	}
+	else return "unknown identifier: " + str;
+}
+*/
+/*std::string Template::OnText(const std::string& str) const
+{
+	std::string out;
+	std::stringstream s(str);
+	std::string line;
+	while(std::getline(s, line)) {
+		line = Trim(line);
+		if(line == "#foreach") out += OnForeach(s);
+		else if(LeftMatch(line, "#if")) out += OnIf(s, line);
+		else if(line == "#fancy" || line == "#fancy dark") color.Reset(true);
+		else if(line == "#fancy light") color.Reset(false);
+		else out += OnLine(line);
+		if(status == ARRAY_RANGE) 
+			return "Error: out of range. " + line + '\n';
+		
+		out += '\n';
+	}
+	return out;
+}*/
+
+bool Template::Evaluate(std::string expr) const
+{
+	//Forms:
+	//#var
+	//#var @ val:=const
+	
+	std::string var, val, op, varval;
+	std::string::size_type i = 0, offset = 0;
+	expr = Trim(expr);
+	while(i < expr.size() && (isalnum(expr[i]) || expr[i] == '_' || expr[i] == '$')) i++;
+	if(i < 2) throw bad_expression(expr, "Error");
+	var = expr.substr(1, i-1);
+	while(i < expr.size() && expr[i] == ' ') i++; //spaces eater;
+	offset = i;
+	while(i < expr.size() && !(isalnum(expr[i]) || expr[i] == ' ' || expr[i] == '_')) i++;
+	if(offset != expr.size()) op = expr.substr(offset, i - offset);
+	while(i < expr.size() && expr[i] == ' ') i++; //spaces eater;
+	if(i < expr.size()) val = expr.substr(i);
+	
+	if(var.empty() || !GetValue(var, varval))
+		throw bad_expression(expr, varval);
+	
+	if(op.empty() && val.empty()) { //bool evaluation
+		if(GetValue(var, val)) {
+			return !val.empty() && val != "0";
+		}
+		else throw bad_expression(expr, val);
+	}
+	else {
+		if(op.empty() || val.empty()) throw bad_expression(expr, "Missing operator or right-hand operand");
+		if(op == "=") return varval == val;
+		else if(op == "!=") return varval != val;
+		else throw bad_expression(expr, "Bad operator");
+	}
+	return false;
+}
+
+std::string Template::Get() const
+{
+	const int no_for = -1;
+	std::string out;
+	int for_index = no_for;
+	array_index = 0;
+	std::string for_buf;
+	for(int i = 0; i < lines.size(); i++) {
+		const std::string& line = lines[i];
+		if(line == "#foreach"){
+			if(for_index == no_for) {
+				//end_of_array = false;
+				array_index = 0;
+				for_index = i;
+				for_buf.clear();
+			}
+			else {
+				out += "Error: nested #foreach. Line: " + itos(i) + '\n';
+			}
+		}
+		else if(line == "#endfor") {
+			out += for_buf;
+			for_buf.clear();
+			array_index++;
+			i = for_index;
+/*			if(!end_of_array) {
+				i = for_index;
+				array_index++;
+			}
+			else {
+				for_index = no_for;
+				array_index = 0;
+				out += for_buf;
+			}
+			*/
+		}
+		else if(LeftMatch(line, "#if") || LeftMatch(line, "#else")) {
+			if(LeftMatch(line, "#if")) {
+				try{ 
+					if(Evaluate(line.substr(3))) continue; //Go into IF
+				} catch (bad_expression reason) {
+					return reason.msg;
+				}
+			}
+//			else {//skip to either #else or #endif
+				int balance = 0;
+				i++;
+				for(; i < lines.size(); i++) {
+					if(LeftMatch(lines[i], "#if")) balance++;
+					else if (lines[i] == "#endif") {
+						if(balance == 0) break;
+						balance--;
+					}
+					else if (lines[i] == "#else" && balance == 0)
+						break;
+				}
+//			}
+		}
+		else if(line == "#fancy" || line == "#fancy dark") color.Reset(true);
+		else if(line == "#fancy light") color.Reset(false);
+		else if(line == "#endif") continue;
+		else {
+			try{
+				if(for_index == no_for) out += OnLine(line);
+				else for_buf += OnLine(line);
+			}catch (out_of_range) {
+				if(for_index != no_for) {
+					while(i < lines.size() && lines[i] != "#endfor") i++;
+					array_index = 0;
+					for_index = no_for;
+				}
+				else {
+					out += "Error: out of range (" + line + ")\n";
+				}
+				
+			}
+		}
+		//if(status == ARRAY_RANGE) 
+		//	return "Error: out of range. " + line + '\n';
+		
+		out += '\n';		
+	}
+	return out;
+/*	std::string out;
+	std::stringstream s(text);
+	std::string line;
+	int lnum = 0;
+	while(std::getline(s, line)) {
+		for_index = 0;
+		line = Trim(line);
+		++lnum;
+		if(line == "#foreach") {
+			std::string for_block;
+			while(std::getline(s, line)) {
+				line = Trim(line);
+				++lnum;
+				if(line  == "#endfor") break;
+				for_block += line + '\n';
+			}
+			do {
+				std::string tmp = OnText(for_block);
+				for_index++;
+				if(status == GOOD || status == END_OF_ARRAY)
+					out += tmp;
+			}while(status == GOOD);
+		}
+		else if(line == "#fancy" || line == "#fancy dark")
+			color.Reset(true);
+		else if(line == "#fancy light")
+			color.Reset(false);
+		else {
+			out += OnText(line);
+			//std::string tmp;
+			
+			//if(OnText(line, tmp)) out += tmp;
+			//else out += "error processing line: " + itos(lnum) + '\n';
+		}
+	}
+	return out;*/
+}	
+/*	const std::string str_begin = "##";
 	const std::string str_end = 	"##";
 	std::string ret = tpl;
 	
@@ -1040,8 +1421,8 @@ std::string Template::Get(int deep) const
 		pos_begin = ret.find(str_begin, pos_begin + 1);
 	}
 	
-	return ret;
-}
+	return ret;*/
+
 	
 /*Template GetTemplate(const std::string& str)
 {
@@ -1056,7 +1437,7 @@ std::string Template::Get(int deep) const
 Template::Template(const std::string& fname)
 {
 	if(!Load(fname))
-		tpl = "Failed to load template: " + fname;
+		Set("Failed to load template: " + fname);
 }
 
 /*void LoadTemplates()
@@ -1071,10 +1452,19 @@ Template::Template(const std::string& fname)
 			if(tpl.Load(*i)) {
 				std::string fname = i->substr(0, pos);
 				if(fname.find("/")) fname.erase(0, fname.find_last_of("/") + 1);
-				std::cout << ToLower(fname) << std::endl;
 				templates[ToLower(fname)] = tpl;
 				verbose.Print("Loaded web template: " + *i);
 			}
 		}
 	}
+}*/
+
+/*Template Template::SubTpl(const std::string& name)
+{
+	Template tpl;
+	std::map <std::string, std::string>::const_iterator v = defs.find(name);
+	if(v != defs.end()) 
+		tpl.Set(v->second);
+	
+	return tpl;
 }*/

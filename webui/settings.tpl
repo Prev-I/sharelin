@@ -10,7 +10,7 @@
 			User name
 		</td>
 		<td>
-<INPUT type="text" value = "##username##" class="texta" name="username" size="15" maxlen="50">
+<INPUT type="text" value = "$username" class="texta" name="username" size="15" maxlen="50">
 		</td>
 	</tr>
 
@@ -19,7 +19,7 @@
 			Web UI port*
 		</td>
 		<td>
-<INPUT type="text" value = "##webuiport##" class="texta" name="webuiport" size="15" maxlen="50">
+<INPUT type="text" value = "$webuiport" class="texta" name="webuiport" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>
@@ -29,7 +29,7 @@
 			Remote UI allowed ip
 		</td>
 		<td>
-<INPUT type="text" value = "##remoteranges##" class="texta" name="remoteranges" size="50" maxlen="250">
+<INPUT type="text" value = "$remoteranges" class="texta" name="remoteranges" size="50" maxlen="250">
 		</td>
 	</tr>
 
@@ -38,7 +38,7 @@
 			Telnet port*
 		</td>
 		<td>
-<INPUT type="text" value = "##telnetport##" class="texta" name="telnet_port" size="15" maxlen="50">
+<INPUT type="text" value = "$telnetport" class="texta" name="telnet_port" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>
@@ -48,7 +48,7 @@
 			Statistics file*
 		</td>
 		<td>
-<INPUT type="text" value = "##statistics##" class="texta" name="statistics" size="15" maxlen="50">
+<INPUT type="text" value = "$statistics" class="texta" name="statistics" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>
@@ -60,7 +60,7 @@
 			Listen port*
 		</td>
 		<td>
-<INPUT type="text" value = "##listenport##" class="texta" name="listenport" size="15" maxlen="50">
+<INPUT type="text" value = "$listenport" class="texta" name="listenport" size="15" maxlen="50">
 		</td>
 	</tr>
 	
@@ -69,7 +69,7 @@
 			Direct connection*
 		</td>
 		<td>
-<INPUT type="text" value = "##directable##" class="texta" name="directable" size="15" maxlen="50">
+<INPUT type="text" value = "$directable" class="texta" name="directable" size="15" maxlen="50">
 <i><b>0</b> - auto, <b>1</b> - enabled, <b>2</b> - disabled</i>
 		</td>
 	</tr>
@@ -79,7 +79,7 @@
 			Max bandwidth in
 		</td>
 		<td>
-<INPUT type="text" value = "##max_bw_in_kb##" class="texta" name="maxbwin" size="15" maxlen="50">
+<INPUT type="text" value = "$max_bw_in_kb" class="texta" name="maxbwin" size="15" maxlen="50">
 <i>kbps</i>
 		</td>
 	</tr>
@@ -89,7 +89,7 @@
 			Max bandwidth out
 		</td>
 		<td>
-<INPUT type="text" value = "##max_bw_out_kb##" class="texta" name="maxbwout" size="15" maxlen="50"> 
+<INPUT type="text" value = "$max_bw_out_kb" class="texta" name="maxbwout" size="15" maxlen="50"> 
 <i>kbps</i>
 		</td>
 	</tr>
@@ -102,7 +102,7 @@
 			Shared folders*
 		</td>
 		<td>
-<INPUT type="text" value = "##share##" class="texta" name="share" size="50" maxlen="250">
+<INPUT type="text" value = "$share" class="texta" name="share" size="50" maxlen="250">
 <i>use '<b>;</b>' to separate folders</i>
 		</td>
 	</tr>
@@ -112,7 +112,7 @@
 			Folder for complete files*
 		</td>
 		<td>
-<INPUT type="text" value = "##complete##" class="texta" name="complete" size="50" maxlen="250">
+<INPUT type="text" value = "$complete" class="texta" name="complete" size="50" maxlen="250">
 		</td>
 	</tr>
 	
@@ -121,7 +121,7 @@
 			Folder for incomplete files*
 		</td>
 		<td>
-<INPUT type="text" value = "##incomplete##" class="texta" name="incomplete" size="50" maxlen="250">
+<INPUT type="text" value = "$incomplete" class="texta" name="incomplete" size="50" maxlen="250">
 		</td>
 	</tr>
 
@@ -132,7 +132,7 @@
 			Max hubs
 		</td>
 		<td>
-<INPUT type="text" value = "##maxhubs##" class="texta" name="maxhubs" size="15" maxlen="3">
+<INPUT type="text" value = "$maxhubs" class="texta" name="maxhubs" size="15" maxlen="3">
 		</td>
 	</tr>
 	
@@ -142,7 +142,7 @@
 			Uploads per host
 		</td>
 		<td>
-<INPUT type="text" value = "##uploadsperhost##" class="texta" name="uploadsperhost" size="15" maxlen="50">
+<INPUT type="text" value = "$uploadsperhost" class="texta" name="uploadsperhost" size="15" maxlen="50">
 		</td>
 	</tr>
 	
@@ -151,7 +151,7 @@
 			Max concurrent uploads
 		</td>
 		<td>
-<INPUT type="text" value = "##maxuploads##" class="texta" name="maxuploads" size="15" maxlen="50">
+<INPUT type="text" value = "$maxuploads" class="texta" name="maxuploads" size="15" maxlen="50">
 		</td>
 	</tr>
 
@@ -160,7 +160,7 @@
 			Upload queue size
 		</td>
 		<td>
-<INPUT type="text" value = "##queuesize##" class="texta" name="queuesize" size="15" maxlen="50">
+<INPUT type="text" value = "$queuesize" class="texta" name="queuesize" size="15" maxlen="50">
 		</td>
 	</tr>
 	
@@ -169,7 +169,7 @@
 			Max concurrent downloads
 		</td>
 		<td>
-<INPUT type="text" value = "##maxdownloads##" class="texta" name="maxdownloads" size="15" maxlen="50">
+<INPUT type="text" value = "$maxdownloads" class="texta" name="maxdownloads" size="15" maxlen="50">
 		</td>
 	</tr>
 	
@@ -178,7 +178,7 @@
 			Hashing rate
 		</td>
 		<td>
-<INPUT type="text" value = "##hashrate##" class="texta" name="hashrate" size="15" maxlen="50">
+<INPUT type="text" value = "$hashrate" class="texta" name="hashrate" size="15" maxlen="50">
 <i>Mbps, 1 is lowest rate, 0 to disable limiting</i>
 		</td>
 	</tr>
