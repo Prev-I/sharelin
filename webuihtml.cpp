@@ -2,7 +2,6 @@
 #include "settings.h"
 #include "misc.h"
 #include "netmanager.h"
-#include "html.h"
 #include "download.h"
 #include "downloadmanager.h"
 #include "uploadmanager.h"
@@ -11,8 +10,8 @@
 #include <map>
 #include <fstream>
 #include "verbose.h"
-
-std::string Template::root_dir;
+#include "webtemplate.h"
+#include "link.h"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -21,9 +20,19 @@ extern DownloadManager download_manager;
 extern UploadManager upload_manager;
 extern SearchManager search_manager;
 extern TrafManager traf_manager;
+extern bool shutdown;
 
-const int MAX_DEEP = 10;
-const int MAX_TEMPLATE_SIZE = 120 * 1024;
+
+std::string HtmlHome();
+std::string HtmlDownloads();
+std::string HtmlDownloadInfo(ID id);
+std::string HtmlUploads();
+std::string HtmlSearches();
+std::string HtmlSearchResults(ID id);
+std::string HtmlLog();
+std::string HtmlSettings();
+std::string GetTemplate(const std::string& name);
+std::string ApplySettings(const ui::Command& rq);
 
 struct SearchResultGroup: public SearchResult {
 	SearchResultGroup() {}
@@ -58,10 +67,215 @@ std::string AdaptString(std::string str)
 	
 	return str;
 }
+
 std::string GetTemplate(const std::string& name)
 {
 	Template tpl(name);
 	return tpl.Get();
+}
+
+std::string ApplySettings(const ui::Command& rq)
+{
+	//cloning settings
+	Settings st = settings;
+	
+	std::string out;
+	
+	//adding what we can from request
+	std::map <std::string, std::string>::const_iterator i;
+	for(i = rq.parameters.begin(); i != rq.parameters.end(); i++) {
+		try {
+			st.Set(i->first, DecodeURL(i->second));
+		}
+		catch (opt::error) {
+			out += "Bad value: " + i->second + "<br>";
+		}
+	}
+	
+	st.Save(config_file);
+	
+	out += "Settings saved";
+	
+	//applying some settings
+	settings.general.user_name = st.general.user_name;
+	settings.net.max_hubs = st.net.max_hubs;
+	settings.net.max_bw_in = st.net.max_bw_in;
+	settings.net.max_bw_out = st.net.max_bw_out;
+	settings.net.max_uploads = st.net.max_uploads;
+	settings.net.max_downloads = st.net.max_downloads;
+	settings.net.queue_size = st.net.queue_size;
+	settings.net.uploads_per_host = st.net.uploads_per_host;
+	settings.net.remote_ui_ranges = st.net.remote_ui_ranges;
+	settings.lib.hash_rate = st.lib.hash_rate;
+	
+	return out;
+}
+
+bool HandleCommand(const ui::Command& request, std::string& out)
+{
+//	std::cout << "COMMAND: " << request.Command() << std::endl;
+	bool status_only = false;
+	
+	std::string page = GetTemplate("header.tpl");
+	const std::string cmd = request.GetCommand();
+	if(cmd == ui::key_none) {
+		out = GetTemplate("index.tpl"); //frame page
+		return true;
+	}
+	if(cmd == ui::key_home) page += HtmlHome();
+	else if (cmd == ui::key_dl) {
+		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
+			DownloadRequest dlrq;
+			status_only = true;
+			uint id = 0;
+			if(request.Has(ui::key_link)) {
+				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
+					std::string msg = "Adding link.";
+					
+					msg += " Name: " + dlrq.base_name;
+					
+					if(!dlrq.sha1.IsEmpty()) 
+						msg += " SHA1: " + dlrq.sha1.GetBase32();
+					if(!dlrq.md5.IsEmpty()) 
+						msg += " MD5: " + dlrq.md5.GetHex();
+					if(!dlrq.ttr.IsEmpty()) 
+						msg += " TTR: " + dlrq.ttr.GetBase32();
+					if(!dlrq.ed2k.IsEmpty()) 
+						msg += " ED2K: " + dlrq.ed2k.GetHex();
+					
+					msg += " Size: " + itos64(dlrq.size);
+					page += msg;
+					id = download_manager.CreateDownload(dlrq);
+				}
+				else 
+					page += "Can't parse link";
+			}
+			else {
+				SearchResult search_result;
+				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
+					QueryHit hit = search_result.hit;
+					dlrq.base_name = hit.dn;
+					dlrq.sha1 = hit.sha1;
+					dlrq.md5 = hit.md5;
+					dlrq.ttr = hit.ttr;
+					dlrq.ed2k = hit.ed2k;
+					dlrq.bp = hit.bp;
+					dlrq.size = hit.size;
+					id = download_manager.CreateDownload(dlrq);
+					
+				}
+			}
+			
+			if(id > 0) 
+				page += "New download created. ID: " + itos(id);
+			else
+				page += "Can't create download";
+		}
+			
+		if(request.Has(ui::key_stop)) {
+			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
+				page += "Can't pause download: " + itos(request.GetInt(ui::key_stop));
+		}
+		
+		if(request.Has(ui::key_resume)) {
+			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
+				page += "Can't start download: " + itos(request.GetInt(ui::key_resume));
+		}
+		
+		
+		if(request.Has(ui::key_info)) {
+			page += HtmlDownloadInfo(request.GetInt(ui::key_info));
+		}
+		
+		if(request.Has(ui::key_del)) {
+			if(download_manager.CancelDownload(request.GetInt(ui::key_del))) 
+				page += "Download removed";
+			else
+				page += "Can't remove download";
+		}
+			
+			//ShowDownloads();
+			
+		if(!status_only) {
+			page += HtmlDownloads();
+		}
+	}
+		
+	else if (cmd == ui::key_upl) page += HtmlUploads();
+	else if (cmd == ui::key_log) page += HtmlLog();
+	else if (cmd == ui::key_srch) {
+		if(request.Has(ui::key_show)) 
+			page += HtmlSearchResults(request.GetInt(ui::key_show));
+		else if(request.Has(ui::key_dn)) {
+			SearchDescriptor descr;
+			
+			std::set<std::string> keywords;
+			ExtractKeywords(ToLower(request.GetString(ui::key_dn)), keywords);
+
+			for(std::set<std::string>::iterator j = keywords.begin(); j != keywords.end(); j++)
+				descr.dn += *j + " ";
+
+			if (request.Has(ui::key_min)) 
+				descr.min = GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
+			if (request.Has(ui::key_max)) 
+				descr.max = GetSizeValue(ToLower(request.GetString(ui::key_max)).c_str());
+
+			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
+			
+			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0) {	
+				page += "Created search. ID: " + 
+						itos(search_manager.Create(descr));
+			}
+			else 
+				page += "Can't create search"; 
+		} 
+		else if(request.Has(ui::key_del)) {
+			int id = request.GetInt(ui::key_del);
+			GUID guid;
+			if(search_manager.Remove(id))
+				page += "Search " + itos(id) + " deleted.";
+			else
+				page += "Can't remove search " + itos(id);
+	
+		}	
+		else if(request.Has(ui::key_stop)) {
+			int id = request.GetInt(ui::key_stop);
+			GUID guid;
+			if(search_manager.Stop(id))
+				page += "Search " + itos(id) + " stopped.";
+			else
+				page += "Can't stop search " + itos(id);
+	
+		}
+		
+		else if(request.Has(ui::key_resume)) {
+			int id = request.GetInt(ui::key_resume);
+			GUID guid;
+			if(search_manager.Resume(id))
+				page += "Search " + itos(id) + " resumed.";
+			else
+				page += "Can't resume search " + itos(id);
+	
+		}
+		else page += GetTemplate("searchform.tpl");
+			
+		page += HtmlSearches();			
+	}
+		
+	else if(cmd == ui::key_settings) {
+		if(request.IsEmpty()) page += HtmlSettings();
+		else page += ApplySettings(request);
+	}
+	else if(cmd == ui::key_kill) shutdown = true;
+	
+	else return false;
+	
+	page += GetTemplate("footer.tpl");
+	
+	out = page;
+	
+	return true;
+	
 }
 
 std::string HtmlHome()
@@ -408,218 +622,3 @@ std::string HtmlSearchResults(ID id)
 		
 	return tpl.Get();
 }
-
-void Template::Set(const std::string& text_)
-{
-	lines.clear();
-	lines.push_back(text_);
-}
-
-bool Template::LoadChain(const std::string& name, int deep)
-{
-	if(deep > MAX_DEEP) return false;
-	
-	std::ifstream f((root_dir + name).c_str());
-	if(!f.good()) return false;
-	
-	std::string line;
-	while(std::getline(f, line)) {
-		line = Trim(line);
-		if(LeftMatch(line, "#include ")) {
-			if(!LoadChain(Trim(line.substr(line.find(' '))), deep + 1)) {
-				line = "Error: " + line;
-				break;
-			}
-		}
-		else lines.push_back(line);
-	}
-	
-	return true;
-}
-
-void Template::SetRootDir(const std::string& dir)
-{
-	root_dir = dir + "/";
-}
-
-bool Template::Load(const std::string& fname)
-{
-	return LoadChain(fname);
-}
-
-void Template::Add(const std::string& key, const std::string& value)
-{
-	values[key].push_back(value);
-}
-
-void Template::Add(const std::string& key, int value)
-{
-	Add(key, itos(value));
-}
-
-void Template::Add(const std::string& key, const Template& tpl)
-{
-	Add(key, tpl.Get());
-}
-
-void Template::ClearValues()
-{
-	values.clear();
-}
-
-std::string Template::OnLine(const std::string& str) const
-{
-
-	std::string out;
-	std::string::size_type offset = 0;
-	while(offset < str.size()) {
-		std::string::size_type pos = str.find("$", offset);
-		
-		if(pos == std::string::npos || pos + 1 == str.size()) {
-			out += str.substr(offset);
-			break;
-		}
-		
-		if(pos > offset) out += str.substr(offset, pos - offset);
-		
-		//go to the end of var
-		int i;
-		for(i = pos + 1; i < str.size() && (str[i] == '_' || isalnum(str[i])); i++);
-		
-		std::string name = str.substr(pos + 1, i - pos - 1);
-		
-		if(i < str.size() && str[i] == ' ') i++; //if we are on space, let's eat one
-		
-		offset = i;
-		
-		//substituting
-		if(name == "FANCY") {
-			out += color.Get();
-		}
-		else {
-			out += GetValue(name);
-		}
-	}
-	return out;
-}
-
-std::string Template::GetValue(const std::string& key) const
-{
-	std::map <std::string, Val>::const_iterator v = values.find(key);
-	if(v == values.end() || array_index >= v->second.size())
-		throw bad_expression(key, "Out of range");
-	
-//	if(array_index == v->second.size() - 1) end_of_array = true;
-	return v->second[array_index];
-		
-}
-
-bool Template::Evaluate(std::string expr) const
-{
-	//Forms:
-	//#var
-	//#var @ val:=const
-	
-	std::string var, val, op, varval;
-	std::string::size_type i = 0, offset = 0;
-	expr = Trim(expr);
-	while(i < expr.size() && (isalnum(expr[i]) || expr[i] == '_' || expr[i] == '$')) i++;
-	if(i < 2) throw bad_expression(expr, "Error");
-	var = expr.substr(1, i-1);
-	while(i < expr.size() && expr[i] == ' ') i++; //spaces eater;
-	offset = i;
-	while(i < expr.size() && !(isalnum(expr[i]) || expr[i] == ' ' || expr[i] == '_')) i++;
-	if(offset != expr.size()) op = expr.substr(offset, i - offset);
-	while(i < expr.size() && expr[i] == ' ') i++; //spaces eater;
-	if(i < expr.size()) val = expr.substr(i);
-	
-	
-	if(var.empty())
-		throw bad_expression(expr, varval);
-	varval = GetValue(var);
-	
-	if(op.empty() && val.empty()) { //bool evaluation
-		val = GetValue(var);
-		return !val.empty() && val != "0";
-	}
-	else {
-		if(op.empty() || val.empty()) throw bad_expression(expr, "Missing operator or right-hand operand");
-		if(op == "=") return varval == val;
-		else if(op == "!=") return varval != val;
-		else throw bad_expression(expr, "Bad operator");
-	}
-	return false;
-}
-
-std::string Template::Get() const
-{
-	const int no_for = -1;
-	std::string out;
-	int for_index = no_for;
-	array_index = 0;
-	std::string for_buf;
-	for(int i = 0; i < lines.size(); i++) {
-		const std::string& line = lines[i];
-		try{
-		if(line == "#foreach"){
-			if(for_index == no_for) {
-				//end_of_array = false;
-				array_index = 0;
-				for_index = i;
-				for_buf.clear();
-			}
-			else {
-				out += "Error: nested #foreach. Line: " + itos(i) + '\n';
-			}
-		}
-		else if(line == "#endfor") {
-			out += for_buf;
-			for_buf.clear();
-			array_index++;
-			i = for_index;
-		}
-		else if(LeftMatch(line, "#if") || LeftMatch(line, "#else")) {
-			if(LeftMatch(line, "#if") && Evaluate(line.substr(3))) continue; //Go into IF
-			
-			int balance = 0;
-			i++;
-			for(; i < lines.size(); i++) {
-				if(LeftMatch(lines[i], "#if")) balance++;
-				else if (lines[i] == "#endif") {
-					if(balance == 0) break;
-					balance--;
-				}
-				else if (lines[i] == "#else" && balance == 0)
-					break;
-			}
-		}
-		else if(line == "#fancy" || line == "#fancy dark") color.Reset(true);
-		else if(line == "#fancy light") color.Reset(false);
-		else if(line == "#endif") continue;
-		else {
-			if(for_index == no_for) out += OnLine(line);
-			else for_buf += OnLine(line);
-		}
-		out += '\n';		
-		}
-		catch (bad_expression reason) {
-			//if in for, go to endfor, else return
-			if(for_index != no_for) {
-				while(i < lines.size() && lines[i] != "#endfor") i++;
-				array_index = 0;
-				for_index = no_for;
-			}
-			else {
-				return reason.msg + " Line: " + line;
-			}
-		}
-	}
-	return out;
-}	
-
-Template::Template(const std::string& fname)
-{
-	if(!Load(fname))
-		Set("Failed to load template: " + fname);
-}
-

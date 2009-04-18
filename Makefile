@@ -6,7 +6,7 @@ DEPEND=makedepend -Y
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp lib.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp period.cpp trafmeter.cpp \
-queryhashtable.cpp buffer.cpp types.cpp hash.cpp asyncsocket.cpp html.cpp \
+queryhashtable.cpp buffer.cpp types.cpp hash.cpp asyncsocket.cpp webtemplate.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp \
 partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp
 
@@ -66,12 +66,12 @@ transceiver.o: buffer.h types.h g2packet.h misc.h verbose.h thread.h
 transceiver.o: settings.h netmanager.h period.h transceiver.h trafmeter.h
 settings.o: misc.h verbose.h thread.h settings.h types.h
 statistics.o: misc.h verbose.h thread.h settings.h types.h statistics.h
-webuihtml.o: webuihtml.h types.h settings.h misc.h verbose.h thread.h
-webuihtml.o: netmanager.h period.h html.h download.h hash.h downloader.h
-webuihtml.o: asyncsocket.h trafmeter.h buffer.h partialfile.h asyncfile.h
-webuihtml.o: filemap.h tigertree.h searchmanager.h g2packet.h
-webuihtml.o: downloadmanager.h uploadmanager.h uploader.h lib.h
-webuihtml.o: queryhashtable.h sharedcache.h trafmanager.h
+webuihtml.o: webuihtml.h types.h remoteui.h searchmanager.h thread.h hash.h
+webuihtml.o: g2packet.h misc.h verbose.h settings.h buffer.h
+webuihtml.o: downloadmanager.h download.h period.h downloader.h asyncsocket.h
+webuihtml.o: trafmeter.h partialfile.h asyncfile.h filemap.h tigertree.h
+webuihtml.o: uploadmanager.h uploader.h lib.h queryhashtable.h sharedcache.h
+webuihtml.o: trafmanager.h netmanager.h webtemplate.h link.h
 thread.o: thread.h
 hubcache.o: misc.h verbose.h thread.h settings.h types.h hubcache.h
 hubcache.o: g2packet.h buffer.h period.h g2node.h asyncsocket.h trafmeter.h
@@ -94,7 +94,7 @@ types.o: g2node.h buffer.h types.h asyncsocket.h trafmeter.h thread.h
 hash.o: md5.h sha1.h ttr.h tiger.h hash.h types.h ed2khash.h
 asyncsocket.o: period.h misc.h verbose.h thread.h settings.h types.h
 asyncsocket.o: asyncsocket.h trafmeter.h
-html.o: html.h
+webtemplate.o: webtemplate.h misc.h verbose.h thread.h settings.h types.h
 download.o: settings.h types.h downloader.h asyncsocket.h trafmeter.h
 download.o: thread.h buffer.h hash.h partialfile.h asyncfile.h filemap.h
 download.o: tigertree.h misc.h verbose.h download.h period.h searchmanager.h
@@ -109,8 +109,8 @@ webui.o: asyncsocket.h types.h trafmeter.h thread.h settings.h verbose.h
 webui.o: webui.h remoteui.h searchmanager.h hash.h g2packet.h misc.h buffer.h
 webui.o: downloadmanager.h download.h period.h downloader.h partialfile.h
 webui.o: asyncfile.h filemap.h tigertree.h uploadmanager.h uploader.h lib.h
-webui.o: queryhashtable.h sharedcache.h trafmanager.h netmanager.h html.h
-webui.o: link.h webuihtml.h
+webui.o: queryhashtable.h sharedcache.h trafmanager.h netmanager.h
+webui.o: webuihtml.h webtemplate.h
 asyncfile.o: asyncfile.h thread.h types.h
 trafmanager.o: trafmanager.h thread.h settings.h types.h asyncsocket.h
 trafmanager.o: trafmeter.h

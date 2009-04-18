@@ -36,26 +36,13 @@
 #include "uploader.h"
 #include "downloader.h"
 #include "trafmanager.h"
-#include "html.h"
 #include "remoteui.h"
-#include "link.h"
 #include <fstream>
 #include "webuihtml.h"
 #include "remoteui.h"
 #include <string>
 #include <map>
-
-extern bool shutdown;
-
-/*const std::string TPL_INDEX = 		"webui/index.tpl";
-const std::string TPL_HOME = 			"webui/home.tpl";
-const std::string TPL_DOWNLOADS = 		"webui/downloads.tpl";
-const std::string TPL_DOWNLOADERS = 	"webui/downloaders.tpl";
-const std::string TPL_HEADER = 		"webui/header.tpl";
-const std::string TPL_FOOTER = 		"webui/footer.tpl";
-const std::string TPL_SEARCH_FORM = 	"webui/searchform.tpl";
-const std::string TPL_SETTINGS = 		"webui/settings.tpl";
-*/
+#include "webtemplate.h"
 
 class WebUIClient: public UIClient 
 {
@@ -65,10 +52,8 @@ class WebUIClient: public UIClient
 	bool GetObject(const std::string& name);
 	void OnDataArrived();
 	bool ProcessHeader(const std::string& str_header);
-	bool HandleCommand(const ui::Command& request);
 	void OnDataSent();
 	void SendHtml(const std::string& str);
-	void SendHtml(const Template& tpl);
 	
 	enum {IDLE, GET, POST};
 	
@@ -93,14 +78,6 @@ class WebUIClient: public UIClient
 public:
 	WebUIClient();
 };
-
-
-std::string ApplySettings(const ui::Command& rq);
-
-void WebUIClient::SendHtml(const Template& tpl)
-{
-	SendHtml(tpl.Get());
-}
 
 WebUIClient::WebUIClient(): UIClient()
 {
@@ -264,8 +241,11 @@ bool WebUIClient::HandleRequest()
 		std::string data = session.post_data.empty() ? session.get_data : session.post_data;
 //		std::cout << data << std::endl;
 		if(command.ParamsFromString(data, '&')) {
-			if(HandleCommand(command))
+			std::string buf;
+			if(HandleCommand(command, buf)) {
+				SendHtml(buf);
 				return true;
+			}
 		}
 		else {
 			verb.fix << "WebUI: can't parse request" << verb.flush;
@@ -273,213 +253,6 @@ bool WebUIClient::HandleRequest()
 	}
 	
 	return GetObject(session.object_name);
-}
-
-bool WebUIClient::HandleCommand(const ui::Command& request)
-{
-//	std::cout << "COMMAND: " << request.Command() << std::endl;
-	bool status_only = false;
-	
-	std::string page = GetTemplate("header.tpl");
-	const std::string cmd = request.GetCommand();
-	if(cmd == ui::key_none) {
-		SendHtml(GetTemplate("index.tpl")); //frame page
-		return true;
-	}
-	if(cmd == ui::key_home) page += HtmlHome();
-	else if (cmd == ui::key_dl) {
-		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
-			DownloadRequest dlrq;
-			status_only = true;
-			uint id = 0;
-			if(request.Has(ui::key_link)) {
-				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
-					std::string msg = "Adding link.";
-					
-					msg += " Name: " + dlrq.base_name;
-					
-					if(!dlrq.sha1.IsEmpty()) 
-						msg += " SHA1: " + dlrq.sha1.GetBase32();
-					if(!dlrq.md5.IsEmpty()) 
-						msg += " MD5: " + dlrq.md5.GetHex();
-					if(!dlrq.ttr.IsEmpty()) 
-						msg += " TTR: " + dlrq.ttr.GetBase32();
-					if(!dlrq.ed2k.IsEmpty()) 
-						msg += " ED2K: " + dlrq.ed2k.GetHex();
-					
-					msg += " Size: " + itos64(dlrq.size);
-					page += msg;
-					id = download_manager.CreateDownload(dlrq);
-				}
-				else 
-					page += "Can't parse link";
-			}
-			else {
-				SearchResult search_result;
-				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
-					QueryHit hit = search_result.hit;
-					dlrq.base_name = hit.dn;
-					dlrq.sha1 = hit.sha1;
-					dlrq.md5 = hit.md5;
-					dlrq.ttr = hit.ttr;
-					dlrq.ed2k = hit.ed2k;
-					dlrq.bp = hit.bp;
-					dlrq.size = hit.size;
-					id = download_manager.CreateDownload(dlrq);
-					
-				}
-			}
-			
-			if(id > 0) 
-				page += "New download created. ID: " + itos(id);
-			else
-				page += "Can't create download";
-		}
-			
-		if(request.Has(ui::key_stop)) {
-			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
-				page += "Can't pause download: " + itos(request.GetInt(ui::key_stop));
-		}
-		
-		if(request.Has(ui::key_resume)) {
-			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
-				page += "Can't start download: " + itos(request.GetInt(ui::key_resume));
-		}
-		
-		
-		if(request.Has(ui::key_info)) {
-			page += HtmlDownloadInfo(request.GetInt(ui::key_info));
-		}
-		
-		if(request.Has(ui::key_del)) {
-			if(download_manager.CancelDownload(request.GetInt(ui::key_del))) 
-				page += "Download removed";
-			else
-				page += "Can't remove download";
-		}
-			
-			//ShowDownloads();
-			
-		if(!status_only) {
-			page += HtmlDownloads();
-			//page += LoadTemplate("downloads").Get();
-			//page += LoadTemplate("downloaders").Get();
-			//page += HtmlRecentlyDownloaded();
-		}
-	}
-		
-	else if (cmd == ui::key_upl) page += HtmlUploads();
-	else if (cmd == ui::key_log) page += HtmlLog();
-	else if (cmd == ui::key_srch) {
-		if(request.Has(ui::key_show)) 
-			page += HtmlSearchResults(request.GetInt(ui::key_show));
-		else if(request.Has(ui::key_dn)) {
-			SearchDescriptor descr;
-			
-			std::set<std::string> keywords;
-			ExtractKeywords(ToLower(request.GetString(ui::key_dn)), keywords);
-
-			for(std::set<std::string>::iterator j = keywords.begin(); j != keywords.end(); j++)
-				descr.dn += *j + " ";
-
-			if (request.Has(ui::key_min)) 
-				descr.min = GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
-			if (request.Has(ui::key_max)) 
-				descr.max = GetSizeValue(ToLower(request.GetString(ui::key_max)).c_str());
-
-			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
-			
-			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0) {	
-				page += "Created search. ID: " + 
-						itos(search_manager.Create(descr));
-			}
-			else 
-				page += "Can't create search"; 
-		} 
-		else if(request.Has(ui::key_del)) {
-			int id = request.GetInt(ui::key_del);
-			GUID guid;
-			if(search_manager.Remove(id))
-				page += "Search " + itos(id) + " deleted.";
-			else
-				page += "Can't remove search " + itos(id);
-	
-		}	
-		else if(request.Has(ui::key_stop)) {
-			int id = request.GetInt(ui::key_stop);
-			GUID guid;
-			if(search_manager.Stop(id))
-				page += "Search " + itos(id) + " stopped.";
-			else
-				page += "Can't stop search " + itos(id);
-	
-		}
-		
-		else if(request.Has(ui::key_resume)) {
-			int id = request.GetInt(ui::key_resume);
-			GUID guid;
-			if(search_manager.Resume(id))
-				page += "Search " + itos(id) + " resumed.";
-			else
-				page += "Can't resume search " + itos(id);
-	
-		}
-		else page += GetTemplate("searchform.tpl");
-			
-		page += HtmlSearches();			
-	}
-		
-	else if(cmd == ui::key_settings) {
-		if(request.IsEmpty()) page += HtmlSettings();
-		else page += ApplySettings(request);
-	}
-	else if(cmd == ui::key_kill) shutdown = true;
-	
-	else return false;
-	
-	page += GetTemplate("footer.tpl");
-	
-	SendHtml(page);
-	
-	return true;
-	
-}
-
-std::string ApplySettings(const ui::Command& rq)
-{
-	//cloning settings
-	Settings st = settings;
-	
-	std::string out;
-	
-	//adding what we can from request
-	std::map <std::string, std::string>::const_iterator i;
-	for(i = rq.parameters.begin(); i != rq.parameters.end(); i++) {
-		try {
-			st.Set(i->first, DecodeURL(i->second));
-		}
-		catch (opt::error) {
-			out += "Bad value: " + i->second + "<br>";
-		}
-	}
-	
-	st.Save(config_file);
-	
-	out += "Settings saved";
-	
-	//applying some settings
-	settings.general.user_name = st.general.user_name;
-	settings.net.max_hubs = st.net.max_hubs;
-	settings.net.max_bw_in = st.net.max_bw_in;
-	settings.net.max_bw_out = st.net.max_bw_out;
-	settings.net.max_uploads = st.net.max_uploads;
-	settings.net.max_downloads = st.net.max_downloads;
-	settings.net.queue_size = st.net.queue_size;
-	settings.net.uploads_per_host = st.net.uploads_per_host;
-	settings.net.remote_ui_ranges = st.net.remote_ui_ranges;
-	settings.lib.hash_rate = st.lib.hash_rate;
-	
-	return out;
 }
 
 bool WebUI::Start(int port) 
