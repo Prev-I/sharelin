@@ -280,10 +280,10 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 //	std::cout << "COMMAND: " << request.Command() << std::endl;
 	bool status_only = false;
 	
-	std::string page = LoadTemplate("header").Get();
+	std::string page = GetTemplate("header.tpl");
 	const std::string cmd = request.GetCommand();
 	if(cmd == ui::key_none) {
-		SendHtml(LoadTemplate("index")); //frame page
+		SendHtml(GetTemplate("index.tpl")); //frame page
 		return true;
 	}
 	if(cmd == ui::key_home) page += HtmlHome();
@@ -424,7 +424,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 				page += "Can't resume search " + itos(id);
 	
 		}
-		else page += LoadTemplate("searchform").Get();
+		else page += GetTemplate("searchform.tpl");
 			
 		page += HtmlSearches();			
 	}
@@ -437,7 +437,7 @@ bool WebUIClient::HandleCommand(const ui::Command& request)
 	
 	else return false;
 	
-	page += LoadTemplate("footer").Get();
+	page += GetTemplate("footer.tpl");
 	
 	SendHtml(page);
 	
