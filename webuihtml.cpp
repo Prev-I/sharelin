@@ -67,22 +67,22 @@ std::string GetTemplate(const std::string& name)
 std::string HtmlHome()
 {
 	Template home("home.tpl");
-	home.Set("full_name", sharelin_full_name);
-	home.Set("total_downloads", download_manager.CountDownloads());
-	home.Set("total_uploads", upload_manager.CountUploads());
-	home.Set("total_searches", search_manager.CountUserSearches());
-	home.Set("hr_avr_bw_in", HumanReadable(traf_manager.GetAvrIn()));
-	home.Set("hr_avr_bw_out", HumanReadable(traf_manager.GetAvrOut()));
+	home.Add("full_name", sharelin_full_name);
+	home.Add("total_downloads", download_manager.CountDownloads());
+	home.Add("total_uploads", upload_manager.CountUploads());
+	home.Add("total_searches", search_manager.CountUserSearches());
+	home.Add("hr_avr_bw_in", HumanReadable(traf_manager.GetAvrIn()));
+	home.Add("hr_avr_bw_out", HumanReadable(traf_manager.GetAvrOut()));
 
 	std::vector <G2NodeInfo> inf(net_manager.GetNeighborsInfo());
 	
 	for(int i = 0; i < inf.size(); i++) {
-		home.Set("num", i + 1);
-		home.Set("address", AddrToStr(inf[i].node_info.address));
+		home.Add("num", i + 1);
+		home.Add("address", AddrToStr(inf[i].node_info.address));
 		
-		if(inf[i].g2mode) home.Set("status", "connected");
-		else if(inf[i].connecting) home.Set("status", "connecting");
-		else if(inf[i].handshaking) home.Set("status", "handshaking");
+		if(inf[i].g2mode) home.Add("status", "connected");
+		else if(inf[i].connecting) home.Add("status", "connecting");
+		else if(inf[i].handshaking) home.Add("status", "handshaking");
 	}
 	
 	return home.Get();
@@ -94,8 +94,8 @@ std::string HtmlLog()
 	Verbose::History hist = verb.GetHistory();
 	
 	for(Verbose::History::iterator i = hist.begin(); i != hist.end(); i++) {
-		tpl.Set("level", i->first);
-		tpl.Set("line", i->second);
+		tpl.Add("level", i->first);
+		tpl.Add("line", i->second);
 	}
 
 	return tpl.Get();
@@ -106,23 +106,23 @@ std::string HtmlDownloads()
 	Template tpl("downloads.tpl");
 	
 	std::vector<DownloadInfo> downloads_info = download_manager.GetDownloadsInfo();
-	tpl.Set("total_downloads", downloads_info.size());
+	tpl.Add("total_downloads", downloads_info.size());
 	for(int i = 0; i < downloads_info.size(); i++) {
 		DownloadInfo inf = downloads_info[i];
-		tpl.Set("download_name", AdaptString(inf.file_name));
-		tpl.Set("download_size", HumanReadable(inf.file_size));
-		tpl.Set("download_rate", itos(inf.avr_in/1024) + "kbps");
-		tpl.Set("sources", inf.total_sources);
-		tpl.Set("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)) + "%");
-		tpl.Set("download_id", inf.id);
-		tpl.Set("dl_paused", inf.paused);
+		tpl.Add("download_name", AdaptString(inf.file_name));
+		tpl.Add("download_size", HumanReadable(inf.file_size));
+		tpl.Add("download_rate", itos(inf.avr_in/1024) + "kbps");
+		tpl.Add("sources", inf.total_sources);
+		tpl.Add("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)) + "%");
+		tpl.Add("download_id", inf.id);
+		tpl.Add("dl_paused", inf.paused);
 	}
 	
 	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
-	tpl.Set("total_downloaders", dlrinf.size());
+	tpl.Add("total_downloaders", dlrinf.size());
 	for(int i = 0; i < dlrinf.size(); i++) {
-		tpl.Set("address", AddrToStr(dlrinf[i].address));
-		tpl.Set("pushed", dlrinf[i].pushed);
+		tpl.Add("address", AddrToStr(dlrinf[i].address));
+		tpl.Add("pushed", dlrinf[i].pushed);
 			
 		std::string stask;
 		DownloaderInfo& inf = dlrinf[i];
@@ -136,21 +136,21 @@ std::string HtmlDownloads()
 					stask += " (" + itos64(inf.offset) + "-" + itos64(inf.offset + inf.length - 1) + ")";
 			break;
 		};
-		tpl.Set("task", stask);
+		tpl.Add("task", stask);
 	
 		if(inf.queue_pos || inf.queue_total) {
 			std::string squeue;
 			squeue += "<nobr>Q " + itos(inf.queue_pos) + " of " + itos(inf.queue_total) + "<nobr>";
-			tpl.Set("downloader_rate", squeue);
+			tpl.Add("downloader_rate", squeue);
 		}
 		else 
-			tpl.Set("downloader_rate", HumanReadable(inf.avr_in) + "ps");
+			tpl.Add("downloader_rate", HumanReadable(inf.avr_in) + "ps");
 	}
 
 	CompletedDownloads dls = download_manager.GetDownloaded();
 	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
-		tpl.Set("recently_name", i->first);
-		tpl.Set("recently_size", HumanReadable(i->second));
+		tpl.Add("recently_name", i->first);
+		tpl.Add("recently_size", HumanReadable(i->second));
 	}
 
 	return tpl.Get();
@@ -165,23 +165,23 @@ std::string HtmlDownloadInfo(uint32 id)
 	
 	Template tpl("dlinfo.tpl");
 	
-	tpl.Set("id", id);
-	tpl.Set("name", inf.file_name);
-	tpl.Set("size", itos64(inf.file_size));
-	tpl.Set("hrsize", HumanReadable(inf.file_size));
-	tpl.Set("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
-	tpl.Set("downloaders", inf.downloaders);
-	tpl.Set("rate", HumanReadable(inf.avr_in));
-	tpl.Set("sha1", inf.sha1.IsEmpty() ? "n/a" : inf.sha1.GetBase32());
-	tpl.Set("ttr",  inf.ttr.IsEmpty()  ? "n/a" : inf.ttr.GetBase32());
-	tpl.Set("ed2k", inf.ed2k.IsEmpty() ? "n/a" : inf.ed2k.GetHex());
-	tpl.Set("md5",  inf.md5.IsEmpty()  ? "n/a" : inf.md5.GetHex());
-	tpl.Set("bp",  (inf.sha1.IsEmpty() || inf.ttr.IsEmpty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
-	tpl.Set("tiger_min", inf.tiger ? inf.valid_min : 0);
+	tpl.Add("id", id);
+	tpl.Add("name", inf.file_name);
+	tpl.Add("size", itos64(inf.file_size));
+	tpl.Add("hrsize", HumanReadable(inf.file_size));
+	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
+	tpl.Add("downloaders", inf.downloaders);
+	tpl.Add("rate", HumanReadable(inf.avr_in));
+	tpl.Add("sha1", inf.sha1.IsEmpty() ? "n/a" : inf.sha1.GetBase32());
+	tpl.Add("ttr",  inf.ttr.IsEmpty()  ? "n/a" : inf.ttr.GetBase32());
+	tpl.Add("ed2k", inf.ed2k.IsEmpty() ? "n/a" : inf.ed2k.GetHex());
+	tpl.Add("md5",  inf.md5.IsEmpty()  ? "n/a" : inf.md5.GetHex());
+	tpl.Add("bp",  (inf.sha1.IsEmpty() || inf.ttr.IsEmpty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
+	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
 	int64 chunks = inf.chunks.size();
-	tpl.Set("chunks", chunks);
-	tpl.Set("chunk_size", CHUNK_SIZE);
+	tpl.Add("chunks", chunks);
+	tpl.Add("chunk_size", CHUNK_SIZE);
 	
 	const int max_in_row = 100;
 	const int max_rows = 16;
@@ -198,12 +198,12 @@ std::string HtmlDownloadInfo(uint32 id)
 	colors[CS_ACTIVE] = "#33DD55";
 	colors[0] = "#333366"; //mixed
 	
-	tpl.Set("color_empty", colors[CS_EMPTY]);
-	tpl.Set("color_full", colors[CS_FULL]);
-	tpl.Set("color_valid", colors[CS_VALID]);
-	tpl.Set("color_invalid", colors[CS_INVALID]);
-	tpl.Set("color_active", colors[CS_ACTIVE]);
-	tpl.Set("color_mixed", colors[0]);
+	tpl.Add("color_empty", colors[CS_EMPTY]);
+	tpl.Add("color_full", colors[CS_FULL]);
+	tpl.Add("color_valid", colors[CS_VALID]);
+	tpl.Add("color_invalid", colors[CS_INVALID]);
+	tpl.Add("color_active", colors[CS_ACTIVE]);
+	tpl.Add("color_mixed", colors[0]);
 	
 	std::string smap = "<table align = center cellspacing = 1, cellpadding=0, border = 0>\n <tr>";
 	for(int i = 0; i < chunks; i += chunks_per_block) {
@@ -240,7 +240,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	
 	smap += "</tr></table>";
 	
-	tpl.Set("map", smap);
+	tpl.Add("map", smap);
 	
 	return tpl.Get();
 }
@@ -249,36 +249,36 @@ std::string HtmlUploads()
 {
 	Template tpl("uploads.tpl");
 	std::vector<UploadInfo> inf = upload_manager.GetUploadsInfo();
-	tpl.Set("total_uploads", inf.size());
+	tpl.Add("total_uploads", inf.size());
 	
 	for(int i = 0; i < inf.size(); i++) {
 		if(inf[i].queued) {
-			tpl.Set("a_name", AdaptString(inf[i].file_name));
-			tpl.Set("a_size", HumanReadable(inf[i].size));
-			tpl.Set("a_rate", inf[i].avr_out/1024);
-			tpl.Set("a_address", IpToStr(inf[i].ip));
-			tpl.Set("a_nick", inf[i].nick);
+			tpl.Add("a_name", AdaptString(inf[i].file_name));
+			tpl.Add("a_size", HumanReadable(inf[i].size));
+			tpl.Add("a_rate", inf[i].avr_out/1024);
+			tpl.Add("a_address", IpToStr(inf[i].ip));
+			tpl.Add("a_nick", inf[i].nick);
 		} else {
-			tpl.Set("q_name", AdaptString(inf[i].file_name));
-			tpl.Set("q_address", IpToStr(inf[i].ip));
-			tpl.Set("q_nick", inf[i].nick);
+			tpl.Add("q_name", AdaptString(inf[i].file_name));
+			tpl.Add("q_address", IpToStr(inf[i].ip));
+			tpl.Add("q_nick", inf[i].nick);
 		}
 	}
 
 	UploadManager::History hist = upload_manager.GetHistory();
-	tpl.Set("total_history", hist.size());
+	tpl.Add("total_history", hist.size());
 	UploadManager::History::iterator it_hist;
 	
 	int64 sum = 0;
 	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) 
 		sum += it_hist-> size;
-	tpl.Set("total_size", HumanReadable(sum));
+	tpl.Add("total_size", HumanReadable(sum));
 	
 	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) {
-		tpl.Set("h_name", AdaptString(it_hist->file_name));
-		tpl.Set("h_size", HumanReadable(it_hist->size));
-		tpl.Set("h_address", IpToStr(it_hist->ip));
-		tpl.Set("h_nick", it_hist->nick);
+		tpl.Add("h_name", AdaptString(it_hist->file_name));
+		tpl.Add("h_size", HumanReadable(it_hist->size));
+		tpl.Add("h_address", IpToStr(it_hist->ip));
+		tpl.Add("h_nick", it_hist->nick);
 	}
 	
 	return tpl.Get();
@@ -288,8 +288,8 @@ std::string HtmlUploads()
 std::string HtmlSettings()
 {
 	Template tpl("settings.tpl");
-	tpl.Set("username", settings.general.user_name);
-	tpl.Set("webuiport", settings.net.webui_port);
+	tpl.Add("username", settings.general.user_name);
+	tpl.Add("webuiport", settings.net.webui_port);
 	
 	std::string s;
 	IpRanges::iterator ir;
@@ -299,29 +299,29 @@ std::string HtmlSettings()
 		s += IpToStr(ir->first);
 		if(ir->second) s += "-" + IpToStr(ir->second);
 	}
-	tpl.Set("remoteranges", s);
+	tpl.Add("remoteranges", s);
 	
-	tpl.Set("telnetport", settings.net.telnet_port);
-	tpl.Set("statistics", settings.general.stats_file);
-	tpl.Set("listenport", settings.net.listen_port);
-	tpl.Set("directable", settings.net.direct_able);
-	tpl.Set("max_bw_in_kb", settings.net.max_bw_in / 1024);
-	tpl.Set("max_bw_out_kb", settings.net.max_bw_out / 1024);
+	tpl.Add("telnetport", settings.net.telnet_port);
+	tpl.Add("statistics", settings.general.stats_file);
+	tpl.Add("listenport", settings.net.listen_port);
+	tpl.Add("directable", settings.net.direct_able);
+	tpl.Add("max_bw_in_kb", settings.net.max_bw_in / 1024);
+	tpl.Add("max_bw_out_kb", settings.net.max_bw_out / 1024);
 	
 	s.clear();
 	for(std::vector<std::string>::iterator i = settings.lib.folders.begin(); 
 			  i != settings.lib.folders.end(); i++) 
 		s += *i + "; ";
-	tpl.Set("share", s);
+	tpl.Add("share", s);
 	
-	tpl.Set("complete", settings.general.complete_folder);
-	tpl.Set("incomplete", settings.general.incomplete_folder);
-	tpl.Set("maxhubs", settings.net.max_hubs);
-	tpl.Set("uploadsperhost", settings.net.uploads_per_host);
-	tpl.Set("maxuploads", settings.net.max_uploads);
-	tpl.Set("queuesize", settings.net.queue_size);
-	tpl.Set("maxdownloads", settings.net.max_downloads);
-	tpl.Set("hashrate", settings.lib.hash_rate);
+	tpl.Add("complete", settings.general.complete_folder);
+	tpl.Add("incomplete", settings.general.incomplete_folder);
+	tpl.Add("maxhubs", settings.net.max_hubs);
+	tpl.Add("uploadsperhost", settings.net.uploads_per_host);
+	tpl.Add("maxuploads", settings.net.max_uploads);
+	tpl.Add("queuesize", settings.net.queue_size);
+	tpl.Add("maxdownloads", settings.net.max_downloads);
+	tpl.Add("hashrate", settings.lib.hash_rate);
 	
 	return tpl.Get();
 }
@@ -332,22 +332,22 @@ std::string HtmlSearches()
 	SearchDescriptor descr;
 	SearchStatus stat;
 	std::set<ID> ids = search_manager.UserSearches();
-	tpl.Set("total_searches", ids.size());
+	tpl.Add("total_searches", ids.size());
 	
 	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
 		ID id = *i;
 		if(!search_manager.GetUserSearch(id, &descr, &stat, 0)) continue;
-		tpl.Set("id", id);
+		tpl.Add("id", id);
 		
 		std::string str_criteria = Trim(descr.dn);
 		if(descr.min) str_criteria += ", Min: " + HumanReadable(descr.min);
 		if(descr.max && descr.max != INFINITY) 
 			str_criteria += ", Max: " + HumanReadable(descr.max);
-		tpl.Set("criteria", str_criteria);
+		tpl.Add("criteria", str_criteria);
 		
-		tpl.Set("hits", stat.hits);
-		tpl.Set("active", stat.active);
-		tpl.Set("id", id);
+		tpl.Add("hits", stat.hits);
+		tpl.Add("active", stat.active);
+		tpl.Add("id", id);
 	}
 	
 	return tpl.Get();
@@ -395,15 +395,15 @@ std::string HtmlSearchResults(ID id)
 		for(std::map<std::string, ID>::iterator itn = i->second.names.begin(); itn != i->second.names.end(); itn++) {
 			assert(!itn->first.empty());
 			assert(!AdaptString(itn->first).empty());
-			group.Set("sid", id);
-			group.Set("rid", itn->second);
-			group.Set("name", AdaptString(itn->first));
+			group.Add("sid", id);
+			group.Add("rid", itn->second);
+			group.Add("name", AdaptString(itn->first));
 			
 		}
 		
-		tpl.Set("name", group);
-		tpl.Set("size", HumanReadable(i->second.hit.size));
-		tpl.Set("sources", i->first);
+		tpl.Add("name", group);
+		tpl.Add("size", HumanReadable(i->second.hit.size));
+		tpl.Add("sources", i->first);
 	}
 		
 	return tpl.Get();
@@ -447,19 +447,19 @@ bool Template::Load(const std::string& fname)
 	return LoadChain(fname);
 }
 
-void Template::Set(const std::string& key, const std::string& value)
+void Template::Add(const std::string& key, const std::string& value)
 {
 	values[key].push_back(value);
 }
 
-void Template::Set(const std::string& key, int value)
+void Template::Add(const std::string& key, int value)
 {
-	Set(key, itos(value));
+	Add(key, itos(value));
 }
 
-void Template::Set(const std::string& key, const Template& tpl)
+void Template::Add(const std::string& key, const Template& tpl)
 {
-	Set(key, tpl.Get());
+	Add(key, tpl.Get());
 }
 
 void Template::ClearValues()
@@ -600,9 +600,6 @@ std::string Template::Get() const
 			if(for_index == no_for) out += OnLine(line);
 			else for_buf += OnLine(line);
 		}
-		//if(status == ARRAY_RANGE) 
-		//	return "Error: out of range. " + line + '\n';
-		
 		out += '\n';		
 		}
 		catch (bad_expression reason) {

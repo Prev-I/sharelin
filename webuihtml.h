@@ -56,9 +56,9 @@ public:
 	
 	void Set(const std::string& data_);
 	bool Load(const std::string& fname);
-	void Set(const std::string& key, const std::string& value);
-	void Set(const std::string& key, int value);
-	void Set(const std::string& key, const Template& tpl);
+	void Add(const std::string& key, const std::string& value);
+	void Add(const std::string& key, int value);
+	void Add(const std::string& key, const Template& tpl);
 	std::string Get() const;
 	void ClearValues();
 };
