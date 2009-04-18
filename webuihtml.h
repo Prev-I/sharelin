@@ -24,7 +24,7 @@ std::string HtmlUploads();
 std::string HtmlSearches();
 std::string HtmlSearchResults(ID id);
 std::string HtmlRecentlyDownloaded();
-std::string HtmlVerboseHistory();
+std::string HtmlLog();
 std::string HtmlSettings();
 
 class FancyColor {
@@ -65,7 +65,7 @@ class Template {
 	mutable bool end_of_array;
 	bool Evaluate(std::string expr) const;
 //	std::string OnForeach(std::stringstream& s) const;
-	bool GetValue(const std::string& key, std::string& val) const;
+	std::string GetValue(const std::string& key) const;
 //	std::string ReadBlock(std::stringstream& s, const std::string& begin, const std::string& end) const;
 //	std::string OnIf(std::stringstream& s, const std::string& str) const;
 

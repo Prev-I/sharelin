@@ -173,7 +173,7 @@ bool OnTag(std::string key, std::string& out)
 	if(key == "current_settings") out = KeyCurrentSettings();
 	else if (key == "full_name") out = sharelin_full_name;
 //	else if (key == "neighbors") out = KeyNeighbors();
-	else if (key == "verbose_history") out = HtmlVerboseHistory();
+	else if (key == "verbose_history") out = HtmlLog();
 	else if (key == "total_downloads") out = itos(download_manager.CountDownloads());
 	else if (key == "total_downloaders") out = itos(download_manager.CountDownloaders());
 	else if (key == "total_uploads") out = itos(upload_manager.CountUploads());
@@ -308,16 +308,34 @@ std::string HtmlHome()
 	return home.Get();
 }
 
-std::string HtmlVerboseHistory()
+std::string HtmlLog()
 {
-	const std::string colorBAS = "#000000";
+	Template tpl("log.tpl");
+	Verbose::History hist = verb.GetHistory();
+	
+	for(Verbose::History::iterator i = hist.begin(); i != hist.end(); i++) {
+		tpl.Set("level", i->first);
+		tpl.Set("line", i->second);
+/*		html::Row row;
+		std::string color;
+		switch(i->first) {
+			case 1: color = colorBAS; break;
+			case 2: color = colorADV; break;
+			case 3: color = colorDEV; break;
+			default: continue;
+		}
+		row.Add(html::Cell("<font color = " + color + ">" + i->second + "</b></font>"));
+		tbl.Add(row);*/
+	}
+
+/*	const std::string colorBAS = "#000000";
 	const std::string colorADV = "#FF6600";
 	const std::string colorDEV = "#0000FF";
 	
 	html::Table tbl = FancyTable();
 	tbl.align = html::CENTER;
-	
-	Verbose::History hist = verb.GetHistory();
+*/	
+/*	Verbose::History hist = verb.GetHistory();
 	for(Verbose::History::iterator i = hist.begin(); i != hist.end(); i++) {
 		html::Row row;
 		std::string color;
@@ -335,6 +353,8 @@ std::string HtmlVerboseHistory()
 			"<font color = " + colorDEV + ">developer</font>";
 	std::string out = "<H2 align = center>Log</H2> <div align=center>" + legend + "</div>";
 	return out + tbl.Get();
+	*/
+	return tpl.Get();
 }
 
 std::string HtmlDownloaders()
@@ -550,7 +570,23 @@ std::string HtmlDownloadInfo(uint32 id)
 		return "Can't get info for id: " + itos(id);
 	}
 	
-	html::Container cnt;
+	Template tpl("dlinfo.tpl");
+	
+	tpl.Set("id", id);
+	tpl.Set("name", inf.file_name);
+	tpl.Set("size", itos64(inf.file_size));
+	tpl.Set("hrsize", HumanReadable(inf.file_size));
+	tpl.Set("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
+	tpl.Set("downloaders", inf.downloaders);
+	tpl.Set("rate", HumanReadable(inf.avr_in));
+	tpl.Set("sha1", inf.sha1.IsEmpty() ? "n/a" : inf.sha1.GetBase32());
+	tpl.Set("ttr",  inf.ttr.IsEmpty()  ? "n/a" : inf.ttr.GetBase32());
+	tpl.Set("ed2k", inf.ed2k.IsEmpty() ? "n/a" : inf.ed2k.GetHex());
+	tpl.Set("md5",  inf.md5.IsEmpty()  ? "n/a" : inf.md5.GetHex());
+	tpl.Set("bp",  (inf.sha1.IsEmpty() || inf.ttr.IsEmpty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
+	tpl.Set("tiger_min", inf.tiger ? inf.valid_min : 0);
+	
+/*	html::Container cnt;
 	cnt.Add(html::Header("Information on download ID: " + itos(id), 2, html::CENTER));
 	
 	html::Table tbl = FancyTable();
@@ -578,7 +614,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	cnt.Add(html::LBreak());
 	//std::string strc;
 	//std::vector<std::pair<ChunkState, int> > seq;
-	
+*/	
 /*	int row_max = 200;
 	
 	strc = "<table cellspacing = 1 cellpadding = 0 width = 100%>";
@@ -629,7 +665,10 @@ std::string HtmlDownloadInfo(uint32 id)
 
 //	cnt.Add(strc);
 	int64 chunks = inf.chunks.size();
-	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(CHUNK_SIZE) + "</b>"));
+	tpl.Set("chunks", chunks);
+	tpl.Set("chunk_size", CHUNK_SIZE);
+	
+//	cnt.Add(html::Label("Chunks: <b>" + itos(chunks) + "</b>, chunk size: <b>" + itos(CHUNK_SIZE) + "</b>"));
 	
 	const int max_in_row = 100;
 	const int max_rows = 16;
@@ -638,9 +677,9 @@ std::string HtmlDownloadInfo(uint32 id)
 	
 	
 	int chunks_in_row = 0;
-	tbl.Clear();
-	tbl.spacing = "1";
-	html::Row row;
+//	tbl.Clear();
+//	tbl.spacing = "1";
+//	html::Row row;
 
 	std::map<byte, std::string> colors;
 	colors[CS_EMPTY] = "#DDDDDD";
@@ -650,54 +689,68 @@ std::string HtmlDownloadInfo(uint32 id)
 	colors[CS_ACTIVE] = "#33DD55";
 	colors[0] = "#333366"; //mixed
 	
+	tpl.Set("color_empty", colors[CS_EMPTY]);
+	tpl.Set("color_full", colors[CS_FULL]);
+	tpl.Set("color_valid", colors[CS_VALID]);
+	tpl.Set("color_invalid", colors[CS_INVALID]);
+	tpl.Set("color_active", colors[CS_ACTIVE]);
+	tpl.Set("color_mixed", colors[0]);
+	
+	std::string smap = "<table align = center cellspacing = 1, cellpadding=0, border = 0>\n <tr>";
 	for(int i = 0; i < chunks; i += chunks_per_block) {
 		ChunkState cs = CS_NONE;
 		for(int j = 0; j < chunks_per_block && i + j < chunks; j++) 
 			cs |= inf.chunks[i + j].state;
 		
-	std::string color;
+		std::string color;
 		switch (cs) {
 			case CS_EMPTY: case CS_FULL: case CS_VALID: 
 			case CS_INVALID: case CS_ACTIVE: color = colors[cs]; break;
 			default: color = colors[0];
 		};
 		
-		html::Cell cell;
-		cell.bgcolor = color;
-		cell.width = "2";
+//		html::Cell cell;
+//		cell.bgcolor = color;
+//		cell.width = "5";
 //		cell.height = "5";
-		cell.Add(" ");
+//		cell.Add(" ");
 		if(chunks_in_row == 0) {
-			row.Add(html::Cell(html::Label(RankedNumber(i * CHUNK_SIZE) + "&nbsp;&nbsp;", true, html::RIGHT)));
+			smap += "<td align = right><b>" + RankedNumber(i * CHUNK_SIZE) + "</b>&nbsp;&nbsp</td>";
+			//row.Add(html::Cell(html::Label(RankedNumber(i * CHUNK_SIZE) + "&nbsp;&nbsp;", true, html::RIGHT)));
 		}
-		row.Add(cell);
+		smap += "<td bgcolor = " + color + " width = 5></td>";
+		//row.Add(cell);
 		chunks_in_row++;
 		if(chunks_in_row == max_in_row) {
-			tbl.Add(row);
-			row.Clear();
+			smap += "</tr><tr>";
+			//tbl.Add(row);
+			//row.Clear();
 			chunks_in_row = 0;
 		}
 		
 	}
 	if(chunks_in_row) {
 		for(int i = chunks_in_row; i < max_in_row; i++) {
-			html::Cell cell;
-			cell.bgcolor = "#FFFFFF";
+			smap += "<td bgcolor = #FFFFF></td>";
+//			html::Cell cell;
+//			cell.bgcolor = "#FFFFFF";
 	//		cell.width = "2%";
-			row.Add(cell);
+//			row.Add(cell);
 		}
-		tbl.Add(row);
+		//tbl.Add(row);
 	}
-	cnt.Add(tbl);
+	smap += "</tr></table>";
+	tpl.Set("map", smap);
+	//cnt.Add(tbl);
 	
-	cnt.Add(	"<span style = \"color: " + colors[CS_EMPTY] + "\"><b>empty</b></span>, "
+/*	cnt.Add(	"<span style = \"color: " + colors[CS_EMPTY] + "\"><b>empty</b></span>, "
 			"<span style = \"color: " + colors[CS_FULL] + "\"><b>not&nbsp;verified</b></span>, "
 			"<span style = \"color: " + colors[CS_VALID] + "\"><b>valid</b></span>, "
 			"<span style = \"color: " + colors[CS_ACTIVE] + "\"><b>active</b></span>, "
 			"<span style = \"color: " + colors[0] + "\"><b>mixed</b></span>, "
 			"<span style = \"color: " + colors[CS_INVALID] + "\"><b>invalid</b></span>"
-		  );
-	return cnt.Get();
+		  );*/
+	return tpl.Get();
 
 }
 
@@ -1094,7 +1147,7 @@ std::string Template::OnLine(const std::string& str) const
 		
 		//go to the end of var
 		int i;
-		for(i = pos + 1; i < str.size() && (str[i] == '_' || isalpha(str[i])); i++);
+		for(i = pos + 1; i < str.size() && (str[i] == '_' || isalnum(str[i])); i++);
 		
 		std::string name = str.substr(pos + 1, i - pos - 1);
 		
@@ -1107,9 +1160,10 @@ std::string Template::OnLine(const std::string& str) const
 			out += color.Get();
 		}
 		else {
-			std::string val;
-			GetValue(name, val);
-			out += val;
+			out += GetValue(name);
+			//std::string val;
+			//GetValue(name, val);
+			//out += val;
 		}
 	}
 	return out;
@@ -1154,11 +1208,20 @@ std::string Template::OnLine(const std::string& str) const
 	
 }*/
 
-bool Template::GetValue(const std::string& key, std::string& val) const
+std::string Template::GetValue(const std::string& key) const
 {
 	std::map <std::string, Val>::const_iterator v = values.find(key);
-	if(v != values.end()) {
-		if(array_index < v->second.size()) val = v->second[array_index];
+	if(v == values.end() || array_index >= v->second.size())
+		throw bad_expression(key, "Out of range");
+	
+	if(array_index == v->second.size() - 1) end_of_array = true;
+	return v->second[array_index];
+		
+/*	if(v != values.end()) {
+		if(array_index < v->second.size()){
+			if(array_index == v->second.size() - 1) end_of_array = true;
+			return v->second[array_index];
+		}
 		else {
 			throw out_of_range();
 //			val = "Error. Out of range: " + key;
@@ -1166,16 +1229,13 @@ bool Template::GetValue(const std::string& key, std::string& val) const
 //			return false;
 		}
 		
-		if(array_index == v->second.size() - 1) end_of_array = true;
 	}
 	else {
 			throw out_of_range();
 		//val = "Error. Not defined: " + key;
 //		end_of_array = true;
-		return false;
 	}
-	
-	return true;
+*/	
 }
 
 /*std::string Template::OnIf(std::stringstream& s, const std::string& str) const
@@ -1254,14 +1314,17 @@ bool Template::Evaluate(std::string expr) const
 	while(i < expr.size() && expr[i] == ' ') i++; //spaces eater;
 	if(i < expr.size()) val = expr.substr(i);
 	
-	if(var.empty() || !GetValue(var, varval))
+	
+	if(var.empty())
 		throw bad_expression(expr, varval);
+	varval = GetValue(var);
 	
 	if(op.empty() && val.empty()) { //bool evaluation
-		if(GetValue(var, val)) {
-			return !val.empty() && val != "0";
+		val = GetValue(var);
+		return !val.empty() && val != "0";
+/*		if(GetValue(var, val)) {
 		}
-		else throw bad_expression(expr, val);
+		else throw bad_expression(expr, val);*/
 	}
 	else {
 		if(op.empty() || val.empty()) throw bad_expression(expr, "Missing operator or right-hand operand");
@@ -1281,6 +1344,7 @@ std::string Template::Get() const
 	std::string for_buf;
 	for(int i = 0; i < lines.size(); i++) {
 		const std::string& line = lines[i];
+		try{
 		if(line == "#foreach"){
 			if(for_index == no_for) {
 				//end_of_array = false;
@@ -1309,50 +1373,43 @@ std::string Template::Get() const
 			*/
 		}
 		else if(LeftMatch(line, "#if") || LeftMatch(line, "#else")) {
-			if(LeftMatch(line, "#if")) {
-				try{ 
-					if(Evaluate(line.substr(3))) continue; //Go into IF
-				} catch (bad_expression reason) {
-					return reason.msg;
+			if(LeftMatch(line, "#if") && Evaluate(line.substr(3))) continue; //Go into IF
+			
+			int balance = 0;
+			i++;
+			for(; i < lines.size(); i++) {
+				if(LeftMatch(lines[i], "#if")) balance++;
+				else if (lines[i] == "#endif") {
+					if(balance == 0) break;
+					balance--;
 				}
+				else if (lines[i] == "#else" && balance == 0)
+					break;
 			}
-//			else {//skip to either #else or #endif
-				int balance = 0;
-				i++;
-				for(; i < lines.size(); i++) {
-					if(LeftMatch(lines[i], "#if")) balance++;
-					else if (lines[i] == "#endif") {
-						if(balance == 0) break;
-						balance--;
-					}
-					else if (lines[i] == "#else" && balance == 0)
-						break;
-				}
-//			}
 		}
 		else if(line == "#fancy" || line == "#fancy dark") color.Reset(true);
 		else if(line == "#fancy light") color.Reset(false);
 		else if(line == "#endif") continue;
 		else {
-			try{
-				if(for_index == no_for) out += OnLine(line);
-				else for_buf += OnLine(line);
-			}catch (out_of_range) {
-				if(for_index != no_for) {
-					while(i < lines.size() && lines[i] != "#endfor") i++;
-					array_index = 0;
-					for_index = no_for;
-				}
-				else {
-					out += "Error: out of range (" + line + ")\n";
-				}
-				
-			}
+			if(for_index == no_for) out += OnLine(line);
+			else for_buf += OnLine(line);
 		}
 		//if(status == ARRAY_RANGE) 
 		//	return "Error: out of range. " + line + '\n';
 		
 		out += '\n';		
+		}
+		catch (bad_expression reason) {
+			//if in for, go to endfor, else return
+			if(for_index != no_for) {
+				while(i < lines.size() && lines[i] != "#endfor") i++;
+				array_index = 0;
+				for_index = no_for;
+			}
+			else {
+				return reason.msg + " Line: " + line;
+			}
+		}
 	}
 	return out;
 /*	std::string out;
