@@ -210,7 +210,13 @@ std::string OnCommand(const std::string& scommand)
 		
 	else if (cmd == ui::key_upl) page += HtmlUploads();
 	else if (cmd == ui::key_log) page += HtmlLog();
-	else if (cmd == ui::key_incoming) page += HtmlIncoming();
+	else if (cmd == ui::key_incoming) {
+		if(request.Has(ui::key_del)) { 
+			unlink(DecodeURL(settings.general.complete_folder + "/" + request.GetString(ui::key_del)).c_str());
+		}
+		
+		page += HtmlIncoming();
+	}
 	else if (cmd == ui::key_srch) {
 		if(request.Has(ui::key_show)) 
 			page += HtmlSearchResults(request.GetInt(ui::key_show));

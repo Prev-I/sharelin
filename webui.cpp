@@ -116,7 +116,6 @@ void WebUIClient::OnDataArrived()
 	std::string header;
 	if(get_header && ReadExact(header, "\r\n\r\n")) {
 		get_header = false; 
-			std::cout << header << std::endl;
 		if(!ProcessHeader(header)) {
 			//TODO send something
 			Close();
@@ -216,8 +215,6 @@ void WebUIClient::StartTransfer(int code)
 	}
 	UpdateTimeout();
 	header += "\r\n";
-	std::cout << header << std::endl;
-	std::cout << text_out << std::endl;
 	SendString(header);
 	if(content_length_out) DoTransfer();
 }
