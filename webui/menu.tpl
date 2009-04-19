@@ -58,6 +58,15 @@
 						<p><b>View log</b></p>
 					</a>
 				</td>
+				
+				<td width = 20></td>
+				
+				<td align = center valign = bottom>
+					<a href = "/incoming" target = "main" onClick="top.status.location='blank.tpl';">
+						<img src = "/webui/img/folder.png" border = 0>
+						<p><b>Incoming</b></p>
+					</a>
+				</td>
 			</tr>
 
 		</table>

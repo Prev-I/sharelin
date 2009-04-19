@@ -88,6 +88,7 @@ namespace ui {
 	const std::string key_net = 		"net";
 	const std::string key_info = 		"info";
 	const std::string key_resume = 	"resume";
+	const std::string key_incoming = 	"incoming";
 	const std::string key_home = 		"home";
 	const std::string key_settings = 	"settings";
 	const std::string key_statistics = "statistics";

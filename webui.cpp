@@ -58,6 +58,7 @@ class WebUIClient: public UIClient
 	void StartTransfer(int code);
 	void DoTransfer();
 	void UpdateTimeout();
+	void OnFileTransfer(const std::string& name);
 	
 	bool keep_alive;
 	std::string object_name;
@@ -115,6 +116,7 @@ void WebUIClient::OnDataArrived()
 	std::string header;
 	if(get_header && ReadExact(header, "\r\n\r\n")) {
 		get_header = false; 
+			std::cout << header << std::endl;
 		if(!ProcessHeader(header)) {
 			//TODO send something
 			Close();
@@ -144,23 +146,31 @@ void WebUIClient::OnDataArrived()
 	
 }
  
+void WebUIClient::OnFileTransfer(const std::string& name) 
+{
+	if(fd >= 0) close(fd);
+		
+	if(object_name.find("/..") != std::string::npos) {
+		SendHtml("Bad request (..)", 500);
+		return;
+	}
+		
+	fd = open(name.c_str(), O_RDONLY);
+	if(fd < 0) {
+		SendHtml("", 404);
+	}
+	else StartTransfer(200);
+}
+
 void WebUIClient::HandleRequest()
 {
 	//TODO: separate input into several commands
 	
 	if(LeftMatch(object_name, "webui/")) {
-		if(fd >= 0) close(fd);
-		
-		if(object_name.find("/..") != std::string::npos) {
-			SendHtml("Bad request (..)", 500);
-			return;
-		}
-		
-		fd = open(object_name.c_str(), O_RDONLY);
-		if(fd < 0) {
-			SendHtml("", 404);
-		}
-		else StartTransfer(200);
+		OnFileTransfer(object_name);
+	}
+	else if(LeftMatch(object_name, "incoming/")) {
+		OnFileTransfer(settings.general.complete_folder + object_name.substr(object_name.find("/")));
 	}
 	else {
 		std::string cmd = content.empty() ? object_name : object_name + "?" + content;
@@ -187,7 +197,7 @@ void WebUIClient::StartTransfer(int code)
 			std::string ext = ToLower(object_name.substr(pdot + 1));
 			if(ext == "png") header += "Content-Type: image/png\r\n";
 			else if(ext == "tpl" || ext == "css") header += "Content-Type: text/html\r\n";
-			else header += "Content-Type: binary\r\n";
+			else header += "Content-Type: application/octet-stream\r\n";
 		}
 		else header += "Content-Type: binary\r\n";
 		content_length_out = lseek(fd, 0, SEEK_END);
@@ -206,7 +216,8 @@ void WebUIClient::StartTransfer(int code)
 	}
 	UpdateTimeout();
 	header += "\r\n";
-	
+	std::cout << header << std::endl;
+	std::cout << text_out << std::endl;
 	SendString(header);
 	if(content_length_out) DoTransfer();
 }
@@ -272,10 +283,11 @@ bool WebUIClient::ProcessHeader(const std::string& str_header)
 	keep_alive = false;
 	content_length = 0;
 	while(std::getline(header, line)) {
-		if(LeftMatch(line, "Connection: ") && line.find("Keep-Alive") != std::string::npos)
+		line = ToLower(line);
+		if(LeftMatch(line, "connection:") && line.find("keep-alive") != std::string::npos)
 			keep_alive = true;
-		else if(LeftMatch(line, "Content-Length: "))
-			sscanf(line.c_str(), "Content-Length: %d", &content_length);
+		else if(LeftMatch(line, "content-length:"))
+			sscanf(line.c_str(), "content-length: %d", &content_length);
 	}
 	
 	return true;

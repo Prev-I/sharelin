@@ -30,6 +30,7 @@ std::string HtmlUploads();
 std::string HtmlSearches();
 std::string HtmlSearchResults(ID id);
 std::string HtmlLog();
+std::string HtmlIncoming();
 std::string HtmlSettings();
 std::string GetTemplate(const std::string& name);
 std::string ApplySettings(const ui::Command& rq);
@@ -209,6 +210,7 @@ std::string OnCommand(const std::string& scommand)
 		
 	else if (cmd == ui::key_upl) page += HtmlUploads();
 	else if (cmd == ui::key_log) page += HtmlLog();
+	else if (cmd == ui::key_incoming) page += HtmlIncoming();
 	else if (cmd == ui::key_srch) {
 		if(request.Has(ui::key_show)) 
 			page += HtmlSearchResults(request.GetInt(ui::key_show));
@@ -279,6 +281,45 @@ std::string OnCommand(const std::string& scommand)
 	page += GetTemplate("footer.tpl");
 	
 	return page;
+}
+
+std::string HtmlIncoming()
+{
+	Template tpl("incoming.tpl");
+	
+	std::set<std::string> files;
+	
+	FindFiles(settings.general.complete_folder, files, false, 0);
+	
+	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
+		int fd = open(i->c_str(), O_RDONLY);
+		if(fd >= 0) {
+			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
+			tpl.Add("size", HumanReadable(lseek(fd, 0, SEEK_END)));
+			std::string ext;
+			
+			if(i->find(".") != std::string::npos) ext = ToLower(i->substr(i->find(".") + 1));
+			if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
+				tpl.Add("type", "video");
+			else if (ext == "mp3" || ext == "wav" || ext == "mid" || ext == "ogg")
+				tpl.Add("type", "audio");
+			else if (ext == "rar" || ext == "zip" || ext == "cab")
+				tpl.Add("type", "archive");
+			else if (ext == "exe" || ext == "com")
+				tpl.Add("type", "virus"); //most likely =)
+			else if (ext == "iso")
+				tpl.Add("type", "iso");
+			else 
+				tpl.Add("type", "unknown");
+			
+			tpl.Add("ext", ext);
+			close(fd);
+		}
+	}
+	
+	tpl.Add("total_files", files.size());
+	
+	return tpl.Get();
 }
 
 std::string HtmlHome()
