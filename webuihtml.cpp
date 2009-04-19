@@ -111,17 +111,23 @@ std::string ApplySettings(const ui::Command& rq)
 	return out;
 }
 
-bool HandleCommand(const ui::Command& request, std::string& out)
+std::string OnCommand(const std::string& scommand)
 {
+	if(scommand.empty()) return GetTemplate("index.tpl"); //frame page
+	
+	ui::Command request;
+	
+	if(scommand.find("?") != std::string::npos) {
+		request.CommandFromString(scommand.substr(0, scommand.find("?")));
+		request.ParamsFromString(scommand.substr(scommand.find("?") + 1), '&');
+	}
+	else request.CommandFromString(scommand);
+	//if(!request.FromString(scommand, '&')) return "error parsing";
 //	std::cout << "COMMAND: " << request.Command() << std::endl;
 	bool status_only = false;
 	
 	std::string page = GetTemplate("header.tpl");
 	const std::string cmd = request.GetCommand();
-	if(cmd == ui::key_none) {
-		out = GetTemplate("index.tpl"); //frame page
-		return true;
-	}
 	if(cmd == ui::key_home) page += HtmlHome();
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
@@ -268,14 +274,11 @@ bool HandleCommand(const ui::Command& request, std::string& out)
 	}
 	else if(cmd == ui::key_kill) shutdown = true;
 	
-	else return false;
+	else "Unknown command";
 	
 	page += GetTemplate("footer.tpl");
 	
-	out = page;
-	
-	return true;
-	
+	return page;
 }
 
 std::string HtmlHome()

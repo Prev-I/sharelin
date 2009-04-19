@@ -38,13 +38,14 @@ void UIClient::OnReceive()
 
 void UIClient::Tic()
 {
-	if(timeout && timeout > time(0) - timeout) 
+	if(timeout && timeout + timestamp < time(0)) 
 		OnStalled();
 }
 
 void UIClient::SetTimeout(time_t t)
 {
 	timeout = t;
+	timestamp = time(0);
 }
 
 UIClient::UIClient()
@@ -348,15 +349,17 @@ void UIClient::Send(const std::string& str)
 
 void UIClient::OnSend()
 {
-	MLock lock(mx);
+	mx.Lock();
 	int len = MIN(buffer_out.Size(), 1024);
 	byte buf[1024];
 	buffer_out.Pop(buf, len);
 	AsyncSocket::Send(buf, len);
 	if(buffer_out.IsEmpty()) {
 		ModifyPollFlags(0, POLLOUT);
+		mx.Unlock();
 		OnDataSent();
 	}
+	else mx.Unlock();
 	
 }
 /*uint UIClient::CreateDownload(const Link& link)

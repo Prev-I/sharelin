@@ -4,6 +4,6 @@
 #include "types.h"
 #include "remoteui.h"
 
-bool HandleCommand(const ui::Command& request, std::string& out);
+std::string OnCommand(const std::string& scommand);
 
 #endif //WEBUIHTML_H

@@ -43,17 +43,29 @@
 #include <string>
 #include <map>
 #include "webtemplate.h"
+#include <sstream>
 
 class WebUIClient: public UIClient 
 {
 	typedef std::map <std::string, std::string> TemplateData;
 	//Transmition stuff
-	bool HandleRequest();
+	void HandleRequest();
 	bool GetObject(const std::string& name);
 	void OnDataArrived();
 	bool ProcessHeader(const std::string& str_header);
 	void OnDataSent();
-	void SendHtml(const std::string& str);
+	void SendHtml(const std::string& str, int code);
+	void StartTransfer(int code);
+	void DoTransfer();
+	void UpdateTimeout();
+	
+	bool keep_alive;
+	std::string object_name;
+	bool get_header;
+	std::string content;
+	int content_length;
+	int fd;
+	std::string text_out;
 	
 	enum {IDLE, GET, POST};
 	
@@ -79,180 +91,188 @@ public:
 	WebUIClient();
 };
 
+void WebUIClient::UpdateTimeout()
+{
+	if(keep_alive) SetTimeout(60);
+}
+
 WebUIClient::WebUIClient(): UIClient()
 {
 	session.Reset();
 	SetTimeout(30);
+	get_header = true;
+	fd = -1;
 }
 
 void WebUIClient::OnDataArrived()
 {
-	if(session.mode == IDLE) {
-		std::string header;
-		if(ReadExact(header, "\r\n\r\n")) {
-			if(!ProcessHeader(header)) {
-				Close();
-				return;
-			}
-			
-		}
+	std::string header;
+	if(get_header && ReadExact(header, "\r\n\r\n")) {
+		get_header = false; 
+		if(!ProcessHeader(header)) {
+			//TODO send something
+			Close();
+			return;
+		 }
+	
 	}
 	
-	if( (session.mode == GET) || 
-		    (session.mode == POST && ReadExact(session.post_data, session.content_length)) ) {
+	if(!get_header && content.size() < content_length && SizeIn() > 0) {
+		if(SizeIn() > content_length - content.size()) {
+			verb.fix << "Content overflow in webui" << verb.flush;
+			Close();
+			return;
+		}
+		
+		content = ReadAll();
+	}
+	
+	if(!get_header && content.size() == content_length) { 
 		HandleRequest();
-		session.mode = IDLE;
+	
+		get_header = true;
+		content.clear();
+	
+		if(!keep_alive) Close();
+	}
+	
+}
+ 
+void WebUIClient::HandleRequest()
+{
+	//TODO: separate input into several commands
+	
+	if(LeftMatch(object_name, "webui/")) {
+		if(fd >= 0) close(fd);
+		
+		if(object_name.find("/..") != std::string::npos) {
+			SendHtml("Bad request (..)", 500);
+			return;
+		}
+		
+		fd = open(object_name.c_str(), O_RDONLY);
+		if(fd < 0) {
+			SendHtml("", 404);
+		}
+		else StartTransfer(200);
+	}
+	else {
+		std::string cmd = content.empty() ? object_name : object_name + "?" + content;
+		SendHtml(OnCommand(cmd), 200);
 	}
 }
 
-void WebUIClient::SendHtml(const std::string& str)
+void WebUIClient::StartTransfer(int code)
 {
-	std::string header;
-	header += "HTTP/1.1 200 OK\r\n";
-	header += "Content-Type: text/html\r\n";
-	header += "Content-Length: " + itos(str.size()) + "\r\n";
-	if(session.keep_alive) { 
-		header += "Connection: Keep-Alive\r\n";
-		header += "Keep-Alive: " + itos(session.keep_alive - time(0)) + "\r\n";
+	std::string header = "HTTP/1.1 ";
+	
+	switch(code) {
+		case 200: header += "200 OK"; break;
+		case 404: header += "404 Not Found"; break;
+		case 500: header += "500 Internal Server Error"; break;
+		default: header += "500 Internal Server Error";
 	}
 	header += "\r\n";
-	Send(header);
-	Send(str);
+	
+	int64 content_length_out = 0;
+	if(fd >= 0) {
+		std::string::size_type pdot = object_name.find_last_of(".");
+		if(pdot < object_name.size() - 1) {
+			std::string ext = ToLower(object_name.substr(pdot + 1));
+			if(ext == "png") header += "Content-Type: image/png\r\n";
+			else if(ext == "tpl" || ext == "css") header += "Content-Type: text/html\r\n";
+			else header += "Content-Type: binary\r\n";
+		}
+		else header += "Content-Type: binary\r\n";
+		content_length_out = lseek(fd, 0, SEEK_END);
+		lseek(fd, 0, SEEK_SET);	
+	}
+	else {
+		header += "Content-Type: text/html\r\n";
+		content_length_out = text_out.size();
+	}
+
+	header += "Content-Length: " + itos64(content_length_out) + "\r\n";
+	
+	if(keep_alive) { 
+		header += "Connection: Keep-Alive\r\n";
+		header += "Keep-Alive: 60\r\n";
+	}
+	UpdateTimeout();
+	header += "\r\n";
+	
+	SendString(header);
+	if(content_length_out) DoTransfer();
+}
+
+void WebUIClient::DoTransfer() 
+{
+	if(fd >= 0) {
+		const int BUF_SIZE = 4096;
+		char buf[BUF_SIZE];
+		int n = read(fd, buf, BUF_SIZE);
+		
+		if(n <= 0) {
+			close(fd);
+			fd = -1;
+			if(n < 0 || !keep_alive) Close();
+		}
+		else {
+			Send(buf, n);
+		}
+	}
+	else if(!text_out.empty()) {
+		Send(text_out);
+		text_out.clear();
+	}
+	
+}
+void WebUIClient::SendHtml(const std::string& str, int code)
+{
+	text_out = str;
+	StartTransfer(code);
 }
 
 void WebUIClient::OnDataSent()
 {
-	if(session.mode == IDLE && !session.keep_alive)
-		Close();
+	UpdateTimeout();
+	DoTransfer();
+	//if(session.mode == IDLE && !session.keep_alive)
+	//	Close();
 }
 
-bool WebUIClient::ProcessHeader(const std::string& str_header)
+//GET /favicon.ico HTTP/1.1
+//User-Agent: Opera/9.52 (X11; FreeBSD 7.1-PRERELEASE i386; U; ru)
+//Host: 192.168.1.2:4080
+//Accept: text/html, application/xml;q=0.9, application/xhtml+xml, image/png, image/jpeg, image/gif, image/x-xbitmap, */*;q=0.1
+//Accept-Language: ru-RU,ru;q=0.9,en;q=0.8
+//Accept-Charset: iso-8859-1, utf-8, utf-16, *;q=0.1
+//Accept-Encoding: deflate, gzip, x-gzip, identity, *;q=0
+//Referer: http://192.168.1.2:4080/
+//Connection: Keep-Alive, TE
+//TE: deflate, gzip, chunked, identity, trailers
+
+bool WebUIClient::ProcessHeader(const std::string& str_header) 
 {
-	session.get_data.clear();
-	session.post_data.clear();
-	std::string::size_type pos = str_header.find("\r\n");
-		
-	std::string first_line = str_header.substr(0, pos);
-	assert(session.mode == IDLE);
-	if(first_line.find("GET /") == 0) session.mode = GET;
-	else if (first_line.find("POST /") == 0) session.mode = POST;
-	else {
-		Close();
-		return false;
-	}
-				
-	std::string str_tmp = first_line.substr(first_line.find("/") + 1);
-	str_tmp = str_tmp.substr(0, str_tmp.find(" HTTP"));
-		
-	std::string::size_type sep = str_tmp.find("?");
-		
-	session.object_name = str_tmp.substr(0, sep);
-//std::cout << first_line << std::endl;		
-//		std::cout << "req: " << buffer_in << std::endl;
-//		std::cout << "obj: " << session.object_name << std::endl;
+	std::stringstream header(str_header);
+	std::string line;
 	
-	if(sep != std::string::npos) {
-		session.get_data = str_tmp.substr(sep + 1);
-			//request.params = ExtractParams(str_tmp.substr(sep + 1));
-			//std::cout << str_tmp << std::endl;
-			//std::cout << "par: " << str_tmp.substr(sep + 1) << std::endl;
+	if(!std::getline(header, line)) return false;
+	if(!LeftMatch(line, "GET /") && !LeftMatch(line, "POST /")) return false;
+	if(line.find(" HTTP") == std::string::npos) return false;
+	int pos_start = line.find("/");
+	object_name = line.substr(pos_start + 1, line.find(" HTTP") - pos_start - 1);
+	
+	keep_alive = false;
+	content_length = 0;
+	while(std::getline(header, line)) {
+		if(LeftMatch(line, "Connection: ") && line.find("Keep-Alive") != std::string::npos)
+			keep_alive = true;
+		else if(LeftMatch(line, "Content-Length: "))
+			sscanf(line.c_str(), "Content-Length: %d", &content_length);
 	}
-		
-	session.content_length = 0;
-	do {
-		pos += 2;
-		
-		std::string line = str_header.substr(pos, str_header.find("\r\n", pos + 1));
-		if(ToLower(line) == "Connection: keep-alive") session.keep_alive = time(0) + 60;
-		
-		if(line.find("Content-Length:") == 0)
-			sscanf(line.c_str(), "Content-Length: %d", &session.content_length);
-			
-		if(line.find("Keep-Alive:") == 0) {
-			unsigned int t;
-			sscanf(line.c_str(), "Keep-Alive: %d", &t);
-			t = MIN(t, 60); //60 secs max.
-			session.keep_alive = time(0) + t;
-			SetTimeout(t);
-		}
-		pos = str_header.find("\r\n", pos + 1);
-	} while (pos < str_header.size());
-		
-//	std::cout << session.object_name << std::endl;
-//	std::cout << session.get_data << std::endl;
-//	std::cout << session.post_data << std::endl;
-		
+	
 	return true;
-}
-
-bool WebUIClient::GetObject(const std::string& name)
-{
-//	std::cout << "Get file: " << name << std::endl;
-	//buffer_out.Clear();
-	if(!IsFileExists(name)) {
-		SendString("HTTP/1.1 404 Not found\r\n\r\n");
-		verb.fix << "Can't find file: " << name << verb.flush;
-		return false ;
-	}
-	
-	int f = open(name.c_str(), O_RDONLY);
-	if(f < 0) return false;
-	int size = lseek(f, 0, SEEK_END);
-	if(size < 0 || size > 60 * 1024) {
-		close(f);
-		return false;
-	}
-	lseek(f, 0, SEEK_SET);
-	
-	std::string str_reply;
-	str_reply += "HTTP/1.1 200 OK\r\n";
-	
-	std::string::size_type pos = name.find_last_of(".");
-	if(pos != std::string::npos && pos < name.size() - 1) {
-		std::string ext = ToLower(name.substr(pos + 1));
-		if(ext == "png") str_reply += "Content-Type: image/png\r\n";
-		else if (ext == "tpl") str_reply += "Content-Type: text/html\r\n";
-	}
-	
-	if(session.keep_alive){ 
-		str_reply += "Connection: Keep-Alive\r\n";
-		str_reply += "Keep-Alive: " + itos(session.keep_alive - time(0)) + "\r\n";
-	}
-	
-	str_reply += "Content-Length: " + itos(size) + "\r\n";
-	str_reply += "\r\n";
-	
-	SendString(str_reply);
-	
-	byte buf[1024];
-	for(int i = 0; i < size; i += 1024) {
-		int n = read(f, buf, 1024);
-		Send((char*)buf, n);
-	}
-	close(f);
-	return true;
-}
-
-bool WebUIClient::HandleRequest()
-{
-		//TODO: separate input into several commands
-	ui::Command command;
-	if(command.CommandFromString(session.object_name)) {
-		std::string data = session.post_data.empty() ? session.get_data : session.post_data;
-//		std::cout << data << std::endl;
-		if(command.ParamsFromString(data, '&')) {
-			std::string buf;
-			if(HandleCommand(command, buf)) {
-				SendHtml(buf);
-				return true;
-			}
-		}
-		else {
-			verb.fix << "WebUI: can't parse request" << verb.flush;
-		}
-	}
-	
-	return GetObject(session.object_name);
 }
 
 bool WebUI::Start(int port) 
