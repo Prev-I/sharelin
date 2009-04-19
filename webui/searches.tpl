@@ -33,7 +33,8 @@
 #else
 		<a href="/srch?resume=$id">resume</a>
 #endif
-		<a href="/srch?del=$id">remove</a>
+		&nbsp;&nbsp;
+	<a href="/srch?del=$id">remove</a>
 
 		</td>
 	</tr>

@@ -39,6 +39,7 @@
 	<td width=10></td>
 	<td align=center>
 	<a href="/dl?del=$download_id">delete</a>
+	&nbsp;&nbsp;
 #if $dl_paused
 	<a href="/dl?resume=$download_id">resume</a>
 #else
