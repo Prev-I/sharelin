@@ -41,6 +41,7 @@ public:
 	UIClient();
 	void Send(const char* buf, int len);
 	void Send(const std::string& str);
+	virtual ~UIClient() {}
 	
 };
 

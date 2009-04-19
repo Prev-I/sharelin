@@ -89,7 +89,13 @@ class WebUIClient: public UIClient
 	
 public:
 	WebUIClient();
+	~WebUIClient();
 };
+
+WebUIClient::~WebUIClient()
+{
+	if(fd >= 0) close(fd);
+}
 
 void WebUIClient::UpdateTimeout()
 {
