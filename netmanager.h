@@ -46,6 +46,7 @@ class NetManager {
 	
 
 protected:
+//	int CountNodes(NodeType type);
 	void UpdateKHL();
 	void UpdateLNI();
 	void Connect(G2Node* p);
@@ -74,6 +75,8 @@ public:
 	address4 GetReturnAddress();
 	void Shutdown();
 	bool IsDirect();
+	void OnHub(G2Node* p);
+
 	
 };
 

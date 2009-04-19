@@ -300,12 +300,11 @@ std::string HtmlIncoming()
 	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
 		int fd = open(i->c_str(), O_RDONLY);
 		if(fd >= 0) {
-			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
-			tpl.Add("size", HumanReadable(lseek(fd, 0, SEEK_END)));
 			std::string ext;
 			
-			if(i->find(".") != std::string::npos) ext = ToLower(i->substr(i->find(".") + 1));
-			if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
+			if(i->find(".") != std::string::npos) ext = ToLower(i->substr(i->find_last_of(".") + 1));
+			if(ext == "tmp") continue; //don't show it
+			else if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
 				tpl.Add("type", "video");
 			else if (ext == "mp3" || ext == "wav" || ext == "mid" || ext == "ogg")
 				tpl.Add("type", "audio");
@@ -318,6 +317,8 @@ std::string HtmlIncoming()
 			else 
 				tpl.Add("type", "unknown");
 			
+			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
+			tpl.Add("size", HumanReadable(lseek(fd, 0, SEEK_END)));
 			tpl.Add("ext", ext);
 			close(fd);
 		}

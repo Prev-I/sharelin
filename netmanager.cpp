@@ -156,8 +156,11 @@ void NetManager::Tic()
 	}
 	
 	int max_hubs = settings.net.max_hubs;
-	
 	if(active && neighbors.size() < max_hubs) {
+		//if we don't have a singe G2 connection, increase max by 30
+		int i = 0;
+		while(i < neighbors.size() && !neighbors[i]->G2Mode()) i++;
+		if(i == neighbors.size()) max_hubs += 30;
 		int need_hubs = max_hubs - neighbors.size();
 		
 		if(hubs_queue.size() < need_hubs)
@@ -179,57 +182,19 @@ void NetManager::Tic()
 		}
 	}
 	
-/*	if(active && neighbors.size() < max_hubs) {
-		std::vector<address4> hubs;
-		hub_cache.GetAllHubs(hubs);
-		
-		std::vector<address4>::iterator i;
-		for(i = hubs.begin(); i != hubs.end() && neighbors.size() < max_hubs; i++) {
-			//We don't want to connect to someone twice
-			std::vector<G2Node*>::iterator it_neighb;
-			for(it_neighb = neighbors.begin(); it_neighb != neighbors.end(); it_neighb++) 
-				if(*i == (*it_neighb)->Address() || i->ip == (*it_neighb)->GetHostIp())
-					continue;
-			
-			//Don't try same hubs very often
-			MLock lock_hist(mx_hubs_history);
-			if(hubs_history.find(*i) == hubs_history.end()) {
-				hubs_history[*i] = time(0);
-			}
-		}
-		
-		if(neighbors.empty()) {
-			verb.bas << "Hub list is empty. Please populate it manually and check that your internet connection works properly." << verb.flush;
-			active = false;
-			exit(0);
-		}
-		
-	}
-	
-	//Clean some old records in the history
-	if(period_hubhist_clean.Set()) {
-		MLock lock_hist(mx_hubs_history);
-		std::map<address4, time_t>::iterator i;
-		for(i = hubs_history.begin(); i != hubs_history.end();) {
-			//if tried it more than hour ago
-			if(i->second + 60 * 60 < time(0)) {
-				std::map<address4, time_t>::iterator it_next = i;
-				it_next++;
-				hubs_history.erase(i);
-				i = it_next;
-			}
-			else
-				i++;
+}
+
+void NetManager::OnHub(G2Node* p)
+{
+	//if we have created more connection than allowed, drop some of them
+	int i = 0;
+	while(neighbors.size() > settings.net.max_hubs) {
+		if(neighbors[i] == p) i++;
+		else {
+			neighbors[i]->Close();
+			neighbors.erase(neighbors.begin() + i);
 		}
 	}
-	
-	//don't want to think about it now. If we have overflow, stupid handle it:
-	MLock lock_hist(mx_hubs_history);
-	while(hubs_history.size() > 10 * 1000) {
-		verb.fix << "Overflow in net manager" << verb.flush;
-		hubs_history.erase(hubs_history.begin());
-	}
-	*/
 }
 
 void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
@@ -534,4 +499,17 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 	
 	return true;
 }
+
+/*int NetManager::CountNodes(NodeType type)
+{
+	int count = 0;
+	MLock lock(mx_net);
+	std::vector<G2Node*>::iterator i;
+	for( i = neighbors.begin(); i != neighbors.end(); i++)
+		//if((*i)->Type() & type)
+		if((*i)->G2Mode()) count++; //Only while hub mode is not supported.
+
+	return count;
+}
+*/
 

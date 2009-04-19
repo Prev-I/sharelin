@@ -169,6 +169,7 @@ void WebUIClient::HandleRequest()
 		OnFileTransfer(object_name);
 	}
 	else if(LeftMatch(object_name, "incoming/")) {
+		object_name = DecodeURL(object_name);
 		OnFileTransfer(settings.general.complete_folder + object_name.substr(object_name.find("/")));
 	}
 	else {

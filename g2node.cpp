@@ -25,13 +25,13 @@
 #include "lib.h"
 #include "netmanager.h"
 #include "searchmanager.h"
-//#include "remotemanager.h"
+#include "netmanager.h"
 
 extern Lib lib;
 extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
-//extern RemoteManager remote_manager;
+extern NetManager net_manager;
 
 bool ParseHub(std::string s, address4& addr, uint32& ts)
 {
@@ -319,6 +319,7 @@ void G2Node::OnReceive(){
 				lni_time = time(0);
 				lib.UpdateQHT(this);
 				search_manager.OnHub(this);
+				net_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;
 			

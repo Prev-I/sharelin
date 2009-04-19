@@ -95,7 +95,11 @@ void PFRequestTigerTreeValidation::ProcessRequest()
 	for(int64 i = offset; i < offset + length; i += 1024) {
 		int len = MIN(1024, offset + length - i);
 		int n = p_partial->Read(buf, i, len);
-		assert(n > 0);
+		if(n <= 0) {
+			verb.fix << "Can't validate range. Invalidating" << verb.flush;
+			p_partial->OnValidationResult(offset, length, false);
+			return;
+		}
 		tt_update(&ctx, buf, n);
 	}
 	uint64 ttr[3];
@@ -105,29 +109,14 @@ void PFRequestTigerTreeValidation::ProcessRequest()
 	TigerTree& tt = p_partial->tiger;
 	assert(!tt.Empty());
 			
-	std::string s = "PFThread: " + p_partial->file_name + " range: " + 
-			itos64(offset) + "-" + itos(offset + length - 1);
-		
 	if(tt.IsValidRange(offset, length, ttr)) {
 		p_partial->OnValidationResult(offset, length, true);
-		//p_partial->SetValid(req.offset, req.length);
-				
-		//this is if we didn't have a map: restore it
-		//p_partial->SetPresent(req.offset, req.length);
-		
-		//p_partial->SaveMap();
-		s += " valid.";
-	}
-	else {
-		s += " invalid.";
+	} else {
 		verb.bas << "Downloaded range " << itos64(offset) << "-" <<
 				itos64(offset + length - 1) <<
 				" is invalid. Will be redownloaded." << verb.flush;
 		p_partial->OnValidationResult(offset, length, false);
-//		p_partial->SetPresent(req.offset, req.length, false);
 	}
-//	s += " Requests left: " + itos(p_partial->requests-1);
-//	verb.dev << s << verb.flush;
 }
 
 void PFRequestMove::ProcessRequest()
@@ -136,7 +125,7 @@ void PFRequestMove::ProcessRequest()
 	verb.bas << "Moving file: " << p_partial->file_name << " to " << name << verb.flush;
 	//assert(p_file->AsyncFile::Mode() & AsyncFile::READ);
 	try {
-	int f = open(name.c_str(), O_CREAT | O_WRONLY);
+	int f = open((name + ".tmp").c_str(), O_CREAT | O_WRONLY);
 	
 	if(f < 0) {
 		verb.bas << "Can't open file" << name << verb.flush;
@@ -178,6 +167,7 @@ void PFRequestMove::ProcessRequest()
 		return;
 	}
 	unlink((p_partial->FullName()).c_str());
+	rename((name + ".tmp").c_str(), name.c_str());
 	
 	verb.bas << "File " << name << " has been successfully moved. " << verb.flush;
 	
