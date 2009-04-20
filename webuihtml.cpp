@@ -204,6 +204,8 @@ std::string OnCommand(const std::string& scommand)
 			//ShowDownloads();
 			
 		if(!status_only) {
+			if(request.Has(ui::key_expand))
+				settings.webui.expanded_downloads = request.GetInt(ui::key_expand);
 			page += HtmlDownloads();
 		}
 	}
@@ -369,25 +371,57 @@ std::string HtmlLog()
 std::string HtmlDownloads()
 {
 	Template tpl("downloads.tpl");
+	Template tpl_dlr("downloaders.tpl");
 	
 	std::vector<DownloadInfo> downloads_info = download_manager.GetDownloadsInfo();
 	tpl.Add("total_downloads", downloads_info.size());
+	tpl.Add("expanded", settings.webui.expanded_downloads);
 	for(int i = 0; i < downloads_info.size(); i++) {
 		DownloadInfo inf = downloads_info[i];
 		tpl.Add("download_name", AdaptString(inf.file_name));
 		tpl.Add("download_size", HumanReadable(inf.file_size));
 		tpl.Add("download_rate", itos(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
-		tpl.Add("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)) + "%");
+		tpl.Add("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)));
 		tpl.Add("download_id", inf.id);
 		tpl.Add("dl_paused", inf.paused);
+		tpl.Add("expanded_download", settings.webui.expanded_downloads);
+		
+		tpl_dlr.ClearValues();
+		if(settings.webui.expanded_downloads) {
+			std::vector<DownloaderInfo>::iterator idlr;
+			for(idlr = inf.downloaders_info.begin(); idlr != inf.downloaders_info.end(); idlr++) {
+				tpl_dlr.Add("address", AddrToStr(idlr->address));
+				tpl_dlr.Add("pushed", idlr->pushed);
+			
+				switch (idlr->task) {
+					case DownloaderInfo::CONNECTING: tpl_dlr.Add("task", "connecting"); break;
+					case DownloaderInfo::CLOSING: tpl_dlr.Add("task", "closing"); break;
+					case DownloaderInfo::TIGER: tpl_dlr.Add("task", "tiger"); break;
+					case DownloaderInfo::FILE: 
+						if( !idlr->queue_pos && !idlr->queue_total) tpl_dlr.Add("task", "file");
+						else tpl_dlr.Add("task", "queued");
+					break;
+					default: tpl_dlr.Add("task", "unknown");
+				};
+				tpl_dlr.Add("left", RankedNumber(idlr->offset));
+				tpl_dlr.Add("right", RankedNumber(idlr->offset + idlr->length - 1));
+				tpl_dlr.Add("qnum", idlr->queue_pos);
+				tpl_dlr.Add("qsize", idlr->queue_total);
+				tpl_dlr.Add("rate", HumanReadable(idlr->avr_in));
+			}
+			tpl.Add("downloaders", tpl_dlr);
+		}
+		else tpl.Add("downloaders", "");
+
 	}
 	
-	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
+/*	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
 	tpl.Add("total_downloaders", dlrinf.size());
 	for(int i = 0; i < dlrinf.size(); i++) {
 		tpl.Add("address", AddrToStr(dlrinf[i].address));
 		tpl.Add("pushed", dlrinf[i].pushed);
+		tpl.Add("downloader_name", AdaptString(dlrinf[i].file_name));
 			
 		std::string stask;
 		DownloaderInfo& inf = dlrinf[i];
@@ -396,7 +430,7 @@ std::string HtmlDownloads()
 			case DownloaderInfo::CLOSING: stask = "Closing connection"; break;
 			case DownloaderInfo::TIGER: stask = "Getting tiger tree"; break;
 			case DownloaderInfo::FILE:
-				stask = AdaptString(inf.file_name);
+				//stask = AdaptString(inf.file_name);
 				if( !inf.queue_pos && !inf.queue_total) 
 					stask += " (" + itos64(inf.offset) + "-" + itos64(inf.offset + inf.length - 1) + ")";
 			break;
@@ -410,7 +444,7 @@ std::string HtmlDownloads()
 		}
 		else 
 			tpl.Add("downloader_rate", HumanReadable(inf.avr_in) + "ps");
-	}
+	}*/
 
 	CompletedDownloads dls = download_manager.GetDownloaded();
 	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {

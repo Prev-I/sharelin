@@ -572,18 +572,22 @@ DownloadInfo Download::GetInfo()
 	DownloadInfo inf;
 	inf.file_name = GetName();
 	inf.file_size = Size();
-	MLock lock(mx_net);
-	inf.downloaders = downloaders.size();
+	GetDownloadersInfo(inf.downloaders_info);
 	inf.avr_in = 0;
 	inf.moving = Moving();
-	std::vector<Downloader*>:: iterator i;
-	for(i = downloaders.begin(); i != downloaders.end(); i++) 
-		inf.avr_in += (*i)->GetAvrIn();
 	inf.total_chunks = CountChunks();
 	inf.missing_chunks = CountChunks(CS_INVALID | CS_EMPTY | CS_ACTIVE);
 	inf.id = id;
 	inf.paused = status == SUSPEND;
 	inf.total_sources = sources.size();
+	
+	mx_net.Lock();
+	inf.downloaders = downloaders.size();
+	std::vector<Downloader*>:: iterator i;
+	for(i = downloaders.begin(); i != downloaders.end(); i++) 
+		inf.avr_in += (*i)->GetAvrIn();
+	mx_net.Unlock();
+	
 	return inf;
 }
 

@@ -59,7 +59,7 @@ struct Settings{
 		std::string stats_file;
 		std::string incomplete_folder;
 		std::string complete_folder;
-	};
+	} general;
 	
 	struct Net {
 		int max_hubs;
@@ -82,21 +82,22 @@ struct Settings{
 		int max_search_time;
 		IpRanges remote_ui_ranges;
 		int remote_port;
-	};
+	} net;
 	
-	struct Lib{
+	struct Lib {
 		std::vector<std::string> folders;
 		uint hash_rate;
-	};
+	} lib;
 	
+	struct WebUI {
+		bool expanded_downloads;
+		WebUI(): expanded_downloads(false) {};
+	} webui;
 	Settings();
 	bool Reset();
 	bool Load();
 	void Save(const std::string& fname);
 	void Set(std::string pr, std::string val);
-	Net net;
-	Lib lib;
-	General general;
 	
 	
 };

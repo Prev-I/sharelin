@@ -56,6 +56,7 @@ struct DownloadInfo {
 	bool paused;
 	bool moving;
 	int total_sources;
+	std::vector<DownloaderInfo> downloaders_info;
 };
 
 struct DownloadInfoEx: public DownloadInfo {
@@ -70,7 +71,6 @@ struct DownloadInfoEx: public DownloadInfo {
 	HashMD5 md5;
 	HashED2K ed2k;
 	int valid_min;
-	
 };
 
 class Download: protected PartialFile, protected SearchClient{

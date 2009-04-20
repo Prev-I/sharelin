@@ -94,6 +94,7 @@ namespace ui {
 	const std::string key_statistics = "statistics";
 	const std::string key_log = 		"log";
 	const std::string key_none = 		"";
+	const std::string key_expand = 	"expand";
 
 struct bad_command{};
 
