@@ -2,7 +2,7 @@
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 	<tr>
 		<td>
-			Keywords
+			Name
 		</td>
 		<td>
 			<INPUT type="text" class="texta" name="dn" size="50" maxlen="100">

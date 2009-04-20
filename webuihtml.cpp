@@ -35,6 +35,13 @@ std::string HtmlSettings();
 std::string GetTemplate(const std::string& name);
 std::string ApplySettings(const ui::Command& rq);
 
+struct Hit {
+	ID id;
+	std::string name;
+	int64 size;
+	Hit(ID i, std::string n, int64 s): id(i), name(n), size(s) {}
+};
+
 struct SearchResultGroup: public SearchResult {
 	SearchResultGroup() {}
 	SearchResultGroup(const SearchResult& res): SearchResult(res) {}
@@ -646,7 +653,6 @@ std::string HtmlSearches()
 		
 		tpl.Add("hits", stat.hits);
 		tpl.Add("active", stat.active);
-		tpl.Add("id", id);
 	}
 	
 	return tpl.Get();
@@ -684,15 +690,15 @@ std::string HtmlSearchResults(ID id)
 	SearchResults results;
 	if(!search_manager.GetUserSearch(id, 0, 0, &results)) return "Bad search ID";
 	
-	ResultGroups groups;
+	Template tpl_group("resultsgroup.tpl");
+	/*ResultGroups groups;
 	MakeResultGroups(results, groups);
 	
-	Template group("resultsgroup.tpl");
 	for(ResultGroups::reverse_iterator i = groups.rbegin(); i != groups.rend(); i++) {
 		group.ClearValues();
 		
 		for(std::map<std::string, ID>::iterator itn = i->second.names.begin(); itn != i->second.names.end(); itn++) {
-			assert(!itn->first.empty());
+			if(itn->first.empty()) continue;
 			assert(!AdaptString(itn->first).empty());
 			group.Add("sid", id);
 			group.Add("rid", itn->second);
@@ -703,7 +709,56 @@ std::string HtmlSearchResults(ID id)
 		tpl.Add("name", group);
 		tpl.Add("size", HumanReadable(i->second.hit.size));
 		tpl.Add("sources", i->first);
+	}*/
+	typedef std::vector<Hit> Group;
+	typedef std::map <HashSHA1, Group> Groups;
+	Groups groups;
+	
+	//Grouping by {SHA1, vector<Hits>}
+	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
+		if(!i->hit.sha1.IsEmpty() && !i->hit.dn.empty()) 
+			groups[i->hit.sha1].push_back(Hit(i->id, i->hit.dn, i->hit.size));
 	}
+	
+	//Mapping {number of results, vector<Hits>::iterator}
+	typedef std::multimap<int, Groups::iterator> Top;
+	Top top;
+	for(Groups::iterator i = groups.begin(); i != groups.end(); i++) 
+		top.insert(std::pair<int, Groups::iterator>(i->second.size(), i));
+
+	for(Top::reverse_iterator itop = top.rbegin(); itop != top.rend(); itop++) {
+		tpl_group.ClearValues();
 		
+		Group& gr = itop->second->second;
+		//get two most common names
+		std::map <std::string, int> names_top;
+		for(Group::iterator igr = gr.begin(); igr != gr.end(); igr++) 
+			names_top[igr->name]++;
+		
+		const int MAX_NAMES = 2;
+		std::vector<std::pair<int, std::string> > max_vec(MAX_NAMES);
+		for(std::map<std::string, int>::iterator i_name = names_top.begin(); i_name != names_top.end(); i_name++) {
+			if(max_vec[0].first < i_name->second) {
+				for(int i = 1; i < max_vec.size(); i++) max_vec[i] = max_vec[i-1];
+				max_vec[0].first = i_name->second;
+				max_vec[0].second = i_name->first;
+			}
+		}
+		
+		int64 sz;
+		for(int i = 0; i < max_vec.size(); i++) {
+			Group::iterator i_hit;
+			for(i_hit = gr.begin(); i_hit != gr.end() && i_hit->name != max_vec[i].second; i_hit++);
+			if(i_hit == gr.end()) break;
+			tpl_group.Add("rid", i_hit->id);
+			tpl_group.Add("sid", id);
+			tpl_group.Add("name", i_hit->name);
+			sz = i_hit->size;
+			
+		}
+		tpl.Add("name", tpl_group);
+		tpl.Add("size", HumanReadable(sz));
+		tpl.Add("sources", gr.size());
+	}
 	return tpl.Get();
 }

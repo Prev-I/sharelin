@@ -34,12 +34,12 @@
 #endif
 <tr bgcolor = "$FANCY">
 	<td>
-		<a href="/dl?del=$download_id"><img src=/webui/img/delete16.png></a>
+		<a href="/dl?del=$download_id"><img border = 0 src=/webui/img/delete16.png></a>
 	&nbsp;&nbsp;
 #if $dl_paused
-	<a href="/dl?resume=$download_id"><img src=/webui/img/resume16.png></a>
+	<a href="/dl?resume=$download_id"><img border = 0 src=/webui/img/resume16.png></a>
 #else
-	<a href="/dl?stop=$download_id"><img src=/webui/img/stop16.png></a>
+	<a href="/dl?stop=$download_id"><img border = 0 src=/webui/img/stop16.png></a>
 #endif
 	</td>
 		
