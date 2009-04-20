@@ -366,7 +366,7 @@ void DownloadManager::Start()
 	
 			//p_search->Add(p->GetID(), p->GetSHA1(), p->GetMD5(), p->GetTTR(), p->GetED2K());
 	
-			p->Start();
+			if(!p->Paused()) p->Start();
 		} else {
 			verb.fix << "Can't create download for " << *i << verb.flush;
 			delete p;
@@ -398,7 +398,7 @@ void DownloadManager::Shutdown()
 {
 	MLock lock(mx);
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
-		i->second->Pause();
+		i->second->Stop();
 	}
 	
 }

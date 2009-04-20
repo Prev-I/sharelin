@@ -1,9 +1,10 @@
+#include searchform.tpl
 #if $total_searches
 <div align = center>
 <h2 align=center>Searches ($total_searches)</h2>
 <table border=0 cellpadding=3 cellspacing=0 >
 	<tr>
-<td></td>
+		<td></td>
 		<td><b>Criteria</b></td>
 		<td width=10></td>
 		
@@ -13,14 +14,14 @@
 #foreach
 	<tr bgcolor = "$FANCY">
 		<td>
-		<a href="/srch?del=$id"><img border = 0 src=/webui/img/delete16.png></a>
-	&nbsp;&nbsp;
-#if $active
-	<a href="/srch?stop=$id"><img border = 0 src=/webui/img/stop16.png></a>
-#else
-	<a href="/srch?resume=$id"><img border = 0 src=/webui/img/resume16.png></a>
-#endif
-	</td>
+			<a href="/srch?del=$id"><img border = 0 src=/webui/img/delete16.png></a>
+			&nbsp;&nbsp;
+			#if $active
+				<a href="/srch?stop=$id"><img border = 0 src=/webui/img/stop16.png></a>
+			#else
+				<a href="/srch?resume=$id"><img border = 0 src=/webui/img/resume16.png></a>
+			#endif
+		</td>
 
 		<td><a href="/srch?show=$id">$criteria</a></td>
 		<td width=10></td>

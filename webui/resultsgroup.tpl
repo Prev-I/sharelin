@@ -1,4 +1,4 @@
 #foreach
-	<a href = /dl?srch=$sid&id=$rid>$name</a>
+	<a href = /dl?srch=$sid&id=$rid  target = "status">$name</a>
 	<br>
 #endfor

@@ -93,8 +93,8 @@ private:
 	bool Test();
 	time_t start_time;
 	time_t end_time;
-	SearchDescriptor descriptor;
 protected:
+	SearchDescriptor descriptor;
 	virtual void OnSearchResult(const SearchResult& result) = 0;
 public:
 	bool SetSearch(const SearchDescriptor& descr);

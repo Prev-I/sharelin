@@ -119,7 +119,7 @@ class Download: protected PartialFile, protected SearchClient{
 	std::string GetName();
 	std::string base_name;
 	std::string exact_source;
-	enum status_t {ACTIVE, SUSPEND, MOVING, FINISHED, VALIDATING} status;
+	enum status_t {OFF, ACTIVE, SUSPEND, MOVING, FINISHED, VALIDATING} status;
 	void StartSearch();
 	void StopSearch();
 	void SetStatus(status_t s);
@@ -178,6 +178,8 @@ public:
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	std::string MapFileName();
 	std::string TigerFileName();
+	bool Paused() const;
+	void Stop();
 	
 };
 

@@ -1,90 +1,87 @@
-<table align = center cellspacing=0 cellpadding = 0 border=0>
-<tr><td>
+<table align = center cellspacing=0 cellpadding = 0 border=0><tr><td>
 
 <h2 align = center>Downloads ($total_downloads)</h2>
 #if $total_downloads
-#if $expanded
-	<div align = center><a href = "/dl?expand=0">collapse</a></div>
-#else
-	<div align = center><a href = "/dl?expand=1">expand</a></div>
-#endif
+	#if $expanded
+		<div align = center><a href = "/dl?expand=0">collapse</a></div>
+	#else
+		<div align = center><a href = "/dl?expand=1">expand</a></div>
+	#endif
+		
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 #fancy dark
-<tr bgcolor = "#FFFFFF">
-	<td></td>
-	<td align = left><b>Name</b></td>
-	<td width=10></td>
-
-	<td align=right><b>Size</b></td>
-	<td width=10></td>
-
-	<td align=right><b>Done</b></td>
-	<td width=10></td>
-
-	<td align=center><b>Rate</b></td>
-	<td width=10></td>
-	
-	<td align=right><b>Sources</b></td>
-
-</tr>
-
-#foreach
-#if $expanded_download
-#fancy dark
-#endif
-<tr bgcolor = "$FANCY">
-	<td>
-		<a href="/dl?del=$download_id"><img border = 0 src=/webui/img/delete16.png></a>
-	&nbsp;&nbsp;
-#if $dl_paused
-	<a href="/dl?resume=$download_id"><img border = 0 src=/webui/img/resume16.png></a>
-#else
-	<a href="/dl?stop=$download_id"><img border = 0 src=/webui/img/stop16.png></a>
-#endif
-	</td>
+	<tr bgcolor = "#FFFFFF">
+		<td></td>
+		<td align = left><b>Name</b></td>
+		<td width=10></td>
+			<td align=right><b>Size</b></td>
+			
+		<td width=10></td>
+		<td align=right><b>Done %</b></td>
 		
-	<td align = left><a href = "/dl?info=$download_id">$download_name</a>
-</td>
-	<td width=10></td>
+		<td width=10></td>
+		<td align=center><b>Rate</b></td>
+		<td width=10></td>
+	
+		<td align=right><b>Sources</b></td>
 
-	<td align=right>$download_size</td>
-	<td width=10></td>
+	</tr>
 
-	<td align=right><b>$progress</b></td>
-	<td width=10></td>
+	#foreach
+		#if $expanded_download
+			#fancy dark
+		#endif
+		<tr bgcolor = "$FANCY">
+			<td>
+				<a href="/dl?del=$download_id"><img border = 0 src=/webui/img/delete16.png></a>	&nbsp;&nbsp;
+				#if $dl_paused
+					<a href="/dl?resume=$download_id"><img border = 0 src=/webui/img/resume16.png></a>
+				#else
+					<a href="/dl?stop=$download_id"><img border = 0 src=/webui/img/stop16.png></a>
+				#endif
+			</td>
+		
+			<td align = left><a href = "/dl?info=$download_id">$download_name</a></td>
+			<td width=10></td>
 
-	<td align=center>$download_rate</td>
-	<td width=10></td>
+			<td align=right>$download_size</td>
+			<td width=10></td>
 
-	<td align=right>$sources</td>
-</tr>
-#if $downloaders
-<tr>
-<td></td>
-<td>
-$downloaders
-</td></tr>
+			<td align=right><b>$progress</b></td>
+			<td width=10></td>
+
+			<td align=center>$download_rate</td>
+			<td width=10></td>
+
+			<td align=right>$sources</td>
+		</tr>
+
+		#if $downloaders
+			<tr>
+				<td></td>
+				<td>$downloaders</td>
+			</tr>
+		#endif
+	#endfor
+	</table>
+	<br>
 #endif
-#endfor
-</table>
-<br>
 
 <h2 align=center>Recently downloaded</h2>
-<table width=100% border=0 cellpadding=3 cellspacing=0 >
 #fancy dark
-<tr bgcolor = "$FANCY">
-	<td><align = left><b>Name</b></td>
-	<td width=10></td>
-	<td align=right><b>Size</b></td>
-</tr>
+<table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach
-<tr bgcolor = "$FANCY">
-	<td><align = left>$recently_name</td>
-	<td width=10></td>
-	<td align=right>$recently_size</td>
-</tr>
+	<tr bgcolor = $FANCY>
+		<td valign = middle> <img src="/webui/img/ext-$recently_type.png"></td>
+		<td align = left valign = middle>
+			<a href = "/incoming/$recently_name">$recently_name</a>
+			<br>
+			&nbsp;&nbsp;&nbsp;
+			<b>$recently_size</b>
+		</td>
+	</tr>
 #endfor
 </table>
 
 </td></tr></table>
-#endif
+

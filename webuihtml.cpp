@@ -34,6 +34,7 @@ std::string HtmlIncoming();
 std::string HtmlSettings();
 std::string GetTemplate(const std::string& name);
 std::string ApplySettings(const ui::Command& rq);
+std::string FileType(const std::string& name);
 
 struct Hit {
 	ID id;
@@ -64,22 +65,62 @@ std::string RankedNumber(int64 x)
 	
 }
 
-std::string AdaptString(std::string str)
+std::string AdaptString(std::string s)
 {
-	const int max = 40;
+	const int max = 80;
+	//we want to ensure that there's a possibility (a space) in the line in every max sequence
 	
-	for(int i = 1; i < str.size(); i++) {
-		if(i % max == 0 && str.size() - i > 5)
-			str.insert(i, " "); 
+	int count = 0;
+	int not_alnum = 0;
+	for(int i = 0; i < s.size(); i++) {
+		if(s[i] == ' ') count = 0;
+		else count++;
+		if(!isalnum(s[i])) not_alnum = i;
+		
+		if(count == max) {
+			//let's add a space
+			if(i - not_alnum >= max - 1 || not_alnum == 0) //not alnum is too far
+				not_alnum = i;
+			count = i - not_alnum;
+			if(not_alnum + 1 == s.size()) break;
+			s.insert(not_alnum + 1, " "); 
+			not_alnum = 0;
+		
+		}
 	}
 	
-	return str;
+	return s;
 }
 
 std::string GetTemplate(const std::string& name)
 {
 	Template tpl(name);
 	return tpl.Get();
+}
+
+std::string FileType(const std::string& name)
+{
+	std::string::size_type pos = name.find_last_of(".");
+	if(pos >= name.size() - 1) return "unknown";
+	
+	std::string ext = ToLower(name.substr(pos + 1));
+	if(ext == "tmp") return "tmp";
+	else if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
+		return "video";
+	else if (ext == "mp3" || ext == "wav" || ext == "mid" || ext == "ogg")
+		return "audio";
+	else if (ext == "rar" || ext == "zip" || ext == "cab")
+		return "archive";
+	else if (ext == "exe" || ext == "com")
+		return "virus"; //most likely =)
+	else if (ext == "iso" || ext == "nrg")
+		return "iso";
+	else if (ext == "pdf" || ext == "doc" || ext == "txt" || ext == "chm" || ext == "docx" || ext == "odt" || ext == "rtf")
+		return "doc";
+	else if (ext == "bmp" || ext == "psd" || ext == "gif" || ext == "png" || ext == "jpg" || ext == "jpeg" || ext == "xcf")
+		return "picture";
+	else 
+		return "unknown";
 }
 
 std::string ApplySettings(const ui::Command& rq)
@@ -141,7 +182,7 @@ std::string OnCommand(const std::string& scommand)
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
 			DownloadRequest dlrq;
 			status_only = true;
-			uint id = 0;
+			ID id = 0;
 			if(request.Has(ui::key_link)) {
 				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
 					std::string msg = "Adding link.";
@@ -245,28 +286,22 @@ std::string OnCommand(const std::string& scommand)
 
 			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
 			
-			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0) {	
-				page += "Created search. ID: " + 
-						itos(search_manager.Create(descr));
-			}
+			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0)
+				search_manager.Create(descr);
 			else 
 				page += "Can't create search"; 
 		} 
 		else if(request.Has(ui::key_del)) {
 			int id = request.GetInt(ui::key_del);
 			GUID guid;
-			if(search_manager.Remove(id))
-				page += "Search " + itos(id) + " deleted.";
-			else
+			if(!search_manager.Remove(id))
 				page += "Can't remove search " + itos(id);
 	
 		}	
 		else if(request.Has(ui::key_stop)) {
 			int id = request.GetInt(ui::key_stop);
 			GUID guid;
-			if(search_manager.Stop(id))
-				page += "Search " + itos(id) + " stopped.";
-			else
+			if(!search_manager.Stop(id))
 				page += "Can't stop search " + itos(id);
 	
 		}
@@ -274,14 +309,10 @@ std::string OnCommand(const std::string& scommand)
 		else if(request.Has(ui::key_resume)) {
 			int id = request.GetInt(ui::key_resume);
 			GUID guid;
-			if(search_manager.Resume(id))
-				page += "Search " + itos(id) + " resumed.";
-			else
+			if(!search_manager.Resume(id))
 				page += "Can't resume search " + itos(id);
-	
-		}
-		else page += GetTemplate("searchform.tpl");
 			
+		} 
 		page += HtmlSearches();			
 	}
 		
@@ -309,26 +340,10 @@ std::string HtmlIncoming()
 	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
 		int fd = open(i->c_str(), O_RDONLY);
 		if(fd >= 0) {
-			std::string ext;
-			
-			if(i->find(".") != std::string::npos) ext = ToLower(i->substr(i->find_last_of(".") + 1));
-			if(ext == "tmp") continue; //don't show it
-			else if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
-				tpl.Add("type", "video");
-			else if (ext == "mp3" || ext == "wav" || ext == "mid" || ext == "ogg")
-				tpl.Add("type", "audio");
-			else if (ext == "rar" || ext == "zip" || ext == "cab")
-				tpl.Add("type", "archive");
-			else if (ext == "exe" || ext == "com")
-				tpl.Add("type", "virus"); //most likely =)
-			else if (ext == "iso")
-				tpl.Add("type", "iso");
-			else 
-				tpl.Add("type", "unknown");
 			
 			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
 			tpl.Add("size", HumanReadable(lseek(fd, 0, SEEK_END)));
-			tpl.Add("ext", ext);
+			tpl.Add("type", FileType(*i));
 			close(fd);
 		}
 	}
@@ -423,40 +438,16 @@ std::string HtmlDownloads()
 
 	}
 	
-/*	std::vector<DownloaderInfo> dlrinf = download_manager.GetDownloadersInfo();
-	tpl.Add("total_downloaders", dlrinf.size());
-	for(int i = 0; i < dlrinf.size(); i++) {
-		tpl.Add("address", AddrToStr(dlrinf[i].address));
-		tpl.Add("pushed", dlrinf[i].pushed);
-		tpl.Add("downloader_name", AdaptString(dlrinf[i].file_name));
-			
-		std::string stask;
-		DownloaderInfo& inf = dlrinf[i];
-		switch (inf.task) {
-			case DownloaderInfo::CONNECTING: stask = "Connecting"; break;
-			case DownloaderInfo::CLOSING: stask = "Closing connection"; break;
-			case DownloaderInfo::TIGER: stask = "Getting tiger tree"; break;
-			case DownloaderInfo::FILE:
-				//stask = AdaptString(inf.file_name);
-				if( !inf.queue_pos && !inf.queue_total) 
-					stask += " (" + itos64(inf.offset) + "-" + itos64(inf.offset + inf.length - 1) + ")";
-			break;
-		};
-		tpl.Add("task", stask);
-	
-		if(inf.queue_pos || inf.queue_total) {
-			std::string squeue;
-			squeue += "<nobr>Q " + itos(inf.queue_pos) + " of " + itos(inf.queue_total) + "<nobr>";
-			tpl.Add("downloader_rate", squeue);
-		}
-		else 
-			tpl.Add("downloader_rate", HumanReadable(inf.avr_in) + "ps");
-	}*/
-
 	CompletedDownloads dls = download_manager.GetDownloaded();
 	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
 		tpl.Add("recently_name", i->first);
-		tpl.Add("recently_size", HumanReadable(i->second));
+		tpl.Add("recently_type", FileType(i->first));
+		
+		int fd = open((settings.general.complete_folder + "/" + i->first).c_str(), O_RDONLY);
+		if(fd >= 0) {
+			tpl.Add("recently_size", HumanReadable(lseek(fd, 0, SEEK_END)));
+			close(fd);
+		} else tpl.Add("recently_size", "");
 	}
 
 	return tpl.Get();
@@ -558,16 +549,18 @@ std::string HtmlUploads()
 	tpl.Add("total_uploads", inf.size());
 	
 	for(int i = 0; i < inf.size(); i++) {
-		if(inf[i].queued) {
+		if(!inf[i].queued) {
 			tpl.Add("a_name", AdaptString(inf[i].file_name));
 			tpl.Add("a_size", HumanReadable(inf[i].size));
 			tpl.Add("a_rate", inf[i].avr_out/1024);
 			tpl.Add("a_address", IpToStr(inf[i].ip));
-			tpl.Add("a_nick", inf[i].nick);
+			tpl.Add("a_nick", DecodeURL(inf[i].nick));
+			tpl.Add("a_type", FileType(inf[i].file_name));
 		} else {
 			tpl.Add("q_name", AdaptString(inf[i].file_name));
 			tpl.Add("q_address", IpToStr(inf[i].ip));
-			tpl.Add("q_nick", inf[i].nick);
+			tpl.Add("q_nick", DecodeURL(inf[i].nick));
+			tpl.Add("q_type", FileType(inf[i].file_name));
 		}
 	}
 
@@ -584,7 +577,8 @@ std::string HtmlUploads()
 		tpl.Add("h_name", AdaptString(it_hist->file_name));
 		tpl.Add("h_size", HumanReadable(it_hist->size));
 		tpl.Add("h_address", IpToStr(it_hist->ip));
-		tpl.Add("h_nick", it_hist->nick);
+		tpl.Add("h_nick", DecodeURL(it_hist->nick));
+		tpl.Add("h_type", FileType(it_hist->file_name));
 	}
 	
 	return tpl.Get();
@@ -691,25 +685,6 @@ std::string HtmlSearchResults(ID id)
 	if(!search_manager.GetUserSearch(id, 0, 0, &results)) return "Bad search ID";
 	
 	Template tpl_group("resultsgroup.tpl");
-	/*ResultGroups groups;
-	MakeResultGroups(results, groups);
-	
-	for(ResultGroups::reverse_iterator i = groups.rbegin(); i != groups.rend(); i++) {
-		group.ClearValues();
-		
-		for(std::map<std::string, ID>::iterator itn = i->second.names.begin(); itn != i->second.names.end(); itn++) {
-			if(itn->first.empty()) continue;
-			assert(!AdaptString(itn->first).empty());
-			group.Add("sid", id);
-			group.Add("rid", itn->second);
-			group.Add("name", AdaptString(itn->first));
-			
-		}
-		
-		tpl.Add("name", group);
-		tpl.Add("size", HumanReadable(i->second.hit.size));
-		tpl.Add("sources", i->first);
-	}*/
 	typedef std::vector<Hit> Group;
 	typedef std::map <HashSHA1, Group> Groups;
 	Groups groups;
@@ -746,18 +721,21 @@ std::string HtmlSearchResults(ID id)
 		}
 		
 		int64 sz;
+		std::string file_type;
 		for(int i = 0; i < max_vec.size(); i++) {
 			Group::iterator i_hit;
 			for(i_hit = gr.begin(); i_hit != gr.end() && i_hit->name != max_vec[i].second; i_hit++);
 			if(i_hit == gr.end()) break;
 			tpl_group.Add("rid", i_hit->id);
 			tpl_group.Add("sid", id);
-			tpl_group.Add("name", i_hit->name);
+			tpl_group.Add("name", AdaptString(i_hit->name));
+			if(file_type.empty()) file_type = FileType(i_hit->name);
 			sz = i_hit->size;
 			
 		}
 		tpl.Add("name", tpl_group);
 		tpl.Add("size", HumanReadable(sz));
+		tpl.Add("type", file_type);
 		tpl.Add("sources", gr.size());
 	}
 	return tpl.Get();

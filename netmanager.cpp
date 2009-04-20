@@ -187,6 +187,7 @@ void NetManager::Tic()
 void NetManager::OnHub(G2Node* p)
 {
 	//if we have created more connection than allowed, drop some of them
+	MLock lock(mx_net);
 	int i = 0;
 	while(neighbors.size() > settings.net.max_hubs) {
 		if(neighbors[i] == p) i++;

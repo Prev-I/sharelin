@@ -1,99 +1,84 @@
-
+<table align = center cellspacing = 0 cellpadding = 0 border = 0><tr><td>
 <h2 align = center>Uploads ($total_uploads)</h2>
-<h3 align = center>Active</h3>
-<table width=100% border=0 cellpadding=3 cellspacing=0 >
-#fancy dark
-<tr bgcolor = "$FANCY">
-	<td align = left><b>File</b></td>
-	<td width=10></td>
+#if $total_uploads
+	<h3 align = center>Active</h3>
+	<table width = 100% align = center border=0 cellpadding=3 cellspacing=0 >
+	<tr>
+		<td></td>
+		<td><b>Name</b></td>
+		<td></td>
+		<td align = right><b>Rate</b></td>
+		<td></td>
+		<td align = right><b>Sent</b></td>
+	</tr>
+	
+	#fancy dark
+	
+	#foreach
+		<tr bgcolor = "$FANCY">
+			<td><img src="/webui/img/ext-$a_type.png"></td>
+			<td align = left>
+				$a_name<br>
+				&nbsp;&nbsp;&nbsp;
+				<b>$a_nick</b> ($a_address)
+			</td>
+			<td width = 10></td>
+	
+			<td align = right>$a_rate KBps</td>
+			<td width = 10></td>
 
-	<td align=right><b>Uploaded</b></td>
-	<td width=10></td>
+			<td align = right>$a_size</td>
+		</tr>
+	#endfor
+	</table>
 
-	<td align=right><b>Rate</b></td>
-	<td width=10></td>
+	<h3 align = center>Queued</h3>
+	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 
-	<td align=left><b>address</b></td>
-	<td width=10></td>
+	#fancy dark
 
-	<td align=left><b>Nick</b></td>
-</tr>
+	#foreach
+		<tr bgcolor = "$FANCY">
+			<td><img src="/webui/img/ext-$a_type.png"></td>
+			<td align = left>
+				$q_name<br>
+				&nbsp;&nbsp;&nbsp;
+				<b>$q_nick</b>($q_address)
+			</td>
+		</tr>
+	#endfor
+	</table>
 
-#foreach
-<tr bgcolor = "$FANCY">
-	<td align = left>$a_name</td>
-	<td width=10></td>
+	<br>
+#endif
 
-	<td align=right><nobr>$a_size</nobr></td>
-	<td width=10></td>
+<h2 align = center>History ($total_history)</h2>
+#if $total_history
+	<div align = center>Total sent: <b>$total_size</b></div>
+	<table align = center border=0 cellpadding=3 cellspacing=0 >
+	<tr>
+		<td></td>
+		<td><b>Name</b></td>
+		<td></td>
+		<td align = right><b>Served</b></td>
+	</tr>
 
-	<td align=right>$a_rate KBps</td>
-	<td width=10></td>
+	#fancy dark
 
-	<td align=left>$a_address</td>
-	<td width=10></td>
+	#foreach
+		<tr bgcolor = "$FANCY">
+			<td><img src="/webui/img/ext-$h_type.png"></td>
+			<td align = left>
+				$h_name<br>
+				&nbsp;&nbsp;&nbsp;
+				<b>$h_nick</b> ($h_address)
+			</td>
+			<td width = 10></td>
 
-	<td align=left>$a_nick</td>
-</tr>
-#endfor
-</table>
-
-<h3 align = center>Queued</h3>
-<table width=100% border=0 cellpadding=3 cellspacing=0 >
-#fancy dark
-<tr bgcolor = "$FANCY">
-	<td align = left><b>File</b></td>
-	<td width=10></td>
-
-	<td align=left><b>address</b></td>
-	<td width=10></td>
-
-	<td align=left><b>Nick</b></td>
-</tr>
-
-#foreach
-<tr bgcolor = "$FANCY">
-	<td align = left>$q_name</td>
-	<td width=10></td>
-
-	<td align=left>$q_address</td>
-	<td width=10></td>
-
-	<td align=left>$q_nick</td>
-</tr>
-#endfor
-</table>
-
-<h2 align = center>History ($total_history  uploaded, $total_size)</h2>
-<table width=100% border=0 cellpadding=3 cellspacing=0 >
-#fancy dark
-<tr bgcolor = "$FANCY">
-	<td align = left><b>File</b></td>
-	<td width=10></td>
-
-	<td align = right><b>Uploaded</b></td>
-	<td width=10></td>
-
-	<td align=left><b>Address</b></td>
-	<td width=10></td>
-
-	<td align=left><b>Nick</b></td>
-</tr>
-
-#foreach
-<tr bgcolor = "$FANCY">
-	<td align = left>$h_name</td>
-	<td width=10></td>
-
-	<td align = right>$h_size</td>
-	<td width=10></td>
-
-	<td align=left>$h_address</td>
-	<td width=10></td>
-
-	<td align=left>$h_nick</td>
-</tr>
-#endfor
-</table>
-
+			<td align = right>$h_size</td>
+		</tr>
+	#endfor
+	</table>
+#endif
+</td></tr></table>
 <br>

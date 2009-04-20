@@ -1,5 +1,5 @@
 <h2 align = center>Download ID $id  details</h2>
-<table cellspacing = 0 cellpadding = 0 border = 0>
+<table align = center cellspacing = 0 cellpadding = 0 border = 0>
 	<tr><td>File name</td> <td>&nbsp;&nbsp;</td> <td><b>$name</b></td></tr>
 	<tr><td>Size</td> <td>&nbsp;&nbsp;</td> <td><b>$size ($hrsize)</b></td></tr>
 	<tr><td>Progress</td> <td>&nbsp;&nbsp;</td> <td><b>$progress %</b></td></tr>
@@ -17,8 +17,6 @@
 	<tr><td>TigerTree</td> <td>&nbsp;&nbsp;</td> <td><b>n/a</b></td></tr>
 #endif
 
-	<tr><td>MD5</td> <td>&nbsp;&nbsp;</td> <td><b>$md5</b></td></tr>
-	<tr><td>MD5</td> <td>&nbsp;&nbsp;</td> <td><b>$md5</b></td></tr>
 </table>
 	
 	$map
@@ -32,3 +30,4 @@
 	<span style = "color: $color_invalid;"><b>invalid</b></span>	
 	</div>
 	<br>
+<br>

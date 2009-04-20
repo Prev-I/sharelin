@@ -71,7 +71,7 @@ Download::Download(DownloadManager* p_dm)
 	period_save.Set(60 * 1000); //1 minute
 	//search_active = false;
 	search_time = 0;
-	SetStatus(SUSPEND);
+	SetStatus(OFF);
 }
 
 bool Download::Create(const DownloadRequest& rq)
@@ -145,6 +145,8 @@ bool Download::Load(const std::string& fname)
 				AddSource(address4(s.substr(4)));
 			else if(s.find("pname:") == 0)
 				base_name = s.substr(6);
+			else if(s == "status: suspended")
+				status = SUSPEND;
 	
 		}
 		f.close();
@@ -203,6 +205,12 @@ void Download::Start()
 		StartSearch();
 		ConnectSources();
 	}
+	Save();
+}
+
+bool Download::Paused() const
+{
+	return status == SUSPEND;
 }
 
 Download::SourceHost::SourceHost()
@@ -234,7 +242,7 @@ void Download::ConnectSources()
 		}
 		else i++;
 	}
-	verb.bas << itos(count) << " downloader(s) created" << verb.flush;
+	verb.dev << itos(count) << " downloader(s) created" << verb.flush;
 }
 
 void Download::AddSource(const SourceHost& src)
@@ -304,7 +312,7 @@ void Download::Tic()
 			StartSearch();
 			
 		if(NeedDownloaders() && period_connect_sources.Set()) {
-			verb.bas << "Creating more downloaders." << verb.flush;
+			verb.dev << "Creating more downloaders." << verb.flush;
 			ConnectSources();
 		}
 	
@@ -619,15 +627,21 @@ std::string Download::GetName()
 	return names.empty() ? file_name : *names.begin();
 }
 
-bool Download::Pause()
+void Download::Stop() 
 {
 	if(status == ACTIVE) {
 		mx_net.Lock();
-		status = SUSPEND;
+		status = OFF;
 		TerminateAllDownloaders();
 		mx_net.Unlock();
-		Save();
 		StopSearch();
+	}
+}
+bool Download::Pause()
+{
+	if(status == ACTIVE) {
+		Stop();
+		Save();
 		return true;
 	}
 	else
@@ -654,7 +668,7 @@ bool Download::Save()
 	MLock lock(mx_data);
 	std::ofstream f(DownloadInfoName(file_name + ".inf").c_str());
 	if(!f.good()) return false;
-		
+	if(status == SUSPEND) f << "status: suspended" << std::endl;
 	if(!sha1.IsEmpty()) f << "sha1:" << sha1.GetHex() << std::endl;
 	if(!md5.IsEmpty()) f << "md5:" << md5.GetHex() << std::endl;
 	if(!ttr.IsEmpty()) f << "ttr:" << ttr.GetHex() << std::endl;

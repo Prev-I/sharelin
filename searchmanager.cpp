@@ -526,6 +526,36 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 
 void UserSearch::OnSearchResult(const SearchResult& result)
 {
+	std::string res_dn = ToLower(result.hit.dn);
+	std::string dn = ToLower(descriptor.dn); //TODO query language
+	int i = 0, j = 0, good = 0, bad = 0;
+	while(i < dn.size()) {
+		char flag;
+		while(i < dn.size() && dn[i] == ' ') i++;
+		if(i == dn.size()) break;
+		
+		if(dn[i] == '-' || dn[i] == '+') {
+			flag = dn[i];
+			if(++i == dn.size()) break;
+		} else flag = '+';
+		
+		j = i;
+		if(dn[i] == '"') {
+			if(++i == dn.size()) break;
+			while(i < dn.size() && dn[i] != '"') i++;
+		}
+		else 
+			while(i < dn.size() && isalnum(dn[i])) i++;
+		
+		bool found = res_dn.find(dn.substr(j, i - j)) != std::string::npos;
+		if(found && flag == '+') good++;
+		if(!found && flag == '-') bad++;
+		
+		if(i < dn.size() && dn[i] == '"') i++; //closing "
+	}
+	
+	if(2 * good <= bad) return;
+	
 	SearchResult r = result;
 	r.id = results.size(); //TODO remove id from struct
 	results.push_back(r);
@@ -540,7 +570,7 @@ bool SearchManager::GetUserSearchResult(ID sid, ID rid, SearchResult& search_res
 	if(i == user_searches.end()) return false;
 	
 	UserSearch* p_search = i->second;
-	if(rid == 0 || p_search->results.size() <= rid) return false;
+	if(rid >= p_search->results.size() ) return false;
 	
 	search_result = p_search->results[rid];
 	
