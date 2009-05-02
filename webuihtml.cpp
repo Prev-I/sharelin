@@ -1,3 +1,21 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #include "webuihtml.h"
 #include "settings.h"
 #include "misc.h"
@@ -35,6 +53,9 @@ std::string HtmlSettings();
 std::string GetTemplate(const std::string& name);
 std::string ApplySettings(const ui::Command& rq);
 std::string FileType(const std::string& name);
+std::string FormatPage(const std::string& content = "", const std::string& menu_item = ""); 
+std::string FormatPage(const Template& tpl, const std::string& menu_item = ""); 
+std::string FormatStatus(const std::string& text);
 
 struct Hit {
 	ID id;
@@ -63,6 +84,26 @@ std::string RankedNumber(int64 x)
 	}
 	return ss;
 	
+}
+
+std::string FormatPage(const std::string& content, const std::string& menu_item)
+{
+	Template tpl_page("page.tpl");
+	
+	tpl_page.Add("hl", menu_item);
+	tpl_page.Add("content", content);
+	return tpl_page.Get();	
+}
+
+std::string FormatStatus(const std::string& text) {
+	Template tpl("status.tpl");
+	tpl.Add("text", text);
+	return tpl.Get();
+}
+
+std::string FormatPage(const Template& tpl, const std::string& menu_item)
+{
+	return FormatPage(tpl.Get(), menu_item);
 }
 
 std::string AdaptString(std::string s)
@@ -162,7 +203,7 @@ std::string ApplySettings(const ui::Command& rq)
 
 std::string OnCommand(const std::string& scommand)
 {
-	if(scommand.empty()) return GetTemplate("index.tpl"); //frame page
+	//if(scommand.empty()) return GetTemplate("index.tpl"); //frame page
 	
 	ui::Command request;
 	
@@ -175,9 +216,8 @@ std::string OnCommand(const std::string& scommand)
 //	std::cout << "COMMAND: " << request.Command() << std::endl;
 	bool status_only = false;
 	
-	std::string page = GetTemplate("header.tpl");
 	const std::string cmd = request.GetCommand();
-	if(cmd == ui::key_home) page += HtmlHome();
+	if(cmd == ui::key_home || scommand.empty()) return FormatPage(HtmlHome(), "home");
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
 			DownloadRequest dlrq;
@@ -185,25 +225,10 @@ std::string OnCommand(const std::string& scommand)
 			ID id = 0;
 			if(request.Has(ui::key_link)) {
 				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
-					std::string msg = "Adding link.";
-					
-					msg += " Name: " + dlrq.base_name;
-					
-					if(!dlrq.sha1.IsEmpty()) 
-						msg += " SHA1: " + dlrq.sha1.GetBase32();
-					if(!dlrq.md5.IsEmpty()) 
-						msg += " MD5: " + dlrq.md5.GetHex();
-					if(!dlrq.ttr.IsEmpty()) 
-						msg += " TTR: " + dlrq.ttr.GetBase32();
-					if(!dlrq.ed2k.IsEmpty()) 
-						msg += " ED2K: " + dlrq.ed2k.GetHex();
-					
-					msg += " Size: " + itos64(dlrq.size);
-					page += msg;
 					id = download_manager.CreateDownload(dlrq);
 				}
 				else 
-					page += "Can't parse link";
+					return FormatStatus("Can't parse link");
 			}
 			else {
 				SearchResult search_result;
@@ -221,32 +246,27 @@ std::string OnCommand(const std::string& scommand)
 				}
 			}
 			
-			if(id > 0) 
-				page += "New download created. ID: " + itos(id);
-			else
-				page += "Can't create download";
+			return FormatStatus(id > 0 ? "New download created. ID: " + itos(id) : "Can't create download");
 		}
 			
 		if(request.Has(ui::key_stop)) {
 			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
-				page += "Can't pause download: " + itos(request.GetInt(ui::key_stop));
+				return FormatStatus("Can't pause download: " + itos(request.GetInt(ui::key_stop)));
 		}
 		
 		if(request.Has(ui::key_resume)) {
 			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
-				page += "Can't start download: " + itos(request.GetInt(ui::key_resume));
+				return FormatStatus("Can't start download: " + itos(request.GetInt(ui::key_resume)));
 		}
 		
 		
 		if(request.Has(ui::key_info)) {
-			page += HtmlDownloadInfo(request.GetInt(ui::key_info));
+			return FormatPage(HtmlDownloadInfo(request.GetInt(ui::key_info)) + "<br>" + HtmlDownloads(), "downloads");
 		}
 		
 		if(request.Has(ui::key_del)) {
-			if(download_manager.CancelDownload(request.GetInt(ui::key_del))) 
-				page += "Download removed";
-			else
-				page += "Can't remove download";
+			if(!download_manager.CancelDownload(request.GetInt(ui::key_del))) 
+				return FormatStatus("Can't remove download");
 		}
 			
 			//ShowDownloads();
@@ -254,22 +274,23 @@ std::string OnCommand(const std::string& scommand)
 		if(!status_only) {
 			if(request.Has(ui::key_expand))
 				settings.webui.expanded_downloads = request.GetInt(ui::key_expand);
-			page += HtmlDownloads();
+			return FormatPage(HtmlDownloads(), "downloads");
 		}
 	}
 		
-	else if (cmd == ui::key_upl) page += HtmlUploads();
-	else if (cmd == ui::key_log) page += HtmlLog();
+	else if (cmd == ui::key_upl) return FormatPage(HtmlUploads(), "uploads");
+	else if (cmd == ui::key_log) return FormatPage(HtmlLog(), "log");
 	else if (cmd == ui::key_incoming) {
 		if(request.Has(ui::key_del)) { 
 			unlink(DecodeURL(settings.general.complete_folder + "/" + request.GetString(ui::key_del)).c_str());
 		}
 		
-		page += HtmlIncoming();
+		return FormatPage(HtmlIncoming(), "incoming");
 	}
 	else if (cmd == ui::key_srch) {
+		std::string html;
 		if(request.Has(ui::key_show)) 
-			page += HtmlSearchResults(request.GetInt(ui::key_show));
+			html += HtmlSearchResults(request.GetInt(ui::key_show));
 		else if(request.Has(ui::key_dn)) {
 			SearchDescriptor descr;
 			
@@ -289,20 +310,20 @@ std::string OnCommand(const std::string& scommand)
 			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0)
 				search_manager.Create(descr);
 			else 
-				page += "Can't create search"; 
+				return FormatStatus("Can't create search"); 
 		} 
 		else if(request.Has(ui::key_del)) {
 			int id = request.GetInt(ui::key_del);
 			GUID guid;
 			if(!search_manager.Remove(id))
-				page += "Can't remove search " + itos(id);
+				return FormatStatus("Can't remove search " + itos(id));
 	
 		}	
 		else if(request.Has(ui::key_stop)) {
 			int id = request.GetInt(ui::key_stop);
 			GUID guid;
 			if(!search_manager.Stop(id))
-				page += "Can't stop search " + itos(id);
+				return FormatStatus("Can't stop search " + itos(id));
 	
 		}
 		
@@ -310,23 +331,24 @@ std::string OnCommand(const std::string& scommand)
 			int id = request.GetInt(ui::key_resume);
 			GUID guid;
 			if(!search_manager.Resume(id))
-				page += "Can't resume search " + itos(id);
+				return FormatStatus("Can't resume search " + itos(id));
 			
 		} 
-		page += HtmlSearches();			
+		return FormatPage(html + HtmlSearches(), "search");	
 	}
 		
 	else if(cmd == ui::key_settings) {
-		if(request.IsEmpty()) page += HtmlSettings();
-		else page += ApplySettings(request);
+		if(request.IsEmpty()) return FormatPage(HtmlSettings(), "settings");
+		else return ApplySettings(request);
 	}
 	else if(cmd == ui::key_kill) shutdown = true;
 	
-	else "Unknown command";
+	else return FormatStatus("Unknown command");
 	
-	page += GetTemplate("footer.tpl");
+//	page += GetTemplate("footer.tpl");
 	
-	return page;
+//	return page;
+	return "can't be here =)";
 }
 
 std::string HtmlIncoming()

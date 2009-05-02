@@ -631,7 +631,7 @@ void Download::Stop()
 {
 	if(status == ACTIVE) {
 		mx_net.Lock();
-		status = OFF;
+		status = SUSPEND;
 		TerminateAllDownloaders();
 		mx_net.Unlock();
 		StopSearch();

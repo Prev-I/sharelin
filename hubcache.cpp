@@ -265,10 +265,9 @@ void HubCache::GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, int 
 {
 	
 	MLock lock(mx_cache);
+	if(num == 0) num = cache.size();
 	num = MIN(num, cache.size());
-	assert(num > 0);
 	HubSet::index_iterator<key_timestamp>::type i;
-//	assert(num > 0);
 	int count = 0;
 	for(i = cache.get<key_timestamp>().begin(); i != cache.get<key_timestamp>().end() && count < num; i++, count++)
 		vec.push_back(std::pair<address4, uint32>(i->address, i->timestamp));

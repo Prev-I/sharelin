@@ -251,7 +251,7 @@ void PFThread::RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha
 void PFThread::Run()
 {
 	while(true) {
-		usleep(10);
+		usleep(100 * 1000);
 		
 		PFRequest* p_rq = 0;
 		

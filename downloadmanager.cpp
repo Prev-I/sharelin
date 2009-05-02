@@ -250,7 +250,6 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	
 	downloads[p->GetID()] = p;
 	
-	//p_search->Add(p->GetID(), p->GetSHA1(), p->GetMD5(), p->GetTTR(), p->GetED2K());
 	
 	p->Start();
 	

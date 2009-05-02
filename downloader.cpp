@@ -382,7 +382,7 @@ bool Downloader::BeginRequest()
 	
 	//req += "Accept: application/dime, application/tigertree-breadthfirst\r\n";
 	//req += "Range: bytes=0-\r\n";
-	req += "User-Agent: Sharelin 0.1.0\r\n";
+	req += "User-Agent: Sharelin 0.1.3\r\n";
 	req += "Listen-IP: " + IpToStr(settings.net.listen_ip) + ":" + itos(settings.net.listen_port) + "\r\n";
 	req += "X-Nick: " + settings.general.user_name + "\r\n";
 	req += "\r\n";

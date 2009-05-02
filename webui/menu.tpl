@@ -1,23 +1,123 @@
-<html>
-	<head>
-		<link rel="stylesheet" type="text/css" href="template.css" >
-	</head>
-	<body>
-		<table cellspacing = 0 align = left cellpadding = 0 border = 0 width = 100%>
-		<tr><td>
-		<table cellspacing = 0 align = left cellpadding = 0 border = 0>
+<table cellspacing = 0 align = left cellpadding = 0 border = 0>
+<tr>
+	<td align = center valign = bottom>
+		<a href = "/home">
+			<img src = "/webui/img/overview.png" border = 0>
+
+#if $hl = home 
+	<p class ="hl"><b>Home</b></p>
+#else
+	<p class = "nohl"><b>Home</b></p>
+#endif
+	
+		</a>
+	</td>
+	
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/dl">
+			<img src = "/webui/img/download.png" border = 0>
+#if $hl = downloads
+	<p class ="hl"><b>Downloads</b></p>
+#else
+	<p class = "nohl"><b>Downloads</b></p>
+#endif
+		</a>
+	</td>
+	
+	<td width = 20></td>
+	
+	<td align = center valign = bottom>
+		<a href = "/upl">
+			<img src = "/webui/img/upload.png" border = 0>
+#if $hl = uploads 
+	<p class ="hl"><b>Uploads</b></p>
+#else
+	<p class = "nohl"><b>Uploads</b></p>
+#endif
+		</a>
+	</td>
+	
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/srch">
+			<img src = "/webui/img/search.png" border = 0>
+#if $hl = search
+	<p class ="hl"><b>Search</b></p>
+#else
+	<p class = "nohl"><b>Search</b></p>
+#endif
+		</a>
+	</td>
+		
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/incoming">
+			<img src = "/webui/img/folder.png" border = 0>
+#if $hl = incoming
+	<p class ="hl"><b>Incoming</b></p>
+#else
+	<p class = "nohl"><b>Incoming</b></p>
+#endif
+		</a>
+	</td>
+		
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/settings">
+			<img src = "/webui/img/settings.png" border = 0>
+#if $hl = settings
+	<p class ="hl"><b>Settings</b></p>
+#else
+	<p class = "nohl"><b>Settings</b></p>
+#endif
+		</a>
+	</td>
+		
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/log">
+		<img src = "/webui/img/log.png" border = 0>
+#if $hl = log
+	<p class ="hl"><b>View log</b></p>
+#else
+	<p class = "nohl"><b>View log</b></p>
+#endif
+		</a>
+	</td>
+</tr>
+</table>
+<!--<table cellspacing = 0 align = left cellpadding = 0 border = 0>
 			<tr>
-				<td align = center valign = bottom>
-					<a href = "/home" target = "main" onClick="top.status.location='blank.tpl';">
-						<img src = "/webui/img/overview.png" border = 0>
-						<p><b>Home</b></p>
-					</a>
-				</td>
+				<td height> <a href = "/home">
+					<table cellspacing = 0 cellpadding = 0 border = 0 width = 100% height> 
+						<tr>
+							<td height = 64>
+								<img src = "/webui/img/overview.png" border = 0>
+							</td>
+						</tr>
+						<tr>
+						<td height = 24 align = center valign = middle bgcolor = 
+						#if $hl != home
+							"#e8e8e8"
+						#else
+							"#ffffff"
+						#endif
+						>
+							<b>Home</b>
+						</td></tr>
+					</table>	
+				</a></td>
 				
 				<td width = 20></td>
 				
 				<td align = center valign = bottom>
-					<a href = "/dl" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/dl">
 						<img src = "/webui/img/download.png" border = 0>
 						<p><b>Downloads</b></p>
 					</a>
@@ -26,7 +126,7 @@
 				<td width = 20></td>
 		
 				<td align = center valign = bottom>
-					<a href = "/upl" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/upl">
 						<img src = "/webui/img/upload.png" border = 0>
 						<p><b>Uploads</b></p>
 					</a>
@@ -35,7 +135,7 @@
 				<td width = 20></td>
 		
 				<td align = center valign = bottom>
-					<a href = "/srch" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/srch">
 						<img src = "/webui/img/search.png" border = 0>
 						<p><b>Search</b></p>
 					</a>
@@ -44,7 +144,7 @@
 				<td width = 20></td>
 				
 				<td align = center valign = bottom>
-					<a href = "/incoming" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/incoming">
 						<img src = "/webui/img/folder.png" border = 0>
 						<p><b>Incoming</b></p>
 					</a>
@@ -53,7 +153,7 @@
 				<td width = 20></td>
 				
 				<td align = center valign = bottom>
-					<a href = "/settings" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/settings">
 						<img src = "/webui/img/settings.png" border = 0>
 						<p><b>Settings</b></p>
 					</a>
@@ -62,7 +162,7 @@
 				<td width = 20></td>
 				
 				<td align = center valign = bottom>
-					<a href = "/log" target = "main" onClick="top.status.location='blank.tpl';">
+					<a href = "/log">
 						<img src = "/webui/img/log.png" border = 0>
 						<p><b>View log</b></p>
 					</a>
@@ -71,24 +171,4 @@
 			</tr>
 
 		</table>
-		</td>
-		<td align = right valign = top>
-
-<!--<FORM name="link" action="dl" method="POST" class = "tinyform">
-<table cellspacing=0 cellpadding=3 border = 0>
-	<tr>
-		<td>
-			Link
-		</td>
-		<td>
-			<INPUT type="text" class="texta" name="link" size="70" maxlen="10000">
-			<INPUT type="submit" class = "button" value="Download!">
-		</td>
-	</tr>
-</table>
-</FORM>-->
-		</td>
-	</tr>
-	</table>
-	</body>
-</html>
+		-->

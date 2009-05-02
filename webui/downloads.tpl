@@ -9,7 +9,7 @@
 	#endif
 		
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
-#fancy dark
+	#fancy dark
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
 		<td align = left><b>Name</b></td>
@@ -50,7 +50,7 @@
 			<td align=right><b>$progress</b></td>
 			<td width=10></td>
 
-			<td align=center>$download_rate</td>
+			<td align=right>$download_rate</td>
 			<td width=10></td>
 
 			<td align=right>$sources</td>
