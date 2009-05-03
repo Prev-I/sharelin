@@ -23,21 +23,26 @@
 #include <fstream>
 #include <vector>
 #include <map>
+	
+class FancyColor {
+	bool flag;
+	
+public:
+	std::string color_light;
+	std::string color_dark;
+	void Reset(bool dark = true) { flag = dark; }
+
+	std::string Get()
+	{
+		flag = !flag;
+		return flag ? color_light : color_dark; //"#FAFAFA" : "#DFDFDF";
+	}
+
+	FancyColor() { Reset(); }	
+};
+	
 
 class Template {
-	class FancyColor {
-		bool flag;
-	public:
-		void Reset(bool dark = true) { flag = dark; }
-	
-		std::string Get()
-		{
-			flag = !flag;
-			return flag ? "#FAFAFA" : "#DFDFDF";
-		}
-	
-		FancyColor() { Reset(); }	
-	};
 	
 	struct bad_expression {
 		bad_expression(const std::string& expr, const std::string& m) {
@@ -58,9 +63,10 @@ class Template {
 	std::string GetValue(const std::string& key) const;
 
 public:
-	Template() {}
+	Template();
 	Template(const std::string& fname);
 	
+	void LoadConf();
 	static void SetRootDir(const std::string& dir);
 	
 	void Set(const std::string& data_);

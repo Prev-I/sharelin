@@ -53,6 +53,16 @@
 		</td>
 	</tr>
 
+	<tr>
+		<td>
+			WebUI style
+		</td>
+		<td>
+<INPUT type="text" value = "$webuistyle" class="texta" name="webuistyle" size="15" maxlen="50">
+<i>blank for default</i>
+		</td>
+	</tr>
+
 <tr><td><br><h3 align = left>Network</h3></td><td></td></tr>
 
 	<tr>

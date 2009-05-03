@@ -23,5 +23,6 @@
 #include "remoteui.h"
 
 std::string OnCommand(const std::string& scommand);
+void UpdateStyle();
 
 #endif //WEBUIHTML_H

@@ -16,7 +16,7 @@
 	
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/img/ext-$a_type.png"></td>
+			<td><img src="/webui/default/img/ext-$a_type.png"></td>
 			<td align = left>
 				$a_name<br>
 				&nbsp;&nbsp;&nbsp;
@@ -39,7 +39,7 @@
 
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/img/ext-$a_type.png"></td>
+			<td><img src="/webui/default/img/ext-$a_type.png"></td>
 			<td align = left>
 				$q_name<br>
 				&nbsp;&nbsp;&nbsp;
@@ -60,14 +60,14 @@
 		<td></td>
 		<td><b>Name</b></td>
 		<td></td>
-		<td align = right><b>Served</b></td>
+		<td align = right><b>Uploaded</b></td>
 	</tr>
 
 	#fancy dark
 
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/img/ext-$h_type.png"></td>
+			<td><img src="/webui/default/img/ext-$h_type.png"></td>
 			<td align = left>
 				$h_name<br>
 				&nbsp;&nbsp;&nbsp;

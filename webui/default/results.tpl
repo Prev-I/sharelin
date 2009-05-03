@@ -13,7 +13,7 @@
 #fancy dark	
 #foreach
 	<tr bgcolor = "$FANCY">
-		<td><img src="/webui/img/ext-$type.png"></td>
+		<td><img src="/webui/default/img/ext-$type.png"></td>
 		<td>$name</td>
 		<td width=10></td>
 		

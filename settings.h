@@ -92,6 +92,7 @@ struct Settings{
 	struct WebUI {
 		bool expanded_downloads;
 		WebUI(): expanded_downloads(false) {};
+		std::string style;
 	} webui;
 	Settings();
 	bool Reset();

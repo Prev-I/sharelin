@@ -168,6 +168,7 @@ uint32 ip_val(std::string vl)
 void Settings::Set(std::string pr, std::string vl)
 {
 //	std::cout << "VL: " << vl << std::endl;
+	pr = ToLower(pr);
 	if( pr == ToLower(opt::max_hubs) ) net.max_hubs = uint_val(vl);
 	else if( pr == ToLower(opt::max_bw_in) ) net.max_bw_in = uint_val(vl) * 1024;
 	else if( pr == ToLower(opt::max_bw_out) ) net.max_bw_out = uint_val(vl) * 1024;
@@ -185,6 +186,7 @@ void Settings::Set(std::string pr, std::string vl)
 	else if( pr == ToLower(opt::webui_port) ) net.webui_port = uint_val(vl);
 	else if( pr == ToLower(opt::remote_port) ) net.remote_port = uint_val(vl);
 	else if( pr == ToLower(opt::hash_rate) ) lib.hash_rate = uint_val(vl);
+	else if( pr == "webuistyle" ) webui.style = vl;
 	else if( pr == ToLower(opt::webui_allowip) ) {
 		if(vl == 0) net.webui_allowed = 0;
 		else

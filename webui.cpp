@@ -293,7 +293,7 @@ bool WebUIClient::ProcessHeader(const std::string& str_header)
 
 bool WebUI::Start(int port) 
 {
-	Template::SetRootDir("webui");
+	UpdateStyle();
 //	LoadTemplates();
 	return UIServer::Start(port);
 }

@@ -18,6 +18,8 @@
 
 #include "webtemplate.h"
 #include "misc.h"
+#include <sstream>
+#include <fstream>
 
 const int MAX_DEEP = 10;
 const int MAX_TEMPLATE_SIZE = 120 * 1024;
@@ -56,6 +58,7 @@ void Template::SetRootDir(const std::string& dir)
 {
 	root_dir = dir + "/";
 }
+
 
 bool Template::Load(const std::string& fname)
 {
@@ -231,8 +234,33 @@ std::string Template::Get() const
 	return out;
 }	
 
+void Template::LoadConf()
+{
+	std::ifstream conf((root_dir + "template.conf").c_str());
+	std::string line;
+	while(std::getline(conf, line)) {
+		std::stringstream ss(line);
+		std::string name, val;
+		
+		std::getline(ss, name, '=');
+		std::getline(ss, val);
+		
+		name = ToLower(Trim(name));
+		val = Trim(val);
+		
+		if(name == "fancylight") color.color_light = val;
+		else if(name == "fancydark") color.color_dark = val;
+	} 
+}
+
+Template::Template()
+{
+	LoadConf();
+}
+
 Template::Template(const std::string& fname)
 {
+	LoadConf();
 	if(!Load(fname))
 		Set("Failed to load template: " + fname);
 }

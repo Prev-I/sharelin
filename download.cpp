@@ -561,7 +561,7 @@ void Download::StartSearch()
 	descr.md5 = md5;
 	descr.ed2k = ed2k;
 	descr.bp = bp;
-	assert(search_manager.Attach(this, descr, SEARCH_DURATION));
+	search_manager.Attach(this, descr, SEARCH_DURATION);
 	//search_guid = search_manager.Create(descr, true);
 }
 

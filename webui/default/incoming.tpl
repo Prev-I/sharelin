@@ -5,10 +5,10 @@
 #foreach
 	#if $type != tmp
 		<tr bgcolor = $FANCY>
-			<td valign = middle><a href = "/incoming?del=$name"><img border = 0 src="/webui/img/remove-file.png"></a></td>
+			<td valign = middle><a href = "/incoming?del=$name"><img border = 0 src="/webui/default/img/remove-file.png"></a></td>
 			<td width = 2></td>
 		
-			<td valign = middle><img src="/webui/img/ext-$type.png"></td>
+			<td valign = middle><img src="/webui/default/img/ext-$type.png"></td>
 			<td align = left valign = middle><a href = "/incoming/$name">$name</a><br>&nbsp;&nbsp;&nbsp;<b>$size</b></td>
 		</tr>
 	#endif

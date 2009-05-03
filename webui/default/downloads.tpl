@@ -33,11 +33,11 @@
 		#endif
 		<tr bgcolor = "$FANCY">
 			<td>
-				<a href="/dl?del=$download_id"><img border = 0 src=/webui/img/delete16.png></a>	&nbsp;&nbsp;
+				<a href="/dl?del=$download_id"><img border = 0 src=/webui/default/img/delete16.png></a>	&nbsp;&nbsp;
 				#if $dl_paused
-					<a href="/dl?resume=$download_id"><img border = 0 src=/webui/img/resume16.png></a>
+					<a href="/dl?resume=$download_id"><img border = 0 src=/webui/default/img/resume16.png></a>
 				#else
-					<a href="/dl?stop=$download_id"><img border = 0 src=/webui/img/stop16.png></a>
+					<a href="/dl?stop=$download_id"><img border = 0 src=/webui/default/img/stop16.png></a>
 				#endif
 			</td>
 		
@@ -72,7 +72,7 @@
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach
 	<tr bgcolor = $FANCY>
-		<td valign = middle> <img src="/webui/img/ext-$recently_type.png"></td>
+		<td valign = middle> <img src="/webui/default/img/ext-$recently_type.png"></td>
 		<td align = left valign = middle>
 			<a href = "/incoming/$recently_name">$recently_name</a>
 			<br>

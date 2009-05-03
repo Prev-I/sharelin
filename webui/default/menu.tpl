@@ -2,7 +2,7 @@
 <tr>
 	<td align = center valign = bottom>
 		<a href = "/home">
-			<img src = "/webui/img/overview.png" border = 0>
+			<img src = "/webui/default/img/overview.png" border = 0>
 
 #if $hl = home 
 	<p class ="hl"><b>Home</b></p>
@@ -17,7 +17,7 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/dl">
-			<img src = "/webui/img/download.png" border = 0>
+			<img src = "/webui/default/img/download.png" border = 0>
 #if $hl = downloads
 	<p class ="hl"><b>Downloads</b></p>
 #else
@@ -30,7 +30,7 @@
 	
 	<td align = center valign = bottom>
 		<a href = "/upl">
-			<img src = "/webui/img/upload.png" border = 0>
+			<img src = "/webui/default/img/upload.png" border = 0>
 #if $hl = uploads 
 	<p class ="hl"><b>Uploads</b></p>
 #else
@@ -43,7 +43,7 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/srch">
-			<img src = "/webui/img/search.png" border = 0>
+			<img src = "/webui/default/img/search.png" border = 0>
 #if $hl = search
 	<p class ="hl"><b>Search</b></p>
 #else
@@ -56,7 +56,7 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/incoming">
-			<img src = "/webui/img/folder.png" border = 0>
+			<img src = "/webui/default/img/folder.png" border = 0>
 #if $hl = incoming
 	<p class ="hl"><b>Incoming</b></p>
 #else
@@ -69,7 +69,7 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/settings">
-			<img src = "/webui/img/settings.png" border = 0>
+			<img src = "/webui/default/img/settings.png" border = 0>
 #if $hl = settings
 	<p class ="hl"><b>Settings</b></p>
 #else
@@ -82,7 +82,7 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/log">
-		<img src = "/webui/img/log.png" border = 0>
+		<img src = "/webui/default/img/log.png" border = 0>
 #if $hl = log
 	<p class ="hl"><b>View log</b></p>
 #else
@@ -98,7 +98,7 @@
 					<table cellspacing = 0 cellpadding = 0 border = 0 width = 100% height> 
 						<tr>
 							<td height = 64>
-								<img src = "/webui/img/overview.png" border = 0>
+								<img src = "/webui/default/img/overview.png" border = 0>
 							</td>
 						</tr>
 						<tr>
@@ -118,7 +118,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/dl">
-						<img src = "/webui/img/download.png" border = 0>
+						<img src = "/webui/default/img/download.png" border = 0>
 						<p><b>Downloads</b></p>
 					</a>
 				</td>
@@ -127,7 +127,7 @@
 		
 				<td align = center valign = bottom>
 					<a href = "/upl">
-						<img src = "/webui/img/upload.png" border = 0>
+						<img src = "/webui/default/img/upload.png" border = 0>
 						<p><b>Uploads</b></p>
 					</a>
 				</td>
@@ -136,7 +136,7 @@
 		
 				<td align = center valign = bottom>
 					<a href = "/srch">
-						<img src = "/webui/img/search.png" border = 0>
+						<img src = "/webui/default/img/search.png" border = 0>
 						<p><b>Search</b></p>
 					</a>
 				</td>
@@ -145,7 +145,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/incoming">
-						<img src = "/webui/img/folder.png" border = 0>
+						<img src = "/webui/default/img/folder.png" border = 0>
 						<p><b>Incoming</b></p>
 					</a>
 				</td>
@@ -154,7 +154,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/settings">
-						<img src = "/webui/img/settings.png" border = 0>
+						<img src = "/webui/default/img/settings.png" border = 0>
 						<p><b>Settings</b></p>
 					</a>
 				</td>
@@ -163,7 +163,7 @@
 				
 				<td align = center valign = bottom>
 					<a href = "/log">
-						<img src = "/webui/img/log.png" border = 0>
+						<img src = "/webui/default/img/log.png" border = 0>
 						<p><b>View log</b></p>
 					</a>
 				</td>

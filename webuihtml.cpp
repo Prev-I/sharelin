@@ -197,8 +197,16 @@ std::string ApplySettings(const ui::Command& rq)
 	settings.net.uploads_per_host = st.net.uploads_per_host;
 	settings.net.remote_ui_ranges = st.net.remote_ui_ranges;
 	settings.lib.hash_rate = st.lib.hash_rate;
+	settings.webui.style = st.webui.style;
+	UpdateStyle();
 	
 	return out;
+}
+
+void UpdateStyle()
+{
+	std::string style = settings.webui.style.empty() ? "default" : settings.webui.style;
+	Template::SetRootDir("webui/" + style);
 }
 
 std::string OnCommand(const std::string& scommand)
@@ -625,6 +633,7 @@ std::string HtmlSettings()
 	
 	tpl.Add("telnetport", settings.net.telnet_port);
 	tpl.Add("statistics", settings.general.stats_file);
+	tpl.Add("webuistyle", settings.webui.style);
 	tpl.Add("listenport", settings.net.listen_port);
 	tpl.Add("directable", settings.net.direct_able);
 	tpl.Add("max_bw_in_kb", settings.net.max_bw_in / 1024);
