@@ -19,15 +19,25 @@
 
 </table>
 	
-	$map
+<table cellspacing = 1 cellpadding = 0 border = 0 align = center>
+#foreach
+	<tr>
+		<td align = right><b>$offset</b></td>
+		<td width = 10></td>
+		$map_row
+	</tr>
+	#endfor
+</table>
+	
 	<br>
 	<div align = center>
-	<span style = "color: $color_empty;"><b>empty</b></span>, 
-	<span style = "color: $color_full;"><b>not verified</b></span>, 
-	<span style = "color: $color_valid;"><b>valid</b></span>, 
-	<span style = "color: $color_active;"><b>active</b></span>, 
-	<span style = "color: $color_mixed;"><b>mixed</b></span>, 
-	<span style = "color: $color_invalid;"><b>invalid</b></span>	
+	<span style = "color: #DDDDDD;"><b>empty</b></span>, 
+	<span style = "color: #9999FF;"><b>not verified</b></span>, 
+	<span style = "color: #0000FF;"><b>valid</b></span>, 
+	<span style = "color: #33DD55;"><b>active</b></span>, 
+	<span style = "color: #333366;"><b>mixed</b></span>, 
+	<span style = "color: #000000;"><b>invalid</b></span>	
 	</div>
 	<br>
 <br>
+
