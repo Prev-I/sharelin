@@ -200,7 +200,7 @@ std::string ApplySettings(const ui::Command& rq)
 	settings.webui.style = st.webui.style;
 	UpdateStyle();
 	
-	return out;
+	return FormatStatus(out);
 }
 
 void UpdateStyle()
@@ -356,7 +356,7 @@ std::string OnCommand(const std::string& scommand)
 //	page += GetTemplate("footer.tpl");
 	
 //	return page;
-	return "can't be here =)";
+	return "";
 }
 
 std::string HtmlIncoming()
@@ -517,7 +517,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	int chunks_in_row = 0;
 
 
-	std::map<byte, std::string> colors;
+/*	std::map<byte, std::string> colors;
 	colors[CS_EMPTY] = "#DDDDDD";
 	colors[CS_FULL] = "#9999FF";
 	colors[CS_VALID] = "#0000FF";
@@ -530,44 +530,51 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("color_valid", colors[CS_VALID]);
 	tpl.Add("color_invalid", colors[CS_INVALID]);
 	tpl.Add("color_active", colors[CS_ACTIVE]);
-	tpl.Add("color_mixed", colors[0]);
+	tpl.Add("color_mixed", colors[0]);*/
 	
-	std::string smap = "<table align = center cellspacing = 1, cellpadding=0, border = 0>\n <tr>";
+	Template tpl_chunk("chunk.tpl");
+	std::string row;
+	//std::string smap = "<table align = center cellspacing = 1, cellpadding=0, border = 0>\n <tr>";
 	for(int i = 0; i < chunks; i += chunks_per_block) {
+		tpl_chunk.ClearValues();
 		ChunkState cs = CS_NONE;
 		
 		for(int j = 0; j < chunks_per_block && i + j < chunks; j++) 
 			cs |= inf.chunks[i + j].state;
 		
-		std::string color;
 		switch (cs) {
-			case CS_EMPTY: case CS_FULL: case CS_VALID: 
-			case CS_INVALID: case CS_ACTIVE: color = colors[cs]; break;
-			default: color = colors[0];
+			case CS_EMPTY: tpl_chunk.Add("state", "empty"); break;
+			case CS_FULL: tpl_chunk.Add("state", "full"); break; 
+			case CS_VALID: tpl_chunk.Add("state", "valid"); break;
+			case CS_INVALID: tpl_chunk.Add("state", "invalid"); break; 
+			case CS_ACTIVE: tpl_chunk.Add("state", "active"); break;
+			default: tpl_chunk.Add("state", "mixed");
 		};
 		
-		if(chunks_in_row == 0) 
-			smap += "<td align = right><b>" + RankedNumber(i * CHUNK_SIZE) + "</b>&nbsp;&nbsp</td>";
+		if(chunks_in_row == 0) tpl.Add("offset", RankedNumber(i * CHUNK_SIZE));
 		
-		smap += "<td bgcolor = " + color + " width = 5></td>";
+		row += tpl_chunk.Get();
+//		smap += "<td bgcolor = " + color + " width = 5></td>";
 		
 		chunks_in_row++;
 		
 		if(chunks_in_row == max_in_row) {
-			smap += "</tr><tr>";
+			//smap += "</tr><tr>";
+			tpl.Add("map_row", row);
+			row.clear();
 			chunks_in_row = 0;
 		}
 		
 	}
 	if(chunks_in_row) {
+		tpl_chunk.ClearValues();
+		tpl_chunk.Add("state", 0);
 		for(int i = chunks_in_row; i < max_in_row; i++) {
-			smap += "<td bgcolor = #FFFFF></td>";
+			row += tpl_chunk.Get();
 		}
+		tpl.Add("map_row", row);
 	}
 	
-	smap += "</tr></table>";
-	
-	tpl.Add("map", smap);
 	
 	return tpl.Get();
 }

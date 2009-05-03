@@ -1,6 +1,7 @@
 
-<h2 align = center>Incoming files ($total_files)</h2>
+<h2>Incoming files ($total_files)<br>===============</h2>
 #fancy dark
+<div style = "margin-left:15;">
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach
 	#if $type != tmp
@@ -12,5 +13,6 @@
 		</tr>
 	#endif
 #endfor
+</div>
 </table>
 

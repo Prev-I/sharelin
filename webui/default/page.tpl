@@ -64,7 +64,7 @@ table {font-size:12px;}
 		#include menu.tpl
 		</td></tr>
 		<tr><td><br>
-		<iframe name = "status" frameborder = 0 width=100% height=20 align="center"> </iframe>		
+		<iframe name = "status" frameborder = 0 width=100% height=30 align="center"> </iframe>		
 		<br></td></tr>
 		<tr><td>
 		<table cellspacing=0 cellpadding=0 width=80% align=center border = 0>

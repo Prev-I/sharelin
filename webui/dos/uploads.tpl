@@ -1,8 +1,10 @@
 <table cellspacing = 0 cellpadding = 0 border = 0><tr><td>
 <h2>Uploads ($total_uploads)<br>==============</h2>
 #if $total_uploads
-	<h3 align = center>Active</h3>
-	<table width = 100% align = center border=0 cellpadding=3 cellspacing=0>
+	<div style = "margin-left:15;">
+
+	<h3>Active<br>======</h3>
+	<table width = 100% border=0 cellpadding=3 cellspacing=0>
 	<tr>
 		<td><b>Name</b></td>
 		<td></td>
@@ -30,7 +32,7 @@
 	#endfor
 	</table>
 
-	<h3 align = center>Queued</h3>
+	<h3>Queued<br>======</h3>
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 
 	#fancy dark
@@ -44,14 +46,15 @@
 		</tr>
 	#endfor
 	</table>
-
+	</div>
 	<br>
 #endif
 
-<h2 align = center>History ($total_history)</h2>
+<h2>History ($total_history)<br>================</h2>
 #if $total_history
-	<div align = center>Total sent: <b>$total_size</b></div>
-	<table align = center border=0 cellpadding=3 cellspacing=0 >
+	<div style = "margin-left:15;">
+	Total sent: <b>$total_size</b><br><br>
+	<table border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td><b>Name</b></td>
 		<td></td>
@@ -59,7 +62,7 @@
 		<td></td>
 		<td align = left><b>To</b></td>
 	</tr>
-
+	
 	#fancy dark
 
 	#foreach
@@ -74,6 +77,7 @@
 		</tr>
 	#endfor
 	</table>
+	</div>
 #endif
 </td></tr></table>
 <br>

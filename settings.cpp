@@ -77,6 +77,7 @@ void Settings::Save(const std::string& fname)
 	f << opt::queue_size << " = " << net.queue_size << std::endl;
 	f << opt::webui_port << " = " << net.webui_port << std::endl;
 	f << opt::remote_port << " = " << net.remote_port << std::endl;
+	f << "WebUIStyle = " << webui.style << std::endl;
 	if(net.webui_allowed)
 		f << opt::webui_allowip << " = " << IpToStr(net.webui_allowed) << std::endl;
 	else 

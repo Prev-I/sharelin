@@ -1,6 +1,6 @@
 <h2 align = center>Log</h2>
 <div align = center>Verbose levels: 
-<font color = #000000>basic</font>, <font color = #FF6600">advanced</font>, <font color = #0000FF>developer</font>
+<font color = yellow>basic</font>, <font color = blue>advanced</font>, <font color = white>developer</font>
 </div>
 <br>
 <table align = center border=0 cellpadding=1 cellspacing=0 >
@@ -9,15 +9,15 @@
 	<tr bgcolor = "$FANCY"> <td>
 
 		#if $level = 1	
-			<font color = #000000">
+			<font color = yellow>
 		#endif
 
 		#if $level = 2	
-			<font color = #FF6600">
+			<font color = blue>
 		#endif
 
 		#if $level = 3	
-			<font color = #0000FF">
+			<font color = white>
 		#endif
 		
 		$line

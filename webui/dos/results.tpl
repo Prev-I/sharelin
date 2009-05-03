@@ -1,4 +1,5 @@
-<h2 align=center>Search results</h2>
+<h2>Search results<br>====================</h2>
+	<div style = "margin-left:15;">
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td><b>Name</b></td>
@@ -22,4 +23,5 @@
 	</tr>
 #endfor
 </table>
+</div>
 <br><br>

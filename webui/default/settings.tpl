@@ -38,7 +38,7 @@
 			Telnet port*
 		</td>
 		<td>
-<INPUT type="text" value = "$telnetport" class="texta" name="telnet_port" size="15" maxlen="50">
+<INPUT type="text" value = "$telnetport" class="texta" name="telnetport" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>

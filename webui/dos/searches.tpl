@@ -1,7 +1,7 @@
 #include searchform.tpl
 #if $total_searches
-<div align = center>
-<h2 align=center>Searches ($total_searches)</h2>
+<h2>Searches ($total_searches)<br>=============</h2>
+	<div style = "margin-left:15;">
 <table border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>

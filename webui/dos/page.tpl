@@ -3,7 +3,6 @@
 		<title>Sharelin</title>
 		<style type="text/css">
 body {
-	overflow-y:scroll;
 	background: #000000;
 	color: yellow;
 	font-family: "fixed";
@@ -59,7 +58,7 @@ table {font-size:12px;}
 		</td>
 		<td width = 30></td>
 		<td>
-		<iframe name = "status" frameborder = 0 width=100% height=20 align="center"> </iframe>		
+		<iframe name = "status" frameborder = 0 width=100% height=30 align="center"> </iframe>		
 		<br>
 		<table cellspacing=0 cellpadding=0 border = 0>
 			<tr>

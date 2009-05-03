@@ -323,7 +323,8 @@ void Download::Tic()
 		MLock lock(mx_net);
 		if(Consistency() != PartialFile::INCOMPLETE && !Busy()) {
 			TerminateAllDownloaders();
-		
+			StopSearch();
+
 			if(Consistency() == PartialFile::UNKNOWN) {
 				Validate(sha1, ttr, md5, ed2k);
 				status = VALIDATING;

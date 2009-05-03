@@ -1,13 +1,16 @@
 <html>
 	<head>
 		<style type="text/css">
-#body {overflow-y:scroll;} 
-
-p {font-size:12px;}
+body {
+	background: #000000;
+	color: yellow;
+	font-family: "fixed";
+	font-size: 12px;
+} 
 
 		</style>
 	</head>
 	<body>
-		<div align = center><p>$text</p></div>
+		<div align = center>$text</div>
 	</body>
 </html> 

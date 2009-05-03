@@ -1,9 +1,11 @@
-<h2 align = center>Settings</h2>
+<h2>Settings<br>==========</h2>
+	<div style = "margin-left:15;">
+
 <FORM name="settings" action="/settings" method="POST" target = "status" class="tinyform">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 
 
-<tr><td><h3 align = left>General</h3></td><td></td></tr>
+<tr><td><h3 align = left>General<br>=======</h3></td><td></td></tr>
 	
 	<tr>
 		<td>
@@ -38,7 +40,7 @@
 			Telnet port*
 		</td>
 		<td>
-<INPUT type="text" value = "$telnetport" class="texta" name="telnet_port" size="15" maxlen="50">
+<INPUT type="text" value = "$telnetport" class="texta" name="telnetport" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>
@@ -63,7 +65,7 @@
 		</td>
 	</tr>
 
-<tr><td><br><h3 align = left>Network</h3></td><td></td></tr>
+<tr><td><br><h3 align = left>Network<br>=======</h3></td><td></td></tr>
 
 	<tr>
 		<td>
@@ -105,7 +107,7 @@
 	</tr>
 	
 	
-<tr><td><br><h3 align = left>Sharing</h3></td><td></td></tr>
+<tr><td><br><h3 align = left>Sharing<br>=======</h3></td><td></td></tr>
 
 	<tr>
 		<td>
@@ -135,7 +137,7 @@
 		</td>
 	</tr>
 
-<tr><td><br><h3 align = left>Advanced</h3></td><td></td></tr>
+<tr><td><br><h3 align = left>Advanced<br>========</h3></td><td></td></tr>
 	
 	<tr>
 		<td>
@@ -199,3 +201,4 @@
 <br>
 <DIV align = center> <INPUT type="submit" class = "button" value="Save changes"></DIV>
 </FORM>
+</div>
