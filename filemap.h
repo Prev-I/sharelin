@@ -93,11 +93,11 @@ protected:
 	ChunkState TestChunk(int nchunk);
 	int ChunkSize(int nchunk);
 	bool Has(ChunkState state);
-	const std::vector<Chunk>& Get() const;
 	void Verify();
 
 
 public:
+	const std::vector<Chunk>& Get() const;
 	FileMap();
 	~FileMap();
 	int CountChunks(ChunkState mask = 0xFF);

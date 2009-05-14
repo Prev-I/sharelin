@@ -18,6 +18,8 @@
 
 #include <assert.h>
 #include "thread.h"
+#include <iostream>
+#include "verbose.h"
 
 int Thread::Start()
 {
@@ -55,13 +57,18 @@ Mutex::Mutex()
 	pthread_mutex_init (&mutex, NULL);
 }
 
-void Mutex::Lock()
+bool Mutex::Lock()
 {
 	//assert if recursive locking
-	assert( !(locked && locker_id == pthread_self()) );
-	pthread_mutex_lock(&mutex);
-	locker_id = pthread_self();
-	locked = true;
+	if(locked && locker_id == pthread_self()) {
+		verb.fix << "FIXME: recursive lock in thread " << locker_id << verb.flush;
+		return false;
+	} else {
+		pthread_mutex_lock(&mutex);
+		locker_id = pthread_self();
+		locked = true;
+		return true;
+	}
 }
 
 void Mutex::Unlock()
@@ -72,7 +79,7 @@ void Mutex::Unlock()
 
 MLock::MLock(Mutex& mutex){
 	p_mutex = &mutex;
-	p_mutex->Lock();
+	if( !p_mutex->Lock() ) p_mutex = 0;
 //	pthread_mutex_lock(p_mutex);
 }
 MLock::~MLock()
@@ -82,5 +89,5 @@ MLock::~MLock()
 
 void MLock::Unlock()
 {
-	p_mutex->Unlock();
+	if(p_mutex) p_mutex->Unlock();
 }

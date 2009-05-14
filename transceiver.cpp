@@ -76,6 +76,7 @@ void* UdpTransceiver::start_Receiver(void* p)
 
 void UdpTransceiver::ReceiverLoop()
 {
+	verb.adv << "Thread " << pthread_self() << ": Transceiver reciever" << verb.flush;
 	verb.bas << "UDP Receiver started" << verb.flush;
 	//return;
 	fd_set fds;
@@ -345,7 +346,7 @@ int DepartureCache::Size()
 
 void UdpTransceiver::SenderLoop()
 {
-	
+	verb.adv << "Thread " << pthread_self() << ": Transceiver sender" << verb.flush;
 	verb.bas << "UDP Sender started" << verb.flush;
 	
 	byte buf[MTU];

@@ -111,6 +111,8 @@ void CheckDir(const std::string dir)
 
 int Run()
 {
+	verb.adv << "Thread " << pthread_self() << ": Main" << verb.flush;
+	
 	verb.bas << "Loading settings" << verb.flush;
 	settings.Load();
 	

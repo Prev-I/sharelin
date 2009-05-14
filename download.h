@@ -27,13 +27,13 @@
 #include "downloader.h"
 #include "searchmanager.h"
 #include "partialfile.h"
-class Sharelin;
 class Downloader;
 struct DownloadTask;
 class SearchManager;
 class DownloadManager;
 
 struct DownloadRequest {
+	DownloadRequest(): size(0) {}
 	std::string base_name;
 	HashSHA1 sha1;
 	HashMD5 md5;
@@ -73,7 +73,7 @@ struct DownloadInfoEx: public DownloadInfo {
 	int valid_min;
 };
 
-class Download: protected PartialFile, protected SearchClient{
+class Download: protected SearchClient{
 	struct SourceHost {
 		address4 address;
 		bool banned;
@@ -88,12 +88,17 @@ class Download: protected PartialFile, protected SearchClient{
 	};
 	
 	//bool search_active;
-	time_t search_time;
+	time_t time_search;
 	GUID search_guid;
 	//std::map <Downloader*, address4> downloaders;
 	std::vector <Downloader*> downloaders;
 	std::map <address4, SourceHost> sources;
 	std::set <std::string> names;
+	PartialFile* p_file;
+	time_t time_save;
+	time_t time_sources;
+	bool search_active;
+	std::string move_name;
 	
 	std::string file_name;
 	HashSHA1 sha1;
@@ -102,7 +107,6 @@ class Download: protected PartialFile, protected SearchClient{
 	HashBP bp;
 	HashED2K ed2k;
 	
-	Sharelin* p_sharelin;
 	DownloadManager* p_downloadmgr;
 	int tiger_downloaders;
 	Period period_connect_sources;
@@ -119,12 +123,14 @@ class Download: protected PartialFile, protected SearchClient{
 	std::string GetName();
 	std::string base_name;
 	std::string exact_source;
-	enum status_t {OFF, ACTIVE, SUSPEND, MOVING, FINISHED, VALIDATING} status;
-	void StartSearch();
+	//enum status_t {OFF, ACTIVE, SUSPEND, MOVING, FINISHED, VALIDATING} status;
+	enum status_t {INIT, GATHER, ACTIVE, PAUSE, HASH, MOVE, DONE, ERROR} status;
+	void DoSearch();
 	void StopSearch();
 	void SetStatus(status_t s);
 	void OnSearchResult(const SearchResult& result);
 	bool NeedDownloaders();
+	void UpdateDownloaders();
 	void DoMove();
 	
 	
@@ -133,20 +139,12 @@ public:
 	bool Pause();
 	bool Save();
 	uint GetID();
-	//Download(DownloadManager* p_dm, const std::string& fname, const std::string& pref_name = "", int64 sz = 0);
-	
 	Download(DownloadManager* p_dm);
-	//bool Create(const HashSHA1* p_sha1, const HashTTR* p_ttr, const HashED2K* p_ed2k, 
-	//		  const HashMD5* p_md5, int64 sz);
 	bool Create(const DownloadRequest& rq);
 	bool Load(const std::string& fname);
 	~Download();
-//	bool Create(const HashSHA1& hsha1, int64 sz);
-	bool Open(const std::string& fname);
 	void AddSource(const SourceHost& source);
-	//void AddSource(const address4 addr, GUID g, const std::vector<address4>& hubs);
 	void Tic();
-	//void Detach(Downloader* p_dl, int reason);
 	void SetHostMaxDownloaders(const address4& addr, int max);
 	bool IsComplete();
 	DownloadInfo GetInfo();
@@ -172,8 +170,7 @@ public:
 	void OnTiger(Downloader* p_dl, const byte* p_buf, int len);
 	bool Cancel();
 	void OnSearchResults(const std::vector<SearchResult>& results);
-	void UpdateFileSize(int64 sz);
-	bool SetPreferredName(const std::string& str);
+	bool SetBaseName(const std::string& str);
 	void GetDownloadersInfo(std::vector<DownloaderInfo>& vec);
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	std::string MapFileName();

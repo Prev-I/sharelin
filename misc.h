@@ -102,6 +102,7 @@ bool ExtractParams(const std::string& str, std::multimap<std::string, std::strin
 inline std::string ReadStringItem(const char*& p, char sep);
 std::string DecodeURL(std::string url);
 int Progress(int n, int total);
+int64 FileSize(const std::string& name);
 //int ReadDir (std::string, std::vector<std::string>&, std::vector<std::string>&);
 class G2Packet;
 class HashSHA1;
@@ -110,6 +111,7 @@ class HashMD5;
 class HashED2K;
 class HashBP;
 void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5, HashED2K& ed2k, HashBP& bp);
+time_t Since(time_t t);
 
 
 #endif //MISC_H

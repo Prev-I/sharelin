@@ -230,10 +230,10 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	if(FindByHash(&rq.sha1) || FindByHash(&rq.md5) || FindByHash(&rq.ttr) || FindByHash(&rq.ed2k))
 		return 0; //if we have such download already
 	
-	if(rq.size == 0) {
-		verb.fix << "Size unknown, can't start download" << verb.flush;
-		return 0;
-	}
+//	if(rq.size == 0) {
+	//	verb.fix << "Size unknown, can't start download" << verb.flush;
+	//	return 0;
+	//}
 	
 	Download* p = new Download(this);
 	//p->SetPreferredName(rq.base_name);
@@ -408,6 +408,12 @@ CompletedDownloads DownloadManager::GetDownloaded()
 	return recently;
 }
 
+void DownloadManager::AddCompleted(const std::string& name)
+{
+	MLock lock(mx_recently);
+	recently[name] = FileSize(settings.general.complete_folder + "/" + name);
+}
+
 void DownloadManager::Tic()
 {
 	//p_search->Tic();
@@ -416,8 +422,6 @@ void DownloadManager::Tic()
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end();) {
 		i->second->Tic();
 		if(i->second->IsComplete()) {
-			DownloadInfo inf = i->second->GetInfo();
-			recently[inf.file_name] = inf.file_size;
 			std::map<uint, Download*>::iterator it_next = i;
 			it_next++;
 			//p_search->Remove(i->first);
@@ -462,7 +466,7 @@ bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 	return i != downloads.end();
 }
 
-void DownloadManager::OnSearchResults(uint id, const std::vector<SearchResult>& results)
+/*void DownloadManager::OnSearchResults(uint id, const std::vector<SearchResult>& results)
 {
 	mx.Lock();
 	
@@ -485,4 +489,5 @@ void DownloadManager::OnSearchResults(uint id, const std::vector<SearchResult>& 
 		p->AddHash(i->hit.ed2k);
 		p->UpdateFileSize(i->hit.size);
 	}
-}
+}*/
+

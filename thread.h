@@ -38,6 +38,7 @@ class Thread{
 
 
 class MLock;
+
 class Mutex{
 	friend class MLock;
 	pthread_mutex_t mutex;
@@ -45,7 +46,7 @@ class Mutex{
 	bool locked;
 	public:
 		Mutex();
-		void Lock();
+		bool Lock();
 		void Unlock();
 };
 

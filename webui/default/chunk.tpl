@@ -24,4 +24,8 @@
 	"#333366"
 #endif
 
+#if $state = 0
+	"#FFFFFF"
+#endif
+
 width = 5></td>

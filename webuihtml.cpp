@@ -53,8 +53,8 @@ std::string HtmlSettings();
 std::string GetTemplate(const std::string& name);
 std::string ApplySettings(const ui::Command& rq);
 std::string FileType(const std::string& name);
-std::string FormatPage(const std::string& content = "", const std::string& menu_item = ""); 
-std::string FormatPage(const Template& tpl, const std::string& menu_item = ""); 
+std::string FormatPage(const std::string& content = "", const std::string& menu_item = "", const std::string& body = ""); 
+std::string FormatPage(const Template& tpl, const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatStatus(const std::string& text);
 
 struct Hit {
@@ -86,12 +86,13 @@ std::string RankedNumber(int64 x)
 	
 }
 
-std::string FormatPage(const std::string& content, const std::string& menu_item)
+std::string FormatPage(const std::string& content, const std::string& menu_item, const std::string& body)
 {
 	Template tpl_page("page.tpl");
 	
 	tpl_page.Add("hl", menu_item);
 	tpl_page.Add("content", content);
+	tpl_page.Add("body", body);
 	return tpl_page.Get();	
 }
 
@@ -101,7 +102,7 @@ std::string FormatStatus(const std::string& text) {
 	return tpl.Get();
 }
 
-std::string FormatPage(const Template& tpl, const std::string& menu_item)
+std::string FormatPage(const Template& tpl, const std::string& menu_item, const std::string& body)
 {
 	return FormatPage(tpl.Get(), menu_item);
 }
@@ -342,7 +343,7 @@ std::string OnCommand(const std::string& scommand)
 				return FormatStatus("Can't resume search " + itos(id));
 			
 		} 
-		return FormatPage(html + HtmlSearches(), "search");	
+		return FormatPage(html + HtmlSearches(), "search", "onload = \"document.search.dn.focus()\"");	
 	}
 		
 	else if(cmd == ui::key_settings) {

@@ -250,6 +250,8 @@ void PFThread::RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha
 
 void PFThread::Run()
 {
+	verb.adv << "Thread " << pthread_self() << ": PartialFile" << verb.flush;
+	
 	while(true) {
 		usleep(100 * 1000);
 		
@@ -389,6 +391,7 @@ std::string PartialFile::InfPathName()
 
 bool PartialFile::Create(const std::string& fname, uint64 sz)
 {
+
 	file_name = fname;
 	
 	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AF_WRITE | AF_CREATE | AF_READ)) {
@@ -396,7 +399,7 @@ bool PartialFile::Create(const std::string& fname, uint64 sz)
 		return false;
 	}
 	
-	if(sz) SetSize(sz);
+	if(sz) return SetSize(sz);
 	
 	return true;
 }
@@ -434,6 +437,11 @@ bool PartialFile::Open(const std::string& fname, int mode)
 	
 	
 	return true;
+}
+
+uint64 PartialFile::Size()
+{
+	return AsyncFile::Size();
 }
 
 FileFragment::FileFragment()

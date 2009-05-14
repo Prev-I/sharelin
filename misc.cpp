@@ -36,7 +36,7 @@ extern Settings settings;
 
 int Progress(int n, int total)
 {
-	return 100 * n / total;
+	return total == 0 ? 0 : 100 * n / total;
 }
 
 uint64 STRING_TO_NAME(const std::string& str)
@@ -83,6 +83,17 @@ void PrintByte(unsigned char x)
 		std::cout << ((x & p)?1:0);
 		p >>= 1;
 	}
+}
+
+int64 FileSize(const std::string& name)
+{
+	int fd = open(name.c_str(), O_RDONLY);
+	int64 size = -1;
+	if( fd >= 0 ) {
+		size = lseek(fd, 0, SEEK_END);
+		close(fd);
+	}
+	return size;
 }
 
 bool IsRemoteUIAllowed(int32 ip)
@@ -628,6 +639,12 @@ void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5,
 	if(memcmp(urn.PayloadData(), "ed2k\0", 5) == 0 && urn.PayloadSize() == 5 + HashED2K::Size())
 		ed2k = HashED2K(urn.PayloadData() + 5);
 	
+}
+
+time_t Since(time_t t)
+{
+	assert(time(0) >= t);
+	return time(0) - t;
 }
 
 bool ExtractParams(const std::string& str, std::multimap<std::string, std::string>& params, char sep)

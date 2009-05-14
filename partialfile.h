@@ -83,7 +83,7 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 public:
 	enum {UNKNOWN, VALID, INVALID, INCOMPLETE};
 	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
-	
+	uint64 Size();
 	bool Create(const std::string& fname, uint64 sz);
 	bool Open(const std::string& fname, int mode);
 	void Close();

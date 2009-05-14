@@ -33,6 +33,7 @@ typedef std::map <std::string, int64> CompletedDownloads;
 
 class DownloadManager {
 	Mutex mx;
+	Mutex mx_recently;
 	std::map<uint, Download*> downloads;
 	Download* FindByHash(const Hash* p_hash);
 	CompletedDownloads recently;
@@ -41,7 +42,7 @@ class DownloadManager {
 public:
 	std::vector<DownloaderInfo> GetDownloadersInfo();
 	std::vector<DownloadInfo> GetDownloadsInfo();
-	void OnSearchResults(uint id, const std::vector<SearchResult>& results);
+//	void OnSearchResults(uint id, const std::vector<SearchResult>& results);
 	//uint CreateDownload(const Link& link);
 	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);
@@ -59,6 +60,7 @@ public:
 	int CountDownloads();
 	int CountDownloaders();
 	CompletedDownloads GetDownloaded();
+	void AddCompleted(const std::string& name);
 	
 };
 

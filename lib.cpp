@@ -138,6 +138,8 @@ bool Hasher::HashCache()
 
 void Hasher::Run() 
 {
+	verb.adv << "Thread " << pthread_self() << ": Lib hasher" << verb.flush;
+
 	verb.bas << "Hasher started" << verb.flush;
 	bool changed = false;
 	switch( task ) {

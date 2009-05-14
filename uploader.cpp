@@ -81,9 +81,9 @@ void Uploader::OnReceive()
 	
 	char buf[1024];
 	int n = Receive((byte*)buf, 1024);
-	assert(n!=0);
-	if(n < 0) {
-		std::cout << "FIXME: Uploader::OnReceive receive < 0" << std::endl;
+	//assert(n!=0);
+	if(n <= 0) {
+		std::cout << "FIXME: Uploader::OnReceive receive <= 0" << std::endl;
 		Close();
 		return;
 	}

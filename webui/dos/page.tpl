@@ -51,7 +51,7 @@ table {font-size:12px;}
 
 		</style>
 	</head>
-	<body>
+	<body $body>
 	<table cellspacing = 0 cellpadding = 0>
 		<tr><td valign = top>
 		#include menu.tpl

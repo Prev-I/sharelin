@@ -72,7 +72,7 @@ webuihtml.o: downloadmanager.h download.h period.h downloader.h asyncsocket.h
 webuihtml.o: trafmeter.h partialfile.h asyncfile.h filemap.h tigertree.h
 webuihtml.o: uploadmanager.h uploader.h lib.h queryhashtable.h sharedcache.h
 webuihtml.o: trafmanager.h netmanager.h webtemplate.h link.h
-thread.o: thread.h
+thread.o: thread.h verbose.h
 hubcache.o: misc.h verbose.h thread.h settings.h types.h hubcache.h
 hubcache.o: g2packet.h buffer.h period.h g2node.h asyncsocket.h trafmeter.h
 hubcache.o: netmanager.h
