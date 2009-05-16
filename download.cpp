@@ -564,6 +564,8 @@ bool Download::Cancel()
 		unlink((DownloadInfoName(file_name) + ".map").c_str());
 	
 	status = DONE;
+	
+	return true;
 }
 
 void Download::DoSearch()

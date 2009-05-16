@@ -39,7 +39,7 @@ public:
 	static bool Attach(AsyncFile* p_afile, const std::string& name, int mode);
 	static void Detach(AsyncFile* p_afile);
 	bool ChangeMode(int m);
-	virtual uint64 Size();
+	virtual int64 Size();
 	bool Good();
 	virtual int Read(byte* p_buf, int64 offset, int64 length);
 	virtual int Write(const byte* p_buf, int64 offset, int64 length);
@@ -54,7 +54,7 @@ class AsyncFile {
 	int64 offset;
 public:
 	bool Open(const std::string& fname, int m);
-	uint64 Size();
+	int64 Size();
 	bool Good();
 	int Read(byte* p_buf, int64 off, int64 len);
 	int Write(const byte* p_buf, int64 off, int64 len);

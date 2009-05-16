@@ -207,7 +207,7 @@ bool AFObject::Good()
 	return !broken;
 }
 
-uint64 AFObject::Size()
+int64 AFObject::Size()
 {
 	return lseek(fd, 0, SEEK_END);
 }
@@ -240,23 +240,24 @@ bool AsyncFile::Open(const std::string& fname, int m)
 	return AFObject::Attach(this, fname, m);
 }
 
-uint64 AsyncFile::Size() 
+int64 AsyncFile::Size() 
 {
-	return p_afobject->Size();
+	return p_afobject ? p_afobject->Size() : -1;
 }
 
 bool AsyncFile::Good()
 {
-	return p_afobject->Good();
+	return p_afobject && p_afobject->Good();
 }
 
 int AsyncFile::Read(byte* p_buf, int64 off, int64 len)
 {
-	return p_afobject->Read(p_buf, off, len);
+	return p_afobject ? p_afobject->Read(p_buf, off, len) : 0;
 }
 
 int AsyncFile::Read(byte* p_buf, int64 len)
 {
+	if(p_afobject == 0) return 0;
 	int n = p_afobject->Read(p_buf, offset, len);
 	if(n > 0) offset += n;
 	return n;
@@ -264,11 +265,12 @@ int AsyncFile::Read(byte* p_buf, int64 len)
 
 int AsyncFile::Write(const byte* p_buf, int64 off, int64 len)
 {
-	return p_afobject->Write(p_buf, off, len);
+	return p_afobject ? p_afobject->Write(p_buf, off, len) : 0;
 }
 
 int AsyncFile::Write(const byte* p_buf, int64 len)
 {
+	if(p_afobject == 0) return 0;
 	int n = p_afobject->Write(p_buf, offset, len);
 	if(n > 0) offset += n;
 	return n;
@@ -287,7 +289,7 @@ int64 AsyncFile::Seek()
 
 bool AsyncFile::Assign(const std::string& name)
 {
-	return p_afobject->Assign(name);
+	return p_afobject && p_afobject->Assign(name);
 }
 
 void AsyncFile::Close()

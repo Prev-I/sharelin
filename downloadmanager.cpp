@@ -404,7 +404,7 @@ void DownloadManager::Shutdown()
 
 CompletedDownloads DownloadManager::GetDownloaded()
 {
-	MLock lock(mx);
+	MLock lock(mx_recently);
 	return recently;
 }
 
