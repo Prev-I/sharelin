@@ -32,12 +32,13 @@ extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
 extern NetManager net_manager;
+extern std::string sharelin_full_name;
 
 bool ParseHub(std::string s, address4& addr, uint32& ts)
 {
 	//Example: 1.2.3.4:6346 2007-01-10T23:59Z
-	int i = 0;
-	int pos;
+	std::string::size_type i = 0;
+	std::string::size_type pos;
 	if((pos = s.find(':')) == std::string::npos) return false; //no ':' ?
 	
 	uint32 ip = StrToIp(s.substr(0, pos));
@@ -71,7 +72,7 @@ void ExtractHubs(const std::string& s, std::vector<NodeInfo>& hubs)
 	std::vector<std::string> hubs_raw;
 	//std::vector<NodeInfo> hubs;
 	SplitStr(s, hubs_raw, ',');
-	for(int i = 0; i < hubs_raw.size(); i++){
+	for(uint i = 0; i < hubs_raw.size(); i++){
 		address4 addr;
 		uint32 ts;
 		if(ParseHub(hubs_raw[i], addr, ts)){
@@ -221,7 +222,7 @@ int G2Node::Handshake()
 				if(table.find("X-Try-Hubs") != table.end()) {
 					std::vector<NodeInfo> hubs;
 					ExtractHubs(table["X-Try-Hubs"], hubs);
-					for(int i = 0; i < hubs.size(); i++)
+					for(uint i = 0; i < hubs.size(); i++)
 						hub_cache.Add(hubs[i].address, hubs[i].timestamp);
 				}
 				

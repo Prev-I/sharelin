@@ -51,6 +51,7 @@ WebUI webui;
 Telnet telnet;
 //UIServer ui_server;
 //RemoteManager remote_manager;
+std::string sharelin_full_name = "Sharelin-0.1.4";
 
 NodeInfo local_node_info;
 

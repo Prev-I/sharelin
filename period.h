@@ -20,10 +20,10 @@
 #define PERIOD_H
 
 class Period{
-	unsigned int sec;
-	unsigned int usec;
-	unsigned int next_sec;
-	unsigned int next_usec;
+	time_t sec;
+	int usec;
+	time_t next_sec;
+	int next_usec;
 	void Update();
 
 public:

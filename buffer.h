@@ -25,7 +25,7 @@ struct bad_length{};
 
 class Buffer {
 	byte* p_data;
-	int size;
+	uint size;
 
 public:
 	Buffer(const Buffer& buf);
@@ -33,16 +33,16 @@ public:
 	~Buffer();
 	Buffer& operator= (const Buffer& buf);
 	
-	void Put(const byte* src, int len);
+	void Put(const byte* src, uint len);
 	void Put(const std::string& str);
 	void Clear();
-	int Size() const;
-	void Pop(byte* dst, int len);
+	uint Size() const;
+	void Pop(byte* dst, uint len);
 	void PopString(std::string& s);
-	void Pop(int len);
+	void Pop(uint len);
 	const byte* Get() const;
 	bool IsEmpty() const;
-	const byte* Get(unsigned int pos) const;
+	const byte* Get(uint pos) const;
 	bool Uncompress();
 
 };

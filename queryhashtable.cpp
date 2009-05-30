@@ -58,7 +58,7 @@ uint32 QueryHashTable::SizeInBits() const
 
 void QueryHashTable::Reset()
 {
-	for(int i = 0; i < table_size; i++)
+	for(uint i = 0; i < table_size; i++)
 		p_hashtable[i] = 0xFF;
 }
 
@@ -77,7 +77,7 @@ uint32 QueryHashTable::BuildHash(const char* p_str, uint32 len, uint32 bits)
 	uint32 result	= 0;
 	int nbyte	= 0;
 
-	for ( p_str; len ; len--, p_str++ )
+	for (; len ; len--, p_str++ )
 	{
 		int val = tolower( *p_str ) & 0xFF;
 
@@ -124,12 +124,12 @@ void QueryHashTable::AddExact(const std::string& s)
 
 void QueryHashTable::Show() const
 {
-	for(int i = 0; i < table_size; i++) PrintByte(p_hashtable[i]);
+	for(uint i = 0; i < table_size; i++) PrintByte(p_hashtable[i]);
 }
 
 void QueryHashTable::AddString(const std::string& s)
 {
-	int i = 0, pos = 0;
+	uint i = 0, pos = 0;
 	while(pos < s.size() && ! isalnum(s[pos]))pos++;
 	for(i = pos + 1; i < s.size(); i++){
 		char c = tolower(s[i]);

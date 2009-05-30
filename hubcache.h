@@ -105,11 +105,11 @@ public:
 	bool Start();
 	//bool Order(address4& addr);
 	//bool Get(address4& addr, const std::list<address4>& badlist);
-	void GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, int num);
+	void GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, uint num);
 	void GetAllHubs(std::vector<address4>& vec);
 	void GetAllHubs(std::queue<address4>& q);
 	void Remove(const address4& addr);
-	int GetWithQkeys(std::vector<HubInfo>& v);
+	uint GetWithQkeys(std::vector<HubInfo>& v);
 	void UpdateQueryKey(const address4& addr, uint32 qkey);
 	void Update(const address4& addr);
 	void UpdateRetryTime(const address4& addr, int tm);

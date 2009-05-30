@@ -28,10 +28,10 @@
 struct QueueInfo {
 	QueueInfo(): pos(0), total(0), poll_max(0), poll_min(0), time_polled(0) {};
 	int pos;
-	uint32 time_polled;
 	int total;
 	int poll_max;
 	int poll_min;
+	uint32 time_polled;
 	std::string name;
 };
 
@@ -107,8 +107,8 @@ private:
 	status_t status;
 	close_reason_t close_reason;
 	
-	int64 received_length;
-	int64 content_length;
+	uint64 received_length;
+	uint64 content_length;
 	
 	void OnData(const byte* p_buf, int len);
 	

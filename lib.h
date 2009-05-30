@@ -79,6 +79,7 @@ class Lib {
 	mutable Mutex mx_cache;
 	Mutex mx_qht;
 	LibStatus status;
+	time_t time_save;
 
 protected:
 	bool UrnSearch(const HashSet& urns, FileInfo& fi);
@@ -86,6 +87,17 @@ protected:
 
 public:
 	//void Find(const G2Packet& q2, std::vector<QueryHit>& hits); //for Q2 requests
+	template <typename T> bool RequestFile( const T& hash, FileInfo& fi )
+	{
+		MLock lock(mx_cache);
+	
+		if( p_cache->FindByHash(hash, fi) ) {
+			p_cache->IncreaseRequests( fi.fullname );
+			return true;
+		}
+	
+		return false;
+	}
 	bool GetByHash(const HashSHA1& hash, FileInfo& fi) const; //for uploaders
 	bool GetByHash(const HashMD5& hash, FileInfo& fi) const; //for uploaders
 	bool GetByHash(const HashTTR& hash, FileInfo& fi) const; //for uploaders
@@ -98,6 +110,8 @@ public:
 	LibStatus Status();
 	void UpdateQHT(G2Node* p_node = 0);
 	void Tic();
+	
+	UserShare GetUserShare();
 
 	
 };

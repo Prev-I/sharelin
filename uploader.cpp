@@ -146,56 +146,58 @@ X-Content-URN: urn:md5:1ff39d0e540815125e7d2891de77b96a
 	std::string& s = str_buffer;
 	std::string first_line = s.substr(0, s.find("\r\n"));
 	
-	int urn_pos = first_line.find("urn:");
+	std::string::size_type urn_pos = first_line.find("urn:");
 	if(urn_pos == std::string::npos) throw request_error(msg_cant_parse);
-	int prefix_end = first_line.find(":", urn_pos + 4);
+	std::string::size_type prefix_end = first_line.find(":", urn_pos + 4);
 	if(prefix_end == std::string::npos) throw request_error(msg_cant_parse);
-	int hash_end = first_line.find(" ", prefix_end + 1);
+	std::string::size_type hash_end = first_line.find(" ", prefix_end + 1);
 	if(hash_end == std::string::npos) throw request_error(msg_cant_parse);
 	std::string hash_prefix = first_line.substr(urn_pos + 4, prefix_end - 4 - urn_pos);
 	std::string hash_str = first_line.substr(prefix_end + 1, hash_end - 1 - prefix_end);
 	//FIXME("First line: " + first_line);
 	//FIXME("Prefix: " + hash_prefix + "   hash: " + hash_str + "   len: " + itos(hash_str.size()));
 	
+	bool bfile;
 	if(hash_prefix == "sha1") {
 		HashSHA1 sha1;
 		if(!sha1.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		lib.GetByHash(sha1, lib_file);
+		bfile = lib.RequestFile(sha1, lib_file);
 	}
 	else if(hash_prefix == "md5") {
 		HashMD5 md5;
 		if(!md5.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
-		lib.GetByHash(md5, lib_file);
+		bfile = lib.RequestFile(md5, lib_file);
 	}
 	else if(hash_prefix == "ed2k") {
 		HashED2K ed2k;
 		if(!ed2k.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
-		lib.GetByHash(ed2k, lib_file);
+		bfile = lib.RequestFile(ed2k, lib_file);
 	}
 	else if(hash_prefix == "ttr" || hash_prefix == "tiger") {
 		HashTTR ttr;
 		if(!ttr.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		lib.GetByHash(ttr, lib_file);
+		bfile = lib.RequestFile(ttr, lib_file);
 	}
 	else if(hash_prefix == "bp" || hash_prefix == "bitprint") {
 		HashBP bp;
 		if(!bp.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		lib.GetByHash(bp, lib_file);
+		bfile = lib.RequestFile(bp, lib_file);
 	}
+	
+	if( !bfile ) throw request_error(msg_cant_parse); //Pofig, will change it soon.
 
 	std::map <std::string, std::string> table;
 	SplitParams(s, table);
 	if(table.find("Listen-IP") != table.end()) {
 		std::string sadr = Trim(table["Listen-IP"]);
-		int i = 0;
-		int pos = sadr.find(':');
+		std::string::size_type pos = sadr.find(':');
 		if(pos == std::string::npos) throw request_error(msg_cant_parse);
 		std::string sip = sadr.substr(0, pos);
 		std::string sport = sadr.substr(pos + 1);
 		
 		if(!IsIP(sip.c_str())) throw request_error(msg_cant_parse);
 		address.ip = StrToIp(sadr);
-		if(sscanf(sport.c_str(), "%d", &address.port) <= 0) 
+		if(sscanf(sport.c_str(), "%hd", &address.port) <= 0) 
 			throw request_error(msg_cant_parse);
 	}
 	if(table.find("Connection") != table.end())
@@ -209,8 +211,8 @@ X-Content-URN: urn:md5:1ff39d0e540815125e7d2891de77b96a
 			throw request_error(msg_cant_parse);
 		else{
 			std::string tmp = ToLower(Trim(table["Range"]));
-			int pos1 = tmp.find("bytes=");
-			int pos2 = tmp.find("-", pos1);
+			std::string::size_type pos1 = tmp.find("bytes=");
+			std::string::size_type pos2 = tmp.find("-", pos1);
 			if(pos1 == std::string::npos || pos2 == std::string::npos) 
 				throw request_error(msg_cant_parse);
 			if(pos1 >= pos2) throw request_error(msg_cant_parse);
@@ -336,7 +338,7 @@ void Uploader::Tic()
 	
 	
 //	if(queue_pos && (last_time + settings.net.poll_max < time(0)) ) {
-	if(last_time + settings.net.poll_max < time(0) ) {
+	if(last_time + settings.net.poll_max < uint(time(0)) ) {
 		verb.bas << "Uploader wait limit: " << IpToStr(GetHostIp()) << verb.flush;
 		ModifyPollFlags(0, POLLOUT);
 		Terminate();
@@ -357,7 +359,7 @@ void Uploader::StartUpload()
 {
 //	p_sharelin->AddToHistory(lib_file.Name(), GetHostIp());
 	verb.bas << "Sending range: " << itos64(left) << "-" << itos64(right) << " " << 
-			lib_file.Name() << " to " << IpToStr(GetHostIp()) << verb.flush;
+			lib_file.RelativeName() << " to " << IpToStr(GetHostIp()) << verb.flush;
 	active = true;
 	bw_limit = false;
 	AsyncSocket::ModifyPollFlags(POLLOUT);
@@ -413,7 +415,7 @@ void Uploader::OnClose(int err)
 UploadInfo Uploader::GetUploadInfo()
 {
 	UploadInfo inf;
-	inf.file_name = lib_file.Name();
+	inf.file_name = lib_file.RelativeName();
 	inf.size = uploaded_total;
 	inf.ip = GetHostIp();
 	inf.avr_in = GetAvrIn();

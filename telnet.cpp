@@ -126,7 +126,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_neighb)) {
 			std::vector <G2NodeInfo> inf = net_manager.GetNeighborsInfo();
 			SendString("G2 neighbors: \r\n");
-			for(int i = 0; i < inf.size(); i++) {
+			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
 				s += itos(i+1) + ". " + AddrToStr(inf[i].node_info.address) + " ";
 	
@@ -141,7 +141,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_dl)) {
 			std::vector<DownloadInfo> inf (download_manager.GetDownloadsInfo());
 			SendString("Downloads: \r\n");
-			for(int i = 0; i < inf.size(); i++) {
+			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
 				s += itos(i+1) + ". ";
 				s += "id: " + itos(inf[i].id) + "  ";
@@ -204,7 +204,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 					while(!map_sha1.empty()) {
 						std::map<HashSHA1, std::vector<SearchResult> >::iterator it_max = map_sha1.begin();
 						std::map<HashSHA1, std::vector<SearchResult> >::iterator i;
-						int min = 1000000; //little workaround
+						uint min = 1000000; //little workaround
 						for(i = map_sha1.begin(); i != map_sha1.end(); i++) {
 							if(i->second.size() <= min) {
 								min = i->second.size();
@@ -232,7 +232,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_upl)) {
 			std::vector<UploadInfo> inf(upload_manager.GetUploadsInfo());
 			SendString("Uploads: \r\n");
-			for(int i = 0; i < inf.size(); i++) {
+			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
 				s += itos(i+1) + ". ";
 				s += "name: " + inf[i].file_name + "  ";

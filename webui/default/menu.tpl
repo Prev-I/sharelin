@@ -90,6 +90,19 @@
 #endif
 		</a>
 	</td>
+	
+	<td width = 20></td>
+		
+	<td align = center valign = bottom>
+		<a href = "/share">
+		<img src = "/webui/default/img/share.png" border = 0>
+#if $hl = share
+	<p class ="hl"><b>Share</b></p>
+#else
+	<p class = "nohl"><b>Share</b></p>
+#endif
+		</a>
+	</td>
 </tr>
 </table>
 <!--<table cellspacing = 0 align = left cellpadding = 0 border = 0>

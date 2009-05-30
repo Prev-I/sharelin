@@ -45,7 +45,7 @@ uint64 STRING_TO_NAME(const std::string& str)
 	
 	uint64 x = 0;
 	
-	for(int i = 0; i < str.size(); i++) 
+	for(uint i = 0; i < str.size(); i++) 
 		((char*)(&x))[i] = unsigned(str[i]);
 	
 	return x;
@@ -70,7 +70,7 @@ std::string DownloadInfoName(const std::string& fname)
 
 std::string GetFileName(const std::string& pathname)
 {
-	int pos = pathname.find_last_of('/');
+	std::string::size_type pos = pathname.find_last_of('/');
 	if(pos == std::string::npos) return pathname;
 	return pathname.substr(pos + 1);
 }
@@ -78,7 +78,6 @@ std::string GetFileName(const std::string& pathname)
 void PrintByte(unsigned char x)
 {
 	unsigned char p = 128;
-	unsigned char l = 128;
 	while(p){
 		std::cout << ((x & p)?1:0);
 		p >>= 1;
@@ -131,8 +130,8 @@ std::string Trim(std::string s)
 
 uint32 AdaptTime(uint32 t, uint32 ts)
 {
-	if(time(0) > ts) return t + (time(0) - ts);
-	return t - (ts - time(0));
+	if(uint32( time(0) ) > ts) return t + (uint32( time(0) ) - ts);
+	return t - (ts - uint32( time(0) ) );
 }
 
 void DropConnection(int skt)
@@ -172,7 +171,7 @@ bool Uncompress(byte* dst, uint& dst_len, const byte* src, uint src_len)
 std::string AddrToStr(address4 addr){
 	char s[500];
 	byte *i = (byte*)&addr.ip;
-	sprintf(s, "%d.%d.%d.%d:%d\0", i[0], i[1], i[2], i[3], addr.port);
+	sprintf(s, "%d.%d.%d.%d:%d", i[0], i[1], i[2], i[3], addr.port);
 	return s;
 	
 }
@@ -207,19 +206,20 @@ bool IsFileExists(const std::string& fname){
 	return !f.fail();
 }
 
-bool ParseStr(std::string str, std::string *p_param, std::string *p_val){
-	int i = str.find(':');
-	
+bool ParseStr(std::string str, std::string *p_param, std::string *p_val)
+{
+	std::string::size_type i = str.find(':');
 	if (i == std::string::npos) return false;
 	
 	*p_param = str.substr(0, i);
 	*p_val = str.substr(i + 2);
 	return true;
 }
+
 void SplitParams(std::string str, std::map <std::string, std::string>& p_table){
 	
-	int c = 0;
-	int n;
+	std::string::size_type c = 0;
+	std::string::size_type n;
 	std::string param, val;
 	while(true){
 		n = str.find("\r\n", c);
@@ -315,7 +315,7 @@ void ExtractKeywords(const std::string& str, std::set<std::string>& keywords)
 }
 
 void SplitStr(const std::string& s, std::vector<std::string>& vec, const std::string& sep){
-	int w = 0, i;
+	std::string::size_type w = 0, i;
 	if(s.find(sep) == 0) w = sep.size();
 	if(w >= s.size()) return;
 	for(;;)
@@ -332,7 +332,7 @@ void SplitStr(const std::string& s, std::vector<std::string>& vec, const std::st
 
 void PrintDebug(std::string s)
 {
-	for(int i = 0; i < s.size(); i++){
+	for(std::string::size_type i = 0; i < s.size(); i++){
 		char c = s[i];
 		if(isalnum(c)) std::cout << c;
 		else 
@@ -352,7 +352,7 @@ void PrintHex(const byte* buf, int len, bool new_line)
 bool IsFloat(std::string s)
 {
 	if(s.empty()) return false;
-	int i = 0;
+	std::string::size_type i = 0;
 	if(s[0] == '-'){
 		i++;
 		if(s.size() == 1) return false;
@@ -373,7 +373,7 @@ bool IsFloat(std::string s)
 bool IsInt(std::string s)
 {
 	if(s.empty()) return false;
-	int i = 0;
+	std::string::size_type i = 0;
 	if(s[0] == '-'){
 		i++;
 		if(s.size() == 1) return false;
@@ -387,14 +387,14 @@ bool IsInt(std::string s)
 
 std::string ToLower(std::string str){ //TODO utf8
 	std::string tmp = str;
-	for(int i = 0; i < tmp.size(); i++) tmp[i] = tolower(tmp[i]);
+	for(std::string::size_type i = 0; i < tmp.size(); i++) tmp[i] = tolower(tmp[i]);
 	return tmp;
 }
 
 bool IsUInt(std::string s)
 {
 	if(s.empty()) return false;
-	int i = 0;
+	std::string::size_type i = 0;
 	for(; i < s.size(); i++){
 		if(!isdigit(s[i])) return false;
 	}
@@ -404,7 +404,7 @@ bool IsUInt(std::string s)
 bool IsUFloat(std::string s)
 {
 	if(s.empty()) return false;
-	int i = 0;
+	std::string::size_type i = 0;
 	bool dot = false;
 	for(; i < s.size(); i++){
 		if(s[i] == '.'){
@@ -421,7 +421,7 @@ std::string IpToStr(int ip)
 {
 	char s[16];
 	unsigned char* i = (unsigned char*) &ip;
-	sprintf(s, "%d.%d.%d.%d\0", i[0], i[1], i[2], i[3]);
+	sprintf(s, "%d.%d.%d.%d", i[0], i[1], i[2], i[3]);
 	return std::string(s);	//return std::string(inet_ntoa(ip));
 }
 
@@ -434,7 +434,7 @@ int StrToIp(const std::string& s)
 	std::vector<std::string>::iterator i;
 	for(i = ranks.begin(); i != ranks.end(); i++){ //for every rank
 		if(i->size()==0 || i->size()>3) return 0; //if rank is zero len or >3
-		for(int j = 0; j < i->size(); j++) //for every digit
+		for(uint j = 0; j < i->size(); j++) //for every digit
 			if(!isdigit((*i)[j])) return 0; //if not digit
 		
 	}

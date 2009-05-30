@@ -78,7 +78,7 @@ void Statistics::Update()
 	//uploaded_mb += uploaded_bytes / (1024 * 1024);
 	//uploaded_bytes = uploaded_bytes % (1024 * 1024);
 	
-	uint32 uptime = time(0) - time_started;
+	time_t uptime = time(0) - time_started;
 	if (uptime > max_uptime) max_uptime = uptime;
 	
 	if(time_saved + 5 * 60 > time(0)) return; //too early to save

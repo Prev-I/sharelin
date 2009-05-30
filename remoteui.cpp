@@ -177,7 +177,7 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-int UIClient::SizeIn()
+uint UIClient::SizeIn()
 {
 	return buffer_in.Size();
 }
@@ -194,7 +194,7 @@ bool UIClient::ReadExact(std::string& str, std::string sep)
 	return false;
 }
 
-bool UIClient::ReadExact(std::string& str, int len)
+bool UIClient::ReadExact(std::string& str, uint len)
 {
 	if(buffer_in.Size() < len) return false;
 	str = std::string((const char*)buffer_in.Get(), len);

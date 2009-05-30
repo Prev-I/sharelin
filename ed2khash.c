@@ -23,11 +23,11 @@ void ed2k_init(ed2k_ctx_t* p_ctx)
 	p_ctx->count = 0;
 }
 
-void ed2k_update(ed2k_ctx_t* p_ctx, unsigned char* p_data, unsigned int len)
+void ed2k_update(ed2k_ctx_t* p_ctx, unsigned char* p_data, uint len)
 {
-	int left = ED2K_BLOCK - p_ctx->cur_size;
+	uint left = ED2K_BLOCK - p_ctx->cur_size;
 	
-	int n = len <= left ? len : left;
+	uint n = len <= left ? len : left;
 	
 /*	if(p_ctx->ctx_opened == false) {
 		md4_init(&p_ctx->cur_ctx);

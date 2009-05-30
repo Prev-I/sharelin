@@ -84,7 +84,7 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 					req.ttr = req.bp.GetTTR();
 					break;
 				}
-					
+				case UNKNOWN: break;
 			}
 		}
 		else if(par == "xl") 

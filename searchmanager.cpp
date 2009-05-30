@@ -43,35 +43,35 @@ G2Packet SearchClient::BuildPacket()
 	if(!descriptor.dn.empty())
 		q2.AddPacket(G2_PACKET_DN, (const byte*) descriptor.dn.c_str(), descriptor.dn.size());
 	
-	if(descriptor.bp.IsEmpty() && !descriptor.sha1.IsEmpty()) {
+	if(descriptor.bp.Empty() && !descriptor.sha1.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("sha1");
 		child->WriteByte(0);
 		child->Write(descriptor.sha1.Get(), HashSHA1::Size());
 	}
 		
-	if(descriptor.bp.IsEmpty() && !descriptor.ttr.IsEmpty()) {
+	if(descriptor.bp.Empty() && !descriptor.ttr.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("ttr");
 		child->WriteByte(0);
 		child->Write(descriptor.ttr.Get(), HashTTR::Size());
 	}
 	
-	if(!descriptor.md5.IsEmpty()) {
+	if(!descriptor.md5.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("md5");
 		child->WriteByte(0);
 		child->Write(descriptor.md5.Get(), HashMD5::Size());
 	}
 	
-	if(!descriptor.ed2k.IsEmpty()) {
+	if(!descriptor.ed2k.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("ed2k");
 		child->WriteByte(0);
 		child->Write(descriptor.ed2k.Get(), HashED2K::Size());
 	}
 	
-	if(!descriptor.bp.IsEmpty()) {
+	if(!descriptor.bp.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("bp");
 		child->WriteByte(0);
@@ -370,8 +370,8 @@ void SearchCore::OnQueryAcknowledge(const G2Packet& qa, const address4& sender)
 			}
 				break;
 			case G2_PACKET_S: {
-				address4 search_hub(i->Read32(), i->Read16(4));
-				uint32 ts = i->PayloadSize() == 6 ? 0 : i->Read32();
+				//address4 search_hub(i->Read32(), i->Read16(4));
+				//uint32 ts = i->PayloadSize() == 6 ? 0 : i->Read32();
 				//TODO something
 			}
 				break;
@@ -489,7 +489,7 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 		
 				int64 min = is->second->descriptor.min;
 				int64 max = is->second->descriptor.max;
-				if(hit.sha1.IsEmpty() && hit.ttr.IsEmpty() && hit.md5.IsEmpty() && hit.ed2k.IsEmpty() && hit.bp.IsEmpty()) 
+				if(hit.sha1.Empty() && hit.ttr.Empty() && hit.md5.Empty() && hit.ed2k.Empty() && hit.bp.Empty()) 
 					continue;
 				
 				if((min || max) && (hit.size < min || hit.size > max)) continue;
@@ -506,7 +506,7 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 	}
 	
 	//TODO improve approach
-	for(int i = 0; i < hits.size(); i++) {
+	for(uint i = 0; i < hits.size(); i++) {
 		SearchResult sr;
 		sr.sender_guid = sender_guid;
 		sr.sender_address = sender_address;
@@ -528,7 +528,8 @@ void UserSearch::OnSearchResult(const SearchResult& result)
 {
 	std::string res_dn = ToLower(result.hit.dn);
 	std::string dn = ToLower(descriptor.dn); //TODO query language
-	int i = 0, j = 0, good = 0, bad = 0;
+	std::string::size_type i = 0, j = 0;
+	int good = 0, bad = 0;
 	while(i < dn.size()) {
 		char flag;
 		while(i < dn.size() && dn[i] == ' ') i++;

@@ -54,7 +54,7 @@ Buffer& Buffer::operator=(const Buffer& buf)
 	return *this;
 }
 
-int Buffer::Size() const
+uint Buffer::Size() const
 {
 	return size;
 }
@@ -64,7 +64,7 @@ void Buffer::Put(const std::string& str)
 	Put((const byte*)str.c_str(), str.size());
 }
 
-void Buffer::Put(const byte* src, int len)
+void Buffer::Put(const byte* src, uint len)
 {
 	if(len < 1) throw bad_length();
 	
@@ -78,7 +78,7 @@ void Buffer::Put(const byte* src, int len)
 	size += len;
 }
 
-void Buffer::Pop(byte* dst, int len)
+void Buffer::Pop(byte* dst, uint len)
 {
 	if(len > size) throw bad_length();
 	
@@ -92,7 +92,7 @@ void Buffer::Pop(byte* dst, int len)
 	
 	delete[] p_old;*/
 }
-void Buffer::Pop(int len)
+void Buffer::Pop(uint len)
 {
 	size -= len;
 	if(size == 0) {
@@ -131,7 +131,7 @@ bool Buffer::Uncompress()
 
 }
 
-const byte* Buffer::Get(unsigned int pos) const 
+const byte* Buffer::Get(uint pos) const 
 {
 	if(pos > size) throw bad_length();
 	return p_data + pos;

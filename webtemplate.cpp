@@ -101,7 +101,7 @@ std::string Template::OnLine(const std::string& str) const
 		if(pos > offset) out += str.substr(offset, pos - offset);
 		
 		//go to the end of var
-		int i;
+		uint i;
 		for(i = pos + 1; i < str.size() && (str[i] == '_' || isalnum(str[i])); i++);
 		
 		std::string name = str.substr(pos + 1, i - pos - 1);
@@ -175,7 +175,7 @@ std::string Template::Get() const
 	int for_index = no_for;
 	array_index = 0;
 	std::string for_buf;
-	for(int i = 0; i < lines.size(); i++) {
+	for(uint i = 0; i < lines.size(); i++) {
 		const std::string& line = lines[i];
 		try{
 		if(line == "#foreach"){

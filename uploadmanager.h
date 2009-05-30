@@ -42,7 +42,7 @@ public:
 	
 private:
 	std::vector<Uploader*> uploaders;
-	int queue_size;
+	uint queue_size;
 	Mutex mx_net;
 	Period period_queue_moving;
 	History history;

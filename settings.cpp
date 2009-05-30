@@ -197,7 +197,7 @@ void Settings::Set(std::string pr, std::string vl)
 		lib.folders.clear();
 		std::vector <std::string> folders;
 		SplitStr(vl, folders, ";");
-		for(int i = 0; i < folders.size(); i++) {
+		for(uint i = 0; i < folders.size(); i++) {
 			std::string s = Trim(folders[i]);
 			if(s.size() == 0) continue;
 			if( *(s.end() - 1) == '/' ) s.erase(s.end() - 1);

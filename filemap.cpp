@@ -40,7 +40,7 @@ void ChunksTree::SetTigerHeight(int n)
 }
 
 void ChunksTree::Print() {
-	for(int i = 0; i < tree.size(); i++) {
+	for(uint i = 0; i < tree.size(); i++) {
 		ChunkState c = tree[i];
 		if(c == 0) continue;
 		std::cout << i << ":";
@@ -109,7 +109,7 @@ void ChunksTree::UpdateNode(int node, int reverse_height)
 	if(node) UpdateNode((node - 1) / 2, reverse_height + 1);
 }
 
-bool ChunksTree::GetRandomChunk(int& nchunk)
+bool ChunksTree::GetRandomChunk(uint& nchunk)
 {
 	int empty_mask = CS_EMPTY | CS_INVALID;
 	
@@ -148,7 +148,7 @@ void FileMap::Verify()
 	
 	for(int i = tiger_height; i < ChunksTree::Height(); i++) min_range *= 2;
 	
-	for(int i = 0; i < chunks.size(); i += min_range) {
+	for(uint i = 0; i < chunks.size(); i += min_range) {
 		int left = i;
 		int right = i + min_range < chunks.size() ? i + min_range - 1: chunks.size() - 1;
 		
@@ -175,7 +175,7 @@ void FileMap::Init()
 	if(file_size % CHUNK_SIZE) chunks.push_back(Chunk(file_size % CHUNK_SIZE));
 
 	ChunksTree::Init(chunks.size());
-	for(int i = 0; i < chunks.size(); i++) 
+	for(uint i = 0; i < chunks.size(); i++) 
 		UpdateChunk(i, CS_EMPTY);
 
 }
@@ -203,12 +203,12 @@ bool FileMap::Verified()
 	return Root() == CS_VALID;
 }
 
-bool FileMap::RandomEmptyRange(int& first, int& last)
+bool FileMap::RandomEmptyRange(uint& first, uint& last)
 {
 	//TODO make validation priority
 	if(!GetRandomChunk(first)) return false;
 	
-	int max_chunks = 8;
+	uint max_chunks = 8;
 
 	last = first;
 	while(last - first < max_chunks -1 && last < chunks.size()) {
@@ -222,7 +222,7 @@ bool FileMap::RandomEmptyRange(int& first, int& last)
 	return true;
 }
 
-int FileMap::ChunkSize(int nchunk)
+uint16 FileMap::ChunkSize(int nchunk)
 {
 	return chunks[nchunk].size;
 }
@@ -232,12 +232,12 @@ ChunkState FileMap::TestChunk(int nchunk)
 	return chunks[nchunk].state;
 }
 
-int FileMap::CountChunks(ChunkState mask)
+uint FileMap::CountChunks(ChunkState mask)
 {
-	int count = 0;
+	uint count = 0;
 	if(mask == 0xFF) count = chunks.size();
 	else {	
-		for(int i = 0; i < chunks.size(); i++)
+		for(uint i = 0; i < chunks.size(); i++)
 			if(chunks[i].state & mask )
 				++count;
 	}
@@ -262,7 +262,7 @@ bool FileMap::Save(const std::string& fname)
 	int f = open(fname.c_str(), O_WRONLY | O_CREAT);
 	if(f >= 0) {
 		fchmod(f, S_IRUSR | S_IWUSR);
-		for(int i = 0; i < chunks.size(); i++) {
+		for(uint i = 0; i < chunks.size(); i++) {
 			write(f, (char*) &chunks[i].size, sizeof(uint16));
 			ChunkState state = chunks[i].state;
 			if(state == CS_ACTIVE) state = CS_EMPTY;
@@ -299,7 +299,7 @@ bool FileMap::Load(const std::string& fname)
 		chunks.resize(flen / 3);
 		ChunksTree::Init(chunks.size());
 		file_size = 0;
-		for(int i = 0; i < chunks.size(); i++) {
+		for(uint i = 0; i < chunks.size(); i++) {
 			Chunk chunk;
 			if(read (f, (char*)&chunk.size, 2) != 2 || 
 			   read (f, (char*)&chunk.state, 1) != 1) {

@@ -24,6 +24,8 @@
 #include "types.h"
 #include <time.h>
 #include <stdlib.h>
+#include <sstream>
+#include <string>
 
 #include <iostream>
 
@@ -40,8 +42,6 @@
 #endif
 
 #define MIN(a, b) (a < b) ? a : b;
-
-static const char* sharelin_full_name = "Sharelin 0.1.3";
 
 const int64 INFINITY = 0xffffffffffffffLL;
 
@@ -113,5 +113,11 @@ class HashBP;
 void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5, HashED2K& ed2k, HashBP& bp);
 time_t Since(time_t t);
 
+template <typename T> std::string ToString(const T& val) 
+{
+	std::stringstream s;
+	s << val;
+	return s.str();
+}
 
 #endif //MISC_H

@@ -25,7 +25,7 @@
 #include "uploadmanager.h"
 #include "verbose.h"
 
-const int MAX_CONNECTIONS = 50;
+const uint MAX_CONNECTIONS = 50;
 
 extern Settings settings;
 extern UploadManager upload_manager;
@@ -141,7 +141,7 @@ void Gatekeeper::Shutdown()
 	std::vector<Speaker*> vec = speakers;
 	mx.Unlock();
 	
-	for(int i = 0; i < vec.size(); i++)
+	for(uint i = 0; i < vec.size(); i++)
 		vec[i]->Close();
 }
 

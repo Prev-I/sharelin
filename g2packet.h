@@ -110,8 +110,8 @@ class G2Packet {
 	typedef std::list<G2Packet*> G2Packets;
 	
 	byte* p_payload;
-	int length;
-	int reserved;
+	uint length;
+	uint reserved;
 	G2_PACKET type;
 	G2Packets children;
 	
@@ -162,7 +162,7 @@ public:
 		payload_read_iterator() {};
 		payload_read_iterator(const G2Packet* p): p_packet(p), offset(0) {}
 		//payload_read_iterator& operator=(const payload_read_iterator& pld);
-		void Read(byte* buf, int len);
+		void Read(byte* buf, uint len);
 		byte ReadByte();
 		uint16 Read16();
 		uint32 Read32();
@@ -237,11 +237,11 @@ public:
 	byte& operator[](unsigned int index);
 	const byte& operator[](unsigned int index) const;
 	
-	void Read(byte* buf, int len, int offset = 0) const;
-	byte ReadByte(int offset = 0) const;
-	uint16 Read16(int offset = 0) const;
-	uint32 Read32(int offset = 0) const;
-	uint64 Read64(int offset = 0) const;
+	void Read(byte* buf, uint len, uint offset = 0) const;
+	byte ReadByte(uint offset = 0) const;
+	uint16 Read16(uint offset = 0) const;
+	uint32 Read32(uint offset = 0) const;
+	uint64 Read64(uint offset = 0) const;
 	std::string ReadString(int offset = 0, std::string::size_type len = std::string::npos) const;
 	
 	void Write(const byte* buf, int len);

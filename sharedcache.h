@@ -35,15 +35,18 @@ using namespace boost::multi_index;
 class QueryHashTable;
 
 struct FileInfo {
+	FileInfo(): size(0), hashed(0), hits(0), requests(0) {}
 	std::string fullname;
 	int64 size;
 	uint32 hashed;
+	uint hits;
+	uint requests;
 	HashSHA1 sha1;
 	HashMD5 md5;
 	HashED2K ed2k;
 	HashTTR ttr;
 	HashBP bp;
-	std::string Name() const;
+	std::string RelativeName() const;
 };
 
 struct key_id{};
@@ -53,6 +56,9 @@ struct key_md5{};
 struct key_ed2k{};
 struct key_ttr{};
 struct key_bp{};
+struct key_size{};
+struct key_hits{};
+struct key_requests{};
 
 typedef multi_index_container<
 	FileInfo, indexed_by<
@@ -70,6 +76,19 @@ typedef multi_index_container<
 			tag<key_bp>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashBP, bp)> >
 > files_set;
 
+typedef multi_index_container<
+	FileInfo, indexed_by<
+		ordered_unique<
+			tag<key_fullname>, BOOST_MULTI_INDEX_MEMBER(FileInfo, std::string, fullname)>,
+		ordered_non_unique<
+			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(FileInfo, int64, size), std::greater<int64> >,
+		ordered_non_unique<
+			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(FileInfo, uint, hits), std::greater<uint> >,
+		ordered_non_unique<
+			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(FileInfo, uint, requests), std::greater<uint> >
+	>
+> UserShare;
+		
 class SharedCache {
 	Mutex mx_cache;
 	uint32 kb_size;
@@ -81,11 +100,11 @@ class SharedCache {
 	
 public:
 	SharedCache();
-	bool FindByHash(const HashSHA1& sha1, FileInfo& fi) const;
-	bool FindByHash(const HashMD5& md5, FileInfo& fi) const;
-	bool FindByHash(const HashED2K& ed2k, FileInfo& fi) const;
-	bool FindByHash(const HashTTR& ttr, FileInfo& fi) const;
-	bool FindByHash(const HashBP& bp, FileInfo& fi) const;
+	bool FindByHash( const HashSHA1& sha1, FileInfo& fi ) const;
+	bool FindByHash( const HashMD5& md5, FileInfo& fi ) const;
+	bool FindByHash( const HashED2K& ed2k, FileInfo& fi ) const;
+	bool FindByHash( const HashTTR& ttr, FileInfo& fi ) const;
+	bool FindByHash( const HashBP& bp, FileInfo& fi ) const;
 	void Find(const std::string& dn, std::vector <FileInfo>& results);
 	
 	bool GetToHash(std::string& filename);
@@ -100,6 +119,9 @@ public:
 	void BuildQueryHash(QueryHashTable& qh);
 	void Save();
 	void RemoveByName(const std::string& fullname);
+	void IncreaseHits(const std::string& name);
+	void IncreaseRequests(const std::string& name);
+	UserShare GetUserShare();
 	
 };
 

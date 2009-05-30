@@ -54,10 +54,6 @@ GUID::GUID(const byte* p)
 	memcpy(bytes, p, 16);
 }
 
-bool operator== (const IPAddress& ip1, uint32 ip2)
-{
-}
-
 bool operator==(const address4& addr1, const address4& addr2)
 {
 	return addr1.ip == addr2.ip && addr1.port == addr2.port;

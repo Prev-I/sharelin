@@ -18,6 +18,7 @@
 
 #ifndef TRAFCOUNTER_H
 #define TRAFCOUNTER_H
+#include <time.h>
 
 struct traf_limit{};
 class TrafMeter{
@@ -25,7 +26,7 @@ class TrafMeter{
 	int cur_in, cur_out;
 	int last_in, last_out;
 	int avr_in, avr_out;
-	unsigned int cur_time;
+	time_t cur_time;
 	void Update();
 public:
 	int TakeIn(int n);

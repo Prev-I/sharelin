@@ -30,6 +30,10 @@ class HubCache;
 
 struct QueryHit{
 	bool available;
+	uint32 partial;
+	uint32 id;
+	int64 size;
+	byte group;
 	//std::vector<Hash> urns;
 	HashSHA1 sha1;
 	HashMD5 md5;
@@ -39,11 +43,7 @@ struct QueryHit{
 	std::string url;
 	std::string dn;
 	std::string meta;
-	uint32 id;
 	uint16 cached_sources;
-	uint32 partial;
-	int64 size;
-	byte group;
 	std::string comment;
 	QueryHit(): available(false), partial(0), id(0), size(0), group(0){}
 };

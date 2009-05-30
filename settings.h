@@ -62,7 +62,7 @@ struct Settings{
 	} general;
 	
 	struct Net {
-		int max_hubs;
+		uint max_hubs;
 		int max_bw_in;
 		int max_bw_out;
 		int listen_port;
@@ -72,7 +72,7 @@ struct Settings{
 		int webui_allowed;
 		int max_uploads;
 		int max_downloads;
-		int queue_size;
+		uint queue_size;
 		int poll_min;
 		int poll_max;
 		int uploads_per_host;

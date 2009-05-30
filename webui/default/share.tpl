@@ -1,0 +1,30 @@
+
+<h2 align = center>Local share ($total_files)</h2>
+#fancy dark
+<table align = center border = 0 cellpadding = 3 cellspacing = 0>
+	<tr>
+		<td></td>
+		<td align = left><b>Name</b></td>
+		<td width=10></td>
+		<td align = right><b>Requests</b></td>
+		<td width=10></td>
+		<td align = right><b>Hits</b></td>
+	</tr>
+#foreach
+	<tr bgcolor = $FANCY>
+		<td valign = middle><img src="/webui/default/img/ext-$type.png"></td>
+		<td align = left valign = middle>$name<br>&nbsp;&nbsp;&nbsp;
+#if $size = 0 B
+	not scanned yet
+#else
+	<b>$size</b>
+#endif
+</td>
+		<td width=10></td>
+		<td align = right>$requests</td>
+		<td width=10></td>
+		<td align = right>$hits</td>
+	</tr>
+#endfor
+</table>
+

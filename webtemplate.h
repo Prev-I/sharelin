@@ -58,7 +58,7 @@ class Template {
 	static std::string root_dir;
 	std::string OnLine(const std::string& str) const;
 	mutable FancyColor color;
-	mutable int array_index;
+	mutable uint array_index;
 	bool Evaluate(std::string expr) const;
 	std::string GetValue(const std::string& key) const;
 

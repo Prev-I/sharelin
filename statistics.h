@@ -22,7 +22,7 @@
 #include "types.h"
 #include "thread.h"
 class Statistics {
-	uint32 time_saved;
+	time_t time_saved;
 	void Update();
 	bool enabled;
 	Mutex mx_save;

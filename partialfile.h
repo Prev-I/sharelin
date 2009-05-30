@@ -75,7 +75,7 @@ class PartialFile: protected AsyncFile, public virtual FileMap
 	
 	inline std::string InfPathName();
 	bool SaveMap();
-	int ChunksRange(uint64 left, uint64 right, int& first_chunk, int& last_chunk);
+	int ChunksRange(uint64 left, uint64 right, uint& first_chunk, uint& last_chunk);
 	void RequestValidation(uint64 left, uint64 right);
 	void OnValidationResult(uint64 offset, uint64 length, bool result);
 	
@@ -89,7 +89,7 @@ public:
 	void Close();
 	PartialFile();
 	bool SetSize(uint64 sz);
-	bool OnChunk(int nchunk, const byte* data);
+	bool OnChunk(uint nchunk, const byte* data);
 	PartialFile(const std::string& fname, uint64 sz = 0);
 	//bool SetSize(int64 sz);
 	bool Verified();

@@ -64,10 +64,10 @@ void PFRequestHashValidation::ProcessRequest()
 {
 	verb.adv << "PFThread: validating file" << verb.flush;
 	
-	HashSHA1* p_sha1 = sha1.IsEmpty() ? 0 : new HashSHA1;
-	HashTTR* p_ttr = ttr.IsEmpty() ? 0 : new HashTTR;
-	HashMD5* p_md5 = md5.IsEmpty() ? 0 : new HashMD5;
-	HashED2K* p_ed2k = ed2k.IsEmpty() ? 0 : new HashED2K;
+	HashSHA1* p_sha1 = sha1.Empty() ? 0 : new HashSHA1;
+	HashTTR* p_ttr = ttr.Empty() ? 0 : new HashTTR;
+	HashMD5* p_md5 = md5.Empty() ? 0 : new HashMD5;
+	HashED2K* p_ed2k = ed2k.Empty() ? 0 : new HashED2K;
 	
 	HashFile(p_partial->FullName().c_str(), 0, p_sha1, p_md5, p_ttr, 0, p_ed2k, 0);
 	
@@ -137,7 +137,6 @@ void PFRequestMove::ProcessRequest()
 		throw error();
 	}
 		
-	int64 i = 0;
 	const int BUF_SIZE = 64 * 1024;
 	char buf[BUF_SIZE];
 	const int64 size = p_partial->Size();
@@ -323,7 +322,7 @@ void PartialFile::SetTigerTree(const TigerTree& tt)
 void PartialFile::OnValidationResult(uint64 offset, uint64 length, bool result)
 {
 	MLock lock(mx);
-	for(int i = offset; i < offset + length; i += CHUNK_SIZE) {
+	for(uint64 i = offset; i < offset + length; i += CHUNK_SIZE) {
 		assert(TestChunk(i / CHUNK_SIZE) == CS_FULL);
 		UpdateChunk(i / CHUNK_SIZE, result ? CS_VALID : CS_INVALID);
 	}
@@ -555,13 +554,13 @@ bool PartialFile::ForceRange(FileFragment* p_fragment, uint64 left, uint64 right
 {
 	MLock lock(mx);
 
-	int first_chunk;
-	int last_chunk;
+	uint first_chunk;
+	uint last_chunk;
 	
 	if(ChunksRange(left, right, first_chunk, last_chunk) == 0 ) return false;
 	if(last_chunk - first_chunk > 16) return false;
 	
-	for(int i = first_chunk; i <= last_chunk; i++) {
+	for(uint i = first_chunk; i <= last_chunk; i++) {
 		if(TestChunk(i) & (CS_ACTIVE | CS_FULL | CS_VALID)) 
 			return false;
 	}
@@ -571,7 +570,7 @@ bool PartialFile::ForceRange(FileFragment* p_fragment, uint64 left, uint64 right
 	return true;
 }
 
-bool PartialFile::OnChunk(int nchunk, const byte* data)
+bool PartialFile::OnChunk(uint nchunk, const byte* data)
 {
 	MLock lock(mx);
 	
@@ -603,7 +602,7 @@ void PartialFile::CancelFragment(FileFragment* p)
 	}
 }
 
-int PartialFile::ChunksRange(uint64 left, uint64 right, int& first_chunk, int& last_chunk)
+int PartialFile::ChunksRange(uint64 left, uint64 right, uint& first_chunk, uint& last_chunk)
 {
 	first_chunk = left / CHUNK_SIZE + (left % CHUNK_SIZE ? 1 : 0);
 	last_chunk = right / CHUNK_SIZE;
@@ -620,7 +619,7 @@ bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 {
 	MLock lock(mx);
 	fragment.Reset();
-	int first_chunk, last_chunk;
+	uint first_chunk, last_chunk;
 	if(fragment.ranges.empty()) {
 		 if(!RandomEmptyRange(first_chunk, last_chunk))
 			return false;
@@ -633,7 +632,7 @@ bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 				continue;
 			
 			//set first_chunk to needed chunk
-			int i;
+			uint i;
 			for(i = first_chunk; i <= last_chunk; i++) {
 				if(TestChunk(i) & (CS_EMPTY | CS_INVALID)) {
 					first_chunk = i;
@@ -658,7 +657,7 @@ bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 	}
 	
 	fragment.Set(this, first_chunk, last_chunk, ChunkSize(last_chunk), 0);
-	for(int i = first_chunk; i <= last_chunk; i++) {
+	for(uint i = first_chunk; i <= last_chunk; i++) {
 		assert(TestChunk(i) == CS_EMPTY || TestChunk(i) == CS_INVALID);
 		UpdateChunk(i, CS_ACTIVE);
 	}

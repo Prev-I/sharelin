@@ -47,8 +47,8 @@ class Uploader: public AsyncSocket {
 	HashBP		bp;
 */
 	bool		head;	
-	uint64 		left;
-	uint64 		right;
+	int64 		left;
+	int64 		right;
 	bool 		keep_alive;
 	std::string 	nick;
 	address4 	address;

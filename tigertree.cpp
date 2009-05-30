@@ -164,12 +164,12 @@ TigerTree& TigerTree::operator=(const TigerTree& tt)
 		nodes = tt.nodes;
 		height = tt.height;
 		bottom = tt.bottom;
-		for(int i = 0; i < tree.size(); i++)
-			delete tree[i];
+		
+		for(uint i = 0; i < tree.size(); i++) delete tree[i];
 		
 		tree.clear();
 		
-		for(int i = 0; i < tt.tree.size(); i++){
+		for(uint i = 0; i < tt.tree.size(); i++){
 			TigerNode* p = tt.tree[i];
 			if(p)
 				tree.push_back(new TigerNode(*p));
@@ -187,7 +187,7 @@ TigerTree::TigerTree(const TigerTree& tt)
 	nodes = tt.nodes;
 	height = tt.height;
 	bottom = tt.bottom;
-	for(int i = 0; i < tt.tree.size(); i++){
+	for(uint i = 0; i < tt.tree.size(); i++){
 		TigerNode* p = tt.tree[i];
 		if(p)
 			tree.push_back(new TigerNode(*p));
@@ -292,7 +292,7 @@ bool TigerTree::Save(const std::string& fname)
 	if(f < 0) return false;
 	fchmod(f, S_IRUSR | S_IWUSR);
 	
-	for(int i = 0; i < tree.size(); i++) {
+	for(uint i = 0; i < tree.size(); i++) {
 		if(!tree[i]) continue;
 		
 		write(f, (byte*)tree[i]->hash, TIGER_SIZE);
@@ -386,7 +386,7 @@ void TigerTree::Invalidate(int pos)
 
 void TigerTree::Clear()
 {
-	for(int i = 0; i < tree.size(); i++) 
+	for(uint i = 0; i < tree.size(); i++) 
 		if(tree[i]) 
 			delete tree[i];
 	
@@ -426,7 +426,7 @@ void TigerTree::UpdateNode(int pos)
 		}
 	}
 	else {
-		uint64 tt[3];	
+//		uint64 tt[3];	
 		HashNode(tree[pos]->hash, pos);
 		tree[pos]->valid = true;
 	

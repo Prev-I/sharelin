@@ -55,8 +55,8 @@ bool HubCache::Start()
 		line = Trim(line);
 		if(line.empty()) continue;
 		if(line[0] == '#') continue;
-		int pos1 = line.find(":");
-		int pos2 = line.find(" ");
+		std::string::size_type pos1 = line.find(":");
+		std::string::size_type pos2 = line.find(" ");
 		std::string str_ip = line.substr(0, pos1);
 		std::string str_port;
 		if(pos2 == std::string::npos) {
@@ -132,9 +132,9 @@ void HubCache::Tic()
 		count = 4; //1000 hubs
 		for(; i != cache.get<key_qtime>().end() && count; i++) {
 			//std::cout << "I: " << AddrToStr(i->address)<< "  " << i->qtime << "   " << time(0) - i->qtime << std::endl;
-			assert(i->qtime + settings.net.qkey_period <= time(0));
+			assert(i->qtime + settings.net.qkey_period <= uint(time(0)));
 			
-			if(i->try_after >= time(0)) continue;
+			if(i->try_after >= uint(time(0))) continue;
 			
 			if(pending_qkeys.find(i->address) == pending_qkeys.end()) {
 				address4 return_address = net_manager.GetReturnAddress();
@@ -172,7 +172,7 @@ void HubCache::Tic()
 */	
 	std::map<address4, uint32>::iterator it;
 	for(it = pending_qkeys.begin(); it != pending_qkeys.end();) {
-		if(it->second + 6 < time(0)){
+		if(it->second + 6 < uint(time(0))){
 			cache.get<key_address>().erase(it->first);
 			std::map<address4, uint32>::iterator it_next = it;
 			it_next++;
@@ -197,10 +197,10 @@ void HubCache::GetQueryableHubs(std::list<std::pair<address4, uint32> >& h)
 	MLock lock(mx_cache);
 	HubSet::index_iterator<key_qtime>::type i;
 	for(i = cache.get<key_qtime>().begin(); i != cache.get<key_qtime>().end(); i++) {
-		if(i->qtime == 0 || i->qtime + settings.net.qkey_period < time(0)) 
+		if(i->qtime == 0 || i->qtime + settings.net.qkey_period < uint(time(0))) 
 			return;
 		
-		if( (i->qtime + settings.net.qkey_period > time(0)) && (i->try_after < time(0)) ) 
+		if( (i->qtime + settings.net.qkey_period > uint(time(0))) && (i->try_after < uint(time(0))) ) 
 			h.push_back(std::pair<address4, uint32>(i->address, i->qkey));
 	}
 }
@@ -261,28 +261,30 @@ void HubCache::GetAllHubs(std::queue<address4>& q)
 		q.push(i->address);
 }
 
-void HubCache::GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, int num)
+void HubCache::GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, uint num)
 {
 	
 	MLock lock(mx_cache);
 	if(num == 0) num = cache.size();
 	num = MIN(num, cache.size());
 	HubSet::index_iterator<key_timestamp>::type i;
-	int count = 0;
+	uint count = 0;
 	for(i = cache.get<key_timestamp>().begin(); i != cache.get<key_timestamp>().end() && count < num; i++, count++)
 		vec.push_back(std::pair<address4, uint32>(i->address, i->timestamp));
 }
 		
-int HubCache::GetWithQkeys(std::vector<HubInfo>& v) {
+uint HubCache::GetWithQkeys(std::vector<HubInfo>& v) {
 	assert(v.empty());
 	MLock lock(mx_cache);
 	HubSet::index_iterator<key_qtime>::type i;
 	for(i = cache.get<key_qtime>().begin(); i != cache.get<key_qtime>().end(); i++) {
 		if(i->qtime == 0 ) return v.size();
-		if( (i->qtime + settings.net.qkey_period > time(0)) && (i->try_after < time(0)) ) 
+		if( (i->qtime + settings.net.qkey_period > uint(time(0))) && (i->try_after < uint(time(0))) ) 
 			v.push_back(*i);
 		
 	}
+	
+	return v.size();
 }
 
 bool HubCache::GetToQuery(HubInfo& hi)
@@ -290,7 +292,7 @@ bool HubCache::GetToQuery(HubInfo& hi)
 	MLock lock(mx_cache);
 	HubSet::index<key_timestamp>::type::iterator i;
 	for(i = cache.get<key_timestamp>().begin(); i != cache.get<key_timestamp>().end(); i++) {
-		if(i->try_after < time(0)) {
+		if(i->try_after < uint(time(0))) {
 			const_cast<HubInfo&>(*i).try_after = time(0) + 30;
 			hi = *i;
 			return true;

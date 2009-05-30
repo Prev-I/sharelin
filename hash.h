@@ -23,7 +23,7 @@
 class Hash{
 	friend int Compare(const Hash& h1, const Hash& h2);
 	byte* p_hash;
-	int size;
+	uint size;
 	
 public:
 	Hash(const Hash& h);
@@ -32,7 +32,7 @@ public:
 	Hash(const byte* h, int n);
 	Hash& operator=(const Hash& h);
 	virtual void Set(const byte* p);
-	bool IsEmpty() const;
+	bool Empty() const;
 				
 	void Clear();
 	const byte* Get() const;
@@ -79,7 +79,7 @@ public:
 	void Set(const HashSHA1& sha1, const HashTTR& ttr);
 	HashSHA1 GetSHA1() const;
 	HashTTR GetTTR() const;
-	static HashBP MakeBP(const HashSHA1& sha1, const HashTTR& ttr);
+	//static HashBP MakeBP(const HashSHA1& sha1, const HashTTR& ttr);
 	HashBP(const byte* p_hash);
 	virtual std::string GetBase32() const;
 	virtual bool SetFromBase32(const std::string& base32);

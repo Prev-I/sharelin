@@ -18,7 +18,7 @@
 #include <iostream>
 #include "verbose.h"
 
-const int MAX_LINES = 350;
+const uint MAX_LINES = 550;
 
 Verbose::History Verbose::GetHistory()
 {

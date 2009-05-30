@@ -190,28 +190,28 @@ void G2Packet::WriteString(const std::string& str)
 	Write((const byte*)str.c_str(), str.size());
 }
 
-byte G2Packet::ReadByte(int offset) const
+byte G2Packet::ReadByte(uint offset) const
 {
 	byte x;
 	Read(&x, 1, offset);
 	return x;
 }
 
-uint16 G2Packet::Read16(int offset) const
+uint16 G2Packet::Read16(uint offset) const
 {
 	uint16 x;;
 	Read((byte*)&x, 2, offset);
 	return x;
 }
 
-uint32 G2Packet::Read32(int offset) const
+uint32 G2Packet::Read32(uint offset) const
 {
 	uint32 x;;
 	Read((byte*)&x, 4, offset);
 	return x;
 }
 
-uint64 G2Packet::Read64(int offset) const
+uint64 G2Packet::Read64(uint offset) const
 {
 	uint64 x;;
 	Read((byte*)&x, 8, offset);
@@ -266,7 +266,7 @@ G2_PACKET G2Packet::Type() const
 	return type;
 }
 
-void G2Packet::Read(byte* buf, int len, int offset) const
+void G2Packet::Read(byte* buf, uint len, uint offset) const
 {
 	if(len + offset > length) throw packet_range();
 	memcpy(buf, p_payload + offset, len);
@@ -518,7 +518,7 @@ void G2Packet::payload_write_iterator::Write(const byte* buf, int len)
 	offset += len;*/
 }
 		
-void G2Packet::payload_read_iterator::Read(byte* buf, int len)
+void G2Packet::payload_read_iterator::Read(byte* buf, uint len)
 {
 	if(len + offset > p_packet->length) throw bad_packet();
 	memcpy(buf, p_packet->p_payload + offset, len);

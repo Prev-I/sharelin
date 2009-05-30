@@ -71,7 +71,7 @@ void SourceSearch::Add(uint id, HashSHA1 sha1, HashMD5 md5, HashTTR ttr, HashED2
 	item.description.md5 = md5;
 	item.description.ttr = ttr;
 	item.description.ed2k = ed2k;
-	if(!sha1.IsEmpty() && !ttr.IsEmpty())
+	if(!sha1.Empty() && !ttr.Empty())
 		item.description.bp.Set(sha1, ttr);
 	item.time_started = 0;
 	item.active = false;
@@ -139,7 +139,7 @@ DownloadManager::DownloadManager()
 
 Download* DownloadManager::FindByHash(const Hash* p_hash)
 {
-	if(p_hash->IsEmpty()) return 0;
+	if(p_hash->Empty()) return 0;
 	
 	assert(dynamic_cast<const HashBP*>(p_hash) == 0);
 	
@@ -221,7 +221,7 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 
 uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
-	if(!rq.bp.IsEmpty()) {
+	if(!rq.bp.Empty()) {
 		rq.sha1 = rq.bp.GetSHA1();
 		rq.ttr = rq.bp.GetTTR();
 	}
@@ -270,7 +270,7 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	HashTTR ttr = dlres.hit.ttr;
 	HashED2K ed2k = dlres.hit.ed2k;
 	HashMD5 md5 = dlres.hit.md5;
-	if(!dlres.hit.bp.IsEmpty()) {
+	if(!dlres.hit.bp.Empty()) {
 		sha1 = dlres.hit.bp.GetSHA1();
 		ttr = dlres.hit.bp.GetTTR();
 	}
@@ -285,15 +285,15 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	//find other hashes, sources, info
 	int64 sz = dlres.hit.size;
 	for(std::vector<SearchResult>::iterator i = results.begin(); i != results.end(); i++) {
-		if( (!sha1.IsEmpty() && sha1 == i->hit.sha1) ||
-			(!md5.IsEmpty() && md5 == i->hit.md5) ||
-			(!ed2k.IsEmpty() && ed2k == i->hit.ed2k) ||
-			(!ttr.IsEmpty() && ttr == i->hit.ttr)) 
+		if( (!sha1.Empty() && sha1 == i->hit.sha1) ||
+			(!md5.Empty() && md5 == i->hit.md5) ||
+			(!ed2k.Empty() && ed2k == i->hit.ed2k) ||
+			(!ttr.Empty() && ttr == i->hit.ttr)) 
 		{
-			if(sha1.IsEmpty()) sha1 = i->hit.sha1;
-			if(ttr.IsEmpty()) ttr = i->hit.ttr;
-			if(ed2k.IsEmpty()) ed2k = i->hit.ed2k;
-			if(md5.IsEmpty()) md5 = i->hit.md5;
+			if(sha1.Empty()) sha1 = i->hit.sha1;
+			if(ttr.Empty()) ttr = i->hit.ttr;
+			if(ed2k.Empty()) ed2k = i->hit.ed2k;
+			if(md5.Empty()) md5 = i->hit.md5;
 			p->AddName(i->hit.dn);
 			if(sz == 0) sz = i->hit.size;
 			p->AddSource(i->sender_address, i->sender_guid, i->hubs);

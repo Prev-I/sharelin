@@ -27,7 +27,7 @@ int Thread::Start()
 }
 void* Thread::loop_starter(void* p){
 	((Thread*)p)->StartRun();
-	
+	return 0;
 }
 
 void Thread::StartRun(){

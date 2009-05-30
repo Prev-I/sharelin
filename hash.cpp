@@ -28,7 +28,7 @@
 Hash::Hash(const Hash& h)
 {
 	size = h.size;
-	if(h.IsEmpty())
+	if(h.Empty())
 		p_hash = 0;
 	else {
 		p_hash = new byte[size];
@@ -40,9 +40,9 @@ int Compare(const Hash& h1, const Hash& h2)
 {
 	assert(h1.size == h2.size);
 	
-	if(h1.IsEmpty() && h2.IsEmpty()) return 0; //both empty
-	if(h1.IsEmpty()) return -1;
-	if(h2.IsEmpty()) return 1; //only one is empty
+	if(h1.Empty() && h2.Empty()) return 0; //both empty
+	if(h1.Empty()) return -1;
+	if(h2.Empty()) return 1; //only one is empty
 	
 	return memcmp(h1.p_hash, h2.p_hash, h1.size);
 }
@@ -57,7 +57,7 @@ Hash& Hash::operator=(const Hash& h)
 	
 	size = h.size;
 	
-	if(h.IsEmpty())
+	if(h.Empty())
 		p_hash = 0;
 	else {
 		p_hash = new byte[size];
@@ -140,7 +140,7 @@ Hash::Hash(int n)
 //	memset(p_hash, 0, n);
 }
 
-bool Hash::IsEmpty() const
+bool Hash::Empty() const
 {
 	return p_hash == 0;
 /*	byte* p = p_hash;
@@ -208,13 +208,13 @@ HashED2K::HashED2K(const byte* p_hash):Hash(p_hash, Size())
 
 HashBP::HashBP(const HashSHA1& sha1, const HashTTR& ttr):Hash(Size())
 {
-	if(!sha1.IsEmpty() && !ttr.IsEmpty())
+	if(!sha1.Empty() && !ttr.Empty())
 		Set(sha1, ttr);
 }
 
 void HashBP::Set(const HashSHA1& sha1, const HashTTR& ttr)
 {
-	assert(!sha1.IsEmpty() && !ttr.IsEmpty());
+	assert(!sha1.Empty() && !ttr.Empty());
 	
 	byte* p = new byte[44];
 	memcpy(p, sha1.Get(), 20);
@@ -226,20 +226,15 @@ void HashBP::Set(const HashSHA1& sha1, const HashTTR& ttr)
 HashSHA1 HashBP::GetSHA1() const 
 {
 	HashSHA1 sha1;
-	if(!IsEmpty()) sha1.Set(Get());
+	if(!Empty()) sha1.Set(Get());
 	return sha1;
 }
 
 HashTTR HashBP::GetTTR() const 
 {
 	HashTTR ttr;
-	if(!IsEmpty()) ttr.Set(Get() + 20);
+	if(!Empty()) ttr.Set(Get() + 20);
 	return ttr;
-}
-
-HashBP HashBP::MakeBP(const HashSHA1& sha1, const HashTTR& ttr)
-{
-	
 }
 
 HashBP::HashBP(const byte* p_hash):Hash(p_hash, Size())
@@ -258,7 +253,7 @@ bool HashBP::SetFromBase32(const std::string& base32)
 {
 	//54E3O63PRVRXSAZYF5UIGO5R6JCANDKL.BOK5MVAZRWC3W55TPSRRYC37QWYFCVKNV2JZ4HY
 	if(base32.size() < 72) return false;
-	int pos_ttr = base32.find(".");
+	std::string::size_type pos_ttr = base32.find(".");
 	if(pos_ttr == std::string::npos) pos_ttr = 33;
 	else pos_ttr++;
 	HashSHA1 sha1;
@@ -432,10 +427,10 @@ bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5
 
 void ComposeHash(HashSHA1& sha1, HashTTR& ttr, HashBP& bp)
 {
-	if(sha1.IsEmpty() && !bp.IsEmpty()) sha1 = bp.GetSHA1();
-	if(ttr.IsEmpty() && !bp.IsEmpty()) ttr = bp.GetTTR();
+	if(sha1.Empty() && !bp.Empty()) sha1 = bp.GetSHA1();
+	if(ttr.Empty() && !bp.Empty()) ttr = bp.GetTTR();
 	
-	if( !(sha1.IsEmpty() || ttr.IsEmpty()) && bp.IsEmpty())
+	if( !(sha1.Empty() || ttr.Empty()) && bp.Empty())
 		bp.Set(sha1, ttr);
 }
 

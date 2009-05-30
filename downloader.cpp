@@ -183,7 +183,7 @@ void Downloader::OnReceive()
 				Terminate(ERROR);
 			}
 		} else {
-			int len = 0;
+			std::string::size_type len = 0;
 			for(char* c = buf; c != p; c++) len++;
 			std::string s(buf, received);
 			assert(s.find("\r\n\r\n") == len);
@@ -217,7 +217,7 @@ Downloader::status_t Downloader::ProcessReply()
 		Terminate(ERROR);
 		return CLOSED;
 	}
-	int64 send_offset = 0, send_length = 0, total = 0;
+	uint64 send_offset = 0, send_length = 0, total = 0;
 	
 	for(std::vector<std::string>::iterator i = lines.begin(); i != lines.end(); i++) {
 		
@@ -252,7 +252,7 @@ Downloader::status_t Downloader::ProcessReply()
 			
 		} else if(LeftMatch(*i, "X-Thex-URI")) {
 			//TODO parse string, get uri after v1(xml) thex is implemented.
-			if(!ttr.IsEmpty())
+			if(!ttr.Empty())
 				tiger_uri = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.GetBase32();
 		} else if(i->find("X-PerHost:") == 0) {
 			unsigned int n = 0;
@@ -395,7 +395,7 @@ bool Downloader::BeginRequest()
 //	mytask.current = 0;
 	
 	
-	
+	return true;	
 }
 
 bool Downloader::IsQueued()
@@ -411,13 +411,13 @@ void Downloader::Tic()
 	}
 	
 	if(queued) {
-		 if(queued + queue.poll_min + 3 < time(0))  {
+		 if(queued + queue.poll_min + 3 < uint(time(0)))  {
 			last_time = time(0);
 			queued = false;
 			status = IDLE;
 		 }
 	}
-	else if(last_time + 20 < time(0)) {
+	else if(last_time + 20 < uint(time(0))) {
 		verb.bas << "Downloader stalled: " << IpToStr(GetHostIp()) << verb.flush;
 		Terminate(TIMEOUT);
 	}

@@ -123,7 +123,6 @@ extern word64 table[4*256];
   register word64 a, b, c, tmpa; \
   word64 aa, bb, cc; \
   register word64 x0, x1, x2, x3, x4, x5, x6, x7; \
-  register word32 i; \
   int pass_no; \
 \
   a = state[0]; \

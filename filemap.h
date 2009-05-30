@@ -35,8 +35,8 @@ const ChunkState CS_FULL = 		1 << 4;
 
 struct Chunk {
 	Chunk(uint16 sz = CHUNK_SIZE, ChunkState st = CS_NONE): state(st), size(sz) {}
-	uint16 size;
 	ChunkState state;
+	uint16 size;
 };
 
 /*class FileMapFragment {
@@ -65,7 +65,7 @@ protected:
 public:
 	void Init(int count);
 	void SetState(int nchunk, ChunkState status);
-	bool GetRandomChunk(int& nchunk);
+	bool GetRandomChunk(uint& nchunk);
 	void Print();
 	void Clear();
 	void SetTigerHeight(int n);
@@ -87,11 +87,11 @@ protected:
 	bool Save(const std::string& fname);
 	bool Load(const std::string& fname);
 	void Create(int64 sz);
-	bool RandomEmptyRange(int& first, int& last);
+	bool RandomEmptyRange(uint& first, uint& last);
 	bool Empty();
 	virtual bool Verified();
 	ChunkState TestChunk(int nchunk);
-	int ChunkSize(int nchunk);
+	uint16 ChunkSize(int nchunk);
 	bool Has(ChunkState state);
 	void Verify();
 
@@ -100,7 +100,7 @@ public:
 	const std::vector<Chunk>& Get() const;
 	FileMap();
 	~FileMap();
-	int CountChunks(ChunkState mask = 0xFF);
+	uint CountChunks(ChunkState mask = 0xFF);
 	
 };
 

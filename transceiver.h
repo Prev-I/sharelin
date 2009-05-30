@@ -60,7 +60,8 @@ public:
 	bool IsCompleted();
 	void BuildG2Packet(G2Packet& packet);
 	address4 Address() const;
-	void AddPart(const byte* header, int buf, int len, const address4& address);
+	//void AddPart(const byte* header, int buf, int len, const address4& address);
+	void AddPart(const byte* buf, int len, uint number, const address4& address);
 	UdpPacket(int n, bool deflate, const address4& address);
 	UdpPacket(){}
 	~UdpPacket();
@@ -68,11 +69,11 @@ public:
 
 struct DeparturePacket {
 	DeparturePacket():p_data(0), data_size(0), sent_time(0) {}
-	uint32 sent_time;
 	PacketHeader header;
 	address4 address;
 	byte* p_data;
 	int data_size;
+	uint32 sent_time;
 };
 
 struct PacketSequence {

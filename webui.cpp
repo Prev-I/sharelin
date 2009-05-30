@@ -64,7 +64,7 @@ class WebUIClient: public UIClient
 	std::string object_name;
 	bool get_header;
 	std::string content;
-	int content_length;
+	uint content_length;
 	int fd;
 	std::string text_out;
 	

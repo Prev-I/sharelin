@@ -30,6 +30,7 @@
 #include "verbose.h"
 #include "webtemplate.h"
 #include "link.h"
+#include "lib.h"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -39,9 +40,12 @@ extern UploadManager upload_manager;
 extern SearchManager search_manager;
 extern TrafManager traf_manager;
 extern bool shutdown;
+extern Lib lib;
+extern std::string sharelin_full_name;
 
 
 std::string HtmlHome();
+std::string HtmlShare();
 std::string HtmlDownloads();
 std::string HtmlDownloadInfo(ID id);
 std::string HtmlUploads();
@@ -109,12 +113,12 @@ std::string FormatPage(const Template& tpl, const std::string& menu_item, const 
 
 std::string AdaptString(std::string s)
 {
-	const int max = 80;
+	const uint max = 80;
 	//we want to ensure that there's a possibility (a space) in the line in every max sequence
 	
-	int count = 0;
-	int not_alnum = 0;
-	for(int i = 0; i < s.size(); i++) {
+	uint count = 0;
+	uint not_alnum = 0;
+	for(uint i = 0; i < s.size(); i++) {
 		if(s[i] == ' ') count = 0;
 		else count++;
 		if(!isalnum(s[i])) not_alnum = i;
@@ -296,6 +300,9 @@ std::string OnCommand(const std::string& scommand)
 		
 		return FormatPage(HtmlIncoming(), "incoming");
 	}
+	else if ( cmd == "share" ) {
+		return FormatPage( HtmlShare(), "share" );
+	}
 	else if (cmd == ui::key_srch) {
 		std::string html;
 		if(request.Has(ui::key_show)) 
@@ -384,6 +391,24 @@ std::string HtmlIncoming()
 	return tpl.Get();
 }
 
+std::string HtmlShare()
+{
+	Template tpl( "share.tpl" );
+	UserShare sh = lib.GetUserShare();
+	UserShare::index_iterator<key_requests>::type i;
+	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
+		tpl.Add( "name", i->RelativeName() );
+		tpl.Add( "size", HumanReadable( i->size ) );
+		tpl.Add( "type", FileType( i->fullname ) );
+		tpl.Add( "hits", i->hits );
+		tpl.Add( "requests", i->requests );
+	}
+	
+	tpl.Add( "total_files", sh.size() );
+	
+	return tpl.Get();
+}
+
 std::string HtmlHome()
 {
 	Template home("home.tpl");
@@ -396,7 +421,7 @@ std::string HtmlHome()
 
 	std::vector <G2NodeInfo> inf(net_manager.GetNeighborsInfo());
 	
-	for(int i = 0; i < inf.size(); i++) {
+	for(uint i = 0; i < inf.size(); i++) {
 		home.Add("num", i + 1);
 		home.Add("address", AddrToStr(inf[i].node_info.address));
 		
@@ -429,7 +454,7 @@ std::string HtmlDownloads()
 	std::vector<DownloadInfo> downloads_info = download_manager.GetDownloadsInfo();
 	tpl.Add("total_downloads", downloads_info.size());
 	tpl.Add("expanded", settings.webui.expanded_downloads);
-	for(int i = 0; i < downloads_info.size(); i++) {
+	for(uint i = 0; i < downloads_info.size(); i++) {
 		DownloadInfo inf = downloads_info[i];
 		tpl.Add("download_name", AdaptString(inf.file_name));
 		tpl.Add("download_size", HumanReadable(inf.file_size));
@@ -500,11 +525,11 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
 	tpl.Add("downloaders", inf.downloaders);
 	tpl.Add("rate", HumanReadable(inf.avr_in));
-	tpl.Add("sha1", inf.sha1.IsEmpty() ? "n/a" : inf.sha1.GetBase32());
-	tpl.Add("ttr",  inf.ttr.IsEmpty()  ? "n/a" : inf.ttr.GetBase32());
-	tpl.Add("ed2k", inf.ed2k.IsEmpty() ? "n/a" : inf.ed2k.GetHex());
-	tpl.Add("md5",  inf.md5.IsEmpty()  ? "n/a" : inf.md5.GetHex());
-	tpl.Add("bp",  (inf.sha1.IsEmpty() || inf.ttr.IsEmpty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
+	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.GetBase32());
+	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.GetBase32());
+	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.GetHex());
+	tpl.Add("md5",  inf.md5.Empty()  ? "n/a" : inf.md5.GetHex());
+	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
 	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
 	int64 chunks = inf.chunks.size();
@@ -586,7 +611,7 @@ std::string HtmlUploads()
 	std::vector<UploadInfo> inf = upload_manager.GetUploadsInfo();
 	tpl.Add("total_uploads", inf.size());
 	
-	for(int i = 0; i < inf.size(); i++) {
+	for(uint i = 0; i < inf.size(); i++) {
 		if(!inf[i].queued) {
 			tpl.Add("a_name", AdaptString(inf[i].file_name));
 			tpl.Add("a_size", HumanReadable(inf[i].size));
@@ -697,7 +722,7 @@ void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 	typedef std::map <HashSHA1, SearchResultGroup> HashGroups;
 	HashGroups hash_groups;
 	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
-		if(i->hit.sha1.IsEmpty()) continue;
+		if(i->hit.sha1.Empty()) continue;
 		HashGroups::iterator it_gr = hash_groups.find(i->hit.sha1);
 		if(it_gr == hash_groups.end()) {
 			SearchResultGroup gr(*i);
@@ -730,7 +755,7 @@ std::string HtmlSearchResults(ID id)
 	
 	//Grouping by {SHA1, vector<Hits>}
 	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
-		if(!i->hit.sha1.IsEmpty() && !i->hit.dn.empty()) 
+		if(!i->hit.sha1.Empty() && !i->hit.dn.empty()) 
 			groups[i->hit.sha1].push_back(Hit(i->id, i->hit.dn, i->hit.size));
 	}
 	
@@ -753,7 +778,7 @@ std::string HtmlSearchResults(ID id)
 		std::vector<std::pair<int, std::string> > max_vec(MAX_NAMES);
 		for(std::map<std::string, int>::iterator i_name = names_top.begin(); i_name != names_top.end(); i_name++) {
 			if(max_vec[0].first < i_name->second) {
-				for(int i = 1; i < max_vec.size(); i++) max_vec[i] = max_vec[i-1];
+				for(uint i = 1; i < max_vec.size(); i++) max_vec[i] = max_vec[i-1];
 				max_vec[0].first = i_name->second;
 				max_vec[0].second = i_name->first;
 			}
@@ -761,7 +786,7 @@ std::string HtmlSearchResults(ID id)
 		
 		int64 sz;
 		std::string file_type;
-		for(int i = 0; i < max_vec.size(); i++) {
+		for(uint i = 0; i < max_vec.size(); i++) {
 			Group::iterator i_hit;
 			for(i_hit = gr.begin(); i_hit != gr.end() && i_hit->name != max_vec[i].second; i_hit++);
 			if(i_hit == gr.end()) break;

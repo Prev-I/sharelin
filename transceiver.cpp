@@ -67,11 +67,13 @@ void* UdpTransceiver::start_Sender(void* p)
 {
 	//Trick to run non-static loop
 	((UdpTransceiver*)p)->SenderLoop();
+	return 0;
 }
 
 void* UdpTransceiver::start_Receiver(void* p)
 {
 	((UdpTransceiver*)p)->ReceiverLoop();
+	return 0;
 }
 
 void UdpTransceiver::ReceiverLoop()
@@ -136,7 +138,7 @@ void ArrivalCache::SweepOld()
 	std::map<PacketSequence, UdpPacket>::iterator i;
 	//std::cout << "SWEEPING" << std::endl;
 	for(i = cache.begin(); i != cache.end();) {
-		if(i->second.created + 15 < time(0)) {
+		if(i->second.created + 15 < uint(time(0))) {
 			std::map<PacketSequence, UdpPacket>::iterator next = i;
 			next++;
 			cache.erase(i);
@@ -258,7 +260,7 @@ void ArrivalCache::AddPart(const PacketHeader& header, const byte* buf, int len,
 	//std::cout << "ARRIVAL: " << cache.size() << std::endl;
 }
 
-void UdpPacket::AddPart(const byte* buf, int len, int number, const address4& address)
+void UdpPacket::AddPart(const byte* buf, int len, uint number, const address4& address)
 {
 	number--;
 	if(address != sender_address) return;
@@ -320,7 +322,7 @@ void UdpPacket::BuildG2Packet(G2Packet& packet)
 	//unite all parts and build G2 packet from it
 	assert(parts_counter == parts.size());
 	Buffer buffer;
-	for(int i = 0; i < parts.size(); i++)
+	for(uint i = 0; i < parts.size(); i++)
 		buffer.Put(parts[i].p_data, parts[i].size);
 	//TODO compressed
 	if(compressed && !buffer.Uncompress()) {
@@ -405,7 +407,7 @@ int DepartureCache::Get(byte* buf, address4& addr)
 	MLock lock(mx);
 
 	for(i = cache.begin(); i != cache.end(); i++) {
-		if(i->sent_time + delay <= time(0)) {
+		if(i->sent_time + delay <= uint(time(0))) {
 			addr = i->address;
 			i->sent_time = time(0);
 			sz = 8 + i->data_size;	

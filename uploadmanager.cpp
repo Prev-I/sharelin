@@ -43,7 +43,7 @@ void UploadManager::Tic()
 		(*i)->Tic();
 	
 	//Delete closed uploaders
-	for(int j = 0; j < uploaders.size();) {
+	for(uint j = 0; j < uploaders.size();) {
 		if(uploaders[j]->IsClosed()) {
 			UploadInfo inf = uploaders[j]->GetUploadInfo();
 			AddToHistory(inf.file_name, inf.size, inf.ip, inf.nick);
@@ -67,9 +67,9 @@ void UploadManager::Tic()
 	}
 	
 	//Inform uploaders about their queue position
-	for(int j = 0; j < uploaders.size(); j++) {
-		int from_end = uploaders.size() - j;
-		int queue_pos = from_end <= queue_size ? from_end : 0;
+	for(uint j = 0; j < uploaders.size(); j++) {
+		uint from_end = uploaders.size() - j;
+		uint queue_pos = from_end <= queue_size ? from_end : 0;
 		uploaders[j]->SetQueuePos(queue_pos, queue_size);
 	}
 }
@@ -80,7 +80,7 @@ void UploadManager::Shutdown()
 	std::vector<Uploader*> vec = uploaders;
 	mx_net.Unlock();
 	
-	for(int i = 0; i < vec.size(); i++) 
+	for(uint i = 0; i < vec.size(); i++) 
 		vec[i]->Close();
 
 }

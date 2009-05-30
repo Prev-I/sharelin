@@ -119,6 +119,7 @@ bool NetManager::Start()
 {
 	direct = settings.net.direct_able == 1;
 	p_udp->Start();
+	return true;
 }
 
 void NetManager::Tic()
@@ -155,13 +156,13 @@ void NetManager::Tic()
 			i++;
 	}
 	
-	int max_hubs = settings.net.max_hubs;
+	uint max_hubs = settings.net.max_hubs;
 	if(active && neighbors.size() < max_hubs) {
 		//if we don't have a singe G2 connection, increase max by 30
-		int i = 0;
+		uint i = 0;
 		while(i < neighbors.size() && !neighbors[i]->G2Mode()) i++;
 		if(i == neighbors.size()) max_hubs += 30;
-		int need_hubs = max_hubs - neighbors.size();
+		uint need_hubs = max_hubs - neighbors.size();
 		
 		if(hubs_queue.size() < need_hubs)
 			hub_cache.GetAllHubs(hubs_queue);
@@ -412,7 +413,7 @@ void NetManager::Shutdown()
 	std::vector<G2Node*> vec = neighbors;
 	mx_net.Unlock();
 	
-	for(int i = 0; i < vec.size(); i++)
+	for(uint i = 0; i < vec.size(); i++)
 		vec[i]->Close();
 }
 

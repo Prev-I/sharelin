@@ -28,6 +28,7 @@ extern NetManager net_manager;
 extern Settings settings;
 extern NodeInfo local_node_info;
 
+const time_t PERIOD_SAVE = 10 * 60; //10 mins
 
 uint32 Hasher::Finished()
 {
@@ -61,7 +62,7 @@ bool Hasher::SyncFiles()
 	verb.bas << "Synchronizing cache file structure" << verb.flush;
 	//find all files from shared folders
 	std::set<std::string> allfiles;
-	for(int i = 0; i < settings.lib.folders.size(); i++)
+	for(uint i = 0; i < settings.lib.folders.size(); i++)
 		FindFiles(settings.lib.folders[i], allfiles, true, 1);
 	
 	verb.bas << "Total shared files: " + itos(allfiles.size()) << verb.flush;
@@ -82,7 +83,7 @@ bool Hasher::SyncFiles()
 	}
 	
 	verb.bas << "Files to remove: " <<  itos(files_to_remove.size()) << verb.flush;
-	for(int i = 0; i < files_to_remove.size(); i++)
+	for(uint i = 0; i < files_to_remove.size(); i++)
 		p_cache->RemoveByName(files_to_remove[i]);
 	verb.bas << "Files to add: " << itos(allfiles.size()) << verb.flush;
 	for(std::set<std::string>::iterator i = allfiles.begin(); i != allfiles.end(); i++) 
@@ -125,7 +126,7 @@ bool Hasher::HashCache()
 			p_lib->mx_cache.Unlock();
 			cache_changed = true;
 		}
-		if(timestamp + 5 * 60 < time(0)) {
+		if(timestamp + 5 * 60 < uint(time(0))) {
 			p_lib->mx_cache.Lock();
 			UpdateLib();
 			p_lib->mx_cache.Unlock();
@@ -174,7 +175,7 @@ void Hasher::UpdateLib()
 
 void Lib::Start()
 {
-	if(IsFileExists("lib.dat")) {
+	if(IsFileExists( "share.dat" )) {
 		p_cache->Load();
 		if(p_cache->Files() > 0) {
 			status.files = p_cache->Files();
@@ -193,7 +194,6 @@ void Lib::Start()
 	
 	p_hasher->Start(Hasher::FULL_SCAN);
 }
-
 
 bool Lib::GetByHash(const HashSHA1& hash, FileInfo& fi) const
 {
@@ -227,19 +227,19 @@ bool Lib::GetByHash(const HashBP& hash, FileInfo& fi) const
 
 bool Lib::UrnSearch(const HashSet& urns, FileInfo& fi)
 {
-	if(!urns.sha1.IsEmpty()) 
+	if(!urns.sha1.Empty()) 
 		if(p_cache->FindByHash(urns.sha1, fi)) return true;
 	
-	if(!urns.md5.IsEmpty()) 
+	if(!urns.md5.Empty()) 
 		if(p_cache->FindByHash(urns.md5, fi)) return true;
 	
-	if(!urns.ttr.IsEmpty()) 
+	if(!urns.ttr.Empty()) 
 		if(p_cache->FindByHash(urns.ttr, fi)) return true;
 	
-	if(!urns.ed2k.IsEmpty()) 
+	if(!urns.ed2k.Empty()) 
 		if(p_cache->FindByHash(urns.ed2k, fi)) return true;
 	
-	if(!urns.bp.IsEmpty()) 
+	if(!urns.bp.Empty()) 
 		if(p_cache->FindByHash(urns.bp, fi)) return true;
 	
 	return false;
@@ -255,7 +255,7 @@ QueryHit MakeHit(const FileInfo& fi, byte interest)
 	hit.group = 0;
 	hit.partial = false;
 	//if(interest & Interest::DN) 
-		hit.dn = fi.Name();
+		hit.dn = fi.RelativeName();
 	hit.sha1 = fi.sha1;
 	hit.md5 = fi.md5;
 	hit.ttr = fi.ttr;
@@ -275,16 +275,22 @@ QueryHit MakeHit(const FileInfo& fi, byte interest)
 
 void Lib::Tic()
 {
-	if(p_hasher->Finished() && (p_hasher->Finished() + 60*60 < time(0)) ) {
+	if(p_hasher->Finished() && (p_hasher->Finished() + 60*60 < uint(time(0))) ) {
 		verb.bas << "Starting hasher" << verb.flush;
-		p_hasher->Start(Hasher::FULL_SCAN);
+		p_hasher->Start( Hasher::FULL_SCAN );
+	}
+	
+	if( Since( time_save ) > PERIOD_SAVE ) {
+		MLock lock( mx_cache );
+		p_cache->Save();
+		time_save = time( 0 );
 	}
 }
 
 /*void Lib::Find(const G2Packet& q2, std::vector<QueryHit>& hits)
 {	
 	MLock lock(mx_cache);
-	if( !(q2.urns.sha1.IsEmpty() && q2.urns.md5.IsEmpty() && q2.urns.ttr.IsEmpty() && q2.urns.bp.IsEmpty() && q2.urns.ed2k.IsEmpty() ) ){
+	if( !(q2.urns.sha1.Empty() && q2.urns.md5.Empty() && q2.urns.ttr.Empty() && q2.urns.bp.Empty() && q2.urns.ed2k.Empty() ) ){
 //		std::cout << "." << std::flush;
 		FileInfo fi;
 		if(UrnSearch(q2.urns, fi)) {
@@ -354,17 +360,21 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	}
 	//if(!dname.empty()) std::cout << dname << std::endl;
 	std::vector<FileInfo> hits;
+	
+	mx_cache.Lock();
 	if(urn_present) {
 		FileInfo fi;
 		if(UrnSearch(hash_set, fi)) {
 			hits.push_back(fi);
 			verb.bas << "URN match: " << fi.fullname;
-			if(!hash_set.sha1.IsEmpty()) verb.bas << " (" << hash_set.sha1.GetBase32() << ")";
+			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.GetBase32() << ")";
 			verb.bas << verb.flush;
+			p_cache->IncreaseHits(fi.fullname);
 		}
 	} else {
 		p_cache->Find(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
 	} 
+	mx_cache.Unlock();
 	
 	if(hits.empty()) return;
 	
@@ -390,40 +400,40 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	child = child->AddPacket(G2_PACKET_NICK);
 	child->WriteString(settings.general.user_name);
 	
-	for(int i = 0; i < hits.size(); i++) {
+	for(uint i = 0; i < hits.size(); i++) {
 		G2Packet::iterator child_h = qh.AddPacket(G2_PACKET_H);
 		
 		FileInfo& hit = hits[i];
 		
-		if(hit.bp.IsEmpty() && !hit.sha1.IsEmpty()) {
+		if(hit.bp.Empty() && !hit.sha1.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("sha1");
 			child->WriteByte(0);
 			child->Write(hit.sha1.Get(), HashSHA1::Size());
 		}
 					
-		if(hit.bp.IsEmpty() && !hit.ttr.IsEmpty()) {
+		if(hit.bp.Empty() && !hit.ttr.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ttr");
 			child->WriteByte(0);
 			child->Write(hit.ttr.Get(), HashTTR::Size());
 		}
 	
-		if(!hit.md5.IsEmpty()) {
+		if(!hit.md5.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("md5");
 			child->WriteByte(0);
 			child->Write(hit.md5.Get(), HashMD5::Size());
 		}
 	
-		if(!hit.ed2k.IsEmpty()) {
+		if(!hit.ed2k.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ed2k");
 			child->WriteByte(0);
 			child->Write(hit.ed2k.Get(), HashED2K::Size());
 		}
 	
-		if(!hit.ttr.IsEmpty()) {
+		if(!hit.ttr.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("bp");
 			child->WriteByte(0);
@@ -437,7 +447,7 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		child->Write64(hit.size);
 		
 		child = child_h->AddPacket(G2_PACKET_DN);
-		child->WriteString(hit.Name());
+		child->WriteString(hit.RelativeName());
 	}
 	if(return_address.empty()) p_sender->Send(qh);
 	else net_manager.UdpSend(qh, return_address);
@@ -448,10 +458,15 @@ std::string LibItem::FullName() const
 	return path;
 }
 
+UserShare Lib::GetUserShare()
+{
+	MLock lock( mx_cache );
+	return p_cache->GetUserShare();
+}
 
 std::string LibItem::Name() const
 {
-	int pos = path.find_last_of('/');
+	std::string::size_type pos = path.find_last_of('/');
 	if(pos == std::string::npos) return path;
 	return path.substr(pos + 1);
 }
@@ -511,7 +526,7 @@ void Lib::UpdateQHT(G2Node* p_node)
 		if(p_node) p_node->Send(qht_patch);
 		else net_manager.Dispatch(qht_patch, HUB);
 		
-		x+=len;
+		x += len;
 	}
 	delete [] compressed;
 	delete [] inverted_qht;
@@ -529,6 +544,7 @@ Lib::Lib()
 	//p_files_tree = new Tree<std::string>();
 	//p_files_tree->Add("/");
 	//p_sharelin = p;
+	time_save = time(0);
 	p_hasher = new Hasher(this);
 	p_cache = new SharedCache();
 }

@@ -90,10 +90,10 @@ bool Download::Create(const DownloadRequest& rq)
 		AddSource(i->first, i->second);
 	
 	//Selecting name
-	if(!sha1.IsEmpty()) file_name = "sha1_" + sha1.GetBase32();
-	else if(!ttr.IsEmpty()) file_name = "ttr_" + ttr.GetBase32();
-	else if(!ed2k.IsEmpty()) file_name = "ed2k_" + ed2k.GetHex();
-	else if(!md5.IsEmpty()) file_name = "md5_" + md5.GetHex();
+	if(!sha1.Empty()) file_name = "sha1_" + sha1.GetBase32();
+	else if(!ttr.Empty()) file_name = "ttr_" + ttr.GetBase32();
+	else if(!ed2k.Empty()) file_name = "ed2k_" + ed2k.GetHex();
+	else if(!md5.Empty()) file_name = "md5_" + md5.GetHex();
 	else return false;
 	
 	if(base_name.empty()) base_name = file_name;
@@ -235,7 +235,7 @@ void Download::ConnectSources()
 	MLock lock(mx_data);
 	for(i = sources.begin(); i != sources.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders() && count < 15;) {
 		//FIXME make nice multiple connections
-		if(i->second.try_after < time(0) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
+		if(i->second.try_after < uint(time(0)) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
 			i->second.downloads++;
 			i->second.try_after = time(0) + 5 * 60;
 			
@@ -365,10 +365,10 @@ void Download::UpdateDownloaders()
 				mx_data.Unlock();
 			
 				if(dl.file_uri.empty()) {
-					if(!sha1.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.GetBase32();
-					else if(!ttr.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.GetBase32();
-					else if(!md5.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.GetHex();
-					else if(!ed2k.IsEmpty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.GetHex();
+					if(!sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.GetBase32();
+					else if(!ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.GetBase32();
+					else if(!md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.GetHex();
+					else if(!ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.GetHex();
 				}
 			}
 				
@@ -442,6 +442,9 @@ void Download::Tic()
 				DoMove();
 			}
 			break;
+		
+		default: 
+			assert( 0 );
 	}
 	
 }
@@ -532,7 +535,7 @@ void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
 	PrintHex(ttr.Get(), 24); std::cout << std::endl;
 	PrintHex(p_buf, 24); 
 	std::cout << tiger.Validate() << std::endl;
-	assert(ttr.IsEmpty() == false);
+	assert(ttr.Empty() == false);
 	if(memcmp(p_buf, ttr.Get(), 24) || !tiger.Validate()) {
 		verb.fix << "Tiger tree is invalid" << verb.flush;
 		//tiger_tree.Clear();
@@ -690,10 +693,10 @@ bool Download::Save()
 	std::ofstream f(DownloadInfoName(file_name + ".inf").c_str());
 	if(!f.good()) return false;
 	if(status == PAUSE) f << "status: suspended" << std::endl;
-	if(!sha1.IsEmpty()) f << "sha1:" << sha1.GetHex() << std::endl;
-	if(!md5.IsEmpty()) f << "md5:" << md5.GetHex() << std::endl;
-	if(!ttr.IsEmpty()) f << "ttr:" << ttr.GetHex() << std::endl;
-	if(!ed2k.IsEmpty()) f << "ed2k:" << ed2k.GetHex() << std::endl;
+	if(!sha1.Empty()) f << "sha1:" << sha1.GetHex() << std::endl;
+	if(!md5.Empty()) f << "md5:" << md5.GetHex() << std::endl;
+	if(!ttr.Empty()) f << "ttr:" << ttr.GetHex() << std::endl;
+	if(!ed2k.Empty()) f << "ed2k:" << ed2k.GetHex() << std::endl;
 		
 	if(!base_name.empty())
 		f << "pname:" << base_name << std::endl;
@@ -711,30 +714,30 @@ bool Download::Save()
 
 void Download::AddHash(const HashSHA1& hash)
 {
-	if(hash.IsEmpty() || !sha1.IsEmpty()) return;
+	if(hash.Empty() || !sha1.Empty()) return;
 	MLock lock(mx_data);
 	sha1 = hash;
-	if(!sha1.IsEmpty() && !ttr.IsEmpty() && bp.IsEmpty()) bp.Set(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp.Set(sha1, ttr);
 }
 
 void Download::AddHash(const HashTTR& hash)
 {
-	if(hash.IsEmpty() || !ttr.IsEmpty()) return;
+	if(hash.Empty() || !ttr.Empty()) return;
 	MLock lock(mx_data);
 	ttr = hash;
-	if(!sha1.IsEmpty() && !ttr.IsEmpty() && bp.IsEmpty()) bp.Set(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp.Set(sha1, ttr);
 }
 
 void Download::AddHash(const HashMD5& hash)
 {
-	if(hash.IsEmpty() || !md5.IsEmpty()) return;
+	if(hash.Empty() || !md5.Empty()) return;
 	MLock lock(mx_data);
 	md5 = hash;
 }
 
 void Download::AddHash(const HashED2K& hash)
 {
-	if(hash.IsEmpty() || !ed2k.IsEmpty()) return;
+	if(hash.Empty() || !ed2k.Empty()) return;
 	MLock lock(mx_data);
 	ed2k = hash;
 }

@@ -34,9 +34,9 @@ protected:
 	
 public:
 	void SetTimeout(time_t t);
-	int SizeIn();
+	uint SizeIn();
 	bool ReadExact(std::string& str, std::string sep);
-	bool ReadExact(std::string& str, int len);
+	bool ReadExact(std::string& str, uint len);
 	std::string ReadAll();
 	UIClient();
 	void Send(const char* buf, int len);

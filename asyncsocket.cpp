@@ -47,7 +47,7 @@ int GetError(int fd)
 {
 	int nError = 0;
 	socklen_t nSize = sizeof(nError);
-	int nReturn = getsockopt(fd, SOL_SOCKET,SO_ERROR,(char*)&nError,&nSize);
+	getsockopt(fd, SOL_SOCKET,SO_ERROR,(char*)&nError,&nSize);
 	return nError;
 	
 }
@@ -412,7 +412,7 @@ void* AsyncSocket::CoreLoop(void* p)
 			if(p_fds) delete[] p_fds;
 			p_fds = new pollfd[vec_poll.size()];
 			
-			for(int i = 0; i < vec_poll.size(); i++) {
+			for(uint i = 0; i < vec_poll.size(); i++) {
 				assert(vec_poll[i]->skt != INVALID_SOCKET);
 				p_fds[i].fd = vec_poll[i]->skt;
 				p_fds[i].events = vec_poll[i]->poll_flags;
@@ -423,7 +423,7 @@ void* AsyncSocket::CoreLoop(void* p)
 		}
 		mx_sockmap.Unlock();
 		int poll_result = poll(p_fds, fds_size, 10);
-		int last_error = errno;
+		//int last_error = errno;
 		if(poll_result < 0) {
 			if(errno == EINTR)
 				break;
@@ -443,7 +443,7 @@ void* AsyncSocket::CoreLoop(void* p)
 			///MLock lock(p_askt->mx_inuse);
 			MLock lock(static_mx_asocket);
 			
-			if(p_askt->connecting && p_askt->fail_time && (time(0) > p_askt->fail_time)){
+			if(p_askt->connecting && p_askt->fail_time && (uint(time(0)) > p_askt->fail_time)){
 				CloseWithEvent(fd, p_askt, 60);
 				continue;
 			}
@@ -497,7 +497,7 @@ void* AsyncSocket::CoreLoop(void* p)
 			
 		}
 	}	
-		
+	return 0;
 }
 
 void AsyncSocket::OnReceive() 
