@@ -18,8 +18,8 @@
 
 #ifndef BUFFER_H
 #define BUFFER_H
-#include "types.h"
 #include <string>
+#include "types.h"
 
 struct bad_length{};
 

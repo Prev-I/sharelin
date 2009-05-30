@@ -19,11 +19,13 @@
 #ifndef ASYNCSOCKET_H
 #define ASYNCSOCKET_H
 #include <string>
-#include "types.h"
+
 #include "trafmeter.h"
 #include <sys/poll.h>
 #include "thread.h"
 #include "asyncsocket.h"
+#include <time.h>
+#include "types.h"
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 
 http://mutella.sourceforge.net/
@@ -61,9 +63,9 @@ class AsyncSocket: public TrafMeter
 	short poll_flags;
 	bool connecting;
 	bool accepting;
-	uint32 time_polled;
+	time_t time_polled;
 	int last_error;
-	uint32 fail_time;
+	time_t fail_time;
 	Mutex mx_close;
 
 protected:

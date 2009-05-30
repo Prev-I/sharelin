@@ -71,6 +71,7 @@ class Uploader: public AsyncSocket {
 	bool OnRequest();
 //	Lib* p_lib;
 	std::string current_file_name;
+	std::string current_urn;
 	
 protected:
 	void OnReceive();

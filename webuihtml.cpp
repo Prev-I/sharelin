@@ -306,7 +306,7 @@ std::string OnCommand(const std::string& scommand)
 	else if (cmd == ui::key_srch) {
 		std::string html;
 		if(request.Has(ui::key_show)) 
-			html += HtmlSearchResults(request.GetInt(ui::key_show));
+			return FormatPage( HtmlSearchResults(request.GetInt(ui::key_show)) );
 		else if(request.Has(ui::key_dn)) {
 			SearchDescriptor descr;
 			

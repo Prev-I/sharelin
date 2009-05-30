@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "errno.h"
+#include <errno.h>
 #include <sys/socket.h>
 #include <arpa/inet.h>
 #include <netinet/in.h>
@@ -26,10 +26,8 @@
 #include <fcntl.h>
 //#include <sys/select.h>
 #include <vector>
-#include "period.h"
 #include <map>
-#include "misc.h"
-#include "assert.h"
+#include <assert.h>
 #include <netdb.h>
 #include "asyncsocket.h"
 
@@ -443,7 +441,7 @@ void* AsyncSocket::CoreLoop(void* p)
 			///MLock lock(p_askt->mx_inuse);
 			MLock lock(static_mx_asocket);
 			
-			if(p_askt->connecting && p_askt->fail_time && (uint(time(0)) > p_askt->fail_time)){
+			if(p_askt->connecting && p_askt->fail_time && uint(time(0) > p_askt->fail_time)){
 				CloseWithEvent(fd, p_askt, 60);
 				continue;
 			}

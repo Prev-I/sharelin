@@ -154,37 +154,42 @@ X-Content-URN: urn:md5:1ff39d0e540815125e7d2891de77b96a
 	if(hash_end == std::string::npos) throw request_error(msg_cant_parse);
 	std::string hash_prefix = first_line.substr(urn_pos + 4, prefix_end - 4 - urn_pos);
 	std::string hash_str = first_line.substr(prefix_end + 1, hash_end - 1 - prefix_end);
+	std::string urn = hash_prefix + ":" + hash_str;
 	//FIXME("First line: " + first_line);
 	//FIXME("Prefix: " + hash_prefix + "   hash: " + hash_str + "   len: " + itos(hash_str.size()));
 	
-	bool bfile;
-	if(hash_prefix == "sha1") {
-		HashSHA1 sha1;
-		if(!sha1.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		bfile = lib.RequestFile(sha1, lib_file);
+	if( current_urn != urn ) {
+		bool bfile = false;
+		if(hash_prefix == "sha1") {
+			HashSHA1 sha1;
+			if(!sha1.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
+			bfile = lib.RequestFile(sha1, lib_file);
+		}
+		else if(hash_prefix == "md5") {
+			HashMD5 md5;
+			if(!md5.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
+			bfile = lib.RequestFile(md5, lib_file);
+		}
+		else if(hash_prefix == "ed2k") {
+			HashED2K ed2k;
+			if(!ed2k.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
+			bfile = lib.RequestFile(ed2k, lib_file);
+		}
+		else if(hash_prefix == "ttr" || hash_prefix == "tiger") {
+			HashTTR ttr;
+			if(!ttr.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
+			bfile = lib.RequestFile(ttr, lib_file);
+		}
+		else if(hash_prefix == "bp" || hash_prefix == "bitprint") {
+			HashBP bp;
+			if(!bp.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
+			bfile = lib.RequestFile(bp, lib_file);
+		}
+		
+		if( !bfile ) throw request_error(msg_cant_parse); //Pofig, will change it soon.
+		
+		current_urn = urn;
 	}
-	else if(hash_prefix == "md5") {
-		HashMD5 md5;
-		if(!md5.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
-		bfile = lib.RequestFile(md5, lib_file);
-	}
-	else if(hash_prefix == "ed2k") {
-		HashED2K ed2k;
-		if(!ed2k.SetFromHex(hash_str.c_str())) throw request_error(msg_cant_parse);
-		bfile = lib.RequestFile(ed2k, lib_file);
-	}
-	else if(hash_prefix == "ttr" || hash_prefix == "tiger") {
-		HashTTR ttr;
-		if(!ttr.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		bfile = lib.RequestFile(ttr, lib_file);
-	}
-	else if(hash_prefix == "bp" || hash_prefix == "bitprint") {
-		HashBP bp;
-		if(!bp.SetFromBase32(hash_str.c_str())) throw request_error(msg_cant_parse);
-		bfile = lib.RequestFile(bp, lib_file);
-	}
-	
-	if( !bfile ) throw request_error(msg_cant_parse); //Pofig, will change it soon.
 
 	std::map <std::string, std::string> table;
 	SplitParams(s, table);

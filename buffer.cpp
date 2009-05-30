@@ -19,6 +19,7 @@
 #include <stdlib.h>
 #include "buffer.h"
 #include "misc.h"
+
 Buffer::Buffer()
 {
 	p_data = 0;

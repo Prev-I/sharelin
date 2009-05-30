@@ -1,5 +1,5 @@
 
-<h2 align = center>Local share ($total_files)</h2>
+<h2 align = center>Local share ($total_files  files)</h2>
 #fancy dark
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 	<tr>
