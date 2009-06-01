@@ -299,6 +299,7 @@ Downloader::status_t Downloader::ProcessReply()
 				std::stringstream forcing_range, needed_range;
 				forcing_range << send_offset << "-" << send_offset + send_length - 1;
 				needed_range << fragment.Offset() << "-" << fragment.Offset() + fragment.Length() - 1;
+				//TODO Check if header has Content-Range:
 				if(fragment.ForceRange(send_offset, send_offset + send_length - 1)) 
 					verb.adv << "Downloader is forcing not requested (" << needed_range.str() << ") but needed range: " << forcing_range.str() << " Accepting." << verb.flush;
 				else {

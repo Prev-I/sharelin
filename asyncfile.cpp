@@ -235,6 +235,13 @@ AsyncFile::AsyncFile()
 	offset = 0;
 }
 
+AsyncFile::AsyncFile(const std::string& fname, int m)
+{
+	p_afobject = 0;
+	offset = 0;
+	Open(fname, m);
+}
+
 bool AsyncFile::Open(const std::string& fname, int m)
 {
 	return AFObject::Attach(this, fname, m);

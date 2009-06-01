@@ -41,7 +41,7 @@
 #define TRACE4(a, b, c, d)
 #endif
 
-#define MIN(a, b) (a < b) ? a : b;
+#define MIN(a, b) (a < b) ? a : b
 
 const int64 INFINITY = 0xffffffffffffffLL;
 

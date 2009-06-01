@@ -413,7 +413,6 @@ void SharedCache::BuildQueryHash(QueryHashTable& qh)
 
 void SharedCache::Load()
 {
-	std::cout << "LOADING" << std::endl << std::flush;
 	TiXmlDocument xml_cache( "share.dat" );
 	
 	if( !xml_cache.LoadFile() ) {

@@ -110,6 +110,7 @@ bool Hash::SetFromBase32(const std::string& base32)
 	else n = Base32ToBin(base32, buf);
 	if(n < 0) {
 		delete[] buf;
+		Clear();
 		return false;
 	}
 	memcpy(p_hash, buf, n);
@@ -210,6 +211,31 @@ HashBP::HashBP(const HashSHA1& sha1, const HashTTR& ttr):Hash(Size())
 {
 	if(!sha1.Empty() && !ttr.Empty())
 		Set(sha1, ttr);
+}
+
+HashSHA1::HashSHA1(const std::string& str): Hash(Size())
+{
+	SetFromBase32(str);
+}
+
+HashMD5::HashMD5(const std::string& str): Hash(Size())
+{
+	SetFromHex(str);
+}
+
+HashTTR::HashTTR(const std::string& str): Hash(Size())
+{
+	SetFromBase32(str);
+}
+
+HashED2K::HashED2K(const std::string& str): Hash(Size())
+{
+	SetFromHex(str);
+}
+
+HashBP::HashBP(const std::string& str): Hash(Size())
+{
+	SetFromBase32(str);
 }
 
 void HashBP::Set(const HashSHA1& sha1, const HashTTR& ttr)

@@ -47,6 +47,7 @@ public:
 	static int Size();
 	HashSHA1();
 	HashSHA1(const byte* p_hash);
+	HashSHA1(const std::string& str);
 };
 
 class HashMD5: public Hash {
@@ -54,6 +55,7 @@ public:
 	static int Size();
 	HashMD5();
 	HashMD5(const byte* p_hash);
+	HashMD5(const std::string& str);
 };
 
 class HashTTR: public Hash {
@@ -61,6 +63,7 @@ public:
 	static int Size();
 	HashTTR();
 	HashTTR(const byte* p_hash);
+	HashTTR(const std::string& str);
 };
 
 class HashED2K: public Hash {
@@ -68,6 +71,7 @@ public:
 	static int Size();
 	HashED2K();
 	HashED2K(const byte* p_hash);
+	HashED2K(const std::string& str);
 };
 
 class HashBP: public Hash
@@ -75,6 +79,7 @@ class HashBP: public Hash
 public:
 	static int Size();
 	HashBP();
+	HashBP(const std::string& str);
 	HashBP(const HashSHA1& sha1, const HashTTR& ttr);
 	void Set(const HashSHA1& sha1, const HashTTR& ttr);
 	HashSHA1 GetSHA1() const;
@@ -97,7 +102,7 @@ bool operator==(const HashSHA1& h1, const HashSHA1& h2);
 bool operator==(const HashMD5&  h1, const HashMD5&  h2);
 bool operator==(const HashTTR&  h1, const HashTTR&  h2);
 bool operator==(const HashBP&   h1, const HashBP&   h2);
-bool operator==(const HashED2K&   h1, const HashED2K&   h2);
+bool operator==(const HashED2K& h1, const HashED2K& h2);
 
 bool operator!=(const HashSHA1& h1, const HashSHA1& h2);
 bool operator!=(const HashMD5&  h1, const HashMD5&  h2);

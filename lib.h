@@ -91,7 +91,7 @@ public:
 	{
 		MLock lock(mx_cache);
 	
-		if( p_cache->FindByHash(hash, fi) ) {
+		if(!hash.Empty() && p_cache->FindByHash(hash, fi) ) {
 			p_cache->IncreaseRequests( fi.fullname );
 			return true;
 		}

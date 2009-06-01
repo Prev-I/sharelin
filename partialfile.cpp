@@ -154,6 +154,8 @@ void PFRequestMove::ProcessRequest()
 	}
 	close(f);
 	
+	rename((name + ".tmp").c_str(), name.c_str());
+	std::string temp_name = p_partial->FullName();
 	MLock lock(p_partial->mx);
 	//TODO: Close partial file here
 	if(!p_partial->AsyncFile::Assign(name)) {
@@ -161,12 +163,12 @@ void PFRequestMove::ProcessRequest()
 		throw error();
 	}
 	
+	unlink(temp_name.c_str());
+	
 	}catch (error) {	
 		p_partial->moving = false;
 		return;
 	}
-	unlink((p_partial->FullName()).c_str());
-	rename((name + ".tmp").c_str(), name.c_str());
 	
 	verb.bas << "File " << name << " has been successfully moved. " << verb.flush;
 	

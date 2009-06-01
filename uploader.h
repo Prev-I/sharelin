@@ -23,29 +23,68 @@
 #include "asyncfile.h"
 #include "lib.h"
 #include "types.h"
-/*struct UploadInfo{
-	UploadInfo():size(0){}
-	uint32 ip;
-	uint32 size;
-	std::string file_name;
-	std::string nick;
+
+class Lib;
+
+class Uploader: public AsyncSocket {
+	enum Method {GET, HEAD} method;
+	
+	enum reply_t {
+		REPLY_BAD_REQUEST, 
+		REPLY_NOT_FOUND, 
+		REPLY_QUEUED, 
+		REPLY_OK, 
+		REPLY_PARTIAL, 
+		REPLY_BAD_RANGE,
+  		REPLY_INTERNAL_ERROR,
+    		REPLY_POLLING
+	};
+	
+	int64 offset;
+	int64 length;
+	bool keep_alive;
+	std::string user_name;
+	bool bw_limit;
+	time_t time_chat;
+	int queue_pos;
+	int queue_size;
+	int64 sent_total;
+	AsyncFile* p_file;
+	FileInfo libfile;
+	std::string last_request;
+	std::string header;
+	Mutex mx;
+	void SendString(const std::string& str);
+	
+protected:
+	void Reply(reply_t r);
+	void Close(reply_t r);
+	void OnRequest();
+	void OnReceive();
+	void OnClose(int err);
+	void OnSend();
+	void SendGeneralInfo();
+
+	
+public:
+	UploadInfo GetUploadInfo();
+	void Terminate();
+	Uploader(AsyncSocket* p_askt); 
+	void SetQueuePos(int pos, int size);
+	void Tic();
+	void Close();
+	~Uploader();
 };
-*/
-struct request_error {
+
+/*struct request_error {
 	const char* msg;
 	request_error(const char* s):msg(s) {}
 	int size() {return strlen(msg);}
 };
 
-class Lib;
 
 class Uploader: public AsyncSocket {
 	//current request
-/*	HashSHA1 	sha1;
-	HashMD5		md5;
-	HashTTR		ttr;
-	HashBP		bp;
-*/
 	bool		head;	
 	int64 		left;
 	int64 		right;
@@ -88,4 +127,5 @@ public:
 	~Uploader();
 	
 };
+*/
 #endif //UPLOADER_H

@@ -65,6 +65,7 @@ public:
 	bool Assign(const std::string& name);
 	void Close();
 	AsyncFile();
+	AsyncFile(const std::string& fname, int m);
 	~AsyncFile();
 };
 
