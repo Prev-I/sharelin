@@ -57,7 +57,6 @@ NodeInfo local_node_info;
 
 bool shutdown = false;
 		
-void Shutdown(int n = 0);
 int Run();
 	
 sigset_t signalset;
@@ -138,14 +137,6 @@ int main(int argc, char *argv[]){
 		if(fork()>0) return 0;
 	verb.bas << "Starting Sharelin" << verb.flush;
 	return Run();
-}
-
-void Shutdown(int n)
-{
-//	shutdown = true;
-	//verbose.Fixme("OnKill not handled");
-	//sharelin.ShutDown();
-	//std::cout << "OnKill" << std::endl;
 }
 
 void CheckDir(const std::string dir)
