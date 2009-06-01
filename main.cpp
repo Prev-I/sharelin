@@ -71,7 +71,6 @@ void* SignalHandler(void* p)
 	
 	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
 	for (;;) {
-		std::cout << "=============================" << std::endl;
 		int sig;
 		if(sigwait(&set, &sig)) 
 			std::cout << "Error in sigwait()" << std::endl;
