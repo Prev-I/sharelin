@@ -59,10 +59,57 @@ bool shutdown = false;
 		
 void Shutdown(int n = 0);
 int Run();
+	
+sigset_t signalset;
+
+void* SignalHandler(void* p)
+{
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGPIPE);
+	sigaddset(&set, SIGINT);
+	
+	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
+	for (;;) {
+		std::cout << "=============================" << std::endl;
+		int sig;
+		if(sigwait(&set, &sig)) 
+			std::cout << "Error in sigwait()" << std::endl;
+		
+		if(sig == SIGINT) {
+			std::cout << "Got SIGINT. Shutting down" << std::endl;
+			shutdown = true;
+			break;
+		}
+	}
+	
+	return 0;
+}
+	  
+void InitSignalHandler()
+{
+	sigemptyset(&signalset);
+	sigaddset(&signalset, SIGPIPE);
+	sigaddset(&signalset, SIGINT);
+	
+	int n;
+	n = pthread_sigmask(SIG_BLOCK, &signalset, NULL);
+	if(n) {
+		std::cout << "Error in pthread_sigmask()" << std::endl;
+		exit(n);
+	}
+	
+	pthread_t thread;
+	n = pthread_create(&thread, NULL, &SignalHandler, 0);
+	if(n) {
+		std::cout << "Can't create signal handling thread" << std::endl;
+		exit(n);
+	}
+}
+
 
 int main(int argc, char *argv[]){
-	signal (SIGPIPE, SIG_IGN);
-	signal (SIGINT, Shutdown);
+	InitSignalHandler();
 	verb.Open("sharelin.log");
 	verb.SetLevel(2);
 	bool daemon = false;
@@ -96,7 +143,7 @@ int main(int argc, char *argv[]){
 
 void Shutdown(int n)
 {
-	shutdown = true;
+//	shutdown = true;
 	//verbose.Fixme("OnKill not handled");
 	//sharelin.ShutDown();
 	//std::cout << "OnKill" << std::endl;

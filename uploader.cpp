@@ -142,7 +142,10 @@ void Uploader::OnRequest()
 	header.clear();
 	
 	if(good) {
-		if(method == GET && queue_pos) Reply(REPLY_QUEUED);
+		if(method == GET && queue_pos) {
+			length = 0; //No transfer
+			Reply(REPLY_QUEUED);
+		}
 		else {
 			if(offset + length <= libfile.size) {
 				if(length == 0) length = libfile.size - offset;
@@ -259,7 +262,10 @@ void Uploader::OnReceive()
 			//while(getline(ss, line)) std::cout << ">> " << line << std::endl;
 			//std::cout << std::endl;
 
-		if(queue_pos && Since(time_chat) < settings.net.poll_min) Close(REPLY_POLLING);
+		if(queue_pos && Since(time_chat) < settings.net.poll_min) {
+			verb.bas << "Terminating uploader to " << IpToStr(GetHostIp()) << ". Polling too often. " << verb.flush;
+			Close(REPLY_POLLING);
+		}
 		else {
 			time_chat = time(0);
 			OnRequest();
