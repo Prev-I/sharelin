@@ -24,6 +24,7 @@
 #include "thread.h"
 #include "searchmanager.h"
 #include "sharedcache.h"
+
 class Lib;
 class G2Node;
 
@@ -80,19 +81,22 @@ class Lib {
 	Mutex mx_qht;
 	LibStatus status;
 	time_t time_save;
+	typedef std::pair <std::string, uint32> FileRequest;
+	std::set <FileRequest> unique_requests;
 
 protected:
 	bool UrnSearch(const HashSet& urns, FileInfo& fi);
 	
 
 public:
-	//void Find(const G2Packet& q2, std::vector<QueryHit>& hits); //for Q2 requests
-	template <typename T> bool RequestFile( const T& hash, FileInfo& fi )
+	template <typename T> bool RequestFile(const T& hash, FileInfo& fi, uint32 ip)
 	{
 		MLock lock(mx_cache);
 	
 		if(!hash.Empty() && p_cache->FindByHash(hash, fi) ) {
-			p_cache->IncreaseRequests( fi.fullname );
+			std::pair< std::set<FileRequest>::iterator, bool > i;
+			i = unique_requests.insert(FileRequest(fi.fullname, ip));
+			if(i.second) p_cache->IncreaseRequests( fi.fullname );
 			return true;
 		}
 	

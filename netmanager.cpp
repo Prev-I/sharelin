@@ -494,8 +494,8 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			OnPacketKHLR(packet, p_sender);
 			break;
 		
-		default:
-			verb.fix << "packet type " << NAME_TO_STRING(packet.Type()) << " not supported." << verb.flush;
+		//default:
+			//verb.fix << "packet type " << NAME_TO_STRING(packet.Type()) << " not supported." << verb.flush;
 			//p_packet->Show();
 	}
 	
