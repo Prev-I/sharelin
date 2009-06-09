@@ -294,7 +294,7 @@ void G2Node::Reset()
 void G2Node::ForceDisconnect() {
 	verb.bas << "Closing connection to: " << IpToStr(GetHostIp()) << verb.flush;
 	Close();
-	Reset();
+	//Reset();
 }
 
 void G2Node::OnReceive(){
@@ -318,8 +318,8 @@ void G2Node::OnReceive(){
 			case SUCCESS:
 				g2mode = true;
 				lni_time = time(0);
-				lib.UpdateQHT(this);
-				search_manager.OnHub(this);
+				//lib.UpdateQHT(this);
+				//search_manager.OnHub(this);
 				net_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;
@@ -399,6 +399,12 @@ void G2Node::OnClose(int err)
 	Reset();
 	
 }
+
+G2Node::~G2Node()
+{
+	Close();
+}
+
 NodeInfo G2Node::Info() const{
 	//MLock lock(mx_info);
 	return node_info;

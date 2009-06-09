@@ -41,7 +41,7 @@ public:
 	UIClient();
 	void Send(const char* buf, int len);
 	void Send(const std::string& str);
-	virtual ~UIClient() {}
+	virtual ~UIClient() { Close(); }
 	
 };
 
@@ -58,6 +58,7 @@ public:
 	virtual bool Start(int port);
 	virtual void Tic();
 	virtual void OnAccept(int skt);
+	virtual ~UIServer() { Close(); }
 };
 
 namespace ui {

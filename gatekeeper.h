@@ -39,6 +39,7 @@ public:
 	void Connect(int32 ip, int16 port, GUID guid);
 	bool Start();
 	void Shutdown();
+	~Gatekeeper();
 };
 
 

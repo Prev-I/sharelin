@@ -96,6 +96,7 @@ public:
 WebUIClient::~WebUIClient()
 {
 	if(fd >= 0) close(fd);
+	Close();
 }
 
 void WebUIClient::UpdateTimeout()

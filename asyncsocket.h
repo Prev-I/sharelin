@@ -30,8 +30,6 @@
 Idea and some code from Max Zaitsev's mutella. 
 http://mutella.sourceforge.net/
 
-Rewritten to add my own bugs =)
-
 sav.
 **************************************************************/
 
@@ -66,7 +64,6 @@ class AsyncSocket: public TrafMeter
 	time_t time_polled;
 	int last_error;
 	time_t fail_time;
-	Mutex mx_close;
 
 protected:
 	virtual void OnReceive();
@@ -97,6 +94,6 @@ public:
 	void Assign(AsyncSocket* p_askt);
 	virtual void SendString(const std::string& str);
 	
-	~AsyncSocket();
+	virtual ~AsyncSocket();
 };
 #endif //ASYNCSOCKET

@@ -8,6 +8,9 @@ class Telnet: public UIServer {
 protected:
 	UIClient* CreateClient();
 	void OnClientConnected(UIClient* p);
+
+public:
+	~Telnet() { Close(); }
 };
 
 

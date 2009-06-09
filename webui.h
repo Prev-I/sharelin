@@ -24,6 +24,7 @@ class WebUI: public UIServer {
 	UIClient* CreateClient();
 public:
 	bool Start(int port);
+	~WebUI(){ Close(); }
 };
 
 

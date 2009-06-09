@@ -66,6 +66,7 @@ public:
 	NodeInfo Info() const;
 	NodeType Type() const;
 	void Tic();
+	~G2Node();
 
 };
 

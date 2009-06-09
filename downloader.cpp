@@ -43,6 +43,7 @@ Downloader::~Downloader()
 {
 	instance_count--;
 	traf_manager.Erase(this);
+	Close();
 }
 
 void Downloader::Reset()

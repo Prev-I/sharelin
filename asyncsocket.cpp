@@ -30,12 +30,11 @@
 #include <assert.h>
 #include <netdb.h>
 #include "asyncsocket.h"
+	//static uint32 last = 0;
 
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 
 http://mutella.sourceforge.net/
-
-Rewritten to add my own bugs =)
 
 sav.
 **************************************************************/
@@ -94,7 +93,6 @@ void AsyncSocket::Assign(AsyncSocket* p_askt)
 
 bool AsyncSocket::IsClosed()
 {
-//	MLock lock(mx_close);
 	return skt == INVALID_SOCKET;
 }
 
@@ -276,47 +274,20 @@ static pthread_t core_thread;
 static Mutex mx_sockmap;
 static Mutex mx_dirty;
 static Mutex static_mx_asocket;
+static Mutex mx_event;
 static bool core_started = false;
 static bool dirty;
-static const AsyncSocket* p_current_socket = 0;
+static AsyncSocket* p_current_socket = 0;
 
 AsyncSocket::~AsyncSocket()
 {
-	if(skt != INVALID_SOCKET) 
-		Close();
-	
-	/*
-	Don't know if there is a problem. In fact i didn't ever encounter it. Close can be 
-	called from thread other than AsyncSocket's. So it is possible (i think) that
-	AsyncSocket's thread now is in event handler. If there will
-	object deletion after closing socket the crash could happen.(Again, never seen it, 
-	but fear of it). Don't know the good way to handle it. So we just check what thread
-	wants to close socket. If AsyncSocket's, no mutex locking because after returning
-	from handler event there is checking of valid pointer. If this is other thread, than we
-	lock mx_inuse and wait until event handling is over.
-	Andrey.
-	*/
-		
-	/*
-	Encountered some problems with that. In fact, i don't think that this is good
-	solution. It should be rewritten. The potential problem is: if some class lockes it's
-	mutex (mx) and deletes this socket when socket is in event handling and calls some function of
-	locked class wich wants to lock class, we will get deadlock.
-	
-	I want Close() to guarantee that we are not in event handler or at least that it is
-	safe do call delete:
-	p_socket_derived_class->Close();
-	delete p_socket_derived_class; <-- This must be safe.
-	Andrey.
-	*/
-	
-	if(core_thread != pthread_self() && p_current_socket == this)
-		MLock lock(static_mx_asocket);
+	if(skt != INVALID_SOCKET) Close();
 }
 
 void AsyncSocket::Close() 
 {
-	MLock lock(mx_close);
+	if(core_thread != pthread_self()) // && p_current_socket == this)
+		mx_event.Lock();
 	connecting = false;
 	accepting = false;
 	if(skt != INVALID_SOCKET) {
@@ -325,6 +296,9 @@ void AsyncSocket::Close()
 		
 		skt = INVALID_SOCKET;
 	}
+	
+	if(core_thread != pthread_self()) // && p_current_socket == this)
+		mx_event.Unlock();
 
 }
 
@@ -336,6 +310,7 @@ void AsyncSocket::SetDirty()
 
 void AsyncSocket::Detach(AsyncSocket* p_askt)
 {
+	
 	assert(p_askt->skt != INVALID_SOCKET);
 	MLock lock(mx_sockmap);
 	sockmap.erase(p_askt->skt);
@@ -380,16 +355,8 @@ void* AsyncSocket::CoreLoop(void* p)
 	pollfd* p_fds = 0;
 	int fds_size;
 	dirty = true;
-//	Period activity(30000);
 	for(;;) {
 		mx_sockmap.Lock();
-/*		if(activity.Set() && 0) {
-			std::cout << "Socket watch: " << std::endl;
-			for(SocketMap::iterator i = sockmap.begin(); i != sockmap.end(); i++) 
-				std::cout << IpToStr(i->second->GetHostIp()) << " ";
-			std::cout << std::endl << std::endl;
-		}
-*/		
 		if(dirty) {
 			mx_dirty.Lock();
 			std::vector <AsyncSocket*> vec_poll;
@@ -432,35 +399,45 @@ void* AsyncSocket::CoreLoop(void* p)
 		}
 		
 		for(int i = 0; i < fds_size; i++) {
-			
+			MLock event_lock(mx_event);
 			int fd = p_fds[i].fd;
-			AsyncSocket* p_askt = GetSockPtr(fd);
+			AsyncSocket* p_askt = 0;
+			
+			mx_sockmap.Lock();
+			SocketMap::iterator isock = sockmap.find(fd);
+			if(isock != sockmap.end()) p_askt = isock->second;
 			p_current_socket = p_askt;
+			mx_sockmap.Unlock();
+			//we suppose that p_askt cant be delete[]ed till the end of for
+			
 			if(p_askt == 0) continue;
 			
-			///MLock lock(p_askt->mx_inuse);
-			MLock lock(static_mx_asocket);
-			
+assert(GetSockPtr(fd));
 			if(p_askt->connecting && p_askt->fail_time && uint(time(0) > p_askt->fail_time)){
 				CloseWithEvent(fd, p_askt, 60);
 				continue;
 			}
+assert(GetSockPtr(fd));
 			
 			if(poll_result == 0 ) continue;
 			short revents = p_fds[i].revents;
+assert(GetSockPtr(fd));
 			
 			if( revents && (p_askt = GetSockPtr(fd)) ) 
 				p_askt->time_polled = time(0);
+assert(GetSockPtr(fd));
 			
 			if( (revents & POLLHUP) && (p_askt->poll_flags & POLLHUP) ) {
 				CloseWithEvent(fd, p_askt, GetError(p_askt->skt));
 				continue;
 			}
+assert(GetSockPtr(fd));
 			
    			if( (revents & (POLLERR|POLLNVAL)) ) {
 				CloseWithEvent(fd, p_askt, 0);
 				continue;
    			}
+assert(GetSockPtr(fd));
 			
 			if( (revents & POLLIN) && (p_askt->poll_flags & POLLIN) ) {
 				if(p_askt->accepting){
@@ -474,6 +451,7 @@ void* AsyncSocket::CoreLoop(void* p)
 				}
 				if(p_askt != GetSockPtr(fd)) continue;
 			}
+assert(GetSockPtr(fd));
 			if( (revents & POLLOUT) && (p_askt->poll_flags & POLLOUT) ) {
 				if(int n = GetError(p_askt->skt)) {
 					CloseWithEvent(fd, p_askt, n);
@@ -491,6 +469,7 @@ void* AsyncSocket::CoreLoop(void* p)
 				
 				if(p_askt != GetSockPtr(fd)) continue;
 			}
+assert(GetSockPtr(fd));
 			
 			
 		}

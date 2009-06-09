@@ -57,7 +57,6 @@
 #   define USE_BIG_ENDIAN 0
 #endif
 void tt_endian(byte *s);
-
 /* Initialize the tigertree context */
 void tt_init(TT_CONTEXT *ctx)
 {

@@ -164,8 +164,10 @@ void Gatekeeper::Tic()
 	MLock lock(mx);
 	for(std::vector<Speaker*>::iterator i = speakers.begin(); i != speakers.end();) {
 		(*i)->Tic();
-		if((*i)->IsClosed())
+		if((*i)->IsClosed()) {
+			delete *i;
 			i = speakers.erase(i);
+		}
 		else 
 			i++;
 	}
@@ -174,6 +176,11 @@ void Gatekeeper::Tic()
 Gatekeeper::Gatekeeper()
 {
 	
+}
+
+Gatekeeper::~Gatekeeper()
+{
+	Close();
 }
 
 bool Gatekeeper::Start()

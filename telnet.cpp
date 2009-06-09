@@ -17,6 +17,7 @@ protected:
 	
 public:
 	void ShowPromt();
+	~TelnetClient() { Close(); }
 };
 
 /*void Telnet::OnAcceptClient(AsyncSocket* p_askt) 
