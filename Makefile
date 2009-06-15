@@ -1,5 +1,5 @@
 CC=g++
-CFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall -Werror
+CFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall
 LDFLAGS=-lpthread -lz
 DEPEND=makedepend -Y
 
