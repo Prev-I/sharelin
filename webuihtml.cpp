@@ -399,7 +399,7 @@ std::string HtmlShare()
 	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
 		tpl.Add( "name", i->RelativeName() );
 		tpl.Add( "size", HumanReadable( i->size ) );
-		tpl.Add( "type", FileType( i->fullname ) );
+		tpl.Add( "type", FileType( i->name ) );
 		tpl.Add( "hits", i->hits );
 		tpl.Add( "requests", i->requests );
 	}
@@ -525,11 +525,11 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
 	tpl.Add("downloaders", inf.downloaders);
 	tpl.Add("rate", HumanReadable(inf.avr_in));
-	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.GetBase32());
-	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.GetBase32());
-	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.GetHex());
-	tpl.Add("md5",  inf.md5.Empty()  ? "n/a" : inf.md5.GetHex());
-	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.GetBase32() + "." + inf.ttr.GetBase32());
+	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.ToBase32());
+	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.ToBase32());
+	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.ToHex());
+	tpl.Add("md5",  inf.md5.Empty()  ? "n/a" : inf.md5.ToHex());
+	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.ToBase32() + "." + inf.ttr.ToBase32());
 	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
 	int64 chunks = inf.chunks.size();

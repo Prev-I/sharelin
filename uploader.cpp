@@ -151,7 +151,7 @@ void Uploader::OnRequest()
 				if(length == 0) length = libfile.size - offset;
 				
 				if(method == GET && !p_file) {
-					p_file = new AsyncFile(libfile.fullname, AF_READ);
+					p_file = new AsyncFile(libfile.name, AF_READ);
 					if(!p_file->Good() || p_file->Size() != libfile.size) {
 						Close(REPLY_INTERNAL_ERROR);
 						return;

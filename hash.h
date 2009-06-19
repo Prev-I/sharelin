@@ -20,26 +20,31 @@
 #define HASH_H
 #include <string>
 #include "types.h"
+
 class Hash{
-	friend int Compare(const Hash& h1, const Hash& h2);
+private:
 	byte* p_hash;
 	uint size;
 	
 public:
 	Hash(const Hash& h);
-	~Hash();
 	Hash(int n);
 	Hash(const byte* h, int n);
+	
+	~Hash();
+	
 	Hash& operator=(const Hash& h);
+	
 	virtual void Set(const byte* p);
+	virtual std::string ToBase32() const;
+	virtual bool FromBase32(const std::string& base32);
+	
 	bool Empty() const;
-				
 	void Clear();
 	const byte* Get() const;
-	std::string GetHex() const;
-	virtual std::string GetBase32() const;
-	bool SetFromHex(const std::string& hex);
-	virtual bool SetFromBase32(const std::string& base32);
+	std::string ToHex() const;
+	bool FromHex(const std::string& hex);
+	friend int Compare(const Hash& h1, const Hash& h2);
 };
 
 class HashSHA1: public Hash {
@@ -84,10 +89,9 @@ public:
 	void Set(const HashSHA1& sha1, const HashTTR& ttr);
 	HashSHA1 GetSHA1() const;
 	HashTTR GetTTR() const;
-	//static HashBP MakeBP(const HashSHA1& sha1, const HashTTR& ttr);
 	HashBP(const byte* p_hash);
-	virtual std::string GetBase32() const;
-	virtual bool SetFromBase32(const std::string& base32);
+	virtual std::string ToBase32() const;
+	virtual bool FromBase32(const std::string& base32);
 };
 
 struct HashSet {
@@ -118,64 +122,6 @@ bool operator<(const HashED2K&   h1, const HashED2K&   h2);
 
 bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5, HashTTR* p_ttr, HashBP* p_bp, HashED2K* p_ed2k, uint rate = 0);
 
-/*class HashSHA1: public Hash
-{
-	SHA1Context ctx;
-public:
-	static const int length = 20;
-	void Init();
-	void Update(const byte* buf, int len);
-	void Final();
-	HashSHA1():Hash(length, Hash::SHA1) {}
-	HashSHA1(const byte* p);
-	
-};
-
-class HashMD5: public Hash
-{
-	md5_state_t ctx;
-public:
-	static const int length = 16;
-	void Init();
-	void Update(const byte* buf, int len);
-	void Final();
-	HashMD5():Hash(length, Hash::MD5) {}
-	HashMD5(const byte* p);
-	
-};
-
-class HashTTR: public Hash
-{
-	TT_CONTEXT ctx;
-public:
-	static const int length = 24;
-	void Init();
-	void Update(const byte* buf, int len);
-	void Final();
-	HashTTR():Hash(length, Hash::TTR) {}
-	HashTTR(const byte* p);
-	
-};
-
-class HashBP: public Hash
-{
-	HashSHA1 sha1;
-	HashTTR ttr;
-public:
-	static const int length = 44;
-	void Init();
-	void Update(const byte* buf, int len);
-	void Final();
-	void Set(const HashSHA1& h1, const HashTTR& h2);
-	HashBP():Hash(length, Hash::BP) {}
-	HashBP(const byte* p);
-	HashBP(const HashSHA1& hsha1, const HashTTR& httr):Hash(length, Hash::BP)
-	{ 
-		Set(hsha1, httr); 
-	}
-	
-};
-*/
 byte HexToByte(char c);
 std::string BinToHex(const byte* buf, int len);
 std::string BinToBase32(const byte* buf, int len);

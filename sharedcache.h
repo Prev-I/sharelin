@@ -34,9 +34,9 @@ using namespace boost::multi_index;
 
 class QueryHashTable;
 
-struct FileInfo {
-	FileInfo(): size(0), hashed(0), hits(0), requests(0) {}
-	std::string fullname;
+struct SharedFile {
+	SharedFile(): size(0), hashed(0), hits(0), requests(0) {}
+	std::string name;
 	int64 size;
 	uint32 hashed;
 	uint hits;
@@ -50,7 +50,7 @@ struct FileInfo {
 };
 
 struct key_id{};
-struct key_fullname{};
+struct key_name{};
 struct key_sha1{};
 struct key_md5{};
 struct key_ed2k{};
@@ -61,31 +61,31 @@ struct key_hits{};
 struct key_requests{};
 
 typedef multi_index_container<
-	FileInfo, indexed_by<
+	SharedFile, indexed_by<
 		ordered_unique<
-			tag<key_fullname>, BOOST_MULTI_INDEX_MEMBER(FileInfo, std::string, fullname)>,
+			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(SharedFile, std::string, name)>,
 		ordered_non_unique<
-			tag<key_sha1>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashSHA1, sha1)>,
+			tag<key_sha1>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashSHA1, sha1)>,
 		ordered_non_unique<
-			tag<key_md5>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashMD5, md5)>,
+			tag<key_md5>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashMD5, md5)>,
 		ordered_non_unique<
-			tag<key_ed2k>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashED2K, ed2k)>,
+			tag<key_ed2k>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashED2K, ed2k)>,
 		ordered_non_unique<
-			tag<key_ttr>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashTTR, ttr)>,
+			tag<key_ttr>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashTTR, ttr)>,
 		ordered_non_unique<
-			tag<key_bp>, BOOST_MULTI_INDEX_MEMBER(FileInfo, HashBP, bp)> >
+			tag<key_bp>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashBP, bp)> >
 > files_set;
 
 typedef multi_index_container<
-	FileInfo, indexed_by<
+	SharedFile, indexed_by<
 		ordered_unique<
-			tag<key_fullname>, BOOST_MULTI_INDEX_MEMBER(FileInfo, std::string, fullname)>,
+			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(SharedFile, std::string, name)>,
 		ordered_non_unique<
-			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(FileInfo, int64, size), std::greater<int64> >,
+			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(SharedFile, int64, size), std::greater<int64> >,
 		ordered_non_unique<
-			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(FileInfo, uint, hits), std::greater<uint> >,
+			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint, hits), std::greater<uint> >,
 		ordered_non_unique<
-			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(FileInfo, uint, requests), std::greater<uint> >
+			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint, requests), std::greater<uint> >
 	>
 > UserShare;
 		
@@ -100,17 +100,17 @@ class SharedCache {
 	
 public:
 	SharedCache();
-	bool FindByHash( const HashSHA1& sha1, FileInfo& fi ) const;
-	bool FindByHash( const HashMD5& md5, FileInfo& fi ) const;
-	bool FindByHash( const HashED2K& ed2k, FileInfo& fi ) const;
-	bool FindByHash( const HashTTR& ttr, FileInfo& fi ) const;
-	bool FindByHash( const HashBP& bp, FileInfo& fi ) const;
-	void Find(const std::string& dn, std::vector <FileInfo>& results);
+	bool FindByHash( const HashSHA1& sha1, SharedFile& fi ) const;
+	bool FindByHash( const HashMD5& md5, SharedFile& fi ) const;
+	bool FindByHash( const HashED2K& ed2k, SharedFile& fi ) const;
+	bool FindByHash( const HashTTR& ttr, SharedFile& fi ) const;
+	bool FindByHash( const HashBP& bp, SharedFile& fi ) const;
+	void Find(const std::string& dn, std::vector <SharedFile>& results);
 	
 	bool GetToHash(std::string& filename);
 	void Load();
 	void GetFileNames(std::set<std::string>& filenames);
-	void Add(FileInfo fi);
+	void Add(SharedFile fi);
 	void Add(const std::string& file_name);
 	int Count() const;
 	uint32 Size() const; //KB
@@ -118,7 +118,7 @@ public:
 	void Show();
 	void BuildQueryHash(QueryHashTable& qh);
 	void Save();
-	void RemoveByName(const std::string& fullname);
+	void RemoveByName(const std::string& name);
 	void IncreaseHits(const std::string& name);
 	void IncreaseRequests(const std::string& name);
 	UserShare GetUserShare();

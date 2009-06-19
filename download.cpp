@@ -90,10 +90,10 @@ bool Download::Create(const DownloadRequest& rq)
 		AddSource(i->first, i->second);
 	
 	//Selecting name
-	if(!sha1.Empty()) file_name = "sha1_" + sha1.GetBase32();
-	else if(!ttr.Empty()) file_name = "ttr_" + ttr.GetBase32();
-	else if(!ed2k.Empty()) file_name = "ed2k_" + ed2k.GetHex();
-	else if(!md5.Empty()) file_name = "md5_" + md5.GetHex();
+	if(!sha1.Empty()) file_name = "sha1_" + sha1.ToBase32();
+	else if(!ttr.Empty()) file_name = "ttr_" + ttr.ToBase32();
+	else if(!ed2k.Empty()) file_name = "ed2k_" + ed2k.ToHex();
+	else if(!md5.Empty()) file_name = "md5_" + md5.ToHex();
 	else return false;
 	
 	if(base_name.empty()) base_name = file_name;
@@ -127,10 +127,10 @@ bool Download::Load(const std::string& fname)
 	//	verbose.Print("FileMap
 	file_name = fname;
 	
-	if(fname.find("sha1_") == 0) sha1.SetFromBase32(fname.substr(5));
-	else if(fname.find("md5_") == 0) md5.SetFromBase32(fname.substr(4));
-	else if(fname.find("ttr_") == 0) ttr.SetFromBase32(fname.substr(4));
-	else if(fname.find("ed2k_") == 0) ed2k.SetFromHex(fname.substr(5));
+	if(fname.find("sha1_") == 0) sha1.FromBase32(fname.substr(5));
+	else if(fname.find("md5_") == 0) md5.FromBase32(fname.substr(4));
+	else if(fname.find("ttr_") == 0) ttr.FromBase32(fname.substr(4));
+	else if(fname.find("ed2k_") == 0) ed2k.FromHex(fname.substr(5));
 	
 	std::string inf_path_name = settings.general.incomplete_folder + "/inf/" + fname;	
 	if( IsFileExists(inf_path_name + ".inf") ) {
@@ -141,13 +141,13 @@ bool Download::Load(const std::string& fname)
 			s=Trim(s);
 			if(s.empty()) continue;
 			else if(s.find("sha1:") == 0 && s.size() == 37) 
-				sha1.SetFromHex(s.substr(4));
+				sha1.FromHex(s.substr(4));
 			else if(s.find("md5:") == 0 && s.size() == 36) 
-				md5.SetFromHex(s.substr(4));
+				md5.FromHex(s.substr(4));
 			else if(s.find("ed2k:") == 0 && s.size() == 37) 
-				ed2k.SetFromHex(s.substr(5));
+				ed2k.FromHex(s.substr(5));
 			else if(s.find("ttr:") == 0 && s.size() == 52) 
-				ttr.SetFromHex(s.substr(4));
+				ttr.FromHex(s.substr(4));
 			else if(s.find("name:") == 0)
 				AddName(s.substr(5));
 			else if(s.find("src:") == 0)
@@ -205,7 +205,7 @@ HashED2K Download::GetED2K()
 void Download::Start()
 {
 	verb.bas << "Starting download of: " + file_name << verb.flush;
-	//verbose.Print("SHA1: " + sha1.GetBase32());
+	//verbose.Print("SHA1: " + sha1.ToBase32());
 	verb.bas << "Names: " << itos(names.size()) << verb.flush;
 	verb.bas << "Sources: " << itos(sources.size()) << verb.flush;
 	search_active = false;
@@ -365,10 +365,10 @@ void Download::UpdateDownloaders()
 				mx_data.Unlock();
 			
 				if(dl.file_uri.empty()) {
-					if(!sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.GetBase32();
-					else if(!ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.GetBase32();
-					else if(!md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.GetHex();
-					else if(!ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.GetHex();
+					if(!sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.ToBase32();
+					else if(!ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.ToBase32();
+					else if(!md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.ToHex();
+					else if(!ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.ToHex();
 				}
 			}
 				
@@ -693,10 +693,10 @@ bool Download::Save()
 	std::ofstream f(DownloadInfoName(file_name + ".inf").c_str());
 	if(!f.good()) return false;
 	if(status == PAUSE) f << "status: suspended" << std::endl;
-	if(!sha1.Empty()) f << "sha1:" << sha1.GetHex() << std::endl;
-	if(!md5.Empty()) f << "md5:" << md5.GetHex() << std::endl;
-	if(!ttr.Empty()) f << "ttr:" << ttr.GetHex() << std::endl;
-	if(!ed2k.Empty()) f << "ed2k:" << ed2k.GetHex() << std::endl;
+	if(!sha1.Empty()) f << "sha1:" << sha1.ToHex() << std::endl;
+	if(!md5.Empty()) f << "md5:" << md5.ToHex() << std::endl;
+	if(!ttr.Empty()) f << "ttr:" << ttr.ToHex() << std::endl;
+	if(!ed2k.Empty()) f << "ed2k:" << ed2k.ToHex() << std::endl;
 		
 	if(!base_name.empty())
 		f << "pname:" << base_name << std::endl;

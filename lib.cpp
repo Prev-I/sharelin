@@ -110,12 +110,12 @@ bool Hasher::HashCache()
 		}
 		p_lib->mx_cache.Unlock();
 		
-		FileInfo fi;
-		fi.fullname = fname;
+		SharedFile fi;
+		fi.name = fname;
 		verb.bas << "Hashing: " << fname << verb.flush;
 		time_t tm_start = time(0);
 		
-		if(HashFile(fi.fullname.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
+		if(HashFile(fi.name.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
 			time_t tm_delay = time(0) - tm_start;
 			if(tm_delay == 0) tm_delay = 1;
 			verb.bas << "Hashing of " << fname << " finished. Rate: " << 
@@ -195,37 +195,37 @@ void Lib::Start()
 	p_hasher->Start(Hasher::FULL_SCAN);
 }
 
-bool Lib::GetByHash(const HashSHA1& hash, FileInfo& fi) const
+bool Lib::GetByHash(const HashSHA1& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool Lib::GetByHash(const HashMD5& hash, FileInfo& fi) const
+bool Lib::GetByHash(const HashMD5& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool Lib::GetByHash(const HashTTR& hash, FileInfo& fi) const
+bool Lib::GetByHash(const HashTTR& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool Lib::GetByHash(const HashED2K& hash, FileInfo& fi) const
+bool Lib::GetByHash(const HashED2K& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool Lib::GetByHash(const HashBP& hash, FileInfo& fi) const
+bool Lib::GetByHash(const HashBP& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool Lib::UrnSearch(const HashSet& urns, FileInfo& fi)
+bool Lib::UrnSearch(const HashSet& urns, SharedFile& fi)
 {
 	if(!urns.sha1.Empty()) 
 		if(p_cache->FindByHash(urns.sha1, fi)) return true;
@@ -247,7 +247,7 @@ bool Lib::UrnSearch(const HashSet& urns, FileInfo& fi)
 }
 
 
-QueryHit MakeHit(const FileInfo& fi, byte interest)
+QueryHit MakeHit(const SharedFile& fi, byte interest)
 {
 	QueryHit hit;
 	hit.available = true;
@@ -292,9 +292,9 @@ void Lib::Tic()
 	MLock lock(mx_cache);
 	if( !(q2.urns.sha1.Empty() && q2.urns.md5.Empty() && q2.urns.ttr.Empty() && q2.urns.bp.Empty() && q2.urns.ed2k.Empty() ) ){
 //		std::cout << "." << std::flush;
-		FileInfo fi;
+		SharedFile fi;
 		if(UrnSearch(q2.urns, fi)) {
-			verb.bas << "URN match: " << fi.fullname << verb.flush;
+			verb.bas << "URN match: " << fi.name << verb.flush;
 			hits.push_back(MakeHit(fi, q2.interest));
 			return;
 		}
@@ -304,7 +304,7 @@ void Lib::Tic()
 		ExtractKeywords(ToLower(q2.dn), keywords);
 //		std::cout << "*" << std::flush;
 		
-		std::vector<FileInfo> results;
+		std::vector<SharedFile> results;
 		p_cache->FindByKeywords(keywords, results);
 		
 		//if(results.size() > 100) verb.Fixme("Too many results on DN: " + q2.dn);
@@ -359,17 +359,17 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		}
 	}
 	//if(!dname.empty()) std::cout << dname << std::endl;
-	std::vector<FileInfo> hits;
+	std::vector<SharedFile> hits;
 	
 	mx_cache.Lock();
 	if(urn_present) {
-		FileInfo fi;
+		SharedFile fi;
 		if(UrnSearch(hash_set, fi)) {
 			hits.push_back(fi);
-			verb.bas << "URN match: " << fi.fullname;
-			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.GetBase32() << ")";
+			verb.bas << "URN match: " << fi.name;
+			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.ToBase32() << ")";
 			verb.bas << verb.flush;
-			p_cache->IncreaseHits(fi.fullname);
+			p_cache->IncreaseHits(fi.name);
 		}
 	} else {
 		p_cache->Find(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
@@ -403,7 +403,7 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	for(uint i = 0; i < hits.size(); i++) {
 		G2Packet::iterator child_h = qh.AddPacket(G2_PACKET_H);
 		
-		FileInfo& hit = hits[i];
+		SharedFile& hit = hits[i];
 		
 		if(hit.bp.Empty() && !hit.sha1.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);

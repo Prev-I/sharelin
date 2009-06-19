@@ -85,28 +85,28 @@ class Lib {
 	std::set <FileRequest> unique_requests;
 
 protected:
-	bool UrnSearch(const HashSet& urns, FileInfo& fi);
+	bool UrnSearch(const HashSet& urns, SharedFile& fi);
 	
 
 public:
-	template <typename T> bool RequestFile(const T& hash, FileInfo& fi, uint32 ip)
+	template <typename T> bool RequestFile(const T& hash, SharedFile& fi, uint32 ip)
 	{
 		MLock lock(mx_cache);
 	
 		if(!hash.Empty() && p_cache->FindByHash(hash, fi) ) {
 			std::pair< std::set<FileRequest>::iterator, bool > i;
-			i = unique_requests.insert(FileRequest(fi.fullname, ip));
-			if(i.second) p_cache->IncreaseRequests( fi.fullname );
+			i = unique_requests.insert(FileRequest(fi.name, ip));
+			if(i.second) p_cache->IncreaseRequests( fi.name );
 			return true;
 		}
 	
 		return false;
 	}
-	bool GetByHash(const HashSHA1& hash, FileInfo& fi) const; //for uploaders
-	bool GetByHash(const HashMD5& hash, FileInfo& fi) const; //for uploaders
-	bool GetByHash(const HashTTR& hash, FileInfo& fi) const; //for uploaders
-	bool GetByHash(const HashBP& hash, FileInfo& fi) const; //for uploaders
-	bool GetByHash(const HashED2K& hash, FileInfo& fi) const; //for uploaders
+	bool GetByHash(const HashSHA1& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const HashMD5& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const HashTTR& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const HashBP& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const HashED2K& hash, SharedFile& fi) const; //for uploaders
 	void Start();
 	Lib();
 	void OnSearch(const G2Packet& packet, RequestSender* p_sender);
@@ -119,6 +119,6 @@ public:
 
 	
 };
-QueryHit MakeHit(const FileInfo& fi, byte interest);
+QueryHit MakeHit(const SharedFile& fi, byte interest);
 
 #endif //LIB_H

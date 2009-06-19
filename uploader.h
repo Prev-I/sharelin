@@ -50,7 +50,7 @@ class Uploader: public AsyncSocket {
 	int queue_size;
 	int64 sent_total;
 	AsyncFile* p_file;
-	FileInfo libfile;
+	SharedFile libfile;
 	std::string last_request;
 	std::string header;
 	Mutex mx;

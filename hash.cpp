@@ -71,19 +71,19 @@ Hash::~Hash()
 	if(p_hash) delete[] p_hash; 
 }
 
-std::string Hash::GetHex() const
+std::string Hash::ToHex() const
 {
 	assert(p_hash);
 	return BinToHex(p_hash, size);
 }
 
-std::string Hash::GetBase32() const
+std::string Hash::ToBase32() const
 {
 	assert(p_hash);
 	return BinToBase32(p_hash, size);
 }
 
-bool Hash::SetFromHex(const std::string& hex)
+bool Hash::FromHex(const std::string& hex)
 {
 	if(hex.size() != size * 2) return false;
 	
@@ -100,7 +100,7 @@ bool Hash::SetFromHex(const std::string& hex)
 	return true;
 }
 
-bool Hash::SetFromBase32(const std::string& base32)
+bool Hash::FromBase32(const std::string& base32)
 {
 	if( !p_hash ) p_hash = new byte[size];
 
@@ -191,21 +191,10 @@ int HashED2K::Size()
 	return 16;
 }
 
-HashSHA1::HashSHA1(const byte* p_hash):Hash(p_hash, Size())
-{
-}
-
-HashMD5::HashMD5(const byte* p_hash):Hash(p_hash, Size())
-{
-}
-
-HashTTR::HashTTR(const byte* p_hash):Hash(p_hash, Size())
-{
-}
-
-HashED2K::HashED2K(const byte* p_hash):Hash(p_hash, Size())
-{
-}
+HashSHA1::HashSHA1(const byte* p_hash):Hash(p_hash, Size()) {}
+HashMD5::HashMD5(const byte* p_hash):Hash(p_hash, Size()) {}
+HashTTR::HashTTR(const byte* p_hash):Hash(p_hash, Size()) {}
+HashED2K::HashED2K(const byte* p_hash):Hash(p_hash, Size()) {}
 
 HashBP::HashBP(const HashSHA1& sha1, const HashTTR& ttr):Hash(Size())
 {
@@ -213,29 +202,29 @@ HashBP::HashBP(const HashSHA1& sha1, const HashTTR& ttr):Hash(Size())
 		Set(sha1, ttr);
 }
 
-HashSHA1::HashSHA1(const std::string& str): Hash(Size())
+HashSHA1::HashSHA1(const std::string& str): Hash(Size()) 
 {
-	SetFromBase32(str);
+	FromBase32(str);
 }
 
 HashMD5::HashMD5(const std::string& str): Hash(Size())
 {
-	SetFromHex(str);
+	FromHex(str);
 }
 
 HashTTR::HashTTR(const std::string& str): Hash(Size())
 {
-	SetFromBase32(str);
+	FromBase32(str);
 }
 
 HashED2K::HashED2K(const std::string& str): Hash(Size())
 {
-	SetFromHex(str);
+	FromHex(str);
 }
 
 HashBP::HashBP(const std::string& str): Hash(Size())
 {
-	SetFromBase32(str);
+	FromBase32(str);
 }
 
 void HashBP::Set(const HashSHA1& sha1, const HashTTR& ttr)
@@ -268,14 +257,14 @@ HashBP::HashBP(const byte* p_hash):Hash(p_hash, Size())
 	Hash::Set(p_hash);
 }
 	
-std::string HashBP::GetBase32() const {
+std::string HashBP::ToBase32() const {
 	const byte* p = Get();
 	HashSHA1 sha1(p);
 	HashTTR ttr(p + 20);
-	return sha1.GetBase32() + "." + ttr.GetBase32();
+	return sha1.ToBase32() + "." + ttr.ToBase32();
 }
 
-bool HashBP::SetFromBase32(const std::string& base32) 
+bool HashBP::FromBase32(const std::string& base32) 
 {
 	//54E3O63PRVRXSAZYF5UIGO5R6JCANDKL.BOK5MVAZRWC3W55TPSRRYC37QWYFCVKNV2JZ4HY
 	if(base32.size() < 72) return false;
@@ -284,7 +273,7 @@ bool HashBP::SetFromBase32(const std::string& base32)
 	else pos_ttr++;
 	HashSHA1 sha1;
 	HashTTR ttr;
-	if( !(sha1.SetFromBase32(base32.substr(0, 32)) && ttr.SetFromBase32(base32.substr(pos_ttr, 39))))
+	if( !(sha1.FromBase32(base32.substr(0, 32)) && ttr.FromBase32(base32.substr(pos_ttr, 39))))
 		return false;
 	Set(sha1, ttr);
 	return true;
