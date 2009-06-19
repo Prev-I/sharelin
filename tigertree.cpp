@@ -57,34 +57,6 @@ bool TigerTree::IsValidRange(int64 offset, int64 length, uint64* p_hash)
 	return 0 == memcmp((byte*)p_hash, (byte*)tree[parent]->hash, 24);
 }
 
-bool TigerTree::IsValidRange(const char* fname, int64 offset, int64 length)
-{
-	int f = open(fname, O_RDONLY);
-	assert(f >= 0);
-	
-	assert(lseek(f, offset, SEEK_SET) >= 0);
-	
-	TT_CONTEXT ctx;
-	tt_init(&ctx);
-	char buf[1024];
-	for(int64 i = offset; i < offset + length; i += 1024) {
-		int n = read(f, buf, 1024);
-		assert(n > 0);
-		tt_update(&ctx, (byte*)buf, n);
-	}
-	close(f);
-	uint64 ttr[3];
-	tt_digest(&ctx, (byte*)ttr);
-	//printf("F:"); ShowHex((byte*)ttr, 24, true);
-	int64 parent = (bottom + offset / minimal_range);
-	assert(tree[parent]);
-	return 0 == memcmp((byte*)ttr, (byte*)tree[parent]->hash, 24);
-	//printf("C:"); ShowHex((byte*)tree[parent]->hash, 24, true);
-	
-	//return true;
-	
-}
-
 void TigerTree::Create(uint64 sz, int h)
 {
 	total_blocks = (sz % BLOCK_SIZE) ? sz / BLOCK_SIZE + 1 : sz / BLOCK_SIZE;
@@ -129,6 +101,25 @@ void TigerTree::Create(uint64 sz, int h)
 //		}
 	}
 
+}
+
+void TigerTree::Get(byte*& pack, int& len)
+{
+	if(Empty()) throw tt_empty();
+	
+	int count = 0;
+	for(unsigned int i = 0; i < tree.size(); i++) if(tree[i]) count++;
+	len = count * TIGER_SIZE;
+	pack = new byte[len];
+	
+	byte* p = pack;
+	for(unsigned int i = 0; i < tree.size(); i++) {
+		if(tree[i]) {
+			memcpy(p, tree[i], TIGER_SIZE);
+			p += TIGER_SIZE;
+		}
+	}
+	
 }
 
 TigerTree::TigerTree() 

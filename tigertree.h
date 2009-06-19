@@ -25,6 +25,8 @@
 typedef unsigned long long int uint64;
 typedef long long int int64;
 typedef unsigned char byte;
+	
+struct tt_empty{};
 
 class TigerNode {
 public:
@@ -41,58 +43,34 @@ class TigerTree {
 	int height, nodes;
 	int total_blocks;
 	int minimal_range;
-	//byte leaf[25];
-	//byte node[25];
 	int bottom;
 	void HashNode (uint64* tt, int pos);
 	void UpdateNode(int pos);
 	bool VerifyNode(int pos);
 	void Invalidate(int pos);
-//TigerNode* p_root;
 
 	
 	
 public:
 	TigerTree& operator=(const TigerTree& tt);
-//	enum {VALID, INVALID, UNKNOWN};
 	void AddBlock(const byte* buf, int len, int pos);
 	void Create(uint64 sz, int h);
 	TigerTree();
 	TigerTree(const TigerTree& tt);
 	const byte* Root() const;
-	//byte ValidateRange(const byte*uint64 offset, uint64 length);
 	void SetRoot(const byte* hash);
 	void Set(const byte* p_buf, int len);
+	void Get(byte*& pack, int& len);
 	bool Validate();
 	void Clear();
 	bool Save(const std::string& fname);
 	bool Load(const std::string& fname, int64 file_size);
 	int64 MinimalRange() const;
-	bool IsValidRange(const char* fname, int64 offset, int64 length);
 	bool IsValidRange(int64 offset, int64 length, uint64* p_hash);
 	int Height() const;
 	bool Empty() const;
 	~TigerTree();
 };
 
-/*	
-void BuildNextLayer(TigerNode* p_next_layer, TigerNode* p_current_layer, int current_layer_size) 
-{
-	int i;
-	
-	for(i = 0; i < current_layer_size; i +=2 ) {
-		TreeNode* p_parent = new TreeNode;
-		p_parent->p_left = p_current_layer[i];
-		if(i < current_layer_size - 1)
-			p_parent->p_right = p_current_layer[i+1];
-		else 
-			p_parent->p_right = 0;
-		
-		p_next_layer[i / 2] = p_parent;
-		
-	}
-	
-}
-*/
 #endif //TIGERTREE_H
 

@@ -275,15 +275,6 @@ void Uploader::OnReceive()
 
 }
 
-void Uploader::SendString(const std::string& str)
-{
-	std::stringstream ss(str);
-	std::string line;
-	//while(getline(ss, line)) std::cout << "<< " << line << std::endl;
-	
-	AsyncSocket::SendString(str);
-}
-
 void Uploader::SendGeneralInfo()
 {
 	std::string s; 

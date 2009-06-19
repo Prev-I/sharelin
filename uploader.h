@@ -54,7 +54,6 @@ class Uploader: public AsyncSocket {
 	std::string last_request;
 	std::string header;
 	Mutex mx;
-	void SendString(const std::string& str);
 	
 protected:
 	void Reply(reply_t r);
