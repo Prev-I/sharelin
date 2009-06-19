@@ -17,17 +17,6 @@ bool TranslateLink(std::string link, DownloadRequest& req)
 	return false;
 }
 
-/*bool Link::FromString(std::string url)
-{
-	std::cout << "ENCODED: " << url << std::endl;
-	url = DecodeURL(url);
-	std::cout << "DECODED: " << url << std::endl;
-	if(ToLower(url).find("ed2k://") == 0) return FromStringEd2k(url);
-	else if (ToLower(url).find("magnet:?") == 0) return FromStringMagnet(url);
-	
-	return false;
-}*/
-
 bool FromEd2k(const std::string& str, DownloadRequest& req)
 {
 	if(!LeftMatchNoCase(str, "ed2k://|file|") ) return false;
@@ -46,16 +35,6 @@ bool FromEd2k(const std::string& str, DownloadRequest& req)
 	
 	return true;
 }
-
-/*void Link::AddSource(const address4& addr)
-{
-	sources.push_back(addr);
-}
-
-std::vector <address4> Link::GetSources() const
-{
-	return sources;
-}*/
 
 bool FromMagnet(const std::string& str, DownloadRequest& req)
 {
