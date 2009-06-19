@@ -30,7 +30,7 @@
 #include "verbose.h"
 #include "webtemplate.h"
 #include "link.h"
-#include "lib.h"
+#include "sharemanager.h"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -40,7 +40,7 @@ extern UploadManager upload_manager;
 extern SearchManager search_manager;
 extern TrafManager traf_manager;
 extern bool shutdown;
-extern Lib lib;
+extern ShareManager share_manager;
 extern std::string sharelin_full_name;
 
 
@@ -394,7 +394,7 @@ std::string HtmlIncoming()
 std::string HtmlShare()
 {
 	Template tpl( "share.tpl" );
-	UserShare sh = lib.GetUserShare();
+	UserShare sh = share_manager.GetUserShare();
 	UserShare::index_iterator<key_requests>::type i;
 	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
 		tpl.Add( "name", i->RelativeName() );

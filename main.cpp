@@ -20,7 +20,7 @@
 #include "settings.h"
 #include "statistics.h"
 #include "verbose.h"
-#include "lib.h"
+#include "sharemanager.h"
 #include "netmanager.h"
 #include "hubcache.h"
 #include "downloadmanager.h"
@@ -44,7 +44,7 @@ DownloadManager download_manager;
 NetManager net_manager;
 SearchManager search_manager;
 Gatekeeper gatekeeper;
-Lib lib;
+ShareManager share_manager;
 TrafManager traf_manager;
 UploadManager upload_manager;
 WebUI webui;
@@ -164,9 +164,9 @@ int Run()
 	verb.bas << "Starting hub cache" << verb.flush;
 	hub_cache.Start();
 	
-	verb.bas << "Starting file lib" << verb.flush;
-	lib.Start();
-	local_node_info.lib_status = lib.Status();
+	verb.bas << "Starting share manager" << verb.flush;
+	share_manager.Start();
+	local_node_info.lib_status = share_manager.Status();
 	
 	verb.bas << "Starting net manager" << verb.flush;
 	net_manager.Start();
@@ -206,7 +206,7 @@ int Run()
 		search_manager.Tic();
 		upload_manager.Tic();
 		gatekeeper.Tic();
-		lib.Tic();
+		share_manager.Tic();
 		hub_cache.Tic();
 		webui.Tic();
 		traf_manager.Tic();

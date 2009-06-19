@@ -22,12 +22,10 @@
 #include "verbose.h"
 #include "g2node.h"
 #include "hubcache.h"
-#include "lib.h"
 #include "netmanager.h"
 #include "searchmanager.h"
 #include "netmanager.h"
 
-extern Lib lib;
 extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;

@@ -20,11 +20,11 @@
 #include "uploader.h"
 #include "statistics.h"
 #include "trafmanager.h"
-#include "lib.h"
+#include "sharemanager.h"
 #include "verbose.h"
 #include <sstream>
 
-extern Lib lib;
+extern ShareManager share_manager;
 extern TrafManager traf_manager;
 extern Settings settings;
 extern Statistics statistics;
@@ -89,12 +89,12 @@ void Uploader::OnRequest()
 			}
 			stream_line.str(request.substr(request.find(':') + 1));
 			if(getline(stream_line, object_type, ':') && stream_line >> object) {
-				if(object_type == "sha1") good = lib.RequestFile(HashSHA1(object), libfile, GetHostIp());
-				else if (object_type == "ttr") good = lib.RequestFile(HashTTR(object), libfile, GetHostIp());
-				else if (object_type == "ttr" || object_type == "tiger") good = lib.RequestFile(HashTTR(object), libfile, GetHostIp());
-				else if (object_type == "md5") good = lib.RequestFile(HashMD5(object), libfile, GetHostIp());
-				else if (object_type == "ed2k") good = lib.RequestFile(HashED2K(object), libfile, GetHostIp());
-				else if (object_type == "bp" || object_type == "bitprint") good = lib.RequestFile(HashBP(object), libfile, GetHostIp());
+				if(object_type == "sha1") good = share_manager.RequestFile(HashSHA1(object), libfile, GetHostIp());
+				else if (object_type == "ttr") good = share_manager.RequestFile(HashTTR(object), libfile, GetHostIp());
+				else if (object_type == "ttr" || object_type == "tiger") good = share_manager.RequestFile(HashTTR(object), libfile, GetHostIp());
+				else if (object_type == "md5") good = share_manager.RequestFile(HashMD5(object), libfile, GetHostIp());
+				else if (object_type == "ed2k") good = share_manager.RequestFile(HashED2K(object), libfile, GetHostIp());
+				else if (object_type == "bp" || object_type == "bitprint") good = share_manager.RequestFile(HashBP(object), libfile, GetHostIp());
 				
 				if(!good) {
 					Close(REPLY_NOT_FOUND);

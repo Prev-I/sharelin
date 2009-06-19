@@ -21,17 +21,16 @@
 #include "misc.h"
 #include "types.h"
 #include "transceiver.h"
-#include "lib.h"
+#include "sharemanager.h"
 #include "hubcache.h"
 #include "searchmanager.h"
 #include "settings.h"
 #include "verbose.h"
 #include "hubcache.h"
 #include "gatekeeper.h"
-#include "lib.h"
 
 
-extern Lib lib;
+extern ShareManager share_manager;
 extern NodeInfo local_node_info;
 extern Settings settings;
 extern HubCache hub_cache;
@@ -472,7 +471,7 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			OnPacketPO(packet, p_sender);
 			break;
 		case G2_PACKET_Q2:
-			lib.OnSearch(packet, p_sender);
+			share_manager.OnSearch(packet, p_sender);
 			break;
 		case G2_PACKET_QH2:
 			search_manager.OnQueryHit(packet);

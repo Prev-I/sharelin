@@ -21,10 +21,8 @@
 #include "thread.h"
 #include "asyncsocket.h"
 #include "asyncfile.h"
-#include "lib.h"
+#include "sharedcache.h"
 #include "types.h"
-
-class Lib;
 
 class Uploader: public AsyncSocket {
 	enum Method {GET, HEAD} method;
