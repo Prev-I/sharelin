@@ -30,6 +30,29 @@ extern NodeInfo local_node_info;
 
 const time_t PERIOD_SAVE = 10 * 60; //10 mins
 
+class Hasher: public Thread {
+	int task;
+	int delay;
+	Lib* p_lib;
+	uint32 finished;
+	
+	void Run(); //thread
+	bool SyncFiles();
+	bool HashCache();
+	void UpdateLib();
+	
+	
+public:
+	enum task_t {FULL_SCAN, SYNC_FILES};
+	
+	enum speed_t {FAST = 0, NORMAL = 250, SLOW = 500};
+	void Shutdown();
+	Hasher(Lib* p);
+	void Stop();
+	void Start(int t);
+	uint32 Finished();
+};
+
 uint32 Hasher::Finished()
 {
 	return finished;
@@ -453,39 +476,10 @@ void Lib::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	else net_manager.UdpSend(qh, return_address);
 }
 
-std::string LibItem::FullName() const
-{
-	return path;
-}
-
 UserShare Lib::GetUserShare()
 {
 	MLock lock( mx_cache );
 	return p_cache->GetUserShare();
-}
-
-std::string LibItem::Name() const
-{
-	std::string::size_type pos = path.find_last_of('/');
-	if(pos == std::string::npos) return path;
-	return path.substr(pos + 1);
-}
-
-QueryHit LibItem::Hit(byte interest) const{
-	QueryHit hit;
-	hit.available = true;
-	hit.size = size;//Size();
-	hit.group = 0;
-	hit.partial = false;
-	//if(interest & Interest::DN) 
-		hit.dn = Name();
-	hit.sha1 = sha1;
-	hit.md5 = md5;
-	hit.ttr = ttr;
-	hit.bp = bp;
-	hit.ed2k = ed2k;
-	return hit;
-
 }
 
 void Lib::UpdateQHT(G2Node* p_node)

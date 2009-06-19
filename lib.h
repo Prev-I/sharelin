@@ -27,47 +27,7 @@
 
 class Lib;
 class G2Node;
-
-class LibItem{
-public:
-	int64 size;
-	uint32 hashed_time;
-
-	std::string path;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashBP bp;
-	HashED2K ed2k;
-	std::string FullName() const;
-	std::string Name() const;
-	QueryHit Hit(byte ineterst = 0xff) const;
-	
-};
-
-class Hasher: public Thread {
-	int task;
-	int delay;
-	Lib* p_lib;
-	uint32 finished;
-	
-	void Run(); //thread
-	bool SyncFiles();
-	bool HashCache();
-	void UpdateLib();
-	
-	
-public:
-	enum task_t {FULL_SCAN, SYNC_FILES};
-	
-	enum speed_t {FAST = 0, NORMAL = 250, SLOW = 500};
-	void Shutdown();
-	Hasher(Lib* p);
-	void Stop();
-	void Start(int t);
-	uint32 Finished();
-};
-
+class Hasher;
 
 class Lib {
 	friend class Hasher;

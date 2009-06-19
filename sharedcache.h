@@ -51,6 +51,7 @@ struct SharedFile {
 
 struct key_id{};
 struct key_name{};
+struct key_hashed{};
 struct key_sha1{};
 struct key_md5{};
 struct key_ed2k{};
@@ -64,6 +65,8 @@ typedef multi_index_container<
 	SharedFile, indexed_by<
 		ordered_unique<
 			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(SharedFile, std::string, name)>,
+		ordered_non_unique<
+			tag<key_hashed>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint32, hashed)>,
 		ordered_non_unique<
 			tag<key_sha1>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashSHA1, sha1)>,
 		ordered_non_unique<
