@@ -61,14 +61,14 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				verb.SetLevel(rq.GetInt(ui::key_verb));
 	}
 	else if (cmd == ui::key_statistics) {
-		SendString("Uptime: " + itos(time(0) - statistics.time_started) + "s\r\n");
-		SendString("Max uptime: " + itos(statistics.max_uptime) + "s\r\n");
-		SendString("Uploaded: " + itos(statistics.upload / 1024) + "Mb\r\n");
-		SendString("Total uploaded: " + itos(statistics.total_upload / 1024) + "Mb\r\n");
-		SendString("Active uploads: " + itos(upload_manager.CountUploads() - upload_manager.QueueSize()) + "\r\n");
-		SendString("Queued uploads: " + itos(upload_manager.QueueSize()) + "\r\n");
-		SendString("Bandwidth in: " + itos(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");
-		SendString("Bandwidth out: " + itos(traf_manager.GetAvrOut() / 1024) + "Kbps\r\n");
+		SendString("Uptime: " + ToString(time(0) - statistics.time_started) + "s\r\n");
+		SendString("Max uptime: " + ToString(statistics.max_uptime) + "s\r\n");
+		SendString("Uploaded: " + ToString(statistics.upload / 1024) + "Mb\r\n");
+		SendString("Total uploaded: " + ToString(statistics.total_upload / 1024) + "Mb\r\n");
+		SendString("Active uploads: " + ToString(upload_manager.CountUploads() - upload_manager.QueueSize()) + "\r\n");
+		SendString("Queued uploads: " + ToString(upload_manager.QueueSize()) + "\r\n");
+		SendString("Bandwidth in: " + ToString(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");
+		SendString("Bandwidth out: " + ToString(traf_manager.GetAvrOut() / 1024) + "Kbps\r\n");
 		
 /*		std::vector<UploadInfo> inf;
 		upload_manager.GetUploadsInfo(inf);
@@ -88,7 +88,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_dn)) {
 			int id = CreateSearch(rq);
 			if(id >= 0) 
-				SendString("Search created. ID: " + itos(id) + "\r\n");
+				SendString("Search created. ID: " + ToString(id) + "\r\n");
 			else
 				SendString("Can't create search\r\n");
 		}
@@ -104,7 +104,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_srch)) {
 			GUID guid;
 			if(search_manager.Remove(rq.GetInt(ui::key_srch)))
-				SendString("Search " + itos(rq.GetInt(ui::key_srch)) + " deleted.\r\n");
+				SendString("Search " + ToString(rq.GetInt(ui::key_srch)) + " deleted.\r\n");
 			else
 				SendString("Can't remove search\r\n");
 		}
@@ -116,7 +116,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		if(rq.Has(ui::key_srch) && rq.Has(ui::key_id)) {
 			uint id = CreateDownload(rq.GetInt(ui::key_srch), rq.GetInt(ui::key_id));
 			if(id >= 0) 
-					SendString("New download created. ID: " + itos(id) + "\r\n");
+					SendString("New download created. ID: " + ToString(id) + "\r\n");
 				else
 					SendString("Can't create download\r\n");
 		}
@@ -129,7 +129,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("G2 neighbors: \r\n");
 			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
-				s += itos(i+1) + ". " + AddrToStr(inf[i].node_info.address) + " ";
+				s += ToString(i+1) + ". " + AddrToStr(inf[i].node_info.address) + " ";
 	
 				if(inf[i].g2mode) s += "connected.";
 				if(inf[i].connecting) s += "connecting.";
@@ -144,13 +144,13 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("Downloads: \r\n");
 			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
-				s += itos(i+1) + ". ";
-				s += "id: " + itos(inf[i].id) + "  ";
+				s += ToString(i+1) + ". ";
+				s += "id: " + ToString(inf[i].id) + "  ";
 				s += "name: " + inf[i].file_name + "  ";
 				s += "size: " + HumanReadable(inf[i].file_size) + "  ";
-				s += "srcs: " + itos(inf[i].downloaders) + "  ";
-				s += "rate: " + itos(inf[i].avr_in/1024) + "kbps" + "  ";
-				s += "done: " + itos(Progress(inf[i].total_chunks - inf[i].missing_chunks, inf[i].total_chunks)) + "%";
+				s += "srcs: " + ToString(inf[i].downloaders) + "  ";
+				s += "rate: " + ToString(inf[i].avr_in/1024) + "kbps" + "  ";
+				s += "done: " + ToString(Progress(inf[i].total_chunks - inf[i].missing_chunks, inf[i].total_chunks)) + "%";
 				s += "\r\n";
 				SendString(s);
 			}
@@ -168,7 +168,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 					SearchesInfo::iterator is;
 					for(is = searches.begin(); is != searches.end(); is++) {
 						std::string s = "   ";
-						s += "ID: " + itos(is->first) + "  ";
+						s += "ID: " + ToString(is->first) + "  ";
 						
 						const SearchDescriptor& descr = is->second.first;
 						const SearchStatus& stat = is->second.second;
@@ -180,11 +180,11 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 						if(descr.max && descr.max != INFINITY) 
 							s += " max: " + HumanReadable(descr.max) + "  ";
 						//			s += "dur: ";
-						//if(stat.active) s += itos(time(0) - stat.time_start);
-						//else s += itos(stat.time_stop - stat.time_start);
+						//if(stat.active) s += ToString(time(0) - stat.time_start);
+						//else s += ToString(stat.time_stop - stat.time_start);
 						//s += "  ";
 						
-						s += "hits: " + itos(stat.hits) + "  ";
+						s += "hits: " + ToString(stat.hits) + "  ";
 									if(stat.active) s += "ACT";
 						else s += "FIN";
 						
@@ -214,10 +214,10 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 						}
 		
 						std::string s = "   ";
-						s += "ID: " + itos(it_max->second[0].id) + "  ";
+						s += "ID: " + ToString(it_max->second[0].id) + "  ";
 						s += "dn: " + it_max->second[0].hit.dn + "  ";
 						s += "size: " + HumanReadable(it_max->second[0].hit.size) + "  ";
-						s += "srcs: " + itos(min);
+						s += "srcs: " + ToString(min);
 						s += "\r\n";
 						
 						SendString(s);
@@ -235,13 +235,13 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("Uploads: \r\n");
 			for(uint i = 0; i < inf.size(); i++) {
 				std::string s = "   ";
-				s += itos(i+1) + ". ";
+				s += ToString(i+1) + ". ";
 				s += "name: " + inf[i].file_name + "  ";
 				if(inf[i].queued)
 					s += "queued  ";
 				else {
 					s += "upld: " + HumanReadable(inf[i].size) + "  ";
-					s += "rate: " + itos(inf[i].avr_out/1024) + "kbps" + "  ";
+					s += "rate: " + ToString(inf[i].avr_out/1024) + "kbps" + "  ";
 				}
 				s += "addr: " + IpToStr(inf[i].ip) + "  ";
 				s += "nick: " + inf[i].nick;
@@ -257,7 +257,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			UploadManager::History::iterator it_hist;
 			for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++, i++) {
 				std::string s = "   ";
-				s += itos(i) + ". ";
+				s += ToString(i) + ". ";
 				s += "name: " + it_hist->file_name + "  ";
 				s += "upld: " + HumanReadable(it_hist->size) + "  ";
 				s += "addr: " + IpToStr(it_hist->ip) + "  ";

@@ -21,16 +21,6 @@
 #include "types.h"
 #include <stdlib.h>
 
-HubInfo::HubInfo()
-{
-	p_gate = 0;
-	timestamp = 0;
-	qkey = 0;
-	qtime = 0;
-	try_after = 0;
-	ordered = 0;
-}
-
 address4::address4(char* s, uint16 p)
 {
 	ip = inet_addr(s);

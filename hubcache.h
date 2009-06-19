@@ -40,7 +40,18 @@ using namespace boost::multi_index;
 };*/
 
 class G2Node;
-class Sharelin;
+
+struct HubInfo {
+	address4 address;
+	GUID guid;
+	uint32 qkey;
+	uint32 qtime;
+	uint32 try_after;
+	uint32 timestamp;
+	G2Node* p_gate;
+	uint32 ordered;
+	HubInfo();
+};
 
 struct key_guid{};
 struct key_address{};

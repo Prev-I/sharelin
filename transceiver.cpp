@@ -38,7 +38,7 @@ bool operator< (const PacketSequence& ps1, const PacketSequence& ps2)
 
 bool UdpTransceiver::Start()
 {
-	verb.bas << "Starting UDP transceiver on port: " << itos(settings.net.listen_port) << verb.flush;
+	verb.bas << "Starting UDP transceiver on port: " << ToString(settings.net.listen_port) << verb.flush;
 	if((skt=socket(PF_INET, SOCK_DGRAM, 0))<0) return false;
 	
 	struct sockaddr_in sa;
@@ -356,7 +356,7 @@ void UdpTransceiver::SenderLoop()
 	//return;
 	Period period_verb(5 * 1000); //5 sec
 	while(true){
-		if(period_verb.Set()) verb.dev << "Transceiver::sender. Packets pending: " << itos(departure_cache.Size()) << verb.flush;
+		if(period_verb.Set()) verb.dev << "Transceiver::sender. Packets pending: " << ToString(departure_cache.Size()) << verb.flush;
 		int timeout = GetMaxOut() / MTU;
 		usleep(timeout);
 		int buf_size = departure_cache.Get(buf, addr);

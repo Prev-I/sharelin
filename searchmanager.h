@@ -27,6 +27,7 @@
 #include "g2packet.h"
 
 class HubCache;
+class G2Node;
 
 struct QueryHit{
 	bool available;

@@ -87,7 +87,7 @@ G2Packet SearchClient::BuildPacket(const address4& addr, uint32 qkey)
 	
 	G2Packet::iterator udp = q2.AddPacket(G2_PACKET_UDP);
 	
-	if(!addr.empty()) {
+	if(!addr.Empty()) {
 		udp->Write32(addr.ip);
 		udp->Write16(addr.port);
 	}

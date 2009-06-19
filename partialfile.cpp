@@ -112,8 +112,8 @@ void PFRequestTigerTreeValidation::ProcessRequest()
 	if(tt.IsValidRange(offset, length, ttr)) {
 		p_partial->OnValidationResult(offset, length, true);
 	} else {
-		verb.bas << "Downloaded range " << itos64(offset) << "-" <<
-				itos64(offset + length - 1) <<
+		verb.bas << "Downloaded range " << ToString(offset) << "-" <<
+				ToString(offset + length - 1) <<
 				" is invalid. Will be redownloaded." << verb.flush;
 		p_partial->OnValidationResult(offset, length, false);
 	}
@@ -416,12 +416,12 @@ bool PartialFile::Open(const std::string& fname, int mode)
 	}
 //	size = AsyncFile::Size();
 	
-	if(IsFileExists(InfPathName() + ".map")) {
+	if(FileExists(InfPathName() + ".map")) {
 		FileMap::Load(InfPathName() + ".map");
 	}
 	else FileMap::Create(Size());
 	
-	if(IsFileExists(InfPathName() + ".tt")) {
+	if(FileExists(InfPathName() + ".tt")) {
 		verb.bas << "Loading tiger tree for " + fname << verb.flush;
 		
 //		p_tiger = new TigerTree;

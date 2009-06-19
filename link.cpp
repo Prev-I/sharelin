@@ -74,7 +74,7 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 			std::string::size_type sep = url.find("/");
 			if(sep != std::string::npos) {
 				address4 addr(url.substr(0, sep));
-				if(!addr.empty() && LeftMatch(url.substr(sep), "/uri-res/N2R?")) 
+				if(!addr.Empty() && LeftMatch(url.substr(sep), "/uri-res/N2R?")) 
 					req.sources[addr] = url.substr(sep);
 				std::cout << "URL2: " << url.substr(sep) << std::endl;
 			}

@@ -31,6 +31,16 @@ extern NodeInfo local_node_info;
 	return h1.Time() > h2.Time();
 }*/
 
+HubInfo::HubInfo()
+{
+	p_gate = 0;
+	timestamp = 0;
+	qkey = 0;
+	qtime = 0;
+	try_after = 0;
+	ordered = 0;
+}
+
 bool HubCache::Save()
 {
 	std::ofstream f("hub_cache");
@@ -72,7 +82,7 @@ bool HubCache::Start()
 			
 	}
 	
-	verb.bas << "Hub cache has " << itos(cache.size()) << " addresses" << verb.flush;
+	verb.bas << "Hub cache has " << ToString(cache.size()) << " addresses" << verb.flush;
 	
 	return true;
 }
@@ -138,7 +148,7 @@ void HubCache::Tic()
 			
 			if(pending_qkeys.find(i->address) == pending_qkeys.end()) {
 				address4 return_address = net_manager.GetReturnAddress();
-				if(!return_address.empty()) {
+				if(!return_address.Empty()) {
 					G2Packet qkr(G2_PACKET_QKR);
 					G2Packet::iterator child = qkr.AddPacket(G2_PACKET_RNA);
 					child->Write32(return_address.ip);

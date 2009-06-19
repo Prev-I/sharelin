@@ -24,6 +24,15 @@
 #include "sharedcache.h"
 #include "types.h"
 
+struct UploadInfo{
+	std::string file_name;
+	int64 size;
+	uint32 ip;
+	int avr_in, avr_out;
+	std::string nick;
+	bool queued;
+};
+
 class Uploader: public AsyncSocket {
 	enum Method {GET, HEAD} method;
 	

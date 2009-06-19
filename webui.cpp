@@ -209,7 +209,7 @@ void WebUIClient::StartTransfer(int code)
 		content_length_out = text_out.size();
 	}
 
-	header += "Content-Length: " + itos64(content_length_out) + "\r\n";
+	header += "Content-Length: " + ToString(content_length_out) + "\r\n";
 	
 	if(keep_alive) { 
 		header += "Connection: Keep-Alive\r\n";

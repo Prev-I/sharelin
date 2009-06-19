@@ -110,7 +110,7 @@ bool IsRemoteUIAllowed(int32 ip)
 std::string Trim(std::string s)
 {
 	const char* p = s.c_str();
-	
+
 	int l = 0;
 	while(*(p + l) && *(p + l) <= 32) l++;
 	
@@ -119,7 +119,7 @@ std::string Trim(std::string s)
 	
 	if(r < l) return std::string();
 	else return s.substr(l, r - l + 1);
-	
+
 /*	l = s.find_first_not_of(' ');
 	if(l != std::string::npos) s.erase(0, l);;
 	r = s.find_last_not_of(' ');
@@ -143,6 +143,7 @@ void DropConnection(int skt)
 	if(s >= 0) 
 		close(s);
 }
+
 
 GUID GenerateGuid()
 {
@@ -176,9 +177,12 @@ std::string AddrToStr(address4 addr){
 	
 }
 
-
 bool IsIP(const char* s) {
-	int len = strlen(s);
+	unsigned int a, b, c, d;
+	int n = sscanf(s, "%u.%u.%u.%u", &a, &b, &c, &d);
+	return n == 4 && a <= 255 && b <= 255 && c <= 255 && d <= 255;
+	
+/*	int len = strlen(s);
 	if(len > 16) return false;
 	char rank[4];
 	for(int i = 0; i < 4; i++) {
@@ -197,9 +201,10 @@ bool IsIP(const char* s) {
 		len -= pos;
 	}
 	return true;
+	*/
 }
 
-bool IsFileExists(const std::string& fname){
+bool FileExists(const std::string& fname){
 	std::fstream f;
 	f.open(fname.c_str(), std::ifstream::in);
 	f.close();
@@ -254,34 +259,19 @@ void FindFiles(const std::string& dir, std::set<std::string>& files, bool recurs
 			FindFiles(name, files, recurs, min_size);
 		}
 		if( S_ISREG(stbuf.st_mode) && stbuf.st_size >= min_size) {
-			if(IsFileExists(name))
+			if(FileExists(name))
 				files.insert(name);
 		}
 	}
 	free(diritems);
 }
 
-std::string itos(int i)	// convert int to string
-{
-	std::stringstream s;
-	s << i;
-	return s.str();
-}
-
-std::string itos64(int64 i)	// convert int to string
-{
-	std::stringstream s;
-	s << i;
-	return s.str();
-}
-
 void SplitStr(const std::string& s, std::vector<std::string>& vec, char c){
 	SplitStr(s, vec, std::string(1, c));
 }
 
-std::string ToUpper(const std::string& str)
+std::string ToUpper(std::string s)
 {
-	std::string s = str;
 	std::transform(s.begin(), s.end(), s.begin(), ::toupper);
 	return s;
 }
@@ -351,7 +341,9 @@ void PrintHex(const byte* buf, int len, bool new_line)
 
 bool IsFloat(std::string s)
 {
-	if(s.empty()) return false;
+	double d;
+	return sscanf(s.c_str(), "%lf", &d) == 1;
+/*	if(s.empty()) return false;
 	std::string::size_type i = 0;
 	if(s[0] == '-'){
 		i++;
@@ -367,12 +359,14 @@ bool IsFloat(std::string s)
 		if(!isdigit(s[i])) return false;
 	}
 	return true;
-	
+*/	
 }
 
 bool IsInt(std::string s)
 {
-	if(s.empty()) return false;
+	int x;
+	return sscanf(s.c_str(), "%d", &x) == 1;
+/*	if(s.empty()) return false;
 	std::string::size_type i = 0;
 	if(s[0] == '-'){
 		i++;
@@ -382,27 +376,33 @@ bool IsInt(std::string s)
 		if(!isdigit(s[i])) return false;
 	}
 	return true;
-
+*/
 }
 
-std::string ToLower(std::string str){ //TODO utf8
-	std::string tmp = str;
-	for(std::string::size_type i = 0; i < tmp.size(); i++) tmp[i] = tolower(tmp[i]);
-	return tmp;
+std::string ToLower(std::string s){ //TODO utf8
+	std::transform(s.begin(), s.end(), s.begin(), ::tolower);
+	return s;
 }
 
 bool IsUInt(std::string s)
 {
-	if(s.empty()) return false;
+	unsigned int x;
+	return sscanf(s.c_str(), "%u", &x) == 1;
+	
+/*	if(s.empty()) return false;
 	std::string::size_type i = 0;
 	for(; i < s.size(); i++){
 		if(!isdigit(s[i])) return false;
 	}
 	return true;
+	*/
 }
 
 bool IsUFloat(std::string s)
 {
+	double d;
+	return sscanf(s.c_str(), "%lf", &d) == 1 && d >= 0;
+/*
 	if(s.empty()) return false;
 	std::string::size_type i = 0;
 	bool dot = false;
@@ -415,6 +415,7 @@ bool IsUFloat(std::string s)
 		if(!isdigit(s[i])) return false;
 	}
 	return true;
+	*/
 }
 
 std::string IpToStr(int ip)
@@ -427,6 +428,9 @@ std::string IpToStr(int ip)
 
 int StrToIp(const std::string& s)
 {
+	if(IsIP(s.c_str())) return inet_addr(s.c_str());
+	else return 0;
+/*	
 	std::vector<std::string> ranks;
 	SplitStr(s, ranks, ".");
 	if(ranks.size() != 4) return 0; // if not 4 ranks
@@ -439,6 +443,7 @@ int StrToIp(const std::string& s)
 		
 	}
 	return inet_addr(s.c_str());
+	*/
 }
 
 std::string BinToHex(const byte* buf, int len)
@@ -458,7 +463,7 @@ std::string BinToHex(const byte* buf, int len)
 std::string BinToBase32(const byte* buf, int len)
 {
 	int sz = len * 8;
-	if(len % 5) sz = sz / 5 +1;
+	if(len % 5) sz = sz / 5 + 1;
 	else sz /=5;
 	
 	char* p = base32_encode(buf, len, 0);
@@ -507,7 +512,7 @@ int HexToBin(const std::string& hex, byte* p)
 int Base32ToBin(const std::string& str, byte* buf)
 {
 	std::string s = str;
-	while(s.size() % 8 != 0) s+="A";
+	while(s.size() % 8 != 0) s += "A";
 	int sz = (s.size() * 5) / 8;
 	char* p = base32_decode(s.c_str(), s.size());
 	if(p == 0) return -1;

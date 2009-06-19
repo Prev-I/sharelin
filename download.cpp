@@ -133,7 +133,7 @@ bool Download::Load(const std::string& fname)
 	else if(fname.find("ed2k_") == 0) ed2k.FromHex(fname.substr(5));
 	
 	std::string inf_path_name = settings.general.incomplete_folder + "/inf/" + fname;	
-	if( IsFileExists(inf_path_name + ".inf") ) {
+	if( FileExists(inf_path_name + ".inf") ) {
 		std::string s;
 		std::ifstream f( (inf_path_name + ".inf").c_str() );
 		while(f) {
@@ -206,8 +206,8 @@ void Download::Start()
 {
 	verb.bas << "Starting download of: " + file_name << verb.flush;
 	//verbose.Print("SHA1: " + sha1.ToBase32());
-	verb.bas << "Names: " << itos(names.size()) << verb.flush;
-	verb.bas << "Sources: " << itos(sources.size()) << verb.flush;
+	verb.bas << "Names: " << ToString(names.size()) << verb.flush;
+	verb.bas << "Sources: " << ToString(sources.size()) << verb.flush;
 	search_active = false;
 	if(status == INIT || status == PAUSE) 
 		SetStatus( p_file->Size() ? ACTIVE : GATHER );
@@ -248,7 +248,7 @@ void Download::ConnectSources()
 		}
 		else i++;
 	}
-	verb.dev << itos(count) << " downloader(s) created" << verb.flush;
+	verb.dev << ToString(count) << " downloader(s) created" << verb.flush;
 }
 
 void Download::AddSource(const SourceHost& src)
@@ -424,11 +424,11 @@ void Download::Tic()
 		
 		case MOVE: {
 			if( !p_file->Moving() ) {
-				if(IsFileExists(DownloadInfoName(file_name) + ".inf"))
+				if(FileExists(DownloadInfoName(file_name) + ".inf"))
 					unlink((DownloadInfoName(file_name) + ".inf").c_str());
-				if(IsFileExists(DownloadInfoName(file_name) + ".tt"))
+				if(FileExists(DownloadInfoName(file_name) + ".tt"))
 					unlink((DownloadInfoName(file_name) + ".tt").c_str());
-				if(IsFileExists(DownloadInfoName(file_name) + ".map"))
+				if(FileExists(DownloadInfoName(file_name) + ".map"))
 					unlink((DownloadInfoName(file_name) + ".map").c_str());
 				p_downloadmgr->AddCompleted(move_name);
 				SetStatus(DONE);
@@ -525,7 +525,7 @@ void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
 		nodes += pwr;
 	}
 	
-	verb.dev << "Got tiger tree. Nodes:" << itos(len/24) << " c_height:" << itos(height) << " c_nodes:" << itos(nodes) << verb.flush;
+	verb.dev << "Got tiger tree. Nodes:" << ToString(len/24) << " c_height:" << ToString(height) << " c_nodes:" << ToString(nodes) << verb.flush;
 	
 	//assert(Size() > 0);
 	
@@ -559,11 +559,11 @@ bool Download::Cancel()
 	if(p_file) p_file->Close();
 	
 	unlink((settings.general.incomplete_folder + "/" + file_name).c_str());
-	if(IsFileExists(DownloadInfoName(file_name) + ".inf"))
+	if(FileExists(DownloadInfoName(file_name) + ".inf"))
 		unlink((DownloadInfoName(file_name) + ".inf").c_str());
-	if(IsFileExists(DownloadInfoName(file_name) + ".tt"))
+	if(FileExists(DownloadInfoName(file_name) + ".tt"))
 		unlink((DownloadInfoName(file_name) + ".tt").c_str());
-	if(IsFileExists(DownloadInfoName(file_name) + ".map"))
+	if(FileExists(DownloadInfoName(file_name) + ".map"))
 		unlink((DownloadInfoName(file_name) + ".map").c_str());
 	
 	status = DONE;

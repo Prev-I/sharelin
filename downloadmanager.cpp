@@ -373,7 +373,7 @@ void DownloadManager::Start()
 
 	
 	}
-	verb.bas << itos(downloads.size()) << " download(s) created." << verb.flush;
+	verb.bas << ToString(downloads.size()) << " download(s) created." << verb.flush;
 		
 }
 

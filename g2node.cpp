@@ -175,7 +175,7 @@ int G2Node::Handshake()
 			std::string s;
 			s += "GNUTELLA CONNECT/0.6\r\n";
 			s += "Listen-IP: " + IpToStr(local_node_info.address.ip) + ":" +
-				itos(local_node_info.address.port) + "\r\n";
+				ToString(local_node_info.address.port) + "\r\n";
 			s += "Remote-IP: " + IpToStr(GetHostIp())+ "\r\n";
 			s += "User-Agent: " + std::string(sharelin_full_name) + "\r\n";
 			s += "Accept: application/x-gnutella2\r\n";
@@ -391,7 +391,7 @@ void G2Node::OnClose(int err)
 			break;
 		
 		default:
-			verb.bas << "Connection to host " << str_ip << " closed with unknown reason: " << itos(err) << verb.flush;
+			verb.bas << "Connection to host " << str_ip << " closed with unknown reason: " << ToString(err) << verb.flush;
 	}
 	
 	Reset();

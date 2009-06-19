@@ -79,7 +79,7 @@ typedef std::multimap <int, SearchResultGroup> ResultGroups;
 
 std::string RankedNumber(int64 x)
 {
-	std::string s = itos64(x);
+	std::string s = ToString(x);
 	std::string ss;
 	for(int i = s.size() - 1, j = 1; i >= 0; i--, j++) {
 		ss.insert(0, 1, s[i]);
@@ -259,17 +259,17 @@ std::string OnCommand(const std::string& scommand)
 				}
 			}
 			
-			return FormatStatus(id > 0 ? "New download created. ID: " + itos(id) : "Can't create download");
+			return FormatStatus(id > 0 ? "New download created. ID: " + ToString(id) : "Can't create download");
 		}
 			
 		if(request.Has(ui::key_stop)) {
 			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
-				return FormatStatus("Can't pause download: " + itos(request.GetInt(ui::key_stop)));
+				return FormatStatus("Can't pause download: " + ToString(request.GetInt(ui::key_stop)));
 		}
 		
 		if(request.Has(ui::key_resume)) {
 			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
-				return FormatStatus("Can't start download: " + itos(request.GetInt(ui::key_resume)));
+				return FormatStatus("Can't start download: " + ToString(request.GetInt(ui::key_resume)));
 		}
 		
 		
@@ -332,14 +332,14 @@ std::string OnCommand(const std::string& scommand)
 			int id = request.GetInt(ui::key_del);
 			GUID guid;
 			if(!search_manager.Remove(id))
-				return FormatStatus("Can't remove search " + itos(id));
+				return FormatStatus("Can't remove search " + ToString(id));
 	
 		}	
 		else if(request.Has(ui::key_stop)) {
 			int id = request.GetInt(ui::key_stop);
 			GUID guid;
 			if(!search_manager.Stop(id))
-				return FormatStatus("Can't stop search " + itos(id));
+				return FormatStatus("Can't stop search " + ToString(id));
 	
 		}
 		
@@ -347,7 +347,7 @@ std::string OnCommand(const std::string& scommand)
 			int id = request.GetInt(ui::key_resume);
 			GUID guid;
 			if(!search_manager.Resume(id))
-				return FormatStatus("Can't resume search " + itos(id));
+				return FormatStatus("Can't resume search " + ToString(id));
 			
 		} 
 		return FormatPage(html + HtmlSearches(), "search", "onload = \"document.search.dn.focus()\"");	
@@ -458,9 +458,9 @@ std::string HtmlDownloads()
 		DownloadInfo inf = downloads_info[i];
 		tpl.Add("download_name", AdaptString(inf.file_name));
 		tpl.Add("download_size", HumanReadable(inf.file_size));
-		tpl.Add("download_rate", itos(inf.avr_in/1024) + "kbps");
+		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
-		tpl.Add("progress", inf.moving ? "Moving" : itos(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)));
+		tpl.Add("progress", inf.moving ? "Moving" : ToString(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)));
 		tpl.Add("download_id", inf.id);
 		tpl.Add("dl_paused", inf.paused);
 		tpl.Add("expanded_download", settings.webui.expanded_downloads);
@@ -513,14 +513,14 @@ std::string HtmlDownloadInfo(uint32 id)
 {
 	DownloadInfoEx inf;
 	if(!download_manager.GetDownloadInfoEx(id, inf)) {
-		return "Can't get info for id: " + itos(id);
+		return "Can't get info for id: " + ToString(id);
 	}
 	
 	Template tpl("dlinfo.tpl");
 	
 	tpl.Add("id", id);
 	tpl.Add("name", inf.file_name);
-	tpl.Add("size", itos64(inf.file_size));
+	tpl.Add("size", ToString(inf.file_size));
 	tpl.Add("hrsize", HumanReadable(inf.file_size));
 	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
 	tpl.Add("downloaders", inf.downloaders);

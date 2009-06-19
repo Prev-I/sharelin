@@ -162,7 +162,7 @@ void Uploader::OnRequest()
 				else Reply(REPLY_PARTIAL);
 				
 				if(method == GET) {
-					verb.adv << "Sending range: " << itos64(offset) << "-" << itos64(offset + length - 1) << " " << 
+					verb.adv << "Sending range: " << ToString(offset) << "-" << ToString(offset + length - 1) << " " << 
 						libfile.RelativeName() << " to " << IpToStr(GetHostIp()) << verb.flush;
 					bw_limit = false;
 					traf_manager.Register(this, SocketType::UPLOAD);
@@ -283,7 +283,7 @@ void Uploader::SendGeneralInfo()
 	if(keep_alive)
 		s += "Connection: Keep-Alive\r\n";
 	s += "Accept-Ranges: bytes\r\n";
-	s += "X-PerHost: " + itos(settings.net.uploads_per_host) + "\r\n";
+	s += "X-PerHost: " + ToString(settings.net.uploads_per_host) + "\r\n";
 	s += "X-Nick: " + settings.general.user_name + "\r\n";
 	s += "X-Features: gnutella2/\r\n";
 	SendString(s);

@@ -114,7 +114,7 @@ void BadLine(int n, std::string msg)
 bool Settings::Load()
 {
 	
-	if(!IsFileExists(config_file.c_str())) {
+	if(!FileExists(config_file.c_str())) {
 		verb.bas << config_file << " not found. It will be created with default settings. You should tweak it manually." << verb.flush;
 		Save(config_file);
 		return true;

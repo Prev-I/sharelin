@@ -25,12 +25,21 @@
 #include "buffer.h"
 /**************************************************************
 Idea of MAKE_NAME and packet-name encoding are from shareaza.
-http://shareaza.sourceforge.com
+http://shareaza.sourceforge.net
 
 sav.
 **************************************************************/
 
 typedef uint64 G2_PACKET;
+
+#define MAKE_NAME(a, b, c, d, e, f, g, h) \
+	(((uint64)(a))) | (((uint64)(b)) << 8) | \
+	(((uint64)(c)) << 16) | (((uint64)(d)) << 24) | \
+	(((uint64)(e)) << 32) | (((uint64)(f)) << 40) | \
+	(((uint64)(g)) << 48) | (((uint64)(h)) << 56)
+
+uint64 STRING_TO_NAME(const std::string& str);
+std::string NAME_TO_STRING(uint64 nm);
 
 const G2_PACKET G2_PACKET_NULL	=		MAKE_NAME(0, 0, 0, 0, 0, 0, 0, 0);
 

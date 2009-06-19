@@ -72,7 +72,7 @@ void Template::Add(const std::string& key, const std::string& value)
 
 void Template::Add(const std::string& key, int value)
 {
-	Add(key, itos(value));
+	Add(key, ToString(value));
 }
 
 void Template::Add(const std::string& key, const Template& tpl)
@@ -186,7 +186,7 @@ std::string Template::Get() const
 				for_buf.clear();
 			}
 			else {
-				out += "Error: nested #foreach. Line: " + itos(i) + '\n';
+				out += "Error: nested #foreach. Line: " + ToString(i) + '\n';
 			}
 		}
 		else if(line == "#endfor") {

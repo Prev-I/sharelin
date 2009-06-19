@@ -319,8 +319,7 @@ Downloader::status_t Downloader::ProcessReply()
 			std::string str_busy = "Host " + AddrToStr(address) + " busy to upload.";
 			if(queued) {
 				status = QUEUED;
-				str_busy += " Waiting in queue " + itos(queue.pos) + 
-						" of " + itos(queue.total);
+				str_busy += " Waiting in queue " + ToString(queue.pos) + " of " + ToString(queue.total);
 				verb.bas << str_busy << verb.flush;
 			}
 			else {
@@ -376,8 +375,8 @@ bool Downloader::BeginRequest()
 		req += "Range: bytes=0-";
 		req += "\r\n";
 	} else if(task == FILE) {
-		std::string srg = "Range: bytes=" + itos64(fragment.Offset()) + "-";
-		if(fragment.Length()) srg += itos64(fragment.Offset() + fragment.Length() - 1);
+		std::string srg = "Range: bytes=" + ToString(fragment.Offset()) + "-";
+		if(fragment.Length()) srg += ToString(fragment.Offset() + fragment.Length() - 1);
 		req += srg;
 		req += "\r\n";
 	}
@@ -385,7 +384,7 @@ bool Downloader::BeginRequest()
 	//req += "Accept: application/dime, application/tigertree-breadthfirst\r\n";
 	//req += "Range: bytes=0-\r\n";
 	req += "User-Agent: Sharelin 0.1.3\r\n";
-	req += "Listen-IP: " + IpToStr(settings.net.listen_ip) + ":" + itos(settings.net.listen_port) + "\r\n";
+	req += "Listen-IP: " + IpToStr(settings.net.listen_ip) + ":" + ToString(settings.net.listen_port) + "\r\n";
 	req += "X-Nick: " + settings.general.user_name + "\r\n";
 	req += "\r\n";
 	
