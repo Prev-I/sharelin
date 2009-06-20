@@ -120,12 +120,6 @@ std::string Trim(std::string s)
 	if(r < l) return std::string();
 	else return s.substr(l, r - l + 1);
 
-/*	l = s.find_first_not_of(' ');
-	if(l != std::string::npos) s.erase(0, l);;
-	r = s.find_last_not_of(' ');
-	if(r != std::string::npos) s = s.erase(r + 1);
-	return s;
-*/	
 }
 
 uint32 AdaptTime(uint32 t, uint32 ts)
@@ -182,26 +176,6 @@ bool IsIP(const char* s) {
 	int n = sscanf(s, "%u.%u.%u.%u", &a, &b, &c, &d);
 	return n == 4 && a <= 255 && b <= 255 && c <= 255 && d <= 255;
 	
-/*	int len = strlen(s);
-	if(len > 16) return false;
-	char rank[4];
-	for(int i = 0; i < 4; i++) {
-		if(len == 0) return false;
-		int pos = 0;
-		while(*(s + pos) != '.' && *(s + pos) != 0) {
-			if( !isdigit(*(s + pos)) ) return false;
-			pos++;
-		}
-		if (pos > 3 || pos == 0) return false;
-		memcpy(rank, s, pos);
-		rank[pos] = 0;
-		int x = atoi(rank);
-		if(x > 255) return false;
-		s += pos + 1;
-		len -= pos;
-	}
-	return true;
-	*/
 }
 
 bool FileExists(const std::string& fname){
@@ -296,10 +270,6 @@ void ExtractKeywords(const std::string& str, std::set<std::string>& keywords)
 		i++;
 		
 	}
-	//sort(vec.begin(), vec.end(), CompareNames);
-	//if(vec.size() > 0)
-	//	if(vec[0].size() < 3)
-	//		vec.clear();
 	delete[] buf;
 	if(max_len < 3) keywords.clear();
 }
@@ -343,40 +313,12 @@ bool IsFloat(std::string s)
 {
 	double d;
 	return sscanf(s.c_str(), "%lf", &d) == 1;
-/*	if(s.empty()) return false;
-	std::string::size_type i = 0;
-	if(s[0] == '-'){
-		i++;
-		if(s.size() == 1) return false;
-	}
-	bool dot = false;
-	for(; i < s.size(); i++){
-		if(s[i] == '.'){
-			if(dot || i == s.size() - 1) return false;
-			dot = true;
-			continue;
-		}
-		if(!isdigit(s[i])) return false;
-	}
-	return true;
-*/	
 }
 
 bool IsInt(std::string s)
 {
 	int x;
 	return sscanf(s.c_str(), "%d", &x) == 1;
-/*	if(s.empty()) return false;
-	std::string::size_type i = 0;
-	if(s[0] == '-'){
-		i++;
-		if(s.size() == 1) return false;
-	}
-	for(; i < s.size(); i++){
-		if(!isdigit(s[i])) return false;
-	}
-	return true;
-*/
 }
 
 std::string ToLower(std::string s){ //TODO utf8
@@ -389,33 +331,12 @@ bool IsUInt(std::string s)
 	unsigned int x;
 	return sscanf(s.c_str(), "%u", &x) == 1;
 	
-/*	if(s.empty()) return false;
-	std::string::size_type i = 0;
-	for(; i < s.size(); i++){
-		if(!isdigit(s[i])) return false;
-	}
-	return true;
-	*/
 }
 
 bool IsUFloat(std::string s)
 {
 	double d;
 	return sscanf(s.c_str(), "%lf", &d) == 1 && d >= 0;
-/*
-	if(s.empty()) return false;
-	std::string::size_type i = 0;
-	bool dot = false;
-	for(; i < s.size(); i++){
-		if(s[i] == '.'){
-			if(dot || i == s.size() - 1) return false;
-			dot = true;
-			continue;
-		}
-		if(!isdigit(s[i])) return false;
-	}
-	return true;
-	*/
 }
 
 std::string IpToStr(int ip)
@@ -430,20 +351,6 @@ int StrToIp(const std::string& s)
 {
 	if(IsIP(s.c_str())) return inet_addr(s.c_str());
 	else return 0;
-/*	
-	std::vector<std::string> ranks;
-	SplitStr(s, ranks, ".");
-	if(ranks.size() != 4) return 0; // if not 4 ranks
-	
-	std::vector<std::string>::iterator i;
-	for(i = ranks.begin(); i != ranks.end(); i++){ //for every rank
-		if(i->size()==0 || i->size()>3) return 0; //if rank is zero len or >3
-		for(uint j = 0; j < i->size(); j++) //for every digit
-			if(!isdigit((*i)[j])) return 0; //if not digit
-		
-	}
-	return inet_addr(s.c_str());
-	*/
 }
 
 std::string BinToHex(const byte* buf, int len)
