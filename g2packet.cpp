@@ -734,3 +734,27 @@ void G2Packet::Print(int deep) const
 		i->Print(deep + 1);
 	
 }
+
+uint64 STRING_TO_NAME(const std::string& str)
+{
+	assert(str.size() <= 8);
+	
+	uint64 x = 0;
+	
+	for(uint i = 0; i < str.size(); i++) 
+		((char*)(&x))[i] = unsigned(str[i]);
+	
+	return x;
+}
+
+std::string NAME_TO_STRING(uint64 nm)
+{
+	char c;
+	std::string s;
+	
+	for(int i = 0; ( c = ((char*)(&nm))[i] ) && (i < 8); i++)
+		s += c;
+	
+	return s;
+}
+

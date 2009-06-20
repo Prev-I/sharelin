@@ -39,30 +39,6 @@ int Progress(int n, int total)
 	return total == 0 ? 0 : 100 * n / total;
 }
 
-uint64 STRING_TO_NAME(const std::string& str)
-{
-	assert(str.size() <= 8);
-	
-	uint64 x = 0;
-	
-	for(uint i = 0; i < str.size(); i++) 
-		((char*)(&x))[i] = unsigned(str[i]);
-	
-	return x;
-}
-
-std::string NAME_TO_STRING(uint64 nm)
-{
-	char c;
-	std::string s;
-	
-	for(int i = 0; ( c = ((char*)(&nm))[i] ) && (i < 8); i++)
-		s += c;
-	
-	return s;
-}
-
-
 std::string DownloadInfoName(const std::string& fname)
 {
 	return settings.general.incomplete_folder + "/inf/" + fname;
