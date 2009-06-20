@@ -19,15 +19,15 @@
 #ifndef MISC_H
 #define MISC_H
 #include <assert.h>
-#include "verbose.h"
-#include "settings.h"
 #include "types.h"
 #include <time.h>
 #include <stdlib.h>
 #include <sstream>
 #include <string>
+#include <set>
+#include <map>
+#include <vector>
 
-#include <iostream>
 
 #ifdef DEBUG
 #define TRACE(a) std::cout << a << std::endl << std::flush;

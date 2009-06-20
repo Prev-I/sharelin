@@ -26,6 +26,8 @@
 #include <iostream>
 #include "netmanager.h"
 #include "transceiver.h"
+#include "settings.h"
+#include "verbose.h"
 
 extern Settings settings;
 extern Verbose verb;

@@ -238,9 +238,9 @@ void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
 			p_udp->Send(G2Packet(G2_PACKET_PO), p_sender->Address());
 		}
 		else{
-			std::cout << "UDP ping udp: " << udp << "   relay: " << relay << std::endl;
-			std::cout << AddrToStr(udp_addr) << std::endl;
-			pi.Print();
+			//std::cout << "UDP ping udp: " << udp << "   relay: " << relay << std::endl;
+			//std::cout << AddrToStr(udp_addr) << std::endl;
+			//pi.Print();
 		}
 	}
 }

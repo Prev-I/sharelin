@@ -22,6 +22,11 @@
 #include "queryhashtable.h"
 #include "misc.h"
 #include "tinyxml.h"
+#include <algorithm>
+#include <iostream>
+#include "verbose.h"
+
+extern Verbose verb;
 
 std::string SharedFile::RelativeName() const
 {

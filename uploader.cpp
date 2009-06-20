@@ -23,12 +23,14 @@
 #include "sharemanager.h"
 #include "verbose.h"
 #include <sstream>
+#include "settings.h"
 
 extern ShareManager share_manager;
 extern TrafManager traf_manager;
 extern Settings settings;
 extern Statistics statistics;
 extern std::string sharelin_full_name;
+extern Settings settings;
 
 const uint MAX_HEADER_SIZE = 15 * 1024;
 

@@ -20,6 +20,8 @@
 #include <fstream>
 #include <arpa/inet.h>
 #include "settings.h"
+#include "verbose.h"
+#include <iostream>
 
 extern Verbose verbose;
 

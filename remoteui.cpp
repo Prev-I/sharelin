@@ -269,14 +269,14 @@ std::string ui::Command::GetCommand() const
 	return command;
 }
 
-void ui::Command::Show() const
+/*void ui::Command::Show() const
 {
-	std::cout << "REQUEST: " << command << std::endl;
-	std::map<std::string, std::string>::const_iterator it;
-	for(it = parameters.begin(); it != parameters.end(); it++) 
-		std::cout << "   " << it->first << " => " << it->second << std::endl;
+	//std::cout << "REQUEST: " << command << std::endl;
+	//std::map<std::string, std::string>::const_iterator it;
+	//for(it = parameters.begin(); it != parameters.end(); it++) 
+	//	std::cout << "   " << it->first << " => " << it->second << std::endl;
 	
-}
+}*/
 
 bool ui::Command::IsEmpty() const
 {

@@ -10,6 +10,9 @@
 #include "trafmanager.h"
 #include "netmanager.h"
 #include "misc.h"
+#include "settings.h"
+#include "verbose.h"
+
 typedef std::map <uint, std::pair<SearchDescriptor, SearchStatus> > SearchesInfo;
 
 class Link;
@@ -104,7 +107,7 @@ public:
 	std::string command;
 	std::map <std::string, std::string> parameters;
 	std::string GetCommand() const;
-	void Show() const;
+	//void Show() const;
 	bool FromString(const std::string& str, char sep = ' ');
 	bool CommandFromString(const std::string& str);
 	bool ParamsFromString(const std::string& str, char sep);

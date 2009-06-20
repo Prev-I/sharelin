@@ -19,6 +19,8 @@
 #define FILEMAP_H
 #include "thread.h"
 #include "types.h"
+#include <vector>
+
 struct file_map_error {};
 struct file_map_empty {};
 

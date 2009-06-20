@@ -157,7 +157,7 @@ std::vector<UploadInfo> UploadManager::GetUploadsInfo()
 
 bool UploadManager::HandleRequest(AsyncSocket* p_askt)
 {
-	std::cout << uploaders.size() << " " << queue_size << std::endl;
+	//std::cout << uploaders.size() << " " << queue_size << std::endl;
 	MLock lock(mx_net);
 
 	int count = 0;

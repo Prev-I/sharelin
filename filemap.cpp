@@ -22,7 +22,7 @@
 #include "verbose.h"
 #include "misc.h"
 #include <math.h>
-
+#include <iostream>
 
 ChunksTree::ChunksTree()
 {

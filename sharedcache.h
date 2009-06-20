@@ -21,13 +21,13 @@
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
-#include <algorithm>
-#include <iostream>
-#include <iterator>
+//#include <iterator>
 #include <string>
 #include "hash.h"
 #include <set>
 #include <list>
+#include <map>
+#include <vector>
 #include "thread.h"
 using boost::multi_index_container;
 using namespace boost::multi_index;

@@ -24,7 +24,7 @@
 #include <boost/shared_ptr.hpp>
 #include <fcntl.h>
 #include "tigertree.h"
-#include <set>
+#include <map>
 #include "hash.h"
 
 class Download;

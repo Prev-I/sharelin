@@ -22,6 +22,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include <iostream>
+#include <map>
 
 #define MIN(a, b) a < b ? a : b
 

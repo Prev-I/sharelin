@@ -23,7 +23,11 @@
 #include "settings.h"
 #include "netmanager.h"
 #include "g2node.h"
+#include "verbose.h"
+#include "settings.h"
 
+extern Settings settings;
+extern Verbose verb;
 extern Settings settings;
 extern HubCache hub_cache;
 extern NetManager net_manager;

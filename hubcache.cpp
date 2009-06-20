@@ -379,10 +379,10 @@ void HubCache::UpdateRetryTime(const address4& addr, int tm)
 void HubCache::UpdateQueryKey(const address4& addr, uint32 qkey)
 {
 	MLock lock(mx_cache);
-	if(addr.port == 0) { 
-		std::cout << "FIXME: HubCache::UPdate ADDR: " << AddrToStr(addr) << std::endl;
+//	if(addr.port == 0) { 
+//		std::cout << "FIXME: HubCache::UPdate ADDR: " << AddrToStr(addr) << std::endl;
 		//exit(0);
-	}
+//	}
 	
 	HubSet::index_iterator<key_address>::type i = cache.get<key_address>().find(addr);
 /*	cache.get<key_address>().erase(addr);

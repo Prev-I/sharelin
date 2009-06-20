@@ -18,9 +18,6 @@
 
 #ifndef TYPES_H
 #define TYPES_H
-#include <vector>
-#include <set>
-#include <map>
 #include <sys/types.h>
 #include <assert.h>
 #include <string>

@@ -32,6 +32,10 @@
 #include <algorithm>
 #include "g2packet.h"
 #include "hash.h"
+#include <iostream>
+#include "verbose.h"
+#include "settings.h"
+
 extern Settings settings;
 
 int Progress(int n, int total)

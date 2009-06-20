@@ -20,6 +20,7 @@
 #define SETTINGS_H
 #include "types.h"
 #include <map>
+#include <vector>
 
 typedef std::map<int32, int32> IpRanges;
 

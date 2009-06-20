@@ -265,7 +265,7 @@ void G2Node::Connect(uint32 ip, uint16 port){
 	state = CONNECTING;
 	node_info.address = address4(ip, port);
 	if( !AsyncSocket::Connect(ip, port, 10) ) {
-		std::cout << "FIXME: G2Node::Connect() failed" << std::endl;
+		verb.adv << "FIXME: G2Node::Connect() failed" << verb.flush;
 		Reset();
 	}
 

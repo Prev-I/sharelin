@@ -163,7 +163,6 @@ void Downloader::OnReceive()
 	char buf[1024];
 	int received = Receive(buf, 1024);
 	if(received <= 0) {
-		std::cout << "Downloader::OnReceive received <= 0";
 		Terminate(ERROR);
 	}
 	
@@ -180,7 +179,7 @@ void Downloader::OnReceive()
 		if(p == 0) {
 			reply_buf += std::string(buf, received);
 			if(reply_buf.size() > 100*1024) {
-				std::cout << "Download buffer overflow. Closing." << std::endl; 
+				verb.dev << "Download buffer overflow. Closing." << verb.flush; 
 				Terminate(ERROR);
 			}
 		} else {
@@ -207,14 +206,13 @@ Downloader::status_t Downloader::ProcessReply()
 	std::vector<std::string> lines;
 	SplitStr(reply_buf, lines, "\r\n");
 	
-	chat += "\n\n" + reply_buf;
+	//chat += "\n\n" + reply_buf;
 	
 	//std::cout << "\n\n\nCHAT: " << IpToStr(GetHostIp()) << std::endl << chat << std::endl;
 	
 	int reply_code;
 	if(sscanf(lines[0].c_str(), "HTTP/1.1 %d", &reply_code) < 1) {
 		verb.fix << "Bad reply: " << lines[0] << verb.flush;
-		std::cout << "Bad reply: " << lines[0] << std::endl;
 		Terminate(ERROR);
 		return CLOSED;
 	}
@@ -330,7 +328,7 @@ Downloader::status_t Downloader::ProcessReply()
 		}
 		break;
 		default:
-			std::cout << lines[0] << std::endl;
+			verb.adv << IpToStr(GetHostIp()) << ": " << lines[0] << verb.flush;
 			Terminate(NOFILE);
 			return CLOSED;
 	}
@@ -389,7 +387,7 @@ bool Downloader::BeginRequest()
 	req += "\r\n";
 	
 	status = REPLY;
-	chat = req;
+	//chat = req;
 	buffer.Clear();
 	SendString(req);
 	ModifyPollFlags(POLLIN);

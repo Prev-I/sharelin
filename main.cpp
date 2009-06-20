@@ -35,6 +35,7 @@
 #include "misc.h"
 #include "telnet.h"
 #include "remoteui.h"
+#include <iostream>
 
 Settings settings;
 Statistics statistics;
