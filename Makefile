@@ -58,9 +58,6 @@ rebuild:
 	make clean
 	make all
 
-depend: $(CPPSOURCES) $(CSOURCES)
-	$(DEPEND) $(CPPSOURCES) $(CSOURCES)
-
 source-gz: 
 	-$(RM) $(DISTNAME)-src.tar.gz
 	svn export . $(DISTNAME)
