@@ -61,6 +61,7 @@ public:
 	int CountDownloaders();
 	CompletedDownloads GetDownloaded();
 	void AddCompleted(const std::string& name);
+	void RemoveRecently(const std::string& name);
 	
 };
 

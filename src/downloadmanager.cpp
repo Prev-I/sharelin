@@ -205,6 +205,12 @@ int DownloadManager::CountDownloads()
 	return downloads.size();
 }
 
+void DownloadManager::RemoveRecently(const std::string& name)
+{
+	MLock lock(mx_recently);
+	recently.erase(name);
+}
+
 int DownloadManager::CountDownloaders()
 {
 	MLock lock(mx);
