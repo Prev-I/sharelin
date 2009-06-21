@@ -13,7 +13,7 @@
 			Min size 
 		</td>
 		<td>
-			<INPUT type="text" class="texta" name="min" value="0" size = "8" maxlen="10">
+			<INPUT type="text" class="texta" name="min" value="0" size = "8" maxlength="10">
 		(e.g. 805, 700mb, 1024kb) <BR>
 		</td>
 	</tr>
@@ -22,7 +22,7 @@
 			Max size 
 		</td>
 		<td>
-			<INPUT type="text" class="texta" name="max" value="0" size = "8" maxlen="10">
+			<INPUT type="text" class="texta" name="max" value="0" size = "8" maxlength="10">
 			(0 for any)
 		</td>
 	</tr>
