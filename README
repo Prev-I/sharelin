@@ -2,7 +2,6 @@
 	Minor fixes
 	New telnet command: statistics
 
-
 2. REQUIREMENTS 
 	g++
 	ZLib
@@ -17,7 +16,7 @@
 
 4. BUILDING
 	untar archive
-	run make
+	run gmake
 	run ./sharelin
 
 5. USING
@@ -35,7 +34,7 @@
 	-v n, --verbose n   set verbose level to n (use 2 or 4)
 
 5.2 Config file (sharelin.conf)
-	Please see sharealin.conf_sample for options explanations. 
+	See sharealin.conf_sample for options explanations. 
 	You can rename it to sharelin.conf, edit and use.
 
 5.2 Sharing

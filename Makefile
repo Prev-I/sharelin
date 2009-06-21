@@ -1,3 +1,12 @@
+#Run "gmake" to build Sharelin
+#You may want to rename sharelin.conf_sample to sharelin.conf and tweak it manually.
+
+ifdef VERSION
+	DISTNAME := sharelin-$(VERSION)
+else
+	DISTNAME := sharelin-r${shell svnversion .}
+endif
+
 CC=g++
 CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall
 CFLAGS=-g -c
@@ -30,7 +39,7 @@ $(EXECUTABLE): $(CPPOBJECTS) $(COBJECTS)
 	$(CC) $(CFLAGS) $< -o $@
 
 clean:
-	rm -f $(CPPOBJECTS) $(COBJECTS)
+	rm -f $(CPPOBJECTS) $(COBJECTS) $(EXECUTABLE)
 rebuild:
 	make clean
 	make all
@@ -38,6 +47,12 @@ rebuild:
 depend: $(CPPSOURCES) $(CSOURCES)
 	$(DEPEND) $(CPPSOURCES) $(CSOURCES)
 
+source-gz: 
+	-$(RM) $(DISTNAME)-src.tar.gz
+	svn export . $(DISTNAME)
+	tar -czf $(DISTNAME)-src.tar.gz $(DISTNAME)
+	svn delete --force $(DISTNAME)
+	
 # DO NOT DELETE
 
 netmanager.o: netmanager.h thread.h types.h period.h g2node.h buffer.h
