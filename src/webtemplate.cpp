@@ -153,6 +153,11 @@ bool Template::Evaluate(std::string expr) const
 	
 	if(var.empty())
 		throw bad_expression(expr, varval);
+	
+	//if we are not in the loop and template is just checking if var is defined
+	if(op.empty() && val.empty() && values.find(var) == values.end() && array_index == 0)
+		return false;
+	
 	varval = GetValue(var);
 	
 	if(op.empty() && val.empty()) { //bool evaluation
