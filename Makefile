@@ -4,6 +4,8 @@ CFLAGS=-g -c
 LDFLAGS=-lpthread -lz
 DEPEND=makedepend -Y
 
+VPATH = src
+
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp \
@@ -28,7 +30,7 @@ $(EXECUTABLE): $(CPPOBJECTS) $(COBJECTS)
 	$(CC) $(CFLAGS) $< -o $@
 
 clean:
-	rm -f $(CPPOBJECTS) $(COBJECTS) $(EXECUTABLE)
+	rm -f $(CPPOBJECTS) $(COBJECTS)
 rebuild:
 	make clean
 	make all
