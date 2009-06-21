@@ -1,5 +1,13 @@
 <h2>Search results<br>====================</h2>
-	<div style = "margin-left:15;">
+<div align = center>Name: <b>$dn</b>
+#if $min
+	&nbsp;&nbsp;&nbsp;Min: <b>$min</b>
+#endif
+#if $max
+	&nbsp;&nbsp;&nbsp;Max: <b>$max</b>
+#endif
+	
+<div style = "margin-left:15;">
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td><b>Name</b></td>

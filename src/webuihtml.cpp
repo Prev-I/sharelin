@@ -311,12 +311,13 @@ std::string OnCommand(const std::string& scommand)
 		else if(request.Has(ui::key_dn)) {
 			SearchDescriptor descr;
 			
-			std::set<std::string> keywords;
+			descr.dn = ToLower(DecodeURL(request.GetString(ui::key_dn)));
+/*			std::set<std::string> keywords;
 			ExtractKeywords(ToLower(request.GetString(ui::key_dn)), keywords);
 
 			for(std::set<std::string>::iterator j = keywords.begin(); j != keywords.end(); j++)
 				descr.dn += *j + " ";
-
+*/
 			if (request.Has(ui::key_min)) 
 				descr.min = GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
 			if (request.Has(ui::key_max)) 
@@ -747,7 +748,11 @@ std::string HtmlSearchResults(ID id)
 	Template tpl("results.tpl");
 	
 	SearchResults results;
-	if(!search_manager.GetUserSearch(id, 0, 0, &results)) return "Bad search ID";
+	SearchDescriptor descr;
+	if(!search_manager.GetUserSearch(id, &descr, 0, &results)) return "Bad search ID";
+	tpl.Add("dn", descr.dn);
+	if(descr.min) tpl.Add("min", HumanReadable(descr.min));
+	if(descr.max) tpl.Add("max", HumanReadable(descr.max));
 	
 	Template tpl_group("resultsgroup.tpl");
 	typedef std::vector<Hit> Group;
