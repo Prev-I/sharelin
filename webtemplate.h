@@ -23,6 +23,7 @@
 #include <fstream>
 #include <vector>
 #include <map>
+#include "types.h"
 	
 class FancyColor {
 	bool flag;
