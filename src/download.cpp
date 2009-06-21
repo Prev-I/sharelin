@@ -120,11 +120,6 @@ bool Download::Load(const std::string& fname)
 		return false;
 	}
 	
-/*	if(FileMap::Load(FileMapName(), AsyncFile::Size()))
-		verb.dev << "Loaded file map for: " << fname << verb.flush;
-	else 
-		verb.dev << "Can't load file map for: " << fname << verb.flush;*/
-	//	verbose.Print("FileMap
 	file_name = fname;
 	
 	if(fname.find("sha1_") == 0) sha1.FromBase32(fname.substr(5));
@@ -443,8 +438,10 @@ void Download::Tic()
 			}
 			break;
 		
-		default: 
-			assert( 0 );
+		case PAUSE: break;
+		case INIT: break;
+		case ERROR: break;
+		case DONE: break;
 	}
 	
 }

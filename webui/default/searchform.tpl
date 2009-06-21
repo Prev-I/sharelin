@@ -5,7 +5,7 @@
 			Name
 		</td>
 		<td>
-			<INPUT type="text" class="texta" name="dn" size="50" maxlen="100">
+			<INPUT type="text" class="texta" name="dn" size="50" maxlength="100">
 		</td>
 	</tr>
 	<tr>
