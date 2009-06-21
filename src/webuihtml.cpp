@@ -312,12 +312,7 @@ std::string OnCommand(const std::string& scommand)
 			SearchDescriptor descr;
 			
 			descr.dn = ToLower(DecodeURL(request.GetString(ui::key_dn)));
-/*			std::set<std::string> keywords;
-			ExtractKeywords(ToLower(request.GetString(ui::key_dn)), keywords);
-
-			for(std::set<std::string>::iterator j = keywords.begin(); j != keywords.end(); j++)
-				descr.dn += *j + " ";
-*/
+			
 			if (request.Has(ui::key_min)) 
 				descr.min = GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
 			if (request.Has(ui::key_max)) 
