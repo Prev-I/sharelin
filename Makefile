@@ -1,5 +1,6 @@
 CC=g++
-CFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall
+CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall
+CFLAGS=-g -c
 LDFLAGS=-lpthread -lz
 DEPEND=makedepend -Y
 
@@ -22,7 +23,7 @@ $(EXECUTABLE): $(CPPOBJECTS) $(COBJECTS)
 	$(CC) $(LDFLAGS) $(COBJECTS) $(CPPOBJECTS) -o $@
 	
 .cpp.o:
-	$(CC) $(CFLAGS) $< -o $@
+	$(CC) $(CPPFLAGS) $< -o $@
 .c.o:
 	$(CC) $(CFLAGS) $< -o $@
 
