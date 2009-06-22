@@ -28,7 +28,7 @@
 #include <queue>
 
 class G2Node;
-class UdpTransceiver;;
+class UdpTransceiver;
 class RequestSender;
 class HubCache;
 

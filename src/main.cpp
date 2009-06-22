@@ -205,9 +205,9 @@ int Run()
 		net_manager.Tic();
 		download_manager.Tic();
 		search_manager.Tic();
+		share_manager.Tic();
 		upload_manager.Tic();
 		gatekeeper.Tic();
-		share_manager.Tic();
 		hub_cache.Tic();
 		webui.Tic();
 		traf_manager.Tic();

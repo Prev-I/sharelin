@@ -369,7 +369,7 @@ NodeType G2Node::Type() const
 bool G2Node::G2Mode() const
 {
 	return g2mode;
-};
+}
 
 void G2Node::OnClose(int err)
 {

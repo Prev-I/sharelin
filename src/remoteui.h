@@ -54,7 +54,7 @@ class UIServer: protected AsyncSocket {
 	
 protected:
 	virtual UIClient* CreateClient() = 0;
-	virtual void OnClientConnected(UIClient* p) {};
+	virtual void OnClientConnected(UIClient*) {};
 	
 public:
 	void AttachClient(UIClient* p);

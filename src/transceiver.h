@@ -42,6 +42,7 @@ struct PacketPart{
 	PacketPart():p_data(0), size(0){}
 	~PacketPart(){
 		if(p_data) delete[] p_data;
+		p_data = 0;
 	}
 	byte* p_data;
 	int size;

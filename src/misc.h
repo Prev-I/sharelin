@@ -43,12 +43,16 @@
 
 #define MIN(a, b) (a < b) ? a : b
 
-const int64 INFINITY = 0xffffffffffffffLL;
+const int64 INFINITY = uint64(-1);
 
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
 	s << t;
 	return s.str();
+}
+
+template <typename T> std::string Min(const T& t1, const T& t2) {
+	return t1 < t2 ? t1 : t2;
 }
 
 std::string ToUpper(const std::string& s);

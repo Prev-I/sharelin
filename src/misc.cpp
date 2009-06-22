@@ -192,6 +192,7 @@ void SplitParams(std::string str, std::map <std::string, std::string>& p_table){
 
 void FindFiles(const std::string& dir, std::set<std::string>& files, bool recurs, int64 min_size)
 {
+	
 	struct dirent **diritems;
 	int n = scandir(dir.c_str(), &diritems, 0, alphasort);
 	if(n < 0) {
@@ -385,8 +386,7 @@ byte HexToByte(char c)
 int HexToBin(const std::string& hex, byte* p)
 {
 	int size = hex.size() / 2;
-	for(int i = 0; i < size; i++, p++)
-	{
+	for(int i = 0; i < size; i++, p++)	{
 		byte b1 = HexToByte(hex[2*i]);
 		byte b2 = HexToByte(hex[2*i + 1]);
 		if(b1 == 0xff || b2 == 0xff)

@@ -20,17 +20,15 @@
 #define BUFFER_H
 #include <string>
 #include "types.h"
-
+#include <vector>
 struct bad_length{};
 
 class Buffer {
-	byte* p_data;
-	uint size;
+	std::vector<byte> data;
 
 public:
 	Buffer(const Buffer& buf);
 	Buffer();
-	~Buffer();
 	Buffer& operator= (const Buffer& buf);
 	
 	void Put(const byte* src, uint len);

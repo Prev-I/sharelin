@@ -24,72 +24,66 @@
 #include "hash.h"
 #include "ed2khash.h"
 #include <iostream>
+#include "CyoDecode.h"
 
 Hash::Hash(const Hash& h)
 {
-	size = h.size;
-	if(h.Empty())
-		p_hash = 0;
-	else {
-		p_hash = new byte[size];
-		memcpy(p_hash, h.p_hash, size);
-	}
+	hash = h.hash;
+	empty = h.empty;
 }
 
 int Compare(const Hash& h1, const Hash& h2)
 {
-	assert(h1.size == h2.size);
+	assert(h1.hash.size() == h2.hash.size());
 	
-	if(h1.Empty() && h2.Empty()) return 0; //both empty
+	if(h1.hash == h2.hash) return 0;
+	else if (h1.hash < h2.hash) return 1;
+	else return -1;
+/*	if(h1.Empty() && h2.Empty()) return 0; //both empty
 	if(h1.Empty()) return -1;
 	if(h2.Empty()) return 1; //only one is empty
 	
-	return memcmp(h1.p_hash, h2.p_hash, h1.size);
+	return memcmp(h1.p_hash, h2.p_hash, h1.size);*/
 }
 
 
 
 Hash& Hash::operator=(const Hash& h)
 {
-	if(&h == this) return *this;
-	
-	if(p_hash) delete[] p_hash;
-	
-	size = h.size;
-	
-	if(h.Empty())
-		p_hash = 0;
-	else {
-		p_hash = new byte[size];
-		memcpy(p_hash, h.p_hash, size);
+	if(&h != this) {
+		hash = h.hash;
+		empty = h.empty;
 	}
-	
 	return *this;
 }
 Hash::~Hash()
 { 
-	if(p_hash) delete[] p_hash; 
 }
 
 std::string Hash::ToHex() const
 {
-	assert(p_hash);
-	return BinToHex(p_hash, size);
+	assert(!Empty());
+	return BinToHex(&hash[0], hash.size());
 }
 
 std::string Hash::ToBase32() const
 {
-	assert(p_hash);
-	return BinToBase32(p_hash, size);
+	assert(!Empty());
+	return BinToBase32(&hash[0], hash.size());
 }
 
 bool Hash::FromHex(const std::string& hex)
 {
-	if(hex.size() != size * 2) return false;
+	if(hex.size() != hash.size() * 2) return false;
+	byte* buf = new byte[hash.size()];
+	bool good = HexToBin(hex, buf);
+	if(good) std::copy(buf, buf + hash.size(), hash.begin());
+	delete[] buf;
+	empty = false;
+	return good;
 	
-	if( !p_hash ) p_hash = new byte[size];
-
-	byte* buf = new byte[hex.size()];
+/*	return HexToBin(hex, &hash[0]);
+	bool result;
 	int n = HexToBin(hex, buf);
 	if(n == 0) {
 		delete [] buf;
@@ -98,72 +92,58 @@ bool Hash::FromHex(const std::string& hex)
 	memcpy(p_hash, buf, n);
 	delete[] buf;
 	return true;
+	*/
 }
 
 bool Hash::FromBase32(const std::string& base32)
 {
-	if( !p_hash ) p_hash = new byte[size];
-
 	byte* buf = new byte[base32.size()];
 	int n;
 	if(base32.size()==39) n = Base32ToBin(base32+ "A", buf);
 	else n = Base32ToBin(base32, buf);
 	if(n < 0) {
 		delete[] buf;
-		Clear();
+		empty = true;
 		return false;
 	}
-	memcpy(p_hash, buf, n);
+	if(n > hash.size()) return false;
+	std::copy(buf, buf + n, hash.begin());
+	empty = false;
 	delete[] buf;
 	return true;
 }
 
 Hash::Hash(const byte* h, int n)
 {
-	size = n;
-	p_hash = new byte[size];
-	memcpy(p_hash, h, n);
-	
+	std::copy(h, h + n, std::back_inserter(hash));
+	empty = false;
 }
 
 void Hash::Set(const byte* p)
 {
-	if( !p_hash ) p_hash = new byte[size];
-
-	memcpy(p_hash, p, size);
+	std::copy(p, p + hash.size(), hash.begin());
+	empty = false;
 }
 
 Hash::Hash(int n)
 {
-	size = n;
-	p_hash = 0;
-//	p_hash = new byte[n];
-//	memset(p_hash, 0, n);
+	hash.resize(n);
+	empty = true;
 }
 
 bool Hash::Empty() const
 {
-	return p_hash == 0;
-/*	byte* p = p_hash;
-	for(int i = 0; i < size; i++, p++) 
-		if(*p) 
-			return false;
-	return true;*/
+	return empty;
 }
 
 void Hash::Clear()
 {
-	if(p_hash) {
-		delete[] p_hash;
-		p_hash = 0;
-	}
+	empty = true;
 }
 
 const byte* Hash::Get() const
 {
-	assert(p_hash);
-	
-	return p_hash;
+	return &hash[0];
 }
 
 int HashSHA1::Size()

@@ -20,12 +20,12 @@
 #define HASH_H
 #include <string>
 #include "types.h"
+#include <vector>
 
 class Hash{
 private:
-	byte* p_hash;
-	uint size;
-	
+	std::vector<byte> hash;
+	bool empty;
 public:
 	Hash(const Hash& h);
 	Hash(int n);

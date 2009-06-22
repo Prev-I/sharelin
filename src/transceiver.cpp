@@ -423,7 +423,7 @@ int DepartureCache::Get(byte* buf, address4& addr)
 				assert (i->data_size == 0);
 			
 			if( ! i->header.acknowledge ) {
-				delete[] i->p_data;
+				if(i->p_data) delete[] i->p_data;
 				i = cache.erase(i);
 			}
 			//std::cout << sz << std::endl;
@@ -488,6 +488,7 @@ void DepartureCache::Add(const G2Packet& packet, const address4& addr)
 		pk.header = header;
 		
 		int len = (i + PAYLOAD_SIZE <= pack_size) ? PAYLOAD_SIZE : pack_size - i;
+		assert(len > 0);
 		pk.p_data = new byte[len];
 		memcpy(pk.p_data, p_pack + i, len);
 		pk.data_size = len;

@@ -21,10 +21,7 @@
 
 #include <vector>
 #include <string>
-
-typedef unsigned long long int uint64;
-typedef long long int int64;
-typedef unsigned char byte;
+#include "types.h"
 	
 struct tt_empty{};
 

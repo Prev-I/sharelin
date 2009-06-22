@@ -108,7 +108,7 @@ std::string FormatStatus(const std::string& text) {
 
 std::string FormatPage(const Template& tpl, const std::string& menu_item, const std::string& body)
 {
-	return FormatPage(tpl.Get(), menu_item);
+	return FormatPage(tpl.Get(), menu_item, body);
 }
 
 std::string AdaptString(std::string s)

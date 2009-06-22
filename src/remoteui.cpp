@@ -317,7 +317,7 @@ void UIController::GetSearches(SearchesInfo& inf)
 
 uint UIController::CreateDownload(uint sid, uint rid)
 {
-	if(sid < 1 || rid < 0) return false;
+	if(sid < 1) return false;
 	
 	SearchResult result;
 	if(!search_manager.GetUserSearchResult(sid, rid, result)) return false;

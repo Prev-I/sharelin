@@ -265,7 +265,6 @@ bool AsyncSocket::Listen(int max)
 	}
 	ModifyPollFlags(POLLIN);
 	return true;
-	
 }
 
 typedef std::map<int, AsyncSocket*> SocketMap;
@@ -374,10 +373,11 @@ void* AsyncSocket::CoreLoop(void* p)
 				continue;
 			}
 			
+			assert(fds_size);
 			if(p_fds) delete[] p_fds;
-			p_fds = new pollfd[vec_poll.size()];
-			
+			p_fds = new pollfd[fds_size];
 			for(uint i = 0; i < vec_poll.size(); i++) {
+				assert(fds_size == vec_poll.size());
 				assert(vec_poll[i]->skt != INVALID_SOCKET);
 				p_fds[i].fd = vec_poll[i]->skt;
 				p_fds[i].events = vec_poll[i]->poll_flags;
@@ -479,25 +479,25 @@ assert(GetSockPtr(fd));
 
 void AsyncSocket::OnReceive() 
 {
-};
+}
 
 void AsyncSocket::OnSend() 
 {
-};
+}
 
 void AsyncSocket::OnAccept(int) 
 {
-};
+}
 
 void AsyncSocket::OnClose(int) 
 {
-};
+}
 
 void AsyncSocket::OnConnect() 
 {
-};
+}
 
 void AsyncSocket::OnError(int) 
 {
-};
+}
 

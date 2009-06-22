@@ -28,6 +28,7 @@ typedef int int32;
 typedef unsigned char uint8;
 typedef unsigned short uint16;
 typedef unsigned int uint32;
+typedef unsigned int uint;
 typedef long long int int64;
 typedef unsigned long long int uint64;
 typedef unsigned char byte;

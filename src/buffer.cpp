@@ -19,45 +19,29 @@
 #include <stdlib.h>
 #include "buffer.h"
 #include "misc.h"
-
+#include <algorithm>
 Buffer::Buffer()
 {
-	p_data = 0;
-	size = 0;
 }
 
 void Buffer::Clear()
 {
-	if( p_data ) delete[] p_data;
-	p_data = 0;
-	size = 0;
+	data.clear();
 }
 Buffer::Buffer(const Buffer& buf)
 {
-	p_data = 0;
-	if(buf.p_data) {
-		size = buf.size;
-		p_data = new byte[size];
-		memcpy(p_data, buf.p_data, size);
-	}
+	data = buf.data;
 }
 
 Buffer& Buffer::operator=(const Buffer& buf)
 {
-	if(&buf == this) return *this;
-	if(p_data) delete[] p_data;
-	p_data = 0;
-	if(buf.p_data) {
-		size = buf.size;
-		p_data = new byte[size];
-		memcpy(p_data, buf.p_data, size);
-	}
+	if(&buf != this) data = buf.data;
 	return *this;
 }
 
 uint Buffer::Size() const
 {
-	return size;
+	return data.size();
 }
 
 void Buffer::Put(const std::string& str)
@@ -68,61 +52,39 @@ void Buffer::Put(const std::string& str)
 void Buffer::Put(const byte* src, uint len)
 {
 	if(len < 1) throw bad_length();
-	
-	if( p_data ) 
-		p_data = (byte*)realloc(p_data, size + len);
-	else 
-		p_data = new byte[len];
-	
-	memcpy(p_data + size, src, len);
-	
-	size += len;
+	data.reserve(data.size() + len);
+	std::copy(src, src + len, std::back_inserter(data));
 }
 
 void Buffer::Pop(byte* dst, uint len)
 {
-	if(len > size) throw bad_length();
+	if(len > data.size()) throw bad_length();
 	
-	memcpy(dst, p_data, len);
+	memcpy(dst, Get(), len);
 	Pop(len);
-/*	size -= len;
-	
-	byte* p_old = p_data;
-	p_data = new byte[size];
-	memcpy(p_data, p_old + len, size);
-	
-	delete[] p_old;*/
 }
 void Buffer::Pop(uint len)
 {
-	size -= len;
-	if(size == 0) {
-		delete[] p_data;
-		p_data = 0;
-	}
-	else {
-		byte* p_old = p_data;
-		p_data = new byte[size];
-		memcpy(p_data, p_old + len, size);
-		delete[] p_old;
-	}
+	if(len > data.size()) throw bad_length();
+	data.erase(data.begin(), data.begin() + len);
 }
+
 void Buffer::PopString(std::string& s)
 {
-	if(p_data) s = std::string((char*)p_data, Size());
-	else s = std::string();
-	Clear();
+	if(!data.empty()) s = std::string((char*)Get(), data.size());
+	data.clear();
 }
 const byte* Buffer::Get() const
 {
-	return p_data;
+	if(data.empty()) throw bad_length();
+	return &data[0];
 }
 
 bool Buffer::Uncompress()
 {
 	uint sz = 100 * 1024;
 	byte* uncompressed = new byte[sz];
-	bool r = ::Uncompress(uncompressed, sz, p_data, size);
+	bool r = ::Uncompress(uncompressed, sz, Get(), data.size());
 	if(r) {
 		Clear();
 		Put(uncompressed, sz);
@@ -134,15 +96,10 @@ bool Buffer::Uncompress()
 
 const byte* Buffer::Get(uint pos) const 
 {
-	if(pos > size) throw bad_length();
-	return p_data + pos;
+	if(pos > data.size()) throw bad_length();
+	return Get() + pos;
 }
 bool Buffer::IsEmpty() const
 {
-	return p_data == 0;
-}
-
-Buffer::~Buffer()
-{
-	if(p_data) delete[] p_data;
+	return data.empty();
 }

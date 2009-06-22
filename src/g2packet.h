@@ -23,6 +23,7 @@
 #include "misc.h"
 #include <list>
 #include "buffer.h"
+#include <vector>
 /**************************************************************
 Idea of MAKE_NAME and packet-name encoding are from shareaza.
 http://shareaza.sourceforge.net
@@ -118,9 +119,7 @@ struct packet_incomplete {};
 class G2Packet {
 	typedef std::list<G2Packet*> G2Packets;
 	
-	byte* p_payload;
-	uint length;
-	uint reserved;
+	std::vector<byte> data;
 	G2_PACKET type;
 	G2Packets children;
 	
@@ -251,7 +250,7 @@ public:
 	uint16 Read16(uint offset = 0) const;
 	uint32 Read32(uint offset = 0) const;
 	uint64 Read64(uint offset = 0) const;
-	std::string ReadString(int offset = 0, std::string::size_type len = std::string::npos) const;
+	std::string ReadString(uint offset = 0, std::string::size_type len = std::string::npos) const;
 	
 	void Write(const byte* buf, int len);
 	void WriteByte(byte b);

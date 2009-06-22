@@ -7,9 +7,14 @@ else
 	DISTNAME := sharelin-r${shell svnversion .}
 endif
 
-CC=g++
-CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DDEBUG -DTIXML_USE_STL -Wall
+CC=c++
+CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DTIXML_USE_STL -Wall
 CFLAGS=-g -c
+
+ifdef DEBUG
+	CPPFLAGS += -Wextra
+endif
+
 LDFLAGS=-lpthread -lz
 
 VPATH = src
@@ -55,8 +60,8 @@ clean:
 	rm -f $(OBJLIST) $(DEPS) $(EXECUTABLE)
 
 rebuild:
-	make clean
-	make all
+	gmake clean
+	gmake all
 
 source-gz: 
 	-$(RM) $(DISTNAME)-src.tar.gz
