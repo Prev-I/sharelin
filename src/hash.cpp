@@ -24,7 +24,6 @@
 #include "hash.h"
 #include "ed2khash.h"
 #include <iostream>
-#include "CyoDecode.h"
 
 Hash::Hash(const Hash& h)
 {
