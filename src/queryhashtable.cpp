@@ -48,6 +48,7 @@ QueryHashTable::QueryHashTable()
 
 int QueryHashTable::Size() const
 {
+	assert(SizeInBits() / 8 <= table_size);
 	return SizeInBits() / 8;
 }
 
@@ -65,6 +66,7 @@ void QueryHashTable::Reset()
 QueryHashTable::~QueryHashTable()
 {
 	if(p_hashtable) delete[] p_hashtable;
+	p_hashtable = 0;
 }
 /*void QueryHashTable::DirtyWorkaround()
 {
@@ -102,6 +104,7 @@ void QueryHashTable::Add(const char* p_str, int len)
 {
 	//return;
 	uint32 hash_num	= BuildHash( p_str, len, hash_bits );
+	assert((hash_num >> 3) < table_size);
 	byte* p	= p_hashtable + ( hash_num >> 3 );
 	byte mask	= byte( 1 << ( hash_num & 7 ) );
 

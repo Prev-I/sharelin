@@ -77,6 +77,7 @@ bool HubCache::Start()
 		else {
 			std::string str_port = line.substr(pos1+1, pos2-pos1-1);
 			std::string str_ts = line.substr(pos2+1);
+			//assert(str_ts.size() == 4);
 			Add(address4(StrToIp(str_ip), atoi(str_port.c_str())), strtoul(str_ts.c_str(),0,10));
 		}
 			
@@ -191,7 +192,7 @@ void HubCache::Tic()
 		}
 		else it++;
 	}
-	///if(!pending_qkeys.empty()) std::cout << "PENDING: " << pending_qkeys.size()<< std::endl;
+	//if(!pending_qkeys.empty()) std::cout << "PENDING: " << pending_qkeys.size()<< std::endl;
 	//delete hubs that are late with qkey
 /*	while(!pending_qkeys.empty() && pending_qkeys.begin()->second + 10 < time(0)) {
 		cache.get<key_address>().erase(pending_qkeys.begin()->first);

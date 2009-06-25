@@ -70,6 +70,9 @@ void* SignalHandler(void* p)
 	sigaddset(&set, SIGINT);
 	
 	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
+	
+	verb.adv << "Thread " << pthread_self() << ": SignalHandler" << verb.flush;
+	
 	for (;;) {
 		int sig;
 		if(sigwait(&set, &sig)) 

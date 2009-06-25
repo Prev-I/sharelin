@@ -29,6 +29,7 @@
 #include "hubcache.h"
 #include "gatekeeper.h"
 
+const unsigned int MAX_CONNECT = 20;
 
 extern ShareManager share_manager;
 extern NodeInfo local_node_info;
@@ -123,7 +124,6 @@ bool NetManager::Start()
 
 void NetManager::Tic()
 {
-	
 	if(period_nodeinfo.Set()) {
 		UpdateLNI();
 		UpdateKHL();
@@ -138,13 +138,63 @@ void NetManager::Tic()
 		
 		Dispatch(pi, HUB);
 	}
-	
-	MLock lock(mx_net);
+
+	mx_net.Lock();
+	G2Neighbors nblist = neighbors;
+	mx_net.Unlock();
 	
 	//Tics
-	for(std::vector<G2Node*>::iterator i = neighbors.begin(); i != neighbors.end(); i++)
-		(*i)->Tic();
+	for(uint i = 0; i < nblist.size(); i++) 
+		if(!nblist[i]->IsClosed()) 
+			nblist[i]->Tic();
 	
+	uint max_hubs = settings.net.max_hubs;
+	bool connected = false;
+	for(uint i = 0; i < nblist.size(); i++) 
+		if(nblist[i]->G2Mode()) connected = true;
+	if(!connected && max_hubs < MAX_CONNECT) max_hubs = MAX_CONNECT;
+	
+	if(nblist.size() < max_hubs) {
+		uint need_hubs = max_hubs - nblist.size();
+		if(hubs_queue.size() < need_hubs)
+			hub_cache.GetAllHubs(hubs_queue);
+		
+		if(hubs_queue.empty()) 
+			verb.bas << "Hub list is empty. Help!" << verb.flush;
+		else {
+			while(nblist.size() < max_hubs && !hubs_queue.empty()) {
+				address4 addr = hubs_queue.front();
+				hubs_queue.pop();
+				std::vector<G2Node*>::iterator it_neighb;
+				for(it_neighb = nblist.begin(); it_neighb != nblist.end(); it_neighb++) {
+					if(addr == (*it_neighb)->Address() || addr.ip == (*it_neighb)->GetHostIp())
+						continue;
+				}
+				nblist.push_back(new G2Node(this, addr));
+			}
+		}
+	}
+	
+	if(nblist.size() > max_hubs) {
+		uint del = nblist.size() - max_hubs;
+		//not connected first
+		for(uint i = 0; i < nblist.size() && del; i++) {
+			if(!nblist[i]->G2Mode()) {
+				nblist[i]->Close();
+				del--;
+			}
+		}
+		//Connected
+		for(uint i = 0; i < nblist.size() && del; i++) {
+			if(nblist[i]->G2Mode()) {
+				nblist[i]->Close();
+				del--;
+			}
+		}
+	}
+	
+	MLock lock(mx_net);
+	neighbors = nblist;
 	//Delete closed
 	for(std::vector<G2Node*>::iterator i = neighbors.begin(); i != neighbors.end();) {
 		if( (*i)->IsClosed() ) {
@@ -155,47 +205,11 @@ void NetManager::Tic()
 			i++;
 	}
 	
-	uint max_hubs = settings.net.max_hubs;
-	if(active && neighbors.size() < max_hubs) {
-		//if we don't have a singe G2 connection, increase max by 30
-		uint i = 0;
-		while(i < neighbors.size() && !neighbors[i]->G2Mode()) i++;
-		if(i == neighbors.size()) max_hubs += 30;
-		uint need_hubs = max_hubs - neighbors.size();
-		
-		if(hubs_queue.size() < need_hubs)
-			hub_cache.GetAllHubs(hubs_queue);
-		
-		if(hubs_queue.empty()) 
-			verb.bas << "Hub list is empty. Help!" << verb.flush;
-		else {
-			while(neighbors.size() < max_hubs && !hubs_queue.empty()) {
-				address4 addr = hubs_queue.front();
-				hubs_queue.pop();
-				std::vector<G2Node*>::iterator it_neighb;
-				for(it_neighb = neighbors.begin(); it_neighb != neighbors.end(); it_neighb++) {
-					if(addr == (*it_neighb)->Address() || addr.ip == (*it_neighb)->GetHostIp())
-						continue;
-				}
-				neighbors.push_back(new G2Node(this, addr));
-			}
-		}
-	}
-	
 }
 
 void NetManager::OnHub(G2Node* p)
 {
-	//if we have created more connection than allowed, drop some of them
-	MLock lock(mx_net);
-	int i = 0;
-	while(neighbors.size() > settings.net.max_hubs) {
-		if(neighbors[i] == p) i++;
-		else {
-			neighbors[i]->Close();
-			neighbors.erase(neighbors.begin() + i);
-		}
-	}
+	assert(0);
 }
 
 void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
@@ -222,7 +236,8 @@ void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
 		if(udp && !relay){
 			G2Packet relay_pi(pi);
 			relay_pi.AddPacket(G2_PACKET_RELAY);
-			Dispatch(relay_pi, HUB); //WARNING not tested
+			///Deadlock here when Tic() blocks mx_net and deletes socket. Asyncosket::OnReceive reacts on ping and goes here
+			///Dispatch(relay_pi, HUB); //WARNING not tested
 		}
 		else if (udp && relay){
 			G2Packet po(G2_PACKET_PO);
@@ -378,6 +393,7 @@ void NetManager::OnPacketQA(const G2Packet& qa, RequestSender* p_sender)
 
 void NetManager::OnPacketKHLR(const G2Packet& packet, RequestSender* p_sender)
 {
+	return; ///FIXME deadlock on mx_net
 	verb.dev << "UDP KHLR (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
 	
 	G2Packet khla(G2_PACKET_KHLA);
@@ -455,11 +471,11 @@ bool NetManager::IsDirect()
 
 bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 {
-	/*if(dynamic_cast<G2Node*>(p_sender)) 
-		verb.all << "TCP >> " << PacketName(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
+/*	if(dynamic_cast<G2Node*>(p_sender)) 
+		verb.bas << "TCP >> " << NAME_TO_STRING(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
 	else 
-		verb.all << "UDP >> " << PacketName(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;*/
-	
+		verb.bas << "UDP >> " << NAME_TO_STRING(packet.Type()) << " (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
+*/	
 //	if(p_packet->Type() != G2_PACKET_Q2) 
 //		p_packet->Show();
 	

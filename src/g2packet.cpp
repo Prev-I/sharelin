@@ -158,6 +158,7 @@ void G2Packet::BadPacket()
 
 const byte* G2Packet::PayloadData() const 
 {
+	assert(!data.empty());
 	return &data[0];
 }
 
@@ -170,7 +171,6 @@ void G2Packet::Write16(uint16 x)
 {
 	Write((byte*)&x, 2);
 }
-
 
 void G2Packet::Write32(uint32 x)
 {
@@ -196,21 +196,21 @@ byte G2Packet::ReadByte(uint offset) const
 
 uint16 G2Packet::Read16(uint offset) const
 {
-	uint16 x;;
+	uint16 x;
 	Read((byte*)&x, 2, offset);
 	return x;
 }
 
 uint32 G2Packet::Read32(uint offset) const
 {
-	uint32 x;;
+	uint32 x;
 	Read((byte*)&x, 4, offset);
 	return x;
 }
 
 uint64 G2Packet::Read64(uint offset) const
 {
-	uint64 x;;
+	uint64 x;
 	Read((byte*)&x, 8, offset);
 	return x;
 }
@@ -332,6 +332,7 @@ void G2Packet::PackHeader(byte* header_cache, int& packet_count) const
 
 void G2Packet::Write(const byte* buf, int len)
 {
+	assert(len > 0);
 	std::copy(buf, buf + len, std::back_inserter(data));
 /*	if(len + length > reserved) {
 		reserved += len + 50;
@@ -496,7 +497,7 @@ void G2Packet::payload_write_iterator::Write64(uint64 x)
 
 int G2Packet::payload_read_iterator::BytesLeft()
 {
-	assert(p_packet->data.size() >= offset);
+//	assert(p_packet->data.size() >= offset);
 	return p_packet->data.size() - offset;
 }
 
@@ -590,7 +591,7 @@ void G2Packet::CopyFrom(const G2Packet& pk)
 	}
 */	
 	for(G2Packets::iterator i = children.begin(); i != children.end(); i++)
-		delete[] *i;
+		delete *i;
 	
 	children.clear();
 	

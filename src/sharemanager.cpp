@@ -23,6 +23,7 @@
 #include "netmanager.h"
 #include "verbose.h"
 #include "base32.h"
+#include <iostream>
 #include "settings.h"
 
 extern Settings settings;
@@ -144,7 +145,7 @@ bool Hasher::HashCache()
 		fi.name = fname;
 		verb.bas << "Hashing: " << fname << verb.flush;
 		time_t tm_start = time(0);
-		
+
 		if(HashFile(fi.name.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
 			time_t tm_delay = time(0) - tm_start;
 			if(tm_delay == 0) tm_delay = 1;
@@ -156,7 +157,7 @@ bool Hasher::HashCache()
 			p_lib->mx_cache.Unlock();
 			cache_changed = true;
 		}
-		if(timestamp + 5 * 60 < uint(time(0))) {
+		if(timestamp + 30 < uint(time(0))) { ///FIXME
 			p_lib->mx_cache.Lock();
 			UpdateLib();
 			p_lib->mx_cache.Unlock();
@@ -197,9 +198,7 @@ void Hasher::UpdateLib()
 {
 	p_lib->p_cache->Save();
 	p_lib->p_cache->BuildQueryHash(p_lib->hash_table);
-	
 	p_lib->UpdateQHT();
-	//sharelin.SelfQHTChanged();
 }
 
 
@@ -461,8 +460,10 @@ void ShareManager::UpdateQHT(G2Node* p_node)
 	byte* compressed = new byte[comp_len];
 	assert(Compress(compressed, comp_len, inverted_qht, hash_table.Size()));
 //	assert(compressed_table);
-	byte total = comp_len / packet_size + 1;
+	byte total = comp_len / packet_size;
+	if(comp_len % packet_size) total++;
 	
+	assert(comp_len / packet_size + 1 < 256);
 	uint32 x = 0;
 	for(byte n = 0; n < total; n++){
 		G2Packet qht_patch(G2_PACKET_QHT);
@@ -472,7 +473,9 @@ void ShareManager::UpdateQHT(G2Node* p_node)
 		qht_patch.WriteByte(1); //compressed
 		qht_patch.WriteByte(1); //g2
 		int left = comp_len - n * packet_size;
+		assert(left > 0);
 		int len = (left > packet_size) ? packet_size : left;
+//		assert(int(n) * packet_size + len <= comp_len);
 		qht_patch.Write(compressed + n * packet_size, len);
 		
 		if(p_node) p_node->Send(qht_patch);
@@ -480,8 +483,8 @@ void ShareManager::UpdateQHT(G2Node* p_node)
 		
 		x += len;
 	}
-	delete [] compressed;
-	delete [] inverted_qht;
+	delete[] compressed;
+	delete[] inverted_qht;
 	
 }
 

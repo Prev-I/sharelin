@@ -89,7 +89,7 @@ void G2Node::HandleG2()
 	while(buffer.Size()) {
 		try {
 			G2Packet pk(buffer);
-		
+			
 			switch (pk.Type()){
 				case G2_PACKET_LNI: {
 					for(G2Packet::iterator i = pk.packets_begin(); i != pk.packets_end(); i++) {
@@ -125,6 +125,7 @@ void G2Node::HandleG2()
 			break;
 		}
 	}	
+	
 }
 
 
@@ -145,10 +146,12 @@ void G2Node::OnSend()
 	//verb.Print("TCP << " + PacketName(g2send_queue.front().Type()) + " (" + AddrToStr(info.address) + ")", verb.DEV);
 	byte* p_pack;
 	int pack_size = g2send_queue.front().Pack(&p_pack);
+	assert(pack_size > 0);
 	int n = AsyncSocket::Send(p_pack, pack_size);
 	if(n <= 0) {
 		verb.fix << "G2Node::OnSend, n <= 0" << verb.flush;
 		ForceDisconnect();
+		return;
 	}
 	delete[] p_pack;
 	
@@ -162,6 +165,7 @@ void G2Node::OnSend()
 
 void G2Node::Send(const G2Packet& pk)
 {
+	///return; ///DEBUG
 	if(!g2mode) return;
 	MLock lock(mx_g2send);
 	g2send_queue.push(pk);
@@ -304,40 +308,44 @@ void G2Node::OnReceive(){
 	else {
 		verb.bas << "Error in socket" << verb.flush;
 		Close();
-		Reset();
+		///Reset();
 		return;
+	}
+	
+	if(buffer.Size() > 30 * 1024) {
+		verb.adv << "Warning! Buffer overflow in connection " << IpToStr(GetHostIp()) << ". Terminating connection" << verb.flush;
+		Close();
+		return;
+	///	Reset();
 	}
 	
 	if(g2mode) {
 		HandleG2();
 	}
 	else {
+
 		switch ( Handshake() ) {
 			case SUCCESS:
-				g2mode = true;
 				lni_time = time(0);
+				g2mode = true;
 				//lib.UpdateQHT(this);
-				//search_manager.OnHub(this);
-				net_manager.OnHub(this);
+				search_manager.OnHub(this);
+				///net_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;
 			
 			case FAILED:
+
 				ForceDisconnect();
 				break;
 			
 			case ERROR:
 				verb.bas << "Error during handshake with " << IpToStr(GetHostIp()) << verb.flush;
 				ForceDisconnect();
-				///p_sharelin->RemoveHub(info.address);
 				break;
 		}
 	}
-	if(buffer.Size() > 30 * 1024) {
-		verb.adv << "Warning! Buffer overflow in connection " << IpToStr(GetHostIp()) << ". Terminating connection" << verb.flush;
-		Close();
-		Reset();
-	}
+	
 }
 
 void G2Node::Tic()
@@ -345,11 +353,13 @@ void G2Node::Tic()
 	if( g2mode && (lni_time + 2 * 60 < time(0)) ) {//TODO make it not so rude
 		verb.bas << "Connection to host " << IpToStr(GetHostIp()) << " stalled. Closing." << verb.flush;
 		ForceDisconnect();
+		return;
 	}
 	
 	if(!g2mode && create_time + 10 < time(0)) {
 		verb.bas << "Handshake with " << IpToStr(GetHostIp()) << " stalled. Closing." << verb.flush;
 		ForceDisconnect();
+		return;
 	}
 		
 /*	if( g2mode && (qkey_time + 60 * 60 < time(0)) ) {
@@ -394,13 +404,14 @@ void G2Node::OnClose(int err)
 			verb.bas << "Connection to host " << str_ip << " closed with unknown reason: " << ToString(err) << verb.flush;
 	}
 	
-	Reset();
+	///Reset();
 	
 }
 
 G2Node::~G2Node()
 {
-	Close();
+	if(!IsClosed()) 
+		Close();
 }
 
 NodeInfo G2Node::Info() const{

@@ -33,7 +33,8 @@ class RequestSender;
 class HubCache;
 
 class NetManager {
-	std::vector<G2Node*> neighbors;
+	typedef std::vector<G2Node*> G2Neighbors;
+	G2Neighbors neighbors;
 	bool active;	
 	UdpTransceiver* p_udp;
 	std::queue<address4> hubs_queue;

@@ -35,7 +35,7 @@ std::string Timestamp(){
   	time ( &rawtime );
   	timeinfo = localtime ( &rawtime );
 
-  	strftime (buffer,80,"[%H:%M:%S] ",timeinfo);
+  	strftime (buffer, 80, "[%H:%M:%S] ", timeinfo);
 	return std::string(buffer);
   	//std::cout << buffer ;
 }

@@ -98,7 +98,7 @@ bool Hash::FromHex(const std::string& hex)
 bool Hash::FromBase32(const std::string& base32)
 {
 	byte* buf = new byte[base32.size()];
-	int n;
+	uint n;
 	if(base32.size()==39) n = Base32ToBin(base32+ "A", buf);
 	else n = Base32ToBin(base32, buf);
 	if(n < 0) {
