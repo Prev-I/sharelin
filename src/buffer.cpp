@@ -20,23 +20,10 @@
 #include "buffer.h"
 #include "misc.h"
 #include <algorithm>
-Buffer::Buffer()
-{
-}
 
 void Buffer::Clear()
 {
 	data.clear();
-}
-Buffer::Buffer(const Buffer& buf)
-{
-	data = buf.data;
-}
-
-Buffer& Buffer::operator=(const Buffer& buf)
-{
-	if(&buf != this) data = buf.data;
-	return *this;
 }
 
 uint Buffer::Size() const
@@ -59,7 +46,6 @@ void Buffer::Put(const byte* src, uint len)
 void Buffer::Pop(byte* dst, uint len)
 {
 	if(len > data.size()) throw bad_length();
-	
 	memcpy(dst, Get(), len);
 	Pop(len);
 }
@@ -72,6 +58,7 @@ void Buffer::Pop(uint len)
 void Buffer::PopString(std::string& s)
 {
 	if(!data.empty()) s = std::string((char*)Get(), data.size());
+	else s.clear();
 	data.clear();
 }
 const byte* Buffer::Get() const
@@ -91,7 +78,6 @@ bool Buffer::Uncompress()
 	}
 	delete[] uncompressed;
 	return r;
-
 }
 
 const byte* Buffer::Get(uint pos) const 
@@ -99,7 +85,8 @@ const byte* Buffer::Get(uint pos) const
 	if(pos > data.size()) throw bad_length();
 	return Get() + pos;
 }
-bool Buffer::IsEmpty() const
+
+bool Buffer::Empty() const
 {
 	return data.empty();
 }

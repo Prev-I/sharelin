@@ -21,16 +21,12 @@
 #include <string>
 #include "types.h"
 #include <vector>
-struct bad_length{};
 
 class Buffer {
 	std::vector<byte> data;
 
 public:
-	Buffer(const Buffer& buf);
-	Buffer();
-	Buffer& operator= (const Buffer& buf);
-	
+	struct bad_length{};
 	void Put(const byte* src, uint len);
 	void Put(const std::string& str);
 	void Clear();
@@ -39,7 +35,7 @@ public:
 	void PopString(std::string& s);
 	void Pop(uint len);
 	const byte* Get() const;
-	bool IsEmpty() const;
+	bool Empty() const;
 	const byte* Get(uint pos) const;
 	bool Uncompress();
 

@@ -354,7 +354,7 @@ void UIClient::OnSend()
 	byte buf[1024];
 	buffer_out.Pop(buf, len);
 	AsyncSocket::Send(buf, len);
-	if(buffer_out.IsEmpty()) {
+	if(buffer_out.Empty()) {
 		ModifyPollFlags(0, POLLOUT);
 		mx.Unlock();
 		OnDataSent();

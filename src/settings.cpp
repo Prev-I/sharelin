@@ -34,7 +34,7 @@ Settings::Settings()
 	general.incomplete_folder = 	"incomplete";
 	general.complete_folder = 	"complete";
 	net.queue_size =		10;
-	net.max_hubs = 		100;
+	net.max_hubs = 		2;
 	net.max_bw_in = 		32;
 	net.max_bw_out = 		32;
 	net.listen_port = 		6349;
