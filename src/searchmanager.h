@@ -22,7 +22,7 @@
 #include "thread.h"
 #include <vector>
 #include "types.h"
-#include "hash.h"
+#include "hashes.h"
 #include <list>
 #include "g2packet.h"
 

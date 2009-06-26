@@ -330,7 +330,8 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 				break;
 			case G2_PACKET_URN:
 				ExtractUrn(*i, hash_set.sha1, hash_set.ttr, hash_set.md5, hash_set.ed2k, hash_set.bp);
-				ComposeHash(hash_set.sha1, hash_set.ttr, hash_set.bp);
+				if(!hash_set.bp.Empty())
+					DecomposeBP(hash_set.bp, hash_set.sha1, hash_set.ttr);
 				urn_present = true;
 				
 				
@@ -347,7 +348,7 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		if(UrnSearch(hash_set, fi)) {
 			hits.push_back(fi);
 			verb.bas << "URN match: " << fi.name;
-			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.ToBase32() << ")";
+			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.Encode() << ")";
 			verb.bas << verb.flush;
 			p_cache->IncreaseHits(fi.name);
 		}

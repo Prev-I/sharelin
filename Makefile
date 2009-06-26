@@ -8,11 +8,11 @@ else
 endif
 
 CC=c++
-CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DTIXML_USE_STL -Wall
+CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DTIXML_USE_STL
 CFLAGS=-g -c
 
 ifdef DEBUG
-	CPPFLAGS += -Wextra
+	CPPFLAGS += -Wall
 endif
 
 LDFLAGS=-lpthread -lz
@@ -22,11 +22,11 @@ VPATH = src
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp \
-queryhashtable.cpp buffer.cpp types.cpp hash.cpp asyncsocket.cpp webtemplate.cpp period.cpp \
-download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp \
-partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp
+queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp base32.cpp \
+download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
+partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp 
 
-CSOURCES=base32.c tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
+CSOURCES=tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
 
 CPPOBJECTS=$(CPPSOURCES:.cpp=.o)
 COBJECTS=$(CSOURCES:.c=.o)

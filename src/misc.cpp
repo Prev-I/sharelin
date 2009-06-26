@@ -20,7 +20,6 @@
 #include <fstream>
 #include <sstream>
 #include <arpa/inet.h>
-#include "base32.h"
 #include "dirent.h"
 #include <sys/stat.h>
 #include <fcntl.h>
@@ -31,10 +30,13 @@
 #include <stdlib.h>
 #include <algorithm>
 #include "g2packet.h"
-#include "hash.h"
 #include <iostream>
 #include "verbose.h"
 #include "settings.h"
+#include "sha1.h"
+#include "ttr.h"
+#include "ed2khash.h"
+#include "md5.h"
 
 extern Settings settings;
 
@@ -348,7 +350,7 @@ std::string BinToHex(const byte* buf, int len)
 	return hex;
 }
 
-std::string BinToBase32(const byte* buf, int len)
+/*std::string BinToBase32(const byte* buf, int len)
 {
 	int sz = len * 8;
 	if(len % 5) sz = sz / 5 + 1;
@@ -359,6 +361,7 @@ std::string BinToBase32(const byte* buf, int len)
 	free(p);
 	return tmp;
 }
+*/
 
 byte HexToByte(char c)
 {
@@ -396,7 +399,7 @@ int HexToBin(const std::string& hex, byte* p)
 	return size;
 }
 
-int Base32ToBin(const std::string& str, byte* buf)
+/*int Base32ToBin(const std::string& str, byte* buf)
 {
 	std::string s = str;
 	while(s.size() % 8 != 0) s += "A";
@@ -406,7 +409,7 @@ int Base32ToBin(const std::string& str, byte* buf)
 	memcpy(buf, p, sz);
 	free(p);
 	return sz;
-}
+}*/
 
 bool ValidFileName(const std::string& fname)
 {
@@ -558,3 +561,67 @@ bool ExtractParams(const std::string& str, std::multimap<std::string, std::strin
 	return true;
 }
 
+bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5, HashTTR* p_ttr, HashBP* p_bp, HashED2K* p_ed2k, uint rate) 
+{
+	const int buf_size = 1024;
+	//uint delay = 0;
+	//if(rate) delay = 1000000 / ( rate ); //rate in KB, buf_size = 1KB
+	//std::cout << "delay: " << delay << std::endl;
+	char buf[buf_size];
+	int n;
+	if(p_size) *p_size = 0;
+	
+	SHA1Context 	ctx_sha1;
+	md5_state_t 	ctx_md5;
+	TT_CONTEXT 	ctx_ttr;
+	ed2k_ctx_t	ctx_ed2k;
+	
+	SHA1Reset	( &ctx_sha1 );
+	md5_init	( &ctx_md5 );
+	tt_init	( &ctx_ttr );
+	ed2k_init ( &ctx_ed2k );
+	
+	
+	int f = open(fname, O_RDONLY);
+	if(f < 0) return false;
+	
+	uint current_rate = 0;
+	time_t current_time = time(0);
+	while((n = read(f, buf, buf_size)) > 0){
+		if(rate) {
+			current_rate++;
+			while(current_rate >= rate && current_time == time(0)) usleep(1);
+			if(current_time != time(0)) {
+				current_time = time(0);
+				current_rate = 0;
+			}
+		//	usleep(delay);
+		}
+		if(p_size){ *p_size += n;
+//			std::cout << *p_size / 1024 << std::endl;
+		}
+		if(p_sha1) SHA1Input	(&ctx_sha1, (uint8_t*)buf, n);	
+		if(p_md5)  md5_append	(&ctx_md5, (md5_byte_t*)buf, n);	
+		if(p_ttr)  tt_update	(&ctx_ttr, (byte*)buf, n);	
+		if(p_ed2k) ed2k_update	(&ctx_ed2k, (unsigned char*)buf, n);
+	}
+	close(f);
+	if(n < 0) return false;
+	
+	SHA1Result(&ctx_sha1, (uint8_t*)buf);
+	if(p_sha1) p_sha1->Set((byte*)buf);
+	
+	md5_finish(&ctx_md5, (md5_byte_t*)buf);
+	if(p_md5) p_md5->Set((byte*)buf);
+	
+	tt_digest(&ctx_ttr, (byte*)buf);
+	if(p_ttr) p_ttr->Set((byte*)buf);
+	
+	if(p_sha1 && p_ttr && p_bp)
+		*p_bp = ComposeBP(*p_sha1, *p_ttr);
+	
+	ed2k_finish(&ctx_ed2k, (byte*)buf);
+	if(p_ed2k) p_ed2k->Set((byte*)buf);
+	
+	return true;
+}

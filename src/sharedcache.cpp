@@ -38,7 +38,7 @@ void SharedCache::Show()
 {
 	files_set::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++) {
-		std::cout << i->hashed << "   " << i->RelativeName() << " " << i->size << " " << i->sha1.ToHex() << " " << i->md5.ToHex() << " " << i->ttr.ToHex() << " " << i->bp.ToHex()<< " " << i->ed2k.ToHex()<<std::endl;
+		std::cout << i->hashed << "   " << i->RelativeName() << " " << i->size << " " << i->sha1.Encode() << " " << i->md5.Encode() << " " << i->ttr.Encode() << " " << i->bp.Encode()<< " " << i->ed2k.Encode()<<std::endl;
 	}
 }
 
@@ -333,25 +333,25 @@ void SharedCache::Save()
 		
 		if( !i->sha1.Empty() ) {
 			TiXmlElement sha1( "sha1" );
-			sha1.InsertEndChild( TiXmlText( i->sha1.ToBase32() ) );
+			sha1.InsertEndChild( TiXmlText( i->sha1.Encode() ) );
 			file.InsertEndChild(sha1);
 		}
 		
 		if( !i->ttr.Empty() ) {
 			TiXmlElement ttr( "ttr" );
-			ttr.InsertEndChild( TiXmlText( i->ttr.ToBase32() ) );
+			ttr.InsertEndChild( TiXmlText( i->ttr.Encode() ) );
 			file.InsertEndChild(ttr);
 		}
 		
 		if( !i->md5.Empty() ) {
 			TiXmlElement md5( "md5" );
-			md5.InsertEndChild( TiXmlText( i->md5.ToHex() ) );
+			md5.InsertEndChild( TiXmlText( i->md5.Encode() ) );
 			file.InsertEndChild( md5 );
 		}
 		
 		if( !i->ed2k.Empty() ) {
 			TiXmlElement ed2k( "ed2k" );
-			ed2k.InsertEndChild( TiXmlText( i->ed2k.ToHex() ) );
+			ed2k.InsertEndChild( TiXmlText( i->ed2k.Encode() ) );
 			file.InsertEndChild(ed2k);
 		}
 		
@@ -359,10 +359,10 @@ void SharedCache::Save()
 /*		of << i->hashed << "|";
 		of << i->name << "|";
 		of << itos64(i->size) << "|";
-		if(!i->sha1.IsEmpty()) of << "sha1:" << i->sha1.ToHex() << "|";
-		if(!i->md5.IsEmpty()) of << "md5:" << i->md5.ToHex() << "|";
-		if(!i->ed2k.IsEmpty()) of << "ed2k:" << i->ed2k.ToHex() << "|";
-		if(!i->ttr.IsEmpty()) of << "ttr:" << i->ttr.ToHex();
+		if(!i->sha1.IsEmpty()) of << "sha1:" << i->sha1.Encode() << "|";
+		if(!i->md5.IsEmpty()) of << "md5:" << i->md5.Encode() << "|";
+		if(!i->ed2k.IsEmpty()) of << "ed2k:" << i->ed2k.Encode() << "|";
+		if(!i->ttr.IsEmpty()) of << "ttr:" << i->ttr.Encode();
 		of << std::endl;*/
 	}
 	
@@ -380,10 +380,10 @@ void SharedCache::Save()
 		of << i->hashed << "|";
 		of << i->name << "|";
 		of << itos64(i->size) << "|";
-		if(!i->sha1.IsEmpty()) of << "sha1:" << i->sha1.ToHex() << "|";
-		if(!i->md5.IsEmpty()) of << "md5:" << i->md5.ToHex() << "|";
-		if(!i->ed2k.IsEmpty()) of << "ed2k:" << i->ed2k.ToHex() << "|";
-		if(!i->ttr.IsEmpty()) of << "ttr:" << i->ttr.ToHex();
+		if(!i->sha1.IsEmpty()) of << "sha1:" << i->sha1.Encode() << "|";
+		if(!i->md5.IsEmpty()) of << "md5:" << i->md5.Encode() << "|";
+		if(!i->ed2k.IsEmpty()) of << "ed2k:" << i->ed2k.Encode() << "|";
+		if(!i->ttr.IsEmpty()) of << "ttr:" << i->ttr.Encode();
 		of << std::endl;
 	}
 */
@@ -406,13 +406,13 @@ void SharedCache::BuildQueryHash(QueryHashTable& qh)
 	files_set::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++) {
 		qh.AddString(i->name);
-		if(!i->sha1.Empty()) qh.AddExact("urn:sha1:" + i->sha1.ToBase32());
+		if(!i->sha1.Empty()) qh.AddExact("urn:sha1:" + i->sha1.Encode());
 		if(!i->ttr.Empty()) {
-			qh.AddExact("urn:tree:tiger/:" + i->ttr.ToBase32());
-			qh.AddExact("urn:ttr:" + i->ttr.ToBase32());
+			qh.AddExact("urn:tree:tiger/:" + i->ttr.Encode());
+			qh.AddExact("urn:ttr:" + i->ttr.Encode());
 		}
-		if(!i->md5.Empty())qh.AddExact("urn:md5:" + i->md5.ToHex());
-		if(!i->ed2k.Empty())qh.AddExact("urn:ed2k:" + i->ed2k.ToHex());
+		if(!i->md5.Empty())qh.AddExact("urn:md5:" + i->md5.Encode());
+		if(!i->ed2k.Empty())qh.AddExact("urn:ed2k:" + i->ed2k.Encode());
 	}
 }
 
@@ -440,10 +440,15 @@ void SharedCache::Load()
 					if( p_child->ValueStr() == "hashed" ) fi.hashed = atoi( val );
 					if( p_child->ValueStr() == "hits" ) fi.hits = atoi( val );
 					if( p_child->ValueStr() == "requests" ) fi.requests = atoi( val );
-					if( p_child->ValueStr() == "sha1" ) fi.sha1.FromBase32( val );
-					if( p_child->ValueStr() == "ttr" ) fi.ttr.FromBase32( val );
-					if( p_child->ValueStr() == "md5" ) fi.md5.FromHex( val );
-					if( p_child->ValueStr() == "ed2k" ) fi.ed2k.FromHex( val );
+					if( p_child->ValueStr() == "sha1" ) fi.sha1.Decode( val );
+					if( p_child->ValueStr() == "ttr" ) fi.ttr.Decode( val );
+					if( p_child->ValueStr() == "md5" ) fi.md5.Decode( val );
+					if( p_child->ValueStr() == "ed2k" ) fi.ed2k.Decode( val );
+/*					if( p_child->ValueStr() == "ttr" ) {
+						HashTTR hash;
+						hash.Decode(val);
+						std::cout << val << "   " << hash.Encode() << std::endl;
+					}*/
 				}
 			}
 			
@@ -457,22 +462,21 @@ void SharedCache::Load()
 			
 			//SharedFile fi;
 			if(!fi.sha1.Empty() && !fi.ttr.Empty())
-				fi.bp = HashBP(fi.sha1, fi.ttr);
+				fi.bp = ComposeBP(fi.sha1, fi.ttr);
 			
 			Add(fi);
 /*		std::cout << fi.name << std::endl;
 		std::cout << fi.size << std::endl;
 		std::cout << fi.hashed << std::endl;
-		if( !fi.sha1.Empty() ) std::cout << fi.sha1.ToBase32() << std::endl;
-		if( !fi.ttr.Empty() ) std::cout << fi.ttr.ToBase32() << std::endl;
-		if( !fi.md5.Empty() ) std::cout << fi.md5.ToHex() << std::endl;
-		if( !fi.ed2k.Empty() ) std::cout << fi.ed2k.ToHex() << std::endl;
+		if( !fi.sha1.Empty() ) std::cout << fi.sha1.Encode() << std::endl;
+		if( !fi.ttr.Empty() ) std::cout << fi.ttr.Encode() << std::endl;
+		if( !fi.md5.Empty() ) std::cout << fi.md5.Encode() << std::endl;
+		if( !fi.ed2k.Empty() ) std::cout << fi.ed2k.Encode() << std::endl;
 		std::cout << std::endl;
 			*/
 		}
 		
 	}
-
 /*	std::ifstream f("lib.dat");
 	std::string s;
 	while(f)
@@ -492,10 +496,10 @@ void SharedCache::Load()
 				int pos = parts[i].find(":");
 				std::string prefix = parts[i].substr(0, pos);
 				std::string postfix = parts[i].substr(pos + 1);
-				if(prefix == "sha1") fi.sha1.FromHex(postfix);
-				if(prefix == "md5") fi.md5.FromHex(postfix);
-				if(prefix == "ttr") fi.ttr.FromHex(postfix);
-				if(prefix == "ed2k") fi.ed2k.FromHex(postfix);
+				if(prefix == "sha1") fi.sha1.Decode(postfix);
+				if(prefix == "md5") fi.md5.Decode(postfix);
+				if(prefix == "ttr") fi.ttr.Decode(postfix);
+				if(prefix == "ed2k") fi.ed2k.Decode(postfix);
 			}
 			
 			if(!fi.sha1.Empty() && !fi.ttr.Empty())

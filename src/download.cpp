@@ -90,10 +90,10 @@ bool Download::Create(const DownloadRequest& rq)
 		AddSource(i->first, i->second);
 	
 	//Selecting name
-	if(!sha1.Empty()) file_name = "sha1_" + sha1.ToBase32();
-	else if(!ttr.Empty()) file_name = "ttr_" + ttr.ToBase32();
-	else if(!ed2k.Empty()) file_name = "ed2k_" + ed2k.ToHex();
-	else if(!md5.Empty()) file_name = "md5_" + md5.ToHex();
+	if(!sha1.Empty()) file_name = "sha1_" + sha1.Encode();
+	else if(!ttr.Empty()) file_name = "ttr_" + ttr.Encode();
+	else if(!ed2k.Empty()) file_name = "ed2k_" + ed2k.Encode();
+	else if(!md5.Empty()) file_name = "md5_" + md5.Encode();
 	else return false;
 	
 	if(base_name.empty()) base_name = file_name;
@@ -122,10 +122,10 @@ bool Download::Load(const std::string& fname)
 	
 	file_name = fname;
 	
-	if(fname.find("sha1_") == 0) sha1.FromBase32(fname.substr(5));
-	else if(fname.find("md5_") == 0) md5.FromBase32(fname.substr(4));
-	else if(fname.find("ttr_") == 0) ttr.FromBase32(fname.substr(4));
-	else if(fname.find("ed2k_") == 0) ed2k.FromHex(fname.substr(5));
+	if(fname.find("sha1_") == 0) sha1.Decode(fname.substr(5));
+	else if(fname.find("md5_") == 0) md5.Decode(fname.substr(4));
+	else if(fname.find("ttr_") == 0) ttr.Decode(fname.substr(4));
+	else if(fname.find("ed2k_") == 0) ed2k.Decode(fname.substr(5));
 	
 	std::string inf_path_name = settings.general.incomplete_folder + "/inf/" + fname;	
 	if( FileExists(inf_path_name + ".inf") ) {
@@ -136,13 +136,13 @@ bool Download::Load(const std::string& fname)
 			s=Trim(s);
 			if(s.empty()) continue;
 			else if(s.find("sha1:") == 0 && s.size() == 37) 
-				sha1.FromHex(s.substr(4));
+				sha1.Decode(s.substr(5));
 			else if(s.find("md5:") == 0 && s.size() == 36) 
-				md5.FromHex(s.substr(4));
+				md5.Decode(s.substr(4));
 			else if(s.find("ed2k:") == 0 && s.size() == 37) 
-				ed2k.FromHex(s.substr(5));
+				ed2k.Decode(s.substr(5));
 			else if(s.find("ttr:") == 0 && s.size() == 52) 
-				ttr.FromHex(s.substr(4));
+				ttr.Decode(s.substr(4));
 			else if(s.find("name:") == 0)
 				AddName(s.substr(5));
 			else if(s.find("src:") == 0)
@@ -200,7 +200,7 @@ HashED2K Download::GetED2K()
 void Download::Start()
 {
 	verb.bas << "Starting download of: " + file_name << verb.flush;
-	//verbose.Print("SHA1: " + sha1.ToBase32());
+	//verbose.Print("SHA1: " + sha1.Encode());
 	verb.bas << "Names: " << ToString(names.size()) << verb.flush;
 	verb.bas << "Sources: " << ToString(sources.size()) << verb.flush;
 	search_active = false;
@@ -358,12 +358,11 @@ void Download::UpdateDownloaders()
 				mx_data.Lock();
 				dl.file_uri = sources[dl.Address()].uri;
 				mx_data.Unlock();
-			
 				if(dl.file_uri.empty()) {
-					if(!sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.ToBase32();
-					else if(!ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.ToBase32();
-					else if(!md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.ToHex();
-					else if(!ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.ToHex();
+					if(!sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + sha1.Encode();
+					else if(!ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + ttr.Encode();
+					else if(!md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + md5.Encode();
+					else if(!ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + ed2k.Encode();
 				}
 			}
 				
@@ -690,10 +689,10 @@ bool Download::Save()
 	std::ofstream f(DownloadInfoName(file_name + ".inf").c_str());
 	if(!f.good()) return false;
 	if(status == PAUSE) f << "status: suspended" << std::endl;
-	if(!sha1.Empty()) f << "sha1:" << sha1.ToHex() << std::endl;
-	if(!md5.Empty()) f << "md5:" << md5.ToHex() << std::endl;
-	if(!ttr.Empty()) f << "ttr:" << ttr.ToHex() << std::endl;
-	if(!ed2k.Empty()) f << "ed2k:" << ed2k.ToHex() << std::endl;
+	if(!sha1.Empty()) f << "sha1:" << sha1.Encode() << std::endl;
+	if(!md5.Empty()) f << "md5:" << md5.Encode() << std::endl;
+	if(!ttr.Empty()) f << "ttr:" << ttr.Encode() << std::endl;
+	if(!ed2k.Empty()) f << "ed2k:" << ed2k.Encode() << std::endl;
 		
 	if(!base_name.empty())
 		f << "pname:" << base_name << std::endl;
@@ -714,7 +713,7 @@ void Download::AddHash(const HashSHA1& hash)
 	if(hash.Empty() || !sha1.Empty()) return;
 	MLock lock(mx_data);
 	sha1 = hash;
-	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp.Set(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = ComposeBP(sha1, ttr);
 }
 
 void Download::AddHash(const HashTTR& hash)
@@ -722,7 +721,7 @@ void Download::AddHash(const HashTTR& hash)
 	if(hash.Empty() || !ttr.Empty()) return;
 	MLock lock(mx_data);
 	ttr = hash;
-	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp.Set(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = ComposeBP(sha1, ttr);
 }
 
 void Download::AddHash(const HashMD5& hash)

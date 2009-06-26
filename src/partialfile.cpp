@@ -29,7 +29,7 @@
 #include <sys/stat.h>
 #include <errno.h>
 #include "download.h"
-#include "hash.h"
+
 extern Settings settings;
 
 class PFRequest {

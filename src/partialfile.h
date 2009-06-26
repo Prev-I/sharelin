@@ -25,7 +25,7 @@
 #include <fcntl.h>
 #include "tigertree.h"
 #include <map>
-#include "hash.h"
+#include "hashes.h"
 
 class Download;
 class PartialFile;

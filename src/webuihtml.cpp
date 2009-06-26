@@ -522,11 +522,11 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
 	tpl.Add("downloaders", inf.downloaders);
 	tpl.Add("rate", HumanReadable(inf.avr_in));
-	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.ToBase32());
-	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.ToBase32());
-	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.ToHex());
-	tpl.Add("md5",  inf.md5.Empty()  ? "n/a" : inf.md5.ToHex());
-	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.ToBase32() + "." + inf.ttr.ToBase32());
+	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.Encode());
+	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.Encode());
+	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.Encode());
+	tpl.Add("md5",  inf.md5.Empty()  ? "n/a" : inf.md5.Encode());
+	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.Encode() + "." + inf.ttr.Encode());
 	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
 	int64 chunks = inf.chunks.size();
@@ -713,13 +713,16 @@ std::string HtmlSearches()
 	return tpl.Get();
 }
 
-void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
+/*void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 {
 	//only for SHA1 now
 	typedef std::map <HashSHA1, SearchResultGroup> HashGroups;
 	HashGroups hash_groups;
+	if(results.empty()) std::cout << "Results empty" << std::endl;
 	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
-		if(i->hit.sha1.Empty()) continue;
+		if(i->hit.sha1.Empty()) 
+			continue;
+		std::cout << i->hit.sha1.Encode() << std::endl;
 		HashGroups::iterator it_gr = hash_groups.find(i->hit.sha1);
 		if(it_gr == hash_groups.end()) {
 			SearchResultGroup gr(*i);
@@ -736,7 +739,7 @@ void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 	for(HashGroups::iterator i = hash_groups.begin(); i != hash_groups.end(); i++) 
 		groups.insert(std::pair<int, SearchResultGroup> (i->second.sources, i->second));
 	
-}
+}*/
 
 std::string HtmlSearchResults(ID id)
 {

@@ -23,7 +23,7 @@
 #include "thread.h"
 #include "period.h"
 #include <vector>
-#include "hash.h"
+#include "hashes.h"
 #include "downloader.h"
 #include "searchmanager.h"
 #include "partialfile.h"

@@ -476,6 +476,7 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 					switch (ih->Type()) {
 						case G2_PACKET_URN:
 							ExtractUrn(*ih, hit.sha1, hit.ttr, hit.md5, hit.ed2k, hit.bp);
+							if(!hit.bp.Empty()) DecomposeBP(hit.bp, hit.sha1, hit.ttr);
 							break;
 						case G2_PACKET_DN: 
 							if(ih->Find(G2_PACKET_SZ) == ih->packets_end()) {
@@ -498,7 +499,7 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 				
 				if((min || max) && (hit.size < min || hit.size > max)) continue;
 				
-				ComposeHash(hit.sha1, hit.ttr, hit.bp);
+				hit.bp = ComposeBP(hit.sha1, hit.ttr);
 		
 				hits.push_back(hit);				
 			}

@@ -252,7 +252,7 @@ Downloader::status_t Downloader::ProcessReply()
 		} else if(LeftMatch(*i, "X-Thex-URI")) {
 			//TODO parse string, get uri after v1(xml) thex is implemented.
 			if(!ttr.Empty())
-				tiger_uri = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.ToBase32();
+				tiger_uri = "/gnutella/tigertree/v3?urn:tree:tiger/:" + ttr.Encode();
 		} else if(i->find("X-PerHost:") == 0) {
 			unsigned int n = 0;
 			if (sscanf(i->c_str(), "X-PerHost: %d", &n) <= 0) {

@@ -137,7 +137,7 @@ DownloadManager::DownloadManager()
 }*/
 
 
-Download* DownloadManager::FindByHash(const Hash* p_hash)
+/*Download* DownloadManager::FindByHash(const Hash* p_hash)
 {
 	if(p_hash->Empty()) return 0;
 	
@@ -162,7 +162,7 @@ Download* DownloadManager::FindByHash(const Hash* p_hash)
 	}
 	
 	return 0;
-}
+}*/
 
 /*uint DownloadManager::CreateDownload(const Link& link)
 {
@@ -228,21 +228,24 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
 	if(!rq.bp.Empty()) {
-		rq.sha1 = rq.bp.GetSHA1();
-		rq.ttr = rq.bp.GetTTR();
+		DecomposeBP(rq.bp, rq.sha1, rq.ttr);
 	}
 	
-	//if we already has such download
-	if(FindByHash(&rq.sha1) || FindByHash(&rq.md5) || FindByHash(&rq.ttr) || FindByHash(&rq.ed2k))
-		return 0; //if we have such download already
+	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )  
+		return 0;
 	
-//	if(rq.size == 0) {
-	//	verb.fix << "Size unknown, can't start download" << verb.flush;
-	//	return 0;
-	//}
+	//if we already has such download
+	MLock lock(mx);
+	
+	std::cout << rq.sha1.Encode() << std::endl;
+	for(Downloads::iterator i = downloads.begin(); i != downloads.end(); i++) {
+		if(!rq.sha1.Empty() && rq.sha1 != i->second->GetSHA1()) return 0;
+		if(!rq.md5.Empty() && rq.md5 != i->second->GetMD5()) return 0;
+		if(!rq.ttr.Empty() && rq.ttr != i->second->GetTTR()) return 0;
+		if(!rq.ed2k.Empty() && rq.ed2k != i->second->GetED2K()) return 0;
+	}
 	
 	Download* p = new Download(this);
-	//p->SetPreferredName(rq.base_name);
 	if(!p->Create(rq)) {//&sha1, &ttr, &rq.ed2k, &rq.md5, rq.size)){
 		delete p;
 		return false;
@@ -251,11 +254,7 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	if(!p->Save()) 
 		verb.fix << "Failed to save download info" << verb.flush;
 	
-	
-	MLock lock(mx);
-	
 	downloads[p->GetID()] = p;
-	
 	
 	p->Start();
 	

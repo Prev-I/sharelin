@@ -21,7 +21,7 @@
 #include "thread.h"
 #include "types.h"
 #include <vector>
-#include "hash.h"
+#include "hashes.h"
 #include "download.h"
 #include "downloader.h"
 #include "searchmanager.h"
@@ -32,10 +32,11 @@ class Link;
 typedef std::map <std::string, int64> CompletedDownloads;
 
 class DownloadManager {
+	typedef std::map<uint, Download*> Downloads;
 	Mutex mx;
 	Mutex mx_recently;
-	std::map<uint, Download*> downloads;
-	Download* FindByHash(const Hash* p_hash);
+	Downloads downloads;
+	//Download* FindByHash(const Hash* p_hash);
 	CompletedDownloads recently;
 	//SourceSearch* p_search;
 	

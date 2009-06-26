@@ -28,7 +28,7 @@
 #include <map>
 #include <iostream>
 #include <vector>
-
+#include "hashes.h"
 
 #ifdef DEBUG
 #define TRACE(a) std::cout << a << std::endl << std::flush;
@@ -56,6 +56,14 @@ template <typename T> std::string Min(const T& t1, const T& t2) {
 	return t1 < t2 ? t1 : t2;
 }
 
+struct HashSet {
+	HashSHA1 sha1;
+	HashMD5 md5;
+	HashTTR ttr;
+	HashBP bp;
+	HashED2K ed2k;
+};
+
 std::string ToUpper(const std::string& s);
 std::string ToLower(std::string s);
 std::string Trim(std::string s);
@@ -81,10 +89,9 @@ bool IsUFloat(std::string s);
 std::string IpToStr(int ip);
 int StrToIp(const std::string& s);
 std::string BinToHex(const byte* buf, int len);
-std::string BinToBase32(const byte* buf, int len);
+//std::string BinToBase32(const byte* buf, int len);
 byte HexToByte(char c);
 int HexToBin(const std::string& hex, byte* p);
-int Base32ToBin(const std::string& str, byte* buf);
 void ExtractKeywords(const std::string& str, std::set<std::string>& keywords);
 uint32 AdaptTime(uint32 t, uint32 ts);
 void PrintHex(const byte* buf, int len, bool new_line = true);
@@ -103,12 +110,8 @@ int Progress(int n, int total);
 int64 FileSize(const std::string& name);
 //int ReadDir (std::string, std::vector<std::string>&, std::vector<std::string>&);
 class G2Packet;
-class HashSHA1;
-class HashTTR;
-class HashMD5;
-class HashED2K;
-class HashBP;
 void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5, HashED2K& ed2k, HashBP& bp);
 time_t Since(time_t t);
+bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5, HashTTR* p_ttr, HashBP* p_bp, HashED2K* p_ed2k, uint rate = 0);
 
 #endif //MISC_H

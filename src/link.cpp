@@ -31,7 +31,7 @@ bool FromEd2k(const std::string& str, DownloadRequest& req)
 	
 	req.base_name = parts[0];
 	req.size = atoll(parts[1].c_str());
-	if(!req.ed2k.FromHex(parts[2])) return false;
+	if(!req.ed2k.Decode(parts[2])) return false;
 	
 	return true;
 }
@@ -52,15 +52,14 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 		else if(par == "xt") {
 			std::string hash = mmit->second.substr(mmit->second.find_last_of(":") + 1);
 			switch(GetHashType(mmit->second)) {
-				case ED2K: req.ed2k.FromHex(hash); break;
-				case SHA1: req.sha1.FromBase32(hash); break;
-				case TTR: req.ttr.FromBase32(hash); break;
-				case MD5: req.md5.FromHex(hash); break;
+				case ED2K: req.ed2k.Decode(hash); break;
+				case SHA1: req.sha1.Decode(hash); break;
+				case TTR: req.ttr.Decode(hash); break;
+				case MD5: req.md5.Decode(hash); break;
 				case BP: 
 				{
-					req.bp.FromBase32(hash); 
-					req.sha1 = req.bp.GetSHA1();
-					req.ttr = req.bp.GetTTR();
+					req.bp.Decode(hash); 
+					DecomposeBP(req.bp, req.sha1, req.ttr);
 					break;
 				}
 				case UNKNOWN: break;

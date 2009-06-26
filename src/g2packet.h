@@ -117,11 +117,11 @@ struct packet_range {};
 struct packet_incomplete {};
 
 class G2Packet {
-	typedef std::list<G2Packet*> G2Packets;
+	typedef std::list<G2Packet*> Packets;
 	
 	std::vector<byte> data;
 	G2_PACKET type;
-	G2Packets children;
+	Packets children;
 	
 	mutable int header_size; //only for packing
 	mutable int data_size; //only for packing
@@ -136,7 +136,7 @@ public:
 	class const_packet_iterator {
 		friend class G2Packet;
 		friend bool operator==(const const_packet_iterator& it1, const const_packet_iterator& it2);
-		G2Packets::const_iterator it_child;
+		Packets::const_iterator it_child;
 	public:
 		const G2Packet* operator->();
 		const G2Packet& operator*();
@@ -147,7 +147,7 @@ public:
 	class packet_iterator {
 		friend class G2Packet;
 		friend bool operator==(const packet_iterator& it1, const packet_iterator& it2);
-		G2Packets::iterator it_child;
+		Packets::iterator it_child;
 	
 	public:
 		G2Packet* operator->();
@@ -157,7 +157,7 @@ public:
 		packet_iterator();
 		packet_iterator(const packet_iterator& it);
 		packet_iterator& operator=(const packet_iterator& it);
-		packet_iterator(const G2Packets::iterator& i);
+		packet_iterator(const Packets::iterator& i);
 			
 	};
 	

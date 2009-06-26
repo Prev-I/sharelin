@@ -145,7 +145,7 @@ void G2Packet::Clear()
 	data.clear();
 	type = 0;
 	
-	for(G2Packets::iterator i = children.begin(); i != children.end(); i++) 
+	for(Packets::iterator i = children.begin(); i != children.end(); i++) 
 		delete *i;
 	
 	children.clear();
@@ -275,7 +275,7 @@ void G2Packet::Read(byte* buf, uint len, uint offset) const
 int G2Packet::CountPackets() const
 {
 	int count = children.size();
-	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++) 
 		count += (*i)->CountPackets();
 	return count;
 
@@ -283,7 +283,7 @@ int G2Packet::CountPackets() const
 
 G2Packet::~G2Packet()
 {
-	for(G2Packets::iterator i = children.begin(); i != children.end(); i++) 
+	for(Packets::iterator i = children.begin(); i != children.end(); i++) 
 		delete *i;
 }
 
@@ -293,7 +293,7 @@ void G2Packet::PackHeader(byte* header_cache, int& packet_count) const
 	
 	data_size = data.size();
 	//int header_offset = 1;
-	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) {
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) {
 		const G2Packet& pk = **i;
 	//	pk.PackHeader(header_cache + header_offset * 12);
 		pk.PackHeader(header_cache, packet_count);
@@ -432,7 +432,7 @@ int G2Packet::Pack(byte* p_pack, byte* header_cache, int& packet_count) const
 {
 	int offset = header_size;
 	//int header_offset = 1;
-	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) 
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) 
 		offset += (*i)->Pack(p_pack + offset, header_cache, packet_count);
 		//offset += (*i)->Pack(p_pack + offset, header_cache + header_offset * 12);
 	memcpy(p_pack, header_cache + packet_count * 12, header_size);
@@ -460,7 +460,7 @@ int G2Packet::DataSize() const
 {
 	int data_size = 0;
 	
-	for(G2Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++) 
 		data_size += (*i)->Size();
 	
 	if(!children.empty() && !data.empty()) data_size++; //zero byte;
@@ -544,7 +544,7 @@ G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, const std::string& str)
 	return AddPacket(t, (const byte*)str.c_str(), str.size());
 }
 
-G2Packet::packet_iterator::packet_iterator(const G2Packets::iterator& i)
+G2Packet::packet_iterator::packet_iterator(const Packets::iterator& i)
 {
 	it_child = i;
 }
@@ -590,12 +590,12 @@ void G2Packet::CopyFrom(const G2Packet& pk)
 		memcpy(p_payload, pk.p_payload, length);
 	}
 */	
-	for(G2Packets::iterator i = children.begin(); i != children.end(); i++)
+	for(Packets::iterator i = children.begin(); i != children.end(); i++)
 		delete *i;
 	
 	children.clear();
 	
-	for(G2Packets::const_iterator i = pk.children.begin(); i != pk.children.end(); i++)
+	for(Packets::const_iterator i = pk.children.begin(); i != pk.children.end(); i++)
 		children.push_back(new G2Packet(**i));
 	
 	type = pk.type;

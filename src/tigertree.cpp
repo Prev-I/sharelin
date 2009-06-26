@@ -24,7 +24,7 @@
 #include <fcntl.h>
 #include "ttr.h"
 #include <sys/stat.h>
-#include "hash.h"
+#include "hashes.h"
 #include "misc.h"
 
 const int BLOCK_SIZE = 1024; //1024;

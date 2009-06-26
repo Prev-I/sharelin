@@ -22,7 +22,7 @@
 #include "asyncsocket.h"
 #include "types.h"
 #include "buffer.h"
-#include "hash.h"
+#include "hashes.h"
 #include "partialfile.h"
 
 struct QueueInfo {
