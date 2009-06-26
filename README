@@ -16,7 +16,7 @@
 
 4. BUILDING
 	untar archive
-	run gmake
+	run make (use "gmake" if you have one)
 	run ./sharelin
 
 5. USING

@@ -31,7 +31,6 @@
 #include <netdb.h>
 #include "asyncsocket.h"
 #include "misc.h"
-	//static uint32 last = 0;
 
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 
@@ -281,12 +280,13 @@ static AsyncSocket* p_current_socket = 0;
 AsyncSocket::~AsyncSocket()
 {
 	assert(skt == INVALID_SOCKET);
-	if(skt != INVALID_SOCKET) Close();
+	if(skt != INVALID_SOCKET) 
+		Close();
 }
 
 void AsyncSocket::Close() 
 {
-	if(core_thread != pthread_self()){ // && p_current_socket == this)
+	if(core_thread != pthread_self()) {
 		mx_event.Lock();
 	}
 	connecting = false;
@@ -294,11 +294,10 @@ void AsyncSocket::Close()
 	if(skt != INVALID_SOCKET) {
 		AsyncSocket::Detach(this);
 		close(skt);
-//		TRACE2("AsyncSocket::Close: ", skt)
 		skt = INVALID_SOCKET;
 	}
 	
-	if(core_thread != pthread_self()){ // && p_current_socket == this)
+	if(core_thread != pthread_self()) {
 		mx_event.Unlock();
 	}
 
@@ -345,11 +344,8 @@ void AsyncSocket::StartCore()
 
 void AsyncSocket::CloseWithEvent(int sock, AsyncSocket* p_askt, int err)
 {
-	//assert(p_askt->skt != INVALID_SOCKET);
-	p_askt->OnClose(err);
-	///assert(p_askt == GetSockPtr(sock));
-	///if(p_askt != GetSockPtr(sock)) return;
 	assert(p_askt);
+	p_askt->OnClose(err);
 	p_askt->Close();
 
 }
@@ -364,13 +360,17 @@ void* AsyncSocket::CoreLoop(void* p)
 		mx_sockmap.Lock();
 		if(dirty) {
 			mx_dirty.Lock();
-			std::vector <AsyncSocket*> vec_poll;
-			for(SocketMap::iterator i = sockmap.begin(); i != sockmap.end(); i++) {
-				if(i->second->poll_flags)
-					vec_poll.push_back(i->second);
-			}
+			if(p_fds) delete[] p_fds;
+			p_fds = new pollfd[sockmap.size()];
+			fds_size = 0;
 			
-			fds_size = vec_poll.size();
+			for(SocketMap::iterator i = sockmap.begin(); i != sockmap.end(); i++) {
+				if(i->second->poll_flags) {
+					p_fds[fds_size].fd = i->second->skt;
+					p_fds[fds_size].events = i->second->poll_flags;
+					++fds_size;
+				}
+			}
 			
 			if(fds_size == 0) {
 				mx_dirty.Unlock();
@@ -379,21 +379,14 @@ void* AsyncSocket::CoreLoop(void* p)
 				continue;
 			}
 			
-			assert(fds_size);
-			if(p_fds) delete[] p_fds;
-			p_fds = new pollfd[fds_size];
-			for(uint i = 0; i < vec_poll.size(); i++) {
-				p_fds[i].fd = vec_poll[i]->skt;
-				p_fds[i].events = vec_poll[i]->poll_flags;
-			}
 			dirty = false;
 			mx_dirty.Unlock();
 			
 		}
 		mx_sockmap.Unlock();
-		assert(fds_size > 0 && fds_size < 450);
+		
 		int poll_result = poll(p_fds, fds_size, 10);
-		//int last_error = errno;
+		
 		if(poll_result < 0) {
 			if(errno == EINTR)
 				break;
@@ -407,88 +400,68 @@ void* AsyncSocket::CoreLoop(void* p)
 			MLock event_lock(mx_event);
 			int fd = p_fds[i].fd;
 //			TRACE2("CoreLoop: got mutex ", fd)
-			AsyncSocket* p_askt = 0;
 			
+			AsyncSocket* p_askt = 0;
 			mx_sockmap.Lock();
 			SocketMap::iterator isock = sockmap.find(fd);
 			if(isock != sockmap.end()) p_askt = isock->second;
-			p_current_socket = p_askt;
 			mx_sockmap.Unlock();
 			//we suppose that p_askt cant be delete[]ed till the end of for
 			
-			if(p_askt == 0) {
-//				TRACE2("CoreLoop: fd not found ", fd)
-				continue;
-			}
+			if(p_askt == 0) continue;
 			
 			if(p_askt->connecting && p_askt->fail_time && uint(time(0) > p_askt->fail_time)){
-//				TRACE2("CoreLoop: fail_time ", IpToStr(p_askt->host_ip))
 				CloseWithEvent(fd, p_askt, 60);
 				continue;
 			}
 			
 			if(poll_result == 0 ) continue;
+			
 			short revents = p_fds[i].revents;
 			
 			if( revents ) 
 				p_askt->time_polled = time(0);
 			
 			if( (revents & POLLHUP) && (p_askt->poll_flags & POLLHUP) ) {
-//				TRACE2("CoreLoop: pollhup ", IpToStr(p_askt->host_ip))
 				CloseWithEvent(fd, p_askt, GetError(p_askt->skt));
 				continue;
 			}
 			
    			if( (revents & (POLLERR|POLLNVAL)) ) {
-//				TRACE2("CoreLoop: error in socket ", IpToStr(p_askt->host_ip))
 				CloseWithEvent(fd, p_askt, 0);
 				continue;
    			}
 			
 			if( (revents & POLLIN) && (p_askt->poll_flags & POLLIN) ) {
-//				TRACE2("CoreLoop: pollin ", IpToStr(p_askt->host_ip))
 				if(p_askt->accepting){
-//					TRACE2("CoreLoop: OnAccept ", IpToStr(p_askt->host_ip))
 					p_askt->OnAccept(p_askt->skt);
 				}
 				else {
 					if( p_askt->IsHup() ) { 
-//						TRACE2("CoreLoop: IsHup ", IpToStr(p_askt->host_ip))
 						CloseWithEvent(fd, p_askt, 0);
 					}
 					else {
-//						TRACE2("CoreLoop: OnReceive ", IpToStr(p_askt->host_ip))
 						p_askt->OnReceive();
 					}
 					continue;
 				}
-		//		if(p_askt != GetSockPtr(fd)) continue;
 			}
 			if( (revents & POLLOUT) && (p_askt->poll_flags & POLLOUT) ) {
-//				TRACE2("CoreLoop: polluout ", IpToStr(p_askt->host_ip))
 				if(int n = GetError(p_askt->skt)) {
-//					TRACE2("CoreLoop: error ", IpToStr(p_askt->host_ip))
 					CloseWithEvent(fd, p_askt, n);
 					continue;
 				}
 				if(p_askt->connecting) {
 					p_askt->connecting = false;
-				//GetError(p_askt->skt);
 					p_askt->ModifyPollFlags(POLLIN, POLLOUT);
-//					TRACE2("CoreLoop: OnConnect ", IpToStr(p_askt->host_ip))
 					p_askt->OnConnect();
 				
 				}
 				else {
-//					TRACE2("CoreLoop: OnSend ", IpToStr(p_askt->host_ip))
 					p_askt->OnSend();
 				}
 				
-		//		if(p_askt != GetSockPtr(fd)) continue;
 			}
-//assert(GetSockPtr(fd));
-			
-			
 		}
 	}	
 	return 0;

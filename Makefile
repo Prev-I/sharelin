@@ -1,4 +1,4 @@
-#Run "gmake" to build Sharelin
+#Use gnu make to build sharelin (can be "gmake" on some os)
 #You may want to rename sharelin.conf_sample to sharelin.conf and tweak it manually.
 
 ifdef VERSION
