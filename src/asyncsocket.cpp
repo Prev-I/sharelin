@@ -61,7 +61,7 @@ bool AsyncSocket::RemoveBlocking()
 	opts = fcntl(skt,F_GETFL);
 	if (opts < 0) return SetLastError();
 	opts = (opts | O_NONBLOCK);
-	if (fcntl(skt,F_SETFL,opts) < 0) return SetLastError();
+	if (fcntl(skt, F_SETFL, opts) < 0) return SetLastError();
 	return true;
 }
 
@@ -275,7 +275,6 @@ static Mutex static_mx_asocket;
 static Mutex mx_event;
 static bool core_started = false;
 static bool dirty;
-static AsyncSocket* p_current_socket = 0;
 
 AsyncSocket::~AsyncSocket()
 {
