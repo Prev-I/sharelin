@@ -24,6 +24,9 @@
 #include "hash.h"
 #include "ed2khash.h"
 #include <iostream>
+#include "base32.h"
+#include "CyoEncode.h"
+#include "CyoDecode.h"
 
 Hash::Hash(const Hash& h)
 {
@@ -67,8 +70,14 @@ std::string Hash::ToHex() const
 
 std::string Hash::ToBase32() const
 {
-	assert(!Empty());
-	return BinToBase32(&hash[0], hash.size());
+	int encoded_len = CyoEncode::Base32EncodeGetLength(hash.size());
+	char* buf = new char[encoded_len];
+	CyoEncode::Base32Encode(buf, Get(), hash.size());
+	while(encoded_len && buf[encoded_len-1] == '=') encoded_len--;
+	assert(encoded_len > 0);
+	std::string str(buf, encoded_len);
+	delete[] buf;
+	return str;
 }
 
 bool Hash::FromHex(const std::string& hex)
@@ -94,9 +103,35 @@ bool Hash::FromHex(const std::string& hex)
 	*/
 }
 
-bool Hash::FromBase32(const std::string& base32)
+bool Hash::FromBase32(const std::string& enc)
 {
-	byte* buf = new byte[base32.size()];
+	std::string encoded = enc;
+	while((encoded.size() * 5) % 8) encoded.push_back('=');
+	std::cout << encoded << " " << encoded.size() << std::endl;
+	int decoded_len = CyoDecode::Base32DecodeGetLength(encoded.size());
+	if(decoded_len < hash.size()) return false;
+	char* buf = new char[decoded_len];
+	CyoDecode::Base32Decode(buf, encoded.c_str(), encoded.size());
+	copy(buf, buf + hash.size(), hash.begin());
+	delete[] buf;
+	return true;
+	/*
+	std::string str(buf, encoded_len);
+	delete[] buf;
+	return str;
+	
+	Base32 base32(encoded);
+	int len;
+	const byte* decoded = base32.getDecoded(len);
+	
+	if(len != hash.size()) return false;
+	
+	std::copy(decoded, decoded + len, hash.begin());
+	empty = false;
+	
+	return true;
+	*/
+/*	byte* buf = new byte[base32.size()];
 	uint n;
 	if(base32.size()==39) n = Base32ToBin(base32+ "A", buf);
 	else n = Base32ToBin(base32, buf);
@@ -110,6 +145,7 @@ bool Hash::FromBase32(const std::string& base32)
 	empty = false;
 	delete[] buf;
 	return true;
+	*/
 }
 
 Hash::Hash(const byte* h, int n)
