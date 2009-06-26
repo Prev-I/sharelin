@@ -22,7 +22,7 @@ VPATH = src
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp \
-queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp base32.cpp \
+queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
 partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp 
 

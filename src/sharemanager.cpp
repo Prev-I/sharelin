@@ -22,7 +22,6 @@
 #include "sharemanager.h"
 #include "netmanager.h"
 #include "verbose.h"
-#include "base32.h"
 #include <iostream>
 #include "settings.h"
 
