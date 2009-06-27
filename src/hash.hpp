@@ -1,6 +1,7 @@
 #ifndef HASH_HPP
 #define HASH_HPP
 
+#include <string.h>
 #include <string>
 
 typedef unsigned char byte;
