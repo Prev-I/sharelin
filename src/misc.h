@@ -44,7 +44,7 @@
 
 #define MIN(a, b) (a < b) ? a : b
 
-const int64 INFINITY = uint64(-1);
+const uint64 INFINITY = uint64(-1);
 
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
@@ -56,6 +56,8 @@ template <typename T> std::string Min(const T& t1, const T& t2) {
 	return t1 < t2 ? t1 : t2;
 }
 
+std::string BinToHex(const byte* buf, int len);
+int HexToBin(const std::string& hex, byte* p);
 std::string ToUpper(const std::string& s);
 std::string ToLower(std::string s);
 std::string Trim(std::string s);
