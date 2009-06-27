@@ -46,8 +46,7 @@ public:
 	
 	Hash<HashType, hash_size, Encoding>& operator= (const Hash<HashType, hash_size, Encoding>& h) 
 	{
-		if(this != &h)
-		{
+		if(this != &h) {
 			memcpy(hash, h.hash, hash_size);
 			empty = h.empty;
 		}

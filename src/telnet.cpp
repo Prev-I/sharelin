@@ -198,13 +198,13 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				uint id = rq.GetInt(ui::key_srch);
 				std::vector<SearchResult> results;
 				if(search_manager.GetUserSearch(id, 0, 0, &results)) {
-					std::map<HashSHA1, std::vector<SearchResult> > map_sha1;
+					std::map<Hashes::SHA1, std::vector<SearchResult> > map_sha1;
 					for(std::vector<SearchResult>::iterator i = results.begin(); 
 										   i != results.end(); i++)
 						map_sha1[i->hit.sha1].push_back(*i);
 					while(!map_sha1.empty()) {
-						std::map<HashSHA1, std::vector<SearchResult> >::iterator it_max = map_sha1.begin();
-						std::map<HashSHA1, std::vector<SearchResult> >::iterator i;
+						std::map<Hashes::SHA1, std::vector<SearchResult> >::iterator it_max = map_sha1.begin();
+						std::map<Hashes::SHA1, std::vector<SearchResult> >::iterator i;
 						uint min = 1000000; //little workaround
 						for(i = map_sha1.begin(); i != map_sha1.end(); i++) {
 							if(i->second.size() <= min) {

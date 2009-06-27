@@ -53,10 +53,10 @@ public:
 
 class PFRequestHashValidation: public PFRequest {
 public:
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashED2K ed2k;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
 	void ProcessRequest();
 };
 
@@ -64,10 +64,10 @@ void PFRequestHashValidation::ProcessRequest()
 {
 	verb.adv << "PFThread: validating file" << verb.flush;
 	
-	HashSHA1* p_sha1 = sha1.Empty() ? 0 : new HashSHA1;
-	HashTTR* p_ttr = ttr.Empty() ? 0 : new HashTTR;
-	HashMD5* p_md5 = md5.Empty() ? 0 : new HashMD5;
-	HashED2K* p_ed2k = ed2k.Empty() ? 0 : new HashED2K;
+	Hashes::SHA1* p_sha1 = sha1.Empty() ? 0 : new Hashes::SHA1;
+	Hashes::TTR* p_ttr = ttr.Empty() ? 0 : new Hashes::TTR;
+	Hashes::MD5* p_md5 = md5.Empty() ? 0 : new Hashes::MD5;
+	Hashes::ED2K* p_ed2k = ed2k.Empty() ? 0 : new Hashes::ED2K;
 	
 	HashFile(p_partial->FullName().c_str(), 0, p_sha1, p_md5, p_ttr, 0, p_ed2k, 0);
 	
@@ -184,7 +184,7 @@ class PFThread: public Thread {
 public:
 	void RequestTigerTreeValidation(PartialFile* p_partial, int64 offset, int64 length);
 	void RequestMove(PartialFile* p_partial, const std::string& name);
-	void RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k);
+	void RequestHashValidation(PartialFile* p_partial, const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k);
 	PFThread();
 	void Cancel(PartialFile* p);
 };
@@ -238,7 +238,7 @@ void PFThread::RequestMove(PartialFile* p_partial, const std::string& name)
 	AddRequest(p);
 }
 
-void PFThread::RequestHashValidation(PartialFile* p_partial, const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k)
+void PFThread::RequestHashValidation(PartialFile* p_partial, const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k)
 {
 	PFRequestHashValidation* p = new PFRequestHashValidation;
 	p->p_partial = p_partial;
@@ -667,7 +667,7 @@ bool PartialFile::RequestEmptyFragment(FileFragment& fragment)
 	return true;
 }
 
-void PartialFile::Validate(const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k)
+void PartialFile::Validate(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k)
 {
 	pf_thread.RequestHashValidation(this, sha1, ttr, md5, ed2k);
 }

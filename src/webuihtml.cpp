@@ -716,14 +716,14 @@ std::string HtmlSearches()
 /*void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
 {
 	//only for SHA1 now
-	typedef std::map <HashSHA1, SearchResultGroup> HashGroups;
-	HashGroups hash_groups;
+	typedef std::map <Hashes::SHA1, SearchResultGroup> Hashes::Groups;
+	Hashes::Groups hash_groups;
 	if(results.empty()) std::cout << "Results empty" << std::endl;
 	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
 		if(i->hit.sha1.Empty()) 
 			continue;
 		std::cout << i->hit.sha1.Encode() << std::endl;
-		HashGroups::iterator it_gr = hash_groups.find(i->hit.sha1);
+		Hashes::Groups::iterator it_gr = hash_groups.find(i->hit.sha1);
 		if(it_gr == hash_groups.end()) {
 			SearchResultGroup gr(*i);
 			gr.sources = 1;
@@ -736,7 +736,7 @@ std::string HtmlSearches()
 		}
 	}
 	
-	for(HashGroups::iterator i = hash_groups.begin(); i != hash_groups.end(); i++) 
+	for(Hashes::Groups::iterator i = hash_groups.begin(); i != hash_groups.end(); i++) 
 		groups.insert(std::pair<int, SearchResultGroup> (i->second.sources, i->second));
 	
 }*/
@@ -754,7 +754,7 @@ std::string HtmlSearchResults(ID id)
 	
 	Template tpl_group("resultsgroup.tpl");
 	typedef std::vector<Hit> Group;
-	typedef std::map <HashSHA1, Group> Groups;
+	typedef std::map <Hashes::SHA1, Group> Groups;
 	Groups groups;
 	
 	//Grouping by {SHA1, vector<Hits>}

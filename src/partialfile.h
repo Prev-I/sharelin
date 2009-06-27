@@ -106,7 +106,7 @@ public:
 	std::vector<Chunk> GetChunks();
 	bool Busy() const;
 	int Consistency();
-	void Validate(const HashSHA1& sha1, const HashTTR& ttr, const HashMD5& md5, const HashED2K& ed2k);
+	void Validate(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k);
 	std::string FullName();
 
 	

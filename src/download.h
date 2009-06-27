@@ -35,11 +35,11 @@ class DownloadManager;
 struct DownloadRequest {
 	DownloadRequest(): size(0) {}
 	std::string base_name;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashED2K ed2k;
-	HashBP bp;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
+	Hashes::BP bp;
 	uint64 size;
 	std::map <address4, std::string> sources;
 };
@@ -66,10 +66,10 @@ struct DownloadInfoEx: public DownloadInfo {
 	std::vector<std::string> names;
 	std::vector<address4> sources;
 	bool tiger;
-	HashSHA1 sha1;
-	HashTTR ttr;
-	HashMD5 md5;
-	HashED2K ed2k;
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
 	int valid_min;
 };
 
@@ -101,11 +101,11 @@ class Download: protected SearchClient{
 	std::string move_name;
 	
 	std::string file_name;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashBP bp;
-	HashED2K ed2k;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::BP bp;
+	Hashes::ED2K ed2k;
 	
 	DownloadManager* p_downloadmgr;
 	int tiger_downloaders;
@@ -150,18 +150,18 @@ public:
 	DownloadInfo GetInfo();
 	DownloadInfoEx GetInfoEx();
 	//bool Load(const std::string& fname);
-	void AddHash(const HashSHA1& hash);
-	void AddHash(const HashTTR& hash);
-	void AddHash(const HashMD5& hash);
-	void AddHash(const HashED2K& hash);
+	void AddHash(const Hashes::SHA1& hash);
+	void AddHash(const Hashes::TTR& hash);
+	void AddHash(const Hashes::MD5& hash);
+	void AddHash(const Hashes::ED2K& hash);
 	void AddName(const std::string& str);
 	void AddSource(const address4& addr, const std::string& uri = "");
 	void AddSource(const address4& addr, const GUID& g, const std::vector<address4>& hubs);
 	void AddBan(const address4& addr);
-	HashSHA1 GetSHA1();
-	HashMD5 GetMD5();
-	HashTTR GetTTR();
-	HashED2K GetED2K();
+	Hashes::SHA1 GetSHA1();
+	Hashes::MD5 GetMD5();
+	Hashes::TTR GetTTR();
+	Hashes::ED2K GetED2K();
 	void GetSources(std::vector<address4>& vec);
 	void GetBanned(std::vector<address4>& vec);
 	void GetNames(std::vector<std::string>& vec);

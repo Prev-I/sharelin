@@ -48,7 +48,7 @@ extern NodeInfo local_node_info;
 	std::map <uint, SearchItem> searches;
 	
 public:
-	void Add(uint id, HashSHA1 sha1, HashMD5 md5, HashTTR ttr, HashED2K ed2k);
+	void Add(uint id, Hashes::SHA1 sha1, Hashes::MD5 md5, Hashes::TTR ttr, Hashes::ED2K ed2k);
 	void Remove(uint id);
 	void Tic();
 	SourceSearch(DownloadManager* p_dm);
@@ -59,7 +59,7 @@ SourceSearch::SourceSearch(DownloadManager* p_dm)
 	p_downloadmgr = p_dm;
 }
 
-void SourceSearch::Add(uint id, HashSHA1 sha1, HashMD5 md5, HashTTR ttr, HashED2K ed2k)
+void SourceSearch::Add(uint id, Hashes::SHA1 sha1, Hashes::MD5 md5, Hashes::TTR ttr, Hashes::ED2K ed2k)
 {
 	MLock lock(mx);
 	
@@ -137,26 +137,26 @@ DownloadManager::DownloadManager()
 }*/
 
 
-/*Download* DownloadManager::FindByHash(const Hash* p_hash)
+/*Download* DownloadManager::FindByHashes::(const Hashes::* p_hash)
 {
 	if(p_hash->Empty()) return 0;
 	
-	assert(dynamic_cast<const HashBP*>(p_hash) == 0);
+	assert(dynamic_cast<const Hashes::BP*>(p_hash) == 0);
 	
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
-		if(const HashSHA1* p = dynamic_cast<const HashSHA1*>(p_hash))
+		if(const Hashes::SHA1* p = dynamic_cast<const Hashes::SHA1*>(p_hash))
 			if(*p == i->second->GetSHA1()) 
 				return i->second;
 		
-		if(const HashMD5* p = dynamic_cast<const HashMD5*>(p_hash))
+		if(const Hashes::MD5* p = dynamic_cast<const Hashes::MD5*>(p_hash))
 			if(*p == i->second->GetMD5()) 
 				return i->second;
 	
-		if(const HashTTR* p = dynamic_cast<const HashTTR*>(p_hash))
+		if(const Hashes::TTR* p = dynamic_cast<const Hashes::TTR*>(p_hash))
 			if(*p == i->second->GetTTR()) 
 				return i->second;
 	
-		if(const HashED2K* p = dynamic_cast<const HashED2K*>(p_hash))
+		if(const Hashes::ED2K* p = dynamic_cast<const Hashes::ED2K*>(p_hash))
 			if(*p == i->second->GetED2K()) 
 				return i->second;
 	}
@@ -166,13 +166,13 @@ DownloadManager::DownloadManager()
 
 /*uint DownloadManager::CreateDownload(const Link& link)
 {
-	HashSHA1 sha1 = link.GetSHA1();
-	HashTTR ttr = link.GetTTR();
-	HashED2K ed2k = link.GetED2K();
-	HashMD5 md5 = link.GetMD5();
+	Hashes::SHA1 sha1 = link.GetSHA1();
+	Hashes::TTR ttr = link.GetTTR();
+	Hashes::ED2K ed2k = link.GetED2K();
+	Hashes::MD5 md5 = link.GetMD5();
 
 	//if we already has such download
-	if(FindByHash(&sha1) || FindByHash(&md5) || FindByHash(&ttr) ||  FindByHash(&ed2k))
+	if(FindByHashes::(&sha1) || FindByHashes::(&md5) || FindByHashes::(&ttr) ||  FindByHashes::(&ed2k))
 		return 0; //if we have such download already
 	
 	Download* p = new Download(this);
@@ -228,7 +228,7 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
 	if(!rq.bp.Empty()) {
-		DecomposeBP(rq.bp, rq.sha1, rq.ttr);
+		Hashes::DecomposeBP(rq.bp, rq.sha1, rq.ttr);
 	}
 	
 	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )  
@@ -271,18 +271,18 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	SearchResult dlres = results[id];
 	assert(dlres.id == id);
 
-	HashSHA1 sha1 = dlres.hit.sha1;
-	HashTTR ttr = dlres.hit.ttr;
-	HashED2K ed2k = dlres.hit.ed2k;
-	HashMD5 md5 = dlres.hit.md5;
+	Hashes::SHA1 sha1 = dlres.hit.sha1;
+	Hashes::TTR ttr = dlres.hit.ttr;
+	Hashes::ED2K ed2k = dlres.hit.ed2k;
+	Hashes::MD5 md5 = dlres.hit.md5;
 	if(!dlres.hit.bp.Empty()) {
 		sha1 = dlres.hit.bp.GetSHA1();
 		ttr = dlres.hit.bp.GetTTR();
 	}
 	
 	//if we already has such download
-	if(FindByHash(&sha1) || FindByHash(&md5) || FindByHash(&ttr) || 
-		  FindByHash(&ed2k))
+	if(FindByHashes::(&sha1) || FindByHashes::(&md5) || FindByHashes::(&ttr) || 
+		  FindByHashes::(&ed2k))
 		return 0; //if we have such download already
 	
 	Download* p = new Download(this);
@@ -488,10 +488,10 @@ bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		p->AddSource(i->sender_address, i->sender_guid, i->hubs);
 		if(!i->hit.dn.empty())
 			p->AddName(i->hit.dn);
-		p->AddHash(i->hit.ttr);
-		p->AddHash(i->hit.sha1);
-		p->AddHash(i->hit.md5);
-		p->AddHash(i->hit.ed2k);
+		p->AddHashes::(i->hit.ttr);
+		p->AddHashes::(i->hit.sha1);
+		p->AddHashes::(i->hit.md5);
+		p->AddHashes::(i->hit.ed2k);
 		p->UpdateFileSize(i->hit.size);
 	}
 }*/

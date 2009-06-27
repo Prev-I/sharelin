@@ -113,7 +113,7 @@ bool SharedCache::GetToHash(std::string& filename)
 	return false;
 }
 
-bool SharedCache::FindByHash(const HashSHA1& sha1, SharedFile& fi) const
+bool SharedCache::FindByHash(const Hashes::SHA1& sha1, SharedFile& fi) const
 {
 	files_set::index_iterator<key_sha1>::type i = cache.get<key_sha1>().find(sha1);
 	if(i == get<key_sha1>(cache).end()) return false;
@@ -121,7 +121,7 @@ bool SharedCache::FindByHash(const HashSHA1& sha1, SharedFile& fi) const
 	return true;
 }
 
-bool SharedCache::FindByHash(const HashMD5& md5, SharedFile& fi) const
+bool SharedCache::FindByHash(const Hashes::MD5& md5, SharedFile& fi) const
 {
 	files_set::index_iterator<key_md5>::type i = cache.get<key_md5>().find(md5);
 	if(i == get<key_md5>(cache).end()) return false;
@@ -129,7 +129,7 @@ bool SharedCache::FindByHash(const HashMD5& md5, SharedFile& fi) const
 	return true;
 }
 
-bool SharedCache::FindByHash(const HashED2K& ed2k, SharedFile& fi) const
+bool SharedCache::FindByHash(const Hashes::ED2K& ed2k, SharedFile& fi) const
 {
 	files_set::index_iterator<key_ed2k>::type i = cache.get<key_ed2k>().find(ed2k);
 	if(i == get<key_ed2k>(cache).end()) return false;
@@ -137,7 +137,7 @@ bool SharedCache::FindByHash(const HashED2K& ed2k, SharedFile& fi) const
 	return true;
 }
 
-bool SharedCache::FindByHash(const HashTTR& ttr, SharedFile& fi) const
+bool SharedCache::FindByHash(const Hashes::TTR& ttr, SharedFile& fi) const
 {
 	files_set::index_iterator<key_ttr>::type i = cache.get<key_ttr>().find(ttr);
 	if(i == get<key_ttr>(cache).end()) return false;
@@ -145,7 +145,7 @@ bool SharedCache::FindByHash(const HashTTR& ttr, SharedFile& fi) const
 	return true;
 }
 
-bool SharedCache::FindByHash(const HashBP& bp, SharedFile& fi) const
+bool SharedCache::FindByHash(const Hashes::BP& bp, SharedFile& fi) const
 {
 	files_set::index_iterator<key_bp>::type i = cache.get<key_bp>().find(bp);
 	if(i == get<key_bp>(cache).end()) return false;
@@ -445,7 +445,7 @@ void SharedCache::Load()
 					if( p_child->ValueStr() == "md5" ) fi.md5.Decode( val );
 					if( p_child->ValueStr() == "ed2k" ) fi.ed2k.Decode( val );
 /*					if( p_child->ValueStr() == "ttr" ) {
-						HashTTR hash;
+						Hashes::TTR hash;
 						hash.Decode(val);
 						std::cout << val << "   " << hash.Encode() << std::endl;
 					}*/
@@ -462,7 +462,7 @@ void SharedCache::Load()
 			
 			//SharedFile fi;
 			if(!fi.sha1.Empty() && !fi.ttr.Empty())
-				fi.bp = ComposeBP(fi.sha1, fi.ttr);
+				fi.bp = Hashes::ComposeBP(fi.sha1, fi.ttr);
 			
 			Add(fi);
 /*		std::cout << fi.name << std::endl;
@@ -503,7 +503,7 @@ void SharedCache::Load()
 			}
 			
 			if(!fi.sha1.Empty() && !fi.ttr.Empty())
-				fi.bp = HashBP(fi.sha1, fi.ttr);
+				fi.bp = Hashes::BP(fi.sha1, fi.ttr);
 			
 			Add(fi);
 		}

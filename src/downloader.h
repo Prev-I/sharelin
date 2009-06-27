@@ -72,8 +72,8 @@ private:
 	FileFragment fragment;
 	uint32 queued;
 	QueueInfo queue;
-	HashSHA1 sha1;
-	HashTTR ttr;
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
 	int64 total;
 	int retry_after;
 	Download* p_download;

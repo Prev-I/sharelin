@@ -56,14 +56,6 @@ template <typename T> std::string Min(const T& t1, const T& t2) {
 	return t1 < t2 ? t1 : t2;
 }
 
-struct HashSet {
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashBP bp;
-	HashED2K ed2k;
-};
-
 std::string ToUpper(const std::string& s);
 std::string ToLower(std::string s);
 std::string Trim(std::string s);
@@ -110,8 +102,8 @@ int Progress(int n, int total);
 int64 FileSize(const std::string& name);
 //int ReadDir (std::string, std::vector<std::string>&, std::vector<std::string>&);
 class G2Packet;
-void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5, HashED2K& ed2k, HashBP& bp);
+void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp);
 time_t Since(time_t t);
-bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5, HashTTR* p_ttr, HashBP* p_bp, HashED2K* p_ed2k, uint rate = 0);
+bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
 
 #endif //MISC_H

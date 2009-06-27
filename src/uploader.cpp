@@ -91,12 +91,12 @@ void Uploader::OnRequest()
 			}
 			stream_line.str(request.substr(request.find(':') + 1));
 			if(getline(stream_line, object_type, ':') && stream_line >> object) {
-				if(object_type == "sha1") good = share_manager.RequestFile(HashSHA1(object), libfile, GetHostIp());
-				else if (object_type == "ttr") good = share_manager.RequestFile(HashTTR(object), libfile, GetHostIp());
-				else if (object_type == "ttr" || object_type == "tiger") good = share_manager.RequestFile(HashTTR(object), libfile, GetHostIp());
-				else if (object_type == "md5") good = share_manager.RequestFile(HashMD5(object), libfile, GetHostIp());
-				else if (object_type == "ed2k") good = share_manager.RequestFile(HashED2K(object), libfile, GetHostIp());
-				else if (object_type == "bp" || object_type == "bitprint") good = share_manager.RequestFile(HashBP(object), libfile, GetHostIp());
+				if(object_type == "sha1") good = share_manager.RequestFile(Hashes::SHA1(object), libfile, GetHostIp());
+				else if (object_type == "ttr") good = share_manager.RequestFile(Hashes::TTR(object), libfile, GetHostIp());
+				else if (object_type == "ttr" || object_type == "tiger") good = share_manager.RequestFile(Hashes::TTR(object), libfile, GetHostIp());
+				else if (object_type == "md5") good = share_manager.RequestFile(Hashes::MD5(object), libfile, GetHostIp());
+				else if (object_type == "ed2k") good = share_manager.RequestFile(Hashes::ED2K(object), libfile, GetHostIp());
+				else if (object_type == "bp" || object_type == "bitprint") good = share_manager.RequestFile(Hashes::BP(object), libfile, GetHostIp());
 				
 				if(!good) {
 					Close(REPLY_NOT_FOUND);

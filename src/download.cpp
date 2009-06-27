@@ -177,22 +177,22 @@ void Download::AddSource(const address4& addr, const GUID& g, const std::vector<
 	AddSource(sh);
 }
 
-HashSHA1 Download::GetSHA1()
+Hashes::SHA1 Download::GetSHA1()
 {
 	return sha1;
 }
 
-HashMD5 Download::GetMD5()
+Hashes::MD5 Download::GetMD5()
 {
 	return md5;
 }
 
-HashTTR Download::GetTTR()
+Hashes::TTR Download::GetTTR()
 {
 	return ttr;
 }
 
-HashED2K Download::GetED2K()
+Hashes::ED2K Download::GetED2K()
 {
 	return ed2k;
 }
@@ -708,30 +708,30 @@ bool Download::Save()
 	return true;
 }
 
-void Download::AddHash(const HashSHA1& hash)
+void Download::AddHash(const Hashes::SHA1& hash)
 {
 	if(hash.Empty() || !sha1.Empty()) return;
 	MLock lock(mx_data);
 	sha1 = hash;
-	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = ComposeBP(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = Hashes::ComposeBP(sha1, ttr);
 }
 
-void Download::AddHash(const HashTTR& hash)
+void Download::AddHash(const Hashes::TTR& hash)
 {
 	if(hash.Empty() || !ttr.Empty()) return;
 	MLock lock(mx_data);
 	ttr = hash;
-	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = ComposeBP(sha1, ttr);
+	if(!sha1.Empty() && !ttr.Empty() && bp.Empty()) bp = Hashes::ComposeBP(sha1, ttr);
 }
 
-void Download::AddHash(const HashMD5& hash)
+void Download::AddHash(const Hashes::MD5& hash)
 {
 	if(hash.Empty() || !md5.Empty()) return;
 	MLock lock(mx_data);
 	md5 = hash;
 }
 
-void Download::AddHash(const HashED2K& hash)
+void Download::AddHash(const Hashes::ED2K& hash)
 {
 	if(hash.Empty() || !ed2k.Empty()) return;
 	MLock lock(mx_data);

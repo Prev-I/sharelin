@@ -126,7 +126,7 @@ bool Hasher::HashCache()
 {
 	SharedCache* p_cache = p_lib->p_cache;
 	uint32 timestamp = time(0);
-	verb.bas << "Hashing" << verb.flush;
+	verb.bas << "Hashes::ing" << verb.flush;
 	
 	bool cache_changed = false;
 	for(;;) {
@@ -142,13 +142,13 @@ bool Hasher::HashCache()
 		
 		SharedFile fi;
 		fi.name = fname;
-		verb.bas << "Hashing: " << fname << verb.flush;
+		verb.bas << "Hashes::ing: " << fname << verb.flush;
 		time_t tm_start = time(0);
 
 		if(HashFile(fi.name.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
 			time_t tm_delay = time(0) - tm_start;
 			if(tm_delay == 0) tm_delay = 1;
-			verb.bas << "Hashing of " << fname << " finished. Rate: " << 
+			verb.bas << "Hashes::ing of " << fname << " finished. Rate: " << 
 					HumanReadable(fi.size / tm_delay) + "ps" << verb.flush;
 			fi.hashed = time(0);
 			p_lib->mx_cache.Lock();
@@ -217,59 +217,59 @@ void ShareManager::Start()
 		if(settings.lib.folders.empty())
 			verb.bas << "No folders in sharelin.conf. Please add some." << verb.flush;
 		else 
-			verb.bas << "lib.dat not found. Hashing folders." << verb.flush;
+			verb.bas << "lib.dat not found. Hashes::ing folders." << verb.flush;
 	}
 	
 	p_hasher->Start(Hasher::FULL_SCAN);
 }
 
-bool ShareManager::GetByHash(const HashSHA1& hash, SharedFile& fi) const
+bool ShareManager::GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool ShareManager::GetByHash(const HashMD5& hash, SharedFile& fi) const
+bool ShareManager::GetByHash(const Hashes::MD5& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool ShareManager::GetByHash(const HashTTR& hash, SharedFile& fi) const
+bool ShareManager::GetByHash(const Hashes::TTR& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool ShareManager::GetByHash(const HashED2K& hash, SharedFile& fi) const
+bool ShareManager::GetByHash(const Hashes::ED2K& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool ShareManager::GetByHash(const HashBP& hash, SharedFile& fi) const
+bool ShareManager::GetByHash(const Hashes::BP& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
 	return p_cache->FindByHash(hash, fi);
 }
 
-bool ShareManager::UrnSearch(const HashSet& urns, SharedFile& fi)
+bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi)
 {
-	if(!urns.sha1.Empty()) 
-		if(p_cache->FindByHash(urns.sha1, fi)) return true;
+	if(!sha1.Empty()) 
+		if(p_cache->FindByHash(sha1, fi)) return true;
 	
-	if(!urns.md5.Empty()) 
-		if(p_cache->FindByHash(urns.md5, fi)) return true;
+	if(!md5.Empty()) 
+		if(p_cache->FindByHash(md5, fi)) return true;
 	
-	if(!urns.ttr.Empty()) 
-		if(p_cache->FindByHash(urns.ttr, fi)) return true;
+	if(!ttr.Empty()) 
+		if(p_cache->FindByHash(ttr, fi)) return true;
 	
-	if(!urns.ed2k.Empty()) 
-		if(p_cache->FindByHash(urns.ed2k, fi)) return true;
+	if(!ed2k.Empty()) 
+		if(p_cache->FindByHash(ed2k, fi)) return true;
 	
-	if(!urns.bp.Empty()) 
-		if(p_cache->FindByHash(urns.bp, fi)) return true;
-	
+/*	if(!bp.Empty()) 
+		if(p_cache->FindByHash(bp, fi)) return true;
+*/	
 	return false;
 
 }
@@ -311,11 +311,16 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 {
 	address4 return_address;
 	std::string dname;
-	HashSet hash_set;
 	GUID search_guid;
 	q2.Read(search_guid.bytes, 16);
 	uint64 size_min = 0, size_max = 0;
 	bool urn_present = false;
+	
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+	Hashes::BP bp;
 	
 	for(G2Packet::const_iterator i = q2.packets_begin(); i != q2.packets_end(); i++) {
 		switch (i->Type()) {
@@ -328,9 +333,9 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 			}
 				break;
 			case G2_PACKET_URN:
-				ExtractUrn(*i, hash_set.sha1, hash_set.ttr, hash_set.md5, hash_set.ed2k, hash_set.bp);
-				if(!hash_set.bp.Empty())
-					DecomposeBP(hash_set.bp, hash_set.sha1, hash_set.ttr);
+				ExtractUrn(*i, sha1, ttr, md5, ed2k, bp);
+				if(!bp.Empty())
+					Hashes::DecomposeBP(bp, sha1, ttr);
 				urn_present = true;
 				
 				
@@ -344,10 +349,10 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	mx_cache.Lock();
 	if(urn_present) {
 		SharedFile fi;
-		if(UrnSearch(hash_set, fi)) {
+		if(UrnSearch(sha1, ttr, md5, ed2k, fi)) {
 			hits.push_back(fi);
 			verb.bas << "URN match: " << fi.name;
-			if(!hash_set.sha1.Empty()) verb.bas << " (" << hash_set.sha1.Encode() << ")";
+			if(!sha1.Empty()) verb.bas << " (" << sha1.Encode() << ")";
 			verb.bas << verb.flush;
 			p_cache->IncreaseHits(fi.name);
 		}
@@ -389,35 +394,35 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("sha1");
 			child->WriteByte(0);
-			child->Write(hit.sha1.Get(), HashSHA1::Size());
+			child->Write(hit.sha1.Get(), Hashes::SHA1::Size());
 		}
 					
 		if(hit.bp.Empty() && !hit.ttr.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ttr");
 			child->WriteByte(0);
-			child->Write(hit.ttr.Get(), HashTTR::Size());
+			child->Write(hit.ttr.Get(), Hashes::TTR::Size());
 		}
 	
 		if(!hit.md5.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("md5");
 			child->WriteByte(0);
-			child->Write(hit.md5.Get(), HashMD5::Size());
+			child->Write(hit.md5.Get(), Hashes::MD5::Size());
 		}
 	
 		if(!hit.ed2k.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ed2k");
 			child->WriteByte(0);
-			child->Write(hit.ed2k.Get(), HashED2K::Size());
+			child->Write(hit.ed2k.Get(), Hashes::ED2K::Size());
 		}
 	
 		if(!hit.ttr.Empty()) {
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("bp");
 			child->WriteByte(0);
-			child->Write(hit.bp.Get(), HashBP::Size());
+			child->Write(hit.bp.Get(), Hashes::BP::Size());
 		}
 		
 		//TODO only if we have it

@@ -35,12 +35,12 @@ struct QueryHit{
 	uint32 id;
 	int64 size;
 	byte group;
-	//std::vector<Hash> urns;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashED2K ed2k;
-	HashBP bp;
+	//std::vector<Hashes::> urns;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
+	Hashes::BP bp;
 	std::string url;
 	std::string dn;
 	std::string meta;
@@ -67,11 +67,11 @@ struct SearchDescriptor {
 	std::string dn;
 	int64 min;
 	int64 max;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashTTR ttr;
-	HashED2K ed2k;
-	HashBP bp;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
+	Hashes::BP bp;
 };
 
 struct SearchStatus {
@@ -171,7 +171,7 @@ class G2Search {
 	std::vector <address4> queried_hubs;
 	
 	SearchResults results;
-	std::map<int, HashSet> groups;
+	std::map<int, Hashes::Set> groups;
 
 public:
 	//address4 GetHub();
@@ -179,10 +179,10 @@ public:
 	std::string 	str_keywords;
 	int64 		max;
 	int64 		min;
-	HashSHA1 	sha1;
-	HashMD5 	md5;
-	HashTTR 	ttr;
-	HashBP 		bp;
+	Hashes::SHA1 	sha1;
+	Hashes::MD5 	md5;
+	Hashes::TTR 	ttr;
+	Hashes::BP 		bp;
 	GUID 		guid;
 	int id;
 	uint32 time_start;
@@ -199,12 +199,12 @@ public:
 	const SearchResults& GetResults() const;
 	bool GetGroupResults(int grp, std::vector<SearchResult>& res);
 	bool GetSources(int grp, std::vector<address4>& src);
-	bool GetHashes(int grp, HashSet& hashes);
+	bool GetHashes::es(int grp, Hashes::Set& hashes);
 	bool GetFileNames(int grp, std::vector<std::string>& names);
 	int64 GetFileSize(int grp);
 	
 };
-	bool UpdateGroup(const HashSet& hs, HashSet& group);
+	bool UpdateGroup(const Hashes::Set& hs, Hashes::Set& group);
 */
 
 #endif //G2SEARCH_H

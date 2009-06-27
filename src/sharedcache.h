@@ -42,11 +42,11 @@ struct SharedFile {
 	uint32 hashed;
 	uint hits;
 	uint requests;
-	HashSHA1 sha1;
-	HashMD5 md5;
-	HashED2K ed2k;
-	HashTTR ttr;
-	HashBP bp;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+	Hashes::TTR ttr;
+	Hashes::BP bp;
 	std::string RelativeName() const;
 };
 
@@ -69,15 +69,15 @@ typedef multi_index_container<
 		ordered_non_unique<
 			tag<key_hashed>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint32, hashed)>,
 		ordered_non_unique<
-			tag<key_sha1>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashSHA1, sha1)>,
+			tag<key_sha1>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::SHA1, sha1)>,
 		ordered_non_unique<
-			tag<key_md5>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashMD5, md5)>,
+			tag<key_md5>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::MD5, md5)>,
 		ordered_non_unique<
-			tag<key_ed2k>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashED2K, ed2k)>,
+			tag<key_ed2k>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::ED2K, ed2k)>,
 		ordered_non_unique<
-			tag<key_ttr>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashTTR, ttr)>,
+			tag<key_ttr>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::TTR, ttr)>,
 		ordered_non_unique<
-			tag<key_bp>, BOOST_MULTI_INDEX_MEMBER(SharedFile, HashBP, bp)> >
+			tag<key_bp>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::BP, bp)> >
 > files_set;
 
 typedef multi_index_container<
@@ -104,11 +104,11 @@ class SharedCache {
 	
 public:
 	SharedCache();
-	bool FindByHash( const HashSHA1& sha1, SharedFile& fi ) const;
-	bool FindByHash( const HashMD5& md5, SharedFile& fi ) const;
-	bool FindByHash( const HashED2K& ed2k, SharedFile& fi ) const;
-	bool FindByHash( const HashTTR& ttr, SharedFile& fi ) const;
-	bool FindByHash( const HashBP& bp, SharedFile& fi ) const;
+	bool FindByHash( const Hashes::SHA1& sha1, SharedFile& fi ) const;
+	bool FindByHash( const Hashes::MD5& md5, SharedFile& fi ) const;
+	bool FindByHash( const Hashes::ED2K& ed2k, SharedFile& fi ) const;
+	bool FindByHash( const Hashes::TTR& ttr, SharedFile& fi ) const;
+	bool FindByHash( const Hashes::BP& bp, SharedFile& fi ) const;
 	void Find(const std::string& dn, std::vector <SharedFile>& results);
 	
 	bool GetToHash(std::string& filename);

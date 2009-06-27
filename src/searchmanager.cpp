@@ -51,35 +51,35 @@ G2Packet SearchClient::BuildPacket()
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("sha1");
 		child->WriteByte(0);
-		child->Write(descriptor.sha1.Get(), HashSHA1::Size());
+		child->Write(descriptor.sha1.Get(), Hashes::SHA1::Size());
 	}
 		
 	if(descriptor.bp.Empty() && !descriptor.ttr.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("ttr");
 		child->WriteByte(0);
-		child->Write(descriptor.ttr.Get(), HashTTR::Size());
+		child->Write(descriptor.ttr.Get(), Hashes::TTR::Size());
 	}
 	
 	if(!descriptor.md5.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("md5");
 		child->WriteByte(0);
-		child->Write(descriptor.md5.Get(), HashMD5::Size());
+		child->Write(descriptor.md5.Get(), Hashes::MD5::Size());
 	}
 	
 	if(!descriptor.ed2k.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("ed2k");
 		child->WriteByte(0);
-		child->Write(descriptor.ed2k.Get(), HashED2K::Size());
+		child->Write(descriptor.ed2k.Get(), Hashes::ED2K::Size());
 	}
 	
 	if(!descriptor.bp.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
 		child->WriteString("bp");
 		child->WriteByte(0);
-		child->Write(descriptor.bp.Get(), HashBP::Size());
+		child->Write(descriptor.bp.Get(), Hashes::BP::Size());
 	}
 	
 	return q2;

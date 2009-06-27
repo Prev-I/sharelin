@@ -46,7 +46,7 @@ class ShareManager {
 	bool qht_changed;
 	time_t time_qht;
 
-	bool UrnSearch(const HashSet& urns, SharedFile& fi);
+	bool UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi);
 	void Updated();
 
 public:
@@ -63,11 +63,11 @@ public:
 	
 		return false;
 	}
-	bool GetByHash(const HashSHA1& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const HashMD5& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const HashTTR& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const HashBP& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const HashED2K& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const Hashes::MD5& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const Hashes::TTR& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const Hashes::BP& hash, SharedFile& fi) const; //for uploaders
+	bool GetByHash(const Hashes::ED2K& hash, SharedFile& fi) const; //for uploaders
 	void Start();
 	ShareManager();
 	void OnSearch(const G2Packet& packet, RequestSender* p_sender);

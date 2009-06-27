@@ -517,22 +517,22 @@ std::string DecodeURL(std::string url)
 	return url;
 }
 
-void ExtractUrn(const G2Packet& urn, HashSHA1& sha1, HashTTR& ttr, HashMD5& md5, HashED2K& ed2k, HashBP& bp)
+void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp)
 {
 	if(urn.PayloadSize() < 16) G2Packet::BadPacket();
 							
-	if(memcmp(urn.PayloadData(), "sha1\0", 5) == 0 && urn.PayloadSize() == 5 + HashSHA1::Size())
-		sha1 = HashSHA1(urn.PayloadData() + 5);
-	if(memcmp(urn.PayloadData(), "ttr\0", 4) == 0 && urn.PayloadSize() == 4 + HashTTR::Size())
-		ttr = HashTTR(urn.PayloadData() + 4);
-	if(memcmp(urn.PayloadData(), "tree:tiger/\0", 12) == 0 && urn.PayloadSize() == 12 + HashTTR::Size())
-		ttr = HashTTR(urn.PayloadData() + 12);
-	if(memcmp(urn.PayloadData(), "bp\0", 3) == 0 && urn.PayloadSize() == 3 + HashBP::Size())
-		bp = HashBP(urn.PayloadData() + 3);
-	if(memcmp(urn.PayloadData(), "md5\0", 4) == 0 && urn.PayloadSize() == 4 + HashMD5::Size())
-		md5 = HashMD5(urn.PayloadData() + 4);
-	if(memcmp(urn.PayloadData(), "ed2k\0", 5) == 0 && urn.PayloadSize() == 5 + HashED2K::Size())
-		ed2k = HashED2K(urn.PayloadData() + 5);
+	if(memcmp(urn.PayloadData(), "sha1\0", 5) == 0 && urn.PayloadSize() == 5 + Hashes::SHA1::Size())
+		sha1 = Hashes::SHA1(urn.PayloadData() + 5);
+	if(memcmp(urn.PayloadData(), "ttr\0", 4) == 0 && urn.PayloadSize() == 4 + Hashes::TTR::Size())
+		ttr = Hashes::TTR(urn.PayloadData() + 4);
+	if(memcmp(urn.PayloadData(), "tree:tiger/\0", 12) == 0 && urn.PayloadSize() == 12 + Hashes::TTR::Size())
+		ttr = Hashes::TTR(urn.PayloadData() + 12);
+	if(memcmp(urn.PayloadData(), "bp\0", 3) == 0 && urn.PayloadSize() == 3 + Hashes::BP::Size())
+		bp = Hashes::BP(urn.PayloadData() + 3);
+	if(memcmp(urn.PayloadData(), "md5\0", 4) == 0 && urn.PayloadSize() == 4 + Hashes::MD5::Size())
+		md5 = Hashes::MD5(urn.PayloadData() + 4);
+	if(memcmp(urn.PayloadData(), "ed2k\0", 5) == 0 && urn.PayloadSize() == 5 + Hashes::ED2K::Size())
+		ed2k = Hashes::ED2K(urn.PayloadData() + 5);
 	
 }
 
@@ -561,7 +561,7 @@ bool ExtractParams(const std::string& str, std::multimap<std::string, std::strin
 	return true;
 }
 
-bool HashFile(const char* fname, int64* p_size, HashSHA1* p_sha1, HashMD5* p_md5, HashTTR* p_ttr, HashBP* p_bp, HashED2K* p_ed2k, uint rate) 
+bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate) 
 {
 	const int buf_size = 1024;
 	//uint delay = 0;
