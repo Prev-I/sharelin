@@ -2,7 +2,7 @@
 #include "CyoEncode.h"
 #include "CyoDecode.h"
 #include <assert.h>
-
+#include <stdexcept>
 byte HexByte(char c)
 {
 	switch(c){
@@ -66,7 +66,11 @@ std::string Hashes::GenericBase32::Encode(const byte* hash, int size)
 	int encoded_len = CyoEncode::Base32EncodeGetLength(size);
 	char* buf = new char[encoded_len];
 	
-	CyoEncode::Base32Encode(buf, hash, size);
+	try{
+		CyoEncode::Base32Encode(buf, hash, size);
+	} catch(std::runtime_error) {
+		return std::string();
+	}
 	while(encoded_len && buf[encoded_len-1] == '=') 
 		encoded_len--;
 	
@@ -82,13 +86,23 @@ bool Hashes::GenericBase32::Decode(std::string from, byte* hash, int hash_size)
 	while((from.size() * 5) % 8) 
 		from.push_back('=');
 	
-	int decoded_len = CyoDecode::Base32DecodeGetLength(from.size());
+	int decoded_len;
+	try {
+		decoded_len = CyoDecode::Base32DecodeGetLength(from.size());
+	} catch(std::runtime_error) {
+		return false;
+	}
 	
 	if(decoded_len < hash_size) 
 		return false;
 	
 	char* buf = new char[decoded_len];
-	CyoDecode::Base32Decode(buf, from.c_str(), from.size());
+	try {
+		CyoDecode::Base32Decode(buf, from.c_str(), from.size());
+	} catch(std::runtime_error) {
+		delete[] buf;
+		return false;
+	}
 	std::copy(buf, buf + hash_size, hash);
 	delete[] buf;
 	
