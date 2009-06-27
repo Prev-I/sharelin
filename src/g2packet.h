@@ -43,7 +43,6 @@ uint64 STRING_TO_NAME(const std::string& str);
 std::string NAME_TO_STRING(uint64 nm);
 
 const G2_PACKET G2_PACKET_NULL	=		MAKE_NAME(0, 0, 0, 0, 0, 0, 0, 0);
-
 const G2_PACKET G2_PACKET_CH	=		MAKE_NAME('C', 'H', 0, 0, 0, 0, 0, 0);
 const G2_PACKET G2_PACKET_COM	=		MAKE_NAME('C', 'O', 'M', 0, 0, 0, 0, 0);
 const G2_PACKET G2_PACKET_CRAWLA=		MAKE_NAME('C', 'R', 'A', 'W', 'L', 'A', 0, 0);
