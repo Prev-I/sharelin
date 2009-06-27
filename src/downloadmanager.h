@@ -26,7 +26,6 @@
 #include "downloader.h"
 #include "searchmanager.h"
 
-//class SourceSearch;
 class Link;
 
 typedef std::map <std::string, int64> CompletedDownloads;
@@ -36,20 +35,15 @@ class DownloadManager {
 	Mutex mx;
 	Mutex mx_recently;
 	Downloads downloads;
-	//Download* FindByHash(const Hash* p_hash);
 	CompletedDownloads recently;
-	//SourceSearch* p_search;
 	
 public:
 	std::vector<DownloaderInfo> GetDownloadersInfo();
 	std::vector<DownloadInfo> GetDownloadsInfo();
-//	void OnSearchResults(uint id, const std::vector<SearchResult>& results);
-	//uint CreateDownload(const Link& link);
 	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);
 	void Tic();
 	DownloadManager();
-	//void Detach(uint id);
 	bool GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf);
 	void RequestPush(const GUID& guid, const address4& addr);
 	bool CancelDownload(uint id);

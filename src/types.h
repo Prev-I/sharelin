@@ -71,13 +71,6 @@ bool operator==(const address4& addr1, const address4& addr2);
 bool operator!=(const address4& addr1, const address4& addr2);
 bool operator<(const address4& addr1, const address4& addr2);
 
-/*struct IPAddress {
-	uint32 ip;
-	byte range;
-};
-*/
-//bool operator== (const IPAddress& ip1, uint32 ip2);
-
 class NonCopyable {
 private:
 	NonCopyable(const NonCopyable&);
