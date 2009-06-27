@@ -44,7 +44,7 @@
 
 #define MIN(a, b) (a < b) ? a : b
 
-const uint64 INFINITY = uint64(-1);
+const int64 INFINITY = 0xFFFFFFFFFFFFll;
 
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
