@@ -92,7 +92,7 @@ void G2Node::HandleG2()
 			
 			switch (pk.Type()){
 				case G2_PACKET_LNI: {
-					for(G2Packet::iterator i = pk.packets_begin(); i != pk.packets_end(); i++) {
+					for(G2Packet::iterator i = pk.begin(); i != pk.end(); i++) {
 						switch(i->Type()) {
 							case G2_PACKET_NA: 
 								node_info.address.ip = i->Read32();

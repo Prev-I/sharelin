@@ -322,7 +322,7 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	Hashes::ED2K ed2k;
 	Hashes::BP bp;
 	
-	for(G2Packet::const_iterator i = q2.packets_begin(); i != q2.packets_end(); i++) {
+	for(G2Packet::const_iterator i = q2.begin(); i != q2.end(); i++) {
 		switch (i->Type()) {
 			case G2_PACKET_UDP: return_address = address4(i->Read32(), i->Read16(4)); break;
 			case G2_PACKET_DN: dname = i->ReadString(); break;

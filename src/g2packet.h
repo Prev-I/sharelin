@@ -106,14 +106,8 @@ const G2_PACKET G2_PACKET_URN	=		MAKE_NAME('U', 'R', 'N', 0, 0, 0, 0, 0);
 const G2_PACKET G2_PACKET_V		=		MAKE_NAME('V', 0, 0, 0, 0, 0, 0, 0);
 
 
-struct bad_packet{
-	std::string dump;
-	bad_packet():dump("no dump"){}
-	bad_packet(const std::string& s):dump(s) {}
-};
-
+struct bad_packet{};
 struct packet_range {};
-
 struct packet_incomplete {};
 
 class G2Packet {
@@ -130,91 +124,57 @@ class G2Packet {
 	int Pack(byte* p_pack, byte* header_cache, int& packet_count) const;
 	int CountPackets() const;
 	void CopyFrom(const G2Packet& pk);
+	int Size() const;
+	int DataSize() const;
+	
+	template <class T> 
+	class iterator_base {
+	protected:
+		T i;
+	public:
+		template <class C> 
+		bool operator==(const iterator_base<C>& it) 
+		{
+			return i == it.i;
+		}
+	
+		template <class C> 
+		bool operator!=(const iterator_base<C>& it) 
+		{
+			return i != it.i;
+		}
+
+		const iterator_base& operator++()
+		{
+			++i;
+			return *this;
+		}
+	
+		const iterator_base operator++(int)
+		{
+			iterator_base tmp_i = *this;
+			++i;
+			return tmp_i;
+		}
+	};
 	
 public:
-	
-	class const_packet_iterator {
-		friend class G2Packet;
-		friend bool operator==(const const_packet_iterator& it1, const const_packet_iterator& it2);
-		Packets::const_iterator it_child;
+	class iterator: public iterator_base<Packets::iterator> {
 	public:
+		iterator() {};
+		iterator(const Packets::iterator& ii) {i = ii;}
+		G2Packet* operator->();
+		G2Packet& operator*();		
+	};
+	
+	class const_iterator: public iterator_base<Packets::const_iterator> {
+	public:
+		const_iterator() {};
+		const_iterator(const Packets::const_iterator& ii) {i = ii;}
 		const G2Packet* operator->();
 		const G2Packet& operator*();
-		const const_packet_iterator& operator++();
-		const const_packet_iterator operator++(int);
 	};
-	
-	class packet_iterator {
-		friend class G2Packet;
-		friend bool operator==(const packet_iterator& it1, const packet_iterator& it2);
-		Packets::iterator it_child;
-	
-	public:
-		G2Packet* operator->();
-		G2Packet& operator*();
-		const packet_iterator& operator++();
-		const packet_iterator operator++(int);
-		packet_iterator();
-		packet_iterator(const packet_iterator& it);
-		packet_iterator& operator=(const packet_iterator& it);
-		packet_iterator(const Packets::iterator& i);
-			
-	};
-	
-	class payload_read_iterator {
-		friend class G2Packet;
-		const G2Packet* p_packet;
-		int offset;
-		
-	public:
-		payload_read_iterator() {};
-		payload_read_iterator(const G2Packet* p): p_packet(p), offset(0) {}
-		//payload_read_iterator& operator=(const payload_read_iterator& pld);
-		void Read(byte* buf, uint len);
-		byte ReadByte();
-		uint16 Read16();
-		uint32 Read32();
-		uint64 Read64();
-		std::string ReadString(std::string::size_type len = std::string::npos);
-		int BytesLeft();
-	};
-	
-	class payload_write_iterator {
-		friend class G2Packet;
-		G2Packet* p_packet;
-		
-	public:
-		payload_write_iterator() {}
-		payload_write_iterator (G2Packet* p): p_packet(p) {}
-//		int offset;
-		void Write(const byte* buf, int len);
-		void WriteByte(byte b);
-		void Write16(uint16);
-		void Write32(uint32);
-		void Write64(uint64);
-		void WriteString(const std::string& str);
-	};
-	
-	class payload_iterator: public payload_read_iterator, public payload_write_iterator {
-	public:
-		payload_iterator() {}
-		payload_iterator(G2Packet* p): payload_read_iterator(p), payload_write_iterator(p) {}
-	};
-	
-	typedef payload_read_iterator const_payload;
-	typedef payload_iterator payload;
-	typedef const_packet_iterator const_iterator;
-	typedef packet_iterator iterator;
-	
-	packet_iterator packets_begin();
-	packet_iterator packets_end();
-	const_iterator packets_begin() const;
-	const_iterator packets_end() const;
-	payload_iterator payload_begin();
-	const_payload payload_begin() const;
-	
-	static void BadPacket();
-	
+
 	G2Packet();
 	G2Packet(const G2Packet& pk);
 	G2Packet(G2_PACKET t);
@@ -224,33 +184,27 @@ public:
 	G2Packet(Buffer& buf);
 	~G2Packet();
 	
-	iterator AddPacket(G2_PACKET t);
-	iterator AddPacket(const G2Packet& pk);
-	iterator AddPacket(G2_PACKET t, uint64 x, int len);
-	iterator AddPacket(G2_PACKET t, const std::string& str);
-	iterator AddPacket(G2_PACKET t, const byte* buf, int len);
-	
-	int Pack(byte** p_pack) const;
-	
-	int Size() const;
-	int DataSize() const;
 	G2_PACKET Type() const;
-	void Print(int deep = 0) const;
-	const_iterator Find(G2_PACKET t) const;
+	bool Has(G2_PACKET t) const;	
 	
-	void Clear();
+	iterator begin();
+	iterator end();
+	const_iterator begin() const;
+	const_iterator end() const;
 	
-	int Set(const byte* buf, int len, bool root = true);
-	int Set(Buffer& buf);
 	byte& operator[](unsigned int index);
 	const byte& operator[](unsigned int index) const;
-	
 	void Read(byte* buf, uint len, uint offset = 0) const;
 	byte ReadByte(uint offset = 0) const;
 	uint16 Read16(uint offset = 0) const;
 	uint32 Read32(uint offset = 0) const;
 	uint64 Read64(uint offset = 0) const;
 	std::string ReadString(uint offset = 0, std::string::size_type len = std::string::npos) const;
+	int PayloadSize() const;
+	const byte* PayloadData() const;
+	
+	iterator AddPacket(G2_PACKET t);
+	iterator AddPacket(const G2Packet& pk);
 	
 	void Write(const byte* buf, int len);
 	void WriteByte(byte b);
@@ -258,17 +212,14 @@ public:
 	void Write32(uint32);
 	void Write64(uint64);
 	void WriteString(const std::string& str);
+	void Clear();
+	int Set(const byte* buf, int len, bool root = true);
+	int Set(Buffer& buf);
 	
-	iterator Find(G2_PACKET t);
-	int PayloadSize() const;
-	const byte* PayloadData() const;
+	static void BadPacket();
 	
-	
+	int Pack(byte** p_pack) const;
+	void Print(int deep = 0) const;
 };
-
-bool operator!=(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2);
-bool operator==(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2);
-bool operator!=(const G2Packet::iterator& it1, const G2Packet::iterator& it2);
-bool operator==(const G2Packet::iterator& it1, const G2Packet::iterator& it2);
 
 #endif //G2PACKET_H

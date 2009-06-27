@@ -45,7 +45,7 @@ G2Packet SearchClient::BuildPacket()
 	}
 	
 	if(!descriptor.dn.empty())
-		q2.AddPacket(G2_PACKET_DN, (const byte*) descriptor.dn.c_str(), descriptor.dn.size());
+		q2.AddPacket(G2Packet(G2_PACKET_DN, (const byte*) descriptor.dn.c_str(), descriptor.dn.size()));
 	
 	if(descriptor.bp.Empty() && !descriptor.sha1.Empty()) {
 		child = q2.AddPacket(G2_PACKET_URN);
@@ -356,7 +356,7 @@ void SearchCore::OnQueryAcknowledge(const G2Packet& qa, const address4& sender)
 	std::map<GUID, SearchClient*>::iterator i_search = searches.find(search_guid);
 	if(i_search == searches.end()) return;
 	
-	for(G2Packet::const_iterator i = qa.packets_begin(); i != qa.packets_end(); i++) {
+	for(G2Packet::const_iterator i = qa.begin(); i != qa.end(); i++) {
 		switch(i->Type()) {
 			case G2_PACKET_TS: timestamp = i->Read32(); break;
 			case G2_PACKET_RA: 
@@ -463,7 +463,7 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 	std::vector <address4> hubs;
 	address4 sender_address;
 	GUID sender_guid;
-	for(G2Packet::const_iterator i = qh.packets_begin(); i != qh.packets_end(); i++) {
+	for(G2Packet::const_iterator i = qh.begin(); i != qh.end(); i++) {
 		switch (i->Type()) {
 			case G2_PACKET_GU: i->Read(sender_guid.bytes, 16); break;
 			case G2_PACKET_NA:
@@ -472,14 +472,14 @@ void SearchCore::OnQueryHit(const G2Packet& qh)
 			case G2_PACKET_V: break; //TODO it
 			case G2_PACKET_H: {
 				QueryHit hit;
-				for(G2Packet::const_iterator ih = i->packets_begin(); ih != i->packets_end(); ih++) {
+				for(G2Packet::const_iterator ih = i->begin(); ih != i->end(); ih++) {
 					switch (ih->Type()) {
 						case G2_PACKET_URN:
 							ExtractUrn(*ih, hit.sha1, hit.ttr, hit.md5, hit.ed2k, hit.bp);
 							if(!hit.bp.Empty()) DecomposeBP(hit.bp, hit.sha1, hit.ttr);
 							break;
 						case G2_PACKET_DN: 
-							if(ih->Find(G2_PACKET_SZ) == ih->packets_end()) {
+							if(!ih->Has(G2_PACKET_SZ)) {
 								hit.size = ih->Read32();
 								hit.dn = ih->ReadString(4);
 							}

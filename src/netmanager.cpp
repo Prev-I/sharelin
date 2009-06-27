@@ -219,7 +219,7 @@ void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
 	bool udp = false, relay = false;
 	address4 udp_addr;
 	
-	for(G2Packet::const_iterator i = pi.packets_begin(); i != pi.packets_end(); i++) {
+	for(G2Packet::const_iterator i = pi.begin(); i != pi.end(); i++) {
 		switch (i->Type()) {
 			case G2_PACKET_RELAY: relay = true; break;
 			case G2_PACKET_UDP: {
@@ -263,8 +263,10 @@ void NetManager::OnPacketPI(const G2Packet& pi, RequestSender* p_sender)
 void NetManager::OnPacketPUSH(const G2Packet& push)
 {
 	GUID guid;
-	G2Packet::const_iterator i = push.Find(G2_PACKET_TO);
-	if(i != push.packets_end()) i->Read(guid.bytes, 16);
+	G2Packet::const_iterator i;
+	for(i = push.begin(); i != push.end(); i++)
+		if(i->Type() == G2_PACKET_TO) break;
+	if(i != push.end()) i->Read(guid.bytes, 16);
 	address4 addr(push.Read32(), push.Read16(4));
 	
 	if(guid != local_node_info.guid) {
@@ -337,8 +339,8 @@ void NetManager::UpdateLNI(){
 	i->Write32(local_node_info.address.ip);
 	i->Write16(local_node_info.address.port);
 	
-	lni.AddPacket(G2_PACKET_GU, local_node_info.guid.bytes, 16);
-	lni.AddPacket(G2_PACKET_V, local_node_info.vendor, 4);
+	lni.AddPacket(G2Packet(G2_PACKET_GU, local_node_info.guid.bytes, 16));
+	lni.AddPacket(G2Packet(G2_PACKET_V, (byte*)&local_node_info.vendor, 4));
 	
 	//WARNING sending HS. Needs testing
 	//if(hub.Active()) lni.AddPacket(G2_PACKET_HS, CountNodes(LEAF), 2);
@@ -366,13 +368,13 @@ void NetManager::OnPacketKHL(const G2Packet& khl, G2Node* p_node)
 	assert(p_node);	
 	
 	uint32 time_stamp = time(0);
-	for(G2Packet::const_iterator i = khl.packets_begin(); i != khl.packets_end(); i++) {
+	for(G2Packet::const_iterator i = khl.begin(); i != khl.end(); i++) {
 		if(i->Type() == G2_PACKET_TS) time_stamp = i->Read32();
 		else if(i->Type() == G2_PACKET_NH || i->Type() == G2_PACKET_CH) {
 			HubInfo inf;
 			inf.address = address4(i->Read32(), i->Read16(4));
 			inf.timestamp = (i->Type() == G2_PACKET_CH) ? i->Read32(6) : 0; //TODO fix timestamp
-			for(G2Packet::const_iterator inh = i->packets_begin(); inh != i->packets_end(); inh++) {
+			for(G2Packet::const_iterator inh = i->begin(); inh != i->end(); inh++) {
 				if(inh->Type() == G2_PACKET_GU) inh->Read(inf.guid.bytes, 16);
 				//TODO other packets
 			}
@@ -398,7 +400,7 @@ void NetManager::OnPacketKHLR(const G2Packet& packet, RequestSender* p_sender)
 	
 	G2Packet khla(G2_PACKET_KHLA);
 	
-	khla.AddPacket(G2_PACKET_TS, time(0), 4);
+	khla.AddPacket(G2_PACKET_TS)->Write32(time(0));
 	
 	std::vector< std::pair<address4, uint32> > hubs;
 	hub_cache.GetTopHubs(hubs, 15);
@@ -437,7 +439,7 @@ void NetManager::OnPacketQKA(const G2Packet& qka, RequestSender* p_sender)
 	uint32 qkey = 0;
 	address4 queried_address = p_sender->Address();
 	
-	for(G2Packet::const_iterator i = qka.packets_begin(); i != qka.packets_end(); i++) {
+	for(G2Packet::const_iterator i = qka.begin(); i != qka.end(); i++) {
 		switch(i->Type()) {
 			case G2_PACKET_QK: qkey = i->Read32(); break;
 			case G2_PACKET_QNA: 
@@ -456,7 +458,7 @@ void NetManager::OnPacketPO(const G2Packet& po, RequestSender* p_sender)
 {
 	//std::cout << "HERE" << std::endl;
 //	exit(0);
-	if(po.Find(G2_PACKET_RELAY) != po.packets_end() && dynamic_cast<RequestSenderUdp*>(p_sender)) {
+	if(po.Has(G2_PACKET_RELAY) && dynamic_cast<RequestSenderUdp*>(p_sender)) {
 		if(settings.net.direct_able == 0 && !direct) {
 			verb.bas << "We are able to accept UDP" << verb.flush;
 			direct = true;

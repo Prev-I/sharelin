@@ -84,60 +84,19 @@ inline byte NameLength(G2_PACKET t)
 			(((t >> 32) & 0xff000000) > 0);
 }
 
-G2Packet::const_iterator G2Packet::packets_begin() const
+G2Packet::const_iterator G2Packet::begin() const
 {
-	const_iterator it;
-	it.it_child = children.begin();
-	return it;
+	return const_iterator(children.begin());
 }
 
-G2Packet::const_iterator G2Packet::packets_end() const
+G2Packet::const_iterator G2Packet::end() const
 {
-	const_iterator it;
-	it.it_child = children.end();
-	return it;
-}
-
-const G2Packet* G2Packet::const_packet_iterator::operator->()
-{
-	return *it_child;
-
-}
-
-const G2Packet& G2Packet::const_packet_iterator::operator*()
-{
-	return **it_child;
-}
-
-const G2Packet::packet_iterator& G2Packet::packet_iterator::operator++()
-{
-	++it_child;
-	return *this;
-}
-
-const G2Packet::packet_iterator G2Packet::packet_iterator::operator++(int)
-{
-	packet_iterator i = *this;
-	++it_child;
-	return i;
-}
-
-const G2Packet::const_packet_iterator& G2Packet::const_packet_iterator::operator++()
-{
-	++it_child;
-	return *this;
+	return const_iterator(children.end());
 }
 
 int G2Packet::PayloadSize() const
 {
 	return data.size();
-}
-
-const G2Packet::const_packet_iterator G2Packet::const_packet_iterator::operator++(int)
-{
-	const_packet_iterator i = *this;
-	++it_child;
-	return i;
 }
 
 void G2Packet::Clear()
@@ -223,44 +182,6 @@ std::string G2Packet::ReadString(uint offset, std::string::size_type len) const
 	return s;
 }
 
-std::string G2Packet::payload_read_iterator::ReadString(std::string::size_type len)
-{
-	if(len == std::string::npos) len = BytesLeft();
-	assert(len > 0);
-	assert(p_packet->data.size() <= offset + len);
-	std::string s((const char*)p_packet->PayloadData() + offset, len);
-	offset += len;
-	return s;
-}
-
-uint16 G2Packet::payload_read_iterator::Read16()
-{
-	uint16 x;
-	Read((byte*)&x, 2);
-	return x;
-}
-
-uint32 G2Packet::payload_read_iterator::Read32()
-{
-	uint32 x;
-	Read((byte*)&x, 4);
-	return x;
-}
-
-uint64 G2Packet::payload_read_iterator::Read64()
-{
-	uint64 x;
-	Read((byte*)&x, 8);
-	return x;
-}
-
-byte G2Packet::payload_read_iterator::ReadByte()
-{
-	byte x;
-	Read(&x, 1);
-	return x;
-}
-
 G2_PACKET G2Packet::Type() const
 {
 	return type;
@@ -334,14 +255,6 @@ void G2Packet::Write(const byte* buf, int len)
 {
 	assert(len > 0);
 	std::copy(buf, buf + len, std::back_inserter(data));
-/*	if(len + length > reserved) {
-		reserved += len + 50;
-		p_payload = (byte*)realloc(p_payload, reserved);
-	}
-	
-	memcpy(p_payload + length, buf, len);
-	length += len;
-	*/
 }
 
 G2Packet::G2Packet(Buffer& buf)
@@ -405,10 +318,6 @@ int G2Packet::Set(const byte* buf, int len, bool root)
 	
 	if(offset < pos_end) {
 		std::copy(buf + offset, buf + pos_end, std::back_inserter(data));
-/*		p_payload = (byte*)malloc(pos_end - offset);
-		memcpy(p_payload, buf + offset, pos_end - offset);
-		length = pos_end - offset;
-		reserved = length;*/
 	}
 	return hd.header_size + hd.data_size;
 }
@@ -470,63 +379,9 @@ int G2Packet::DataSize() const
 	return data_size;
 }
 
-void G2Packet::payload_write_iterator::WriteString(const std::string& str)
-{
-	Write((const byte*)str.c_str(), str.size());
-}
-
-void G2Packet::payload_write_iterator::WriteByte(byte x)
-{
-	Write(&x, 1);
-}
-
-void G2Packet::payload_write_iterator::Write16(uint16 x)
-{
-	Write((byte*)&x, 2);
-}
-
-void G2Packet::payload_write_iterator::Write32(uint32 x)
-{
-	Write((byte*)&x, 4);
-}
-
-void G2Packet::payload_write_iterator::Write64(uint64 x)
-{
-	Write((byte*)&x, 8);
-}
-
-int G2Packet::payload_read_iterator::BytesLeft()
-{
-//	assert(p_packet->data.size() >= offset);
-	return p_packet->data.size() - offset;
-}
-
-void G2Packet::payload_write_iterator::Write(const byte* buf, int len)
-{
-	p_packet->Write(buf, len);
-/*	p_packet->p_payload = (byte*)realloc(p_packet->p_payload, offset + len);
-	p_packet->length = offset + len;
-	memcpy(p_packet->p_payload + offset, buf, len);
-	offset += len;*/
-}
-		
-void G2Packet::payload_read_iterator::Read(byte* buf, uint len)
-{
-	if(len + offset > p_packet->data.size()) throw bad_packet();
-	memcpy(buf, p_packet->PayloadData() + offset, len);
-	offset += len;
-}
-
-G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, const byte* buf, int len)
-{
-	G2Packet* p = new G2Packet(t, buf, len);
-	return iterator(children.insert(children.end(), p));
-}
-
 G2Packet::iterator G2Packet::AddPacket(G2_PACKET t)
 {
-	G2Packet* p = new G2Packet(t);
-	return iterator(children.insert(children.end(), p));
+	return iterator(children.insert(children.end(), new G2Packet(t)));
 }
 
 G2Packet::iterator G2Packet::AddPacket(const G2Packet& pk)
@@ -534,19 +389,24 @@ G2Packet::iterator G2Packet::AddPacket(const G2Packet& pk)
 	return iterator(children.insert(children.end(), new G2Packet(pk)));
 }
 
-G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, uint64 x, int len)
+G2Packet* G2Packet::iterator::operator->()
 {
-	return AddPacket(t, (byte*)&x, len);
+	return *i;
 }
 
-G2Packet::iterator G2Packet::AddPacket(G2_PACKET t, const std::string& str)
+G2Packet& G2Packet::iterator::operator*()
 {
-	return AddPacket(t, (const byte*)str.c_str(), str.size());
+	return **i;
 }
 
-G2Packet::packet_iterator::packet_iterator(const Packets::iterator& i)
+const G2Packet* G2Packet::const_iterator::operator->()
 {
-	it_child = i;
+	return *i;
+}
+
+const G2Packet& G2Packet::const_iterator::operator*()
+{
+	return **i;
 }
 
 G2Packet::G2Packet(G2_PACKET t, const byte* buf, int len)
@@ -559,6 +419,14 @@ byte& G2Packet::operator[](unsigned int index)
 {
 	if(index >= data.size()) throw packet_range();
 	return data[index];
+}
+
+bool G2Packet::Has(G2_PACKET t) const
+{
+	const_iterator i;
+	for(i = begin(); i != end(); i++)
+		if(i->Type() == t) break;
+	return i != end();
 }
 
 const byte& G2Packet::operator[](unsigned int index) const
@@ -576,20 +444,6 @@ void G2Packet::CopyFrom(const G2Packet& pk)
 {
 	data = pk.data;
 	//global_count++;
-/*	if(pk.p_payload == 0 && p_payload) {
-		 delete[] p_payload;
-		 p_payload = 0;
-		 length = 0;
-		 reserved = 0;
-	}
-	
-	if(pk.p_payload) {
-		p_payload = (byte*)realloc(p_payload, pk.length);
-		length = pk.length;
-		reserved = length;
-		memcpy(p_payload, pk.p_payload, length);
-	}
-*/	
 	for(Packets::iterator i = children.begin(); i != children.end(); i++)
 		delete *i;
 	
@@ -616,90 +470,14 @@ G2Packet& G2Packet::operator=(const G2Packet& pk)
 	return *this;
 }
 
-G2Packet::payload_read_iterator G2Packet::payload_begin() const
+G2Packet::iterator G2Packet::begin()
 {
-	payload_read_iterator pld(this);
-	return pld;
+	return iterator(children.begin());
 }
 
-G2Packet::payload_iterator G2Packet::payload_begin()
+G2Packet::iterator G2Packet::end()
 {
-	payload_iterator pld(this);
-	return pld;
-}
-
-
-G2Packet::packet_iterator G2Packet::packets_begin()
-{
-	packet_iterator it;
-	it.it_child = children.begin();
-	return it;
-}
-
-G2Packet::packet_iterator G2Packet::packets_end()
-{
-	packet_iterator it;
-	it.it_child = children.end();
-	return it;
-}
-
-G2Packet::packet_iterator::packet_iterator()
-{
-}
-
-G2Packet::const_iterator G2Packet::Find(G2_PACKET t) const
-{
-	const_iterator i;
-	for(i = packets_begin(); i != packets_end() && i->Type() != t; i++);
-	return i;
-}
-
-G2Packet::iterator G2Packet::Find(G2_PACKET t)
-{
-	iterator i;
-	for(i = packets_begin(); i != packets_end() && i->Type() != t; i++);
-	return i;
-}
-
-G2Packet::packet_iterator::packet_iterator(const G2Packet::packet_iterator& it)
-{
-	it_child = it.it_child;
-}
-
-G2Packet::packet_iterator& G2Packet::packet_iterator::operator=(const G2Packet::packet_iterator& it)
-{
-	if(this != &it) it_child = it.it_child;
-	return *this;
-}
-
-bool operator!=(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2)
-{
-	return !(it1 == it2);
-}
-
-bool operator==(const G2Packet::const_iterator& it1, const G2Packet::const_iterator& it2)
-{
-	return it1.it_child == it2.it_child;
-}
-
-bool operator!=(const G2Packet::iterator& it1, const G2Packet::iterator& it2)
-{
-	return !(it1 == it2);
-}
-
-bool operator==(const G2Packet::iterator& it1, const G2Packet::iterator& it2)
-{
-	return it1.it_child == it2.it_child;
-}
-
-G2Packet* G2Packet::packet_iterator::operator->()
-{
-	return *it_child;
-}
-
-G2Packet& G2Packet::packet_iterator::operator*()
-{
-	return **it_child;
+	return iterator(children.end());
 }
 
 void G2Packet::Print(int deep) const
@@ -709,7 +487,7 @@ void G2Packet::Print(int deep) const
 	std::cout << spaces << NAME_TO_STRING(type) << "(" << data.size() << "): ";
 	::Print(PayloadData(), data.size());
 	
-	for(G2Packet::const_iterator i = packets_begin(); i != packets_end(); i++)
+	for(G2Packet::const_iterator i = begin(); i != end(); i++)
 		i->Print(deep + 1);
 	
 }
