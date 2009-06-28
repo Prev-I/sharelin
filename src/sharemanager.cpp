@@ -34,7 +34,7 @@ const time_t PERIOD_SAVE = 10 * 60; //10 mins
 const time_t PERIOD_QHT =  10 * 60; //10 mins
 const time_t PERIOD_SYNC = 15 * 60; //15 mins
 
-class Hasher: public Thread {
+class SMThread: public Thread {
 	int task;
 	int delay;
 	ShareManager* p_lib;
@@ -51,26 +51,26 @@ public:
 	
 	enum speed_t {FAST = 0, NORMAL = 250, SLOW = 500};
 	void Shutdown();
-	Hasher(ShareManager* p);
+	SMThread(ShareManager* p);
 	void Stop();
 	void Start(int t);
 	uint32 Finished();
 };
 
 
-uint32 Hasher::Finished()
+uint32 SMThread::Finished()
 {
 	return finished;
 }
 
-Hasher::Hasher(ShareManager* p)
+SMThread::SMThread(ShareManager* p)
 {
 	p_lib = p;
 	delay = FAST;
 	finished = time(0);
 }
 
-void Hasher::Start(int t)
+void SMThread::Start(int t)
 {
 	assert(finished);
 	finished = 0;
@@ -78,16 +78,16 @@ void Hasher::Start(int t)
 	Thread::Start();
 }
 
-void Hasher::Stop()
+void SMThread::Stop()
 {
 	verb.fix << "Canceling hasher" << verb.flush;
 	Thread::Cancel();
 	Thread::Wait();
-	verb.fix << "Hasher canceled" << verb.flush;
+	verb.fix << "SMThread canceled" << verb.flush;
 	finished = time(0);
 }
 
-bool Hasher::SyncFiles()
+bool SMThread::SyncFiles()
 {
 	verb.bas << "Synchronizing cache file structure" << verb.flush;
 	//find all files from shared folders
@@ -122,7 +122,7 @@ bool Hasher::SyncFiles()
 	return !(files_to_remove.empty() && allfiles.empty());
 }
 
-bool Hasher::HashCache()
+bool SMThread::HashCache()
 {
 	SharedCache* p_cache = p_lib->p_cache;
 	uint32 timestamp = time(0);
@@ -167,11 +167,11 @@ bool Hasher::HashCache()
 	return cache_changed;
 }
 
-void Hasher::Run() 
+void SMThread::Run() 
 {
 	verb.adv << "Thread " << pthread_self() << ": Lib hasher" << verb.flush;
 
-	verb.bas << "Hasher started" << verb.flush;
+	verb.bas << "SMThread started" << verb.flush;
 	bool changed = false;
 	switch( task ) {
 		case SYNC_FILES:
@@ -189,11 +189,11 @@ void Hasher::Run()
 	}
 	
 	verb.bas << "Hashing finished" << verb.flush;
-	verb.bas << "Hasher is shutting down" << verb.flush;
+	verb.bas << "SMThread is shutting down" << verb.flush;
 	finished = time(0);
 }
 
-void Hasher::UpdateLib()
+void SMThread::UpdateLib()
 {
 	p_lib->p_cache->Save();
 	p_lib->p_cache->BuildQueryHash(p_lib->hash_table);
@@ -220,7 +220,7 @@ void ShareManager::Start()
 			verb.bas << "lib.dat not found. Hashes::ing folders." << verb.flush;
 	}
 	
-	p_hasher->Start(Hasher::FULL_SCAN);
+	p_smthread->Start(SMThread::FULL_SCAN);
 }
 
 bool ShareManager::GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const
@@ -295,9 +295,9 @@ QueryHit MakeHit(const SharedFile& fi, byte interest)
 
 void ShareManager::Tic()
 {
-	if(p_hasher->Finished() && (p_hasher->Finished() + 60*60 < uint(time(0))) ) {
+	if(p_smthread->Finished() && (p_smthread->Finished() + 60*60 < uint(time(0))) ) {
 		verb.bas << "Starting hasher" << verb.flush;
-		p_hasher->Start( Hasher::FULL_SCAN );
+		p_smthread->Start( SMThread::FULL_SCAN );
 	}
 	
 	if( Since( time_save ) > PERIOD_SAVE ) {
@@ -502,6 +502,6 @@ LibStatus ShareManager::Status()
 ShareManager::ShareManager()
 {
 	time_save = time(0);
-	p_hasher = new Hasher(this);
+	p_smthread = new SMThread(this);
 	p_cache = new SharedCache();
 }

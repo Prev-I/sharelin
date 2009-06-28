@@ -27,15 +27,12 @@
 #include "types.h"
 
 class G2Node;
-class Hasher;
+class SMThread;
 
 class ShareManager {
-	friend class Hasher;
+	friend class SMThread;
 	SharedCache* p_cache;
-	//Tree<std::string>* p_files_tree;
-	
-	//Sharelin* p_sharelin;
-	Hasher* p_hasher;
+	SMThread* p_smthread;
 	QueryHashTable hash_table;
 	mutable Mutex mx_cache;
 	Mutex mx_qht;
