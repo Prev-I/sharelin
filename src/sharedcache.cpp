@@ -26,6 +26,8 @@
 #include <iostream>
 #include "verbose.h"
 
+const int PERIOD_HASH = 7 * 24 * 60 * 60; //1 week
+
 extern Verbose verb;
 
 std::string SharedFile::RelativeName() const
@@ -100,16 +102,15 @@ int SharedCache::Files() const
 	return files_count;
 }
 
-bool SharedCache::GetToHash(std::string& filename)
+bool SharedCache::GetToHash(std::string& name)
 {
-	files_set::iterator i;
-	for(i = cache.begin(); i != cache.end(); i++) {
-		if(i->hashed + 7 * 24 * 60 * 60 < uint32(time(0))) {
-			filename = i->name;
-			RemoveByName(i->name);
-			return true;
-		}
+	if(cache.empty()) return false;
+	
+	if(cache.get<key_hashed>().begin()->hashed + PERIOD_HASH < time(0)) {
+		name = cache.get<key_hashed>().begin()->name;
+		return true;
 	}
+	
 	return false;
 }
 
