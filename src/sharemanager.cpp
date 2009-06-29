@@ -31,175 +31,130 @@ extern Settings settings;
 extern NodeInfo local_node_info;
 
 const time_t PERIOD_SAVE = 10 * 60; //10 mins
-const time_t PERIOD_QHT =  10 * 60; //10 mins
-const time_t PERIOD_SYNC = 15 * 60; //15 mins
+const time_t PERIOD_QHT =  5 * 60; //10 mins
+const time_t PERIOD_SYNC = 30 * 60; //30 mins
 
 class SMThread: public Thread {
-	int task;
-	int delay;
-	ShareManager* p_lib;
-	uint32 finished;
+	ShareManager* p_sm;
+	time_t time_sync;
 	
 	void Run(); //thread
-	bool SyncFiles();
-	bool HashCache();
-	void UpdateLib();
-	
+	void SyncFiles();
+	void HashSomething();
 	
 public:
-	enum task_t {FULL_SCAN, SYNC_FILES};
-	
-	enum speed_t {FAST = 0, NORMAL = 250, SLOW = 500};
-	void Shutdown();
 	SMThread(ShareManager* p);
-	void Stop();
-	void Start(int t);
-	uint32 Finished();
 };
 
 
-uint32 SMThread::Finished()
-{
-	return finished;
-}
-
 SMThread::SMThread(ShareManager* p)
 {
-	p_lib = p;
-	delay = FAST;
-	finished = time(0);
+	p_sm = p;
+	time_sync = 0;
 }
 
-void SMThread::Start(int t)
+void SMThread::SyncFiles()
 {
-	assert(finished);
-	finished = 0;
-	task = t;
-	Thread::Start();
-}
-
-void SMThread::Stop()
-{
-	verb.fix << "Canceling hasher" << verb.flush;
-	Thread::Cancel();
-	Thread::Wait();
-	verb.fix << "SMThread canceled" << verb.flush;
-	finished = time(0);
-}
-
-bool SMThread::SyncFiles()
-{
+	typedef std::set<std::string> StrSet;
+	typedef std::vector<std::string> StrVec;
+	
 	verb.bas << "Synchronizing cache file structure" << verb.flush;
+	
 	//find all files from shared folders
-	std::set<std::string> allfiles;
+	StrSet allfiles;
 	for(uint i = 0; i < settings.lib.folders.size(); i++)
 		FindFiles(settings.lib.folders[i], allfiles, true, 1);
-	
 	verb.bas << "Total shared files: " + ToString(allfiles.size()) << verb.flush;
+	
 	//gather all file names from cache
-	SharedCache* p_cache = p_lib->p_cache;
-	std::set<std::string> cachefiles;
-	
 	verb.bas << "Comparing file lists" << verb.flush;
-	MLock lock(p_lib->mx_cache);
+	SharedCache* p_cache = p_sm->p_cache;
+	StrSet cachefiles;
+	MLock lock(p_sm->mx_cache);
 	p_cache->GetFileNames(cachefiles);
-	std::vector<std::string> files_to_remove;
-	for(std::set<std::string>::iterator i = cachefiles.begin(); i != cachefiles.end(); i++) {
-		std::set<std::string>::iterator p = allfiles.find(*i);
-		if(p == allfiles.end()) 
-			files_to_remove.push_back(*i);
-		else 
-			allfiles.erase(p);
-	}
-	
-	verb.bas << "Files to remove: " <<  ToString(files_to_remove.size()) << verb.flush;
-	for(uint i = 0; i < files_to_remove.size(); i++)
-		p_cache->RemoveByName(files_to_remove[i]);
-	verb.bas << "Files to add: " << ToString(allfiles.size()) << verb.flush;
-	for(std::set<std::string>::iterator i = allfiles.begin(); i != allfiles.end(); i++) 
-		p_cache->Add(*i);
-	
-	return !(files_to_remove.empty() && allfiles.empty());
-}
-
-bool SMThread::HashCache()
-{
-	SharedCache* p_cache = p_lib->p_cache;
-	uint32 timestamp = time(0);
-	verb.bas << "Hashes::ing" << verb.flush;
 	
 	bool cache_changed = false;
-	for(;;) {
-		CancelPoint();
-		std::string fname;
-		
-		p_lib->mx_cache.Lock();
-		if( !p_cache->GetToHash(fname) ) {
-			p_lib->mx_cache.Unlock();
-			break;
-		}
-		p_lib->mx_cache.Unlock();
-		
-		SharedFile fi;
-		fi.name = fname;
-		verb.bas << "Hashes::ing: " << fname << verb.flush;
-		time_t tm_start = time(0);
-
-		if(HashFile(fi.name.c_str(), &fi.size, &fi.sha1, &fi.md5, &fi.ttr, &fi.bp, &fi.ed2k, settings.lib.hash_rate * 1024)) {
-			time_t tm_delay = time(0) - tm_start;
-			if(tm_delay == 0) tm_delay = 1;
-			verb.bas << "Hashes::ing of " << fname << " finished. Rate: " << 
-					HumanReadable(fi.size / tm_delay) + "ps" << verb.flush;
-			fi.hashed = time(0);
-			p_lib->mx_cache.Lock();
-			p_cache->Add(fi);
-			p_lib->mx_cache.Unlock();
+	//removing files that aren't exist.
+	for(StrSet::iterator i = cachefiles.begin(); i != cachefiles.end(); i++) 
+	{
+		StrSet::iterator p = allfiles.find(*i);
+		if(p == allfiles.end()) 
+		{
+			p_cache->RemoveByName(*i);
 			cache_changed = true;
 		}
-		if(timestamp + 30 < uint(time(0))) { ///FIXME
-			p_lib->mx_cache.Lock();
-			UpdateLib();
-			p_lib->mx_cache.Unlock();
-			cache_changed = false;
-			timestamp = time(0);
-		}
+		else allfiles.erase(p);
 	}
-	return cache_changed;
+	
+	cache_changed = allfiles.empty() ? cache_changed : true;
+	
+	//add files that left in allfiles
+	verb.bas << "Files to add: " << ToString(allfiles.size()) << verb.flush;
+	for(StrSet::iterator i = allfiles.begin(); i != allfiles.end(); i++) 
+		p_cache->Add(*i);
+	
+	if(cache_changed) p_sm->OnCacheChanged();
+}
+
+void SMThread::HashSomething()
+{
+	SharedFile sfile;
+	SharedCache* p_cache = p_sm->p_cache;
+	
+	p_sm->mx_cache.Lock();
+	if(!p_cache->GetToHash(sfile)) 
+	{
+		p_sm->mx_cache.Unlock();
+		return;
+	}
+	p_sm->mx_cache.Unlock();
+	
+	verb.bas << "Hashing: " << sfile.name << verb.flush;
+	time_t tm_start = time(0);
+	
+	if(HashFile(sfile.name.c_str(), &sfile.size, &sfile.sha1, &sfile.md5, &sfile.ttr, &sfile.bp, &sfile.ed2k, settings.lib.hash_rate * 1024)) 
+	{
+		sfile.hashed = time(0);
+		time_t tm_delay = time(0) - tm_start;
+		if(tm_delay == 0) tm_delay = 1;
+		verb.bas << "Hashing of " << sfile.name << " finished. Rate: " << HumanReadable(sfile.size / tm_delay) + "ps" << verb.flush;
+		p_sm->mx_cache.Lock();
+		p_cache->Add(sfile);
+		p_sm->mx_cache.Unlock();
+	} 
+	else 
+	{
+		MLock lock(p_sm->mx_cache);
+		p_cache->RemoveByName(sfile.name);
+	}
+	
+	p_sm->OnCacheChanged();
 }
 
 void SMThread::Run() 
 {
-	verb.adv << "Thread " << pthread_self() << ": Lib hasher" << verb.flush;
-
+	verb.adv << "Thread " << pthread_self() << ": SMThread" << verb.flush;
 	verb.bas << "SMThread started" << verb.flush;
-	bool changed = false;
-	switch( task ) {
-		case SYNC_FILES:
-			changed = SyncFiles();
-			break;
-		case FULL_SCAN:
+	
+	for(;;) 
+	{
+		usleep(250 * 1000);
+		
+		if(Since(time_sync) >= PERIOD_SYNC) 
+		{
 			SyncFiles();
-			changed = HashCache();
-			break;
-	};
-	
-	if(changed) {
-		MLock lock (p_lib->mx_cache);
-		UpdateLib();
+			time_sync = time(0);
+		}
+		
+		HashSomething();
 	}
-	
-	verb.bas << "Hashing finished" << verb.flush;
-	verb.bas << "SMThread is shutting down" << verb.flush;
-	finished = time(0);
+
 }
 
-void SMThread::UpdateLib()
+void ShareManager::OnCacheChanged()
 {
-	p_lib->p_cache->Save();
-	p_lib->p_cache->BuildQueryHash(p_lib->hash_table);
-	p_lib->UpdateQHT();
+	cache_changed_ = true;
 }
-
 
 void ShareManager::Start()
 {
@@ -208,9 +163,7 @@ void ShareManager::Start()
 		if(p_cache->Files() > 0) {
 			status.files = p_cache->Files();
 			status.size = p_cache->Size();
-//			status.SetValid();
 			p_cache->BuildQueryHash(hash_table);
-//			p_sharelin->SelfQHTChanged();
 		}
 	}
 	else {
@@ -220,7 +173,7 @@ void ShareManager::Start()
 			verb.bas << "lib.dat not found. Hashes::ing folders." << verb.flush;
 	}
 	
-	p_smthread->Start(SMThread::FULL_SCAN);
+	p_smthread->Start();
 }
 
 bool ShareManager::GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const
@@ -275,29 +228,16 @@ bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, c
 }
 
 
-QueryHit MakeHit(const SharedFile& fi, byte interest)
-{
-	QueryHit hit;
-	hit.available = true;
-	hit.size = fi.size;//Size();
-	hit.group = 0;
-	hit.partial = false;
-	//if(interest & Interest::DN) 
-		hit.dn = fi.RelativeName();
-	hit.sha1 = fi.sha1;
-	hit.md5 = fi.md5;
-	hit.ttr = fi.ttr;
-	hit.bp = fi.bp;
-	hit.ed2k = fi.ed2k;
-	return hit;
-
-}
-
 void ShareManager::Tic()
 {
-	if(p_smthread->Finished() && (p_smthread->Finished() + 60*60 < uint(time(0))) ) {
-		verb.bas << "Starting hasher" << verb.flush;
-		p_smthread->Start( SMThread::FULL_SCAN );
+	if(cache_changed_ && Since(time_qht_) > PERIOD_QHT) 
+	{
+		cache_changed_ = false;
+		time_qht_ = time(0);
+		mx_cache.Lock();
+		p_cache->BuildQueryHash(hash_table);
+		mx_cache.Unlock();
+		UpdateQHT();
 	}
 	
 	if( Since( time_save ) > PERIOD_SAVE ) {
@@ -501,6 +441,8 @@ LibStatus ShareManager::Status()
 
 ShareManager::ShareManager()
 {
+	time_qht_ = time(0);
+	cache_changed_ = false;
 	time_save = time(0);
 	p_smthread = new SMThread(this);
 	p_cache = new SharedCache();

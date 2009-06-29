@@ -111,7 +111,7 @@ public:
 	bool FindByHash( const Hashes::BP& bp, SharedFile& fi ) const;
 	void Find(const std::string& dn, std::vector <SharedFile>& results);
 	
-	bool GetToHash(std::string& name);
+	bool GetToHash(SharedFile& sfile);
 	void Load();
 	void GetFileNames(std::set<std::string>& filenames);
 	void Add(SharedFile fi);

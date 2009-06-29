@@ -31,6 +31,9 @@ class SMThread;
 
 class ShareManager {
 	friend class SMThread;
+	
+	typedef std::pair <std::string, uint32> FileRequest;
+	
 	SharedCache* p_cache;
 	SMThread* p_smthread;
 	QueryHashTable hash_table;
@@ -38,13 +41,14 @@ class ShareManager {
 	Mutex mx_qht;
 	LibStatus status;
 	time_t time_save;
-	typedef std::pair <std::string, uint32> FileRequest;
 	std::set <FileRequest> unique_requests;
 	bool qht_changed;
-	time_t time_qht;
+	time_t time_qht_;
+	bool cache_changed_;
 
 	bool UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi);
 	void Updated();
+	void OnCacheChanged();
 
 public:
 	template <typename T> bool RequestFile(const T& hash, SharedFile& fi, uint32 ip)

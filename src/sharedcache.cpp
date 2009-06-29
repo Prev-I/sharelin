@@ -102,12 +102,12 @@ int SharedCache::Files() const
 	return files_count;
 }
 
-bool SharedCache::GetToHash(std::string& name)
+bool SharedCache::GetToHash(SharedFile& sfile)
 {
 	if(cache.empty()) return false;
 	
 	if(cache.get<key_hashed>().begin()->hashed + PERIOD_HASH < time(0)) {
-		name = cache.get<key_hashed>().begin()->name;
+		sfile = *cache.get<key_hashed>().begin();
 		return true;
 	}
 	
