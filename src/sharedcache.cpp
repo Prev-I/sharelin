@@ -114,46 +114,6 @@ bool SharedCache::GetToHash(SharedFile& sfile)
 	return false;
 }
 
-/*bool SharedCache::FindByHash(const Hashes::SHA1& sha1, SharedFile& fi) const
-{
-	files_set::index_iterator<key_sha1>::type i = cache.get<key_sha1>().find(sha1);
-	if(i == get<key_sha1>(cache).end()) return false;
-	fi = *i;
-	return true;
-}
-
-bool SharedCache::FindByHash(const Hashes::MD5& md5, SharedFile& fi) const
-{
-	files_set::index_iterator<key_md5>::type i = cache.get<key_md5>().find(md5);
-	if(i == get<key_md5>(cache).end()) return false;
-	fi = *i;
-	return true;
-}
-
-bool SharedCache::FindByHash(const Hashes::ED2K& ed2k, SharedFile& fi) const
-{
-	files_set::index_iterator<key_ed2k>::type i = cache.get<key_ed2k>().find(ed2k);
-	if(i == get<key_ed2k>(cache).end()) return false;
-	fi = *i;
-	return true;
-}
-
-bool SharedCache::FindByHash(const Hashes::TTR& ttr, SharedFile& fi) const
-{
-	files_set::index_iterator<key_ttr>::type i = cache.get<key_ttr>().find(ttr);
-	if(i == get<key_ttr>(cache).end()) return false;
-	fi = *i;
-	return true;
-}
-
-bool SharedCache::FindByHash(const Hashes::BP& bp, SharedFile& fi) const
-{
-	files_set::index_iterator<key_bp>::type i = cache.get<key_bp>().find(bp);
-	if(i == get<key_bp>(cache).end()) return false;
-	fi = *i;
-	return true;
-}
-*/
 void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& results)
 {
 	if(dn.size() < 3) return;
@@ -207,19 +167,6 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 		begin = end + 1;
 	}
 	
-/*	std::cout << "incl: ";
-	for(std::list<std::string>::iterator i = incl.begin(); i != incl.end(); i++) std::cout << *i << "_";
-	std::cout << std::endl;
-	std::cout << "excl: ";
-	for(std::list<std::string>::iterator i = excl.begin(); i != excl.end(); i++) std::cout << *i << "_" ;
-	std::cout << std::endl;
-	std::cout << "incl_exact: ";
-	for(std::list<std::string>::iterator i = incl_exact.begin(); i != incl_exact.end(); i++) std::cout << *i << "_" ;
-	std::cout << std::endl;
-	std::cout << "excl_exact: ";
-	for(std::list<std::string>::iterator i = excl_exact.begin(); i != excl_exact.end(); i++) std::cout << *i << "_" ;
-	std::cout << std::endl;
-*/	
 	if(incl.empty()) return;
 	
 	std::list<files_set::iterator> res_iterators;
@@ -249,37 +196,6 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 	for(std::list<files_set::iterator>::iterator r = res_iterators.begin(); r != res_iterators.end() && results.size() < 15; r++) 
 		results.push_back(**r);//*(cache.get<key_id>().find(*r)));
 
-	/*	
-	std::set<files_set::iterator> kw_set = GetIterators(*i);
-	
-		
-*/
-	/*	
-	
-	std::set<std::string>::const_iterator i;
-	std::map<std::string, std::set<files_set::iterator> >::iterator it_kw;
-	std::set<files_set::iterator> result_ids;
-	for(i = words.begin(); i != words.end(); i++) {
-		it_kw = map_keywords.find(*i);
-		if(it_kw == map_keywords.end()) {
-			result_ids.clear();
-			return;
-		}
-		
-		if(i == words.begin()) {
-			result_ids = it_kw->second;
-			continue;
-		}
-		
-		std::set<files_set::iterator> tmpset;
-		std::set_intersection(it_kw->second.begin(), it_kw->second.end(), result_ids.begin(), result_ids.end(), std::inserter(tmpset, tmpset.begin()));
-		result_ids = tmpset;
-		if(result_ids.empty()) return;
-	}
-	
-	for(std::set<files_set::iterator>::iterator r = result_ids.begin(); r != result_ids.end() && results.size() < 15; r++) 
-		results.push_back(**r);
-	*/
 }
 
 void SharedCache::ApplyKeyword(std::list<files_set::iterator>& lst, const std::string& kw, bool include)
@@ -370,24 +286,6 @@ void SharedCache::Save()
 	//xml_cache.Print();
 	
 	xml_cache.SaveFile( "share.dat" );
-	
-	
-
-	
-//	TRACE("Saving cache");
-/*	std::ofstream of("lib.dat");
-	files_set::iterator i;
-	for(i = cache.begin(); i != cache.end(); i++){
-		of << i->hashed << "|";
-		of << i->name << "|";
-		of << itos64(i->size) << "|";
-		if(!i->sha1.IsEmpty()) of << "sha1:" << i->sha1.Encode() << "|";
-		if(!i->md5.IsEmpty()) of << "md5:" << i->md5.Encode() << "|";
-		if(!i->ed2k.IsEmpty()) of << "ed2k:" << i->ed2k.Encode() << "|";
-		if(!i->ttr.IsEmpty()) of << "ttr:" << i->ttr.Encode();
-		of << std::endl;
-	}
-*/
 }
 
 UserShare SharedCache::GetUserShare()
@@ -453,63 +351,13 @@ void SharedCache::Load()
 				}
 			}
 			
-//			const char* size = p->Attribute( "size" );
-//			if( size ) fi.size = atoll( size );
-			
-//			const char* hashed = p->Attribute( "hashed" );
-//			if( hashed ) fi.hashed = atoi( hashed );
-			
-//			if( name ) std::cout << "Loaded: " << name << std::endl;
-			
-			//SharedFile fi;
 			if(!fi.sha1.Empty() && !fi.ttr.Empty())
 				fi.bp = Hashes::ComposeBP(fi.sha1, fi.ttr);
 			
 			Add(fi);
-/*		std::cout << fi.name << std::endl;
-		std::cout << fi.size << std::endl;
-		std::cout << fi.hashed << std::endl;
-		if( !fi.sha1.Empty() ) std::cout << fi.sha1.Encode() << std::endl;
-		if( !fi.ttr.Empty() ) std::cout << fi.ttr.Encode() << std::endl;
-		if( !fi.md5.Empty() ) std::cout << fi.md5.Encode() << std::endl;
-		if( !fi.ed2k.Empty() ) std::cout << fi.ed2k.Encode() << std::endl;
-		std::cout << std::endl;
-			*/
 		}
 		
 	}
-/*	std::ifstream f("lib.dat");
-	std::string s;
-	while(f)
-	{
-		getline(f, s);
-		if(!f) break;
-		if(s.size() != 0){
-			SharedFile fi;
-			std::vector<std::string> parts;
-			SplitStr(s, parts, "|");
-			assert(parts.size() >= 3);
-			fi.hashed = atoi(parts[0].c_str());
-			fi.name = parts[1];
-			fi.size = atoll(parts[2].c_str());
-			
-			for(int i = 3; i < parts.size(); i++) {
-				int pos = parts[i].find(":");
-				std::string prefix = parts[i].substr(0, pos);
-				std::string postfix = parts[i].substr(pos + 1);
-				if(prefix == "sha1") fi.sha1.Decode(postfix);
-				if(prefix == "md5") fi.md5.Decode(postfix);
-				if(prefix == "ttr") fi.ttr.Decode(postfix);
-				if(prefix == "ed2k") fi.ed2k.Decode(postfix);
-			}
-			
-			if(!fi.sha1.Empty() && !fi.ttr.Empty())
-				fi.bp = Hashes::BP(fi.sha1, fi.ttr);
-			
-			Add(fi);
-		}
-	}
-*/	
 }
 
 void SharedCache::RemoveByName(const std::string& name)
@@ -532,11 +380,6 @@ void SharedCache::RemoveByName(const std::string& name)
 		
 	}
 	
-/*	for(it_map = map_keywords.begin(); it_map != map_keywords.end(); it_map++) {
-		std::set<files_set::iterator>::iterator i = it_map->second.find(it);
-		if(i != it_map->second.end())
-			it_map->second.erase(i);
-	}*/
 	cache.erase(it);
 	//std::cout << "CACHE: " << cache.size() << "   MAP: " << map_keywords.size() << std::endl;
 
