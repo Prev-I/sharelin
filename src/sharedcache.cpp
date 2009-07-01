@@ -114,7 +114,7 @@ bool SharedCache::GetToHash(SharedFile& sfile)
 	return false;
 }
 
-bool SharedCache::FindByHash(const Hashes::SHA1& sha1, SharedFile& fi) const
+/*bool SharedCache::FindByHash(const Hashes::SHA1& sha1, SharedFile& fi) const
 {
 	files_set::index_iterator<key_sha1>::type i = cache.get<key_sha1>().find(sha1);
 	if(i == get<key_sha1>(cache).end()) return false;
@@ -153,8 +153,8 @@ bool SharedCache::FindByHash(const Hashes::BP& bp, SharedFile& fi) const
 	fi = *i;
 	return true;
 }
-
-void SharedCache::Find(const std::string& dn, std::vector<SharedFile>& results)
+*/
+void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& results)
 {
 	if(dn.size() < 3) return;
 	

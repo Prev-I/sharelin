@@ -55,7 +55,7 @@ public:
 	{
 		MLock lock(mx_cache);
 	
-		if(!hash.Empty() && p_cache->FindByHash(hash, fi) ) {
+		if(!hash.Empty() && GetByHash(hash, fi) ) {
 			std::pair< std::set<FileRequest>::iterator, bool > i;
 			i = unique_requests.insert(FileRequest(fi.name, ip));
 			if(i.second) p_cache->IncreaseRequests( fi.name );

@@ -179,52 +179,40 @@ void ShareManager::Start()
 bool ShareManager::GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
-	return p_cache->FindByHash(hash, fi);
+	return p_cache->Find<key_sha1>(hash, fi);
 }
 
 bool ShareManager::GetByHash(const Hashes::MD5& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
-	return p_cache->FindByHash(hash, fi);
+	return p_cache->Find<key_md5>(hash, fi);
 }
 
 bool ShareManager::GetByHash(const Hashes::TTR& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
-	return p_cache->FindByHash(hash, fi);
+	return p_cache->Find<key_ttr>(hash, fi);
 }
 
 bool ShareManager::GetByHash(const Hashes::ED2K& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
-	return p_cache->FindByHash(hash, fi);
+	return p_cache->Find<key_ed2k>(hash, fi);
 }
 
 bool ShareManager::GetByHash(const Hashes::BP& hash, SharedFile& fi) const
 {
 	MLock lock(mx_cache);
-	return p_cache->FindByHash(hash, fi);
+	return p_cache->Find<key_bp>(hash, fi);
 }
 
 bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi)
 {
-	if(!sha1.Empty()) 
-		if(p_cache->FindByHash(sha1, fi)) return true;
-	
-	if(!md5.Empty()) 
-		if(p_cache->FindByHash(md5, fi)) return true;
-	
-	if(!ttr.Empty()) 
-		if(p_cache->FindByHash(ttr, fi)) return true;
-	
-	if(!ed2k.Empty()) 
-		if(p_cache->FindByHash(ed2k, fi)) return true;
-	
-/*	if(!bp.Empty()) 
-		if(p_cache->FindByHash(bp, fi)) return true;
-*/	
+	if(!sha1.Empty() && GetByHash(sha1, fi)) return true;
+	if(!md5.Empty() && GetByHash(md5, fi)) return true;
+	if(!ttr.Empty() && GetByHash(ttr, fi)) return true;
+	if(!ed2k.Empty() && GetByHash(ed2k, fi)) return true;
 	return false;
-
 }
 
 
@@ -286,20 +274,24 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	//if(!dname.empty()) std::cout << dname << std::endl;
 	std::vector<SharedFile> hits;
 	
-	mx_cache.Lock();
-	if(urn_present) {
+	if(urn_present) 
+	{
 		SharedFile fi;
-		if(UrnSearch(sha1, ttr, md5, ed2k, fi)) {
+		if(UrnSearch(sha1, ttr, md5, ed2k, fi)) 
+		{
 			hits.push_back(fi);
 			verb.bas << "URN match: " << fi.name;
 			if(!sha1.Empty()) verb.bas << " (" << sha1.Encode() << ")";
 			verb.bas << verb.flush;
+			mx_cache.Lock();
 			p_cache->IncreaseHits(fi.name);
 		}
-	} else {
-		p_cache->Find(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
 	} 
-	mx_cache.Unlock();
+	else 
+	{
+		mx_cache.Lock();
+		p_cache->FindByDn(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
+	} 
 	
 	if(hits.empty()) return;
 	

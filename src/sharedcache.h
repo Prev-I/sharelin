@@ -104,12 +104,16 @@ class SharedCache {
 	
 public:
 	SharedCache();
-	bool FindByHash( const Hashes::SHA1& sha1, SharedFile& fi ) const;
-	bool FindByHash( const Hashes::MD5& md5, SharedFile& fi ) const;
-	bool FindByHash( const Hashes::ED2K& ed2k, SharedFile& fi ) const;
-	bool FindByHash( const Hashes::TTR& ttr, SharedFile& fi ) const;
-	bool FindByHash( const Hashes::BP& bp, SharedFile& fi ) const;
-	void Find(const std::string& dn, std::vector <SharedFile>& results);
+	void FindByDn(const std::string& dn, std::vector <SharedFile>& results);
+	
+	template <class C, typename T >
+	bool Find(const T& hash, SharedFile& fi) const
+	{
+		typename files_set::index_iterator<C>::type i = cache.get<C>().find(hash);
+		if(i == get<C>(cache).end()) return false;
+		fi = *i;
+		return true;
+	}
 	
 	bool GetToHash(SharedFile& sfile);
 	void Load();
