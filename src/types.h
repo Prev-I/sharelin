@@ -35,6 +35,7 @@ typedef unsigned char byte;
 typedef uint32 vendor_t;
 typedef uint32 querykey_t;
 typedef uint32 ID;
+typedef uint32 IP;
 typedef uint64 file_size_t;
 
 struct address4{
