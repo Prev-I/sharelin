@@ -176,42 +176,25 @@ void ShareManager::Start()
 	p_smthread->Start();
 }
 
-bool ShareManager::GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const
+void ShareManager::RegisterUpload(const std::string& name, IP ip)
 {
+	SharedFile f;
 	MLock lock(mx_cache);
-	return p_cache->Find<key_sha1>(hash, fi);
-}
-
-bool ShareManager::GetByHash(const Hashes::MD5& hash, SharedFile& fi) const
-{
-	MLock lock(mx_cache);
-	return p_cache->Find<key_md5>(hash, fi);
-}
-
-bool ShareManager::GetByHash(const Hashes::TTR& hash, SharedFile& fi) const
-{
-	MLock lock(mx_cache);
-	return p_cache->Find<key_ttr>(hash, fi);
-}
-
-bool ShareManager::GetByHash(const Hashes::ED2K& hash, SharedFile& fi) const
-{
-	MLock lock(mx_cache);
-	return p_cache->Find<key_ed2k>(hash, fi);
-}
-
-bool ShareManager::GetByHash(const Hashes::BP& hash, SharedFile& fi) const
-{
-	MLock lock(mx_cache);
-	return p_cache->Find<key_bp>(hash, fi);
+	if(p_cache->Find<shr::name>(name, f))
+	{
+		f.requests++;
+		p_cache->Update(f);
+		std::pair< std::set<FileRequest>::iterator, bool > i;
+		i = unique_requests.insert(FileRequest(f.name, ip));
+	}
 }
 
 bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi)
 {
-	if(!sha1.Empty() && GetByHash(sha1, fi)) return true;
-	if(!md5.Empty() && GetByHash(md5, fi)) return true;
-	if(!ttr.Empty() && GetByHash(ttr, fi)) return true;
-	if(!ed2k.Empty() && GetByHash(ed2k, fi)) return true;
+	if(!sha1.Empty() && Find<shr::sha1>(sha1, fi)) return true;
+	if(!md5.Empty() && Find<shr::md5>(md5, fi)) return true;
+	if(!ttr.Empty() && Find<shr::ttr>(ttr, fi)) return true;
+	if(!ed2k.Empty() && Find<shr::ed2k>(ed2k, fi)) return true;
 	return false;
 }
 

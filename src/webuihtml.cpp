@@ -392,8 +392,8 @@ std::string HtmlShare()
 {
 	Template tpl( "share.tpl" );
 	UserShare sh = share_manager.GetUserShare();
-	UserShare::index_iterator<key_requests>::type i;
-	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
+	UserShare::index_iterator<shr::requests>::type i;
+	for( i = sh.get<shr::requests>().begin(); i != sh.get<shr::requests>().end(); i++ ) {
 		tpl.Add( "name", i->RelativeName() );
 		tpl.Add( "size", HumanReadable( i->size ) );
 		tpl.Add( "type", FileType( i->name ) );

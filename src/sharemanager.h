@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008  Sharelin project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -51,24 +51,14 @@ class ShareManager {
 	void OnCacheChanged();
 
 public:
-	template <typename T> bool RequestFile(const T& hash, SharedFile& fi, uint32 ip)
+	template <class C, typename T >
+	bool Find(const T& val, SharedFile& f) const
 	{
 		MLock lock(mx_cache);
-	
-		if(!hash.Empty() && GetByHash(hash, fi) ) {
-			std::pair< std::set<FileRequest>::iterator, bool > i;
-			i = unique_requests.insert(FileRequest(fi.name, ip));
-			if(i.second) p_cache->IncreaseRequests( fi.name );
-			return true;
-		}
-	
-		return false;
+		return p_cache->Find<C>(val, f);
 	}
-	bool GetByHash(const Hashes::SHA1& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const Hashes::MD5& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const Hashes::TTR& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const Hashes::BP& hash, SharedFile& fi) const; //for uploaders
-	bool GetByHash(const Hashes::ED2K& hash, SharedFile& fi) const; //for uploaders
+	
+	void RegisterUpload(const std::string& name, IP ip);
 	void Start();
 	ShareManager();
 	void OnSearch(const G2Packet& packet, RequestSender* p_sender);
@@ -81,6 +71,7 @@ public:
 
 	
 };
+
 QueryHit MakeHit(const SharedFile& fi, byte interest);
 
 #endif //SHAREMANAGER_H

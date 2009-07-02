@@ -38,7 +38,7 @@ std::string SharedFile::RelativeName() const
 
 void SharedCache::Show()
 {
-	files_set::iterator i;
+	FilesSet::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++) {
 		std::cout << i->hashed << "   " << i->RelativeName() << " " << i->size << " " << i->sha1.Encode() << " " << i->md5.Encode() << " " << i->ttr.Encode() << " " << i->bp.Encode()<< " " << i->ed2k.Encode()<<std::endl;
 	}
@@ -46,7 +46,7 @@ void SharedCache::Show()
 
 void SharedCache::GetFileNames(std::set<std::string>& filenames) 
 {
-	files_set::iterator i;
+	FilesSet::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++)
 		filenames.insert(i->name);
 
@@ -66,7 +66,7 @@ SharedCache::SharedCache()
 
 }
 
-bool operator<(const files_set::iterator& it1, const files_set::iterator& it2)
+bool operator<(const FilesSet::iterator& it1, const FilesSet::iterator& it2)
 {
 	return it1->name < it2->name;
 }
@@ -74,12 +74,12 @@ bool operator<(const files_set::iterator& it1, const files_set::iterator& it2)
 void SharedCache::Add(SharedFile fi)
 {
 	//assert(fi.size > 0);
-	files_set::index_iterator<key_name>::type i = cache.get<key_name>().find(fi.name);
-	if( i != get<key_name>(cache).end() ) {
+	FilesSet::index_iterator<shr::name>::type i = cache.get<shr::name>().find(fi.name);
+	if( i != get<shr::name>(cache).end() ) {
 		RemoveByName(fi.name);
 	}
-	assert(cache.get<key_name>().find(fi.name) == get<key_name>(cache).end());
-	std::pair<files_set::iterator, bool> it = cache.insert(fi);
+	assert(cache.get<shr::name>().find(fi.name) == get<shr::name>(cache).end());
+	std::pair<FilesSet::iterator, bool> it = cache.insert(fi);
 	files_count++;
 	if(fi.hashed) {
 		std::set<std::string> keywords;
@@ -90,6 +90,15 @@ void SharedCache::Add(SharedFile fi)
 	
 		kb_size += fi.size / 1024;
 	}
+}
+
+bool SharedCache::Update(const SharedFile& f)
+{
+	FilesSet::index_iterator<shr::name>::type i = cache.get<shr::name>().find(f.name);
+	if( i != get<shr::name>(cache).end() ) 
+		get<shr::name>(cache).replace(i, f);
+	return i != get<shr::name>(cache).end();
+	
 }
 
 uint32 SharedCache::Size() const 
@@ -106,8 +115,8 @@ bool SharedCache::GetToHash(SharedFile& sfile)
 {
 	if(cache.empty()) return false;
 	
-	if(cache.get<key_hashed>().begin()->hashed + PERIOD_HASH < time(0)) {
-		sfile = *cache.get<key_hashed>().begin();
+	if(cache.get<shr::hashed>().begin()->hashed + PERIOD_HASH < time(0)) {
+		sfile = *cache.get<shr::hashed>().begin();
 		return true;
 	}
 	
@@ -169,9 +178,9 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 	
 	if(incl.empty()) return;
 	
-	std::list<files_set::iterator> res_iterators;
+	std::list<FilesSet::iterator> res_iterators;
 	std::list<std::string>::iterator i = incl.begin();
-	std::map<std::string, std::set<files_set::iterator> > ::iterator it_kw = map_keywords.find(*i);
+	std::map<std::string, std::set<FilesSet::iterator> > ::iterator it_kw = map_keywords.find(*i);
 	if(it_kw == map_keywords.end()) return;
 	std::copy(it_kw->second.begin(), it_kw->second.end(), std::back_inserter(res_iterators));
 	
@@ -180,41 +189,41 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 	for(; i != incl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, true);
 	for(i = excl.begin(); i != excl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, false);
 	for(i = incl_exact.begin(); i != incl_exact.end() && !res_iterators.empty(); i++) {
-		for(std::list<files_set::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
+		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
 			if(ToLower((*it_res)->RelativeName()).find(*i) == std::string::npos) it_res = res_iterators.erase(it_res);
 			else it_res++;
 		}
 	}
 	
 	for(i = excl_exact.begin(); i != excl_exact.end() && !res_iterators.empty(); i++) {
-		for(std::list<files_set::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
+		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
 			if(ToLower((*it_res)->RelativeName()).find(*i) != std::string::npos) it_res = res_iterators.erase(it_res);
 			else it_res++;
 		}
 	}
 	
-	for(std::list<files_set::iterator>::iterator r = res_iterators.begin(); r != res_iterators.end() && results.size() < 15; r++) 
-		results.push_back(**r);//*(cache.get<key_id>().find(*r)));
+	for(std::list<FilesSet::iterator>::iterator r = res_iterators.begin(); r != res_iterators.end() && results.size() < 15; r++) 
+		results.push_back(**r);//*(cache.get<shr::id>().find(*r)));
 
 }
 
-void SharedCache::ApplyKeyword(std::list<files_set::iterator>& lst, const std::string& kw, bool include)
+void SharedCache::ApplyKeyword(std::list<FilesSet::iterator>& lst, const std::string& kw, bool include)
 {
 	if(lst.empty()) return;
 	
-	std::map<std::string, std::set<files_set::iterator> > ::iterator it_kw = map_keywords.find(kw);
+	std::map<std::string, std::set<FilesSet::iterator> > ::iterator it_kw = map_keywords.find(kw);
 	
 	if(include) {
 		if(it_kw == map_keywords.end()) lst.clear();
 		
-		for(std::list<files_set::iterator>::iterator i = lst.begin(); i != lst.end();) {
+		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) {
 			if(it_kw->second.find(*i) == it_kw->second.end()) i = lst.erase(i);
 			else i++;
 		}
 	} else {
 		if(it_kw == map_keywords.end()) return;
 		
-		for(std::list<files_set::iterator>::iterator i = lst.begin(); i != lst.end();) {
+		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) {
 			if(it_kw->second.find(*i) != it_kw->second.end()) i = lst.erase(i);
 			else i++;
 		}
@@ -225,7 +234,7 @@ void SharedCache::Save()
 {
 	verb.dev << "Saving cache" << verb.flush;
 	TiXmlDocument xml_cache;
-	files_set::iterator i;
+	FilesSet::iterator i;
 	
 	for(i = cache.begin(); i != cache.end(); i++){
 		TiXmlElement file( "file" );
@@ -292,7 +301,7 @@ UserShare SharedCache::GetUserShare()
 {
 	UserShare sh;
 		
-	for( files_set::iterator i = cache.begin(); i != cache.end(); i++ ) 
+	for( FilesSet::iterator i = cache.begin(); i != cache.end(); i++ ) 
 		sh.insert( *i );
 	
 	return sh;
@@ -302,7 +311,7 @@ void SharedCache::BuildQueryHash(QueryHashTable& qh)
 {
 	qh.Reset();
 	//MLock lock(mx);
-	files_set::iterator i;
+	FilesSet::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++) {
 		qh.AddString(i->name);
 		if(!i->sha1.Empty()) qh.AddExact("urn:sha1:" + i->sha1.Encode());
@@ -362,14 +371,14 @@ void SharedCache::Load()
 
 void SharedCache::RemoveByName(const std::string& name)
 {
-	files_set::iterator it = cache.get<key_name>().find(name);
-	if(it == cache.get<key_name>().end()) return;
+	FilesSet::iterator it = cache.get<shr::name>().find(name);
+	if(it == cache.get<shr::name>().end()) return;
 	
 	std::set<std::string> keywords;
 	ExtractKeywords(it->RelativeName(), keywords);
 
 	for(std::set<std::string>::iterator ikw = keywords.begin(); ikw != keywords.end(); ikw++) {
-		std::map<std::string, std::set<files_set::iterator> >::iterator it_map;
+		std::map<std::string, std::set<FilesSet::iterator> >::iterator it_map;
 		it_map = map_keywords.find(ToLower(*ikw));
 		
 		if(it_map == map_keywords.end()) continue;
@@ -387,20 +396,20 @@ void SharedCache::RemoveByName(const std::string& name)
 	
 void SharedCache::IncreaseHits(const std::string& name)
 {
-	files_set::iterator it = cache.get<key_name>().find(name);
-	if(it == cache.get<key_name>().end()) return;
+	FilesSet::iterator it = cache.get<shr::name>().find(name);
+	if(it == cache.get<shr::name>().end()) return;
 	SharedFile fi = *it;
 	fi.hits++;
-	cache.get<key_name>().replace(it, fi);
+	cache.get<shr::name>().replace(it, fi);
 	
 }
 void SharedCache::IncreaseRequests(const std::string& name)
 {
-	files_set::iterator it = cache.get<key_name>().find(name);
-	if(it == cache.get<key_name>().end()) return;
+	FilesSet::iterator it = cache.get<shr::name>().find(name);
+	if(it == cache.get<shr::name>().end()) return;
 	SharedFile fi = *it;
 	fi.requests++;
-	cache.get<key_name>().replace(it, fi);
+	cache.get<shr::name>().replace(it, fi);
 	
 }
 
