@@ -80,7 +80,7 @@ void SMThread::SyncFiles()
 		StrSet::iterator p = allfiles.find(*i);
 		if(p == allfiles.end()) 
 		{
-			p_cache->RemoveByName(*i);
+			p_cache->Remove(*i);
 			cache_changed = true;
 		}
 		else allfiles.erase(p);
@@ -125,7 +125,7 @@ void SMThread::HashSomething()
 	else 
 	{
 		MLock lock(p_sm->mx_cache);
-		p_cache->RemoveByName(sfile.name);
+		p_cache->Remove(sfile.name);
 	}
 	
 	p_sm->OnCacheChanged();
@@ -160,11 +160,10 @@ void ShareManager::Start()
 {
 	if(FileExists( "share.dat" )) {
 		p_cache->Load();
-		if(p_cache->Files() > 0) {
-			status.files = p_cache->Files();
-			status.size = p_cache->Size();
+		p_cache->Status(status.files, status.size);
+		if(status.files > 0) 
 			p_cache->BuildQueryHash(hash_table);
-		}
+		
 	}
 	else {
 		if(settings.lib.folders.empty())
@@ -191,10 +190,10 @@ void ShareManager::RegisterUpload(const std::string& name, IP ip)
 
 bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi)
 {
-	if(!sha1.Empty() && Find<shr::sha1>(sha1, fi)) return true;
-	if(!md5.Empty() && Find<shr::md5>(md5, fi)) return true;
-	if(!ttr.Empty() && Find<shr::ttr>(ttr, fi)) return true;
-	if(!ed2k.Empty() && Find<shr::ed2k>(ed2k, fi)) return true;
+	if(!sha1.Empty() && p_cache->Find<shr::sha1>(sha1, fi)) return true;
+	if(!md5.Empty() && p_cache->Find<shr::md5>(md5, fi)) return true;
+	if(!ttr.Empty() && p_cache->Find<shr::ttr>(ttr, fi)) return true;
+	if(!ed2k.Empty() && p_cache->Find<shr::ed2k>(ed2k, fi)) return true;
 	return false;
 }
 
@@ -259,20 +258,21 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	
 	if(urn_present) 
 	{
-		SharedFile fi;
-		if(UrnSearch(sha1, ttr, md5, ed2k, fi)) 
+		MLock lock(mx_cache);
+		SharedFile f;
+		if(UrnSearch(sha1, ttr, md5, ed2k, f)) 
 		{
-			hits.push_back(fi);
-			verb.bas << "URN match: " << fi.name;
+			hits.push_back(f);
+			f.hits++;
+			p_cache->Update(f);
+			verb.bas << "URN match: " << f.name;
 			if(!sha1.Empty()) verb.bas << " (" << sha1.Encode() << ")";
 			verb.bas << verb.flush;
-			mx_cache.Lock();
-			p_cache->IncreaseHits(fi.name);
 		}
 	} 
 	else 
 	{
-		mx_cache.Lock();
+		MLock lock(mx_cache);
 		p_cache->FindByDn(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
 	} 
 	

@@ -115,14 +115,9 @@ public:
 	void Add(SharedFile fi);
 	void Add(const std::string& file_name);
 	bool Update(const SharedFile& f);
-	int Count() const;
-	uint32 Size() const; //KB
-	int Files() const;
-	void Show();
+	void Status(uint32 files, uint32 size) const;
 	void BuildQueryHash(QueryHashTable& qh);
-	void RemoveByName(const std::string& name);
-	void IncreaseHits(const std::string& name);
-	void IncreaseRequests(const std::string& name);
+	void Remove(const std::string& name);
 	UserShare GetUserShare();
 	
 	template <class C, typename T >

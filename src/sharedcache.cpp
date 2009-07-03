@@ -26,7 +26,7 @@
 #include <iostream>
 #include "verbose.h"
 
-const int PERIOD_HASH = 7 * 24 * 60 * 60; //1 week
+const time_t PERIOD_HASH = 7 * 24 * 60 * 60; //1 week
 
 extern Verbose verb;
 
@@ -36,13 +36,13 @@ std::string SharedFile::RelativeName() const
 	return pos == std::string::npos ? name : name.substr( pos + 1 );
 }
 
-void SharedCache::Show()
+/*void SharedCache::Show()
 {
 	FilesSet::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++) {
 		std::cout << i->hashed << "   " << i->RelativeName() << " " << i->size << " " << i->sha1.Encode() << " " << i->md5.Encode() << " " << i->ttr.Encode() << " " << i->bp.Encode()<< " " << i->ed2k.Encode()<<std::endl;
 	}
-}
+}*/
 
 void SharedCache::GetFileNames(std::set<std::string>& filenames) 
 {
@@ -75,18 +75,18 @@ void SharedCache::Add(SharedFile fi)
 {
 	//assert(fi.size > 0);
 	FilesSet::index_iterator<shr::name>::type i = cache.get<shr::name>().find(fi.name);
-	if( i != get<shr::name>(cache).end() ) {
-		RemoveByName(fi.name);
-	}
+	if( i != get<shr::name>(cache).end() ) 
+		Remove(fi.name);
+	
 	assert(cache.get<shr::name>().find(fi.name) == get<shr::name>(cache).end());
 	std::pair<FilesSet::iterator, bool> it = cache.insert(fi);
 	files_count++;
-	if(fi.hashed) {
+	if(fi.hashed) 
+	{
 		std::set<std::string> keywords;
 		ExtractKeywords(fi.RelativeName(), keywords);
-		for(std::set<std::string>::iterator i = keywords.begin(); i != keywords.end(); i++) {
+		for(std::set<std::string>::iterator i = keywords.begin(); i != keywords.end(); i++) 
 			map_keywords[ToLower(*i)].insert(it.first);
-		}
 	
 		kb_size += fi.size / 1024;
 	}
@@ -101,21 +101,12 @@ bool SharedCache::Update(const SharedFile& f)
 	
 }
 
-uint32 SharedCache::Size() const 
-{
-	return kb_size;
-}
-
-int SharedCache::Files() const 
-{
-	return files_count;
-}
-
 bool SharedCache::GetToHash(SharedFile& sfile)
 {
 	if(cache.empty()) return false;
 	
-	if(cache.get<shr::hashed>().begin()->hashed + PERIOD_HASH < time(0)) {
+	if(cache.get<shr::hashed>().begin()->hashed + PERIOD_HASH < time(0)) 
+	{
 		sfile = *cache.get<shr::hashed>().begin();
 		return true;
 	}
@@ -131,19 +122,23 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 	bool include;
 	std::list <std::string> incl, excl, incl_exact, excl_exact;
 	//std::cout << "Got dname: " << dn << std::endl;
-	while(begin < dn.size()) {
-		switch(dn[begin]){
+	while(begin < dn.size()) 
+	{
+		switch(dn[begin])
+		{
 			case '-': include = false; begin++; break;
 			case '+': include = true; begin++; break;
 			case ' ': begin++; continue;
 			default: include = true;
 		}
+		
 		if(begin >= dn.size()) break;
 		if(dn[begin] == ' ') continue;
 		
 		char sep = ' ';
 		bool exact = false;
-		if(dn[begin] == '"') {
+		if(dn[begin] == '"') 
+		{
 			sep = '"';
 			begin++;
 			exact = true;
@@ -154,12 +149,13 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 		end = (end != std::string::npos ? end : dn.size());
 		assert(begin < end);
 	
-		if(end - begin > 2) {
+		if(end - begin > 2) 
+		{
 			const std::string range = dn.substr(begin, end - begin);
-			//std::list <std::string>* p_lst = include ? &incl : &excl;
-			//std::list <std::string>* p_exact = include ? &incl_exact : &excl_exact;
-			if(include) {
-				if(exact) {
+			if(include) 
+			{
+				if(exact) 
+				{
 					std::stringstream stream(range);
 					std::string word;
 					while(stream >> word) incl.push_back(word);
@@ -167,7 +163,8 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 				}
 				else incl.push_back(range);
 			}
-			else {
+			else 
+			{
 				if(exact) excl_exact.push_back(range);
 				else excl.push_back(range);
 			}
@@ -188,16 +185,22 @@ void SharedCache::FindByDn(const std::string& dn, std::vector<SharedFile>& resul
 	
 	for(; i != incl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, true);
 	for(i = excl.begin(); i != excl.end() && !res_iterators.empty(); i++) ApplyKeyword(res_iterators, *i, false);
-	for(i = incl_exact.begin(); i != incl_exact.end() && !res_iterators.empty(); i++) {
-		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
-			if(ToLower((*it_res)->RelativeName()).find(*i) == std::string::npos) it_res = res_iterators.erase(it_res);
+	for(i = incl_exact.begin(); i != incl_exact.end() && !res_iterators.empty(); i++) 
+	{
+		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) 
+		{
+			if(ToLower((*it_res)->RelativeName()).find(*i) == std::string::npos) 
+				it_res = res_iterators.erase(it_res);
 			else it_res++;
 		}
 	}
 	
-	for(i = excl_exact.begin(); i != excl_exact.end() && !res_iterators.empty(); i++) {
-		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) {
-			if(ToLower((*it_res)->RelativeName()).find(*i) != std::string::npos) it_res = res_iterators.erase(it_res);
+	for(i = excl_exact.begin(); i != excl_exact.end() && !res_iterators.empty(); i++) 
+	{
+		for(std::list<FilesSet::iterator>::iterator it_res = res_iterators.begin(); it_res != res_iterators.end();) 
+		{
+			if(ToLower((*it_res)->RelativeName()).find(*i) != std::string::npos) 
+				it_res = res_iterators.erase(it_res);
 			else it_res++;
 		}
 	}
@@ -213,18 +216,25 @@ void SharedCache::ApplyKeyword(std::list<FilesSet::iterator>& lst, const std::st
 	
 	std::map<std::string, std::set<FilesSet::iterator> > ::iterator it_kw = map_keywords.find(kw);
 	
-	if(include) {
+	if(include) 
+	{
 		if(it_kw == map_keywords.end()) lst.clear();
 		
-		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) {
-			if(it_kw->second.find(*i) == it_kw->second.end()) i = lst.erase(i);
+		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) 
+		{
+			if(it_kw->second.find(*i) == it_kw->second.end()) 
+				i = lst.erase(i);
 			else i++;
 		}
-	} else {
+	} 
+	else 
+	{
 		if(it_kw == map_keywords.end()) return;
 		
-		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) {
-			if(it_kw->second.find(*i) != it_kw->second.end()) i = lst.erase(i);
+		for(std::list<FilesSet::iterator>::iterator i = lst.begin(); i != lst.end();) 
+		{
+			if(it_kw->second.find(*i) != it_kw->second.end()) 
+				i = lst.erase(i);
 			else i++;
 		}
 	}
@@ -236,7 +246,8 @@ void SharedCache::Save()
 	TiXmlDocument xml_cache;
 	FilesSet::iterator i;
 	
-	for(i = cache.begin(); i != cache.end(); i++){
+	for(i = cache.begin(); i != cache.end(); i++)
+	{
 		TiXmlElement file( "file" );
 		
 		file.SetAttribute("name", i->name);
@@ -257,25 +268,29 @@ void SharedCache::Save()
 		requests.InsertEndChild( TiXmlText( ToString( i->requests ) ) );
 		file.InsertEndChild( requests );
 		
-		if( !i->sha1.Empty() ) {
+		if( !i->sha1.Empty() ) 
+		{
 			TiXmlElement sha1( "sha1" );
 			sha1.InsertEndChild( TiXmlText( i->sha1.Encode() ) );
 			file.InsertEndChild(sha1);
 		}
 		
-		if( !i->ttr.Empty() ) {
+		if( !i->ttr.Empty() ) 
+		{
 			TiXmlElement ttr( "ttr" );
 			ttr.InsertEndChild( TiXmlText( i->ttr.Encode() ) );
 			file.InsertEndChild(ttr);
 		}
 		
-		if( !i->md5.Empty() ) {
+		if( !i->md5.Empty() ) 
+		{
 			TiXmlElement md5( "md5" );
 			md5.InsertEndChild( TiXmlText( i->md5.Encode() ) );
 			file.InsertEndChild( md5 );
 		}
 		
-		if( !i->ed2k.Empty() ) {
+		if( !i->ed2k.Empty() ) 
+		{
 			TiXmlElement ed2k( "ed2k" );
 			ed2k.InsertEndChild( TiXmlText( i->ed2k.Encode() ) );
 			file.InsertEndChild(ed2k);
@@ -310,17 +325,21 @@ UserShare SharedCache::GetUserShare()
 void SharedCache::BuildQueryHash(QueryHashTable& qh)
 {
 	qh.Reset();
-	//MLock lock(mx);
 	FilesSet::iterator i;
-	for(i = cache.begin(); i != cache.end(); i++) {
+	for(i = cache.begin(); i != cache.end(); i++) 
+	{
 		qh.AddString(i->name);
-		if(!i->sha1.Empty()) qh.AddExact("urn:sha1:" + i->sha1.Encode());
-		if(!i->ttr.Empty()) {
+		if(!i->sha1.Empty()) 
+			qh.AddExact("urn:sha1:" + i->sha1.Encode());
+		if(!i->ttr.Empty()) 
+		{
 			qh.AddExact("urn:tree:tiger/:" + i->ttr.Encode());
 			qh.AddExact("urn:ttr:" + i->ttr.Encode());
 		}
-		if(!i->md5.Empty())qh.AddExact("urn:md5:" + i->md5.Encode());
-		if(!i->ed2k.Empty())qh.AddExact("urn:ed2k:" + i->ed2k.Encode());
+		if(!i->md5.Empty())
+			qh.AddExact("urn:md5:" + i->md5.Encode());
+		if(!i->ed2k.Empty())
+			qh.AddExact("urn:ed2k:" + i->ed2k.Encode());
 	}
 }
 
@@ -328,20 +347,25 @@ void SharedCache::Load()
 {
 	TiXmlDocument xml_cache( "share.dat" );
 	
-	if( !xml_cache.LoadFile() ) {
+	if( !xml_cache.LoadFile() ) 
+	{
 		verb.bas << "Error reading share.dat: " << xml_cache.ErrorDesc() << verb.flush;
 		return;
 	}
 	
-	for( TiXmlNode* p_node = xml_cache.FirstChild( "file" ); p_node; p_node = p_node->NextSibling() ) {
-		if( TiXmlElement* p = p_node->ToElement() ) {
+	for( TiXmlNode* p_node = xml_cache.FirstChild( "file" ); p_node; p_node = p_node->NextSibling() ) 
+	{
+		if( TiXmlElement* p = p_node->ToElement() ) 
+		{
 			SharedFile fi;
 			const char* name = p->Attribute( "name" );
 			if( !name ) continue;
 			fi.name = name;
 			
-			for( TiXmlNode* p_child = p->FirstChild(); p_child; p_child = p_child->NextSibling() ) {
-				if( TiXmlElement* p_el = p_child->ToElement() ) {
+			for( TiXmlNode* p_child = p->FirstChild(); p_child; p_child = p_child->NextSibling() ) 
+			{
+				if( TiXmlElement* p_el = p_child->ToElement() ) 
+				{
 					const char* val = p_el->GetText();
 					if( !val ) continue;
 					if( p_child->ValueStr() == "size" ) fi.size = atoll( val );
@@ -352,11 +376,6 @@ void SharedCache::Load()
 					if( p_child->ValueStr() == "ttr" ) fi.ttr.Decode( val );
 					if( p_child->ValueStr() == "md5" ) fi.md5.Decode( val );
 					if( p_child->ValueStr() == "ed2k" ) fi.ed2k.Decode( val );
-/*					if( p_child->ValueStr() == "ttr" ) {
-						Hashes::TTR hash;
-						hash.Decode(val);
-						std::cout << val << "   " << hash.Encode() << std::endl;
-					}*/
 				}
 			}
 			
@@ -368,8 +387,14 @@ void SharedCache::Load()
 		
 	}
 }
+	
+void SharedCache::Status(uint32 files, uint32 size) const
+{
+	files = files_count;
+	size = kb_size;
+}
 
-void SharedCache::RemoveByName(const std::string& name)
+void SharedCache::Remove(const std::string& name)
 {
 	FilesSet::iterator it = cache.get<shr::name>().find(name);
 	if(it == cache.get<shr::name>().end()) return;
@@ -377,7 +402,8 @@ void SharedCache::RemoveByName(const std::string& name)
 	std::set<std::string> keywords;
 	ExtractKeywords(it->RelativeName(), keywords);
 
-	for(std::set<std::string>::iterator ikw = keywords.begin(); ikw != keywords.end(); ikw++) {
+	for(std::set<std::string>::iterator ikw = keywords.begin(); ikw != keywords.end(); ikw++) 
+	{
 		std::map<std::string, std::set<FilesSet::iterator> >::iterator it_map;
 		it_map = map_keywords.find(ToLower(*ikw));
 		
@@ -389,27 +415,9 @@ void SharedCache::RemoveByName(const std::string& name)
 		
 	}
 	
+	kb_size -= it->size / 1024;
+	files_count--;
+	
 	cache.erase(it);
-	//std::cout << "CACHE: " << cache.size() << "   MAP: " << map_keywords.size() << std::endl;
-
 }
 	
-void SharedCache::IncreaseHits(const std::string& name)
-{
-	FilesSet::iterator it = cache.get<shr::name>().find(name);
-	if(it == cache.get<shr::name>().end()) return;
-	SharedFile fi = *it;
-	fi.hits++;
-	cache.get<shr::name>().replace(it, fi);
-	
-}
-void SharedCache::IncreaseRequests(const std::string& name)
-{
-	FilesSet::iterator it = cache.get<shr::name>().find(name);
-	if(it == cache.get<shr::name>().end()) return;
-	SharedFile fi = *it;
-	fi.requests++;
-	cache.get<shr::name>().replace(it, fi);
-	
-}
-

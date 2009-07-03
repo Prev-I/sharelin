@@ -29,7 +29,8 @@
 class G2Node;
 class SMThread;
 
-class ShareManager {
+class ShareManager 
+{
 	friend class SMThread;
 	
 	typedef std::pair <std::string, uint32> FileRequest;
@@ -42,7 +43,6 @@ class ShareManager {
 	LibStatus status;
 	time_t time_save;
 	std::set <FileRequest> unique_requests;
-	bool qht_changed;
 	time_t time_qht_;
 	bool cache_changed_;
 
@@ -51,27 +51,21 @@ class ShareManager {
 	void OnCacheChanged();
 
 public:
+	ShareManager();
+	void Start();
+	void OnSearch(const G2Packet& packet, RequestSender* p_sender);
+	LibStatus Status();
+	void UpdateQHT(G2Node* p_node = 0);
+	void Tic();
+	UserShare GetUserShare();
+	void RegisterUpload(const std::string& name, IP ip);
+	
 	template <class C, typename T >
 	bool Find(const T& val, SharedFile& f) const
 	{
 		MLock lock(mx_cache);
 		return p_cache->Find<C>(val, f);
 	}
-	
-	void RegisterUpload(const std::string& name, IP ip);
-	void Start();
-	ShareManager();
-	void OnSearch(const G2Packet& packet, RequestSender* p_sender);
-	
-	LibStatus Status();
-	void UpdateQHT(G2Node* p_node = 0);
-	void Tic();
-	
-	UserShare GetUserShare();
-
-	
 };
-
-QueryHit MakeHit(const SharedFile& fi, byte interest);
 
 #endif //SHAREMANAGER_H
