@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -31,6 +31,7 @@ class G2Node;
 class UdpTransceiver;
 class RequestSender;
 class HubCache;
+class Discovery;
 
 class NetManager {
 	typedef std::vector<G2Node*> G2Neighbors;

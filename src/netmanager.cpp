@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -28,6 +28,7 @@
 #include "verbose.h"
 #include "hubcache.h"
 #include "gatekeeper.h"
+#include "Discovery.h"
 
 const unsigned int MAX_CONNECT = 20;
 
@@ -37,6 +38,7 @@ extern Settings settings;
 extern HubCache hub_cache;
 extern Gatekeeper gatekeeper;
 extern SearchManager search_manager;
+extern Discovery ex_caches;
 
 NetManager::NetManager()
 {
@@ -160,7 +162,11 @@ void NetManager::Tic()
 			hub_cache.GetAllHubs(hubs_queue);
 		
 		if(hubs_queue.empty()) 
-			verb.bas << "Hub list is empty. Help!" << verb.flush;
+		{
+			//verb.bas << "Hub list is empty. Help!" << verb.flush;
+			if( !ex_caches.running )
+				ex_caches.Query();
+		}
 		else {
 			while(nblist.size() < max_hubs && !hubs_queue.empty()) {
 				address4 addr = hubs_queue.front();

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -36,6 +36,7 @@
 #include "telnet.h"
 #include "remoteui.h"
 #include <iostream>
+#include "Discovery.h"
 
 Settings settings;
 Statistics statistics;
@@ -50,6 +51,7 @@ TrafManager traf_manager;
 UploadManager upload_manager;
 WebUI webui;
 Telnet telnet;
+Discovery ex_caches;
 //UIServer ui_server;
 //RemoteManager remote_manager;
 std::string sharelin_full_name = "Sharelin-0.1.4";
@@ -167,6 +169,9 @@ int Run()
 	
 	verb.bas << "Starting hub cache" << verb.flush;
 	hub_cache.Start();
+	
+	verb.bas << "Starting discovery services" << verb.flush;
+	ex_caches.Start();
 	
 	verb.bas << "Starting share manager" << verb.flush;
 	share_manager.Start();

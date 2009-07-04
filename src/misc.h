@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -45,6 +45,17 @@
 #define MIN(a, b) (a < b) ? a : b
 
 const int64 INFINITY = 0xFFFFFFFFFFFFll;
+
+// http://host:port/uri?query
+
+typedef struct sURL
+{
+	std::string sProto; 	// protocol (http)
+	std::string sHost;	// hostname 
+	unsigned short nPort;	// port
+	std::string sURI;	// URI
+	std::string sQuery;	// query string
+} URL;
 
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
@@ -103,5 +114,7 @@ class G2Packet;
 void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp);
 time_t Since(time_t t);
 bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
+bool ParseURL(std::string sURL, URL *pURL);
+
 
 #endif //MISC_H

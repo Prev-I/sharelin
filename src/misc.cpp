@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -600,3 +600,54 @@ bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD
 	
 	return true;
 }
+
+/**
+    Parses URL into URL struct. 
+    Accepts only http:// URLs. Does not support usernames & passwords.
+    sURL: An URL to parse
+    pURL: URL struct to fill
+    
+    Returns true if URL was successfully parsed, false otherwise.
+*/
+
+bool ParseURL(std::string sURL, URL* pURL)
+{
+	if( sURL.compare(0, 7, "http://") != 0 ) // we accept only http (no support for https yet)
+	    return false;
+	
+	pURL->sProto = "http";
+	
+	std::string sHost;
+	int pos = sURL.find("/", 8);
+	if( pos == -1 )		// hmm, maybe URL like this http://host.com (without trailing slash), we reject them
+	    return false;
+	    
+	sHost = sURL.substr(7, pos - 7);
+	
+	int ppos = sHost.find(":", 0);
+	int port = 80; // for http
+	
+	if( ppos > 0 )
+	{
+	    port = atoi(sHost.substr(ppos + 1).c_str());
+	    sHost = sHost.substr(0, ppos);
+	}
+	
+	pURL->sHost = sHost;
+	pURL->nPort = port;
+	
+	std::string sURI = sURL.substr(pos);
+	pURL->sURI = sURI;
+	
+	int qpos = sURI.find("?", 0);
+	pURL->sQuery = "";
+	
+	if( qpos > 0 )
+	{
+	    pURL->sQuery = sURI.substr(qpos + 1);
+	    pURL->sURI = sURI.substr(0, qpos);
+	}
+	
+	return true;
+}
+
