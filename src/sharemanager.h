@@ -57,14 +57,21 @@ public:
 	LibStatus Status();
 	void UpdateQHT(G2Node* p_node = 0);
 	void Tic();
-	UserShare GetUserShare();
 	void RegisterUpload(const std::string& name, IP ip);
+	void GetNames(std::set<std::string>& names);
 	
 	template <class C, typename T >
 	bool Find(const T& val, SharedFile& f) const
 	{
 		MLock lock(mx_cache);
 		return p_cache->Find<C>(val, f);
+	}
+	
+	template <class C, typename T>
+	void Dump(T& container)
+	{
+		MLock lock(mx_cache);
+		p_cache->Dump<C>(container);
 	}
 };
 

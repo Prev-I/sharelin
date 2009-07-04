@@ -71,7 +71,7 @@ void SMThread::SyncFiles()
 	SharedCache* p_cache = p_sm->p_cache;
 	StrSet cachefiles;
 	MLock lock(p_sm->mx_cache);
-	p_cache->GetFileNames(cachefiles);
+	p_cache->GetNames(cachefiles);
 	
 	bool cache_changed = false;
 	//removing files that aren't exist.
@@ -353,11 +353,17 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	else net_manager.UdpSend(qh, return_address);
 }
 
-UserShare ShareManager::GetUserShare()
+void ShareManager::GetNames(std::set<std::string>& names)
+{
+	MLock lock(mx_cache);
+	p_cache->GetNames(names);
+}
+
+/*UserShare ShareManager::GetUserShare()
 {
 	MLock lock( mx_cache );
 	return p_cache->GetUserShare();
-}
+}*/
 
 void ShareManager::UpdateQHT(G2Node* p_node)
 {

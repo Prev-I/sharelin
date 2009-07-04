@@ -43,6 +43,19 @@ extern bool shutdown;
 extern ShareManager share_manager;
 extern std::string sharelin_full_name;
 
+struct key_name{};
+struct key_size{};
+struct key_hits{};
+struct key_requests{};
+	struct Item {
+		Item(){}
+		Item(const SharedFile& f): 
+				name(f.RelativeName()), size(f.size), hits(f.hits), requests(f.requests) {}
+		std::string name;
+		int64 size;
+		uint hits;
+		uint requests;
+	};
 
 std::string HtmlHome();
 std::string HtmlShare();
@@ -390,11 +403,26 @@ std::string HtmlIncoming()
 
 std::string HtmlShare()
 {
+	
+	typedef multi_index_container<
+		Item, indexed_by<
+			ordered_unique<
+				tag<key_name>, BOOST_MULTI_INDEX_MEMBER(Item, std::string, name)>,
+			ordered_non_unique<
+				tag<key_size>, BOOST_MULTI_INDEX_MEMBER(Item, int64, size), std::greater<int64> >,
+			ordered_non_unique<
+				tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(Item, uint, hits), std::greater<uint> >,
+			ordered_non_unique<
+				tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(Item, uint, requests), std::greater<uint> >
+		>
+	> UserShare;
+			
+	UserShare sh;
+	share_manager.Dump<Item>(sh);
 	Template tpl( "share.tpl" );
-	UserShare sh = share_manager.GetUserShare();
-	UserShare::index_iterator<shr::requests>::type i;
-	for( i = sh.get<shr::requests>().begin(); i != sh.get<shr::requests>().end(); i++ ) {
-		tpl.Add( "name", i->RelativeName() );
+	UserShare::index_iterator<key_requests>::type i;
+	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
+		tpl.Add( "name", i->name );
 		tpl.Add( "size", HumanReadable( i->size ) );
 		tpl.Add( "type", FileType( i->name ) );
 		tpl.Add( "hits", i->hits );

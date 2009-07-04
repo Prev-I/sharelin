@@ -52,7 +52,6 @@ struct SharedFile {
 
 namespace shr
 {
-	struct id{};
 	struct name{};
 	struct hashed{};
 	struct sha1{};
@@ -60,9 +59,6 @@ namespace shr
 	struct ed2k{};
 	struct ttr{};
 	struct bp{};
-	struct size{};
-	struct hits{};
-	struct requests{};
 }
 
 typedef multi_index_container<
@@ -83,18 +79,6 @@ typedef multi_index_container<
 			tag<shr::bp>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::BP, bp)> >
 > FilesSet;
 
-typedef multi_index_container<
-	SharedFile, indexed_by<
-		ordered_unique<
-			tag<shr::name>, BOOST_MULTI_INDEX_MEMBER(SharedFile, std::string, name)>,
-		ordered_non_unique<
-			tag<shr::size>, BOOST_MULTI_INDEX_MEMBER(SharedFile, int64, size), std::greater<int64> >,
-		ordered_non_unique<
-			tag<shr::hits>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint, hits), std::greater<uint> >,
-		ordered_non_unique<
-			tag<shr::requests>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint, requests), std::greater<uint> >
-	>
-> UserShare;
 		
 class SharedCache {
 	Mutex mx_cache;
@@ -111,22 +95,29 @@ public:
 	void Load();
 	void Save();
 	bool GetToHash(SharedFile& sfile);
-	void GetFileNames(std::set<std::string>& filenames);
+	void GetNames(std::set<std::string>& names);
 	void Add(SharedFile fi);
 	void Add(const std::string& file_name);
 	bool Update(const SharedFile& f);
 	void Status(uint32 files, uint32 size) const;
 	void BuildQueryHash(QueryHashTable& qh);
 	void Remove(const std::string& name);
-	UserShare GetUserShare();
 	
-	template <class C, typename T >
+	template <class C, typename T>
 	bool Find(const T& hash, SharedFile& fi) const
 	{
 		typename FilesSet::index_iterator<C>::type i = cache.get<C>().find(hash);
 		if(i == get<C>(cache).end()) return false;
 		fi = *i;
 		return true;
+	}
+	
+	template <class C, typename T>
+	void Dump(T& container)
+	{
+		for(FilesSet::iterator i = cache.begin(); i != cache.end(); i++)
+			container.insert(C(*i));
+		
 	}
 	
 	

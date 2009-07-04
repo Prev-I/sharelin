@@ -44,11 +44,11 @@ std::string SharedFile::RelativeName() const
 	}
 }*/
 
-void SharedCache::GetFileNames(std::set<std::string>& filenames) 
+void SharedCache::GetNames(std::set<std::string>& names) 
 {
 	FilesSet::iterator i;
 	for(i = cache.begin(); i != cache.end(); i++)
-		filenames.insert(i->name);
+		names.insert(i->name);
 
 }
 
@@ -310,16 +310,6 @@ void SharedCache::Save()
 	//xml_cache.Print();
 	
 	xml_cache.SaveFile( "share.dat" );
-}
-
-UserShare SharedCache::GetUserShare()
-{
-	UserShare sh;
-		
-	for( FilesSet::iterator i = cache.begin(); i != cache.end(); i++ ) 
-		sh.insert( *i );
-	
-	return sh;
 }
 
 void SharedCache::BuildQueryHash(QueryHashTable& qh)
