@@ -2,13 +2,13 @@
 #include <map>
 #include "link.h"
 #include <iostream>
-#include "download.h"
+#include "sharemanager.h"
 
 enum HashType {UNKNOWN = 0, ED2K, SHA1, BP, TTR, MD5};
 
 HashType GetHashType(const std::string& str);
 
-bool TranslateLink(std::string link, DownloadRequest& req)
+bool TranslateLink(std::string link, DescriptiveFileInfo& req)
 {
 	link = DecodeURL(link);
 	if(LeftMatchNoCase(link, "ed2k://")) return FromEd2k(link, req);
@@ -17,7 +17,7 @@ bool TranslateLink(std::string link, DownloadRequest& req)
 	return false;
 }
 
-bool FromEd2k(const std::string& str, DownloadRequest& req)
+bool FromEd2k(const std::string& str, DescriptiveFileInfo& req)
 {
 	if(!LeftMatchNoCase(str, "ed2k://|file|") ) return false;
 	
@@ -29,14 +29,14 @@ bool FromEd2k(const std::string& str, DownloadRequest& req)
 	
 	if(parts[2].size() != 32) return false;
 	
-	req.base_name = parts[0];
+	req.name = parts[0];
 	req.size = atoll(parts[1].c_str());
 	if(!req.ed2k.Decode(parts[2])) return false;
 	
 	return true;
 }
 
-bool FromMagnet(const std::string& str, DownloadRequest& req)
+bool FromMagnet(const std::string& str, DescriptiveFileInfo& req)
 {
 	std::string lnk = str.substr(8);
 	std::multimap <std::string, std::string> params;
@@ -48,7 +48,7 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 	for(mmit = params.begin(); mmit != params.end(); mmit++) {
 		std::cout << mmit->second << std::endl;
 		std::string par = ToLower(mmit->first);
-		if(par == "dn") req.base_name = mmit->second;
+		if(par == "dn") req.name = mmit->second;
 		else if(par == "xt") {
 			std::string hash = mmit->second.substr(mmit->second.find_last_of(":") + 1);
 			switch(GetHashType(mmit->second)) {
@@ -68,16 +68,18 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 		else if(par == "xl") 
 			req.size = atoll(mmit->second.c_str());
 		else if(par == "xs" && LeftMatch(mmit->second, "http://")) {
-			std::string url = mmit->second.substr(7);
+			req.sources.push_back(mmit->second.substr(7));
+/*			std::string url = mmit->second.substr(7);
 			std::cout << "URL: " << url << std::endl;
 			std::string::size_type sep = url.find("/");
 			if(sep != std::string::npos) {
 				address4 addr(url.substr(0, sep));
 				if(!addr.Empty() && LeftMatch(url.substr(sep), "/uri-res/N2R?")) 
 					req.sources[addr] = url.substr(sep);
-				std::cout << "URL2: " << url.substr(sep) << std::endl;
 			}
+			*/
 		}
+			
 	}
 	
 	return true;
@@ -98,78 +100,3 @@ HashType GetHashType(const std::string& str)
 	else return UNKNOWN;
 }
 
-/*void Link::AddHash(const HashSHA1& hash)
-{
-	if(!hash.IsEmpty()) sha1 = hash;
-}
-
-void Link::AddHash(const HashTTR& hash)
-{
-	if(!hash.IsEmpty()) ttr = hash;
-}
-
-void Link::AddHash(const HashMD5& hash)
-{
-	if(!hash.IsEmpty()) md5 = hash;
-}
-
-void Link::AddHash(const HashED2K& hash)
-{
-	if(!hash.IsEmpty()) ed2k = hash;
-}
-
-void Link::AddHash(const HashBP& hash)
-{
-	if(!hash.IsEmpty()) {
-		sha1 = hash.GetSHA1(); //FIXME what if we already have ttr or sha1 differ from bp's?
-		ttr = hash.GetTTR();
-	}
-}
-	
-void Link::SetName(const std::string& str)
-{
-	name = str;
-}
-
-std::string Link::Name() const
-{
-	return name;
-}
-
-int64 Link::Size() const
-{
-	return size;
-}
-
-void Link::SetSize(int64 sz)
-{
-	size = sz;
-}
-
-HashSHA1 Link::GetSHA1() const
-{
-	return sha1;
-}
-	
-HashTTR Link::GetTTR() const
-{
-	return ttr;
-}
-
-HashMD5 Link::GetMD5() const
-{
-	return md5;
-}
-
-HashBP Link::GetBP() const
-{
-	if(!sha1.IsEmpty() && !ttr.IsEmpty()) 
-		return HashBP(sha1, ttr);
-	return HashBP();
-}
-
-HashED2K Link::GetED2K() const
-{
-	return ed2k;
-}
-*/

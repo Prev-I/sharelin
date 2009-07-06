@@ -115,6 +115,8 @@ void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashe
 time_t Since(time_t t);
 bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
 bool ParseURL(std::string sURL, URL *pURL);
+std::string RelativeName(const std::string& filename);
+
 
 
 #endif //MISC_H

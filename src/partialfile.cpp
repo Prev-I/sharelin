@@ -163,6 +163,7 @@ void PFRequestMove::ProcessRequest()
 		throw error();
 	}
 	
+	std::cout << "Unlinking: " << temp_name << std::endl;
 	unlink(temp_name.c_str());
 	
 	}catch (error) {	
@@ -313,7 +314,7 @@ void PartialFile::SetTigerTree(const TigerTree& tt)
 	//if(p_tiger->Validate()) std::cout << "VALID" << std::endl;
 	//else std::cout << "INVALID" << std::endl;
 	//PrintHex(p_tiger->Root(), 24);
-	if(!tiger.Save(settings.general.incomplete_folder + "/inf/" + file_name + ".tt")) 
+	if(!tiger.Save(settings.general.incomplete_folder + "/inf/" + RelativeName(file_name) + ".tt")) 
 		verb.fix << "Can't save tiger tree for " << file_name << verb.flush;
 	SetTigerHeight(tt.Height());
 	Verify();
@@ -387,7 +388,7 @@ int PartialFile::Consistency()
 
 std::string PartialFile::InfPathName()
 {
-	return settings.general.incomplete_folder + "/inf/" + file_name;
+	return settings.general.incomplete_folder + "/inf/" + RelativeName(file_name);
 }
 
 bool PartialFile::Create(const std::string& fname, uint64 sz)
@@ -395,7 +396,7 @@ bool PartialFile::Create(const std::string& fname, uint64 sz)
 
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, AF_WRITE | AF_CREATE | AF_READ)) {
+	if(!AsyncFile::Open(fname, AF_WRITE | AF_CREATE | AF_READ)) {
 		verb.fix << "can't create partial file" << verb.flush;
 		return false;
 	}
@@ -410,7 +411,7 @@ bool PartialFile::Open(const std::string& fname, int mode)
 {
 	file_name = fname;
 	
-	if(!AsyncFile::Open(settings.general.incomplete_folder + "/" + fname, mode)) {
+	if(!AsyncFile::Open(fname, mode)) {
 		verb.fix << "can't open partial file" << verb.flush;
 		return false;
 	}
@@ -685,5 +686,5 @@ int PartialFile::MinimalRange() const
 std::string PartialFile::FullName()
 {
 	MLock lock(mx);
-	return settings.general.incomplete_folder + "/" + file_name;
+	return file_name;
 }

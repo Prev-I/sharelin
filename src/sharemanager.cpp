@@ -30,7 +30,7 @@ extern NetManager net_manager;
 extern Settings settings;
 extern NodeInfo local_node_info;
 
-const time_t PERIOD_SAVE = 10 * 60; //10 mins
+const time_t PERIOD_SAVE = 30; //10 mins
 const time_t PERIOD_QHT =  5 * 60; //10 mins
 const time_t PERIOD_SYNC = 30 * 60; //30 mins
 
@@ -169,7 +169,7 @@ void ShareManager::Start()
 		if(settings.lib.folders.empty())
 			verb.bas << "No folders in sharelin.conf. Please add some." << verb.flush;
 		else 
-			verb.bas << "lib.dat not found. Hashes::ing folders." << verb.flush;
+			verb.bas << "lib.dat not found. Hashing folders." << verb.flush;
 	}
 	
 	p_smthread->Start();
@@ -179,7 +179,7 @@ void ShareManager::RegisterUpload(const std::string& name, IP ip)
 {
 	SharedFile f;
 	MLock lock(mx_cache);
-	if(p_cache->Find<shr::name>(name, f))
+	if(p_cache->Get<shr::name>(name, f))
 	{
 		f.requests++;
 		p_cache->Update(f);
@@ -190,10 +190,10 @@ void ShareManager::RegisterUpload(const std::string& name, IP ip)
 
 bool ShareManager::UrnSearch(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k, SharedFile& fi)
 {
-	if(!sha1.Empty() && p_cache->Find<shr::sha1>(sha1, fi)) return true;
-	if(!md5.Empty() && p_cache->Find<shr::md5>(md5, fi)) return true;
-	if(!ttr.Empty() && p_cache->Find<shr::ttr>(ttr, fi)) return true;
-	if(!ed2k.Empty() && p_cache->Find<shr::ed2k>(ed2k, fi)) return true;
+	if(!sha1.Empty() && p_cache->Get<shr::sha1>(sha1, fi)) return true;
+	if(!md5.Empty() && p_cache->Get<shr::md5>(md5, fi)) return true;
+	if(!ttr.Empty() && p_cache->Get<shr::ttr>(ttr, fi)) return true;
+	if(!ed2k.Empty() && p_cache->Get<shr::ed2k>(ed2k, fi)) return true;
 	return false;
 }
 
@@ -210,11 +210,8 @@ void ShareManager::Tic()
 		UpdateQHT();
 	}
 	
-	if( Since( time_save ) > PERIOD_SAVE ) {
-		MLock lock( mx_cache );
-		p_cache->Save();
-		time_save = time( 0 );
-	}
+	if( Since( time_save ) > PERIOD_SAVE ) 
+		Save();
 }
 
 void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
@@ -273,7 +270,7 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	else 
 	{
 		MLock lock(mx_cache);
-		p_cache->FindByDn(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
+		p_cache->GetByDn(dname, hits);//std::cout << "FIXME: DN search disabled" << std::endl;
 	} 
 	
 	if(hits.empty()) return;
@@ -305,35 +302,40 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		
 		SharedFile& hit = hits[i];
 		
-		if(hit.bp.Empty() && !hit.sha1.Empty()) {
+		if(hit.bp.Empty() && !hit.sha1.Empty()) 
+		{
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("sha1");
 			child->WriteByte(0);
 			child->Write(hit.sha1.Get(), Hashes::SHA1::Size());
 		}
 					
-		if(hit.bp.Empty() && !hit.ttr.Empty()) {
+		if(hit.bp.Empty() && !hit.ttr.Empty()) 
+		{
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ttr");
 			child->WriteByte(0);
 			child->Write(hit.ttr.Get(), Hashes::TTR::Size());
 		}
 	
-		if(!hit.md5.Empty()) {
+		if(!hit.md5.Empty()) 
+		{
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("md5");
 			child->WriteByte(0);
 			child->Write(hit.md5.Get(), Hashes::MD5::Size());
 		}
 	
-		if(!hit.ed2k.Empty()) {
+		if(!hit.ed2k.Empty()) 
+		{
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("ed2k");
 			child->WriteByte(0);
 			child->Write(hit.ed2k.Get(), Hashes::ED2K::Size());
 		}
 	
-		if(!hit.ttr.Empty()) {
+		if(!hit.ttr.Empty()) 
+		{
 			child = child_h->AddPacket(G2_PACKET_URN);
 			child->WriteString("bp");
 			child->WriteByte(0);
@@ -347,7 +349,7 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 		child->Write64(hit.size);
 		
 		child = child_h->AddPacket(G2_PACKET_DN);
-		child->WriteString(hit.RelativeName());
+		child->WriteString(RelativeName(hit.name));
 	}
 	if(return_address.Empty()) p_sender->Send(qh);
 	else net_manager.UdpSend(qh, return_address);
@@ -358,12 +360,6 @@ void ShareManager::GetNames(std::set<std::string>& names)
 	MLock lock(mx_cache);
 	p_cache->GetNames(names);
 }
-
-/*UserShare ShareManager::GetUserShare()
-{
-	MLock lock( mx_cache );
-	return p_cache->GetUserShare();
-}*/
 
 void ShareManager::UpdateQHT(G2Node* p_node)
 {
@@ -427,4 +423,29 @@ ShareManager::ShareManager()
 	time_save = time(0);
 	p_smthread = new SMThread(this);
 	p_cache = new SharedCache();
+}
+
+void ShareManager::Add(SharedFile& f) 
+{
+	MLock lock(mx_cache);
+	p_cache->Add(f);
+}
+
+void ShareManager::Update(const SharedFile& f) 
+{
+	MLock lock(mx_cache);
+	p_cache->Update(f);
+}
+	
+void ShareManager::Remove(ID id) 
+{
+	MLock lock(mx_cache);
+	p_cache->Remove(id);
+}
+	
+void ShareManager::Save()
+{
+	MLock lock( mx_cache );
+	p_cache->Save();
+	time_save = time(0);
 }

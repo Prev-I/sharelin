@@ -91,13 +91,19 @@ void Uploader::OnRequest()
 			}
 			stream_line.str(request.substr(request.find(':') + 1));
 			if(getline(stream_line, object_type, ':') && stream_line >> object) {
-				if(object_type == "sha1") good = share_manager.Find<shr::sha1>(Hashes::SHA1(object), libfile);
-				else if (object_type == "ttr" || object_type == "tiger") good = share_manager.Find<shr::ttr>(Hashes::TTR(object), libfile);
-				else if (object_type == "md5") good = share_manager.Find<shr::md5>(Hashes::MD5(object), libfile);
-				else if (object_type == "ed2k") good = share_manager.Find<shr::ed2k>(Hashes::ED2K(object), libfile);
-				else if (object_type == "bp" || object_type == "bitprint") good = share_manager.Find<shr::bp>(Hashes::BP(object), libfile);
+				if(object_type == "sha1") good = share_manager.Get<shr::sha1>(Hashes::SHA1(object), libfile);
+				else if (object_type == "ttr" || object_type == "tiger") good = share_manager.Get<shr::ttr>(Hashes::TTR(object), libfile);
+				else if (object_type == "md5") good = share_manager.Get<shr::md5>(Hashes::MD5(object), libfile);
+				else if (object_type == "ed2k") good = share_manager.Get<shr::ed2k>(Hashes::ED2K(object), libfile);
+				else if (object_type == "bp" || object_type == "bitprint") good = share_manager.Get<shr::bp>(Hashes::BP(object), libfile);
 				
-				if(good) 
+				if( good && libfile.partial )
+				{
+					verb.fix << "partial upload not implemented." << verb.flush;
+					good = false;
+				}
+				
+				if( good ) 
 					share_manager.RegisterUpload(libfile.name, GetHostIp());
 				else
 				{
@@ -167,7 +173,7 @@ void Uploader::OnRequest()
 				
 				if(method == GET) {
 					verb.adv << "Sending range: " << ToString(offset) << "-" << ToString(offset + length - 1) << " " << 
-						libfile.RelativeName() << " to " << IpToStr(GetHostIp()) << verb.flush;
+						RelativeName(libfile.name) << " to " << IpToStr(GetHostIp()) << verb.flush;
 					bw_limit = false;
 					traf_manager.Register(this, SocketType::UPLOAD);
 					MLock lock(mx);
@@ -366,7 +372,7 @@ void Uploader::OnClose(int err)
 UploadInfo Uploader::GetUploadInfo()
 {
 	UploadInfo inf;
-	inf.file_name = libfile.RelativeName();
+	inf.file_name = RelativeName(libfile.name);
 	inf.size = sent_total;
 	inf.ip = GetHostIp();
 	inf.avr_in = GetAvrIn();

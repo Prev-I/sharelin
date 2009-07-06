@@ -246,7 +246,7 @@ Downloader::status_t Downloader::ProcessReply()
 					continue;
 				
 				std::string str_addr = it_loc->substr(7, pos_uri - 7);
-				p_download->AddSource(address4(str_addr));
+				p_download->AddSource(str_addr);
 			}
 			
 		} else if(LeftMatch(*i, "X-Thex-URI")) {

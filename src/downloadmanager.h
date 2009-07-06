@@ -40,7 +40,7 @@ class DownloadManager {
 public:
 	std::vector<DownloaderInfo> GetDownloadersInfo();
 	std::vector<DownloadInfo> GetDownloadsInfo();
-	uint CreateDownload(DownloadRequest rq);
+	uint CreateDownload(DescriptiveFileInfo rq);
 	void AddDownloadName(uint id, const std::string name);
 	void Tic();
 	DownloadManager();

@@ -322,9 +322,9 @@ uint UIController::CreateDownload(uint sid, uint rid)
 	SearchResult result;
 	if(!search_manager.GetUserSearchResult(sid, rid, result)) return false;
 	
-	DownloadRequest rq;
+	DescriptiveFileInfo rq;
 	QueryHit hit = result.hit;
-	rq.base_name = hit.dn;
+	rq.name = hit.dn;
 	rq.sha1 = hit.sha1;
 	rq.md5 = hit.md5;
 	rq.ttr = hit.ttr;

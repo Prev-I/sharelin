@@ -601,6 +601,12 @@ bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD
 	return true;
 }
 
+std::string RelativeName(const std::string& filename)
+{
+	std::string::size_type pos = filename.find_last_of( '/' );
+	return pos == std::string::npos ? filename : filename.substr( pos + 1 );
+}
+
 /**
     Parses URL into URL struct. 
     Accepts only http:// URLs. Does not support usernames & passwords.

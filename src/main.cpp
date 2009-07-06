@@ -226,6 +226,7 @@ int Run()
 	net_manager.Shutdown();
 	download_manager.Shutdown();
 	upload_manager.Shutdown();
+	share_manager.Save();
 	
 	return 0;
 }

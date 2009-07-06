@@ -38,6 +38,8 @@ typedef uint32 ID;
 typedef uint32 IP;
 typedef uint64 file_size_t;
 
+const ID INVALID_ID = 0;
+
 struct address4{
 	address4(uint32 i = 0, uint16 p = 0):ip(i), port(p){}
 	address4(char*, uint16);

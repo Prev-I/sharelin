@@ -154,7 +154,7 @@ void NetManager::Tic()
 	bool connected = false;
 	for(uint i = 0; i < nblist.size(); i++) 
 		if(nblist[i]->G2Mode()) connected = true;
-	if(!connected && max_hubs < MAX_CONNECT) max_hubs = MAX_CONNECT;
+	if(!connected && max_hubs > 0 && max_hubs < MAX_CONNECT) max_hubs = MAX_CONNECT;
 	
 	if(nblist.size() < max_hubs) {
 		uint need_hubs = max_hubs - nblist.size();

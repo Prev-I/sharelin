@@ -59,20 +59,32 @@ public:
 	void Tic();
 	void RegisterUpload(const std::string& name, IP ip);
 	void GetNames(std::set<std::string>& names);
+	void Add(SharedFile& f);
+	void Update(const SharedFile& f);
+	void Remove(ID id);
+	void Save();
 	
 	template <class C, typename T >
-	bool Find(const T& val, SharedFile& f) const
+	bool Get(const T& val, SharedFile& f) const
 	{
 		MLock lock(mx_cache);
-		return p_cache->Find<C>(val, f);
+		return p_cache->Get<C>(val, f);
+	}
+	
+	template <class C, typename T >
+	ID Find(const T& val) const
+	{
+		MLock lock(mx_cache);
+		return p_cache->Find<C>(val);
 	}
 	
 	template <class C, typename T>
-	void Dump(T& container)
+	void Dump(T res)
 	{
 		MLock lock(mx_cache);
-		p_cache->Dump<C>(container);
+		p_cache->Dump<C>(res);
 	}
+	
 };
 
 #endif //SHAREMANAGER_H

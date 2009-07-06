@@ -31,6 +31,7 @@
 #include "webtemplate.h"
 #include "link.h"
 #include "sharemanager.h"
+#include <iterator>
 
 extern Settings settings;
 extern Verbose verbose;
@@ -47,15 +48,27 @@ struct key_name{};
 struct key_size{};
 struct key_hits{};
 struct key_requests{};
-	struct Item {
-		Item(){}
-		Item(const SharedFile& f): 
-				name(f.RelativeName()), size(f.size), hits(f.hits), requests(f.requests) {}
-		std::string name;
-		int64 size;
-		uint hits;
-		uint requests;
-	};
+struct Item {
+	Item(){}
+	Item(const SharedFile& f): 
+			name(RelativeName(f.name)), size(f.size), hits(f.hits), requests(f.requests) {}
+	std::string name;
+	int64 size;
+	uint hits;
+	uint requests;
+};
+typedef multi_index_container<
+	Item, indexed_by<
+		ordered_unique<
+			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(Item, std::string, name)>,
+		ordered_non_unique<
+			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(Item, int64, size), std::greater<int64> >,
+		ordered_non_unique<
+			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(Item, uint, hits), std::greater<uint> >,
+		ordered_non_unique<
+			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(Item, uint, requests), std::greater<uint> >
+	>
+> UserShare;
 
 std::string HtmlHome();
 std::string HtmlShare();
@@ -246,7 +259,7 @@ std::string OnCommand(const std::string& scommand)
 	if(cmd == ui::key_home || scommand.empty()) return FormatPage(HtmlHome(), "home");
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
-			DownloadRequest dlrq;
+			DescriptiveFileInfo dlrq;
 			status_only = true;
 			ID id = 0;
 			if(request.Has(ui::key_link)) {
@@ -260,7 +273,7 @@ std::string OnCommand(const std::string& scommand)
 				SearchResult search_result;
 				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
 					QueryHit hit = search_result.hit;
-					dlrq.base_name = hit.dn;
+					dlrq.name = hit.dn;
 					dlrq.sha1 = hit.sha1;
 					dlrq.md5 = hit.md5;
 					dlrq.ttr = hit.ttr;
@@ -403,22 +416,8 @@ std::string HtmlIncoming()
 
 std::string HtmlShare()
 {
-	
-	typedef multi_index_container<
-		Item, indexed_by<
-			ordered_unique<
-				tag<key_name>, BOOST_MULTI_INDEX_MEMBER(Item, std::string, name)>,
-			ordered_non_unique<
-				tag<key_size>, BOOST_MULTI_INDEX_MEMBER(Item, int64, size), std::greater<int64> >,
-			ordered_non_unique<
-				tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(Item, uint, hits), std::greater<uint> >,
-			ordered_non_unique<
-				tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(Item, uint, requests), std::greater<uint> >
-		>
-	> UserShare;
-			
 	UserShare sh;
-	share_manager.Dump<Item>(sh);
+	share_manager.Dump<Item>(std::inserter(sh, sh.begin()));
 	Template tpl( "share.tpl" );
 	UserShare::index_iterator<key_requests>::type i;
 	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {

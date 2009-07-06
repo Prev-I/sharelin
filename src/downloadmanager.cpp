@@ -25,11 +25,20 @@
 #include "searchmanager.h"
 #include "netmanager.h"
 #include "link.h"
+#include "sharemanager.h"
 
 extern Settings settings;
 extern SearchManager search_manager;
+extern ShareManager share_manager;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
+
+struct IDStruct
+{
+	IDStruct(const SharedFile& f): id(f.id), partial(f.partial) {}
+	ID id;
+	bool partial;
+};
 
 DownloadManager::DownloadManager()
 {
@@ -61,34 +70,31 @@ bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
 	return true;
 }
 
-uint DownloadManager::CreateDownload(DownloadRequest rq)
+uint DownloadManager::CreateDownload(DescriptiveFileInfo rq)
 {
-	if(!rq.bp.Empty()) {
+	if(!rq.bp.Empty()) 
 		Hashes::DecomposeBP(rq.bp, rq.sha1, rq.ttr);
-	}
 	
-	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )  
+	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )
 		return 0;
 	
 	//if we already has such download
 	MLock lock(mx);
 	
 	std::cout << rq.sha1.Encode() << std::endl;
-	for(Downloads::iterator i = downloads.begin(); i != downloads.end(); i++) {
-		if(!rq.sha1.Empty() && rq.sha1 != i->second->GetSHA1()) return 0;
-		if(!rq.md5.Empty() && rq.md5 != i->second->GetMD5()) return 0;
-		if(!rq.ttr.Empty() && rq.ttr != i->second->GetTTR()) return 0;
-		if(!rq.ed2k.Empty() && rq.ed2k != i->second->GetED2K()) return 0;
-	}
+	
+	//if we have this file in local share
+	if(!rq.sha1.Empty() && share_manager.Find<shr::sha1>(rq.sha1)) return 0;
+	if(!rq.md5.Empty() && share_manager.Find<shr::md5>(rq.md5)) return 0;
+	if(!rq.ttr.Empty() && share_manager.Find<shr::ttr>(rq.ttr)) return 0;
+	if(!rq.ed2k.Empty() && share_manager.Find<shr::ed2k>(rq.ed2k)) return 0;
 	
 	Download* p = new Download(this);
-	if(!p->Create(rq)) {//&sha1, &ttr, &rq.ed2k, &rq.md5, rq.size)){
+	if(!p->Create(rq)) 
+	{
 		delete p;
 		return false;
 	}
-	
-	if(!p->Save()) 
-		verb.fix << "Failed to save download info" << verb.flush;
 	
 	downloads[p->GetID()] = p;
 	
@@ -115,30 +121,42 @@ std::vector<DownloaderInfo> DownloadManager::GetDownloadersInfo()
 {
 	std::vector<DownloaderInfo> vec;	
 	MLock lock(mx);
-	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
+	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) 
 		i->second->GetDownloadersInfo(vec);
-	}
+	
 	return vec;
 }
 
 void DownloadManager::Start()
 {
 	verb.bas << "Loading downloads" << verb.flush;
-	std::set<std::string> files;
-	FindFiles(settings.general.incomplete_folder, files, false, 0);
-	//MLock lock(mx);
-	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
-		Download* p = new Download(this);
-		if(p->Load(GetFileName(*i))) {
-			downloads[p->GetID()] = p;
-			if(!p->Paused()) p->Start();
-		} else {
-			verb.fix << "Can't create download for " << *i << verb.flush;
-			delete p;
+	typedef std::vector<IDStruct> IDVec;
+	IDVec ids;
+	share_manager.Dump<IDStruct>(std::back_inserter(ids));
+	for(IDVec::iterator i = ids.begin(); i != ids.end(); ++i)
+	{
+		if(i->partial)
+		{
+			SharedFile f;
+			if(share_manager.Get<shr::id>(i->id, f))
+			{
+				Download* p = new Download(this);
+				if(p->Load(f)) 
+				{
+					downloads[p->GetID()] = p;
+					if(!p->Paused()) 
+						p->Start();
+				} 
+				else 
+				{
+					verb.fix << "Can't load download for " << f.name << verb.flush;
+					delete p;
+				}
+			}
+			
 		}
-
-	
 	}
+	
 	verb.bas << ToString(downloads.size()) << " download(s) created." << verb.flush;
 		
 }
