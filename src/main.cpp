@@ -211,6 +211,7 @@ int Run()
 	while(!shutdown) { 
 		usleep(250 * 1000);
 		net_manager.Tic();
+		ex_caches.Tic();
 		download_manager.Tic();
 		search_manager.Tic();
 		share_manager.Tic();

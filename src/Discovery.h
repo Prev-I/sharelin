@@ -22,25 +22,72 @@
 #include <vector>
 #include <boost/algorithm/string.hpp>
 #include <string>
+#include "asyncsocket.h"
 #include "thread.h"
+#include "buffer.h"
+
+enum GWCStatus { gs_untested, gs_alive, gs_banned };
+
+class Discovery;
+
+class GWebCache
+{
+public:
+    std::string url;
+    GWCStatus status;
+    time_t last_query;
+    
+public:
+    GWebCache(std::string u, time_t lastq, GWCStatus st = gs_untested);
+    bool CanQuery(time_t t = 0);
+};
+
+class GWebCacheRequest: public AsyncSocket
+{
+protected:
+    GWebCache* pCache;
+    Discovery* pDiscovery;
+    bool isUpdate;
+    time_t tstart;
+    Buffer in_buff;
+    bool headers_received;
+    std::vector<std::string> retr_urls;
+    std::vector<std::string> retr_hosts;
+    std::vector<std::string> retr_infos;
+
+public:
+    GWebCacheRequest(Discovery* disc, bool update = false);
+    ~GWebCacheRequest();
+    void Query(GWebCache* cache);
+    void OnConnect();
+    void OnReceive();
+    void OnClose(int err);
+    void Tic();
+};
+
 
 class Discovery
 {
 public:
 	bool running;
-	std::vector<std::string> caches;
-	pthread_t thread;
-	bool isUpdate;
+	std::vector<GWebCache*> caches;
+	std::vector<GWebCache*> banned_caches;
 	time_t last_query;
+	GWebCacheRequest* pRequest;
 
 public:
 	Discovery();
+	~Discovery();
+	void AddCache(std::string u, GWCStatus s = gs_untested, time_t lastq = 0);
+	void Tic();
 	void Start();
 	void Query();
 	void LoadDefault();
-	void Request();
+	GWebCache* GetRandomAliveGWC(GWebCache* except = 0);
 	
-	static void* Thread(void* p);
+	void OnRequestComplete(GWebCache* cache);  // 
+	void OnRequestFailed(GWebCache* cache, std::string reason);
+	
 };
 
 #endif
