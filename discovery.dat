@@ -1,0 +1,62 @@
+# Sharelin's DiscoveryServices
+# Format: status url timestamp
+# Status can be one of: A - cache is alive, U - untested cache, B - banned cache
+
+A http://grantgalitz.com/Beacon/gwc.php 1247098809
+A http://gwc.cluephone.com/skulls.php 1247094132
+A http://gwc.frodoslair.net/skulls/skulls 1247090185
+A http://silvers.servehttp.com/Beacon/gwc.php 1247090541
+A http://gwc.lame.net/gwcii.php 1247091799
+A http://cache2.bazookanetworks.com/g2/bazooka.php 1247094087
+A http://cache.trillinux.org/g2/bazooka.php 1247092114
+A http://gwc2.wodi.org/skulls.php 1247094123
+A http://gwc.guufshop.com/skulls/skulls.php 1247094075
+A http://karma.cloud.bishopston.net:33559/ 1247093846
+A http://gwc.frodoslair.net/skulls/skulls.php 1247090735
+A http://gwc.dyndns.info:28960/gwc.php 1247097437
+A http://guufshop.com/skulls/skulls.php 1247097184
+A http://gwebcache.spearforensics.com/gwc.php 1247097023
+A http://gwebcache.spearforensics.com/ 1247090913
+A http://aniraws.com/bootstrap/skulls.php 1247086809
+A http://cache.pongwar.com/ 1247097304
+A http://midian.jayl.de/g2/bazooka.php 1247093708
+A http://cache.wru.pl/skulls.php 1247092426
+A http://hub.dynoisp.com/skulls/skulls.php 1247094350
+A http://gwc.acidjunkie.co.cc/skulls.php 1247094096
+A http://aniraws.com/bootstrap/skulls.php/ 1247095433
+A http://gwebcache.spearforensics.com/index.php 1247091411
+A http://cache.pongwar.com/index.php 1247095891
+A http://gwebcache.ns1.net/ 1247095907
+A http://gwebcache.ns1.net/index.php 1247096038
+A http://cache.trillinux.org.nyud.net:8090/g2/bazooka.php 1247092058
+A http://aniraws.com.http.l2.l1.l0.nyucd.net/bootstrap/skulls.php 1247091922
+A http://gwebcache.spearforensics.com:80/ 1247100137
+
+#Banned services
+
+B http://gwc.eod.cc/skulls.php
+B http://gwc.movingpages.org/skulls.php
+B http://bbs.robertwoolley.co.uk/gwebcache/gcache.php
+B http://bbs.robertwoolley.co.uk/GWebCache/gcache.php
+B http://flox-network.com/Beacon/gwc.php
+B http://geocities.com/prae2rian/GNUTELLA.net
+B http://gwc.eod.cc.nyud.net/skulls.php
+B http://gwc.frodoslair.net.nyud.net/skulls/skulls.php
+B http://gwc.nickstallman.net/
+B http://gwc1.nickstallman.net/
+B http://gwc2.nickstallman.net/
+B http://gwc.nickstallman.net/gcache
+B http://gwc.nickstallman.net.nyud.net/
+B http://gwc.nickstallman.net/beta.php
+B http://g2.tjtech.org/g2/
+B http://reukiodo.dyndns.org/gwebcache/gwcii.php
+B http://wc.neoboffins.com.nyud.net/
+B http://www.dom2porno.info/skulls/skulls.php
+B http://www.k33bz.com/g2/bazooka.php
+B http://www.lo7.wroc.pl/~stash/g2-moved/bazooka.php
+B http://home.no.net/dforsb/gnet/gcache.php
+B http://filez.commorragh.org/gwc/
+B http://gwc.ak-electron.eu/gcache.cgi
+B http://beacon.awardspace.com/gwc.php
+B http://www.pietroam.net/script/gnutella/phpgnucacheII/gwcii.php
+B http://fischaleck.net/cache/mcache.php
