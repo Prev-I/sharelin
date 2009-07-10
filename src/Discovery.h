@@ -38,7 +38,7 @@ public:
     time_t last_query;
     
 public:
-    GWebCache(std::string u, time_t lastq, GWCStatus st = gs_untested);
+    GWebCache(const std::string& u, time_t lastq, GWCStatus st = gs_untested);
     bool CanQuery(time_t t = 0);
 };
 
@@ -78,7 +78,7 @@ public:
 public:
 	Discovery();
 	~Discovery();
-	void AddCache(std::string u, GWCStatus s = gs_untested, time_t lastq = 0);
+	void AddCache(const std::string& u, GWCStatus s = gs_untested, time_t lastq = 0);
 	void Tic();
 	void Start();
 	void Query();
@@ -86,7 +86,7 @@ public:
 	GWebCache* GetRandomAliveGWC(GWebCache* except = 0);
 	
 	void OnRequestComplete(GWebCache* cache);  // 
-	void OnRequestFailed(GWebCache* cache, std::string reason);
+	void OnRequestFailed(GWebCache* cache, const std::string& reason);
 	
 };
 

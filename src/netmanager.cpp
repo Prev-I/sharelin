@@ -164,7 +164,7 @@ void NetManager::Tic()
 		if(hubs_queue.empty()) 
 		{
 			//verb.bas << "Hub list is empty. Help!" << verb.flush;
-			if( !ex_caches.running )
+			if( !ex_caches.running && nblist.size() == 0 )
 				ex_caches.Query();
 		}
 		else {

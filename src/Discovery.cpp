@@ -21,15 +21,13 @@
 #include "hubcache.h"
 #include "misc.h"
 #include <sys/types.h>
-#include <sys/socket.h>
-#include <netinet/in.h>
 #include <netdb.h>
 #include <fcntl.h>
 #include <fstream>
 
 extern HubCache hub_cache;
 
-GWebCache::GWebCache(std::string u, time_t lastq, GWCStatus st)
+GWebCache::GWebCache(const std::string& u, time_t lastq, GWCStatus st)
 {
     url = u;
     last_query = lastq;
@@ -56,6 +54,12 @@ Discovery::~Discovery()
     {
 	delete (*i);
 	i = caches.erase(i);
+    }
+    
+    for( i = banned_caches.begin(); i != banned_caches.end(); )
+    {
+	delete (*i);
+	i = banned_caches.erase(i);
     }
     
     if( pRequest )
@@ -123,7 +127,7 @@ void Discovery::Start()
     }
     verb.bas << alive << " alive cache(s), " << untested << " untested cache(s), " << banned_caches.size() << " banned cache(s)" << verb.flush;
 }
-void Discovery::AddCache(std::string u, GWCStatus s, time_t lastq)
+void Discovery::AddCache(const std::string& u, GWCStatus s, time_t lastq)
 {
     // TODO: URL checks and normalization
 
@@ -232,7 +236,7 @@ void Discovery::LoadDefault()
 	AddCache("http://karma.cloud.bishopston.net:33559/");
 
 }
-void Discovery::OnRequestFailed(GWebCache* cache, std::string reason)
+void Discovery::OnRequestFailed(GWebCache* cache, const std::string& reason)
 {
     verb.bas << "Discovery services transaction failed, reason: " << reason << verb.flush;
     
@@ -279,7 +283,7 @@ void Discovery::OnRequestComplete(GWebCache* cache)
 	f << (*i)->url << " " << (*i)->last_query << "\n";
     }
     
-    f << "\n#Banned services\n\n";
+    f << "\n# Banned services\n\n";
     
     for( std::vector<GWebCache*>::iterator i = banned_caches.begin(); i != banned_caches.end(); i++ )
     {
@@ -294,7 +298,9 @@ GWebCache* Discovery::GetRandomAliveGWC(GWebCache* except)
     
     for( std::vector<GWebCache*>::iterator i = caches.begin(); i != caches.end(); i++ )
     {
-	if( (*i)->url != except->url && (*i)->status == gs_alive )
+	if( except == 0 && (*i)->status == gs_alive )
+	    gwc.push_back( *i );
+	else if( (*i)->url != except->url && (*i)->status == gs_alive )
 	    gwc.push_back( *i );
     }
     
