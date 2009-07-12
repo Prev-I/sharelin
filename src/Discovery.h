@@ -1,4 +1,4 @@
-/* 
+/*
     Sharelin - BSD/Linux terminal gnutella2-client
     Copyright (C) 2008-2009  Sharelin Project
 
@@ -33,36 +33,36 @@ class Discovery;
 class GWebCache
 {
 public:
-    std::string url;
-    GWCStatus status;
-    time_t last_query;
-    
+	std::string url;
+	GWCStatus status;
+	time_t last_query;
+
 public:
-    GWebCache(const std::string& u, time_t lastq, GWCStatus st = gs_untested);
-    bool CanQuery(time_t t = 0);
+	GWebCache(const std::string& u, time_t lastq, GWCStatus st = gs_untested);
+	bool CanQuery(time_t t = 0);
 };
 
 class GWebCacheRequest: public AsyncSocket
 {
 protected:
-    GWebCache* pCache;
-    Discovery* pDiscovery;
-    bool isUpdate;
-    time_t tstart;
-    Buffer in_buff;
-    bool headers_received;
-    std::vector<std::string> retr_urls;
-    std::vector<std::string> retr_hosts;
-    std::vector<std::string> retr_infos;
+	GWebCache* pCache;
+	Discovery* pDiscovery;
+	bool isUpdate;
+	time_t tstart;
+	Buffer in_buff;
+	bool headers_received;
+	std::vector<std::string> retr_urls;
+	std::vector<std::string> retr_hosts;
+	std::vector<std::string> retr_infos;
 
 public:
-    GWebCacheRequest(Discovery* disc, bool update = false);
-    ~GWebCacheRequest();
-    void Query(GWebCache* cache);
-    void OnConnect();
-    void OnReceive();
-    void OnClose(int err);
-    void Tic();
+	GWebCacheRequest(Discovery* disc, bool update = false);
+	~GWebCacheRequest();
+	void Query(GWebCache* cache);
+	void OnConnect();
+	void OnReceive();
+	void OnClose(int err);
+	void Tic();
 };
 
 
@@ -74,6 +74,7 @@ public:
 	std::vector<GWebCache*> banned_caches;
 	time_t last_query;
 	GWebCacheRequest* pRequest;
+	Mutex mx_disc;
 
 public:
 	Discovery();
@@ -84,10 +85,10 @@ public:
 	void Query();
 	void LoadDefault();
 	GWebCache* GetRandomAliveGWC(GWebCache* except = 0);
-	
-	void OnRequestComplete(GWebCache* cache);  // 
+
+	void OnRequestComplete(GWebCache* cache);  //
 	void OnRequestFailed(GWebCache* cache, const std::string& reason);
-	
+
 };
 
 #endif
