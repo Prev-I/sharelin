@@ -34,7 +34,7 @@ sav.
 **************************************************************/
 
 const int INVALID_SOCKET = -1;
-
+const time_t NO_TIMEOUT = 0;
 struct sock_error{
 	sock_error(int r = 0){errnum = r;}
 	int errnum;
@@ -76,7 +76,7 @@ protected:
 public:
 	bool IsConnecting() const;
 	
-	bool Connect(uint32 ip, uint16 port, int tm = 5);
+	bool Connect(uint32 ip, uint16 port, time_t tm = 5);
 	bool Bind(int port);
 	bool Accept(int sock);
 	bool Listen(int max);

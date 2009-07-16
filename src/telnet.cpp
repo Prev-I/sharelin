@@ -124,6 +124,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("Can't create download\r\n");
 	}
 	else if (cmd == ui::key_list) {
+		/*
 		if(rq.Has(ui::key_neighb)) {
 			std::vector <G2NodeInfo> inf = net_manager.GetNeighborsInfo();
 			SendString("G2 neighbors: \r\n");
@@ -266,6 +267,8 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				SendString(s);
 			}
 		}
+		*/
+		SendString("temporary disabled");
 	}
 	else SendString("Unknown command\r\n");
 	ShowPromt();

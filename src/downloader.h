@@ -23,9 +23,11 @@
 #include "types.h"
 #include "buffer.h"
 #include "hashes.h"
-#include "partialfile.h"
+#include <boost/shared_ptr.hpp>
+#include "filemap.h"
 
-struct QueueInfo {
+struct QueueInfo 
+{
 	QueueInfo(): pos(0), total(0), poll_max(0), poll_min(0), time_polled(0) {};
 	int pos;
 	int total;
@@ -35,10 +37,12 @@ struct QueueInfo {
 	std::string name;
 };
 
-struct DownloaderInfo {
+struct DownloaderInfo 
+{
 	DownloaderInfo(): offset(0), length(0), queue_pos(0), queue_total(0) {};
 	enum {CONNECTING, CLOSING, TIGER, FILE};
 	int task;
+	int status;
 	int64 offset;
 	int64 length;
 	address4 address;
@@ -46,87 +50,83 @@ struct DownloaderInfo {
 	int queue_total;
 	std::string queue_name;
 	int avr_in;
-	std::string file_name;
 	bool pushed;
 };
 
-class Download;
 
-class Downloader: public AsyncSocket {
+class Download;
+class PartialFile;
+
+class Downloader: public AsyncSocket 
+{
 	friend class Download;
 	
 public:
-	enum task_t {FILE = 1, TIGER};
-	enum status_t {IDLE = 1, DATA, REPLY, QUEUED, CONNECTING, CLOSED};
-	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, CONNECT_TIMEOUT, SLOW};
-	enum {NONE = 0};
+	enum status_t {INIT, IDLE, CONNECT, TRANSFER, REPLY, QUEUED, CLOSED};
+	enum task_t {FILE, TIGER};
+	enum close_reason_t {BUSY = 1, ERROR, NOFILE, TIMEOUT, CONNECT_TIMEOUT, SLOW, NOWORK};
 
 private:
 	static int instance_count;
 	
-	struct bad_reply {
+	struct bad_reply 
+	{
 		std::string reason;
-		bad_reply(const std::string& r):reason(r){}
+		bad_reply(const std::string& r):reason(r) {}
 		bad_reply() {}
 	};
-	FileFragment fragment;
-	uint32 queued;
-	QueueInfo queue;
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	int64 total;
-	int retry_after;
-	Download* p_download;
-	std::string tiger_uri;
-	Buffer buffer;
-	int queue_pos;
-	address4 address;
-	std::string reply_buf;
-	bool bw_limit;
-	uint32 last_time;
-	GUID guid;
-	std::string file_uri;
-	std::vector<address4> hubs;
-	Mutex mx;
+	
+	Download* download_;
+	
+	uint32 queued_;
+	QueueInfo queue_;
+	int retry_after_;
+	std::string tiger_uri_;
+	Buffer buffer_;
+	address4 address_;
+	std::string reply_buf_;
+	bool bw_limit_;
+	uint32 last_time_;
+	GUID guid_;
+	std::string file_uri_;
+	Mutex mx_;
 	void OnReceive();
 	void OnClose(int err);
 	void OnConnect();
-	bool BeginRequest();
-	status_t ProcessReply();
+	void ProcessReply();
 	void Terminate(close_reason_t reason);
-//	int close_reason;
 	void UpdateQueue(const std::string& str);
-	std::map<int64, int64> ranges;
+	FileRangeList ranges_;
 	void Reset();
-	bool pushed;
+	bool pushed_;
 	
-	std::string chat;
-	uint64 received_total;
-	time_t transfer_start;
-	task_t task;
-	status_t status;
-	close_reason_t close_reason;
+	std::string chat_;
+	uint64 received_total_;
+	time_t transfer_start_;
+	task_t task_;
+	status_t status_;
+	close_reason_t close_reason_;
 	
-	uint64 received_length;
-	uint64 content_length;
+	uint64 length_;
+	uint64 offset_;
+	uint64 received_;
+	uint64 total_;
+	
 	
 	void OnData(const byte* p_buf, int len);
+	void RequestSomething();
+	void CancelPart();
 	
 public:
-	//void Close();
-	bool HasTiger();
-	std::map<int64, int64> GetRanges();
-	int GetStatus();
-	Downloader(Download* p, const address4& addr);
-	Downloader(Download* p, const address4& addr, AsyncSocket* p_askt);
+	Downloader(Download* p, const address4& addr, const std::string& uri);
+	void Assign(AsyncSocket* p);
+	void Connect();
 	address4 Address();
-	DownloaderInfo GetInfo();
+	DownloaderInfo Info();
 	void Tic();
 	static int Count();
-	bool IsDownloading();
 	~Downloader();
 	int CloseReason();
-	bool IsQueued();
 	int Status();
 	//void Close();
 };

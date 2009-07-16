@@ -24,12 +24,12 @@
 #include "verbose.h"
 #include <sstream>
 #include "settings.h"
+#include "identity.hpp"
 
 extern ShareManager share_manager;
 extern TrafManager traf_manager;
 extern Settings settings;
 extern Statistics statistics;
-extern std::string sharelin_full_name;
 extern Settings settings;
 
 const uint MAX_HEADER_SIZE = 15 * 1024;
@@ -131,7 +131,7 @@ void Uploader::OnRequest()
 		if(par == "connection") keep_alive = ToLower(val) == "keep-alive";
 		else if(par == "x-nick") user_name = val;
 		else if(par == "range") {
-			int64 last = 0;
+			uint64 last = 0;
 			int result = sscanf(val.c_str(), "bytes=%llu-%llu", &offset, &last);
 			if(result == 0) {
 				good = false;
@@ -162,7 +162,8 @@ void Uploader::OnRequest()
 				
 				if(method == GET && !p_file) {
 					p_file = new AsyncFile(libfile.name, AF_READ);
-					if(!p_file->Good() || p_file->Size() != libfile.size) {
+					if(!p_file->Good() || p_file->Size() != libfile.size) 
+					{
 						Close(REPLY_INTERNAL_ERROR);
 						return;
 					}
@@ -288,7 +289,7 @@ void Uploader::OnReceive()
 void Uploader::SendGeneralInfo()
 {
 	std::string s; 
-	s += "Server: " + sharelin_full_name + "\r\n";
+	s += "Server: " + MY_FULL_NAME + "\r\n";
 	s += "Remote-IP: " + IpToStr(AsyncSocket::GetHostIp())+"\r\n";
 	if(keep_alive)
 		s += "Connection: Keep-Alive\r\n";
@@ -322,12 +323,12 @@ void Uploader::OnSend()
 {
 	time_chat = time(0);
 	
-	const int bulk_size = 1024;
+	const uint64 bulk_size = 1024;
 	byte buf[bulk_size];
 	
 	assert(p_file);
-	int n = p_file->Read(buf, offset, MIN(bulk_size, length));
-	assert(n <= length);
+	int n = p_file->Read(buf, offset, std::min(bulk_size, length));
+	assert(n < 0 || uint(n) < length);
 	if(n > 0) {
 		n = Send(buf, n);
 		if(n > 0) {

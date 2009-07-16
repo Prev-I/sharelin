@@ -208,9 +208,12 @@ bool AFObject::Good()
 	return !broken;
 }
 
-int64 AFObject::Size()
+uint64 AFObject::Size()
 {
-	return lseek(fd, 0, SEEK_END);
+	int64 sz = lseek(fd, 0, SEEK_END);
+	if(sz < 0)
+		broken = true;
+	return sz >= 0 ? uint64(sz) : 0;
 }
 
 /*AFObject::~AFObject()
@@ -248,7 +251,7 @@ bool AsyncFile::Open(const std::string& fname, int m)
 	return AFObject::Attach(this, fname, m);
 }
 
-int64 AsyncFile::Size() 
+uint64 AsyncFile::Size() 
 {
 	return p_afobject ? p_afobject->Size() : -1;
 }

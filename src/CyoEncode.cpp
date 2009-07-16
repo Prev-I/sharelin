@@ -161,15 +161,16 @@ unsigned long CyoEncode::Base32Encode( void* dest, const void* src, unsigned lon
         dwSrcSize -= dwBlockSize;
 
         // Validate...
-        assert( 0 <= n1 && n1 <= 31 );
-        assert( 0 <= n2 && n2 <= 31 );
+        if(!(n1 <= 31 && n2 <= 31 && n3 <= 31 && n4 <= 31 && n5 <= 31 && n6 <= 31 && n7 <= 31 && n8 <= 31 )) 
+			   throw std::runtime_error("");
+/*        assert( 0 <= n2 && n2 <= 31 );
         assert( 0 <= n3 && n3 <= 31 );
         assert( 0 <= n4 && n4 <= 31 );
         assert( 0 <= n5 && n5 <= 31 );
         assert( 0 <= n6 && n6 <= 31 );
         assert( 0 <= n7 && n7 <= 31 );
         assert( 0 <= n8 && n8 <= 31 );
-
+*/
         // Padding...
         switch (dwBlockSize)
         {
@@ -253,10 +254,9 @@ unsigned long CyoEncode::Base64Encode( void* dest, const void* src, unsigned lon
         dwSrcSize -= dwBlockSize;
 
         // Validate...
-        assert( 0 <= n1 && n1 <= 63 );
-        assert( 0 <= n2 && n2 <= 63 );
-        assert( 0 <= n3 && n3 <= 63 );
-        assert( 0 <= n4 && n4 <= 63 );
+        if( !(n1 <= 63 && n2 <= 63 && n3 <= 63 && n4 <= 63) )
+		   throw std::runtime_error("");
+
 
         // Padding...
         switch (dwBlockSize)

@@ -62,6 +62,7 @@ bool Mutex::Lock()
 	//assert if recursive locking
 	if(locked && locker_id == pthread_self()) {
 		verb.fix << "FIXME: recursive lock in thread " << locker_id << verb.flush;
+		assert(!"we should not be here");
 		return false;
 	} else {
 		pthread_mutex_lock(&mutex);

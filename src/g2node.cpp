@@ -25,12 +25,12 @@
 #include "netmanager.h"
 #include "searchmanager.h"
 #include "netmanager.h"
+#include "identity.hpp"
 
 extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
 extern NetManager net_manager;
-extern std::string sharelin_full_name;
 
 bool ParseHub(std::string s, address4& addr, uint32& ts)
 {
@@ -158,9 +158,6 @@ void G2Node::OnSend()
 	g2send_queue.pop();
 	if(g2send_queue.size() == 0)
 		AsyncSocket::ModifyPollFlags(0, POLLOUT);
-	
-	
-	
 }
 
 void G2Node::Send(const G2Packet& pk)
@@ -181,7 +178,7 @@ int G2Node::Handshake()
 			s += "Listen-IP: " + IpToStr(local_node_info.address.ip) + ":" +
 				ToString(local_node_info.address.port) + "\r\n";
 			s += "Remote-IP: " + IpToStr(GetHostIp())+ "\r\n";
-			s += "User-Agent: " + std::string(sharelin_full_name) + "\r\n";
+			s += "User-Agent: " + MY_FULL_NAME + "\r\n";
 			s += "Accept: application/x-gnutella2\r\n";
 			s += "X-Hub: False\r\n";
 			s += "X-Hub-Needed: True\r\n";

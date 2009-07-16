@@ -47,15 +47,15 @@ class Uploader: public AsyncSocket {
     		REPLY_POLLING
 	};
 	
-	int64 offset;
-	int64 length;
+	uint64 offset;
+	uint64 length;
 	bool keep_alive;
 	std::string user_name;
 	bool bw_limit;
 	time_t time_chat;
 	int queue_pos;
 	int queue_size;
-	int64 sent_total;
+	uint64 sent_total;
 	AsyncFile* p_file;
 	SharedFile libfile;
 	std::string last_request;

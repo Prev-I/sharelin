@@ -8,7 +8,7 @@ enum HashType {UNKNOWN = 0, ED2K, SHA1, BP, TTR, MD5};
 
 HashType GetHashType(const std::string& str);
 
-bool TranslateLink(std::string link, DescriptiveFileInfo& req)
+bool TranslateLink(std::string link, DownloadRequest& req)
 {
 	link = DecodeURL(link);
 	if(LeftMatchNoCase(link, "ed2k://")) return FromEd2k(link, req);
@@ -17,7 +17,7 @@ bool TranslateLink(std::string link, DescriptiveFileInfo& req)
 	return false;
 }
 
-bool FromEd2k(const std::string& str, DescriptiveFileInfo& req)
+bool FromEd2k(const std::string& str, DownloadRequest& req)
 {
 	if(!LeftMatchNoCase(str, "ed2k://|file|") ) return false;
 	
@@ -29,14 +29,14 @@ bool FromEd2k(const std::string& str, DescriptiveFileInfo& req)
 	
 	if(parts[2].size() != 32) return false;
 	
-	req.name = parts[0];
+	req.base_name = parts[0];
 	req.size = atoll(parts[1].c_str());
 	if(!req.ed2k.Decode(parts[2])) return false;
 	
 	return true;
 }
 
-bool FromMagnet(const std::string& str, DescriptiveFileInfo& req)
+bool FromMagnet(const std::string& str, DownloadRequest& req)
 {
 	std::string lnk = str.substr(8);
 	std::multimap <std::string, std::string> params;
@@ -48,7 +48,7 @@ bool FromMagnet(const std::string& str, DescriptiveFileInfo& req)
 	for(mmit = params.begin(); mmit != params.end(); mmit++) {
 		std::cout << mmit->second << std::endl;
 		std::string par = ToLower(mmit->first);
-		if(par == "dn") req.name = mmit->second;
+		if(par == "dn") req.base_name = mmit->second;
 		else if(par == "xt") {
 			std::string hash = mmit->second.substr(mmit->second.find_last_of(":") + 1);
 			switch(GetHashType(mmit->second)) {
@@ -67,17 +67,20 @@ bool FromMagnet(const std::string& str, DescriptiveFileInfo& req)
 		}
 		else if(par == "xl") 
 			req.size = atoll(mmit->second.c_str());
-		else if(par == "xs" && LeftMatch(mmit->second, "http://")) {
+		else if(par == "xs" && LeftMatch(mmit->second, "http://")) 
+		{
 			req.sources.push_back(mmit->second.substr(7));
-/*			std::string url = mmit->second.substr(7);
+			/*std::string url = mmit->second.substr(7);
 			std::cout << "URL: " << url << std::endl;
 			std::string::size_type sep = url.find("/");
-			if(sep != std::string::npos) {
+			if(sep != std::string::npos) 
+			{
 				address4 addr(url.substr(0, sep));
 				if(!addr.Empty() && LeftMatch(url.substr(sep), "/uri-res/N2R?")) 
 					req.sources[addr] = url.substr(sep);
 			}
 			*/
+			
 		}
 			
 	}

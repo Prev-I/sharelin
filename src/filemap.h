@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Andrey Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -15,95 +15,88 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
 #ifndef FILEMAP_H
 #define FILEMAP_H
 #include "thread.h"
 #include "types.h"
 #include <vector>
+#include <string>
 
-struct file_map_error {};
-struct file_map_empty {};
+#include <iostream>
+#include <set>
+#include <vector>
+#include <assert.h>
+#include "thread.h"
+#include <boost/shared_ptr.hpp>
 
-const uint16 CHUNK_SIZE = 16384;
+typedef unsigned long long int uint64;
+typedef unsigned int uint;
 
-typedef unsigned char ChunkState;
+typedef unsigned char FilePartStatus;
+const FilePartStatus FP_NONE = 		0;
+const FilePartStatus FP_VALID = 		1;
+const FilePartStatus FP_INVALID = 	1 << 1;
+const FilePartStatus FP_ACTIVE = 	1 << 2;
+const FilePartStatus FP_EMPTY	 = 	1 << 3;
+const FilePartStatus FP_FULL = 	1 << 4;
 
-const ChunkState CS_NONE = 		0;
-const ChunkState CS_VALID = 		1;
-const ChunkState CS_INVALID = 	1 << 1;
-const ChunkState CS_ACTIVE = 		1 << 2;
-const ChunkState CS_EMPTY	 = 	1 << 3;
-const ChunkState CS_FULL = 		1 << 4;
-
-struct Chunk {
-	Chunk(uint16 sz = CHUNK_SIZE, ChunkState st = CS_NONE): state(st), size(sz) {}
-	ChunkState state;
-	uint16 size;
+struct FileRange
+{
+	uint64 first_byte;
+	uint64 last_byte;
+	FileRange(): first_byte(0), last_byte(0) {}
+	FileRange(uint64 fb, uint64 lb): first_byte(fb), last_byte(lb) {}
 };
 
-/*class FileMapFragment {
-protected:
-	int cur_chunk;
-	int last_chunk;
-	uint16 last_chunk_size;
+typedef std::vector<FileRange> FileRangeList;
+
+class FileMap
+{
+	//TODO caching of status
 public:
-	FileMapFragment(): cur_chunk(0), total_chunks(0), last_chunk_size(0) {}
-//	bool Empty() {return (first_chunk == last_chunk) && (last_chunk_size == 0); }
-};
-*/
-
-class ChunksTree {
-	int height;
-	int nodes;
-	int bottom;
-	std::vector <ChunkState> tree;
-
-protected:
-	int tiger_height;
-	ChunkState Root();
-	void UpdateNode(int node, int reverse_height  = 0);
-	virtual void OnValidatableChunks(int left, int right) = 0;
 	
+	typedef boost::shared_ptr<FileMap> Ptr;
+	struct Part: FileRange
+	{
+		FilePartStatus status;
+		Part(uint64 fb, uint64 lb, FilePartStatus st): FileRange(fb, lb), status(st) {}
+		Part(): FileRange(0, 0), status(FP_EMPTY) {}
+		uint64 Length() const
+		{
+			return last_byte - first_byte + 1;
+		}
+	};
+	
+	typedef std::set <Part> PartList;
+	
+private:
+	PartList parts_;
+	uint64 versize_;
+	Mutex mx_;
+	
+	void SetRange(uint64 first, uint64 last, FilePartStatus st);
+	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
 public:
-	void Init(int count);
-	void SetState(int nchunk, ChunkState status);
-	bool GetRandomChunk(uint& nchunk);
-	void Print();
-	void Clear();
-	void SetTigerHeight(int n);
-	ChunksTree();
-	int Height();
-};
-
-class FileMap: public ChunksTree {
-	Mutex mx;
-	std::vector <Chunk> chunks;
-	uint64 file_size;
-	void Clear();
-
-protected:
-	void OnValidatableChunks(int left, int right);
-	virtual void RequestValidation(uint64 left, uint64 right) = 0;
-	void UpdateChunk(int nchunk, ChunkState st);
-	void Init();
-	bool Save(const std::string& fname);
-	bool Load(const std::string& fname);
-	void Create(int64 sz);
-	bool RandomEmptyRange(uint& first, uint& last);
-	bool Empty();
-	virtual bool Verified();
-	ChunkState TestChunk(int nchunk);
-	uint16 ChunkSize(int nchunk);
-	bool Has(ChunkState state);
-	void Verify();
-
-
-public:
-	const std::vector<Chunk>& Get() const;
 	FileMap();
-	~FileMap();
-	uint CountChunks(ChunkState mask = 0xFF);
+	void Init(uint64 size);
+	void SetVerificationSize(uint64 sz);
 	
+	void SetValid(uint64 offset, uint64 length, bool valid);
+	void SetPresent(uint64 offset, uint64 length, bool present);
+	bool GetEmptyPart(uint64& offset, uint64& length, uint64 max_length);
+	bool GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, const FileRangeList& ranges);
+	bool AllowEmptyPart(uint64 offset, uint64 length);
+	bool GetForValidation(uint64& offset, uint64& length);
+	PartList Get(FilePartStatus status = 0xFF);
+	void Set(const PartList& ps);
+	uint64 BytesInParts(FilePartStatus s);
+	
+	FilePartStatus Status();
+	void Print();
 };
+
+bool operator< (const FileRange& r1, const FileRange& r2);
 
 #endif //FILEMAP_H
+

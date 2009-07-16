@@ -69,6 +69,7 @@ std::string Hashes::GenericBase32::Encode(const byte* hash, int size)
 	try{
 		CyoEncode::Base32Encode(buf, hash, size);
 	} catch(std::runtime_error) {
+		delete[] buf;
 		return std::string();
 	}
 	while(encoded_len && buf[encoded_len-1] == '=') 

@@ -36,7 +36,9 @@
 #include "telnet.h"
 #include "remoteui.h"
 #include <iostream>
-#include "Discovery.h"
+#include "discovery.h"
+#include "dnsresolver.h"
+#include "identity.hpp"
 
 Settings settings;
 Statistics statistics;
@@ -51,10 +53,8 @@ TrafManager traf_manager;
 UploadManager upload_manager;
 WebUI webui;
 Telnet telnet;
-Discovery ex_caches;
-//UIServer ui_server;
-//RemoteManager remote_manager;
-std::string sharelin_full_name = "Sharelin-0.1.4";
+Discovery discovery;
+DnsResolver dns_resolver;
 
 NodeInfo local_node_info;
 
@@ -163,15 +163,12 @@ int Run()
 	statistics.Enable();
 	
 	local_node_info.guid = GenerateGuid();
-	strncpy((char*)&local_node_info.vendor, "SHLN", 4);
+	local_node_info.vendor = MY_VENDOR_ID;
 	local_node_info.address.ip = settings.net.listen_ip;
 	local_node_info.address.port = settings.net.listen_port;
 	
 	verb.bas << "Starting hub cache" << verb.flush;
 	hub_cache.Start();
-	
-	verb.bas << "Starting discovery services" << verb.flush;
-	ex_caches.Start();
 	
 	verb.bas << "Starting share manager" << verb.flush;
 	share_manager.Start();
@@ -186,7 +183,13 @@ int Run()
 	verb.bas << "Starting gatekeeper" << verb.flush;
 	gatekeeper.Start();
 	
-//	ui_server.Start();
+	verb.bas << "Starting dns resolver" << verb.flush;
+	dns_resolver.Start();
+	
+	verb.bas << "Starting discovery service" << verb.flush;
+	discovery.Start();
+
+	//	ui_server.Start();
 	if(!settings.net.remote_ui_ranges.empty()) {
 		if( settings.net.webui_port ) {
 			verb.bas << "Starting web UI" << verb.flush;
@@ -211,7 +214,6 @@ int Run()
 	while(!shutdown) { 
 		usleep(250 * 1000);
 		net_manager.Tic();
-		ex_caches.Tic();
 		download_manager.Tic();
 		search_manager.Tic();
 		share_manager.Tic();
@@ -221,6 +223,7 @@ int Run()
 		webui.Tic();
 		traf_manager.Tic();
 		telnet.Tic();
+		discovery.Tic();
 	}
 	
 	gatekeeper.Shutdown();

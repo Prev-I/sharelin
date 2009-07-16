@@ -23,9 +23,11 @@
 #include "settings.h"
 #include "netmanager.h"
 #include "verbose.h"
+#include "discovery.h"
 extern Settings settings;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
+extern Discovery discovery;
 
 /*bool HubsCompare(const NodeInfo& h1, const NodeInfo& h2){
 	return h1.Time() > h2.Time();
@@ -121,6 +123,10 @@ void HubCache::Tic()
 	
 	if(period_save.Set())
 		Save();
+	
+	const size_t few_hubs = 50;
+	if(cache.size() < few_hubs)
+		discovery.Gather();
 	
 	int count;
 	

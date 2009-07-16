@@ -23,6 +23,7 @@
 #include <string>
 #include <string.h>
 #include <errno.h>
+#include <vector>
 typedef short int16;
 typedef int int32;
 typedef unsigned char uint8;
@@ -37,6 +38,8 @@ typedef uint32 querykey_t;
 typedef uint32 ID;
 typedef uint32 IP;
 typedef uint64 file_size_t;
+typedef std::vector <byte> ByteVector;
+typedef std::vector<std::string> StrVector;
 
 const ID INVALID_ID = 0;
 

@@ -37,6 +37,9 @@
 #include "ttr.h"
 #include "ed2khash.h"
 #include "md5.h"
+#include "CyoDecode.h"
+#include "CyoEncode.h"
+#include <stdexcept>
 
 extern Settings settings;
 
@@ -153,11 +156,85 @@ std::string AddrToStr(address4 addr){
 	
 }
 
-bool IsIP(const char* s) {
-	unsigned int a, b, c, d;
-	int n = sscanf(s, "%u.%u.%u.%u", &a, &b, &c, &d);
-	return n == 4 && a <= 255 && b <= 255 && c <= 255 && d <= 255;
+std::string URL::Get() const
+{
+	std::stringstream out;
+	if(!proto.empty()) out << proto << "://";
+	out << host;
+	if(port) out << ":" << port;
+	out << "/";
+	if(!uri.empty()) out << uri;
+	if(!query.empty()) out << "?" << query;
+	return out.str();
+}
+
+std::string URL::FormatQuery() const
+{
+	std::stringstream out;
+	out << "/";
+	if(!uri.empty()) out << uri;
+	if(!query.empty()) out << "?" << query;
+	return out.str();
+}
+
+bool URL::FromString(std::string str)
+{
+	Clear();
 	
+	typedef std::string::size_type StrPos; 
+	const StrPos npos = std::string::npos;
+	
+	StrPos i = str.find("://");
+	if(i != npos) 
+	{
+		proto = str.substr(0, i);
+		i += 3;
+	}
+	else i = 0;
+	
+	StrPos pos_slash = str.find("/", i);
+	if(pos_slash == npos)
+	{
+		pos_slash = str.size();
+		str.push_back('/');
+	}
+	StrPos pos_port = str.find(":", i);
+	if(pos_port != npos)
+	{
+		if(pos_port > pos_slash) 
+			return false;
+		host = str.substr(i, pos_port - i);
+		port = atoi(str.substr(pos_port + 1, pos_slash - pos_port - 1).c_str());
+	}
+	else
+		host = str.substr(i, pos_slash - i);
+	
+	if(pos_slash == str.size() - 1)
+		return true;
+	std::string tmp = str.substr(pos_slash + 1);
+	StrPos sep = tmp.find("?");
+	uri = tmp.substr(0, sep);
+	if(sep != npos)
+		query = tmp.substr(sep + 1);
+	
+	uri = DecodeURL(uri);
+	query = DecodeURL(query);
+	return true;
+}
+
+void URL::Clear()
+{
+	proto.clear();
+	port = 0;
+	host.clear();
+	query.clear();
+	uri.clear();
+}
+
+bool IsIP(const std::string& ip) 
+{
+	uint32 n = inet_addr(ip.c_str());
+	return n != INADDR_NONE;
 }
 
 bool FileExists(const std::string& fname){
@@ -257,7 +334,8 @@ void ExtractKeywords(const std::string& str, std::set<std::string>& keywords)
 	if(max_len < 3) keywords.clear();
 }
 
-void SplitStr(const std::string& s, std::vector<std::string>& vec, const std::string& sep){
+void SplitStr(const std::string& s, std::vector<std::string>& vec, const std::string& sep)
+{
 	std::string::size_type w = 0, i;
 	if(s.find(sep) == 0) w = sep.size();
 	if(w >= s.size()) return;
@@ -471,27 +549,6 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-std::string DecodeURL(std::string url)
-{
-	std::string::size_type pos = url.find("%");
-	while(pos != std::string::npos) {
-		if(pos + 3 > url.size()) break;
-		std::string seq = ToLower(url.substr(pos + 1, 2));
-		char ch = 0;
-		HexToBin(seq, (byte*) &ch);
-		url.replace(pos, 3, 1, ch);
-		pos = url.find("%", pos + 1);
-	}
-	
-	pos = url.find("+");
-	while(pos != std::string::npos) {
-		url.replace(pos, 1, " ");
-		pos = url.find("+", pos + 1);
-	}
-	
-	return url;
-}
-
 void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp)
 {
 	if(urn.PayloadSize() < 16) G2Packet::BadPacket();
@@ -536,7 +593,42 @@ bool ExtractParams(const std::string& str, std::multimap<std::string, std::strin
 	return true;
 }
 
-bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate) 
+std::string EncodeURL(const std::string& str)
+{
+//	std::cout << "ENCODE: " << str << std::endl;
+	std::stringstream out;
+	const std::string digits = "0123456789ABCDEF";
+	for(size_t i = 0; i < str.size(); ++i)
+	{
+		const char c = str[i];
+		if(str[i] == ' ') out << '+';
+		else if (isalnum(c) || strchr("-_.!~*'()", c)) out << c;
+		else out << "%" << digits[(c >> 4) & 0x0F] << digits[c & 0x0F];
+	}
+//	std::cout << "ENCODED: " << out.str() << std::endl;
+	return out.str();
+}
+
+std::string DecodeURL(const std::string& str)
+{
+	std::stringstream in(str);
+	std::stringstream out;
+	char c;
+	while(in >> c)
+	{
+		if(c == '+') out << ' ';
+		else if(c == '%')
+		{
+			char a, b;
+			if(in >> a >> b)
+				out << char((HexToByte(a) << 4) | HexToByte(b));
+		}
+		else out << c;
+	}
+	return out.str();
+}
+
+bool HashFile(const char* fname, uint64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate) 
 {
 	const int buf_size = 1024;
 	//uint delay = 0;
@@ -607,94 +699,54 @@ std::string RelativeName(const std::string& filename)
 	return pos == std::string::npos ? filename : filename.substr( pos + 1 );
 }
 
-/**
-    Parses URL into URL struct. 
-    Accepts only http:// URLs. Does not support usernames & passwords.
-    sURL: An URL to parse
-    pURL: URL struct to fill
-    
-    Returns true if URL was successfully parsed, false otherwise.
-*/
-
-bool ParseURL(std::string sURL, URL* pURL)
+bool Base64ToBytes(std::string encoded, ByteVector& decoded)
 {
-	if( sURL.compare(0, 7, "http://") != 0 ) // we accept only http (no support for https yet)
-	    return false;
+	while((encoded.size() * 6) % 8) 
+		encoded.push_back('=');
 	
-	pURL->sProto = "http";
-	
-	std::string sHost;
-	int pos = sURL.find("/", 8);
-	if( pos == -1 )		// hmm, maybe URL like this http://host.com (without trailing slash), we reject them
-	    return false;
-	    
-	sHost = sURL.substr(7, pos - 7);
-	
-	int ppos = sHost.find(":", 0);
-	int port = 80; // for http
-	
-	if( ppos > 0 )
+	int decoded_len;
+	try 
 	{
-	    port = atoi(sHost.substr(ppos + 1).c_str());
-	    sHost = sHost.substr(0, ppos);
+		decoded_len = CyoDecode::Base64DecodeGetLength(encoded.size());
+	} 
+	catch(std::runtime_error) 
+	{
+		return false;
 	}
 	
-	pURL->sHost = sHost;
-	pURL->nPort = port;
-	
-	std::string sURI = sURL.substr(pos);
-	pURL->sURI = sURI;
-	
-	int qpos = sURI.find("?", 0);
-	pURL->sQuery = "";
-	
-	if( qpos > 0 )
+	decoded.resize(decoded_len);
+	try 
 	{
-	    pURL->sQuery = sURI.substr(qpos + 1);
-	    pURL->sURI = sURI.substr(0, qpos);
+		CyoDecode::Base64Decode(&decoded[0], encoded.c_str(), encoded.size());
+	} 
+	catch(std::runtime_error) 
+	{
+		return false;
 	}
 	
 	return true;
 }
 
-int UrlEncode(const char *source, char *dest, unsigned max)  
+std::string BytesToBase64(const ByteVector& decoded)
 {
-  static const char *digits = "0123456789ABCDEF";
-  unsigned char ch;
-  unsigned len = 0;
-  char *start = dest;
-
-  while (len < max - 4 && *source)
-  {
-    ch = (unsigned char)*source;
-    if (*source == ' ') {
-      *dest++ = '+';
-    }
-    else if (isalnum(ch) || strchr("-_.!~*'()", ch)) {
-      *dest++ = *source;
-    }
-    else {
-      *dest++ = '%';
-      *dest++ = digits[(ch >> 4) & 0x0F];
-      *dest++ = digits[       ch & 0x0F];
-    }  
-    source++;
-  }
-  *dest = 0;
-  return start - dest;
-}
-
-std::string UrlEncodeString(const std::string & decoded) 
-{
-  const char * sz_decoded = decoded.c_str();
-  size_t needed_length = decoded.length() * 3 + 3;
-  char stackalloc[64];
-  char * buf = needed_length > sizeof(stackalloc)/sizeof(*stackalloc) ?
-    (char *)malloc(needed_length) : stackalloc;
-  UrlEncode(decoded.c_str(), buf, needed_length);
-  std::string result(buf);
-  if (buf != stackalloc) {
-    free(buf);
-  }
-  return result;
+	int encoded_len = CyoEncode::Base64EncodeGetLength(decoded.size());
+	char* buf = new char[encoded_len];
+	
+	try
+	{
+		CyoEncode::Base64Encode(buf, &decoded[0], decoded.size());
+	} 
+	catch(std::runtime_error) 
+	{
+		delete[] buf;
+		return std::string();
+	}
+	
+	while(encoded_len && buf[encoded_len-1] == '=') 
+		--encoded_len;
+	
+	assert(encoded_len > 0);
+	std::string str(buf, encoded_len);
+	delete[] buf;
+	return str;
 }

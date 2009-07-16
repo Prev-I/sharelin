@@ -250,17 +250,13 @@ void SharedCache::Save()
 	
 	for(i = cache.begin(); i != cache.end(); i++)
 	{
+		if(i->partial)
+			continue;
+		
 		TiXmlElement file( "file" );
 		
 		file.SetAttribute("name", i->name);
 		file.SetAttribute("id", ToString(i->id));
-		
-		if(i->partial) 
-			file.SetAttribute("partial", "yes");
-		
-		if(i->paused) 
-			file.SetAttribute("paused", "yes");
-	
 		
 		TiXmlElement size( "size" );
 		size.InsertEndChild( TiXmlText( ToString( i->size ) ) );
@@ -304,27 +300,6 @@ void SharedCache::Save()
 			TiXmlElement ed2k( "ed2k" );
 			ed2k.InsertEndChild( TiXmlText( i->ed2k.Encode() ) );
 			file.InsertEndChild(ed2k);
-		}
-		
-		if( !i->actual_name.empty() )
-		{
-			TiXmlElement actual( "actual" );
-			actual.InsertEndChild( TiXmlText( i->actual_name ) );
-			file.InsertEndChild(actual);
-		}
-		
-		for(std::set<std::string>::iterator iname = i->known_names.begin(); iname != i->known_names.end(); ++iname)
-		{
-			TiXmlElement kname("kname");
-			kname.InsertEndChild(TiXmlText(*iname));
-			file.InsertEndChild(kname);
-		}
-		
-		for(uint n = 0; n < i->sources.size(); ++n)
-		{
-			TiXmlElement source("source");
-			source.InsertEndChild(TiXmlText(i->sources[n]));
-			file.InsertEndChild(source);
 		}
 		
 		xml_cache.InsertEndChild(file);
@@ -378,12 +353,6 @@ void SharedCache::Load()
 			const char* id = p->Attribute("id");
 			if(id) fi.id = atoi(id);
 			
-			const char* partial = p->Attribute("partial");
-			fi.partial = (partial && strlen(partial) == 3 && strcmp(partial, "yes") == 0);
-			
-			const char* paused = p->Attribute("paused");
-			fi.paused = (paused && strlen(paused) == 3 && strcmp(paused, "yes") == 0);
-			
 			for( TiXmlNode* p_child = p->FirstChild(); p_child; p_child = p_child->NextSibling() ) 
 			{
 				if( TiXmlElement* p_el = p_child->ToElement() ) 
@@ -398,9 +367,6 @@ void SharedCache::Load()
 					if( p_child->ValueStr() == "ttr" ) fi.ttr.Decode( val );
 					if( p_child->ValueStr() == "md5" ) fi.md5.Decode( val );
 					if( p_child->ValueStr() == "ed2k" ) fi.ed2k.Decode( val );
-					if( p_child->ValueStr() == "kname" ) fi.known_names.insert( val );
-					if( p_child->ValueStr() == "source" ) fi.sources.push_back( val );
-					if( p_child->ValueStr() == "actual" ) fi.actual_name = val;
 				}
 			}
 			

@@ -21,8 +21,6 @@
 #include <unistd.h>
 #include <iostream>
 #include <string>
-#include <fcntl.h>
-#include <sys/stat.h>
 #include <errno.h>
 #include "settings.h"
 #include "downloader.h"
@@ -34,111 +32,249 @@
 #include "trafmanager.h"
 #include "downloadmanager.h"
 #include "ttr.h"
-#include "partialfile.h"
 #include "tigertree.h"
 #include <fstream>
 #include "filemap.h"
 #include "searchmanager.h"
+#include <boost/algorithm/string.hpp>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include "dlthread.h"
 
 extern Settings settings;
 extern TrafManager traf_manager;
 extern SearchManager search_manager;
 extern ShareManager share_manager;
+extern DownloadManager download_manager;
 
 const time_t SEARCH_DURATION = 3 * 60;
 const time_t SEARCH_INTERVAL = 3 * 60;
 const time_t PERIOD_SOURCES = 10;
-const time_t PERIOD_UPDATE = 30;
+const time_t PERIOD_SAVE = 30;
 const int MAX_FAILURES = 3;
+
+static DLThread dlthread;
+
+bool CreateFile(const std::string& name)
+{
+	int fd = open(name.c_str(), O_CREAT | O_RDWR);
+	if(fd < 0) return false;
+
+	if(fchmod(fd, S_IRUSR | S_IWUSR) == -1) {
+		close(fd);
+		unlink(name.c_str());
+		return false;
+	}
+	return true;
+}
 
 void Download::SetHostMaxDownloaders(const address4& addr, int max)
 {
-	MLock lock(mx_data);
+	MLock lock(mx_data_);
 	sources_[addr].max_downloads = max;
 }
 
 Download::~Download()
 {
-	if(p_file) p_file->Close();
-
-	assert(downloaders.empty());
+	assert(downloaders_.empty());
 	StopSearch();
 }
 
-Download::Download(DownloadManager* p_dm)
+Download::Download(const std::string& name)
 {
-	p_downloadmgr = p_dm;
-	id = GenID();
-	time_search = 0;
-	time_update = 0;
-	time_sources = 0;
-	p_file = new PartialFile;
-	SetStatus(INIT);
+	file_name_ = settings.general.incomplete_folder + "/" + name;
+	inf_name_ = settings.general.incomplete_folder + "/inf/" + name + ".inf";
+	std::string uri = name;
+	boost::replace_first(uri, "_", ":");
+	default_uri_ = "/uri-res/N2R?urn:" + uri;
+	time_search_ = 0;
+	thread_jobs_ = 0;
+	time_save_ = 0;
+	time_sources_ = 0;
+	file_size_ = 0;
+	file_.reset(new AsyncFile);
+	active_ = true;
+	status_ = TRANSFER;
+	file_map_ = FileMap::Ptr(new FileMap);
+	tiger_.reset(new TigerTree);
 }
 
-bool Download::Create(const DescriptiveFileInfo& rq)
+void Download::SetFileSize(uint64 size)
 {
-	/*
-	Temporary here we will construct SharedFile and add it to sharemanager. 
-	In future it will be done in DownloadManager along with actual file creating.
-	*/
-	myfile_ = SharedFile(rq);
-	myfile_.partial = true;
-	
-	//base_name = rq.base_name;
-	for(int i = 0; i < rq.sources.size(); ++i)
-		AddSource(rq.sources[i]);
-	
-	//Selecting name
-	myfile_.actual_name = settings.general.incomplete_folder + "/";
-	if(!myfile_.sha1.Empty()) myfile_.actual_name += "sha1_" + myfile_.sha1.Encode();
-	else if(!myfile_.ttr.Empty()) myfile_.actual_name += "ttr_" + myfile_.ttr.Encode();
-	else if(!myfile_.ed2k.Empty()) myfile_.actual_name += "ed2k_" + myfile_.ed2k.Encode();
-	else if(!myfile_.md5.Empty()) myfile_.actual_name += "md5_" + myfile_.md5.Encode();
-	else return false;
-	
-	if(myfile_.name.empty()) myfile_.name = RelativeName(myfile_.actual_name);
-	
-	//assert(rq.size);
-	std::cout << myfile_.name << std::endl;
-	std::cout << myfile_.actual_name << std::endl;
-	std::cout << myfile_.size << std::endl;
-	if(p_file->Create(myfile_.actual_name, myfile_.size))
+	if(file_size_ || size == 0) 
+		return;
+
+	byte b = 0;
+	if(file_->Write(&b, size - 1, 1) <= 0) 
 	{
-		share_manager.Add(myfile_);
-		share_manager.Save();
-		return true;
+		status_ = ERROR;
+		file_->Close();
+		return;
 	}
-	else return false;
-}
+	file_size_ = size;
 	
-std::string Download::MapFileName()
-{
-	return settings.general.incomplete_folder + "/inf/" + RelativeName(myfile_.actual_name) + ".map";
+	file_map_->Init(file_size_);
 }
 
-std::string Download::TigerFileName()
+bool Download::Create(const DownloadRequest& rq)
 {
-	return settings.general.incomplete_folder + "/inf/" + RelativeName(myfile_.actual_name) + ".tt";
-}
-
-bool Download::Load(const SharedFile& f)
-{
-	myfile_ = f;
-	
-	if(!p_file->Open(myfile_.actual_name, AF_READ | AF_WRITE)) {
-		SetStatus(ERROR);
+	if(!file_->Open(file_name_, AF_CREATE | AF_READ | AF_WRITE))
+	{
+		verb.bas << "Can't create partial file: " << file_name_ << verb.flush;
+		status_ = ERROR;
 		return false;
 	}
 	
-	for(int i = 0; i < myfile_.sources.size(); ++i)
-		AddSource(myfile_.sources[i]);
+	std::cout << rq.size << std::endl;
+	SetFileSize(rq.size);
 	
-	if(myfile_.paused) status = PAUSE;
+	sha1_ = rq.sha1;
+	ttr_ = rq.ttr;
+	md5_ = rq.md5;
+	ed2k_ = rq.ed2k;
 	
+	base_name_ = rq.base_name;
+	
+	for(size_t i = 0; i < rq.sources.size(); ++i)
+		AddSource(rq.sources[i]);
+	
+	Save();
 	return true;
 }
+	
+void Download::OnFileContent(const byte* buf, uint64 offset, uint64 length, uint64 total)
+{
+	MLock lock(mx_file_);
+	if(file_->Write(buf, offset, length) <= 0)
+		status_ = ERROR;
+}
 
+void Download::OnTigerTree(const byte* buf, uint64 length)
+{
+	MLock lock(mx_data_);
+	if(tiger_->Empty() && file_size_)
+	{
+		ByteVector v;
+		v.reserve(length);
+		std::copy(buf, buf + length, std::back_inserter(v));
+		tiger_->FromBytes(v, file_size_);
+		if(!tiger_->Empty())
+			file_map_->SetVerificationSize(tiger_->MinimalRange());
+	}
+}
+
+bool Download::NeedTigerTree()
+{
+	MLock lock(mx_data_);
+	return tiger_->Empty();
+}
+
+void Download::Load()
+{
+	if(!file_->Open(file_name_, AF_READ | AF_WRITE))
+	{
+		verb.bas << "Can't open file: " << file_name_ << verb.flush;
+		status_ = ERROR;
+		return;
+	}
+	
+	file_size_ = file_->Size();
+	
+	std::ifstream f(inf_name_.c_str());
+	if(!f.good())
+	{
+		verb.bas << "Can't open file: " << inf_name_ << verb.flush;
+		return;
+	}
+	
+	while(f)
+	{
+		std::string line;
+		getline(f, line);
+		std::string::size_type sep = line.find(":");
+		if(sep == std::string::npos)
+			continue;
+		std::string param = boost::trim_copy(line.substr(0, sep));
+		std::string value = boost::trim_copy(line.substr(sep + 1));
+		if(param == "sha1") sha1_.Decode(value);
+		else if(param == "md5") md5_.Decode(value);
+		else if(param == "ed2k") ed2k_.Decode(value);
+		else if(param == "ttr") ttr_.Decode(value);
+		else if(param == "paused") active_ = value != "true";
+		else if(param == "name") names_.insert(value);
+		else if(param == "source") AddSource(value);
+		else if(param == "basename") base_name_ = value;
+		else if(param == "map")
+		{
+			FileMap::PartList parts;
+			std::stringstream s(value);
+			FileMap::Part p;
+			uint num;
+			while(s >> p.first_byte >> p.last_byte >> num)
+			{
+				p.status = num;
+				parts.insert(p);
+			}
+			file_map_->Set(parts);
+		}
+		else if(param == "tigertree") 
+		{
+			ByteVector raw;
+			if(Base64ToBytes(value, raw) && file_size_)
+				tiger_->FromBytes(raw, file_size_);
+			if(!tiger_->Empty())
+				file_map_->SetVerificationSize(tiger_->MinimalRange());
+		}
+	}
+	f.close();
+}
+
+bool Download::Save()
+{
+	MLock lock(mx_data_);
+	std::ofstream f(inf_name_.c_str());
+	if(!f.good()) return false;
+	if(!active_) f << "paused: true" << std::endl;
+	if(!sha1_.Empty()) f << "sha1:" << sha1_.Encode() << std::endl;
+	if(!md5_.Empty()) f << "md5:" << md5_.Encode() << std::endl;
+	if(!ttr_.Empty()) f << "ttr:" << ttr_.Encode() << std::endl;
+	if(!ed2k_.Empty()) f << "ed2k:" << ed2k_.Encode() << std::endl;
+ 
+	if(!base_name_.empty())
+		f << "base_name:" << base_name_ << std::endl;
+ 
+	for(Names::iterator i = names_.begin(); i != names_.end(); ++i)
+		f << "name:" << *i << std::endl;
+
+	for(std::map<address4, SourceHost>::iterator i = sources_.begin(); i != sources_.end(); i++)
+	{
+		f << "src:" << AddrToStr(i->first);
+		if(!i->second.uri.empty())
+			f << i->second.uri;
+		f << std::endl;
+	}
+ 
+	ByteVector bytes;
+	
+	tiger_->ToBytes(bytes);
+	f << "tigertree: " << BytesToBase64(bytes) << std::endl;
+	
+	FileMap::PartList parts = file_map_->Get();
+	f << "map:";
+	for(FileMap::PartList::iterator i = parts.begin(); i != parts.end(); ++i)
+	{
+		FilePartStatus st = i->status;
+		if(st == FP_ACTIVE) st = FP_EMPTY;
+		f << " " << i->first_byte << " " << i->last_byte << " " << uint(st);
+	}
+	f << std::endl;
+	
+	f.close();
+ 
+	return true;
+}
+ 
 void Download::AddSource(const std::string& addr)
 {
 	SourceHost sh;
@@ -162,58 +298,36 @@ void Download::AddSource(const address4& addr, const GUID& g, const std::vector<
 	AddSource(sh);
 }
 
-void Download::Start()
-{
-	verb.bas << "Starting download of: " + myfile_.name << verb.flush;
-	verb.bas << "Names: " << ToString(myfile_.known_names.size()) << verb.flush;
-	verb.bas << "Sources: " << ToString(sources_.size()) << verb.flush;
-	search_active = false;
-	if(status == INIT || status == PAUSE) 
-		SetStatus( p_file->Size() ? ACTIVE : GATHER );
-	myfile_.paused = false;
-	UpdateShareManager();
-}
-
-bool Download::Paused() const
-{
-	return status == PAUSE;
-}
-
-Download::SourceHost::SourceHost()
-{
-	max_downloads = 1;
-	downloads = 0;
-	banned = false;
-	try_after = 0;
-	failures = 0;
-}
-
 void Download::ConnectSources()
 {
 	int count = 0;
 	std::map<address4, SourceHost>::iterator i;
-	MLock lock(mx_data);
-	for(i = sources_.begin(); i != sources_.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedDownloaders() && count < 15;) {
+	MLock lock(mx_data_);
+	for(i = sources_.begin(); i != sources_.end() && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedSources() && count < 15;) 
+	{
 		//FIXME make nice multiple connections
-		if(i->second.try_after < uint(time(0)) && !i->second.banned && i->second.downloads < 1 + 0*i->second.max_downloads) {
+		if(i->second.try_after < uint(time(0)) && i->second.downloads < 1 + 0*i->second.max_downloads)
+		{
 			i->second.downloads++;
 			i->second.try_after = time(0) + 5 * 60;
 			
-			MLock lock_net(mx_net);
-			downloaders.push_back(new Downloader(this, i->first));
+			MLock lock_net(mx_net_);
+			Downloader* p = new Downloader(this, i->first, i->second.uri.empty() ? default_uri_ : i->second.uri);
+			p->Connect();
+			downloaders_.push_back(p);
 			
-			count++;
-			if(i->second.downloads >= i->second.max_downloads) i++;
+			++count;
+			if(i->second.downloads >= i->second.max_downloads) ++i;
 			
 		}
-		else i++;
+		else ++i;
 	}
 	verb.dev << ToString(count) << " downloader(s) created" << verb.flush;
 }
 
 void Download::AddSource(const SourceHost& src)
 {
-	MLock lock(mx_data);
+	MLock lock(mx_data_);
 	std::map<address4, SourceHost>::iterator i = sources_.find(src.address);
 	if(i == sources_.end()) 
 		sources_[src.address] = src;
@@ -224,14 +338,6 @@ void Download::AddSource(const SourceHost& src)
 	
 }
 
-void Download::UpdateShareManager()
-{
-	myfile_.sources.clear();
-	for(Sources::iterator i = sources_.begin(); i != sources_.end(); i++)
-		myfile_.sources.push_back( AddrToStr(i->first) + i->second.uri );
-	share_manager.Update(myfile_);
-}
-
 void Download::DetachDownloader(Downloader* p)
 {
 	if( p->CloseReason() == Downloader::NOFILE || sources_[p->Address()].failures >= MAX_FAILURES) 
@@ -239,52 +345,52 @@ void Download::DetachDownloader(Downloader* p)
 	else {
 		assert(sources_[p->Address()].downloads > 0);
 		sources_[p->Address()].downloads--;
-		sources_[p->Address()].try_after = time(0) + (p->retry_after ? p->retry_after : 180);
-		if(p->retry_after) verb.adv << AddrToStr(p->Address()) << " will retry download in " << p->retry_after << verb.flush;
+		sources_[p->Address()].try_after = time(0) + (p->retry_after_ ? p->retry_after_ : 180);
+		if(p->retry_after_) verb.adv << AddrToStr(p->Address()) << " will retry download in " << p->retry_after_ << verb.flush;
 	}
-	//delete(p);
+}
+
+bool Download::Active()
+{
+	return active_;
 }
 
 void Download::OnSearchResult(const SearchResult& result)
 {
-	if(status != GATHER && status != ACTIVE) return;
+	if(status_ != TRANSFER || !active_) 
+		return;
 	
 	AddSource(result.sender_address, result.sender_guid, result.hubs);
 	
 	if(!result.hit.dn.empty()) AddName(result.hit.dn);
-	mx_data.Lock();
-	if(myfile_.sha1.Empty()) myfile_.sha1 = result.hit.sha1;
-	if(myfile_.ttr.Empty()) myfile_.ttr = result.hit.ttr;
-	if(myfile_.md5.Empty()) myfile_.md5 = result.hit.md5;
-	if(myfile_.ed2k.Empty()) myfile_.ed2k = result.hit.ed2k;
+	mx_data_.Lock();
+	if(sha1_.Empty()) sha1_ = result.hit.sha1;
+	if(ttr_.Empty()) ttr_ = result.hit.ttr;
+	if(md5_.Empty()) md5_ = result.hit.md5;
+	if(ed2k_.Empty()) ed2k_ = result.hit.ed2k;
 	
-	if(!myfile_.sha1.Empty() && !myfile_.ttr.Empty() && myfile_.bp.Empty())
-		myfile_.bp = Hashes::ComposeBP(myfile_.sha1, myfile_.ttr);
-	mx_data.Unlock();
+	mx_data_.Unlock();
 	
-	if(p_file->Size() == 0 && result.hit.size) {
-		verb.adv << "Got file size" << verb.flush;
-		p_file->SetSize(result.hit.size);
-		status = ACTIVE;
-		
-	}
-}
-
-bool Download::NeedDownloaders()
-{
-	return status == ACTIVE && (p_file->NeedDownloaders() || (p_file->NeedTigerTree() && tiger_downloaders < 5));
+	if(file_size_ == 0 && result.hit.size) 
+		SetFileSize(result.hit.size);
 }
 
 void Download::UpdateDownloaders() 
 {
 	std::vector<Downloader*>::iterator i;
 
-	for(i = downloaders.begin(); i != downloaders.end(); i++) 
+	for(i = downloaders_.begin(); i != downloaders_.end(); i++) 
 		(*i)->Tic();
 
-	for(i = downloaders.begin(); i != downloaders.end();) {
-		if((*i)->IsClosed()) {
-			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) {
+	for(i = downloaders_.begin(); i != downloaders_.end();) 
+	{
+		for(std::vector<Downloader*>::iterator j = downloaders_.begin(); j != downloaders_.end(); ++j)
+			if(i != j && (*i)->status_== Downloader::TRANSFER && (*j)->status_ == Downloader::TRANSFER && (*i)->task_==Downloader::FILE && (*j)->task_==Downloader::FILE)
+				assert((*i)->offset_ + (*i)->length_ - 1 < (*j)->offset_ || (*i)->offset_ > (*j)->offset_ + (*j)->length_ - 1);
+		if((*i)->IsClosed()) 
+		{
+			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) 
+			{
 				//let's push it
 				assert(sources_.find((*i)->Address()) != sources_.end());
 				SourceHost& src = sources_[(*i)->Address()];
@@ -292,32 +398,36 @@ void Download::UpdateDownloaders()
 				if(!src.hubs.empty() && src.failures < MAX_FAILURES) {
 					verb.adv << "Failed to connect to " << AddrToStr(src.address) <<
 							" to download file. Pushing." << verb.flush;
-					p_downloadmgr->RequestPush(src.guid, *src.hubs.begin());
+					download_manager.RequestPush(src.guid, *src.hubs.begin());
 				}
-			} else {
+			}
+			else 
+			{
 				sources_[(*i)->Address()].failures = 0;
 			}
 			
 			verb.dev << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 			
-			mx_data.Lock();
+			mx_data_.Lock();
 			DetachDownloader(*i);
-			mx_data.Unlock();
+			mx_data_.Unlock();
 			
 			delete *i;
 			//KillDownloader(*i);
-			i = downloaders.erase(i);
+			i = downloaders_.erase(i);
 		}
-		else if((*i)->IsQueued() && !NeedDownloaders()) {
-			mx_data.Lock();
+		else if((*i)->queued_ && !NeedSources()) 
+		{
+			mx_data_.Lock();
 			DetachDownloader(*i);
-			mx_data.Unlock();
+			mx_data_.Unlock();
 			delete *i;
-			i = downloaders.erase(i);
+			i = downloaders_.erase(i);
 		}
 		else i++;
 	}
 		
+	/*
 	//Distribute tasks
 	for(i = downloaders.begin(); i != downloaders.end(); i++) {
 		if( (*i)->Status() != Downloader::IDLE ) continue; //Only for idle downloaders
@@ -326,8 +436,8 @@ void Download::UpdateDownloaders()
 		
 		bool task = false; //No task
 		
-		dl.sha1 = myfile_.sha1;
-		dl.ttr = myfile_.ttr;
+		dl.sha1 = info_.sha1;
+		dl.ttr = info_.ttr;
 	
 		if(p_file->NeedTigerTree() && dl.HasTiger()) {
 			dl.task = Downloader::TIGER;
@@ -338,10 +448,10 @@ void Download::UpdateDownloaders()
 				dl.file_uri = sources_[dl.Address()].uri;
 				mx_data.Unlock();
 				if(dl.file_uri.empty()) {
-					if(!myfile_.sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + myfile_.sha1.Encode();
-					else if(!myfile_.ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + myfile_.ttr.Encode();
-					else if(!myfile_.md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + myfile_.md5.Encode();
-					else if(!myfile_.ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + myfile_.ed2k.Encode();
+					if(!info_.sha1.Empty()) dl.file_uri = "/uri-res/N2R?urn:sha1:" + info_.sha1.Encode();
+					else if(!info_.ttr.Empty()) dl.file_uri = "/uri-res/N2R?urn:ttr:" + info_.ttr.Encode();
+					else if(!info_.md5.Empty()) dl.file_uri = "/uri-res/N2R?urn:md5:" + info_.md5.Encode();
+					else if(!info_.ed2k.Empty()) dl.file_uri = "/uri-res/N2R?urn:ed2k:" + info_.ed2k.Encode();
 				}
 			}
 				
@@ -352,97 +462,103 @@ void Download::UpdateDownloaders()
 	
 		if(task) dl.BeginRequest();
 		else dl.Close();	
-	}	
+	}
+	*/	
 }
 
 void Download::Tic()
 {
-	switch ( status ) {
-		case GATHER: 
-			DoSearch();	
-			break;
-		case ACTIVE: {
-			if( p_file->Consistency() == PartialFile::INCOMPLETE ) {
+	mx_data_.Lock();
+	if(!active_ || status_ == DONE || status_ == ERROR || status_ == CANCELED)
+	{
+		mx_data_.Unlock();
+		return;
+	}
+	mx_data_.Unlock();
+	
+	switch ( status_ ) 
+	{
+		case TRANSFER: 
+		{
+			FilePartStatus st = file_map_->Status();
+			if( st & (FP_EMPTY | FP_ACTIVE | FP_INVALID) ) 
+			{
 				DoSearch();
 					
-				if( Since(time_sources) > PERIOD_SOURCES ) {
-					time_sources = time(0);
+				if( Since(time_sources_) > PERIOD_SOURCES ) 
+				{
+					time_sources_ = time(0);
 					ConnectSources();
 				}
 					
-				if(Since(time_update) > PERIOD_UPDATE) 
+				if(Since(time_save_) > PERIOD_SAVE) 
 				{
-					time_update = time(0);
-					UpdateShareManager();
+					time_save_ = time(0);
+					Save();
 				}
 					
 				UpdateDownloaders();
 			}
-			else if ( !p_file->Busy() ) {
-				search_manager.Detach(this); 
+			
+			mx_data_.Lock();
+			if(st & FP_FULL && st != FP_FULL && !tiger_->Empty())
+				dlthread.RequestTigerTreeValidation(this);
+			mx_data_.Unlock();
+			
+			if(thread_jobs_ == 0 && (st == FP_FULL || st == FP_VALID))
+			{
 				TerminateAllDownloaders();
-				
-				switch( p_file->Consistency() ) {
-					case PartialFile::VALID:
-					case PartialFile::INVALID:
-						SetStatus(MOVE);
-						DoMove();
-						break;
-					case PartialFile::UNKNOWN:
-						SetStatus(HASH);
-						p_file->Validate(myfile_.sha1, myfile_.ttr, myfile_.md5, myfile_.ed2k);
-						break;
+				if(st == FP_FULL)
+				{
+					status_ = HASH;
+					dlthread.RequestHashValidation(this, sha1_, ttr_, md5_, ed2k_);
+				}
+				else if(st == FP_VALID)
+				{
+					integrity_ = VALID;
+					status_ = MOVE;
+					DoFileMove();
 				}
 			}
+
 		}
 		break;
 		
 		case MOVE: {
-			if( !p_file->Moving() ) {
-				share_manager.Remove(myfile_.id); //temporary
-				share_manager.Save();
-				if(FileExists(DownloadInfoName(RelativeName(myfile_.actual_name)) + ".tt"))
-					unlink((DownloadInfoName(RelativeName(myfile_.actual_name)) + ".tt").c_str());
-				if(FileExists(DownloadInfoName(RelativeName(myfile_.actual_name)) + ".map"))
-					unlink((DownloadInfoName(RelativeName(myfile_.actual_name)) + ".map").c_str());
-				p_downloadmgr->AddCompleted(move_name);
-				SetStatus(DONE);
+			if(thread_jobs_ == 0) 
+			{
+				unlink(inf_name_.c_str());
+				status_ = DONE;
 			}
 		}
 		break;
 		
 		case HASH:
-			if( !p_file->Busy() ) {
-				SetStatus(MOVE);
-				DoMove();
+			if(thread_jobs_ == 0) {
+				status_ = MOVE;
+				DoFileMove();
 			}
 			break;
 		
-		case PAUSE: break;
-		case INIT: break;
 		case ERROR: break;
 		case DONE: break;
+		case CANCELED: break;
 	}
 	
 }
 
-void Download::DoMove()
+void Download::DoFileMove()
 {
-	move_name = GetName();
-	if(p_file->Consistency() == PartialFile::INVALID) move_name.insert(0, "CORRUPTED_");
-	p_file->Move(settings.general.complete_folder + "/" + move_name);
-}
-
-void Download::SetStatus(status_t s)
-{
-	status = s;
+	std::string move_name = GetName();
+	if(integrity_ != VALID) move_name.insert(0, "CORRUPTED_");
+	dlthread.RequestMove(this, settings.general.complete_folder + "/" + move_name);
 }
 
 bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 {
-	if( !NeedDownloaders() ) return false;
+	if( NeedSources() ) return false;
 	
-	MLock lock(mx_data);
+	MLock lock(mx_data_);
 	
 	std::map<address4, SourceHost>::iterator i = sources_.begin();
 	
@@ -452,14 +568,15 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		if(i->second.downloads < i->second.max_downloads && 
 		  traf_manager.AllowDownload() && 
 		  Downloader::Count() < settings.net.max_downloads &&
-		  NeedDownloaders()) 
+		  NeedSources()) 
 		{
 			verb.adv << "Connected to " << AddrToStr(i->first) << " indirectly. IP: " <<
 					IpToStr(p_askt->GetHostIp()) << verb.flush;
 			i->second.downloads++;
-			Downloader* p = new Downloader(this, i->first, p_askt);
-			MLock lock_net(mx_net);
-			downloaders.push_back(p);
+			Downloader* p = new Downloader(this, i->first, i->second.uri.empty() ? default_uri_ : i->second.uri);
+			p->Assign(p_askt);
+			MLock lock_net(mx_net_);
+			downloaders_.push_back(p);
 			lock.Unlock();
 		}
 		return true; //Handled anyway
@@ -471,207 +588,147 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 	
 }
 
-void Download::GetDownloadersInfo(std::vector<DownloaderInfo>& vec)
-{
-	MLock lock(mx_net);
-	
-	for(std::vector<Downloader*>::iterator i = downloaders.begin(); i != downloaders.end(); i++){
-		DownloaderInfo inf = (*i)->GetInfo();
-		inf.file_name = GetName();
-		vec.push_back(inf);
-	}
-}
 
-bool Download::IsComplete()
+Download::StatusType Download::Status()
 {
-	return status == DONE;
+	return status_;
 }
-
-void Download::OnTiger(Downloader* p_dl, const byte* p_buf, int len)
-{
-	if( status != ACTIVE || !p_file->NeedTigerTree() ) return;
-	
-	if(len % 24) return; //bad len;
-	
-	int height = 1;
-	int nodes = 1;
-	int pwr = 1;
-	while(nodes < len / 24) {
-		height ++;
-		pwr *= 2;
-		nodes += pwr;
-	}
-	
-	verb.dev << "Got tiger tree. Nodes:" << ToString(len/24) << " c_height:" << ToString(height) << " c_nodes:" << ToString(nodes) << verb.flush;
-	
-	//assert(Size() > 0);
-	
-	TigerTree tiger;
-	tiger.Create(p_file->Size(), height);
-	tiger.Set(p_buf, len);
-	PrintHex(myfile_.ttr.Get(), 24); std::cout << std::endl;
-	PrintHex(p_buf, 24); 
-	std::cout << tiger.Validate() << std::endl;
-	assert(myfile_.ttr.Empty() == false);
-	if(memcmp(p_buf, myfile_.ttr.Get(), 24) || !tiger.Validate()) {
-		verb.fix << "Tiger tree is invalid" << verb.flush;
-		//tiger_tree.Clear();
-		return;
-	}
-	verb.dev << "Tiger tree is valid" << verb.flush;
-	PrintHex(myfile_.ttr.Get(), 24);
-	p_file->SetTigerTree(tiger);
-}
-
 
 bool Download::Cancel()
 {
-	if(status == MOVE) 
+	if(status_ == MOVE || status_ == HASH) 
 		return false;
 	
-	share_manager.Remove(myfile_.id);
-	share_manager.Save();
-	
-	MLock lock(mx_net);
-	
+	MLock lock(mx_net_);
 	TerminateAllDownloaders();
 	
-	if(p_file) p_file->Close();
+	file_->Close();
 	
-	std::cout << "removing: " << myfile_.actual_name << std::endl;
-	unlink(myfile_.actual_name.c_str());
-	if(FileExists(DownloadInfoName(RelativeName(myfile_.actual_name)) + ".tt"))
-		unlink((DownloadInfoName(RelativeName(myfile_.actual_name)) + ".tt").c_str());
-	if(FileExists(DownloadInfoName(RelativeName(myfile_.actual_name)) + ".map"))
-		unlink((DownloadInfoName(RelativeName(myfile_.actual_name)) + ".map").c_str());
+	std::cout << "removing: " << base_name_ << std::endl;
+	unlink(file_name_.c_str());
+	unlink(inf_name_.c_str());
 	
-	status = DONE;
+	status_ = CANCELED;
 	
 	return true;
 }
 
 void Download::DoSearch()
 {
-	if(search_active) {
-		if(Since(time_search) > SEARCH_DURATION) 
+	if(search_active_) 
+	{
+		if(Since(time_search_) > SEARCH_DURATION) 
 			StopSearch();
-	} else {
-		if(Since(time_search) > SEARCH_DURATION + SEARCH_INTERVAL) {
-			time_search = time(0); 
+	} 
+	else 
+	{
+		if(Since(time_search_) > SEARCH_DURATION + SEARCH_INTERVAL) {
+			time_search_ = time(0); 
 			SearchDescriptor descr;
-			descr.sha1 = myfile_.sha1;
-			descr.ttr = myfile_.ttr;
-			descr.md5 = myfile_.md5;
-			descr.ed2k = myfile_.ed2k;
-			descr.bp = myfile_.bp;
+			descr.sha1 = sha1_;
+			descr.ttr = ttr_;
+			descr.md5 = md5_;
+			descr.ed2k = ed2k_;
 			search_manager.Attach(this, descr, SEARCH_DURATION);
-			search_active = true;
+			search_active_ = true;
 		}
 	}
+}
+
+bool Download::NeedSources()
+{
+	return file_map_->Status() & FP_EMPTY;
 }
 
 void Download::StopSearch()
 {
 	search_manager.Detach(this);
-	search_active = false;
-	
+	search_active_ = false;
 }
 
-DownloadInfo Download::GetInfo()
+void Download::GetInfo(DownloadInfo& info)
 {
-	DownloadInfo inf;
-	inf.file_name = GetName();
-	inf.file_size = p_file->Size();
-	GetDownloadersInfo(inf.downloaders_info);
-	inf.avr_in = 0;
-	inf.moving = p_file->Moving();
-	inf.total_chunks = p_file->CountChunks();
-	inf.missing_chunks = p_file->CountChunks(CS_INVALID | CS_EMPTY | CS_ACTIVE);
-	inf.id = id;
-	inf.paused = status == PAUSE;
-	inf.total_sources = sources_.size();
+	MLock lock1(mx_net_);
+	MLock lock2(mx_data_);
 	
-	mx_net.Lock();
-	inf.downloaders = downloaders.size();
-	std::vector<Downloader*>:: iterator i;
-	for(i = downloaders.begin(); i != downloaders.end(); i++) 
-		inf.avr_in += (*i)->GetAvrIn();
-	mx_net.Unlock();
-	
-	return inf;
-}
-
-DownloadInfoEx Download::GetInfoEx()
-{
-	DownloadInfoEx inf(GetInfo());
-	MLock lock2(mx_net);
-	inf.sha1 = myfile_.sha1;
-	inf.ttr = myfile_.ttr;
-	inf.md5 = myfile_.md5;
-	inf.ed2k = myfile_.ed2k;
-	inf.tiger = !p_file->NeedTigerTree();
-	GetNames(inf.names);
-	GetSources(inf.sources);
-	inf.chunks = p_file->FileMap::Get();
-	inf.valid_min = p_file->MinimalRange();
-	
-	return inf;
-	
+	info.file_name = GetName();
+	info.file_size = file_size_;
+	info.paused = !active_;
+	info.status = status_;
+	info.total_sources = sources_.size();
+	info.tiger = !tiger_->Empty();
+	info.sha1 = sha1_;
+	info.ttr = ttr_;
+	info.md5 = md5_;
+	info.ed2k = ed2k_;
+	info.valid_min = tiger_->MinimalRange();
+	info.file_map = file_map_;
+	std::copy(names_.begin(), names_.end(), std::back_inserter(info.names));
+	info.avr_in = 0;
+	for(std::vector <Downloader*>::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
+	{
+		info.avr_in += (*i)->GetAvrIn();
+		info.downloaders.push_back((*i)->Info());
+	}
 }
 
 std::string Download::GetName()
 {
-	if(!myfile_.name.empty()) return RelativeName(myfile_.name);
-	return myfile_.known_names.empty() ? RelativeName(myfile_.actual_name) : *myfile_.known_names.begin();
+	if(!base_name_.empty()) return base_name_;
+	return names_.empty() ? RelativeName(file_name_) : *names_.begin();
+}
+
+void Download::Resume()
+{
+	active_ = true;
+}
+	
+FileMap::Ptr Download::GetFileMap()
+{
+	return file_map_;
 }
 
 void Download::Stop() 
 {
-	if(status == ACTIVE || status == GATHER) {
-		mx_net.Lock();
-		status = PAUSE;
+	if(status_ == TRANSFER && active_)
+	{
+		mx_data_.Lock();
+		active_ = false;
+		mx_data_.Unlock();
+		mx_net_.Lock();
 		TerminateAllDownloaders();
-		mx_net.Unlock();
+		mx_net_.Unlock();
 		StopSearch();
 	}
-}
-
-bool Download::Pause()
-{
-	if(status == ACTIVE || status == GATHER) {
-		Stop();
-		myfile_.paused = true;
-		UpdateShareManager();
-		return true;
-	}
-	else
-		return false;
-	
 }
 
 void Download::TerminateAllDownloaders()
 {
 	std::vector<Downloader*>::iterator i;
-	for(i = downloaders.begin(); i != downloaders.end(); i++) {
-		mx_data.Lock();
+	for(i = downloaders_.begin(); i != downloaders_.end(); i++) 
+	{
+		mx_data_.Lock();
 		sources_[(*i)->Address()].downloads--;
-		mx_data.Unlock();
+		mx_data_.Unlock();
 		
 		(*i)->Close();
 		delete *i;
 	}
-	downloaders.clear();
+	downloaders_.clear();
 }
 
 void Download::AddName(const std::string& str)
 {
-	if(str.empty()) return;
-	if(!ValidFileName(str)) return;
-	MLock lock(mx_data);
-	myfile_.known_names.insert(str);
+	if(!str.empty() && ValidFileName(str))
+	{
+		MLock lock(mx_data_);
+		names_.insert(str);
+		if(base_name_.empty())
+			base_name_ = str;
+	}
 }
 
-void Download::GetSources(std::vector<address4>& vec)
+/*void Download::GetSources(std::vector<address4>& vec)
 {
 	MLock lock(mx_data);
 	std::map<address4, SourceHost>::iterator i;
@@ -684,7 +741,7 @@ void Download::GetNames(std::vector<std::string>& vec)
 {
 	MLock lock(mx_data);
 	std::set<std::string>::iterator i;
-	for(i = myfile_.known_names.begin(); i != myfile_.known_names.end(); i++)
+	for(i = info_.known_names.begin(); i != info_.known_names.end(); i++)
 		vec.push_back(*i);
 	
 }
@@ -693,5 +750,5 @@ uint Download::GetID()
 {
 	return id;
 }
-
+*/
 

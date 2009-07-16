@@ -28,7 +28,6 @@
 #include "verbose.h"
 #include "hubcache.h"
 #include "gatekeeper.h"
-#include "Discovery.h"
 
 const unsigned int MAX_CONNECT = 20;
 
@@ -38,7 +37,6 @@ extern Settings settings;
 extern HubCache hub_cache;
 extern Gatekeeper gatekeeper;
 extern SearchManager search_manager;
-extern Discovery ex_caches;
 
 NetManager::NetManager()
 {
@@ -159,23 +157,18 @@ void NetManager::Tic()
 	if(nblist.size() < max_hubs) {
 		uint need_hubs = max_hubs - nblist.size();
 		if(hubs_queue.size() < need_hubs)
-			hub_cache.GetAllHubs(hubs_queue);
-		
-		if(hubs_queue.empty()) 
+			hub_cache.GetAllHubs(hubs_queue);		
+		else 
 		{
-			//verb.bas << "Hub list is empty. Help!" << verb.flush;
-			if( !ex_caches.running && nblist.size() == 0 )
-				ex_caches.Query();
-		}
-		else {
-			while(nblist.size() < max_hubs && !hubs_queue.empty()) {
+			while(nblist.size() < max_hubs && !hubs_queue.empty()) 
+			{
 				address4 addr = hubs_queue.front();
 				hubs_queue.pop();
 				std::vector<G2Node*>::iterator it_neighb;
-				for(it_neighb = nblist.begin(); it_neighb != nblist.end(); it_neighb++) {
+				for(it_neighb = nblist.begin(); it_neighb != nblist.end(); it_neighb++) 
 					if(addr == (*it_neighb)->Address() || addr.ip == (*it_neighb)->GetHostIp())
 						continue;
-				}
+				
 				nblist.push_back(new G2Node(this, addr));
 			}
 		}

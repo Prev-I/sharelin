@@ -62,45 +62,57 @@ int DownloadManager::CountDownloaders()
 	return Downloader::Count();
 }
 
-bool DownloadManager::GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf)
+std::vector<ID> DownloadManager::GetIds()
+{
+	std::vector<ID> ids;
+	MLock lock(mx);
+	for(std::map<ID, Download*>::iterator i = downloads.begin(); i != downloads.end(); ++i)
+		ids.push_back(i->first);
+	return ids;
+}
+bool DownloadManager::GetDownloadInfo(ID id, DownloadInfo& info)
 {
 	MLock lock(mx);
-	if(downloads.find(id) == downloads.end()) return false;
-	inf = downloads[id]->GetInfoEx();
-	return true;
+	Downloads::iterator i = downloads.find(id);
+	if(i != downloads.end())
+		i->second->GetInfo(info);
+	return i != downloads.end();
 }
 
-uint DownloadManager::CreateDownload(DescriptiveFileInfo rq)
+uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
 	if(!rq.bp.Empty()) 
 		Hashes::DecomposeBP(rq.bp, rq.sha1, rq.ttr);
 	
 	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )
-		return 0;
-	
-	//if we already has such download
-	MLock lock(mx);
-	
-	std::cout << rq.sha1.Encode() << std::endl;
+		return INVALID_ID;
 	
 	//if we have this file in local share
-	if(!rq.sha1.Empty() && share_manager.Find<shr::sha1>(rq.sha1)) return 0;
-	if(!rq.md5.Empty() && share_manager.Find<shr::md5>(rq.md5)) return 0;
-	if(!rq.ttr.Empty() && share_manager.Find<shr::ttr>(rq.ttr)) return 0;
-	if(!rq.ed2k.Empty() && share_manager.Find<shr::ed2k>(rq.ed2k)) return 0;
+	if(!rq.sha1.Empty() && share_manager.Find<shr::sha1>(rq.sha1)) return INVALID_ID;
+	if(!rq.md5.Empty() && share_manager.Find<shr::md5>(rq.md5)) return INVALID_ID;
+	if(!rq.ttr.Empty() && share_manager.Find<shr::ttr>(rq.ttr)) return INVALID_ID;
+	if(!rq.ed2k.Empty() && share_manager.Find<shr::ed2k>(rq.ed2k)) return INVALID_ID;
 	
-	Download* p = new Download(this);
+	//Selecting name
+	std::string partial_name;
+	if(!rq.sha1.Empty()) partial_name += "sha1_" + rq.sha1.Encode();
+	else if(!rq.ttr.Empty()) partial_name += "ttr_" + rq.ttr.Encode();
+	else if(!rq.ed2k.Empty()) partial_name += "ed2k_" + rq.ed2k.Encode();
+	else if(!rq.md5.Empty()) partial_name += "md5_" + rq.md5.Encode();
+	else return INVALID_ID;
+
+	MLock lock(mx);
+	Download* p = new Download(partial_name);
 	if(!p->Create(rq)) 
 	{
 		delete p;
 		return false;
 	}
 	
-	downloads[p->GetID()] = p;
+	ID id = GenID();
+	downloads[id] = p;
 	
-	p->Start();
-	
-	return p->GetID();
+	return id;
 }
 
 bool DownloadManager::CancelDownload(uint id)
@@ -117,46 +129,20 @@ bool DownloadManager::CancelDownload(uint id)
 		return false;
 }
 
-std::vector<DownloaderInfo> DownloadManager::GetDownloadersInfo()
-{
-	std::vector<DownloaderInfo> vec;	
-	MLock lock(mx);
-	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) 
-		i->second->GetDownloadersInfo(vec);
-	
-	return vec;
-}
-
 void DownloadManager::Start()
 {
-	verb.bas << "Loading downloads" << verb.flush;
-	typedef std::vector<IDStruct> IDVec;
-	IDVec ids;
-	share_manager.Dump<IDStruct>(std::back_inserter(ids));
-	for(IDVec::iterator i = ids.begin(); i != ids.end(); ++i)
-	{
-		if(i->partial)
-		{
-			SharedFile f;
-			if(share_manager.Get<shr::id>(i->id, f))
-			{
-				Download* p = new Download(this);
-				if(p->Load(f)) 
-				{
-					downloads[p->GetID()] = p;
-					if(!p->Paused()) 
-						p->Start();
-				} 
-				else 
-				{
-					verb.fix << "Can't load download for " << f.name << verb.flush;
-					delete p;
-				}
-			}
-			
-		}
-	}
+	typedef std::set<std::string> StrSet;
 	
+	verb.bas << "Loading downloads" << verb.flush;
+	StrSet files;
+	FindFiles(settings.general.incomplete_folder, files, false, 0);
+	for(StrSet::iterator i = files.begin(); i != files.end(); i++) 
+	{
+		Download* p = new Download(GetFileName(*i));
+		p->Load();
+		downloads[GenID()] = p;
+	
+	}	
 	verb.bas << ToString(downloads.size()) << " download(s) created." << verb.flush;
 		
 }
@@ -165,7 +151,8 @@ bool DownloadManager::StopDownload(ID id)
 {
 	MLock lock(mx);
 	if(downloads.find(id) == downloads.end()) return false;
-	downloads[id]->Pause();
+	downloads[id]->Stop();
+	downloads[id]->Save();
 	return true;
 }
 
@@ -173,7 +160,7 @@ bool DownloadManager::StartDownload(ID id)
 {
 	MLock lock(mx);
 	if(downloads.find(id) == downloads.end()) return false;
-	downloads[id]->Start();
+	downloads[id]->Resume();
 	return true;
 }
 
@@ -181,6 +168,7 @@ void DownloadManager::Shutdown()
 {
 	MLock lock(mx);
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
+		i->second->Save();
 		i->second->Stop();
 	}
 	
@@ -200,32 +188,25 @@ void DownloadManager::AddCompleted(const std::string& name)
 
 void DownloadManager::Tic()
 {
-	//p_search->Tic();
-	
 	MLock lock(mx);
 	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end();) {
 		i->second->Tic();
-		if(i->second->IsComplete()) {
-			std::map<uint, Download*>::iterator it_next = i;
-			it_next++;
-			//p_search->Remove(i->first);
-			delete i->second;
-			downloads.erase(i->first);
-			i = it_next;
+		switch(i->second->Status()) 
+		{
+			case Download::DONE: 
+			case Download::ERROR: 
+			case Download::CANCELED:
+			{
+				std::map<uint, Download*>::iterator it_next = i;
+				it_next++;
+				delete i->second;
+				downloads.erase(i->first);
+				i = it_next;
+				break;
+			}
+			default: ++i;
 		}
-		else 
-			i++;
 	}
-}
-
-std::vector<DownloadInfo> DownloadManager::GetDownloadsInfo()
-{
-	std::vector<DownloadInfo> vec;
-	MLock lock(mx);
-	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
-		vec.push_back(i->second->GetInfo());
-	}
-	return vec;
 }
 
 void DownloadManager::RequestPush(const GUID& guid, const address4& addr)

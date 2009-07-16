@@ -31,20 +31,19 @@ class Link;
 typedef std::map <std::string, int64> CompletedDownloads;
 
 class DownloadManager {
-	typedef std::map<uint, Download*> Downloads;
+	typedef std::map<ID, Download*> Downloads;
 	Mutex mx;
 	Mutex mx_recently;
 	Downloads downloads;
 	CompletedDownloads recently;
 	
 public:
-	std::vector<DownloaderInfo> GetDownloadersInfo();
-	std::vector<DownloadInfo> GetDownloadsInfo();
-	uint CreateDownload(DescriptiveFileInfo rq);
+	std::vector<ID> GetIds();
+	bool GetDownloadInfo(ID id, DownloadInfo& info);
+	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);
 	void Tic();
 	DownloadManager();
-	bool GetDownloadInfoEx(uint32 id, DownloadInfoEx& inf);
 	void RequestPush(const GUID& guid, const address4& addr);
 	bool CancelDownload(uint id);
 	void Shutdown();

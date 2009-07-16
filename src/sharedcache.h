@@ -36,46 +36,23 @@ using namespace boost::multi_index;
 
 class QueryHashTable;
 
-struct IncompleteFileInfo
+struct SharedFile
 {
-	IncompleteFileInfo(): paused(false) {}
-	std::set<std::string> known_names;
-	std::string actual_name;
-	bool paused;
-};
-
-struct DescriptiveFileInfo
-{
-	DescriptiveFileInfo(): size(0) {}
-	std::string name; //name of file if !partial. If partial, the physical name is actual_name;
+	SharedFile(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	
 	Hashes::SHA1 sha1;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
 	Hashes::TTR ttr;
 	Hashes::BP bp;
-	int64 size;
-	std::vector<std::string> sources; //can be used to advertize sources for downloaded files
-};
-
-struct SharedFile: public DescriptiveFileInfo, IncompleteFileInfo
-{
-	SharedFile() { Reset(); }
-	SharedFile(const DescriptiveFileInfo& dfi): 
-			DescriptiveFileInfo(dfi) { Reset(); }
-	void Reset()
-	{
-		hashed = 0;
-		hits = 0;
-		requests = 0;
-		id = 0;
-		partial = false;
-	}
-	
-	uint32 hashed;
+	uint64 size;
+	std::string name;
+	time_t hashed;
 	uint hits;
 	uint requests;
-	bool partial;
+	ByteVector raw_tiger;
 	ID id;
+	ID partial;
 };
 
 namespace shr
@@ -93,21 +70,21 @@ namespace shr
 typedef multi_index_container<
 	SharedFile, indexed_by<
 		ordered_unique<
-			tag<shr::name>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, std::string, name)>,
+			tag<shr::name>, BOOST_MULTI_INDEX_MEMBER(SharedFile, std::string, name)>,
 		ordered_unique<
 			tag<shr::id>, BOOST_MULTI_INDEX_MEMBER(SharedFile, ID, id)>,
 		ordered_non_unique<
-			tag<shr::hashed>, BOOST_MULTI_INDEX_MEMBER(SharedFile, uint32, hashed)>,
+			tag<shr::hashed>, BOOST_MULTI_INDEX_MEMBER(SharedFile, time_t, hashed)>,
 		ordered_non_unique<
-			tag<shr::sha1>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, Hashes::SHA1, sha1)>,
+			tag<shr::sha1>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::SHA1, sha1)>,
 		ordered_non_unique<
-			tag<shr::md5>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, Hashes::MD5, md5)>,
+			tag<shr::md5>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::MD5, md5)>,
 		ordered_non_unique<
-			tag<shr::ed2k>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, Hashes::ED2K, ed2k)>,
+			tag<shr::ed2k>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::ED2K, ed2k)>,
 		ordered_non_unique<
-			tag<shr::ttr>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, Hashes::TTR, ttr)>,
+			tag<shr::ttr>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::TTR, ttr)>,
 		ordered_non_unique<
-			tag<shr::bp>, BOOST_MULTI_INDEX_MEMBER(DescriptiveFileInfo, Hashes::BP, bp)> >
+			tag<shr::bp>, BOOST_MULTI_INDEX_MEMBER(SharedFile, Hashes::BP, bp)> >
 > FilesSet;
 
 		

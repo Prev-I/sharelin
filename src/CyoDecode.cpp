@@ -147,17 +147,19 @@ unsigned long CyoDecode::Base16Decode( void* dest, const void* src, unsigned lon
         dwSrcSize -= BASE16_INPUT; //2
 
         // Validate ascii...
-        assert( 0 <= in1 && in1 <= 0x7f );
-        assert( 0 <= in2 && in2 <= 0x7f );
+        if(in1 > 0x7f || in2 > 0x7f )
+		   throw std::runtime_error("");
 
         // Convert ascii to base16...
         in1 = BASE16_TABLE[ in1 ];
         in2 = BASE16_TABLE[ in2 ];
 
         // Validate base16...
-        assert( in1 != 0xff );
-        assert( 0 <= in1 && in1 <= 15 );
-        assert( 0 <= in2 && in2 <= 15 );
+        if(in1 == 0xff )
+		   throw std::runtime_error("");
+
+        if(in1 > 15 || in2 > 15 )
+		   throw std::runtime_error("");
 
         // 1 output...
         *pDest++ = ((in1 << 4) | in2);
@@ -219,14 +221,9 @@ unsigned long CyoDecode::Base32Decode( void* dest, const void* src, unsigned lon
         dwSrcSize -= BASE32_INPUT; //8
 
         // Validate ascii...
-        assert( 0 <= in1 && in1 <= 0x7f );
-        assert( 0 <= in2 && in2 <= 0x7f );
-        assert( 0 <= in3 && in3 <= 0x7f );
-        assert( 0 <= in4 && in4 <= 0x7f );
-        assert( 0 <= in5 && in5 <= 0x7f );
-        assert( 0 <= in6 && in6 <= 0x7f );
-        assert( 0 <= in7 && in7 <= 0x7f );
-        assert( 0 <= in8 && in8 <= 0x7f );
+        if(in1 > 0x7f || in2 > 0x7f || in3 > 0x7f || in4 > 0x7f || in5 > 0x7f || in6 > 0x7f || in7 > 0x7f || in8 > 0x7f )
+		   throw std::runtime_error("");
+
 
         // Convert ascii to base16...
         in1 = BASE32_TABLE[ in1 ];
@@ -239,22 +236,10 @@ unsigned long CyoDecode::Base32Decode( void* dest, const void* src, unsigned lon
         in8 = BASE32_TABLE[ in8 ];
 
         // Validate base32...
-        assert( in1 != 0xff );
-        assert( in2 != 0xff );
-        assert( in3 != 0xff );
-        assert( in4 != 0xff );
-        assert( in5 != 0xff );
-        assert( in6 != 0xff );
-        assert( in7 != 0xff );
-        assert( in8 != 0xff );
-        assert( 0 <= in1 && in1 <= 31 );
-        assert( 0 <= in2 && in2 <= 31 );
-        assert( 0 <= in3 && in3 <= 32 ); //possible padding
-        assert( 0 <= in4 && in4 <= 32 ); //possible padding
-        assert( 0 <= in5 && in5 <= 32 ); //possible padding
-        assert( 0 <= in6 && in6 <= 32 ); //possible padding
-        assert( 0 <= in7 && in7 <= 32 ); //possible padding
-        assert( 0 <= in8 && in8 <= 32 ); //possible padding
+	   if(in1 == 0xff || in2 == 0xff || in3 == 0xff || in4 == 0xff || in5 == 0xff || in6 == 0xff || in7 == 0xff || in8 == 0xff)
+		   throw std::runtime_error("");
+	   if(in1 > 31 || in2 > 31 || in3 > 32 || in4 > 32 || in5 > 32 || in6 > 32 || in7 > 32 || in8 > 32)
+		   throw std::runtime_error("");
 
         // 5 outputs...
         *pDest++ = ((in1 & 0x1f) << 3) | ((in2 & 0x1c) >> 2);
@@ -333,10 +318,8 @@ unsigned long CyoDecode::Base64Decode( void* dest, const void* src, unsigned lon
         dwSrcSize -= BASE64_INPUT; //4
 
         // Validate ascii...
-        assert( 0 <= in1 && in1 <= 0x7f );
-        assert( 0 <= in2 && in2 <= 0x7f );
-        assert( 0 <= in1 && in3 <= 0x7f );
-        assert( 0 <= in2 && in4 <= 0x7f );
+	   if(in1 > 0x7f || in2 > 0x7f || in3 > 0x7f || in4 > 0x7f)
+		   throw std::runtime_error("");
 
         // Convert ascii to base16...
         in1 = BASE64_TABLE[ in1 ];
@@ -345,14 +328,11 @@ unsigned long CyoDecode::Base64Decode( void* dest, const void* src, unsigned lon
         in4 = BASE64_TABLE[ in4 ];
 
         // Validate base16...
-        assert( in1 != 0xff );
-        assert( in2 != 0xff );
-        assert( in3 != 0xff );
-        assert( in4 != 0xff );
-        assert( 0 <= in1 && in1 <= 63 );
-        assert( 0 <= in2 && in2 <= 63 );
-        assert( 0 <= in3 && in3 <= 64 ); //possible padding
-        assert( 0 <= in4 && in4 <= 64 ); //possible padding
+	   if(in1 == 0xff || in2 == 0xff || in3 == 0xff || in4 == 0xff)
+		   throw std::runtime_error("");
+	   
+	   if(in1 > 63 || in2 > 63 || in3 > 64 || in4 > 64)
+		   throw std::runtime_error("");
 
         // 3 outputs...
         *pDest++ = ((in1 & 0x3f) << 2) | ((in2 & 0x30) >> 4);

@@ -20,10 +20,9 @@
 #define BUFFER_H
 #include <string>
 #include "types.h"
-#include <vector>
 
 class Buffer {
-	std::vector<byte> data;
+	ByteVector data;
 
 public:
 	struct bad_length{};
@@ -34,6 +33,7 @@ public:
 	void Pop(byte* dst, uint len);
 	void PopString(std::string& s);
 	void Pop(uint len);
+	void Pop(ByteVector& v);
 	const byte* Get() const;
 	bool Empty() const;
 	const byte* Get(uint pos) const;

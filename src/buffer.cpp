@@ -55,6 +55,12 @@ void Buffer::Pop(uint len)
 	data.erase(data.begin(), data.begin() + len);
 }
 
+void Buffer::Pop(ByteVector& v)
+{
+	v = data;
+	data.clear();
+}
+
 void Buffer::PopString(std::string& s)
 {
 	if(!data.empty()) s = std::string((char*)Get(), data.size());

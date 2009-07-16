@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2009  Andrey Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,311 +16,328 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 #include "filemap.h"
-#include <fcntl.h>
-#include <sys/stat.h>
-#include <errno.h>
-#include "verbose.h"
-#include "misc.h"
-#include <math.h>
 #include <iostream>
+#include <sstream>
 
-ChunksTree::ChunksTree()
+void FileMap::SetVerificationSize(uint64 sz)
 {
-	tiger_height = 0;
+	MLock lock(mx_);
+	versize_ = sz;
 }
 
-ChunkState ChunksTree::Root()
+FilePartStatus FileMap::Status()
 {
-	return tree[0];
+	MLock lock(mx_);
+	FilePartStatus status = 0;
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+		status |= i->status;
+	return status;
 }
 
-void ChunksTree::SetTigerHeight(int n)
+bool operator< (const FileRange& r1, const FileRange& r2)
 {
-	tiger_height = n;
+	return r1.first_byte < r2.first_byte;
 }
 
-void ChunksTree::Print() {
-	for(uint i = 0; i < tree.size(); i++) {
-		ChunkState c = tree[i];
-		if(c == 0) continue;
-		std::cout << i << ":";
-		if(2*i+1 < tree.size() && tree[2*i+1])
-			std::cout << 2*i+1 << ":";
-		if(2*i+2 < tree.size() && tree[2*i+2])
-			std::cout << 2*i+2 << ":";
-		if(c & CS_VALID) std::cout << "V";
-		if(c & CS_INVALID) std::cout << "I";
-		if(c & CS_ACTIVE) std::cout << "A";
-		if(c & CS_EMPTY) std::cout << "E";
-		if(c & CS_FULL) std::cout << "F";
-		std::cout << " ";
-		
-	}
+FileMap::FileMap()
+{
+	versize_ = 0;
 }
 
-void ChunksTree::Init(int count) 
+bool FileMap::GetForValidation(uint64& offset, uint64& length)
 {
-	height = 1;
-	for(int i = 1; i < count; i *= 2 ) height++; 
+	MLock lock(mx_);
+//	std::cout << "GetForValidation: " << std::endl;
+//	Show(parts_);
 	
-	nodes = 0;
-	for(int i = 1, j = 1; i <= height; i++, j *= 2) nodes += j;
+	if(versize_ == 0)
+		return false;
 	
-	bottom = nodes / 2;//nodes % 2 ? (nodes + 1) / 2 : nodes / 2;
-	
-	tree.resize(nodes);
-	
-	for(int i = 0; i < nodes; i++) tree[i] = CS_NONE;
-}
-
-void ChunksTree::SetState(int nchunk, ChunkState status)
-{
-	tree[bottom + nchunk] = status;
-	if(bottom > 0) UpdateNode((bottom + nchunk - 1) / 2);
-	if(tiger_height >= height && status == CS_FULL) OnValidatableChunks(nchunk, nchunk);
-}
-
-void ChunksTree::UpdateNode(int node, int reverse_height)
-{
-	if(node >= bottom) return;
-	
-	ChunkState c1 = tree[2*node + 1];
-	ChunkState c2 = tree[2*node + 2];
-	ChunkState st = c1 | c2;
-	
-	//Drop NEEDVALIDATION if insufficient chunks to validate
-	//if(node > tiger_last && ( (c1 & CS_FULL) && (c2 & CS_FULL) == 0)) 
-	//	st &= ~CS_FULL;
-	
-	tree[node] = st;
-	
-	//Request validation if we are at level of tiger height and CS_FULL
-	if( (tiger_height == height - reverse_height - 1) && (st == CS_FULL) ) {
-		int left = node;
-		int right = node;
-		for(int i = 0; i <= reverse_height; i++) {
-			left = 2 * left + 1;
-			right = 2 * right + (tree[2 * right + 2] != CS_NONE ? 2 : 1);
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+		if(i->status == FP_FULL && i->Length() >= versize_)
+		{	
+			offset = i->first_byte - i->first_byte % versize_;
+			length = versize_;
+			if(offset < i->first_byte) 
+				offset += versize_;
+			bool result = (offset + versize_ - 1) <= i->last_byte; 
+			//if(result)
+				//std::cout << "give: " << offset << "-" << offset + length - 1 << std::endl;
+			//else
+				//std::cout << "nothing";
+			return result;
 		}
-		OnValidatableChunks(left - bottom, right - bottom);
-	}
-	//	if(node > (1 << tiger_height - 1) && node <= 
-	
-	if(node) UpdateNode((node - 1) / 2, reverse_height + 1);
-}
-
-bool ChunksTree::GetRandomChunk(uint& nchunk)
-{
-	int empty_mask = CS_EMPTY | CS_INVALID;
-	
-	if(tree[0] & empty_mask) {
-		int node = 0;
-		while(node < bottom) {
-			if((tree[2*node + 1] & empty_mask) && (tree[2*node + 2] & empty_mask)) 
-				node = 2*node + 1 + rand()%2;
-			else node = 2*node + (tree[2*node + 1] & empty_mask ? 1 : 2);
-		}
-		nchunk = node - bottom;
+	Part last_part = *parts_.rbegin();
+	if(last_part.status == FP_FULL && last_part.Length() < versize_)
+	{
+		offset = last_part.first_byte;
+		length = last_part.Length();
 		return true;
 	}
-	else {
-		return false;
+	//std::cout << "nothing";
+	return false;
+}
+
+uint64 FileMap::BytesInParts(FilePartStatus s)
+{
+	uint64 count = 0;
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+		if(i->status & s)
+			count += i->Length();
+	return count;
+}
+
+FileMap::PartList FileMap::Get(FilePartStatus status)
+{
+	MLock lock(mx_);
+	PartList ps;
+	//ps.reserve(parts_.size());
+	
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+		if(i->status & status)
+			ps.insert(*i);
+	
+	return ps;
+}
+
+void FileMap::Set(const FileMap::PartList& ps)
+{
+	MLock lock(mx_);
+	parts_ = ps;
+}
+
+void FileMap::SetValid(uint64 offset, uint64 length, bool valid)
+{
+	MLock lock(mx_);
+	SetRange(offset, offset + length - 1, valid ? FP_VALID : FP_INVALID);
+}
+
+FilePartStatus FileMap::RangeInfo(uint64 fb, uint64 lb)
+{
+	FilePartStatus st = 0;
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if(fb >= i->first_byte && fb <= i->last_byte || lb >= i->first_byte && lb <= i->last_byte || fb <= i->first_byte && lb >= i->last_byte)
+		{
+			st |= i->status;
+//			std::cout << offset << "-" << rb << " overlaps " << i->first_byte << "-" << i->last_byte << std::endl;
+//			assert(!"Can't be so"); 
+		}
 	}
+	return st;
 }
 
-FileMap::FileMap() 
+void FileMap::SetPresent(uint64 offset, uint64 length, bool present)
 {
+	MLock lock(mx_);
+	if(!present)
+	{
+		if(RangeInfo(offset, offset + length - 1) != FP_ACTIVE)
+		{
+			Print();
+			//std::cout << "Trying to discard: " << offset << "-" << offset + length - 1 << std::endl;
+			assert(!"can't be here");
+		}
+	}
+	SetRange(offset, offset + length - 1, present ? FP_FULL : FP_EMPTY);
 }
 
-bool FileMap::Empty()
+void FileMap::Print()
 {
-	return chunks.empty();
+	MLock lock(mx_);
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		std::cout << "   " << i->first_byte << "-" << i->last_byte << ":";
+		switch(i->status)
+		{
+			case FP_NONE: std::cout << "N"; break;
+			case FP_VALID: std::cout << "V"; break;
+			case FP_INVALID: std::cout << "I"; break;
+			case FP_ACTIVE: std::cout << "A"; break;
+			case FP_EMPTY: std::cout << "E"; break;
+			case FP_FULL: std::cout << "F"; break;
+		}
+	}
+	std::cout << std::endl;
 }
 
-int ChunksTree::Height()
+bool FileMap::AllowEmptyPart(uint64 offset, uint64 length)
 {
-	return height;
-}
-
-void FileMap::Verify()
-{
-	int min_range = 1;
+	MLock lock(mx_);
+	//std::cout << "AllowEmptyPart: " << offset << "-" << offset + length - 1 << std::endl;
+	//Show(parts_);
+	FileRange range(offset, offset + length - 1);
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if((i->status == FP_EMPTY || i -> status == FP_INVALID) 
+				  && range.first_byte >= i->first_byte
+				  && range.last_byte <= i->last_byte)
+		{
+			//std::cout << "ok" << std::endl;
+			assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+			SetRange(range.first_byte, range.last_byte, FP_ACTIVE);
+			return true;
+		}  
+	}
+	//std::cout << "nothing" << std::endl;
+	return false;
 	
-	for(int i = tiger_height; i < ChunksTree::Height(); i++) min_range *= 2;
+}
+
+bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, const FileRangeList& ranges)
+{
+	if(ranges.empty())
+		return GetEmptyPart(offset, length, max_length);
 	
-	for(uint i = 0; i < chunks.size(); i += min_range) {
-		int left = i;
-		int right = i + min_range < chunks.size() ? i + min_range - 1: chunks.size() - 1;
-		
-		bool full = true;
-		for(int j = left; j <= right; j++) {
-			if(chunks[j].state != CS_FULL) {
-				full = false;
-				break;
+	MLock lock(mx_);
+	//std::cout << "GetEmptyPart(ranges): ";
+	for(uint i = 0; i < ranges.size(); ++i)
+		//std::cout << ranges[i].first_byte << "-" << ranges[i].last_byte << "   ";
+	//std::cout << std::endl;
+	//Show(parts_);
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if(i->status == FP_EMPTY || i->status == FP_INVALID)
+		{
+			for(FileRangeList::const_iterator irange = ranges.begin(); irange != ranges.end(); ++irange)
+			{
+				if( (irange->first_byte < i->first_byte && irange->last_byte >= i->first_byte)
+								|| (irange->first_byte <= i->last_byte && irange->last_byte > i->last_byte)
+								|| (irange->first_byte >= i->first_byte && irange->last_byte <= i->last_byte) )
+				{
+					//std::cout << "FileMap: ir: " << irange->first_byte << "-" << irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
+					offset = std::max(irange->first_byte, i->first_byte);
+					assert(std::min(irange->last_byte, i->last_byte) >= offset);
+					length = std::min(irange->last_byte, i->last_byte) - offset + 1;
+					length = std::min(max_length, length);
+					if(versize_) length = std::min(versize_ - offset % versize_, length);
+					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
+					assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+					SetRange(offset, offset + length - 1, FP_ACTIVE);
+					return true;
+				}
 			}
 		}
-
-		if(full) OnValidatableChunks(left, right);
 	}
+	//std::cout << "nothing" << std::endl;
+	return false;
 }
 
-void FileMap::OnValidatableChunks(int left, int right)
+bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 {
-	RequestValidation(left * CHUNK_SIZE, right * CHUNK_SIZE + chunks[right].size);
-}
-
-void FileMap::Init()
-{
-	chunks.resize(file_size / CHUNK_SIZE);
-	if(file_size % CHUNK_SIZE) chunks.push_back(Chunk(file_size % CHUNK_SIZE));
-
-	ChunksTree::Init(chunks.size());
-	for(uint i = 0; i < chunks.size(); i++) 
-		UpdateChunk(i, CS_EMPTY);
-
-}
-void FileMap::Create(int64 sz)
-{
-	file_size = sz;
-	Init();
-//	verbose.PrintDev("Creating file map for: " + fname + " size: " + itos(sz) + " bits: " +
-//			itos(size_bits) + " map_size: " + itos(map_size));
-
-}
-
-FileMap::~FileMap()
-{
-}
-
-/*bool FileMap::Complete()
-{
-	return Root() & (CS_EMPTY | CS_INVALID | CS_ACTIVE) == 0;
-}
-*/
-
-bool FileMap::Verified()
-{
-	return Root() == CS_VALID;
-}
-
-bool FileMap::RandomEmptyRange(uint& first, uint& last)
-{
-	//TODO make validation priority
-	if(!GetRandomChunk(first)) return false;
+	MLock lock(mx_);
+	//std::cout << "GetEmptyPart: " << std::endl;
+	//Show(parts_);
+	assert(max_length);
 	
-	uint max_chunks = 8;
-
-	last = first;
-	while(last - first < max_chunks -1 && last < chunks.size()) {
-		last++;
-		if(chunks[last].state != CS_EMPTY && chunks[last].state != CS_INVALID) {
-			--last;
-			break;
+	std::vector<Part> empty_parts;
+	empty_parts.reserve(parts_.size());
+	
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if(i->status == FP_EMPTY || i->status == FP_INVALID) 
+		{
+			if(versize_ && (i->first_byte % versize_ || (i->last_byte + 1) % versize_))
+			{
+				empty_parts.clear();
+				empty_parts.push_back(*i);
+				break;
+			}
+			else
+				empty_parts.push_back(*i);
 		}
 	}
+	
+	if(empty_parts.empty()) 
+	{
+		//std::cout << "no empty parts" << std::endl;
+		return false;
+	}
+	
+	Part part = empty_parts[rand() % empty_parts.size()];
+	
+	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
+	if(versize_ && part.first_byte & versize_)
+	{
+		offset = part.first_byte;
+		length = part.Length();
+	}
+	else if(versize_ && (part.last_byte + 1) % versize_)
+	{
+		offset = std::max(part.first_byte, part.last_byte - part.last_byte % versize_);
+		length = part.last_byte - offset + 1;
+	}
+	else if(versize_ && part.Length() > versize_)
+	{
+		offset = part.first_byte + versize_ * (rand() % (part.Length() / versize_));
+		length = part.last_byte - offset + 1;	
+	}
+	else
+	{
+		offset = part.first_byte;
+		length = part.Length();
+	}
+	
+	length = std::min(length, max_length);
+	if(versize_) length = std::min(versize_ - offset % versize_, length);
+	//std::cout << "  giving: " << offset << "-" << offset + length - 1 << std::endl;
+	assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+	SetRange(offset, offset + length - 1, FP_ACTIVE);
+	
 	
 	return true;
 }
 
-uint16 FileMap::ChunkSize(int nchunk)
+void FileMap::Init(uint64 size)
 {
-	return chunks[nchunk].size;
+	parts_.insert(Part(0, size - 1, FP_EMPTY));
 }
 
-ChunkState FileMap::TestChunk(int nchunk)
+void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
 {
-	return chunks[nchunk].state;
-}
-
-uint FileMap::CountChunks(ChunkState mask)
-{
-	uint count = 0;
-	if(mask == 0xFF) count = chunks.size();
-	else {	
-		for(uint i = 0; i < chunks.size(); i++)
-			if(chunks[i].state & mask )
-				++count;
+	PartList::iterator it_first = parts_.end();
+	PartList::iterator it_last = parts_.end();
+	
+	//TODO optimize
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if(first >= i->first_byte && first <= i->last_byte)
+			it_first = i;
+		
+		if(last >= i->first_byte && last <= i->last_byte)
+			it_last = i;
 	}
 	
-	return count;
-}
+	assert(it_first != parts_.end() && it_last != parts_.end());
+	
+	Part first_part = *it_first;
+	Part last_part = *it_last;
 
-void FileMap::UpdateChunk(int nchunk, ChunkState st)
-{
-	chunks[nchunk].state = st;
-	SetState(nchunk, st);
-}
-
-bool FileMap::Has(ChunkState state)
-{
-	return Root() & state;
-}
-
-bool FileMap::Save(const std::string& fname)
-{
-	MLock lock(mx);
-	int f = open(fname.c_str(), O_WRONLY | O_CREAT);
-	if(f >= 0) {
-		fchmod(f, S_IRUSR | S_IWUSR);
-		for(uint i = 0; i < chunks.size(); i++) {
-			write(f, (char*) &chunks[i].size, sizeof(uint16));
-			ChunkState state = chunks[i].state;
-			if(state == CS_ACTIVE) state = CS_EMPTY;
-			write(f, (char*) &state, 1);
+	parts_.erase(it_first, ++it_last);
+	
+	if(first > first_part.first_byte)
+		parts_.insert(Part(first_part.first_byte, first - 1, first_part.status));
+	if(last < last_part.last_byte)
+		parts_.insert(Part(last + 1, last_part.last_byte, last_part.status));
+	
+	parts_.insert(Part(first, last, st));
+	
+	//unite some parts
+	for(PartList::iterator i = parts_.begin(); i != parts_.end();)
+	{
+		PartList::iterator next = i;
+		++next;
+		if(next != parts_.end() && i->last_byte == next->first_byte - 1 && i->status == next->status)
+		{
+			Part part = *i;
+			part.last_byte = next->last_byte;
+			parts_.erase(i, ++next);
+			std::pair<PartList::iterator, bool> result = parts_.insert(part);
+			assert(result.second);
+			i = result.first;
 		}
-		close(f);
-		return true;
-	} 
-	else return false;
-}
-
-void ChunksTree::Clear()
-{
-	tree.clear();
-}
-
-void FileMap::Clear()
-{
-	chunks.clear();
-	ChunksTree::Clear();
-}
-
-bool FileMap::Load(const std::string& fname)
-{
-	Clear();
-	int f = open(fname.c_str(), O_RDONLY);
-	if(f >= 0) {
-		int flen = lseek(f, 0, SEEK_END);
-		lseek(f, 0, SEEK_SET);
-		if(flen < 0 || flen % 3) {
-			close(f);
-			return false;
-		}
-		chunks.resize(flen / 3);
-		ChunksTree::Init(chunks.size());
-		file_size = 0;
-		for(uint i = 0; i < chunks.size(); i++) {
-			Chunk chunk;
-			if(read (f, (char*)&chunk.size, 2) != 2 || 
-			   read (f, (char*)&chunk.state, 1) != 1) {
-				close(f);
-				return false;
-			   }
-			chunks[i].size = chunk.size;
-			file_size += chunk.size;
-			UpdateChunk(i, chunk.state);
-			
-		}
-		close(f);
-		return true;
+		else
+			++i;
 	}
-	else {
-		return false;
-	}
-}
-
-const std::vector<Chunk>& FileMap::Get() const
-{
-	return chunks;
 }
 

@@ -46,20 +46,31 @@
 
 const int64 INFINITY = 0xFFFFFFFFFFFFll;
 
-#define CLIENT_NAME "Sharelin"
-#define CLIENT_VERSION "0.1.4-dev"
-#define VENDOR_CODE "SHLN"
-
-// http://host:port/uri?query
-
-typedef struct sURL
+struct DownloadRequest 
 {
-	std::string sProto; 	// protocol (http)
-	std::string sHost;	// hostname 
-	unsigned short nPort;	// port
-	std::string sURI;	// URI
-	std::string sQuery;	// query string
-} URL;
+	DownloadRequest(): size(0) {}
+	std::string base_name;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
+	Hashes::BP bp;
+	uint64 size;
+	std::vector<std::string> sources;
+};
+
+struct URL
+{
+	void Clear();
+	std::string Get() const;
+	std::string FormatQuery() const;
+	bool FromString(std::string str);
+	std::string proto;
+	std::string host;
+	std::string uri;
+	std::string query;
+	uint16 port;
+};
 
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
@@ -84,7 +95,7 @@ GUID GenerateGuid();
 bool Compress(byte* dst, uint& dst_len, const byte* src, uint src_len);
 bool Uncompress(byte* dst, uint& dst_len, const byte* src, uint src_len);
 std::string AddrToStr(address4 addr);
-bool IsIP(const char* s);
+bool IsIP(const std::string& ip);
 bool FileExists(const std::string& fname);
 bool ParseStr(std::string str, std::string *p_param, std::string *p_val);
 void SplitParams(std::string str, std::map <std::string, std::string>& p_table);
@@ -110,16 +121,19 @@ bool ValidFileName(const std::string& fname);
 void DropConnection(int skt);
 bool ExtractParams(const std::string& str, std::multimap<std::string, std::string>& params, char sep);
 inline std::string ReadStringItem(const char*& p, char sep);
-std::string DecodeURL(std::string url);
 int Progress(int n, int total);
 int64 FileSize(const std::string& name);
 //int ReadDir (std::string, std::vector<std::string>&, std::vector<std::string>&);
 class G2Packet;
 void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp);
 time_t Since(time_t t);
-bool HashFile(const char* fname, int64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
+bool HashFile(const char* fname, uint64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
 bool ParseURL(std::string sURL, URL *pURL);
-int UrlEncode(const char *source, char *dest, unsigned max);
-std::string UrlEncodeString(const std::string & decoded);
- std::string RelativeName(const std::string& filename);
+std::string RelativeName(const std::string& filename);
+bool Base64ToBytes(std::string encoded, ByteVector& decoded);
+std::string BytesToBase64(const ByteVector& decoded);
+std::string EncodeURL(const std::string& str);
+std::string DecodeURL(const std::string& str);
+
+
 #endif //MISC_H

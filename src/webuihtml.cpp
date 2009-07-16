@@ -32,6 +32,10 @@
 #include "link.h"
 #include "sharemanager.h"
 #include <iterator>
+#include <unistd.h>
+#include <fcntl.h>
+#include <sys/stat.h>
+#include "identity.hpp"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -42,7 +46,6 @@ extern SearchManager search_manager;
 extern TrafManager traf_manager;
 extern bool shutdown;
 extern ShareManager share_manager;
-extern std::string sharelin_full_name;
 
 struct key_name{};
 struct key_size{};
@@ -107,13 +110,12 @@ std::string RankedNumber(int64 x)
 {
 	std::string s = ToString(x);
 	std::string ss;
-	for(int i = s.size() - 1, j = 1; i >= 0; i--, j++) {
+	for(int i = s.size() - 1, j = 1; i >= 0; --i, ++j) {
 		ss.insert(0, 1, s[i]);
 		if(j % 3 == 0)
 			ss = "&nbsp;" + ss;
 	}
-	return ss;
-	
+	return ss;	
 }
 
 std::string FormatPage(const std::string& content, const std::string& menu_item, const std::string& body)
@@ -259,7 +261,7 @@ std::string OnCommand(const std::string& scommand)
 	if(cmd == ui::key_home || scommand.empty()) return FormatPage(HtmlHome(), "home");
 	else if (cmd == ui::key_dl) {
 		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
-			DescriptiveFileInfo dlrq;
+			DownloadRequest dlrq;
 			status_only = true;
 			ID id = 0;
 			if(request.Has(ui::key_link)) {
@@ -273,7 +275,7 @@ std::string OnCommand(const std::string& scommand)
 				SearchResult search_result;
 				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
 					QueryHit hit = search_result.hit;
-					dlrq.name = hit.dn;
+					dlrq.base_name = hit.dn;
 					dlrq.sha1 = hit.sha1;
 					dlrq.md5 = hit.md5;
 					dlrq.ttr = hit.ttr;
@@ -436,7 +438,7 @@ std::string HtmlShare()
 std::string HtmlHome()
 {
 	Template home("home.tpl");
-	home.Add("full_name", sharelin_full_name);
+	home.Add("full_name", MY_FULL_NAME);
 	home.Add("total_downloads", download_manager.CountDownloads());
 	home.Add("total_uploads", upload_manager.CountUploads());
 	home.Add("total_searches", search_manager.CountUserSearches());
@@ -475,37 +477,41 @@ std::string HtmlDownloads()
 	Template tpl("downloads.tpl");
 	Template tpl_dlr("downloaders.tpl");
 	
-	std::vector<DownloadInfo> downloads_info = download_manager.GetDownloadsInfo();
-	tpl.Add("total_downloads", downloads_info.size());
+	std::vector<ID> ids = download_manager.GetIds();
+	tpl.Add("total_downloads", ids.size());
 	tpl.Add("expanded", settings.webui.expanded_downloads);
-	for(uint i = 0; i < downloads_info.size(); i++) {
-		DownloadInfo inf = downloads_info[i];
+	for(uint i = 0; i < ids.size(); i++) 
+	{
+		DownloadInfo inf;
+		if(!download_manager.GetDownloadInfo(ids[i], inf))
+			continue;
+		
 		tpl.Add("download_name", AdaptString(inf.file_name));
 		tpl.Add("download_size", HumanReadable(inf.file_size));
 		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
-		tpl.Add("progress", inf.moving ? "Moving" : ToString(Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks)));
-		tpl.Add("download_id", inf.id);
+		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
+		tpl.Add("download_id", ids[i]);
 		tpl.Add("dl_paused", inf.paused);
 		tpl.Add("expanded_download", settings.webui.expanded_downloads);
 		
 		tpl_dlr.ClearValues();
 		if(settings.webui.expanded_downloads) {
 			std::vector<DownloaderInfo>::iterator idlr;
-			for(idlr = inf.downloaders_info.begin(); idlr != inf.downloaders_info.end(); idlr++) {
+			for(idlr = inf.downloaders.begin(); idlr != inf.downloaders.end(); idlr++) {
 				tpl_dlr.Add("address", AddrToStr(idlr->address));
 				tpl_dlr.Add("pushed", idlr->pushed);
 			
-				switch (idlr->task) {
-					case DownloaderInfo::CONNECTING: tpl_dlr.Add("task", "connecting"); break;
-					case DownloaderInfo::CLOSING: tpl_dlr.Add("task", "closing"); break;
-					case DownloaderInfo::TIGER: tpl_dlr.Add("task", "tiger"); break;
-					case DownloaderInfo::FILE: 
-						if( !idlr->queue_pos && !idlr->queue_total) tpl_dlr.Add("task", "file");
-						else tpl_dlr.Add("task", "queued");
-					break;
-					default: tpl_dlr.Add("task", "unknown");
+				switch (idlr->status) {
+					case Downloader::INIT: tpl_dlr.Add("status", "init"); break;
+					case Downloader::IDLE: tpl_dlr.Add("status", "idle"); break;
+					case Downloader::CONNECT: tpl_dlr.Add("status", "connect"); break;
+					case Downloader::TRANSFER: tpl_dlr.Add("status", idlr->task == Downloader::FILE ? "file" : "tiger"); break;
+					case Downloader::REPLY: tpl_dlr.Add("status", "reply"); break;
+					case Downloader::QUEUED: tpl_dlr.Add("status", "queued"); break;
+					case Downloader::CLOSED: tpl_dlr.Add("status", "closed"); break;
 				};
+				
 				tpl_dlr.Add("left", RankedNumber(idlr->offset));
 				tpl_dlr.Add("right", RankedNumber(idlr->offset + idlr->length - 1));
 				tpl_dlr.Add("qnum", idlr->queue_pos);
@@ -535,10 +541,9 @@ std::string HtmlDownloads()
 
 std::string HtmlDownloadInfo(uint32 id)
 {
-	DownloadInfoEx inf;
-	if(!download_manager.GetDownloadInfoEx(id, inf)) {
+	DownloadInfo inf;
+	if(!download_manager.GetDownloadInfo(id, inf))
 		return "Can't get info for id: " + ToString(id);
-	}
 	
 	Template tpl("dlinfo.tpl");
 	
@@ -546,8 +551,8 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("name", inf.file_name);
 	tpl.Add("size", ToString(inf.file_size));
 	tpl.Add("hrsize", HumanReadable(inf.file_size));
-	tpl.Add("progress", Progress(inf.total_chunks - inf.missing_chunks, inf.total_chunks));
-	tpl.Add("downloaders", inf.downloaders);
+	tpl.Add("progress", Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size));
+	tpl.Add("downloaders", inf.downloaders.size());
 	tpl.Add("rate", HumanReadable(inf.avr_in));
 	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.Encode());
 	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.Encode());
@@ -556,6 +561,21 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.Encode() + "." + inf.ttr.Encode());
 	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
+	FileMap::PartList parts = inf.file_map->Get();
+	for(FileMap::PartList::iterator i = parts.begin(); i != parts.end(); ++i)
+	{
+		uint percent = 100 * double(double(i->Length()) / inf.file_size);
+		tpl.Add("chunk_size", percent);
+		switch (i->status) {
+			case FP_EMPTY: tpl.Add("chunk_status", "empty"); break;
+			case FP_FULL: tpl.Add("chunk_status", "full"); break; 
+			case FP_VALID: tpl.Add("chunk_status", "valid"); break;
+			case FP_INVALID: tpl.Add("chunk_status", "invalid"); break; 
+			case FP_ACTIVE: tpl.Add("chunk_status", "active"); break;
+			default: tpl.Add("chunk_status", "mixed");
+		};
+	}
+/*	
 	int64 chunks = inf.chunks.size();
 	tpl.Add("chunks", chunks);
 	tpl.Add("chunk_size", CHUNK_SIZE);
@@ -567,20 +587,6 @@ std::string HtmlDownloadInfo(uint32 id)
 	int chunks_in_row = 0;
 
 
-/*	std::map<byte, std::string> colors;
-	colors[CS_EMPTY] = "#DDDDDD";
-	colors[CS_FULL] = "#9999FF";
-	colors[CS_VALID] = "#0000FF";
-	colors[CS_INVALID] = "#000000";
-	colors[CS_ACTIVE] = "#33DD55";
-	colors[0] = "#333366"; //mixed
-	
-	tpl.Add("color_empty", colors[CS_EMPTY]);
-	tpl.Add("color_full", colors[CS_FULL]);
-	tpl.Add("color_valid", colors[CS_VALID]);
-	tpl.Add("color_invalid", colors[CS_INVALID]);
-	tpl.Add("color_active", colors[CS_ACTIVE]);
-	tpl.Add("color_mixed", colors[0]);*/
 	
 	Template tpl_chunk("chunk.tpl");
 	std::string row;
@@ -624,8 +630,7 @@ std::string HtmlDownloadInfo(uint32 id)
 		}
 		tpl.Add("map_row", row);
 	}
-	
-	
+	*/
 	return tpl.Get();
 }
 

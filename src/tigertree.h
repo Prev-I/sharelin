@@ -37,32 +37,30 @@ public:
 
 class TigerTree {
 	std::vector <TigerNode*> tree;
-	int height, nodes;
-	int total_blocks;
-	int minimal_range;
-	int bottom;
+	uint height, nodes;
+	uint total_blocks;
+	uint64 minimal_range;
+	uint bottom;
 	void HashNode (uint64* tt, int pos);
-	void UpdateNode(int pos);
-	bool VerifyNode(int pos);
-	void Invalidate(int pos);
+	void UpdateNode(uint pos);
+	bool VerifyNode(uint pos);
+	void Invalidate(uint pos);
 
 	
 	
 public:
 	TigerTree& operator=(const TigerTree& tt);
-	void AddBlock(const byte* buf, int len, int pos);
-	void Create(uint64 sz, int h);
+	uint64 MinimalRange() const;
+	void AddBlock(const byte* buf, uint len, uint pos);
+	void Init(uint64 sz, uint h);
 	TigerTree();
 	TigerTree(const TigerTree& tt);
 	const byte* Root() const;
 	void SetRoot(const byte* hash);
-	void Set(const byte* p_buf, int len);
-	void Get(byte*& pack, int& len);
 	bool Validate();
 	void Clear();
-	bool Save(const std::string& fname);
-	bool Load(const std::string& fname, int64 file_size);
-	int64 MinimalRange() const;
+	bool FromBytes(const ByteVector& v, uint64 size);
+	void ToBytes(ByteVector& v);
 	bool IsValidRange(int64 offset, int64 length, uint64* p_hash);
 	int Height() const;
 	bool Empty() const;

@@ -101,7 +101,7 @@ void AsyncSocket::SendString(const std::string& str)
 		Send(str.c_str(), str.size());
 }
 
-bool AsyncSocket::Connect(unsigned int ip, unsigned short port, int tm)
+bool AsyncSocket::Connect(unsigned int ip, unsigned short port, time_t tm)
 {
 	if( !CreateSocket() ) return false;
 	assert(skt != INVALID_SOCKET);

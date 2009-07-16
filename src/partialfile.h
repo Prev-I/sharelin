@@ -18,98 +18,66 @@
 #ifndef PARTIALFILE_H
 #define PARTIALFILE_H
 
-#include "asyncfile.h"
-#include "thread.h"
-#include "filemap.h"
 #include <boost/shared_ptr.hpp>
-#include <fcntl.h>
-#include "tigertree.h"
-#include <map>
+#include <boost/scoped_ptr.hpp>
+#include "thread.h"
 #include "hashes.h"
+#include <string>
+#include "filemap.h"
 
-class Download;
-class PartialFile;
+class TigerTree;
+class AsyncFile;
 
-struct PartialFileError {};
-struct pf_size_unknown {};
+typedef boost::shared_ptr<FileMap> FileMapPtr;
 
-class FileFragment: public NonCopyable {
-	friend class PartialFile;
-	int first_chunk;
-	int current_chunk;
-	int last_chunk;
-	uint16 last_chunk_size;
-	int data_offset;
-	int skip;
-	
-	PartialFile* p_file;
-	byte* data;
-	int WriteBuffer(const byte* p_buf, int len);
-	void Reset();
-	
-public:
-	std::map <uint64, uint64> ranges;
-	FileFragment();
-	~FileFragment();
-	bool ForceRange(uint64 left, uint64 right);
-	uint64 Offset();
-	uint64 Length();
-	bool Write(const byte* p_buf, int len);
-	void Cancel();
-	void Set(PartialFile* p_file_, int first_chunk_, int last_chunk_, uint16 last_chunk_size_, int skip_);
-	
-};
-
-class PartialFile: protected AsyncFile, public virtual FileMap
+class PartialFile
 {
 	friend class PFRequestTigerTreeValidation;
 	friend class PFRequestMove;
 	friend class PFRequestHashValidation;
 	friend class PFThread;
-	TigerTree tiger;
-	Mutex mx;
-	int requests;
-	std::string file_name;
-	bool moving;
-	int chunks_save;
+
+	typedef boost::scoped_ptr<TigerTree> TigerTreePtr;
+	typedef boost::scoped_ptr<AsyncFile> AsyncFilePtr;
 	
-	inline std::string InfPathName();
-	bool SaveMap();
-	int ChunksRange(uint64 left, uint64 right, uint& first_chunk, uint& last_chunk);
-	void RequestValidation(uint64 left, uint64 right);
-	void OnValidationResult(uint64 offset, uint64 length, bool result);
-	
+	Mutex mx_;
+	FileMapPtr file_map_;
+	TigerTreePtr tiger_;
+	AsyncFilePtr file_;
+	std::string name_;
+	uint64 size_;
+	bool broken_;
+	int requests_;
+	Hashes::TTR ttr_;
 	
 public:
-	enum {UNKNOWN, VALID, INVALID, INCOMPLETE};
-	bool ForceRange(FileFragment* p_fragment, uint64 left, uint64 right);
-	uint64 Size();
-	bool Create(const std::string& fname, uint64 sz);
-	bool Open(const std::string& fname, int mode);
-	void Close();
+	enum StatusType {UNKNOWN, VALID, INVALID, INCOMPLETE, BROKEN};
 	PartialFile();
-	bool SetSize(uint64 sz);
-	bool OnChunk(uint nchunk, const byte* data);
-	PartialFile(const std::string& fname, uint64 sz = 0);
-	//bool SetSize(int64 sz);
-	bool Verified();
-	bool NeedTigerTree();
-	void SetTigerTree(const TigerTree& tiger);
-	void CancelFragment(FileFragment* p);
-	bool RequestEmptyFragment(FileFragment& fragment);
-	bool NeedDownloaders();
-	static void RequestMove(const std::string& from, const std::string& to, Download* p_handler);
-	int MinimalRange() const;
-	void Move(const std::string& name);
-	bool Moving();
-	int CountChunks(ChunkState mask = 0xFF); //Thread safe
-	std::vector<Chunk> GetChunks();
-	bool Busy() const;
-	int Consistency();
-	void Validate(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::MD5& md5, const Hashes::ED2K& ed2k);
-	std::string FullName();
-
+	~PartialFile();
 	
+	bool Init(const std::string& name);
+	
+	bool NeedTigerTree();
+	bool NeedSize();
+	bool NeedTTR();
+	bool NeedSources();
+	
+	void SetTTR(const Hashes::TTR& ttr);
+	Hashes::TTR GetTTR();
+	void SetTigerTree(const ByteVector& v);
+	void GetTigerTree(ByteVector& v);
+	bool SetSize(uint64 sz);
+	FileMapPtr GetFileMap();
+	void Close();
+	void CancelPart(uint64 offset, uint64 length);
+	void GetEmptyPart(uint64& offset, uint64& length, const FileRangeList& ranges);
+	bool AllowPart(uint64 offset, uint64 length);
+	
+	void Move(const std::string& name);
+	void Write(const byte* buf, uint64 offset, uint64 length);
+	
+	bool Busy() const;
+	StatusType Status();
 };
 
 #endif //PARTIALFILE_H

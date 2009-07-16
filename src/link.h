@@ -6,11 +6,11 @@
 #include <vector>
 #include <string>
 
-struct DescriptiveFileInfo;
+struct DownloadRequest;
 
-bool TranslateLink(std::string link, DescriptiveFileInfo& req);
-bool FromEd2k(const std::string& str, DescriptiveFileInfo& req);
-bool FromMagnet(const std::string& str, DescriptiveFileInfo& req);
+bool TranslateLink(std::string link, DownloadRequest& req);
+bool FromEd2k(const std::string& str, DownloadRequest& req);
+bool FromMagnet(const std::string& str, DownloadRequest& req);
 
 /*class Link
 {
