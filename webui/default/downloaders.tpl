@@ -11,23 +11,31 @@
 		
 		<td width = 20></td>
 		<td align = left>
-			#if $task = connecting
-				connecting
+			#if $status = init
+				initializing
 			#endif
 	
-			#if $task = closing
-				closing connection
+			#if $status = idle
+				thinking
 			#endif
 
-			#if $task = tiger
+			#if $status = connect
+				connecting
+			#endif
+			
+			#if $status = reply
+				talking to host
+			#endif
+			
+			#if $status = tiger
 				fetching tiger tree
 			#endif
 
-			#if $task = file
+			#if $status = file
 				<b>R $left  -- $right</b>
 			#endif
 
-			#if $task = queued
+			#if $status = queued
 				Q $qnum  of $qsize
 			#endif
 		</td>

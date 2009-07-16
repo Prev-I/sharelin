@@ -19,14 +19,41 @@
 
 </table>
 	
-<table cellspacing = 1 cellpadding = 0 border = 0 align = center>
+<table cellspacing = 0 cellpadding = 0 border = 0 align = center width = 100% height = 25><tr>
 #foreach
-	<tr>
-		<td align = right><b>$offset</b></td>
-		<td width = 10></td>
-		$map_row
-	</tr>
-	#endfor
+<td bgcolor = 
+
+#if $chunk_status = empty 
+	"#DDDDDD"
+#endif
+
+#if $chunk_status = full
+	"#9999FF"
+#endif
+
+#if $chunk_status = valid
+	"#0000FF"
+#endif
+
+#if $chunk_status = invalid
+	"#000000"
+#endif
+
+#if $chunk_status = active
+	"#33DD55"
+#endif
+
+#if $chunk_status = mixed
+	"#333366"
+#endif
+
+#if $chunk_status = 0
+	"#FFFFFF"
+#endif
+
+width = $chunk_size%></td>
+#endfor
+</tr>
 </table>
 	
 	<br>

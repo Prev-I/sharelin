@@ -12,7 +12,7 @@ CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DTIXML_US
 CFLAGS=-g -c
 
 ifdef DEBUG
-	CPPFLAGS += -Wall
+	CPPFLAGS += -Wall -Werror
 endif
 
 LDFLAGS=-lpthread -lz
@@ -22,9 +22,9 @@ VPATH = src
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp \
-queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp Discovery.cpp \
+queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp dlthread.cpp discovery.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
-partialfile.cpp filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp 
+filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp dnsresolver.cpp
 
 CSOURCES=tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
 
