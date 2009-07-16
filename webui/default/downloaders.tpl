@@ -32,7 +32,7 @@
 			#endif
 
 			#if $status = file
-				<b>R $left  -- $right</b>
+				<b>R $left  -- $right  ($length)</b> 
 			#endif
 
 			#if $status = queued

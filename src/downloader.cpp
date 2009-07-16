@@ -104,13 +104,11 @@ void Downloader::OnConnect()
 	verb.bas << "Downloader connected: " + AddrToStr(address_) << verb.flush;
 	status_ = IDLE;
 	RequestSomething();
-	std::cout << "leaving OnConnect" << std::endl;
 }
 
 void Downloader::RequestSomething()
 {
 	offset_ = length_ = received_ = 0;
-	std::cout << "Request something" << std::endl;
 	buffer_.Clear();
 	traf_manager.Register(this, SocketType::DOWNLOAD);
 
@@ -202,7 +200,6 @@ void Downloader::OnData(const byte* p_buf, int len)
 		received_ += len;
 		if(received_ == length_) 
 		{
-			std::cout << "Downloader got tiger" << std::endl;
 			download_->OnTigerTree(buffer_.Get(), buffer_.Size());
 			status_ = IDLE;
 		}
@@ -213,10 +210,7 @@ void Downloader::OnData(const byte* p_buf, int len)
 		download_->GetFileMap()->SetPresent(offset_ + received_, len, true);
 		received_ += len;
 		if(received_ == length_) 
-		{
-			std::cout << "Downloader got content" << std::endl;
 			status_ = IDLE;
-		}
 	}
 	
 	received_total_ += len;
@@ -233,7 +227,6 @@ void Downloader::OnReceive()
 	if(n <= 0) 
 	{
 		Terminate(ERROR);
-		std::cout << "leaving Onreceive (error)" << std::endl;
 		return;
 	}
 	
@@ -383,7 +376,7 @@ void Downloader::ProcessReply()
 		else if(LeftMatch(*i, "Content-Range: bytes")) 
 		{
 			int64 left, right;
-			if(sscanf(i->c_str(), "Content-Range: bytes%*c%llu-%llu/%llu", &left, &right, &total_) < 3 || left >= right || total_ == 0){
+			if(sscanf(i->c_str(), "Content-Range: bytes%*c%llu-%llu/%llu", &left, &right, &total_) < 3 || left > right || total_ == 0){
 				verb.fix << "Bad reply: " << *i << verb.flush;
 				Terminate(ERROR);
 				return;
@@ -452,12 +445,13 @@ void Downloader::ProcessReply()
 			Terminate(NOFILE);
 			return;
 	}
-	if(status_ == TRANSFER)
+/*	if(status_ == TRANSFER)
 	{
 		std::cout << "Donloader " << IpToStr(GetHostIp());
 		std::cout << " task: " << (task_ == FILE ? "file" : "tiger") << " ";
 		std::cout << offset_ << "-" << offset_ + length_ - 1 << " sl: " << send_length << std::endl;
 	}
+	*/
 	reply_buf_.clear();
 	received_ = 0;
 }
@@ -490,7 +484,7 @@ void Downloader::Tic()
 	}
 	else if(last_time_ + 20 < uint(time(0))) {
 		verb.bas << "Downloader stalled: " << IpToStr(GetHostIp()) << verb.flush;
-		std::cout << offset_ << " " << length_ << " " << received_ << std::endl;
+//		std::cout << offset_ << " " << length_ << " " << received_ << std::endl;
 		Terminate(TIMEOUT);
 	}
 	

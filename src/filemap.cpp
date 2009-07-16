@@ -174,7 +174,8 @@ bool FileMap::AllowEmptyPart(uint64 offset, uint64 length)
 				  && range.last_byte <= i->last_byte)
 		{
 			//std::cout << "ok" << std::endl;
-			assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+			FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
+			assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
 			SetRange(range.first_byte, range.last_byte, FP_ACTIVE);
 			return true;
 		}  
@@ -210,9 +211,10 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, co
 					assert(std::min(irange->last_byte, i->last_byte) >= offset);
 					length = std::min(irange->last_byte, i->last_byte) - offset + 1;
 					length = std::min(max_length, length);
-					if(versize_) length = std::min(versize_ - offset % versize_, length);
+					length = std::min(max_length - offset % max_length, length);
 					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
-					assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+					FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
+					assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
 					SetRange(offset, offset + length - 1, FP_ACTIVE);
 					return true;
 				}
@@ -279,11 +281,11 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 	}
 	
 	length = std::min(length, max_length);
-	if(versize_) length = std::min(versize_ - offset % versize_, length);
+	length = std::min(max_length - offset % max_length, length);
 	//std::cout << "  giving: " << offset << "-" << offset + length - 1 << std::endl;
-	assert(RangeInfo(offset, offset + length - 1) == FP_EMPTY || RangeInfo(offset, offset + length - 1) == FP_INVALID);
+	FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
+	assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
 	SetRange(offset, offset + length - 1, FP_ACTIVE);
-	
 	
 	return true;
 }

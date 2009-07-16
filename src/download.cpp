@@ -126,7 +126,7 @@ bool Download::Create(const DownloadRequest& rq)
 		return false;
 	}
 	
-	std::cout << rq.size << std::endl;
+	//std::cout << rq.size << std::endl;
 	SetFileSize(rq.size);
 	
 	sha1_ = rq.sha1;
@@ -384,9 +384,9 @@ void Download::UpdateDownloaders()
 
 	for(i = downloaders_.begin(); i != downloaders_.end();) 
 	{
-		for(std::vector<Downloader*>::iterator j = downloaders_.begin(); j != downloaders_.end(); ++j)
-			if(i != j && (*i)->status_== Downloader::TRANSFER && (*j)->status_ == Downloader::TRANSFER && (*i)->task_==Downloader::FILE && (*j)->task_==Downloader::FILE)
-				assert((*i)->offset_ + (*i)->length_ - 1 < (*j)->offset_ || (*i)->offset_ > (*j)->offset_ + (*j)->length_ - 1);
+//		for(std::vector<Downloader*>::iterator j = downloaders_.begin(); j != downloaders_.end(); ++j)
+//			if(i != j && (*i)->status_== Downloader::TRANSFER && (*j)->status_ == Downloader::TRANSFER && (*i)->task_==Downloader::FILE && (*j)->task_==Downloader::FILE)
+//				assert((*i)->offset_ + (*i)->length_ - 1 < (*j)->offset_ || (*i)->offset_ > (*j)->offset_ + (*j)->length_ - 1);
 		if((*i)->IsClosed()) 
 		{
 			if( (*i)->CloseReason() == Downloader::CONNECT_TIMEOUT ) 
@@ -604,7 +604,7 @@ bool Download::Cancel()
 	
 	file_->Close();
 	
-	std::cout << "removing: " << base_name_ << std::endl;
+	//std::cout << "removing: " << base_name_ << std::endl;
 	unlink(file_name_.c_str());
 	unlink(inf_name_.c_str());
 	

@@ -112,7 +112,7 @@ std::string RankedNumber(int64 x)
 	std::string ss;
 	for(int i = s.size() - 1, j = 1; i >= 0; --i, ++j) {
 		ss.insert(0, 1, s[i]);
-		if(j % 3 == 0)
+		if(j % 3 == 0 && i > 0)
 			ss = "&nbsp;" + ss;
 	}
 	return ss;	
@@ -514,6 +514,7 @@ std::string HtmlDownloads()
 				
 				tpl_dlr.Add("left", RankedNumber(idlr->offset));
 				tpl_dlr.Add("right", RankedNumber(idlr->offset + idlr->length - 1));
+				tpl_dlr.Add("length", RankedNumber(idlr->length));
 				tpl_dlr.Add("qnum", idlr->queue_pos);
 				tpl_dlr.Add("qsize", idlr->queue_total);
 				tpl_dlr.Add("rate", HumanReadable(idlr->avr_in));
