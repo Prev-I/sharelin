@@ -269,12 +269,9 @@ void Discovery::LoadDefaults()
 	verb.adv << "Loading default webcaches" << verb.flush;
 
 	AddCache("http://gwc.dyndns.info:28960/gwc.php");
-	AddCache("http://www.valkyrie.net/~geek/gnucache/skulls.php");
-	AddCache("http://reukiodo.dyndns.org/beacon/gwc.php");
 	AddCache("http://gwc.frodoslair.net/skulls/skulls");
 	AddCache("http://karma.cloud.bishopston.net:33559/");
 	AddCache("http://guufshop.com/skulls/skulls.php");
-	AddCache("http://gwc.mitigated.net/gwc.php");
 	AddCache("http://grantgalitz.com/Beacon/gwc.php");
 	AddCache("http://cache.pongwar.com/");
 	AddCache("http://cache2.bazookanetworks.com/g2/bazooka.php");
