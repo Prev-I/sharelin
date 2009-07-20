@@ -25,7 +25,6 @@
 #include <vector>
 #include "hashes.h"
 #include "downloader.h"
-#include "searchmanager.h"
 #include "sharemanager.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
@@ -38,6 +37,7 @@ class SearchManager;
 class DownloadManager;
 class TigerTree;
 class AsyncFile;
+class Search;
 
 struct DownloadInfo {
 	std::string file_name;
@@ -58,7 +58,8 @@ struct DownloadInfo {
 	FileMap::Ptr file_map;
 };
 
-class Download: protected SearchClient{
+class Download
+{
 	friend class DTRequestTigerTreeValidation;
 	friend class DTRequestMove;
 	friend class DTRequestHashValidation;
@@ -84,11 +85,13 @@ private:
 	typedef std::set<std::string> Names;
 	typedef boost::scoped_ptr<TigerTree> TigerTreePtr;
 	typedef boost::scoped_ptr<AsyncFile> FilePtr;
+	typedef boost::shared_ptr<Search> SearchPtr;
 
 	
 	FileMap::Ptr file_map_;
 	TigerTreePtr tiger_;
 	FilePtr file_;
+	SearchPtr search_;
 	uint64 file_size_;
 	int thread_jobs_;
 	
@@ -98,13 +101,12 @@ private:
 	std::string default_uri_;
 	std::string file_name_;
 	std::string inf_name_;
-	time_t time_search_;
+	time_t search_timestamp_;
 	time_t time_save_;
 	time_t time_sources_;
 	GUID search_guid_;
 	std::vector <Downloader*> downloaders_;
 	Names names_;
-	bool search_active_;
 	Mutex mx_net_;
 	Mutex mx_data_;
 	Mutex mx_file_;
@@ -116,15 +118,14 @@ private:
 	void ConnectSources();
 	void DetachDownloader(Downloader* p);
 	std::string GetName();
-	void DoSearch();
-	void StopSearch();
-	void OnSearchResult(const SearchResult& result);
+	void DoSearchRoutines();
 	void UpdateDownloaders();
 	void DoFileMove();
 	void AddName(const std::string& str);
 	void TerminateAllDownloaders();
 	void SetFileSize(uint64 size);
 	bool NeedSources();
+	void StopSearch();
 	
 public:
 	void OnFileContent(const byte* buf, uint64 offset, uint64 length, uint64 total);

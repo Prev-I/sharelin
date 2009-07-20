@@ -38,6 +38,15 @@ extern HubCache hub_cache;
 extern Gatekeeper gatekeeper;
 extern SearchManager search_manager;
 
+typedef std::pair<address4, uint32> HubTime;
+struct hubinfo_to_hubtime
+{
+	static HubTime Convert(const HubInfo& info)
+	{
+		return HubTime(info.address, info.timestamp);
+	}
+};
+
 NetManager::NetManager()
 {
 	p_udp = new UdpTransceiver(this);
@@ -51,7 +60,7 @@ void NetManager::DispatchPing()
 {
 }
 
-G2Node* NetManager::RandomNeighborHub()
+/*G2Node* NetManager::RandomNeighborHub()
 {
 	MLock lock(mx_net);
 	std::vector <G2Node*> hubs;
@@ -64,7 +73,7 @@ G2Node* NetManager::RandomNeighborHub()
 	if(hubs.empty()) return 0;
 				
 	return hubs[rand()%hubs.size()];
-}
+}*/
 
 std::vector<G2NodeInfo> NetManager::GetNeighborsInfo()
 {
@@ -94,7 +103,38 @@ void NetManager::GetNeighbors(std::vector<address4>& vec)
 	}
 }
 
-address4 NetManager::GetReturnAddress()
+address4 NetManager::SelfAddress()
+{
+	return local_node_info.address;
+}
+
+void NetManager::Send(const G2Packet& pk, const address4& addr)
+{
+	MLock lock(mx_net);
+	for(G2Neighbors::iterator i = neighbors.begin(); i != neighbors.end(); ++i)
+		if((*i)->Address() == addr)
+		{
+			(*i)->Send(pk);
+			return;
+		}
+}
+
+bool NetManager::GetRandomHub(address4& addr)
+{
+	MLock lock(mx_net);
+	std::vector <address4> hubs;
+	
+	for(G2Neighbors::iterator i = neighbors.begin(); i != neighbors.end(); ++i) 
+		if((*i)->Type() == HUB && (*i)->G2Mode())
+			hubs.push_back((*i)->Address());
+		
+	if(!hubs.empty())
+		addr = hubs[rand() % hubs.size()];
+	
+	return !hubs.empty();
+}
+
+/*address4 NetManager::GetReturnAddress()
 {
 //	address4(settings.net.listen_ip, settings.net.listen_port);
 
@@ -108,7 +148,7 @@ address4 NetManager::GetReturnAddress()
 		else
 			return address4();
 	}
-}
+}*/
 
 void NetManager::UdpSend(const G2Packet& pk, const address4& addr)
 {
@@ -156,14 +196,14 @@ void NetManager::Tic()
 	
 	if(nblist.size() < max_hubs) {
 		uint need_hubs = max_hubs - nblist.size();
-		if(hubs_queue.size() < need_hubs)
-			hub_cache.GetAllHubs(hubs_queue);		
+		if(hub_list.size() < need_hubs)
+			hub_cache.Dump<hubinfo_to_address4>(std::back_inserter(hub_list));		
 		else 
 		{
-			while(nblist.size() < max_hubs && !hubs_queue.empty()) 
+			while(nblist.size() < max_hubs && !hub_list.empty()) 
 			{
-				address4 addr = hubs_queue.front();
-				hubs_queue.pop();
+				address4 addr = hub_list.front();
+				hub_list.pop_front();
 				std::vector<G2Node*>::iterator it_neighb;
 				for(it_neighb = nblist.begin(); it_neighb != nblist.end(); it_neighb++) 
 					if(addr == (*it_neighb)->Address() || addr.ip == (*it_neighb)->GetHostIp())
@@ -296,8 +336,8 @@ void NetManager::UpdateKHL()
 		it_child = khl.AddPacket(G2_PACKET_TS);
 		it_child->Write32(time(0));
 	
-		std::vector< std::pair<address4, uint32> > hubs;
-		hub_cache.GetTopHubs(hubs, 15);
+		std::vector<HubTime> hubs;
+		hub_cache.Dump<hubinfo_to_hubtime>(std::back_inserter(hubs), 15);
 		for(std::vector< std::pair<address4, uint32> >::iterator it_hubs = hubs.begin(); it_hubs != hubs.end(); it_hubs++) {
 			it_child = khl.AddPacket(G2_PACKET_CH);
 			it_child->Write32(it_hubs->first.ip);
@@ -373,10 +413,11 @@ void NetManager::OnPacketKHL(const G2Packet& khl, G2Node* p_node)
 			HubInfo inf;
 			inf.address = address4(i->Read32(), i->Read16(4));
 			inf.timestamp = (i->Type() == G2_PACKET_CH) ? i->Read32(6) : 0; //TODO fix timestamp
-			for(G2Packet::const_iterator inh = i->begin(); inh != i->end(); inh++) {
-				if(inh->Type() == G2_PACKET_GU) inh->Read(inf.guid.bytes, 16);
+			//for(G2Packet::const_iterator inh = i->begin(); inh != i->end(); inh++) {
+				//if(inh->Type() == G2_PACKET_GU) 
+				//	inh->Read(inf.guid.bytes, 16);
 				//TODO other packets
-			}
+			//}
 			hub_cache.Add(inf);
 			//TODO don't forget p_gate if it's neighbor;
 		}
@@ -395,7 +436,7 @@ void NetManager::OnPacketQA(const G2Packet& qa, RequestSender* p_sender)
 void NetManager::OnPacketKHLR(const G2Packet& packet, RequestSender* p_sender)
 {
 	return; ///FIXME deadlock on mx_net
-	verb.dev << "UDP KHLR (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
+/*	verb.dev << "UDP KHLR (" << AddrToStr(p_sender->Address()) << ")" << verb.flush;
 	
 	G2Packet khla(G2_PACKET_KHLA);
 	
@@ -421,6 +462,7 @@ void NetManager::OnPacketKHLR(const G2Packet& packet, RequestSender* p_sender)
 		inh->Write16(nh.address.port);
 		
 	}
+	*/
 }
 
 void NetManager::Shutdown()
@@ -438,9 +480,13 @@ void NetManager::OnPacketQKA(const G2Packet& qka, RequestSender* p_sender)
 	uint32 qkey = 0;
 	address4 queried_address = p_sender->Address();
 	
-	for(G2Packet::const_iterator i = qka.begin(); i != qka.end(); i++) {
-		switch(i->Type()) {
-			case G2_PACKET_QK: qkey = i->Read32(); break;
+	for(G2Packet::const_iterator i = qka.begin(); i != qka.end(); i++) 
+	{
+		switch(i->Type()) 
+		{
+			case G2_PACKET_QK: 
+				qkey = i->Read32(); 
+				break;
 			case G2_PACKET_QNA: 
 				queried_address.ip = i->Read32();
 				queried_address.port = i->PayloadSize() == 4 ? 0 : i->Read16();
@@ -450,7 +496,7 @@ void NetManager::OnPacketQKA(const G2Packet& qka, RequestSender* p_sender)
 	}
 	
 	search_manager.OnQueryKey(queried_address, qkey);
-	hub_cache.UpdateQueryKey(queried_address, qkey);
+	//hub_cache.UpdateQueryKey(queried_address, qkey);
 }
 
 void NetManager::OnPacketPO(const G2Packet& po, RequestSender* p_sender)
@@ -492,7 +538,6 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			break;
 		case G2_PACKET_QH2:
 			search_manager.OnQueryHit(packet);
-//			OnPacketQH2(p_packet, p_sender);
 			break;
 		case G2_PACKET_PUSH:
 			OnPacketPUSH(packet);

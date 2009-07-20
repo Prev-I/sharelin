@@ -13,7 +13,7 @@
 #include "settings.h"
 #include "verbose.h"
 
-typedef std::map <uint, std::pair<SearchDescriptor, SearchStatus> > SearchesInfo;
+typedef std::map <uint, std::pair<srch::Criteria, srch::Status> > SearchesInfo;
 
 class Link;
 class RemoteRequest;
@@ -126,9 +126,9 @@ public:
 
 class UIController {
 public:
-	uint CreateDownload(uint sid, uint rid);
-	void GetSearches(SearchesInfo& inf);
-	int CreateSearch(const ui::Command& rq);
+	//uint CreateDownload(uint sid, uint rid);
+	//void GetSearches(SearchesInfo& inf);
+	//int CreateSearch(const ui::Command& rq);
 };
 
 extern Settings settings;

@@ -25,7 +25,7 @@
 #include "types.h"
 #include "period.h"
 #include <time.h>
-#include <queue>
+#include <list>
 
 class G2Node;
 class UdpTransceiver;
@@ -38,7 +38,7 @@ class NetManager {
 	G2Neighbors neighbors;
 	bool active;	
 	UdpTransceiver* p_udp;
-	std::queue<address4> hubs_queue;
+	std::list<address4> hub_list;
 	//std::map<address4, time_t> hubs_history;
 	Mutex mx_net;
 	//Mutex mx_hubs_history;
@@ -49,16 +49,12 @@ class NetManager {
 	
 
 protected:
-//	int CountNodes(NodeType type);
 	void UpdateKHL();
 	void UpdateLNI();
 	void Connect(G2Node* p);
-	G2Node* RandomNeighborHub();
 	
 	void OnPacketKHL(const G2Packet& khl, G2Node* p_node);
 	void OnPacketKHLR(const G2Packet& khlr, RequestSender* p_node);
-//	void OnPacketQ2(const G2Packet& packet, RequestSender* p_sender);
-	//void OnPacketQH2(G2Packet* p_packet, RequestSender* p_sender);
 	void OnPacketQKA(const G2Packet& qka, RequestSender* p_sender);
 	void OnPacketQA(const G2Packet& qa, RequestSender* p_sender);
 	void OnPacketPUSH(const G2Packet& push);
@@ -71,13 +67,16 @@ public:
 	std::vector<G2NodeInfo> GetNeighborsInfo();
 	void GetNeighbors(std::vector<address4>& vec);
 	void UdpSend(const G2Packet& pk, const address4& addr);
+	void Send(const G2Packet& pk, const address4& addr);
+	bool GetRandomHub(address4& addr);
 	NetManager();
 	bool Start();
 	void Tic();
 	bool OnPacket(const G2Packet& packet, RequestSender* p_node);
-	address4 GetReturnAddress();
+//	address4 GetReturnAddress();
 	void Shutdown();
 	bool IsDirect();
+	address4 SelfAddress();
 	void OnHub(G2Node* p);
 
 	

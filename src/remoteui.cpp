@@ -284,11 +284,11 @@ bool ui::Command::IsEmpty() const
 }
 
 
-int UIController::CreateSearch(const ui::Command& rq)
+/*int UIController::CreateSearch(const ui::Command& rq)
 {
 	if(rq.Has(ui::key_dn) && rq.GetString(ui::key_dn).size() < 3) return -1;
 	
-	SearchDescriptor descr;
+	srch::Criteria descr;
 	
 	if(rq.Has(ui::key_min)) {
 		descr.min = rq.GetInt64(ui::key_min);
@@ -300,22 +300,22 @@ int UIController::CreateSearch(const ui::Command& rq)
 	if(rq.Has(ui::key_max)) descr.max = rq.GetInt64(ui::key_max);
 	
 	return search_manager.Create(descr);
-}
+}*/
 
-void UIController::GetSearches(SearchesInfo& inf)
+/*void UIController::GetSearches(SearchesInfo& inf)
 //void Sharelin::GetSearches(std::vector<SearchInfo>& inf_vec)
 {
-	std::set<ID> ids = search_manager.UserSearches();
-	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
-		SearchDescriptor descr;
+	SearchManager::IDList ids = search_manager.GetIDs();
+	for(SearchManager::IDList::iterator i = ids.begin(); i != ids.end(); i++) {
+		srch::Criteria descr;
 		SearchStatus stat;
 		search_manager.GetUserSearch(*i, &descr, &stat, 0);
 		inf[*i] = std::pair<SearchDescriptor, SearchStatus>(descr, stat);
 	}
 
-}
+}*/
 
-uint UIController::CreateDownload(uint sid, uint rid)
+/*uint UIController::CreateDownload(uint sid, uint rid)
 {
 	if(sid < 1) return false;
 	
@@ -333,7 +333,7 @@ uint UIController::CreateDownload(uint sid, uint rid)
 	rq.size = hit.size;
 	
 	return download_manager.CreateDownload(rq);
-}
+}*/
 
 void UIClient::Send(const char* buf, int len)
 {

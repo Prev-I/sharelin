@@ -521,6 +521,7 @@ DownloaderInfo Downloader::Info()
 	inf.offset = offset_;
 	inf.length = length_;
 	inf.address = address_;
+	inf.received_total = received_total_;
 	
 	if(queued_) {
 		inf.queue_pos = queue_.pos;

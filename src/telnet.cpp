@@ -86,8 +86,8 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	}
 	else if (cmd == ui::key_srch) {
 		if(rq.Has(ui::key_dn)) {
-			int id = CreateSearch(rq);
-			if(id >= 0) 
+			int id = 0;///CreateSearch(rq);
+			if(id > 0) 
 				SendString("Search created. ID: " + ToString(id) + "\r\n");
 			else
 				SendString("Can't create search\r\n");
@@ -114,8 +114,8 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	}
 	else if (cmd == ui::key_dl) {
 		if(rq.Has(ui::key_srch) && rq.Has(ui::key_id)) {
-			uint id = CreateDownload(rq.GetInt(ui::key_srch), rq.GetInt(ui::key_id));
-			if(id >= 0) 
+			uint id = 0;///CreateDownload(rq.GetInt(ui::key_srch), rq.GetInt(ui::key_id));
+			if(id > 0) 
 					SendString("New download created. ID: " + ToString(id) + "\r\n");
 				else
 					SendString("Can't create download\r\n");

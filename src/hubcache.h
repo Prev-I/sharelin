@@ -19,7 +19,6 @@
 #ifndef HUBCACHE_H
 #define HUBCACHE_H
 #include <vector>
-//#include "rootpacket.h"
 #include "thread.h"
 #include "g2packet.h"
 #include "types.h"
@@ -33,100 +32,67 @@
 using boost::multi_index_container;
 using namespace boost::multi_index;
 
-/*struct HubInfo {
-	NodeInfo info;
-	std::vector<NodeInfo> neighbours;
-	std::set<address4> reachable_hubs; 
-};*/
-
 class G2Node;
 
 struct HubInfo {
+	HubInfo(): timestamp(0) {};
 	address4 address;
-	GUID guid;
-	uint32 qkey;
-	uint32 qtime;
-	uint32 try_after;
 	uint32 timestamp;
-	G2Node* p_gate;
-	uint32 ordered;
-	HubInfo();
 };
 
-struct key_guid{};
-struct key_address{};
-struct key_timestamp{};
-struct key_qtime{};
-struct key_gate{};
+struct hub_address{};
+struct hub_timestamp{};
 
 typedef multi_index_container<
 	HubInfo, indexed_by<
-		ordered_non_unique<
-			tag<key_gate>, BOOST_MULTI_INDEX_MEMBER(HubInfo, G2Node*, p_gate)>,
 		ordered_unique<
-			tag<key_address>, BOOST_MULTI_INDEX_MEMBER(HubInfo, address4, address)>,
+			tag<hub_address>, BOOST_MULTI_INDEX_MEMBER(HubInfo, address4, address)>,
 		ordered_non_unique<
-			tag<key_qtime>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, qtime), std::greater<uint32> >,
-		ordered_non_unique<
-			tag<key_guid>, BOOST_MULTI_INDEX_MEMBER(HubInfo, GUID, guid)>,
-		ordered_non_unique<
-			tag<key_timestamp>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, timestamp), std::greater<uint32> > >
+			tag<hub_timestamp>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, timestamp), std::greater<uint32> > >
 > HubSet;
 
+struct hubinfo_to_address4
+{
+	static address4 Convert(const HubInfo& info)
+	{
+		return info.address;
+	}
+};
+
 class HubCache {
-	HubSet cache;
-	Mutex mx_cache;
-	bool gather_qkeys;
-	std::map<address4, uint32> pending_qkeys;
-	Period period_save;
-//	std::list<address4> request_qkeys;
-	
-protected:
-	bool Save();
-	
-	
 public:
-	
-	//template <class C> 
-	//bool GetTop(HubInfo& hi, std::map<address4, uint32>* excl = 0, uint32 delay = 0);
-	
-	//template <class C> 
-	//void GetTop(std::vector<HubInfo>& hi_vec, const C& lower, std::map<address4, uint32>* excl = 0);
-	
-/*	template <class C> typename HubSet::index_iterator<C>::type Begin()
+	struct default_converter
 	{
-		return get<C>(cache).begin();
-	}
-
-	template <class C> typename HubSet::index_iterator<C>::type End()
-	{
-		return get<C>(cache).end();
-
-	}
-	*/
+		HubInfo Convert(const HubInfo& info)
+		{
+			return info;
+		}
+	};
 	
-	void Add(const HubInfo& hi_);
-	void Add(const address4& addr, uint32 ts);
-	int Size();
-	///bool Lookup(HubInfo& hi);
-	void RemoveGate(G2Node* p_nd);
-	///void RemoveAbsolete(uint32 tm);
-	bool GetToQuery(HubInfo& hi);
+	template <class Converter, typename Iterator> void Dump(Iterator iter, size_t max_size = 0)
+	{
+		size_t size = max_size == 0 ? cache_.size() : max_size;
+		HubSet::index_iterator<hub_timestamp>::type i;
+		for(i = cache_.get<hub_timestamp>().begin(); size > 0 && i != cache_.get<hub_timestamp>().end(); --size, ++i)
+			*iter = Converter::Convert(*i);
+	}
+	
+	template <typename Iterator> void Dump(Iterator iter, size_t max_size = 0)
+	{
+		Dump<default_converter>(iter, max_size);
+	}
 	HubCache();
-	bool Start();
-	//bool Order(address4& addr);
-	//bool Get(address4& addr, const std::list<address4>& badlist);
-	void GetTopHubs(std::vector< std::pair <address4, uint32> >& vec, uint num);
-	void GetAllHubs(std::vector<address4>& vec);
-	void GetAllHubs(std::queue<address4>& q);
+	void Add(const address4& addr, uint32 ts) ;
+	void Add(const HubInfo& info);
 	void Remove(const address4& addr);
-	uint GetWithQkeys(std::vector<HubInfo>& v);
-	void UpdateQueryKey(const address4& addr, uint32 qkey);
-	void Update(const address4& addr);
-	void UpdateRetryTime(const address4& addr, int tm);
-	void GatherQueryKeys(bool gather);
-	void GetQueryableHubs(std::list<std::pair<address4, uint32> >& h);
+	bool Save();
+	bool Start();
 	void Tic();
+
+private:
+	HubSet cache_;
+	Mutex mx_;
+	Period period_save_;
 };
 	
 #endif //HUBCACHE_H

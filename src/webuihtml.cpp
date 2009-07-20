@@ -90,16 +90,18 @@ std::string FormatPage(const std::string& content = "", const std::string& menu_
 std::string FormatPage(const Template& tpl, const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatStatus(const std::string& text);
 
-struct Hit {
+struct Hit 
+{
 	ID id;
 	std::string name;
 	int64 size;
 	Hit(ID i, std::string n, int64 s): id(i), name(n), size(s) {}
 };
 
-struct SearchResultGroup: public SearchResult {
+struct SearchResultGroup: public srch::Result 
+{
 	SearchResultGroup() {}
-	SearchResultGroup(const SearchResult& res): SearchResult(res) {}
+	SearchResultGroup(const srch::Result& res): srch::Result(res) {}
 	int sources;
 	std::map <std::string, ID> names;
 };
@@ -258,61 +260,64 @@ std::string OnCommand(const std::string& scommand)
 	bool status_only = false;
 	
 	const std::string cmd = request.GetCommand();
-	if(cmd == ui::key_home || scommand.empty()) return FormatPage(HtmlHome(), "home");
-	else if (cmd == ui::key_dl) {
-		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) {
+	if(cmd == ui::key_home || scommand.empty()) 
+		return FormatPage(HtmlHome(), "home");
+	else if (cmd == ui::key_dl) 
+	{
+		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) 
+		{
 			DownloadRequest dlrq;
 			status_only = true;
 			ID id = 0;
-			if(request.Has(ui::key_link)) {
-				if(TranslateLink(request.GetString(ui::key_link), dlrq)) {
+			if(request.Has(ui::key_link)) 
+			{
+				if(TranslateLink(request.GetString(ui::key_link), dlrq)) 
 					id = download_manager.CreateDownload(dlrq);
-				}
 				else 
 					return FormatStatus("Can't parse link");
 			}
-			else {
-				SearchResult search_result;
-				if(search_manager.GetUserSearchResult(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id), search_result)) {
-					QueryHit hit = search_result.hit;
-					dlrq.base_name = hit.dn;
-					dlrq.sha1 = hit.sha1;
-					dlrq.md5 = hit.md5;
-					dlrq.ttr = hit.ttr;
-					dlrq.ed2k = hit.ed2k;
-					dlrq.bp = hit.bp;
-					dlrq.size = hit.size;
-					id = download_manager.CreateDownload(dlrq);
-					
+			else 
+			{
+				Search::Ptr search;
+				if(search = search_manager.GetSearch(request.GetUInt(ui::key_srch)))
+				{
+					srch::ResultList results = search->GetResults();
+					for(srch::ResultList::iterator i = results.begin(); i != results.end(); ++i)
+						if(i->id == request.GetUInt(ui::key_id))
+						{
+							srch::Hit hit = i->hit;
+							dlrq.base_name = hit.dn;
+							dlrq.sha1 = hit.sha1;
+							dlrq.md5 = hit.md5;
+							dlrq.ttr = hit.ttr;
+							dlrq.ed2k = hit.ed2k;
+							dlrq.bp = hit.bp;
+							dlrq.size = hit.size;
+							id = download_manager.CreateDownload(dlrq);
+						}
+						
 				}
 			}
-			
 			return FormatStatus(id > 0 ? "New download created. ID: " + ToString(id) : "Can't create download");
 		}
 			
-		if(request.Has(ui::key_stop)) {
+		if(request.Has(ui::key_stop)) 
 			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
 				return FormatStatus("Can't pause download: " + ToString(request.GetInt(ui::key_stop)));
-		}
 		
-		if(request.Has(ui::key_resume)) {
+		if(request.Has(ui::key_resume)) 
 			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
 				return FormatStatus("Can't start download: " + ToString(request.GetInt(ui::key_resume)));
-		}
 		
-		
-		if(request.Has(ui::key_info)) {
+		if(request.Has(ui::key_info)) 
 			return FormatPage(HtmlDownloadInfo(request.GetInt(ui::key_info)) + "<br>" + HtmlDownloads(), "downloads");
-		}
 		
-		if(request.Has(ui::key_del)) {
+		if(request.Has(ui::key_del)) 
 			if(!download_manager.CancelDownload(request.GetInt(ui::key_del))) 
 				return FormatStatus("Can't remove download");
-		}
 			
-			//ShowDownloads();
-			
-		if(!status_only) {
+		if(!status_only) 
+		{
 			if(request.Has(ui::key_expand))
 				settings.webui.expanded_downloads = request.GetInt(ui::key_expand);
 			return FormatPage(HtmlDownloads(), "downloads");
@@ -329,15 +334,16 @@ std::string OnCommand(const std::string& scommand)
 		
 		return FormatPage(HtmlIncoming(), "incoming");
 	}
-	else if ( cmd == "share" ) {
+	else if ( cmd == "share" ) 
 		return FormatPage( HtmlShare(), "share" );
-	}
-	else if (cmd == ui::key_srch) {
+	else if (cmd == ui::key_srch) 
+	{
 		std::string html;
 		if(request.Has(ui::key_show)) 
 			return FormatPage( HtmlSearchResults(request.GetInt(ui::key_show)) );
-		else if(request.Has(ui::key_dn)) {
-			SearchDescriptor descr;
+		else if(request.Has(ui::key_dn)) 
+		{
+			srch::Criteria descr;
 			
 			descr.dn = ToLower(DecodeURL(request.GetString(ui::key_dn)));
 			
@@ -349,7 +355,7 @@ std::string OnCommand(const std::string& scommand)
 			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
 			
 			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0)
-				search_manager.Create(descr);
+				search_manager.Create(descr, Search::USER);
 			else 
 				return FormatStatus("Can't create search"); 
 		} 
@@ -437,11 +443,12 @@ std::string HtmlShare()
 
 std::string HtmlHome()
 {
+	SearchManager::IDList ids = search_manager.GetIDs();
 	Template home("home.tpl");
 	home.Add("full_name", MY_FULL_NAME);
 	home.Add("total_downloads", download_manager.CountDownloads());
 	home.Add("total_uploads", upload_manager.CountUploads());
-	home.Add("total_searches", search_manager.CountUserSearches());
+	home.Add("total_searches", ids.size());
 	home.Add("hr_avr_bw_in", HumanReadable(traf_manager.GetAvrIn()));
 	home.Add("hr_avr_bw_out", HumanReadable(traf_manager.GetAvrOut()));
 
@@ -515,6 +522,7 @@ std::string HtmlDownloads()
 				tpl_dlr.Add("left", RankedNumber(idlr->offset));
 				tpl_dlr.Add("right", RankedNumber(idlr->offset + idlr->length - 1));
 				tpl_dlr.Add("length", RankedNumber(idlr->length));
+				tpl_dlr.Add("total", HumanReadable(idlr->received_total));
 				tpl_dlr.Add("qnum", idlr->queue_pos);
 				tpl_dlr.Add("qsize", idlr->queue_total);
 				tpl_dlr.Add("rate", HumanReadable(idlr->avr_in));
@@ -723,64 +731,41 @@ std::string HtmlSettings()
 std::string HtmlSearches()
 {
 	Template tpl("searches.tpl");
-	SearchDescriptor descr;
-	SearchStatus stat;
-	std::set<ID> ids = search_manager.UserSearches();
+	//srch::Status stat;
+	SearchManager::IDList ids = search_manager.GetIDs();
 	tpl.Add("total_searches", ids.size());
 	
-	for(std::set<ID>::iterator i = ids.begin(); i != ids.end(); i++) {
+	for(SearchManager::IDList::iterator i = ids.begin(); i != ids.end(); ++i) {
 		ID id = *i;
-		if(!search_manager.GetUserSearch(id, &descr, &stat, 0)) continue;
-		tpl.Add("id", id);
+		Search::Ptr search;
+		if(search = search_manager.GetSearch(id))
+		{
+			tpl.Add("id", id);
 		
-		std::string str_criteria = Trim(descr.dn);
-		if(descr.min) str_criteria += ", Min: " + HumanReadable(descr.min);
-		if(descr.max && descr.max != INFINITY) 
-			str_criteria += ", Max: " + HumanReadable(descr.max);
-		tpl.Add("criteria", str_criteria);
+			srch::Criteria descr = search->GetCriteria();
+			std::string str_criteria = Trim(descr.dn);
+			if(descr.min) str_criteria += ", Min: " + HumanReadable(descr.min);
+			if(descr.max && descr.max != INFINITY) 
+				str_criteria += ", Max: " + HumanReadable(descr.max);
+			tpl.Add("criteria", str_criteria);
 		
-		tpl.Add("hits", stat.hits);
-		tpl.Add("active", stat.active);
+			tpl.Add("hits", search->GetResults().size());
+			tpl.Add("active", search->Active());
+		}
 	}
 	
 	return tpl.Get();
 }
 
-/*void MakeResultGroups(const SearchResults& results, ResultGroups& groups)
-{
-	//only for SHA1 now
-	typedef std::map <Hashes::SHA1, SearchResultGroup> Hashes::Groups;
-	Hashes::Groups hash_groups;
-	if(results.empty()) std::cout << "Results empty" << std::endl;
-	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
-		if(i->hit.sha1.Empty()) 
-			continue;
-		std::cout << i->hit.sha1.Encode() << std::endl;
-		Hashes::Groups::iterator it_gr = hash_groups.find(i->hit.sha1);
-		if(it_gr == hash_groups.end()) {
-			SearchResultGroup gr(*i);
-			gr.sources = 1;
-			gr.names[i->hit.dn] = i->id;
-			hash_groups[i->hit.sha1] = gr;
-		}
-		else {
-			it_gr->second.sources++;
-			it_gr->second.names[i->hit.dn] = i->id;
-		}
-	}
-	
-	for(Hashes::Groups::iterator i = hash_groups.begin(); i != hash_groups.end(); i++) 
-		groups.insert(std::pair<int, SearchResultGroup> (i->second.sources, i->second));
-	
-}*/
-
 std::string HtmlSearchResults(ID id)
 {
 	Template tpl("results.tpl");
 	
-	SearchResults results;
-	SearchDescriptor descr;
-	if(!search_manager.GetUserSearch(id, &descr, 0, &results)) return "Bad search ID";
+	Search::Ptr search = search_manager.GetSearch(id);
+	if(!search) 
+		return "Bad search ID";
+	srch::ResultList results = search->GetResults();
+	srch::Criteria descr = search->GetCriteria();
 	tpl.Add("dn", descr.dn);
 	if(descr.min) tpl.Add("min", HumanReadable(descr.min));
 	if(descr.max) tpl.Add("max", HumanReadable(descr.max));
@@ -791,7 +776,7 @@ std::string HtmlSearchResults(ID id)
 	Groups groups;
 	
 	//Grouping by {SHA1, vector<Hits>}
-	for(SearchResults::const_iterator i = results.begin(); i != results.end(); i++) {
+	for(srch::ResultList::const_iterator i = results.begin(); i != results.end(); i++) {
 		if(!i->hit.sha1.Empty() && !i->hit.dn.empty()) 
 			groups[i->hit.sha1].push_back(Hit(i->id, i->hit.dn, i->hit.size));
 	}

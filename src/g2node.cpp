@@ -276,10 +276,6 @@ void G2Node::Connect(uint32 ip, uint16 port){
 void G2Node::Reset()
 {
 	MLock lock(mx_g2send); 
-	if(g2mode) {
-		hub_cache.RemoveGate(this);
-	}
-//		 p_sharelin->OnDisconnectedG2(this);
 	handshake_state = NONE;
 	state = IDLE;
 	node_info = NodeInfo();
@@ -326,7 +322,7 @@ void G2Node::OnReceive(){
 				lni_time = time(0);
 				g2mode = true;
 				//lib.UpdateQHT(this);
-				search_manager.OnHub(this);
+				search_manager.OnHubConnected(this);
 				///net_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;
 				break;

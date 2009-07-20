@@ -149,11 +149,10 @@ bool Uncompress(byte* dst, uint& dst_len, const byte* src, uint src_len)
 }
 
 std::string AddrToStr(address4 addr){
-	char s[500];
-	byte *i = (byte*)&addr.ip;
-	sprintf(s, "%d.%d.%d.%d:%d", i[0], i[1], i[2], i[3], addr.port);
-	return s;
-	
+	std::stringstream s;
+	const uint32 ip = addr.ip;
+	s << (ip & 0xFF) << "." << ((ip >> 8) & 0xFF) << "." << ((ip >> 16) & 0xFF) << "." << ((ip>>24) & 0xFF) << ":" << addr.port;
+	return s.str();
 }
 
 std::string URL::Get() const

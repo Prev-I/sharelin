@@ -91,7 +91,7 @@ void GwcRequest::OnConnect()
 	header << "GET " << url.FormatQuery() << " HTTP/1.0\r\n";
 	header << "Host: " << url.host << "\r\n";
 	header << "User-Agent: " << MY_FULL_NAME << "\r\n";
-	header << "Coneection: close\r\n";
+	header << "Conection: close\r\n";
 	header << "\r\n";
 	SendString(header.str());
 	connect_time = time(0);
@@ -190,7 +190,7 @@ void GwcRequest::OnClose(int err)
 void Discovery::Gather()
 {
 	const size_t min_caches = 5;
-	const size_t max_requests = 10;
+	const size_t max_requests = 1;
 	
 	mx_.Lock();
 	if(!requests_.empty()) 

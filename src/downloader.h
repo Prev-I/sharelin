@@ -39,12 +39,13 @@ struct QueueInfo
 
 struct DownloaderInfo 
 {
-	DownloaderInfo(): offset(0), length(0), queue_pos(0), queue_total(0) {};
+	DownloaderInfo(): offset(0), length(0), received_total(0), queue_pos(0), queue_total(0) {};
 	enum {CONNECTING, CLOSING, TIGER, FILE};
 	int task;
 	int status;
-	int64 offset;
-	int64 length;
+	uint64 offset;
+	uint64 length;
+	uint64 received_total;
 	address4 address;
 	int queue_pos;
 	int queue_total;

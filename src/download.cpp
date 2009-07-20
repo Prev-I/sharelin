@@ -88,7 +88,7 @@ Download::Download(const std::string& name)
 	std::string uri = name;
 	boost::replace_first(uri, "_", ":");
 	default_uri_ = "/uri-res/N2R?urn:" + uri;
-	time_search_ = 0;
+	search_timestamp_ = 0;
 	thread_jobs_ = 0;
 	time_save_ = 0;
 	time_sources_ = 0;
@@ -355,26 +355,6 @@ bool Download::Active()
 	return active_;
 }
 
-void Download::OnSearchResult(const SearchResult& result)
-{
-	if(status_ != TRANSFER || !active_) 
-		return;
-	
-	AddSource(result.sender_address, result.sender_guid, result.hubs);
-	
-	if(!result.hit.dn.empty()) AddName(result.hit.dn);
-	mx_data_.Lock();
-	if(sha1_.Empty()) sha1_ = result.hit.sha1;
-	if(ttr_.Empty()) ttr_ = result.hit.ttr;
-	if(md5_.Empty()) md5_ = result.hit.md5;
-	if(ed2k_.Empty()) ed2k_ = result.hit.ed2k;
-	
-	mx_data_.Unlock();
-	
-	if(file_size_ == 0 && result.hit.size) 
-		SetFileSize(result.hit.size);
-}
-
 void Download::UpdateDownloaders() 
 {
 	std::vector<Downloader*>::iterator i;
@@ -483,7 +463,7 @@ void Download::Tic()
 			FilePartStatus st = file_map_->Status();
 			if( st & (FP_EMPTY | FP_ACTIVE | FP_INVALID) ) 
 			{
-				DoSearch();
+				DoSearchRoutines();
 					
 				if( Since(time_sources_) > PERIOD_SOURCES ) 
 				{
@@ -598,10 +578,10 @@ bool Download::Cancel()
 {
 	if(status_ == MOVE || status_ == HASH) 
 		return false;
-	
+	active_ = false;
+	dlthread.Cancel(this);
 	MLock lock(mx_net_);
 	TerminateAllDownloaders();
-	
 	file_->Close();
 	
 	//std::cout << "removing: " << base_name_ << std::endl;
@@ -613,26 +593,47 @@ bool Download::Cancel()
 	return true;
 }
 
-void Download::DoSearch()
+void Download::DoSearchRoutines()
 {
-	if(search_active_) 
+	const time_t max_search_time = 60; //1 min
+	const time_t search_period = 5 * 50; //5 mins
+	mx_data_.Lock();
+	Search::Ptr p = search_;
+	mx_data_.Unlock();
+	
+	if(p)
 	{
-		if(Since(time_search_) > SEARCH_DURATION) 
-			StopSearch();
-	} 
-	else 
-	{
-		if(Since(time_search_) > SEARCH_DURATION + SEARCH_INTERVAL) {
-			time_search_ = time(0); 
-			SearchDescriptor descr;
-			descr.sha1 = sha1_;
-			descr.ttr = ttr_;
-			descr.md5 = md5_;
-			descr.ed2k = ed2k_;
-			search_manager.Attach(this, descr, SEARCH_DURATION);
-			search_active_ = true;
+		srch::Result result;
+		while(p->Pop(result))
+		{
+			AddSource(result.sender_address, result.sender_guid, result.hubs);
+	
+			if(!result.hit.dn.empty()) AddName(result.hit.dn);
+			if(sha1_.Empty()) sha1_ = result.hit.sha1;
+			if(ttr_.Empty()) ttr_ = result.hit.ttr;
+			if(md5_.Empty()) md5_ = result.hit.md5;
+			if(ed2k_.Empty()) ed2k_ = result.hit.ed2k;
+	
+			if(file_size_ == 0 && result.hit.size) 
+				SetFileSize(result.hit.size);
 		}
+
 	}
+	
+	mx_data_.Lock();
+	if(search_ && Since(search_timestamp_) > max_search_time)
+		StopSearch();
+	if(!search_ && Since(search_timestamp_) > search_period)
+	{
+		srch::Criteria descr;
+		descr.sha1 = sha1_;
+		descr.ttr = ttr_;
+		descr.md5 = md5_;
+		descr.ed2k = ed2k_;
+		search_ = search_manager.Create(descr, Search::DOWNLOAD);
+		search_timestamp_ = time(0);
+	} 
+	mx_data_.Unlock();
 }
 
 bool Download::NeedSources()
@@ -642,8 +643,12 @@ bool Download::NeedSources()
 
 void Download::StopSearch()
 {
-	search_manager.Detach(this);
-	search_active_ = false;
+	if(search_)
+	{
+		search_timestamp_ = time(0);
+		search_manager.Remove(search_->GetID());
+		search_.reset();
+	}
 }
 
 void Download::GetInfo(DownloadInfo& info)

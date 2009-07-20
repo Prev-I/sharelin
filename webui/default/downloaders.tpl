@@ -47,6 +47,14 @@
 				$rate ps
 			#endif
 		</td>
+		
+		<td width = 20></td>
+		
+		<td>
+			#if $total != 0 B
+				Total in: $total
+			#endif
+		</td>
 	</tr>
 #endfor
 </table>

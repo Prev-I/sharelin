@@ -485,7 +485,8 @@ void G2Packet::Print(int deep) const
 	const std::string spaces(deep * 2, ' ');
 	
 	std::cout << spaces << NAME_TO_STRING(type) << "(" << data.size() << "): ";
-	::Print(PayloadData(), data.size());
+	if(!data.empty())
+		::Print(PayloadData(), data.size());
 	
 	for(G2Packet::const_iterator i = begin(); i != end(); i++)
 		i->Print(deep + 1);

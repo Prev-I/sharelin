@@ -25,186 +25,155 @@
 #include "hashes.h"
 #include <list>
 #include "g2packet.h"
+#include <boost/shared_ptr.hpp>
+#include "period.h"
 
 class HubCache;
 class G2Node;
-
-struct QueryHit{
-	bool available;
-	uint32 partial;
-	uint32 id;
-	int64 size;
-	byte group;
-	//std::vector<Hashes::> urns;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::TTR ttr;
-	Hashes::ED2K ed2k;
-	Hashes::BP bp;
-	std::string url;
-	std::string dn;
-	std::string meta;
-	uint16 cached_sources;
-	std::string comment;
-	QueryHit(): available(false), partial(0), id(0), size(0), group(0){}
-};
-
-struct SearchResult
+namespace srch
 {
-	QueryHit hit;
-	GUID sender_guid;
-	address4 sender_address;
-	std::vector<address4> hubs;
-	uint32 vendor;
-	std::string nick;
-	int id;
-};
-
-typedef std::vector<SearchResult> SearchResults;
-
-struct SearchDescriptor {
-	SearchDescriptor(): min(0), max(0) {};
-	std::string dn;
-	int64 min;
-	int64 max;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::TTR ttr;
-	Hashes::ED2K ed2k;
-	Hashes::BP bp;
-};
-
-struct SearchStatus {
-	SearchStatus(): hits(0), leaves(0), hubs(0), active(false) {}
-	int hits;
-	int leaves;
-	int hubs;
-	bool active;
-};
-
-class SearchClient {
-	friend class SearchCore;
-	friend class SearchManager;
-private:
-	std::set <address4> queried_hubs;
-	std::list <std::pair<address4, uint32> > query_hubs;
-	GUID guid;
-	G2Packet BuildPacket();
-	G2Packet BuildPacket(const address4& addr, uint32 qkey);
-	bool Test();
-	time_t start_time;
-	time_t end_time;
-protected:
-	SearchDescriptor descriptor;
-	virtual void OnSearchResult(const SearchResult& result) = 0;
-public:
-	bool SetSearch(const SearchDescriptor& descr);
-	SearchClient();
-
+	struct Hit
+	{
+		bool available;
+		uint32 partial;
+		uint32 id;
+		int64 size;
+		byte group;
+		//std::vector<Hashes::> urns;
+		Hashes::SHA1 sha1;
+		Hashes::MD5 md5;
+		Hashes::TTR ttr;
+		Hashes::ED2K ed2k;
+		Hashes::BP bp;
+		std::string url;
+		std::string dn;
+		std::string meta;
+		uint16 cached_sources;
+		std::string comment;
+		Hit(): available(false), partial(0), id(0), size(0), group(0){}
+	};
 	
-};
+	struct Result
+	{
+		Hit hit;
+		GUID sender_guid;
+		address4 sender_address;
+		std::vector<address4> hubs;
+		uint32 vendor;
+		std::string nick;
+		uint id;
+	};
+	
+	struct Criteria 
+	{
+		Criteria(): min(0), max(0) {};
+		std::string dn;
+		int64 min;
+		int64 max;
+		Hashes::SHA1 sha1;
+		Hashes::MD5 md5;
+		Hashes::TTR ttr;
+		Hashes::ED2K ed2k;
+		Hashes::BP bp;
+	};
+	
+	struct Status 
+	{
+		Status(): hits(0), leaves(0), hubs(0) {}
+		uint hits;
+		uint leaves;
+		uint hubs;
+		time_t start_time;
+		time_t stop_time;
+	};
+	
+	typedef std::list<Result> ResultList;
+}
 
 
-typedef std::vector<SearchResult> SearchResults;
-
-class UserSearch: public SearchClient {
+class Search
+{
+public:
 	friend class SearchManager;
-	ID id;
-	SearchResults results;
-	void OnSearchResult(const SearchResult& result);
+	
+	typedef boost::shared_ptr<Search> Ptr;
+	enum Type {USER = 1, DOWNLOAD = 2};
+	
+	bool Pop(srch::Result& result);
+	srch::ResultList GetResults();
+	srch::Criteria GetCriteria();
+	srch::Status GetStatus();
+	G2Packet BuildQ2();
+	G2Packet BuildQ2(const address4& addr, uint32 qkey);
+	bool Active() const;
+	ID GetID();
+private:
+	Mutex mx_;
+	std::set <uint32> queried_hubs_;
+	GUID guid_;
+	srch::Criteria criteria_;
+	srch::ResultList results_;
+	srch::Status status_;
+	ID id_;
+	Type type_;
 };
 
-class SearchCore {
-	std::map <GUID, SearchClient*> searches;
-
-protected:
-	Mutex mx_core;
-
+class SearchManager
+{
 public:
-	void OnQueryHit(const G2Packet& qh2);
-	void OnQueryAcknowledge(const G2Packet& qa, const address4& sender);
-	void OnQueryKey(const address4& addr, uint32 key);
-	void Tic();
-	bool Attach(SearchClient* p_client, const SearchDescriptor& descr, time_t duration);
-	void Detach(SearchClient* p_client);
-	void OnHub(G2Node* p);
-};
-
-class SearchManager: public SearchCore {
-	Mutex mx;
-	std::map <ID, UserSearch*> user_searches;
-	UserSearch* Find(ID id);
-public:
-	ID CreateUserSearch(const SearchDescriptor& descr);
-	std::set <ID> UserSearches();
-	int CountUserSearches();
-	bool GetUserSearch(ID id, SearchDescriptor* p_descr, SearchStatus* p_status, SearchResults* p_results);
-	bool GetUserSearchResult(ID sid, ID rid, SearchResult& search_result);
-	ID Create(const SearchDescriptor& descr);
+	typedef std::list<ID> IDList;
+	SearchManager();
+	Search::Ptr Create(const srch::Criteria& criteria, Search::Type t);
+	Search::Ptr GetSearch(ID id);
 	bool Remove(ID id);
 	bool Stop(ID id);
 	bool Resume(ID id);
-//	GUID Create(const SearchDescriptor& descr, bool internal = false);
-	//GUID Create(const SearchDescriptor& descr, SearchClient* p_client);
-/*	bool GetStatus(const GUID& guid, SearchStatus& stat);
-	bool GetDescriptor(const GUID& guid, SearchDescriptor& descr);
-	void GetGuids(std::vector<GUID>& vec);
-	void GetResults(const GUID& guid, SearchResults& results);
-	void Stop(const GUID& guid);
-	SearchManager();
-	uint GetId(const GUID& guid);
-	bool GuidById(uint id, GUID& guid);
-	int DumpResults(const GUID& guid, SearchResults& results);
-	int CountSearches();
-	void GetSearches(std::set<ID>& ids);
-	void Resume(const GUID& guid);
-	*/
-};
+	IDList GetIDs();
 
+	void OnQueryHit(const G2Packet& qh2);
+	void OnQueryAcknowledge(const G2Packet& qa, const address4& sender);
+	void OnQueryKey(address4 addr, uint32 key);
+	void OnHubConnected(G2Node* p);
+	void OnHubDisconnected(const address4& addr);
+	void Tic();
 
-/*typedef std::map<int, std::vector<SearchResult> > SearchResults;
-class G2Search {
-	Mutex mx;
-	//std::vector <SearchResult> results;
-	std::list <HubInfo> try_hubs;
-	std::vector <HubInfo> searched_hubs;
-	std::vector <address4> queried_hubs;
+private:
+	struct SearchHubInfo
+	{
+		SearchHubInfo(): query_key(0), try_after(0) {}
+		SearchHubInfo(uint32 qkey, uint32 after): query_key(qkey), try_after(after) {}
+		address4 hub_address;
+		address4 return_address;
+		uint32 query_key;
+		uint32 try_after;
+	};
+
+	struct QueryKeyRequest
+	{
+		QueryKeyRequest() {}
+		QueryKeyRequest(const address4& hub, const address4& issued):
+				hub_address(hub), issued_address(issued) {}
+		address4 hub_address;
+		address4 issued_address;
+	};
+
+	typedef std::map <uint32, SearchHubInfo> SearchHubs;
+	typedef std::list<address4> AddrList;
+	typedef std::map <GUID, Search::Ptr> Searches;
+	typedef std::map <uint32, QueryKeyRequest> ExpectedHubs;
 	
-	SearchResults results;
-	std::map<int, Hashes::Set> groups;
+	Searches::iterator Find(ID id);
+	void SendQueryKeyRequests();
+	void SendSearchRequests();
 
-public:
-	//address4 GetHub();
-	//void AddHub(const address4& address, uint32 searched_time = 0);
-	std::string 	str_keywords;
-	int64 		max;
-	int64 		min;
-	Hashes::SHA1 	sha1;
-	Hashes::MD5 	md5;
-	Hashes::TTR 	ttr;
-	Hashes::BP 		bp;
-	GUID 		guid;
-	int id;
-	uint32 time_start;
-	uint32 time_stop;
-	bool active;
-	bool mode_auto;
-
-	G2Search();
-	G2Packet BuildPacket(const address4& address, uint32 qkey);
-//	bool GetToQuery(address4& address, uint32 qkey);
-	bool AddToQuery(const address4& addr);
-	void AddResult(const SearchResult& res);
-	int CountResults() const;
-	const SearchResults& GetResults() const;
-	bool GetGroupResults(int grp, std::vector<SearchResult>& res);
-	bool GetSources(int grp, std::vector<address4>& src);
-	bool GetHashes::es(int grp, Hashes::Set& hashes);
-	bool GetFileNames(int grp, std::vector<std::string>& names);
-	int64 GetFileSize(int grp);
-	
+	SearchHubs search_hubs_;
+	AddrList address_list_;
+	ExpectedHubs expected_hubs_;
+	Mutex mx_;
+	Searches searches_;
+	Period period_qkeys_;
+	Period period_search_;
+	bool need_hubs_;
 };
-	bool UpdateGroup(const Hashes::Set& hs, Hashes::Set& group);
-*/
 
 #endif //G2SEARCH_H
