@@ -286,6 +286,8 @@ Search::Ptr SearchManager::Create(const srch::Criteria& descr, Search::Type t)
 	
 	MLock lock(mx_);
 	searches_[p->guid_] = p;
+	if(search_hubs_.empty())
+		SendQueryKeyRequests();
 	
 	return p;
 }
