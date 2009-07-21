@@ -3,7 +3,9 @@
 #include <cstring>
 #include "verbose.h"
 
-bool UIServer::Start(int port) 
+using namespace ui;
+
+bool Server::Start(int port) 
 {
 	if(!Bind(port)) {
 		verb.bas << "Can't bind to port: " << ToString(port) << verb.flush;
@@ -18,12 +20,12 @@ bool UIServer::Start(int port)
 	return true;
 }
 
-void UIClient::OnStalled()
+void Client::OnStalled()
 {
 	Close();
 }
 
-void UIClient::OnReceive()
+void Client::OnReceive()
 {
 	char buf[1024];
 	int n = Receive(buf, 1024);
@@ -36,51 +38,53 @@ void UIClient::OnReceive()
 		Close();
 }
 
-void UIClient::Tic()
+void Client::Tic()
 {
 	if(timeout && timeout + timestamp < time(0)) 
 		OnStalled();
 }
 
-void UIClient::SetTimeout(time_t t)
+void Client::SetTimeout(time_t t)
 {
 	timeout = t;
 	timestamp = time(0);
 }
 
-UIClient::UIClient()
+Client::Client()
 {
 	timeout = 0;
 	timestamp = time(0);
 }
 
-void UIServer::AttachClient(UIClient* p)
+void Server::AttachClient(Client* p)
 {
 	
 	MLock lock(mx_clients);
 	clients.push_back(p);
 }
 
-void UIServer::OnAccept(int skt)
+void Server::OnAccept(int skt)
 {
 	MLock lock(mx_clients);
-	UIClient* p = CreateClient();
+	Client* p = CreateClient();
 	p->Accept(skt);
-	if(IsRemoteUIAllowed(p->GetHostIp())) {
+	if(IsRemoteUIAllowed(p->GetHostIp())) 
+	{
 		clients.push_back(p);
 		OnClientConnected(p);
 	}
-	else {
+	else 
+	{
 		p->SendString("Your IP not allowed\r\n\r\n");
 		p->Close();
 		delete p;
 	}
 }
 
-void UIServer::Tic()
+void Server::Tic()
 {
 	MLock lock(mx_clients);
-	for(std::vector<UIClient*>::iterator i = clients.begin(); i != clients.end();) {
+	for(std::vector<Client*>::iterator i = clients.begin(); i != clients.end();) {
 		if((*i)->IsClosed()) {
 			delete *i;
 			i = clients.erase(i);
@@ -92,25 +96,25 @@ void UIServer::Tic()
 	}
 }
 
-void ui::Command::Clear()
+void Command::Clear()
 {
 	parameters.clear();
 	command = key_none;
 }
 
-bool ui::Command::IsFlag(const std::string& param) const
+bool Command::IsFlag(const std::string& param) const
 {
 	std::map<std::string, std::string>::const_iterator i = parameters.find(ToLower(param));
 	if(i == parameters.end()) throw bad_command();
 	return i->second.empty();
 }
 
-bool ui::Command::Has(const std::string& param) const
+bool Command::Has(const std::string& param) const
 {
 	return parameters.find(ToLower(param)) != parameters.end();
 }
 
-int ui::Command::GetInt(const std::string& param) const
+int Command::GetInt(const std::string& param) const
 {
 	std::map<std::string, std::string>::const_iterator i = parameters.find(ToLower(param));
 	if(i == parameters.end()) throw bad_command();
@@ -120,12 +124,12 @@ int ui::Command::GetInt(const std::string& param) const
 	throw bad_command();
 }
 
-uint ui::Command::GetUInt(const std::string& param) const
+uint Command::GetUInt(const std::string& param) const
 {
 	return GetInt(param);
 }
 
-int64 ui::Command::GetInt64(const std::string& param) const
+int64 Command::GetInt64(const std::string& param) const
 {
 	std::map<std::string, std::string>::const_iterator i = parameters.find(ToLower(param));
 	if(i == parameters.end()) throw bad_command();
@@ -135,7 +139,7 @@ int64 ui::Command::GetInt64(const std::string& param) const
 	throw bad_command();
 }
 
-std::string ui::Command::GetString(const std::string& param) const
+std::string Command::GetString(const std::string& param) const
 {
 	std::map<std::string, std::string>::const_iterator i = parameters.find(ToLower(param));
 	if(i == parameters.end()) throw bad_command();
@@ -177,12 +181,12 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-uint UIClient::SizeIn()
+uint Client::SizeIn()
 {
 	return buffer_in.Size();
 }
 
-bool UIClient::ReadExact(std::string& str, std::string sep)
+bool Client::ReadExact(std::string& str, std::string sep)
 {
 	std::string s((const char*)buffer_in.Get(), buffer_in.Size());
 	std::string::size_type pos = s.find(sep);
@@ -194,7 +198,7 @@ bool UIClient::ReadExact(std::string& str, std::string sep)
 	return false;
 }
 
-bool UIClient::ReadExact(std::string& str, uint len)
+bool Client::ReadExact(std::string& str, uint len)
 {
 	if(buffer_in.Size() < len) return false;
 	str = std::string((const char*)buffer_in.Get(), len);
@@ -203,14 +207,14 @@ bool UIClient::ReadExact(std::string& str, uint len)
 	
 }
 
-std::string UIClient::ReadAll()
+std::string Client::ReadAll()
 {
 	std::string s((const char*)buffer_in.Get(), buffer_in.Size());
 	buffer_in.Clear();
 	return s;
 }
 
-bool ui::Command::FromString(const std::string& str, char sep)
+bool Command::FromString(const std::string& str, char sep)
 {
 	std::string::size_type pos = str.find(sep);
 	
@@ -225,7 +229,7 @@ bool ui::Command::FromString(const std::string& str, char sep)
 	return true;
 }
 
-bool ui::Command::CommandFromString(const std::string& str)
+bool Command::CommandFromString(const std::string& str)
 {
 	command = ToLower(str);
 	return true;
@@ -238,7 +242,7 @@ bool ui::Command::CommandFromString(const std::string& str)
 	return true;*/
 }
 
-bool ui::Command::ParamsFromString(const std::string& str, char sep)
+bool Command::ParamsFromString(const std::string& str, char sep)
 {
 	parameters.clear();
 	
@@ -264,7 +268,7 @@ bool ui::Command::ParamsFromString(const std::string& str, char sep)
 	return true;
 }
 
-std::string ui::Command::GetCommand() const
+std::string Command::GetCommand() const
 {
 	return command;
 }
@@ -278,7 +282,7 @@ std::string ui::Command::GetCommand() const
 	
 }*/
 
-bool ui::Command::IsEmpty() const
+bool Command::IsEmpty() const
 {
 	return parameters.empty();
 }
@@ -335,26 +339,27 @@ bool ui::Command::IsEmpty() const
 	return download_manager.CreateDownload(rq);
 }*/
 
-void UIClient::Send(const char* buf, int len)
+void Client::Send(const char* buf, int len)
 {
 	MLock lock(mx);
 	buffer_out.Put((const byte*) buf, len);
 	ModifyPollFlags(POLLOUT);	
 }
 
-void UIClient::Send(const std::string& str)
+void Client::Send(const std::string& str)
 {
 	Send(str.c_str(), str.size());
 }
 
-void UIClient::OnSend()
+void Client::OnSend()
 {
 	mx.Lock();
 	int len = MIN(buffer_out.Size(), 1024);
 	byte buf[1024];
 	buffer_out.Pop(buf, len);
 	AsyncSocket::Send(buf, len);
-	if(buffer_out.Empty()) {
+	if(buffer_out.Empty()) 
+	{
 		ModifyPollFlags(0, POLLOUT);
 		mx.Unlock();
 		OnDataSent();

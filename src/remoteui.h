@@ -17,54 +17,75 @@ typedef std::map <uint, std::pair<srch::Criteria, srch::Status> > SearchesInfo;
 
 class Link;
 class RemoteRequest;
-class UIClient;
 
-class UIClient: public AsyncSocket {
-	friend class UIServer;
-	Buffer buffer_in;
-	Buffer buffer_out;
-	time_t timestamp;
-	time_t timeout;
-	Mutex mx;
+namespace ui
+{
+	class Client: public AsyncSocket {
+		friend class Server;
+		Buffer buffer_in;
+		Buffer buffer_out;
+		time_t timestamp;
+		time_t timeout;
+		Mutex mx;
 
-protected:
-	virtual void OnDataArrived() {};
-	virtual void OnReceive();
-	virtual void OnStalled();
-	virtual void Tic();
-	virtual void OnSend();
-	virtual void OnDataSent() {};
+	protected:
+		virtual void OnDataArrived() {};
+		virtual void OnReceive();
+		virtual void OnStalled();
+		virtual void Tic();
+		virtual void OnSend();
+		virtual void OnDataSent() {};
 	
-public:
-	void SetTimeout(time_t t);
-	uint SizeIn();
-	bool ReadExact(std::string& str, std::string sep);
-	bool ReadExact(std::string& str, uint len);
-	std::string ReadAll();
-	UIClient();
-	void Send(const char* buf, int len);
-	void Send(const std::string& str);
-	virtual ~UIClient() { Close(); }
+	public:
+		void SetTimeout(time_t t);
+		uint SizeIn();
+		bool ReadExact(std::string& str, std::string sep);
+		bool ReadExact(std::string& str, uint len);
+		std::string ReadAll();
+		Client();
+		void Send(const char* buf, int len);
+		void Send(const std::string& str);
+		virtual ~Client() { Close(); }
 	
-};
+	};
 
-class UIServer: protected AsyncSocket {
-	std::vector <UIClient*> clients;
-	Mutex mx_clients;
+	class Server: protected AsyncSocket {
+		std::vector <Client*> clients;
+		Mutex mx_clients;
 	
-protected:
-	virtual UIClient* CreateClient() = 0;
-	virtual void OnClientConnected(UIClient*) {};
+	protected:
+		virtual Client* CreateClient() = 0;
+		virtual void OnClientConnected(Client*) {};
 	
-public:
-	void AttachClient(UIClient* p);
-	virtual bool Start(int port);
-	virtual void Tic();
-	virtual void OnAccept(int skt);
-	virtual ~UIServer() { Close(); }
-};
+	public:
+		void AttachClient(Client* p);
+		virtual bool Start(int port);
+		virtual void Tic();
+		virtual void OnAccept(int skt);
+		virtual ~Server() { Close(); }
+	};
 
-namespace ui {
+	class Command {
+	public:
+		Command(): command("") {}
+		//void Show() const;
+		bool FromString(const std::string& str, char sep = ' ');
+		bool CommandFromString(const std::string& str);
+		bool ParamsFromString(const std::string& str, char sep);
+		bool Has(const std::string& param) const;
+		bool IsFlag(const std::string& param) const;
+		void Clear();
+		bool IsEmpty() const;
+		std::string GetCommand() const;
+		std::string GetString(const std::string& param) const;
+		int GetInt(const std::string& param) const;
+		uint GetUInt(const std::string& param) const;
+		int64 GetInt64(const std::string& param) const;
+		
+		std::string command;
+		std::map <std::string, std::string> parameters;
+	};
+	
 	const std::string key_get = 		"get";
 	const std::string key_set = 		"set";
 	const std::string key_del = 		"del";
@@ -100,36 +121,8 @@ namespace ui {
 	const std::string key_none = 		"";
 	const std::string key_expand = 	"expand";
 
-struct bad_command{};
-
-class Command {
-public:
-	std::string command;
-	std::map <std::string, std::string> parameters;
-	std::string GetCommand() const;
-	//void Show() const;
-	bool FromString(const std::string& str, char sep = ' ');
-	bool CommandFromString(const std::string& str);
-	bool ParamsFromString(const std::string& str, char sep);
-	bool Has(const std::string& param) const;
-	bool IsFlag(const std::string& param) const;
-	int GetInt(const std::string& param) const;
-	uint GetUInt(const std::string& param) const;
-	std::string GetString(const std::string& param) const;
-	int64 GetInt64(const std::string& param) const;
-	Command(): command("") {}
-	void Clear();
-	bool IsEmpty() const;
-};
-
+	struct bad_command{};
 }
-
-class UIController {
-public:
-	//uint CreateDownload(uint sid, uint rid);
-	//void GetSearches(SearchesInfo& inf);
-	//int CreateSearch(const ui::Command& rq);
-};
 
 extern Settings settings;
 extern Verbose verbose;

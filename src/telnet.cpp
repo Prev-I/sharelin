@@ -5,7 +5,7 @@ extern bool shutdown;
 extern Statistics statistics;
 
 
-class TelnetClient: public UIClient, public UIController
+class TelnetClient: public ui::Client
 {
 	void OnReceive();
 	void OnReceiveString(const std::string& str);
@@ -30,14 +30,14 @@ public:
 }
 */
 	
-void Telnet::OnClientConnected(UIClient* p)
+void Telnet::OnClientConnected(ui::Client* p)
 {
 	TelnetClient* p_tc = dynamic_cast<TelnetClient*>(p);
 	assert(p_tc);
 	p_tc->ShowPromt();
 }
 
-UIClient* Telnet::CreateClient()
+ui::Client* Telnet::CreateClient()
 {
 	return new TelnetClient;
 }
@@ -303,5 +303,5 @@ void TelnetClient::OnReceive()
 		//TODO: send backspace to client
 	}
 	else
-		UIClient::OnReceive();
+		ui::Client::OnReceive();
 }

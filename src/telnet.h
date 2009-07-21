@@ -3,11 +3,11 @@
 
 #include "remoteui.h"
 
-class Telnet: public UIServer {
+class Telnet: public ui::Server {
 	
 protected:
-	UIClient* CreateClient();
-	void OnClientConnected(UIClient* p);
+	ui::Client* CreateClient();
+	void OnClientConnected(ui::Client* p);
 
 public:
 	~Telnet() { Close(); }

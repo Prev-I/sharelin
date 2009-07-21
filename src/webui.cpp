@@ -45,7 +45,7 @@
 #include "webtemplate.h"
 #include <sstream>
 
-class WebUIClient: public UIClient 
+class WebUIClient: public ui::Client 
 {
 	typedef std::map <std::string, std::string> TemplateData;
 	//Transmition stuff
@@ -104,7 +104,7 @@ void WebUIClient::UpdateTimeout()
 	if(keep_alive) SetTimeout(60);
 }
 
-WebUIClient::WebUIClient(): UIClient()
+WebUIClient::WebUIClient(): ui::Client()
 {
 	session.Reset();
 	SetTimeout(30);
@@ -296,10 +296,10 @@ bool WebUI::Start(int port)
 {
 	UpdateStyle();
 //	LoadTemplates();
-	return UIServer::Start(port);
+	return ui::Server::Start(port);
 }
 
-UIClient* WebUI::CreateClient()
+ui::Client* WebUI::CreateClient()
 {
 	return new WebUIClient;
 }
