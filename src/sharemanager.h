@@ -58,7 +58,6 @@ public:
 	void UpdateQHT(G2Node* p_node = 0);
 	void Tic();
 	void RegisterUpload(const std::string& name, IP ip);
-	void GetNames(std::set<std::string>& names);
 	void Add(SharedFile& f);
 	void Update(const SharedFile& f);
 	void Remove(ID id);
@@ -78,11 +77,11 @@ public:
 		return p_cache->Find<C>(val);
 	}
 	
-	template <class C, typename T>
-	void Dump(T res)
+	template <typename Iterator, typename Functor>
+	void Dump(Iterator iter, Functor f)
 	{
 		MLock lock(mx_cache);
-		p_cache->Dump<C>(res);
+		p_cache->Dump(iter, f);
 	}
 	
 };

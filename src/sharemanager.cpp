@@ -34,6 +34,18 @@ const time_t PERIOD_SAVE = 30; //10 mins
 const time_t PERIOD_QHT =  5 * 60; //10 mins
 const time_t PERIOD_SYNC = 30 * 60; //30 mins
 
+typedef std::set<std::string> StrSet;
+typedef std::vector<std::string> StrVec;
+
+typedef std::pair<std::string, bool> FileWithType; 
+struct SF_to_FileWithType
+{
+	FileWithType operator()(const SharedFile& sf)
+	{
+		return FileWithType(sf.name, sf.partial);
+	}
+};
+
 class SMThread: public Thread {
 	ShareManager* p_sm;
 	time_t time_sync;
@@ -41,6 +53,7 @@ class SMThread: public Thread {
 	void Run(); //thread
 	void SyncFiles();
 	void HashSomething();
+	StrSet GetNamesFromCache();
 	
 public:
 	SMThread(ShareManager* p);
@@ -53,11 +66,21 @@ SMThread::SMThread(ShareManager* p)
 	time_sync = 0;
 }
 
+StrSet SMThread::GetNamesFromCache()
+{
+	std::vector<FileWithType> files;
+	p_sm->p_cache->Dump(std::back_inserter(files), SF_to_FileWithType());
+
+	StrSet complete_files;
+	for(size_t i = 0; i < files.size(); ++i)
+		if(!files[i].second)
+			complete_files.insert(files[i].first);
+
+	return complete_files;
+}
+
 void SMThread::SyncFiles()
 {
-	typedef std::set<std::string> StrSet;
-	typedef std::vector<std::string> StrVec;
-	
 	verb.bas << "Synchronizing cache file structure" << verb.flush;
 	
 	//find all files from shared folders
@@ -69,9 +92,8 @@ void SMThread::SyncFiles()
 	//gather all file names from cache
 	verb.bas << "Comparing file lists" << verb.flush;
 	SharedCache* p_cache = p_sm->p_cache;
-	StrSet cachefiles;
 	MLock lock(p_sm->mx_cache);
-	p_cache->GetNames(cachefiles);
+	StrSet cachefiles = GetNamesFromCache(); 
 	
 	bool cache_changed = false;
 	//removing files that aren't exist.
@@ -353,12 +375,6 @@ void ShareManager::OnSearch(const G2Packet& q2, RequestSender* p_sender)
 	}
 	if(return_address.Empty()) p_sender->Send(qh);
 	else net_manager.UdpSend(qh, return_address);
-}
-
-void ShareManager::GetNames(std::set<std::string>& names)
-{
-	MLock lock(mx_cache);
-	p_cache->GetNames(names);
 }
 
 void ShareManager::UpdateQHT(G2Node* p_node)

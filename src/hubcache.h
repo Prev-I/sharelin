@@ -28,6 +28,7 @@
 #include <boost/multi_index/ordered_index.hpp>
 #include "period.h"
 #include <queue>
+#include <functional>
 
 using boost::multi_index_container;
 using namespace boost::multi_index;
@@ -51,35 +52,15 @@ typedef multi_index_container<
 			tag<hub_timestamp>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, timestamp), std::greater<uint32> > >
 > HubSet;
 
-struct hubinfo_to_address4
-{
-	static address4 Convert(const HubInfo& info)
-	{
-		return info.address;
-	}
-};
-
 class HubCache {
 public:
-	struct default_converter
-	{
-		HubInfo Convert(const HubInfo& info)
-		{
-			return info;
-		}
-	};
-	
-	template <class Converter, typename Iterator> void Dump(Iterator iter, size_t max_size = 0)
+	template <typename Iterator, typename Functor> 
+	void Dump(Iterator iter, Functor f, size_t max_size = 0)
 	{
 		size_t size = max_size == 0 ? cache_.size() : max_size;
 		HubSet::index_iterator<hub_timestamp>::type i;
 		for(i = cache_.get<hub_timestamp>().begin(); size > 0 && i != cache_.get<hub_timestamp>().end(); --size, ++i)
-			*iter = Converter::Convert(*i);
-	}
-	
-	template <typename Iterator> void Dump(Iterator iter, size_t max_size = 0)
-	{
-		Dump<default_converter>(iter, max_size);
+			*iter = f(*i);
 	}
 	HubCache();
 	void Add(const address4& addr, uint32 ts) ;

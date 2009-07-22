@@ -138,7 +138,7 @@ int main(int argc, char *argv[]){
 			verb.SetLevel(atoi(argv[++i]));
 		}
 	}
-	
+
 	if(daemon)
 		if(fork()>0) return 0;
 	verb.bas << "Starting Sharelin" << verb.flush;
@@ -210,7 +210,7 @@ int Run()
 	CheckDir(settings.general.complete_folder.c_str());
 	CheckDir(settings.general.incomplete_folder.c_str());
 	CheckDir((settings.general.incomplete_folder + "/inf").c_str());
-	
+
 	while(!shutdown) { 
 		usleep(250 * 1000);
 		net_manager.Tic();

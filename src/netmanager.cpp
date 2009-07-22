@@ -28,6 +28,9 @@
 #include "verbose.h"
 #include "hubcache.h"
 #include "gatekeeper.h"
+#include <boost/bind.hpp>
+#include <functional>
+
 
 const unsigned int MAX_CONNECT = 20;
 
@@ -39,11 +42,13 @@ extern Gatekeeper gatekeeper;
 extern SearchManager search_manager;
 
 typedef std::pair<address4, uint32> HubTime;
-struct hubinfo_to_hubtime
+
+class hubinfo_to_hubtime: public std::unary_function<HubInfo, HubTime>
 {
-	static HubTime Convert(const HubInfo& info)
+public:
+	result_type operator()(argument_type x)
 	{
-		return HubTime(info.address, info.timestamp);
+		return HubTime(x.address, x.timestamp);
 	}
 };
 
@@ -197,7 +202,7 @@ void NetManager::Tic()
 	if(nblist.size() < max_hubs) {
 		uint need_hubs = max_hubs - nblist.size();
 		if(hub_list.size() < need_hubs)
-			hub_cache.Dump<hubinfo_to_address4>(std::back_inserter(hub_list));		
+			hub_cache.Dump(std::back_inserter(hub_list), boost::bind(&HubInfo::address, _1));		
 		else 
 		{
 			while(nblist.size() < max_hubs && !hub_list.empty()) 
@@ -337,7 +342,7 @@ void NetManager::UpdateKHL()
 		it_child->Write32(time(0));
 	
 		std::vector<HubTime> hubs;
-		hub_cache.Dump<hubinfo_to_hubtime>(std::back_inserter(hubs), 15);
+		hub_cache.Dump(std::back_inserter(hubs), hubinfo_to_hubtime(), 15);
 		for(std::vector< std::pair<address4, uint32> >::iterator it_hubs = hubs.begin(); it_hubs != hubs.end(); it_hubs++) {
 			it_child = khl.AddPacket(G2_PACKET_CH);
 			it_child->Write32(it_hubs->first.ip);

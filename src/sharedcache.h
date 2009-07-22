@@ -110,7 +110,6 @@ public:
 	void Load();
 	void Save();
 	bool GetToHash(SharedFile& sfile);
-	void GetNames(std::set<std::string>& names);
 	void Add(SharedFile& fi);
 	void Add(const std::string& file_name);
 	bool Update(const SharedFile& f);
@@ -135,11 +134,10 @@ public:
 		return i == get<C>(cache).end() ? INVALID_ID : i->id;
 	}
 	
-	template <class C, typename T>
-	void Dump(T res)
+	template <typename Iterator, typename Functor>
+	void Dump(Iterator iter, Functor f)
 	{
-		for(FilesSet::iterator i = cache.begin(); i != cache.end(); ++i, ++res)
-			*res = C(*i);
+		std::transform(cache.begin(), cache.end(), iter, f);
 	}
 };
 

@@ -25,7 +25,7 @@
 #include "g2node.h"
 #include "verbose.h"
 #include "settings.h"
-
+#include <boost/bind.hpp>
 extern Settings settings;
 extern Verbose verb;
 extern Settings settings;
@@ -128,7 +128,7 @@ void SearchManager::SendQueryKeyRequests()
 	const size_t hubs_few = 20;
 	const size_t max_requests = 20;
 	if(address_list_.size() < hubs_few)
-		hub_cache.Dump<hubinfo_to_address4>(std::back_inserter(address_list_));
+		hub_cache.Dump(std::back_inserter(address_list_), boost::bind(&HubInfo::address, _1));
 
 	size_t requests = max_requests;
 	expected_hubs_.clear();

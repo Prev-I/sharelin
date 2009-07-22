@@ -40,14 +40,6 @@ extern Settings settings;
 	}
 }*/
 
-void SharedCache::GetNames(std::set<std::string>& names) 
-{
-	FilesSet::iterator i;
-	for(i = cache.begin(); i != cache.end(); i++)
-		if(!i->partial) names.insert(i->name);
-
-}
-
 void SharedCache::Add(const std::string& file_name)
 {
 	SharedFile fi;

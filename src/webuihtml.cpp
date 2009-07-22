@@ -51,25 +51,37 @@ struct key_name{};
 struct key_size{};
 struct key_hits{};
 struct key_requests{};
-struct Item {
-	Item(){}
-	Item(const SharedFile& f): 
-			name(RelativeName(f.name)), size(f.size), hits(f.hits), requests(f.requests) {}
+struct SharedFileStats
+{
 	std::string name;
 	int64 size;
 	uint hits;
 	uint requests;
 };
+
+struct SF_to_SFStats
+{
+	SharedFileStats operator()(const SharedFile& sf)
+	{
+		SharedFileStats f;
+		f.name = sf.name;
+		f.size = sf.size;
+		f.hits = sf.hits;
+		f.requests = sf.requests;
+		return f;
+	}
+};
+
 typedef multi_index_container<
-	Item, indexed_by<
+	SharedFileStats, indexed_by<
 		ordered_unique<
-			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(Item, std::string, name)>,
+			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, std::string, name)>,
 		ordered_non_unique<
-			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(Item, int64, size), std::greater<int64> >,
+			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, int64, size), std::greater<int64> >,
 		ordered_non_unique<
-			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(Item, uint, hits), std::greater<uint> >,
+			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, uint, hits), std::greater<uint> >,
 		ordered_non_unique<
-			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(Item, uint, requests), std::greater<uint> >
+			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, uint, requests), std::greater<uint> >
 	>
 > UserShare;
 
@@ -425,7 +437,7 @@ std::string HtmlIncoming()
 std::string HtmlShare()
 {
 	UserShare sh;
-	share_manager.Dump<Item>(std::inserter(sh, sh.begin()));
+	share_manager.Dump(std::inserter(sh, sh.begin()), SF_to_SFStats());
 	Template tpl( "share.tpl" );
 	UserShare::index_iterator<key_requests>::type i;
 	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
