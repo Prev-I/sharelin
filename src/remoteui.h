@@ -16,7 +16,6 @@
 typedef std::map <uint, std::pair<srch::Criteria, srch::Status> > SearchesInfo;
 
 class Link;
-class RemoteRequest;
 
 namespace ui
 {

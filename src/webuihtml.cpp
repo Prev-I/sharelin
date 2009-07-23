@@ -36,6 +36,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include "identity.hpp"
+#include "uicommons.h"
 
 extern Settings settings;
 extern Verbose verbose;
