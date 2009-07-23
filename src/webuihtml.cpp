@@ -48,44 +48,6 @@ extern TrafManager traf_manager;
 extern bool shutdown;
 extern ShareManager share_manager;
 
-struct key_name{};
-struct key_size{};
-struct key_hits{};
-struct key_requests{};
-struct SharedFileStats
-{
-	std::string name;
-	int64 size;
-	uint hits;
-	uint requests;
-};
-
-struct SF_to_SFStats
-{
-	SharedFileStats operator()(const SharedFile& sf)
-	{
-		SharedFileStats f;
-		f.name = sf.name;
-		f.size = sf.size;
-		f.hits = sf.hits;
-		f.requests = sf.requests;
-		return f;
-	}
-};
-
-typedef multi_index_container<
-	SharedFileStats, indexed_by<
-		ordered_unique<
-			tag<key_name>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, std::string, name)>,
-		ordered_non_unique<
-			tag<key_size>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, int64, size), std::greater<int64> >,
-		ordered_non_unique<
-			tag<key_hits>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, uint, hits), std::greater<uint> >,
-		ordered_non_unique<
-			tag<key_requests>, BOOST_MULTI_INDEX_MEMBER(SharedFileStats, uint, requests), std::greater<uint> >
-	>
-> UserShare;
-
 std::string HtmlHome();
 std::string HtmlShare();
 std::string HtmlDownloads();
@@ -120,18 +82,6 @@ struct SearchResultGroup: public srch::Result
 };
 
 typedef std::multimap <int, SearchResultGroup> ResultGroups;
-
-std::string RankedNumber(int64 x)
-{
-	std::string s = ToString(x);
-	std::string ss;
-	for(int i = s.size() - 1, j = 1; i >= 0; --i, ++j) {
-		ss.insert(0, 1, s[i]);
-		if(j % 3 == 0 && i > 0)
-			ss = "&nbsp;" + ss;
-	}
-	return ss;	
-}
 
 std::string FormatPage(const std::string& content, const std::string& menu_item, const std::string& body)
 {
@@ -361,9 +311,9 @@ std::string OnCommand(const std::string& scommand)
 			descr.dn = ToLower(DecodeURL(request.GetString(ui::key_dn)));
 			
 			if (request.Has(ui::key_min)) 
-				descr.min = GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
+				descr.min = ui::GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
 			if (request.Has(ui::key_max)) 
-				descr.max = GetSizeValue(ToLower(request.GetString(ui::key_max)).c_str());
+				descr.max = ui::GetSizeValue(ToLower(request.GetString(ui::key_max)).c_str());
 
 			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
 			
@@ -424,7 +374,7 @@ std::string HtmlIncoming()
 		if(fd >= 0) {
 			
 			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
-			tpl.Add("size", HumanReadable(lseek(fd, 0, SEEK_END)));
+			tpl.Add("size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
 			tpl.Add("type", FileType(*i));
 			close(fd);
 		}
@@ -437,19 +387,18 @@ std::string HtmlIncoming()
 
 std::string HtmlShare()
 {
-	UserShare sh;
-	share_manager.Dump(std::inserter(sh, sh.begin()), SF_to_SFStats());
+	ui::SFStatsContainer v = ui::GetOrderedSFStatistics("size", "descending");
 	Template tpl( "share.tpl" );
-	UserShare::index_iterator<key_requests>::type i;
-	for( i = sh.get<key_requests>().begin(); i != sh.get<key_requests>().end(); i++ ) {
-		tpl.Add( "name", i->name );
-		tpl.Add( "size", HumanReadable( i->size ) );
-		tpl.Add( "type", FileType( i->name ) );
-		tpl.Add( "hits", i->hits );
-		tpl.Add( "requests", i->requests );
+	for(ui::SFStatsContainer::iterator i = v.begin(); i != v.end(); ++i ) 
+	{
+		tpl.Add("name", i->name);
+		tpl.Add("size", ui::HumanReadable(i->size));
+		tpl.Add("type", FileType(i->name));
+		tpl.Add("hits", i->hits);
+		tpl.Add("requests", i->requests);
 	}
 	
-	tpl.Add( "total_files", sh.size() );
+	tpl.Add( "total_files", v.size() );
 	
 	return tpl.Get();
 }
@@ -462,8 +411,8 @@ std::string HtmlHome()
 	home.Add("total_downloads", download_manager.CountDownloads());
 	home.Add("total_uploads", upload_manager.CountUploads());
 	home.Add("total_searches", ids.size());
-	home.Add("hr_avr_bw_in", HumanReadable(traf_manager.GetAvrIn()));
-	home.Add("hr_avr_bw_out", HumanReadable(traf_manager.GetAvrOut()));
+	home.Add("hr_avr_bw_in", ui::HumanReadable(traf_manager.GetAvrIn()));
+	home.Add("hr_avr_bw_out", ui::HumanReadable(traf_manager.GetAvrOut()));
 
 	std::vector <G2NodeInfo> inf(net_manager.GetNeighborsInfo());
 	
@@ -507,10 +456,10 @@ std::string HtmlDownloads()
 			continue;
 		
 		tpl.Add("download_name", AdaptString(inf.file_name));
-		tpl.Add("download_size", HumanReadable(inf.file_size));
+		tpl.Add("download_size", ui::HumanReadable(inf.file_size));
 		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
-		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
+		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
 		tpl.Add("download_id", ids[i]);
 		tpl.Add("dl_paused", inf.paused);
 		tpl.Add("expanded_download", settings.webui.expanded_downloads);
@@ -532,13 +481,13 @@ std::string HtmlDownloads()
 					case Downloader::CLOSED: tpl_dlr.Add("status", "closed"); break;
 				};
 				
-				tpl_dlr.Add("left", RankedNumber(idlr->offset));
-				tpl_dlr.Add("right", RankedNumber(idlr->offset + idlr->length - 1));
-				tpl_dlr.Add("length", RankedNumber(idlr->length));
-				tpl_dlr.Add("total", HumanReadable(idlr->received_total));
+				tpl_dlr.Add("left", ui::RankedNumber(idlr->offset, "&nbsp;"));
+				tpl_dlr.Add("right", ui::RankedNumber(idlr->offset + idlr->length - 1, "&nbsp;"));
+				tpl_dlr.Add("length", ui::RankedNumber(idlr->length, "&nbsp;"));
+				tpl_dlr.Add("total", ui::HumanReadable(idlr->received_total));
 				tpl_dlr.Add("qnum", idlr->queue_pos);
 				tpl_dlr.Add("qsize", idlr->queue_total);
-				tpl_dlr.Add("rate", HumanReadable(idlr->avr_in));
+				tpl_dlr.Add("rate", ui::HumanReadable(idlr->avr_in));
 			}
 			tpl.Add("downloaders", tpl_dlr);
 		}
@@ -553,7 +502,7 @@ std::string HtmlDownloads()
 		
 		int fd = open((settings.general.complete_folder + "/" + i->first).c_str(), O_RDONLY);
 		if(fd >= 0) {
-			tpl.Add("recently_size", HumanReadable(lseek(fd, 0, SEEK_END)));
+			tpl.Add("recently_size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
 			close(fd);
 		} else tpl.Add("recently_size", "");
 	}
@@ -572,10 +521,10 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("id", id);
 	tpl.Add("name", inf.file_name);
 	tpl.Add("size", ToString(inf.file_size));
-	tpl.Add("hrsize", HumanReadable(inf.file_size));
-	tpl.Add("progress", Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size));
+	tpl.Add("hrsize", ui::HumanReadable(inf.file_size));
+	tpl.Add("progress", ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size));
 	tpl.Add("downloaders", inf.downloaders.size());
-	tpl.Add("rate", HumanReadable(inf.avr_in));
+	tpl.Add("rate", ui::HumanReadable(inf.avr_in));
 	tpl.Add("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.Encode());
 	tpl.Add("ttr",  inf.ttr.Empty()  ? "n/a" : inf.ttr.Encode());
 	tpl.Add("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.Encode());
@@ -665,7 +614,7 @@ std::string HtmlUploads()
 	for(uint i = 0; i < inf.size(); i++) {
 		if(!inf[i].queued) {
 			tpl.Add("a_name", AdaptString(inf[i].file_name));
-			tpl.Add("a_size", HumanReadable(inf[i].size));
+			tpl.Add("a_size", ui::HumanReadable(inf[i].size));
 			tpl.Add("a_rate", inf[i].avr_out/1024);
 			tpl.Add("a_address", IpToStr(inf[i].ip));
 			tpl.Add("a_nick", DecodeURL(inf[i].nick));
@@ -685,11 +634,11 @@ std::string HtmlUploads()
 	int64 sum = 0;
 	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) 
 		sum += it_hist-> size;
-	tpl.Add("total_size", HumanReadable(sum));
+	tpl.Add("total_size", ui::HumanReadable(sum));
 	
 	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) {
 		tpl.Add("h_name", AdaptString(it_hist->file_name));
-		tpl.Add("h_size", HumanReadable(it_hist->size));
+		tpl.Add("h_size", ui::HumanReadable(it_hist->size));
 		tpl.Add("h_address", IpToStr(it_hist->ip));
 		tpl.Add("h_nick", DecodeURL(it_hist->nick));
 		tpl.Add("h_type", FileType(it_hist->file_name));
@@ -757,9 +706,9 @@ std::string HtmlSearches()
 		
 			srch::Criteria descr = search->GetCriteria();
 			std::string str_criteria = Trim(descr.dn);
-			if(descr.min) str_criteria += ", Min: " + HumanReadable(descr.min);
+			if(descr.min) str_criteria += ", Min: " + ui::HumanReadable(descr.min);
 			if(descr.max && descr.max != INFINITY) 
-				str_criteria += ", Max: " + HumanReadable(descr.max);
+				str_criteria += ", Max: " + ui::HumanReadable(descr.max);
 			tpl.Add("criteria", str_criteria);
 		
 			tpl.Add("hits", search->GetResults().size());
@@ -780,8 +729,8 @@ std::string HtmlSearchResults(ID id)
 	srch::ResultList results = search->GetResults();
 	srch::Criteria descr = search->GetCriteria();
 	tpl.Add("dn", descr.dn);
-	if(descr.min) tpl.Add("min", HumanReadable(descr.min));
-	if(descr.max) tpl.Add("max", HumanReadable(descr.max));
+	if(descr.min) tpl.Add("min", ui::HumanReadable(descr.min));
+	if(descr.max) tpl.Add("max", ui::HumanReadable(descr.max));
 	
 	Template tpl_group("resultsgroup.tpl");
 	typedef std::vector<Hit> Group;
@@ -833,7 +782,7 @@ std::string HtmlSearchResults(ID id)
 			
 		}
 		tpl.Add("name", tpl_group);
-		tpl.Add("size", HumanReadable(sz));
+		tpl.Add("size", ui::HumanReadable(sz));
 		tpl.Add("type", file_type);
 		tpl.Add("sources", gr.size());
 	}

@@ -24,6 +24,7 @@
 #include "verbose.h"
 #include <iostream>
 #include "settings.h"
+#include "uicommons.h"
 
 extern Settings settings;
 extern NetManager net_manager;
@@ -139,7 +140,7 @@ void SMThread::HashSomething()
 		sfile.hashed = time(0);
 		time_t tm_delay = time(0) - tm_start;
 		if(tm_delay == 0) tm_delay = 1;
-		verb.bas << "Hashing of " << sfile.name << " finished. Rate: " << HumanReadable(sfile.size / tm_delay) + "ps" << verb.flush;
+		verb.bas << "Hashing of " << sfile.name << " finished. Rate: " << ui::HumanReadable(sfile.size / tm_delay) + "ps" << verb.flush;
 		p_sm->mx_cache.Lock();
 		p_cache->Add(sfile);
 		p_sm->mx_cache.Unlock();

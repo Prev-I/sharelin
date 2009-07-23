@@ -21,6 +21,7 @@
 
 #include <string>
 #include "types.h"
+#include <vector>
 
 namespace ui
 {
@@ -31,6 +32,12 @@ namespace ui
 		uint hits;
 		uint requests;
 	};
+	typedef std::vector<SharedFileStats> SFStatsContainer;
+	SFStatsContainer GetOrderedSFStatistics(const std::string& sortby, const std::string& direction);
+	std::string RankedNumber(int64 x, const std::string& separator);
+	std::string HumanReadable(int64 x);
+	int64 GetSizeValue(const char* str);
+	uint Progress(uint64 n, uint64 total);
 };
 
 #endif //UICOMMONS_H

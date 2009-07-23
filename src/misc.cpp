@@ -43,11 +43,6 @@
 
 extern Settings settings;
 
-int Progress(int n, int total)
-{
-	return total == 0 ? 0 : 100 * n / total;
-}
-
 std::string DownloadInfoName(const std::string& fname)
 {
 	return settings.general.incomplete_folder + "/inf/" + fname;
@@ -475,31 +470,6 @@ uint GenID()
 	return id++;
 }
 
-std::string HumanReadable(int64 x)
-{
-	///const int64 GB_MAX = 1024LL * 1024LL * 1024LL * 1024LL;
-	std::string format;
-	long double y = x;
-	char buf[20];
-	memset(buf, 0, 20);
-	if(x < 1000) sprintf(buf, "%llu B", x);
-	else if (x < 1024*1024) sprintf(buf, "%0.2Lf KB", y / 1024);
-	else if (x < 1024*1024*1024) sprintf(buf, "%0.2Lf MB", y / (1024 * 1024));
-	else sprintf(buf, "%0.2Lf GB", y / (1024 * 1024 * 1024));
-	return std::string(buf);
-}
-
-int64 GetSizeValue(const char* str) 
-{
-	int64 val;
-	if(sscanf(str, "%llu", &val) != 1) return -1;
-	
-	if(strstr(str, "kb")) return val * 1024;
-	else if(strstr(str, "mb")) return val * 1024 * 1024;
-	
-	return val;
-}
-
 bool LeftMatch(const std::string& str_big, const std::string& str_small)
 {
 	if(str_big.size() < str_small.size()) return false;
@@ -594,7 +564,6 @@ bool ExtractParams(const std::string& str, std::multimap<std::string, std::strin
 
 std::string EncodeURL(const std::string& str)
 {
-//	std::cout << "ENCODE: " << str << std::endl;
 	std::stringstream out;
 	const std::string digits = "0123456789ABCDEF";
 	for(size_t i = 0; i < str.size(); ++i)
@@ -604,7 +573,6 @@ std::string EncodeURL(const std::string& str)
 		else if (isalnum(c) || strchr("-_.!~*'()", c)) out << c;
 		else out << "%" << digits[(c >> 4) & 0x0F] << digits[c & 0x0F];
 	}
-//	std::cout << "ENCODED: " << out.str() << std::endl;
 	return out.str();
 }
 
