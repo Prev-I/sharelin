@@ -22,8 +22,11 @@
 				<a href="/srch?resume=$id"><img border = 0 src=/webui/default/img/resume16.png></a>
 			#endif
 		</td>
-
-		<td><a href="/srch?show=$id">$criteria</a></td>
+		#if $endless = 0
+			<td><a href="/srch?show=$id">$criteria</a></td>
+		#else
+			<td><a href="/srch?show=$id"><i>$criteria</i></a></td>
+		#endif
 		<td width=10></td>
 		
 		<td align=right>$hits</td>

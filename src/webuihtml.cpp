@@ -65,24 +65,6 @@ std::string FormatPage(const std::string& content = "", const std::string& menu_
 std::string FormatPage(const Template& tpl, const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatStatus(const std::string& text);
 
-struct Hit 
-{
-	ID id;
-	std::string name;
-	int64 size;
-	Hit(ID i, std::string n, int64 s): id(i), name(n), size(s) {}
-};
-
-struct SearchResultGroup: public srch::Result 
-{
-	SearchResultGroup() {}
-	SearchResultGroup(const srch::Result& res): srch::Result(res) {}
-	int sources;
-	std::map <std::string, ID> names;
-};
-
-typedef std::multimap <int, SearchResultGroup> ResultGroups;
-
 std::string FormatPage(const std::string& content, const std::string& menu_item, const std::string& body)
 {
 	Template tpl_page("page.tpl");
@@ -318,7 +300,10 @@ std::string OnCommand(const std::string& scommand)
 			if (descr.min > 0 && descr.max == 0) descr.max = INFINITY;
 			
 			if(descr.dn.size() >= 3 && descr.min >= 0 && descr.max >= 0)
-				search_manager.Create(descr, Search::USER);
+			{
+				Search::Ptr p = search_manager.Create(descr, Search::USER);
+				p->SetEndless(request.Has("endless"));
+			}
 			else 
 				return FormatStatus("Can't create search"); 
 		} 
@@ -355,9 +340,6 @@ std::string OnCommand(const std::string& scommand)
 	
 	else return FormatStatus("Unknown command");
 	
-//	page += GetTemplate("footer.tpl");
-	
-//	return page;
 	return "";
 }
 
@@ -546,62 +528,7 @@ std::string HtmlDownloadInfo(uint32 id)
 			default: tpl.Add("chunk_status", "mixed");
 		};
 	}
-/*	
-	int64 chunks = inf.chunks.size();
-	tpl.Add("chunks", chunks);
-	tpl.Add("chunk_size", CHUNK_SIZE);
-	
-	const int max_in_row = 100;
-	const int max_rows = 16;
-	const int total_blocks = max_in_row * max_rows;
-	int chunks_per_block = chunks > total_blocks ? chunks / total_blocks + 1 : 1;
-	int chunks_in_row = 0;
 
-
-	
-	Template tpl_chunk("chunk.tpl");
-	std::string row;
-	//std::string smap = "<table align = center cellspacing = 1, cellpadding=0, border = 0>\n <tr>";
-	for(int i = 0; i < chunks; i += chunks_per_block) {
-		tpl_chunk.ClearValues();
-		ChunkState cs = CS_NONE;
-		
-		for(int j = 0; j < chunks_per_block && i + j < chunks; j++) 
-			cs |= inf.chunks[i + j].state;
-		
-		switch (cs) {
-			case CS_EMPTY: tpl_chunk.Add("state", "empty"); break;
-			case CS_FULL: tpl_chunk.Add("state", "full"); break; 
-			case CS_VALID: tpl_chunk.Add("state", "valid"); break;
-			case CS_INVALID: tpl_chunk.Add("state", "invalid"); break; 
-			case CS_ACTIVE: tpl_chunk.Add("state", "active"); break;
-			default: tpl_chunk.Add("state", "mixed");
-		};
-		
-		if(chunks_in_row == 0) tpl.Add("offset", RankedNumber(i * CHUNK_SIZE));
-		
-		row += tpl_chunk.Get();
-//		smap += "<td bgcolor = " + color + " width = 5></td>";
-		
-		chunks_in_row++;
-		
-		if(chunks_in_row == max_in_row) {
-			//smap += "</tr><tr>";
-			tpl.Add("map_row", row);
-			row.clear();
-			chunks_in_row = 0;
-		}
-		
-	}
-	if(chunks_in_row) {
-		tpl_chunk.ClearValues();
-		tpl_chunk.Add("state", 0);
-		for(int i = chunks_in_row; i < max_in_row; i++) {
-			row += tpl_chunk.Get();
-		}
-		tpl.Add("map_row", row);
-	}
-	*/
 	return tpl.Get();
 }
 
@@ -705,6 +632,7 @@ std::string HtmlSearches()
 			tpl.Add("id", id);
 		
 			srch::Criteria descr = search->GetCriteria();
+			srch::Status status = search->GetStatus();
 			std::string str_criteria = Trim(descr.dn);
 			if(descr.min) str_criteria += ", Min: " + ui::HumanReadable(descr.min);
 			if(descr.max && descr.max != INFINITY) 
@@ -713,6 +641,7 @@ std::string HtmlSearches()
 		
 			tpl.Add("hits", search->GetResults().size());
 			tpl.Add("active", search->Active());
+			tpl.Add("endless", status.endless);
 		}
 	}
 	
@@ -728,63 +657,38 @@ std::string HtmlSearchResults(ID id)
 		return "Bad search ID";
 	srch::ResultList results = search->GetResults();
 	srch::Criteria descr = search->GetCriteria();
+
+	tpl.Add("endless", search->GetStatus().endless);
 	tpl.Add("dn", descr.dn);
 	if(descr.min) tpl.Add("min", ui::HumanReadable(descr.min));
 	if(descr.max) tpl.Add("max", ui::HumanReadable(descr.max));
 	
-	Template tpl_group("resultsgroup.tpl");
-	typedef std::vector<Hit> Group;
-	typedef std::map <Hashes::SHA1, Group> Groups;
-	Groups groups;
-	
-	//Grouping by {SHA1, vector<Hits>}
-	for(srch::ResultList::const_iterator i = results.begin(); i != results.end(); i++) {
-		if(!i->hit.sha1.Empty() && !i->hit.dn.empty()) 
-			groups[i->hit.sha1].push_back(Hit(i->id, i->hit.dn, i->hit.size));
-	}
-	
-	//Mapping {number of results, vector<Hits>::iterator}
-	typedef std::multimap<int, Groups::iterator> Top;
-	Top top;
-	for(Groups::iterator i = groups.begin(); i != groups.end(); i++) 
-		top.insert(std::pair<int, Groups::iterator>(i->second.size(), i));
+	ui::SRGroupContainer groups;
+	if(!ui::GetOrderedSRGroups(id, groups, "sources", "descending"))
+		return "Bad search ID (something wrong)";
 
-	for(Top::reverse_iterator itop = top.rbegin(); itop != top.rend(); itop++) {
+	Template tpl_group("resultsgroup.tpl");
+
+	for(ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+	{
 		tpl_group.ClearValues();
-		
-		Group& gr = itop->second->second;
-		//get two most common names
-		std::map <std::string, int> names_top;
-		for(Group::iterator igr = gr.begin(); igr != gr.end(); igr++) 
-			names_top[igr->name]++;
-		
-		const int MAX_NAMES = 2;
-		std::vector<std::pair<int, std::string> > max_vec(MAX_NAMES);
-		for(std::map<std::string, int>::iterator i_name = names_top.begin(); i_name != names_top.end(); i_name++) {
-			if(max_vec[0].first < i_name->second) {
-				for(uint i = 1; i < max_vec.size(); i++) max_vec[i] = max_vec[i-1];
-				max_vec[0].first = i_name->second;
-				max_vec[0].second = i_name->first;
-			}
-		}
-		
-		int64 sz;
-		std::string file_type;
-		for(uint i = 0; i < max_vec.size(); i++) {
-			Group::iterator i_hit;
-			for(i_hit = gr.begin(); i_hit != gr.end() && i_hit->name != max_vec[i].second; i_hit++);
-			if(i_hit == gr.end()) break;
-			tpl_group.Add("rid", i_hit->id);
+		size_t showNames = 2;
+		std::string fileType;
+		for(ui::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
+		{
+			tpl_group.Add("name", AdaptString(iName->first));
+			tpl_group.Add("rid", iName->second);
 			tpl_group.Add("sid", id);
-			tpl_group.Add("name", AdaptString(i_hit->name));
-			if(file_type.empty()) file_type = FileType(i_hit->name);
-			sz = i_hit->size;
-			
+			if(fileType.empty())
+				fileType = FileType(iName->first);
+
 		}
+
 		tpl.Add("name", tpl_group);
-		tpl.Add("size", ui::HumanReadable(sz));
-		tpl.Add("type", file_type);
-		tpl.Add("sources", gr.size());
+		tpl.Add("size", ui::HumanReadable(i->fileSize));
+		tpl.Add("type", fileType);
+		tpl.Add("sources", i->sources);
 	}
+
 	return tpl.Get();
 }

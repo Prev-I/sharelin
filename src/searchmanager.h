@@ -79,12 +79,13 @@ namespace srch
 	
 	struct Status 
 	{
-		Status(): hits(0), leaves(0), hubs(0) {}
+		Status(): hits(0), leaves(0), hubs(0), endless(false) {}
 		uint hits;
 		uint leaves;
 		uint hubs;
 		time_t start_time;
 		time_t stop_time;
+		bool endless;
 	};
 	
 	typedef std::list<Result> ResultList;
@@ -99,14 +100,18 @@ public:
 	typedef boost::shared_ptr<Search> Ptr;
 	enum Type {USER = 1, DOWNLOAD = 2};
 	
+	Search(): id_(0), type_(USER), lastQueryTime_(0) {}
 	bool Pop(srch::Result& result);
 	srch::ResultList GetResults();
 	srch::Criteria GetCriteria();
 	srch::Status GetStatus();
+	void SetEndless(bool endless);
 	G2Packet BuildQ2();
 	G2Packet BuildQ2(const address4& addr, uint32 qkey);
 	bool Active() const;
 	ID GetID();
+	void Stop();
+	size_t CountResults() const;
 private:
 	Mutex mx_;
 	std::set <uint32> queried_hubs_;
@@ -116,6 +121,7 @@ private:
 	srch::Status status_;
 	ID id_;
 	Type type_;
+	time_t lastQueryTime_;
 };
 
 class SearchManager

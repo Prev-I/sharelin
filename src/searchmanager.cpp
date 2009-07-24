@@ -170,10 +170,29 @@ void SearchManager::SendQueryKeyRequests()
 
 void SearchManager::SendSearchRequests()
 {
+	const time_t slowPeriod = 2 * 60;
+	const time_t maxFastTime = 3 * 60;
+	const time_t maxFastResults = 3000;
+	
 	std::set<uint32> queried_hubs;
 	for(Searches::iterator isearch = searches_.begin(); isearch != searches_.end(); ++isearch)
 	{
 		Search::Ptr p = isearch->second;
+
+		if(!p->Active())
+			continue;
+
+		if(Since(p->status_.start_time) > maxFastTime || p->CountResults() > maxFastResults)
+		{
+		       if(!p->status_.endless)
+		       {
+			       p->Stop();
+			       continue;
+		       }
+		       else if(Since(p->lastQueryTime_) < slowPeriod)
+				continue;
+		}
+
 		SearchHubs::iterator ihub = search_hubs_.begin();
 		while(ihub != search_hubs_.end() && 
 				( ihub->second.try_after >= unsigned(time(0)) || 
@@ -189,6 +208,8 @@ void SearchManager::SendSearchRequests()
 		}
 		else 
 			need_hubs_ = true;
+
+		p->lastQueryTime_ = time(0);
 	}
 }
 
@@ -217,6 +238,21 @@ G2Packet Search::BuildQ2(const address4& addr, uint32 qkey)
 bool Search::Active() const
 {
 	return status_.start_time > 0 && status_.stop_time > time(0);
+}
+
+void Search::Stop()
+{
+	status_.stop_time = time(0);
+}
+
+void Search::SetEndless(bool endless)
+{
+	status_.endless = endless;
+}
+
+size_t Search::CountResults() const
+{
+	return results_.size();
 }
 
 void SearchManager::OnHubConnected(G2Node* p)
@@ -402,7 +438,7 @@ void SearchManager::OnQueryHit(const G2Packet& qh)
 	
 	MLock lock(mx_);
 	Searches::iterator is = searches_.find(search_guid);
-	if(is == searches_.end()) 
+	if(is == searches_.end() || !is->second->Active()) 
 		return;
 	MLock lock_search(is->second->mx_);
 	
@@ -520,7 +556,7 @@ bool Search::Pop(srch::Result& result)
 bool ValidateResult(const srch::Criteria& criteria, const srch::Hit& hit)
 {
 	std::string res_dn = ToLower(hit.dn);
-	std::string dn = ToLower(criteria.dn); //TODO query language
+	std::string dn = ToLower(criteria.dn);
 	std::string::size_type i = 0, j = 0;
 	int good = 0, bad = 0;
 	while(i < dn.size()) {

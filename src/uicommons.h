@@ -32,8 +32,23 @@ namespace ui
 		uint hits;
 		uint requests;
 	};
+
+	struct SearchResultGroup
+	{
+		typedef std::pair<std::string, ID> NameIdPair;
+		typedef std::vector<NameIdPair> RankedNames;
+		uint64 fileSize;
+		uint sources;
+		RankedNames names;
+		char alpha;
+	};
+
 	typedef std::vector<SharedFileStats> SFStatsContainer;
+	typedef std::vector<SearchResultGroup> SRGroupContainer;
+
 	SFStatsContainer GetOrderedSFStatistics(const std::string& sortby, const std::string& direction);
+	bool GetOrderedSRGroups(ID sid, SRGroupContainer& orderedGroups, const std::string& sortby, const std::string& direction);
+
 	std::string RankedNumber(int64 x, const std::string& separator);
 	std::string HumanReadable(int64 x);
 	int64 GetSizeValue(const char* str);

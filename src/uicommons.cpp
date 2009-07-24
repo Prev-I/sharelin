@@ -22,10 +22,12 @@
 #include <functional>
 #include <algorithm>
 #include "misc.h"
+#include "searchmanager.h"
 
 using namespace ui;
 
 extern ShareManager share_manager;
+extern SearchManager search_manager;
 
 struct SF_to_SFStats
 {
@@ -39,6 +41,59 @@ struct SF_to_SFStats
 		return f;
 	}
 };
+
+struct TempRankName
+{
+	std::string name;
+	ID id;
+	uint counter;
+	TempRankName(): id(0), counter(0) {}
+};
+
+bool operator< (const TempRankName& r1, const TempRankName& r2)
+{
+	return r1.counter > r2.counter;
+}
+
+struct TempRankName_to_RankName
+{
+	ui::SearchResultGroup::NameIdPair operator()(const TempRankName& tmp)
+	{
+		ui::SearchResultGroup::NameIdPair x;
+		x.first = tmp.name;
+		x.second = tmp.id;
+		return x;
+	}
+};
+
+typedef std::vector<srch::ResultList::iterator> ResultIterators;
+
+ui::SearchResultGroup::RankedNames MakeRankedNames(const ResultIterators& ri)
+{
+	std::map<std::string, TempRankName> rankTop;
+	for(ResultIterators::const_iterator i = ri.begin(); i != ri.end(); ++i)
+	{
+		const srch::Result& result = **i;
+		if(rankTop.find(result.hit.dn) == rankTop.end())
+		{
+			TempRankName tmp;
+			tmp.name = result.hit.dn;
+			tmp.id = result.id;
+			rankTop[result.hit.dn] = tmp;
+		}
+		rankTop[result.hit.dn].counter++;
+	}
+
+	std::vector<TempRankName> tempRanks;
+	for(std::map<std::string, TempRankName>::iterator i = rankTop.begin(); i != rankTop.end(); ++i)
+		tempRanks.push_back(i->second);	
+
+	std::sort(tempRanks.begin(), tempRanks.end());
+	
+	ui::SearchResultGroup::RankedNames names;
+	std::transform(tempRanks.begin(), tempRanks.end(), std::back_inserter(names), TempRankName_to_RankName());
+	return names;
+}
 
 ui::SFStatsContainer ui::GetOrderedSFStatistics(const std::string& sortby, const std::string& direction)
 {
@@ -58,6 +113,51 @@ ui::SFStatsContainer ui::GetOrderedSFStatistics(const std::string& sortby, const
 
 	return v;
 }
+
+bool ui::GetOrderedSRGroups(ID sid, ui::SRGroupContainer& orderedGroups, const std::string& sortby, const std::string& direction)
+{
+	Search::Ptr pSearch = search_manager.GetSearch(sid);
+	if(!pSearch)
+		return false;
+
+	orderedGroups.clear();
+
+	srch::ResultList results = pSearch->GetResults();
+	
+	typedef std::map<Hashes::SHA1, ResultIterators> SHA1Table;
+	SHA1Table sha1Table;
+	for(srch::ResultList::iterator iResult = results.begin(); iResult != results.end(); ++iResult)
+		sha1Table[iResult->hit.sha1].push_back(iResult);
+
+	for(SHA1Table::iterator i = sha1Table.begin(); i != sha1Table.end(); ++i)
+	{
+		SearchResultGroup gr;
+		gr.names = MakeRankedNames(i->second);
+		gr.sources = i->second.size();
+		assert(gr.names.size() > 0);
+		assert(gr.names.begin()->first.size() > 0);
+		gr.alpha = gr.names.begin()->first[0];
+		const srch::Result& firstResult = **(i->second.begin());
+		gr.fileSize = firstResult.hit.size;
+		orderedGroups.push_back(gr);
+	}
+
+	if(ToLower(sortby) == "sources")
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+			       	boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), boost::bind(&SearchResultGroup::sources, _2)));
+	else if(ToLower(sortby) == "size")
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+				boost::bind(std::less<uint64>(), boost::bind(&SearchResultGroup::fileSize, _1), boost::bind(&SearchResultGroup::fileSize, _2)));
+	else
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+				boost::bind(std::less<char>(), boost::bind(&SearchResultGroup::alpha, _1), boost::bind(&SearchResultGroup::alpha, _2)));
+
+	if(ToLower(direction) == "descending")
+		std::reverse(orderedGroups.begin(), orderedGroups.end());
+
+	return true;
+}
+
 
 std::string ui::RankedNumber(int64 x, const std::string& separator)
 {
