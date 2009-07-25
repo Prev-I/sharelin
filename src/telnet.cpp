@@ -41,16 +41,6 @@ public:
 	~TelnetClient() { Close(); }
 };
 
-/*void Telnet::OnAcceptClient(AsyncSocket* p_askt) 
-{
-	TelnetClient* p = new TelnetClient;
-	p->Assign(p_askt);
-	//ui_server.AttachClient(p);
-	p->SetEndOfInput("\n");
-	p->ShowPromt();
-}
-*/
-	
 void Telnet::OnClientConnected(ui::Client* p)
 {
 	TelnetClient* p_tc = dynamic_cast<TelnetClient*>(p);
@@ -78,7 +68,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 {
 	const std::string cmd = rq.GetCommand();
 	if(cmd == ui::key_set) {
-			if(rq.Has(ui::key_verb))
+		if(rq.Has(ui::key_verb))
 				verb.SetLevel(rq.GetInt(ui::key_verb));
 	}
 	else if (cmd == ui::key_statistics) {
@@ -91,11 +81,6 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		SendString("Bandwidth in: " + ToString(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");
 		SendString("Bandwidth out: " + ToString(traf_manager.GetAvrOut() / 1024) + "Kbps\r\n");
 		
-/*		std::vector<UploadInfo> inf;
-		upload_manager.GetUploadsInfo(inf);
-		std::string upload_nicks;
-		for(int i = 0; i < inf.size(); i++)
-		SendString("*/
 	}
 	else if (cmd == ui::key_quit) {
 		SendString("Bye\r\n");
@@ -145,7 +130,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("Can't create download\r\n");
 	}
 	else if (cmd == ui::key_list) {
-		/*
+		
 		if(rq.Has(ui::key_neighb)) {
 			std::vector <G2NodeInfo> inf = net_manager.GetNeighborsInfo();
 			SendString("G2 neighbors: \r\n");
@@ -162,17 +147,21 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		}
 		
 		if(rq.Has(ui::key_dl)) {
-			std::vector<DownloadInfo> inf (download_manager.GetDownloadsInfo());
+			std::vector<ID> ids = download_manager.GetIds();
 			SendString("Downloads: \r\n");
-			for(uint i = 0; i < inf.size(); i++) {
+			for(size_t i = 0; i < ids.size(); i++) 
+			{
+				DownloadInfo inf;
+				if(!download_manager.GetDownloadInfo(ids[i], inf))
+					continue;
 				std::string s = "   ";
 				s += ToString(i+1) + ". ";
-				s += "id: " + ToString(inf[i].id) + "  ";
-				s += "name: " + inf[i].file_name + "  ";
-				s += "size: " + HumanReadable(inf[i].file_size) + "  ";
-				s += "srcs: " + ToString(inf[i].downloaders) + "  ";
-				s += "rate: " + ToString(inf[i].avr_in/1024) + "kbps" + "  ";
-				s += "done: " + ToString(Progress(inf[i].total_chunks - inf[i].missing_chunks, inf[i].total_chunks)) + "%";
+				s += "id: " + ToString(ids[i]) + "  ";
+				s += "name: " + inf.file_name + "  ";
+				s += "size: " + ui::HumanReadable(inf.file_size) + "  ";
+				s += "srcs: " + ToString(inf.downloaders.size()) + "  ";
+				s += "rate: " + ToString(inf.avr_in/1024) + "kbps" + "  ";
+				s += "done: " + (inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)) + "%");
 				s += "\r\n";
 				SendString(s);
 			}
@@ -180,78 +169,60 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 		
 		if(rq.Has(ui::key_srch)) {
 			if(rq.IsFlag(ui::key_srch)) {
-				SearchesInfo searches;
-
-				GetSearches(searches);
+				SearchManager::IDList ids = search_manager.GetIDs();
 				
-				if(searches.empty())
+				if(ids.empty())
 					SendString("There are no current searches\r\n");
-				else {
-					SearchesInfo::iterator is;
-					for(is = searches.begin(); is != searches.end(); is++) {
-						std::string s = "   ";
-						s += "ID: " + ToString(is->first) + "  ";
-						
-						const SearchDescriptor& descr = is->second.first;
-						const SearchStatus& stat = is->second.second;
-						
-						s += "dn: " + Trim(descr.dn) + "  ";
-						
-						if(descr.min) s+= "min: " + HumanReadable(descr.min) + "  ";
-						
-						if(descr.max && descr.max != INFINITY) 
-							s += " max: " + HumanReadable(descr.max) + "  ";
-						//			s += "dur: ";
-						//if(stat.active) s += ToString(time(0) - stat.time_start);
-						//else s += ToString(stat.time_stop - stat.time_start);
-						//s += "  ";
-						
-						s += "hits: " + ToString(stat.hits) + "  ";
-									if(stat.active) s += "ACT";
-						else s += "FIN";
-						
-						s += "\r\n";
-						
-						SendString(s);
-					}
-				}
-	
-			} else {
-				uint id = rq.GetInt(ui::key_srch);
-				std::vector<SearchResult> results;
-				if(search_manager.GetUserSearch(id, 0, 0, &results)) {
-					std::map<Hashes::SHA1, std::vector<SearchResult> > map_sha1;
-					for(std::vector<SearchResult>::iterator i = results.begin(); 
-										   i != results.end(); i++)
-						map_sha1[i->hit.sha1].push_back(*i);
-					while(!map_sha1.empty()) {
-						std::map<Hashes::SHA1, std::vector<SearchResult> >::iterator it_max = map_sha1.begin();
-						std::map<Hashes::SHA1, std::vector<SearchResult> >::iterator i;
-						uint min = 1000000; //little workaround
-						for(i = map_sha1.begin(); i != map_sha1.end(); i++) {
-							if(i->second.size() <= min) {
-								min = i->second.size();
-								it_max = i;
-							}
-						}
-		
-						std::string s = "   ";
-						s += "ID: " + ToString(it_max->second[0].id) + "  ";
-						s += "dn: " + it_max->second[0].hit.dn + "  ";
-						s += "size: " + HumanReadable(it_max->second[0].hit.size) + "  ";
-						s += "srcs: " + ToString(min);
-						s += "\r\n";
-						
-						SendString(s);
-						
-						map_sha1.erase(it_max);
-					}
-				}
 				else 
-					SendString("Wrong search ID\r\n");
+				{
+					for(SearchManager::IDList::iterator i = ids.begin(); i != ids.end(); ++i)
+					{
+						ID id = *i;
+						Search::Ptr pSearch;
+						if(pSearch = search_manager.GetSearch(id))
+						{
+							const srch::Criteria descr = pSearch->GetCriteria();
+							const srch::Status& stat = pSearch->GetStatus();;
+
+							std::string s = "   ";
+							s += "ID: " + ToString(id) + "  ";
+							s += "dn: " + Trim(descr.dn) + "  ";
+							if(descr.min) 
+								s+= "min: " + ui::HumanReadable(descr.min) + "  ";
+							if(descr.max && descr.max != INFINITY) 
+								s += " max: " + ui::HumanReadable(descr.max) + "  ";
+							s += "hits: " + ToString(pSearch->CountResults()) + "  ";
+							s += pSearch->Active() ? "ACT" : "FIN"; 
+						
+							s += "\r\n";
+							SendString(s);
+						}
+					}
+				}
+			} 
+			else 
+			{
+				ID id = rq.GetID(ui::key_srch);
+				ui::SRGroupContainer groups;
+				if(!ui::GetOrderedSRGroups(id, groups, "sources", "d"))
+					SendString("Bad search id.\r\n");
+				else
+				{
+					for(ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+					{
+						std::string s = "   ";
+						s += "ID: " + ToString(i->names.begin()->second) + "  ";
+						s += "dn: " + i->names.begin()->first + "  ";
+						s += "size: " + ui::HumanReadable(i->fileSize) + "  ";
+						s += "srcs: " + ToString(i->sources);
+						s += "\r\n";
+						
+						SendString(s);
+					}
+				}
 			}
 		}
-		
+
 		if(rq.Has(ui::key_upl)) {
 			std::vector<UploadInfo> inf(upload_manager.GetUploadsInfo());
 			SendString("Uploads: \r\n");
@@ -262,7 +233,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				if(inf[i].queued)
 					s += "queued  ";
 				else {
-					s += "upld: " + HumanReadable(inf[i].size) + "  ";
+					s += "upld: " + ui::HumanReadable(inf[i].size) + "  ";
 					s += "rate: " + ToString(inf[i].avr_out/1024) + "kbps" + "  ";
 				}
 				s += "addr: " + IpToStr(inf[i].ip) + "  ";
@@ -271,7 +242,6 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				SendString(s);
 			}
 		}
-		
 		if(rq.Has(ui::key_hist)) {
 			UploadManager::History hist = upload_manager.GetHistory();
 			SendString("History: \r\n");
@@ -281,15 +251,13 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				std::string s = "   ";
 				s += ToString(i) + ". ";
 				s += "name: " + it_hist->file_name + "  ";
-				s += "upld: " + HumanReadable(it_hist->size) + "  ";
+				s += "upld: " + ui::HumanReadable(it_hist->size) + "  ";
 				s += "addr: " + IpToStr(it_hist->ip) + "  ";
 				s += "nick: " + it_hist->nick;
 				s += "\r\n";
 				SendString(s);
 			}
 		}
-		*/
-		SendString("temporary disabled");
 	}
 	else SendString("Unknown command\r\n");
 	ShowPromt();

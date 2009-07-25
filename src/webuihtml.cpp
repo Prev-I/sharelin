@@ -248,7 +248,8 @@ std::string OnCommand(const std::string& scommand)
 		{
 			if(request.Has(ui::key_expand))
 				settings.webui.expanded_downloads = request.GetInt(ui::key_expand);
-			return FormatPage(HtmlDownloads(), "downloads");
+			return 
+				FormatPage(HtmlDownloads(), "downloads");
 		}
 	}
 		
@@ -290,18 +291,21 @@ std::string OnCommand(const std::string& scommand)
 			else 
 				return FormatStatus("Can't create search"); 
 		} 
-		else if(request.Has(ui::key_del)) 
+		else if(request.Has(ui::key_del))
+		{	
 			if(!search_manager.Remove(request.GetID(ui::key_del)))
 				return FormatStatus("Can't remove search. Bad id.");
-
+		}
 		else if(request.Has(ui::key_stop)) 
+		{
 			if(!search_manager.Stop(request.GetID(ui::key_stop)))
 				return FormatStatus("Can't stop search. Bad id.");
-	
+		}	
 		else if(request.Has(ui::key_resume)) 
+		{
 			if(!search_manager.Resume(request.GetID(ui::key_resume)))
 				return FormatStatus("Can't resume search. Bad id.");
-			
+		}	
 		return FormatPage(html + HtmlSearches(), "search", "onload = \"document.search.dn.focus()\"");	
 	}
 		
@@ -593,7 +597,6 @@ std::string HtmlSettings()
 std::string HtmlSearches()
 {
 	Template tpl("searches.tpl");
-	//srch::Status stat;
 	SearchManager::IDList ids = search_manager.GetIDs();
 	tpl.Add("total_searches", ids.size());
 	
@@ -612,7 +615,7 @@ std::string HtmlSearches()
 				str_criteria += ", Max: " + ui::HumanReadable(descr.max);
 			tpl.Add("criteria", str_criteria);
 		
-			tpl.Add("hits", search->GetResults().size());
+			tpl.Add("hits", search->CountResults());
 			tpl.Add("active", search->Active());
 			tpl.Add("endless", status.endless);
 		}
@@ -628,7 +631,7 @@ std::string HtmlSearchResults(ID id)
 	Search::Ptr search = search_manager.GetSearch(id);
 	if(!search) 
 		return "Bad search ID";
-	srch::ResultList results = search->GetResults();
+	//srch::ResultList results = search->GetResults();
 	srch::Criteria descr = search->GetCriteria();
 
 	tpl.Add("endless", search->GetStatus().endless);
