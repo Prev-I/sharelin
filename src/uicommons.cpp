@@ -23,11 +23,15 @@
 #include <algorithm>
 #include "misc.h"
 #include "searchmanager.h"
+#include "downloadmanager.h"
+#include <stdexcept>
+#include "link.h"
 
 using namespace ui;
 
 extern ShareManager share_manager;
 extern SearchManager search_manager;
+extern DownloadManager download_manager;
 
 struct SF_to_SFStats
 {
@@ -200,4 +204,42 @@ uint ui::Progress(uint64 n, uint64 total)
 	return total == 0 ? 0 : 100 * (n / total);
 }
 
+ID ui::DownloadWithLink(const std::string& link)
+{
+	DownloadRequest rq;
 
+	if(!TranslateLink(link, rq))
+		throw std::runtime_error("Bad link format");
+
+	ID id = download_manager.CreateDownload(rq);
+	if(id == 0) 
+		throw std::runtime_error("Invalid parameters (perhaps we have already this download) or there is no space on disk");
+	return id;
+}
+
+ID ui::DownloadWithSearch(ID sid, ID rid)
+{
+	Search::Ptr pSearch = search_manager.GetSearch(sid);
+	if(!pSearch)
+		throw std::runtime_error("Bad search id");
+
+	srch::ResultList results = pSearch->GetResults();
+	for(srch::ResultList::iterator i = results.begin(); i != results.end(); ++i)
+		if(i->id == rid)
+		{
+			srch::Hit hit = i->hit;
+			DownloadRequest rq;
+			rq.base_name = hit.dn;
+			rq.sha1 = hit.sha1;
+			rq.md5 = hit.md5;
+			rq.ttr = hit.ttr;
+			rq.ed2k = hit.ed2k;
+			rq.bp = hit.bp;
+			rq.size = hit.size;
+			ID id = download_manager.CreateDownload(rq);
+			if(id == 0) 
+				throw std::runtime_error("Invalid parameters (perhaps we have already this download) or there is no space on disk");
+			return id;
+		}
+	throw std::runtime_error("Bad result id");
+}

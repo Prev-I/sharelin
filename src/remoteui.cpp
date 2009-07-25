@@ -129,6 +129,11 @@ uint Command::GetUInt(const std::string& param) const
 	return GetInt(param);
 }
 
+ID Command::GetID(const std::string& param) const
+{
+	return GetUInt(param);
+}
+
 int64 Command::GetInt64(const std::string& param) const
 {
 	std::map<std::string, std::string>::const_iterator i = parameters.find(ToLower(param));

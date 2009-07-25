@@ -79,6 +79,7 @@ namespace ui
 		std::string GetString(const std::string& param) const;
 		int GetInt(const std::string& param) const;
 		uint GetUInt(const std::string& param) const;
+		ID GetID(const std::string& param) const;
 		int64 GetInt64(const std::string& param) const;
 		
 		std::string command;

@@ -172,7 +172,7 @@ void SearchManager::SendSearchRequests()
 {
 	const time_t slowPeriod = 2 * 60;
 	const time_t maxFastTime = 3 * 60;
-	const time_t maxFastResults = 3000;
+	const size_t maxFastResults = 3000;
 	
 	std::set<uint32> queried_hubs;
 	for(Searches::iterator isearch = searches_.begin(); isearch != searches_.end(); ++isearch)

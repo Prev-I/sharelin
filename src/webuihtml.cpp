@@ -37,6 +37,7 @@
 #include <sys/stat.h>
 #include "identity.hpp"
 #include "uicommons.h"
+#include <stdexcept>
 
 extern Settings settings;
 extern Verbose verbose;
@@ -209,41 +210,23 @@ std::string OnCommand(const std::string& scommand)
 		return FormatPage(HtmlHome(), "home");
 	else if (cmd == ui::key_dl) 
 	{
-		if((request.Has(ui::key_srch) && request.Has(ui::key_id)) || request.Has(ui::key_link)) 
+		if(request.Has(ui::key_srch) && request.Has(ui::key_id) || request.Has(ui::key_link)) 
 		{
-			DownloadRequest dlrq;
 			status_only = true;
 			ID id = 0;
-			if(request.Has(ui::key_link)) 
+			try
 			{
-				if(TranslateLink(request.GetString(ui::key_link), dlrq)) 
-					id = download_manager.CreateDownload(dlrq);
-				else 
-					return FormatStatus("Can't parse link");
+				if(request.Has(ui::key_link))
+					id = ui::DownloadWithLink(request.GetString(ui::key_link));
+				else
+					id = ui::DownloadWithSearch(request.GetUInt(ui::key_srch), request.GetUInt(ui::key_id));
 			}
-			else 
+			catch(std::runtime_error& err)
 			{
-				Search::Ptr search;
-				if(search = search_manager.GetSearch(request.GetUInt(ui::key_srch)))
-				{
-					srch::ResultList results = search->GetResults();
-					for(srch::ResultList::iterator i = results.begin(); i != results.end(); ++i)
-						if(i->id == request.GetUInt(ui::key_id))
-						{
-							srch::Hit hit = i->hit;
-							dlrq.base_name = hit.dn;
-							dlrq.sha1 = hit.sha1;
-							dlrq.md5 = hit.md5;
-							dlrq.ttr = hit.ttr;
-							dlrq.ed2k = hit.ed2k;
-							dlrq.bp = hit.bp;
-							dlrq.size = hit.size;
-							id = download_manager.CreateDownload(dlrq);
-						}
-						
-				}
+				return FormatStatus("Can't create download. Reason: " + std::string(err.what()));
 			}
-			return FormatStatus(id > 0 ? "New download created. ID: " + ToString(id) : "Can't create download");
+
+			return FormatStatus("New download created. ID: " + ToString(id));
 		}
 			
 		if(request.Has(ui::key_stop)) 
@@ -307,28 +290,18 @@ std::string OnCommand(const std::string& scommand)
 			else 
 				return FormatStatus("Can't create search"); 
 		} 
-		else if(request.Has(ui::key_del)) {
-			int id = request.GetInt(ui::key_del);
-			GUID guid;
-			if(!search_manager.Remove(id))
-				return FormatStatus("Can't remove search " + ToString(id));
+		else if(request.Has(ui::key_del)) 
+			if(!search_manager.Remove(request.GetID(ui::key_del)))
+				return FormatStatus("Can't remove search. Bad id.");
+
+		else if(request.Has(ui::key_stop)) 
+			if(!search_manager.Stop(request.GetID(ui::key_stop)))
+				return FormatStatus("Can't stop search. Bad id.");
 	
-		}	
-		else if(request.Has(ui::key_stop)) {
-			int id = request.GetInt(ui::key_stop);
-			GUID guid;
-			if(!search_manager.Stop(id))
-				return FormatStatus("Can't stop search " + ToString(id));
-	
-		}
-		
-		else if(request.Has(ui::key_resume)) {
-			int id = request.GetInt(ui::key_resume);
-			GUID guid;
-			if(!search_manager.Resume(id))
-				return FormatStatus("Can't resume search " + ToString(id));
+		else if(request.Has(ui::key_resume)) 
+			if(!search_manager.Resume(request.GetID(ui::key_resume)))
+				return FormatStatus("Can't resume search. Bad id.");
 			
-		} 
 		return FormatPage(html + HtmlSearches(), "search", "onload = \"document.search.dn.focus()\"");	
 	}
 		
@@ -692,3 +665,4 @@ std::string HtmlSearchResults(ID id)
 
 	return tpl.Get();
 }
+

@@ -53,7 +53,10 @@ namespace ui
 	std::string HumanReadable(int64 x);
 	int64 GetSizeValue(const char* str);
 	uint Progress(uint64 n, uint64 total);
+	ID DownloadWithSearch(ID sid, ID rid);
+	ID DownloadWithLink(const std::string& link);
 };
+
 
 #endif //UICOMMONS_H
 
