@@ -113,6 +113,8 @@ public:
 	void Stop();
 	size_t CountResults() const;
 private:
+	typedef std::pair<address4, std::string> ResultKey;
+	std::set<ResultKey> resultCache_;
 	Mutex mx_;
 	std::set <uint32> queried_hubs_;
 	GUID guid_;

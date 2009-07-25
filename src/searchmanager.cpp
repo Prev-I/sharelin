@@ -82,44 +82,6 @@ G2Packet Search::BuildQ2()
 	if(!criteria_.bp.Empty()) 
 		InsertHash(q2, criteria_.bp, Hashes::BP::Size(), "bp");
 	
-
-	/*	if(criteria_.bp.Empty() && !criteria_.sha1.Empty()) 
-	{
-		
-		child = q2.AddPacket(G2_PACKET_URN);
-		child->WriteString("sha1");
-		child->WriteByte(0);
-		child->Write(criteria_.sha1.Get(), Hashes::SHA1::Size());
-	}
-		
-	if(criteria_.bp.Empty() && !criteria_.ttr.Empty()) {
-		child = q2.AddPacket(G2_PACKET_URN);
-		child->WriteString("ttr");
-		child->WriteByte(0);
-		child->Write(criteria_.ttr.Get(), Hashes::TTR::Size());
-	}
-	
-	if(!criteria_.md5.Empty()) {
-		child = q2.AddPacket(G2_PACKET_URN);
-		child->WriteString("md5");
-		child->WriteByte(0);
-		child->Write(criteria_.md5.Get(), Hashes::MD5::Size());
-	}
-	
-	if(!criteria_.ed2k.Empty()) {
-		child = q2.AddPacket(G2_PACKET_URN);
-		child->WriteString("ed2k");
-		child->WriteByte(0);
-		child->Write(criteria_.ed2k.Get(), Hashes::ED2K::Size());
-	}
-	
-	if(!criteria_.bp.Empty()) {
-		child = q2.AddPacket(G2_PACKET_URN);
-		child->WriteString("bp");
-		child->WriteByte(0);
-		child->Write(criteria_.bp.Get(), Hashes::BP::Size());
-	}
-*/	
 	return q2;
 }
 	
@@ -440,6 +402,7 @@ void SearchManager::OnQueryHit(const G2Packet& qh)
 	Searches::iterator is = searches_.find(search_guid);
 	if(is == searches_.end() || !is->second->Active()) 
 		return;
+	Search::Ptr pSearch = is->second;
 	MLock lock_search(is->second->mx_);
 	
 	std::vector <srch::Hit> hits;
@@ -505,6 +468,9 @@ void SearchManager::OnQueryHit(const G2Packet& qh)
 	//TODO improve approach
 	for(uint i = 0; i < hits.size(); i++) 
 	{
+		if(pSearch->resultCache_.find(Search::ResultKey(sender_address, hits[i].dn)) != pSearch->resultCache_.end())
+			continue;	
+
 		if(ValidateResult(is->second->criteria_, hits[i]) || is->second->type_ == Search::DOWNLOAD)
 		{
 			srch::Result sr;
@@ -513,7 +479,8 @@ void SearchManager::OnQueryHit(const G2Packet& qh)
 			sr.sender_address = sender_address;
 			sr.hubs = hubs;
 			sr.hit = hits[i];
-			is->second->results_.push_back(sr);
+			pSearch->results_.push_back(sr);
+			pSearch->resultCache_.insert(Search::ResultKey(sender_address, hits[i].dn));
 		}
 	}
 }
