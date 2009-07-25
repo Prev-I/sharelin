@@ -22,81 +22,105 @@
 #include "settings.h"
 #include <stdlib.h>
 #include "statistics.h"
-extern Settings settings;
+#include <sstream>
 extern Verbose verbose;
 
-const std::string key_total_upload = 		"TotalUpload";
-const std::string key_max_uptime = 		"MaxUptime";
-
-Statistics::Statistics()
+StatisticsManager::StatisticsManager()
 {
-	enabled = false;
-	
+	statistics_.timeStart = time(0);
+	periodSave_.SetMinutes(5);
 }
 
-void Statistics::Enable()
+void StatisticsManager::EnableStoring(const std::string& file)
 {
-	upload = 0;
-	total_upload = 0;
-	time_started = time(0);
-	max_uptime = 0;
-	time_saved = time(0);
-	if( !settings.general.stats_file.empty() )
+	MLock lock(mx_);
+	storing_ = file;
+	std::ifstream f(storing_.c_str());
+	std::string line;
+	while(f >> line)
 	{
-		enabled = true;
-		std::ifstream f(settings.general.stats_file.c_str());
+		std::stringstream streamLine(line);
 		std::string s;
-		while(f) {
-			std::string name, value;
-			f >> name >> value;
-			if(name == key_total_upload) total_upload = atoi(value.c_str());
-			else if(name == key_max_uptime) max_uptime = atoi(value.c_str());
+		if(streamLine >> s)
+		{
+			if(ToLower(s) == "totaluploaded")	
+				streamLine >> statistics_.totalUploaded;	
+			else if(ToLower(s) == "totaldownloaded")
+				streamLine >> statistics_.totalDownloaded;
+			else if(ToLower(s) == "maxuptime")
+				streamLine >> statistics_.maxUptime;
 		}
-		verb.bas << "Statistics enabled" << verb.flush;
 	}
-	else 
-		verb.bas << "Statistics disabled" << verb.flush;
 }
 
-void Statistics::Save()
+void StatisticsManager::Save()
 {
-	MLock lock(mx_save);
-	time_saved = time(0);
-	
-	std::ofstream f(settings.general.stats_file.c_str());
-	if( !f.good() ) {
-		verb.fix << "Statistics::Save !f.good()" << verb.flush;
+	MLock lock(mx_);
+	if(storing_.empty())
 		return;
+	
+	std::ofstream f(storing_.c_str());
+	if(f.good())
+	{
+		f << "TotalUploaded " << statistics_.totalUploaded << std::endl;
+		f << "TotalDownloaded " << statistics_.totalDownloaded << std::endl;
+		f << "MaxUptime " << statistics_.maxUptime << std::endl;
+		f << "LastUptime " << statistics_.Uptime() << std::endl;
+		verb.adv << "Statistics saved" << verb.flush;
 	}
-	f << key_total_upload << " " << total_upload << std::endl;
-	f << key_max_uptime << " " <<  max_uptime << std::endl;
+	else
+		verb.bas << "Can't save statistics" << verb.flush;
+	
 	f.close();
 }
-void Statistics::Update()
+
+time_t Statistics::Uptime()
 {
-	if( !enabled ) return;
-	//uploaded_mb += uploaded_bytes / (1024 * 1024);
-	//uploaded_bytes = uploaded_bytes % (1024 * 1024);
-	
-	time_t uptime = time(0) - time_started;
-	if (uptime > max_uptime) max_uptime = uptime;
-	
-	if(time_saved + 5 * 60 > time(0)) return; //too early to save
+	return Since(timeStart);
+}
+
+void StatisticsManager::Tic()
+{
+	if(statistics_.Uptime() > statistics_.maxUptime)
+		statistics_.maxUptime = statistics_.Uptime();
+
+	if(periodSave_.Set())
+		Save();
+}
+
+void StatisticsManager::AddUploaded(uint64 n)
+{
+	statistics_.nowUploaded += n;
+	statistics_.totalUploaded += n;
+}
+
+void StatisticsManager::AddDownloaded(uint64 n)
+{
+	statistics_.nowDownloaded += n;
+	statistics_.totalDownloaded += n;
+}
+
+void StatisticsManager::AddDownloaded(const std::string& file, uint64 size)
+{
+	MLock lock(mx_);
+	statistics_.recentlyDownloaded[file] = size;
+}
+
+void StatisticsManager::EraseDownloaded(const std::string& file)
+{
+	MLock lock(mx_);
+	statistics_.recentlyDownloaded.erase(file);
+}
+
+Statistics StatisticsManager::GetStatistics()
+{
+	MLock lock(mx_);
+	return statistics_;
+}
+
+StatisticsManager::~StatisticsManager()
+{
+	MLock lock(mx_);
 	Save();
-	
 }
 
-void Statistics::Uploaded(uint n)
-{
-	upload += n / 1024;
-	total_upload += n / 1024;
-//	uploaded_gb += uploaded_b / (1024 * 1024 * 1024);
-//	uploaded_b = uploaded_b % (1024 * 1024 * 1024);
-	
-	Update();
-}
-
-Statistics::~Statistics()
-{
-	if( enabled ) Save();
-}

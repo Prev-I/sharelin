@@ -26,12 +26,14 @@
 #include "netmanager.h"
 #include "link.h"
 #include "sharemanager.h"
+#include "statistics.h"
 
 extern Settings settings;
 extern SearchManager search_manager;
 extern ShareManager share_manager;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
+extern StatisticsManager statisticsManager;
 
 struct IDStruct
 {
@@ -48,12 +50,6 @@ int DownloadManager::CountDownloads()
 {
 	MLock lock(mx);
 	return downloads.size();
-}
-
-void DownloadManager::RemoveRecently(const std::string& name)
-{
-	MLock lock(mx_recently);
-	recently.erase(name);
 }
 
 int DownloadManager::CountDownloaders()
@@ -174,18 +170,6 @@ void DownloadManager::Shutdown()
 	
 }
 
-CompletedDownloads DownloadManager::GetDownloaded()
-{
-	MLock lock(mx_recently);
-	return recently;
-}
-
-void DownloadManager::AddCompleted(const std::string& name)
-{
-	MLock lock(mx_recently);
-	recently[name] = FileSize(settings.general.complete_folder + "/" + name);
-}
-
 void DownloadManager::Tic()
 {
 	MLock lock(mx);
@@ -194,6 +178,11 @@ void DownloadManager::Tic()
 		switch(i->second->Status()) 
 		{
 			case Download::DONE: 
+			{
+				DownloadInfo inf;
+				i->second->GetInfo(inf);
+				statisticsManager.AddDownloaded(inf.file_name, FileSize(settings.general.complete_folder + "/" + inf.file_name));
+			}
 			case Download::ERROR: 
 			case Download::CANCELED:
 			{
@@ -230,3 +219,4 @@ bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 	
 	return i != downloads.end();
 }
+

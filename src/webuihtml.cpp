@@ -38,6 +38,7 @@
 #include "identity.hpp"
 #include "uicommons.h"
 #include <stdexcept>
+#include "statistics.h"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -48,6 +49,7 @@ extern SearchManager search_manager;
 extern TrafManager traf_manager;
 extern bool shutdown;
 extern ShareManager share_manager;
+extern StatisticsManager statisticsManager;
 
 std::string HtmlHome();
 std::string HtmlShare();
@@ -258,7 +260,7 @@ std::string OnCommand(const std::string& scommand)
 	else if (cmd == ui::key_incoming) {
 		if(request.Has(ui::key_del)) { 
 			unlink(DecodeURL(settings.general.complete_folder + "/" + request.GetString(ui::key_del)).c_str());
-			download_manager.RemoveRecently(request.GetString(ui::key_del));
+			statisticsManager.EraseDownloaded(request.GetString(ui::key_del));
 		}
 		
 		return FormatPage(HtmlIncoming(), "incoming");
@@ -454,8 +456,8 @@ std::string HtmlDownloads()
 
 	}
 	
-	CompletedDownloads dls = download_manager.GetDownloaded();
-	for(CompletedDownloads::iterator i = dls.begin(); i != dls.end(); i++) {
+	Statistics::RecentlyDownloadedContainer recently = statisticsManager.GetStatistics().recentlyDownloaded;
+	for(Statistics::RecentlyDownloadedContainer::iterator i = recently.begin(); i != recently.end(); i++) {
 		tpl.Add("recently_name", i->first);
 		tpl.Add("recently_type", FileType(i->first));
 		

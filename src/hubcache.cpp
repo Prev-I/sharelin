@@ -70,7 +70,7 @@ bool HubCache::Start()
 
 HubCache::HubCache()
 {
-	period_save_.Set(2 * 60 * 1000); // 2 minutes
+	period_save_.SetMinutes(2); 
 }
 
 void HubCache::Add(const address4& addr, uint32 ts)

@@ -19,6 +19,7 @@
 #ifndef PERIOD_H
 #define PERIOD_H
 
+typedef unsigned int uint;
 class Period{
 	time_t sec;
 	int usec;
@@ -27,10 +28,12 @@ class Period{
 	void Update();
 
 public:
-	bool Set(unsigned int ms);
+	void SetMilliseconds(uint n);
+	void SetSeconds(uint n);
+	void SetMinutes(uint n);
+	void SetHours(uint n);
 	bool Set();
 	Period();
-	Period(unsigned int ms);
 };
 
 

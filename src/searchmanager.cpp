@@ -47,8 +47,8 @@ template <typename T> void InsertHash(G2Packet& q2, const T& hash, uint size, co
 
 SearchManager::SearchManager()
 {
-	period_search_.Set(1000);
-	period_qkeys_.Set(30 * 1000);
+	period_search_.SetSeconds(1);
+	period_qkeys_.SetSeconds(30);
 }
 
 G2Packet Search::BuildQ2()

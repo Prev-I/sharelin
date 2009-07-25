@@ -86,7 +86,8 @@ void UdpTransceiver::ReceiverLoop()
 	fd_set fds;
 	const int BUFSIZE = 5000;
 	char buf[BUFSIZE]; 
-	Period period_clear(1000); // 1 second
+	Period period_clear;
+	period_clear.SetSeconds(1); // 1 second
 	
 	timeval timeout;
 	
@@ -355,8 +356,8 @@ void UdpTransceiver::SenderLoop()
 	
 	byte buf[MTU];
 	address4 addr;
-	//return;
-	Period period_verb(5 * 1000); //5 sec
+	Period period_verb;
+	period_verb.SetSeconds(5);
 	while(true){
 		if(period_verb.Set()) verb.dev << "Transceiver::sender. Packets pending: " << ToString(departure_cache.Size()) << verb.flush;
 		int timeout = GetMaxOut() / MTU;

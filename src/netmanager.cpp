@@ -56,9 +56,8 @@ NetManager::NetManager()
 {
 	p_udp = new UdpTransceiver(this);
 	active = true;
-//	period_hubhist_clean.Set(5 * 60 * 1000); //5 minutes
-	period_nodeinfo.Set(60 * 1000); //1 minute
-	period_direct.Set(30 * 1000); //30 sec
+	period_nodeinfo.SetMinutes(1);
+	period_direct.SetSeconds(30);
 }
 
 void NetManager::DispatchPing()

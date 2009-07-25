@@ -18,13 +18,27 @@
 
 #include <sys/time.h>
 #include "period.h"
-bool Period::Set(unsigned int ms)
-{
-	sec = ms / 1000;
-	usec = (ms % 1000) * 1000;
-	Update();
 
-	return true;
+void Period::SetMilliseconds(uint n)
+{
+	sec = n / 1000;
+	usec = (n % 1000) * 1000;
+	Update();
+}
+
+void Period::SetSeconds(uint n)
+{
+	SetMilliseconds(n * 1000);
+}
+
+void Period::SetMinutes(uint n)
+{
+	SetSeconds(n * 60);
+}
+
+void Period::SetHours(uint n)
+{
+	SetMinutes(n * 60);
 }
 
 void Period::Update()
@@ -35,6 +49,7 @@ void Period::Update()
 	next_sec = tv.tv_sec + sec + x / (1000*1000);
 	next_usec = x % (1000*1000);
 }
+
 bool Period::Set()
 {
 	//if(sec == 0 && usec == 0) return true;
@@ -47,11 +62,6 @@ bool Period::Set()
 		return true;
 	}
 	return false;
-}
-
-Period::Period(unsigned int ms)
-{
-	Set(ms);
 }
 
 Period::Period()

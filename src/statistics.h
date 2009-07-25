@@ -21,24 +21,52 @@
 
 #include "types.h"
 #include "thread.h"
-class Statistics {
-	time_t time_saved;
-	void Update();
-	bool enabled;
-	Mutex mx_save;
-	
-public:
-	uint64 upload; //Kb
-	uint64 total_upload; //Kb
-	time_t time_started;
-	time_t max_uptime;
-	
-	void Save();
-	void Uploaded(uint n);
-	void Enable();
-	Statistics();
-	~Statistics();
+#include <string>
+#include <map>
+#include "period.h"
 
+struct Statistics
+{
+	Statistics():
+		nowUploaded(0), totalUploaded(0), totalUploadedFiles(0),
+		nowDownloaded(0), totalDownloaded(0), totalDownloadedFiles(0),
+		maxUptime(0), 
+		timeStart(0) 
+	{}
+
+	time_t Uptime();
+	typedef std::map<std::string, uint64> RecentlyDownloadedContainer;
+	uint64 nowUploaded;
+	uint64 totalUploaded; 
+	uint64 nowDownloaded;
+	uint64 totalDownloaded;
+	uint64 totalDownloadedFiles;
+	uint64 totalUploadedFiles;
+	time_t maxUptime;
+	time_t timeStart;
+	RecentlyDownloadedContainer recentlyDownloaded;
+};
+
+class StatisticsManager 
+{
+public:
+	StatisticsManager();
+	~StatisticsManager();
+	void AddUploaded(uint64 n);
+	void AddDownloaded(uint64 n);
+	void AddDownloaded(const std::string& file, uint64 size);
+	void EraseDownloaded(const std::string& file);
+	void EnableStoring(const std::string& file);
+	void Tic();
+	Statistics GetStatistics();
+	
+private:
+	void Save();
+
+	Mutex mx_;
+	std::string storing_;
+	Period periodSave_;
+	Statistics statistics_;
 };
 
 #endif //STATISTICS_H

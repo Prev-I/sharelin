@@ -41,7 +41,7 @@
 #include "identity.hpp"
 
 Settings settings;
-Statistics statistics;
+StatisticsManager statisticsManager;
 Verbose verb;
 HubCache hub_cache;
 DownloadManager download_manager;
@@ -160,7 +160,7 @@ int Run()
 	verb.bas << "Loading settings" << verb.flush;
 	settings.Load();
 	
-	statistics.Enable();
+	statisticsManager.EnableStoring(settings.general.stats_file);
 	
 	local_node_info.guid = GenerateGuid();
 	local_node_info.vendor = MY_VENDOR_ID;
@@ -224,6 +224,7 @@ int Run()
 		traf_manager.Tic();
 		telnet.Tic();
 		discovery.Tic();
+		statisticsManager.Tic();
 	}
 	
 	gatekeeper.Shutdown();

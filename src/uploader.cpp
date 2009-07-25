@@ -29,7 +29,7 @@
 extern ShareManager share_manager;
 extern TrafManager traf_manager;
 extern Settings settings;
-extern Statistics statistics;
+extern StatisticsManager statisticsManager;
 extern Settings settings;
 
 const uint MAX_HEADER_SIZE = 15 * 1024;
@@ -332,7 +332,7 @@ void Uploader::OnSend()
 	if(n > 0) {
 		n = Send(buf, n);
 		if(n > 0) {
-			statistics.Uploaded(n);
+			statisticsManager.AddUploaded(n);
 			sent_total += n;
 			length -= n;
 			offset += n;

@@ -23,7 +23,7 @@
 #include "uicommons.h"
 
 extern bool shutdown;
-extern Statistics statistics;
+extern StatisticsManager statisticsManager;
 
 
 class TelnetClient: public ui::Client
@@ -72,10 +72,11 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 				verb.SetLevel(rq.GetInt(ui::key_verb));
 	}
 	else if (cmd == ui::key_statistics) {
-		SendString("Uptime: " + ToString(time(0) - statistics.time_started) + "s\r\n");
-		SendString("Max uptime: " + ToString(statistics.max_uptime) + "s\r\n");
-		SendString("Uploaded: " + ToString(statistics.upload / 1024) + "Mb\r\n");
-		SendString("Total uploaded: " + ToString(statistics.total_upload / 1024) + "Mb\r\n");
+		Statistics stats = statisticsManager.GetStatistics();
+		SendString("Uptime: " + ToString(stats.Uptime()) + "s\r\n");
+		SendString("Max uptime: " + ToString(stats.maxUptime) + "s\r\n");
+		SendString("Uploaded: " + ui::HumanReadable(stats.nowUploaded) + "\r\n");
+		SendString("Total uploaded: " + ui::HumanReadable(stats.totalUploaded) + "Mb\r\n");
 		SendString("Active uploads: " + ToString(upload_manager.CountUploads() - upload_manager.QueueSize()) + "\r\n");
 		SendString("Queued uploads: " + ToString(upload_manager.QueueSize()) + "\r\n");
 		SendString("Bandwidth in: " + ToString(traf_manager.GetAvrIn() / 1024) + "Kbps\r\n");

@@ -30,7 +30,7 @@ extern TrafManager traf_manager;
 UploadManager::UploadManager()
 {
 	queue_size = 0;
-	period_queue_moving.Set(settings.net.poll_min);
+	period_queue_moving.SetSeconds(settings.net.poll_min);
 }
 
 void UploadManager::Tic()

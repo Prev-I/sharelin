@@ -28,14 +28,11 @@
 
 class Link;
 
-typedef std::map <std::string, int64> CompletedDownloads;
-
 class DownloadManager {
 	typedef std::map<ID, Download*> Downloads;
 	Mutex mx;
 	Mutex mx_recently;
 	Downloads downloads;
-	CompletedDownloads recently;
 	
 public:
 	std::vector<ID> GetIds();
@@ -53,9 +50,6 @@ public:
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	int CountDownloads();
 	int CountDownloaders();
-	CompletedDownloads GetDownloaded();
-	void AddCompleted(const std::string& name);
-	void RemoveRecently(const std::string& name);
 	
 };
 
