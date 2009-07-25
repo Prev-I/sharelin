@@ -44,6 +44,21 @@ FileMap::FileMap()
 	versize_ = 0;
 }
 
+bool FileMap::Validatable(const FileMap::Part& part)
+{
+	uint64 firstByte = part.first_byte;
+	const uint64 lastByte = part.last_byte;
+	const uint64 length = part.Length();
+	if(part.status == FP_FULL && versize_)
+	{
+		firstByte += firstByte % versize_ ? versize_ - firstByte % versize_ : 0;
+		assert(firstByte % versize_ == 0);
+		return (firstByte + versize_ - 1 <= lastByte) || (firstByte <= lastByte && lastByte == parts_.rbegin()->last_byte);
+	}
+	else
+		return false;
+}
+
 bool FileMap::GetForValidation(uint64& offset, uint64& length)
 {
 	MLock lock(mx_);
@@ -75,7 +90,14 @@ bool FileMap::GetForValidation(uint64& offset, uint64& length)
 		return true;
 	}
 	//std::cout << "nothing";
+	assert(validationWanted_ == false);
 	return false;
+}
+
+bool FileMap::WantValidation()
+{
+	MLock lock(mx_);
+	return validationWanted_;
 }
 
 uint64 FileMap::BytesInParts(FilePartStatus s)
@@ -324,9 +346,11 @@ void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
 	
 	parts_.insert(Part(first, last, st));
 	
-	//unite some parts
+	validationWanted_ = false;
 	for(PartList::iterator i = parts_.begin(); i != parts_.end();)
 	{
+		validationWanted_ |= Validatable(*i);
+
 		PartList::iterator next = i;
 		++next;
 		if(next != parts_.end() && i->last_byte == next->first_byte - 1 && i->status == next->status)

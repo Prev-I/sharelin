@@ -74,10 +74,13 @@ private:
 	PartList parts_;
 	uint64 versize_;
 	Mutex mx_;
+	bool validationWanted_;
 	
 	void SetRange(uint64 first, uint64 last, FilePartStatus st);
 	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
+	bool Validatable(const Part& part);
 public:
+
 	FileMap();
 	void Init(uint64 size);
 	void SetVerificationSize(uint64 sz);
@@ -91,7 +94,7 @@ public:
 	PartList Get(FilePartStatus status = 0xFF);
 	void Set(const PartList& ps);
 	uint64 BytesInParts(FilePartStatus s);
-	
+	bool WantValidation();	
 	FilePartStatus Status();
 	void Print();
 };

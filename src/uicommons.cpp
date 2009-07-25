@@ -201,7 +201,7 @@ int64 ui::GetSizeValue(const char* str)
 
 uint ui::Progress(uint64 n, uint64 total)
 {
-	return total == 0 ? 0 : 100 * (n / total);
+	return total == 0 ? 0 : 100 * n / total;
 }
 
 ID ui::DownloadWithLink(const std::string& link)
