@@ -23,7 +23,6 @@
 #include "trafmeter.h"
 #include <sys/poll.h>
 #include "thread.h"
-#include "asyncsocket.h"
 #include <time.h>
 #include "types.h"
 /**************************************************************
