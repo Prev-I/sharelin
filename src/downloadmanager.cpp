@@ -79,17 +79,25 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
 	if(!rq.bp.Empty()) 
 		Hashes::DecomposeBP(rq.bp, rq.sha1, rq.ttr);
-	
+
 	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )
 		return INVALID_ID;
-	
-	//if we have this file in local share
-	if(!rq.sha1.Empty() && share_manager.Find<shr::sha1>(rq.sha1)) return INVALID_ID;
+
+	MLock lock (mx);
+	for(Downloads::iterator i = downloads.begin(); i != downloads.end(); ++i)
+	{
+		DownloadInfo info;
+		i->second->GetInfo(info);
+		if(!rq.sha1.Empty() && rq.sha1 == info.sha1) return INVALID_ID;
+		if(!rq.md5.Empty() && rq.md5 == info.md5) return INVALID_ID;
+		if(!rq.ttr.Empty() && rq.ttr == info.ttr) return INVALID_ID;
+		if(!rq.ed2k.Empty() && rq.ed2k == info.ed2k) return INVALID_ID;
+	}
+	/*if(!rq.sha1.Empty() && share_manager.Find<shr::sha1>(rq.sha1)) return INVALID_ID;
 	if(!rq.md5.Empty() && share_manager.Find<shr::md5>(rq.md5)) return INVALID_ID;
 	if(!rq.ttr.Empty() && share_manager.Find<shr::ttr>(rq.ttr)) return INVALID_ID;
 	if(!rq.ed2k.Empty() && share_manager.Find<shr::ed2k>(rq.ed2k)) return INVALID_ID;
-	
-	//Selecting name
+*/
 	std::string partial_name;
 	if(!rq.sha1.Empty()) partial_name += "sha1_" + rq.sha1.Encode();
 	else if(!rq.ttr.Empty()) partial_name += "ttr_" + rq.ttr.Encode();
@@ -97,14 +105,14 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	else if(!rq.md5.Empty()) partial_name += "md5_" + rq.md5.Encode();
 	else return INVALID_ID;
 
-	MLock lock(mx);
+	//MLock lock(mx);
 	Download* p = new Download(partial_name);
 	if(!p->Create(rq)) 
 	{
 		delete p;
 		return false;
 	}
-	
+
 	ID id = GenID();
 	downloads[id] = p;
 	

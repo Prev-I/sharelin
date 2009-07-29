@@ -29,6 +29,36 @@
 
 const uint BLOCK_SIZE = 1024; //1024;
 const uint TIGER_SIZE = 24;
+const int INVALID_NODE = 0;
+
+void Tiger(const byte* buf, std::size_t len, byte* hash)
+{
+	::tiger((word64*)buf, len, (word64*)hash);
+}
+
+/*void TigerTree::Hasher::Init(uint64 fileSize, uint depth)
+{
+	offset = 0;
+	tree_.Init(fileSize, depth);
+}
+
+void TigerTree::Hasher::Update(const byte* buf, size_t len)
+{
+	size_t i = 0;
+	while(i < len)
+	{
+		const size_t n = std::min(len - i, TIGER_BLOCK_SIZE - offset_);
+		memcpy(block_ + offset, buf + i, n);
+		offset_ += n;
+		i += n;
+		if(offset == TIGER_BLOCK_SIZE)
+		{
+			OnBlock();
+			offset = 0;
+		}
+	}
+}
+*/
 
 void ShowHex(const byte* buf, int len, bool new_line)
 {
@@ -130,21 +160,14 @@ TigerTree::TigerTree()
 
 TigerNode& TigerNode::operator=(const TigerNode& tn)
 {
-	if(this != &tn) {
-		hash[0] = tn.hash[0];
-		hash[1] = tn.hash[1];
-		hash[2] = tn.hash[2];
-		valid = tn.valid;
-	}
+	if(this != &tn) 
+		std::copy(tn.hash, tn.hash + TIGER_HASH_SIZE, hash);
 	
 	return *this;
 }
 TigerNode::TigerNode(const TigerNode& tn)
 {
-	hash[0] = tn.hash[0];
-	hash[1] = tn.hash[1];
-	hash[2] = tn.hash[2];
-	valid = tn.valid;
+	std::copy(tn.hash, tn.hash + TIGER_HASH_SIZE, hash);
 }
 
 TigerTree& TigerTree::operator=(const TigerTree& tt)
@@ -189,90 +212,9 @@ TigerTree::TigerTree(const TigerTree& tt)
 
 TigerNode::TigerNode() 
 {
-	valid = false;
 	memset(hash, 0, 24);
 }
 
-void TigerTree::AddBlock(const byte* buf, uint len, uint pos) {
-	assert(len <= BLOCK_SIZE);
-	assert(len > 0);
-	assert(pos < total_blocks);
-	
-	byte leaf[1 + BLOCK_SIZE];
-	leaf[0] = 0;
-	
-	memcpy(leaf + 1, buf, len);
-	tiger((word64*)leaf, len + 1, tree[bottom + pos]->hash);
-	tree[bottom + pos]->valid = true;
-//	std::cout << "C: ";
-//	PrintHex((byte*)tree[bottom + pos]->hash, 24, true);
-	UpdateNode((bottom+pos - 1)/2);
-//	HashUpdated(bottom + number);
-}
-
-void TigerTree::HashNode (uint64* tt, int pos)
-{
-	if(tree[2*pos+1] && tree[2*pos+2]) {
-		byte buf[1 + 2 * TIGER_SIZE];
-		buf[0] = 1;
-//		std::cout << "C: ";
-//		PrintHex((byte*)tree[2*pos+1]->hash, 24, true);
-//		std::cout << "S: ";
-//		PrintHex((byte*)tree[2*pos+2]->hash, 24, true);
-		memcpy(buf + 1, tree[2*pos+1]->hash, TIGER_SIZE);
-		memcpy(buf + 1 + TIGER_SIZE, tree[2*pos+2]->hash, TIGER_SIZE);
-		tiger((word64*)buf, 1+ 2 * TIGER_SIZE, tt);
-	//	std::cout << "N: ";
-	//	PrintHex((byte*)tt, 24, true);
-	}
-	else {
-		assert(tree[2*pos+1]);
-		memcpy(tt, tree[2*pos+1]->hash, TIGER_SIZE);
-	}
-}
-
-void TigerTree::SetRoot(const byte* hash) 
-{
-	memcpy(tree[0]->hash, hash, TIGER_SIZE);
-	tree[0]->valid = true;
-}
-
-bool TigerTree::VerifyNode(uint pos)
-{
-	assert(pos < nodes);
-	assert(tree[pos]);
-	uint64 hash[3];
-	HashNode(hash, pos);
-	//PrintHex((byte*)hash, 24);
-	//PrintHex((byte*)tree[pos]->hash, 24);
-	//std::cout << std::endl;
-	return 0 == memcmp((byte*)hash, (byte*)tree[pos]->hash, TIGER_SIZE);
-}
-
-/*bool TigerTree::ValidateNode(int pos)
-{
-	if(VerifyNode(pos)) {
-		tree[2*pos+1]->valid = true;
-		if(tree[2*pos+2])
-			tree[2*pos+2]->valid = true;
-		return true;
-	}
-	return false;
-}
-*/
-//void ValidateBlock(const char* buf, int len, int pos) {
-//}
-
-/*bool TigerTree::ValidateUp(int pos) 
-{
-	if(tree[pos]->valid) 
-		return ValidateNode(pos);
-	
-	HashNode(tree[pos]->hash, pos);
-	
-	return ValidateUp((pos - 1) / 2);
-}
-*/
 void TigerTree::ToBytes(ByteVector& v)
 {
 	int count = 0;
@@ -282,7 +224,7 @@ void TigerTree::ToBytes(ByteVector& v)
 	v.reserve(count * TIGER_SIZE);
 	
 	for(unsigned int i = 0; i < tree.size(); i++)
-		if(tree[i]) //TODO rewrite this ugly mess
+		if(tree[i]) 
 			std::copy((byte*)tree[i]->hash, (byte*)tree[i]->hash + TIGER_SIZE, std::back_inserter(v));
 }
 
@@ -291,21 +233,6 @@ TigerTree::~TigerTree()
 	Clear();
 }
 
-/*bool TigerTree::Save(const std::string& fname)
-{
-	int f = open(fname.c_str(), O_CREAT|O_WRONLY);
-	if(f < 0) return false;
-	fchmod(f, S_IRUSR | S_IWUSR);
-	
-	for(uint i = 0; i < tree.size(); i++) {
-		if(!tree[i]) continue;
-		
-		write(f, (byte*)tree[i]->hash, TIGER_SIZE);
-	}
-	close(f);
-	return true;
-}
-*/
 
 bool TigerTree::Empty() const
 {
@@ -336,75 +263,51 @@ bool TigerTree::FromBytes(const ByteVector& v, uint64 size)
 	while(offset + TIGER_SIZE <= v.size() && nd < nodes) {
 		if(tree[nd]) {
 			memcpy((byte*)tree[nd]->hash, &v[offset], TIGER_SIZE);
-			tree[nd]->valid = true;
 			offset += TIGER_SIZE;
 		}
 		++nd;
 	}
+
 	return Validate();	
 }
 
-/*bool TigerTree::Load(const std::string& fname, int64 file_size)
-{
-	int f = open(fname.c_str(), O_RDONLY);
-	if(f < 0) return false;
-	
-	int sz = lseek(f, 0, SEEK_END);
-	if(sz < TIGER_SIZE) return 0;
-	lseek(f, 0, SEEK_SET);
-	
-	byte* buf = new byte[sz];
-	int i = 0;
-	int n;
-	while( (n = read(f, buf + i, 1024)) > 0) i += n;
-	if(i != sz) return false;
-	
-	height = 1;
-	nodes = 1;
-	int64 pwr = 1;
-	while(nodes < sz / 24) {
-		height ++;
-		pwr *= 2;
-		nodes += pwr;
-	}
-	Create(file_size, height);
-	Set(buf, sz);
-	return Validate();
-	
-}*/
-
 bool TigerTree::Validate()
 {
-	assert(!tree.empty());
-	
-	tree[0]->valid = true;
-	//invalidate all
-	for(uint i = 1; i < nodes; i++) 
-		if(tree[i]) tree[i]->valid = false;
-	
-	for(uint i = 0; i < nodes / 2 - 1; i++) {
-		if(!tree[i]) continue;
-		
-		if(!VerifyNode(i)) {
-			std::cout << "FAIL\n" << std::endl; 
-			Clear();
-			return false;
-		}
-		
-		tree[i]->valid = true;
-	}
-	return true;
-}
+	if(tree.empty())
+		return false;
 
-void TigerTree::Invalidate(uint pos) 
-{
-	tree[pos]->valid = false;
-	
-	if(2 * pos + 2 < nodes) {
-		Invalidate(2 * pos + 1);
-		if(tree[2 * pos + 2])
-			Invalidate(2 * pos + 2);
+	bool valid = true;
+	for(std::size_t parent = 0; valid && parent < tree.size() / 2; ++parent)
+	{
+		if(tree[parent] == INVALID_NODE)
+			continue;
+
+		const std::size_t left = parent * 2 + 1;
+		const std::size_t right = parent * 2 + 2;
+
+		if(left >= tree.size() || tree[left] == INVALID_NODE)
+			valid = false;
+		else if(right >= tree.size() || tree[right] == INVALID_NODE)
+			valid = memcmp(tree[parent]->hash, tree[left]->hash, TIGER_HASH_SIZE) == 0;
+		else
+		{
+			assert(left < tree.size() && right < tree.size());
+			assert(tree[left] && tree[right]);
+			byte tmp[1 + 2 * TIGER_HASH_SIZE];
+			tmp[0] = 0x01;
+			std::copy(tree[left]->hash, tree[left]->hash + TIGER_HASH_SIZE, tmp + 1);
+			std::copy(tree[right]->hash, tree[right]->hash + TIGER_HASH_SIZE, tmp + 1 + TIGER_HASH_SIZE);
+
+			byte hash[TIGER_HASH_SIZE];
+			Tiger(tmp, 1 + 2 * TIGER_HASH_SIZE, hash);
+			valid = memcmp(tree[parent]->hash, hash, TIGER_HASH_SIZE) == 0;
+		}
 	}
+
+	if(!valid)
+		Clear();
+	return valid;
+
 }
 
 void TigerTree::Clear()
@@ -415,47 +318,6 @@ void TigerTree::Clear()
 	
 	tree.clear();
 }
-
-/*void TigerTree::Set(const byte* p_buf, int len)
-{
-	assert(len / TIGER_SIZE <= nodes);
-	int i = 0, j = 0;
-	while(i < len && j < nodes) {
-		if(tree[j]) {
-			memcpy((byte*)tree[j]->hash, p_buf + i, TIGER_SIZE);
-			//ShowHex((byte*)tree[j]->hash, 24, true);
-			tree[j]->valid = true;
-			i += TIGER_SIZE;
-		}
-		j++;
-	}
-}*/
-
-void TigerTree::UpdateNode(uint pos)
-{
-	if(!tree[2*pos+1]->valid) return;
-	
-	if(tree[2*pos+2] && !tree[2*pos+2]->valid)
-		return;
-	
-	if(tree[pos]->valid) {
-		if(!VerifyNode(pos)) {
-			Invalidate(pos);
-			tree[pos]->valid = true;
-		}
-	}
-	else {
-//		uint64 tt[3];	
-		HashNode(tree[pos]->hash, pos);
-		tree[pos]->valid = true;
-	
-		if(pos > 0)
-			UpdateNode((pos - 1)/ 2);
-	}
-
-}
-
-//6ae4626060804aa1bff5d9841824e017afe9940e2348eefb
 
 const byte* TigerTree::Root() const
 {

@@ -23,12 +23,54 @@
 #include <string>
 #include "types.h"
 	
+const size_t TIGER_BLOCK_SIZE = 1024;
+const size_t TIGER_HASH_SIZE = 24;
+/*
+class TigerTree
+{
+public:
+	friend class Hasher;
+	struct Node
+	{
+		unsigned char hash[TIGER_HASH_SIZE];
+	};
+
+	Init(uint64 size, uint height);
+	const byte* Root() const;
+	void Clear();
+	bool FromBytes(const ByteVector& v, uint64 size);
+	void ToBytes(ByteVector& v);
+	bool ValidateRange(uint64 offset, uint64 length, const byte* pHash);
+	bool Validate();
+	bool Empty();
+
+public:
+	class Hasher
+	{
+		bool Init(uint64 fileSize, uint height);
+		void Update(const byte* buf, size_t len);
+		void Digest(TigerTree& tt);
+	private:
+		typedef std::stack<Node> NodeStack;
+		NodeStack stack_;
+		TigerTree tree_;
+		byte buffer[TIGER_BLOCK_SIZE + 1];
+		size_t offset;
+	};
+
+private:
+	typedef std::vector<Node*> Nodes;
+	Nodes nodes_;
+};
+
+*/	
+
+
 struct tt_empty{};
 
 class TigerNode {
 public:
-	uint64 hash[3];
-	bool valid;
+	byte hash[TIGER_HASH_SIZE];
 	TigerNode();
 	TigerNode& operator=(const TigerNode& tn);
 	TigerNode(const TigerNode& tn);
@@ -36,27 +78,13 @@ public:
 
 
 class TigerTree {
-	std::vector <TigerNode*> tree;
-	uint height, nodes;
-	uint total_blocks;
-	uint64 minimal_range;
-	uint bottom;
-	void HashNode (uint64* tt, int pos);
-	void UpdateNode(uint pos);
-	bool VerifyNode(uint pos);
-	void Invalidate(uint pos);
-
-	
-	
 public:
 	TigerTree& operator=(const TigerTree& tt);
 	uint64 MinimalRange() const;
-	void AddBlock(const byte* buf, uint len, uint pos);
 	void Init(uint64 sz, uint h);
 	TigerTree();
 	TigerTree(const TigerTree& tt);
 	const byte* Root() const;
-	void SetRoot(const byte* hash);
 	bool Validate();
 	void Clear();
 	bool FromBytes(const ByteVector& v, uint64 size);
@@ -65,6 +93,14 @@ public:
 	int Height() const;
 	bool Empty() const;
 	~TigerTree();
+
+private:
+	std::vector <TigerNode*> tree;
+	uint height, nodes;
+	uint total_blocks;
+	uint64 minimal_range;
+	uint bottom;
+
 };
 
 #endif //TIGERTREE_H

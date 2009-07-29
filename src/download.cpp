@@ -480,11 +480,14 @@ void Download::Tic()
 				UpdateDownloaders();
 			}
 			
-			mx_data_.Lock();
+			/*mx_data_.Lock();
 			if(st & FP_FULL && st != FP_FULL && !tiger_->Empty())
 				dlthread.RequestTigerTreeValidation(this);
 			mx_data_.Unlock();
-			
+		*/
+			if(file_map_->WantValidation())
+				dlthread.RequestTigerTreeValidation(this);
+
 			if(thread_jobs_ == 0 && (st == FP_FULL || st == FP_VALID))
 			{
 				TerminateAllDownloaders();
