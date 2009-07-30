@@ -27,6 +27,15 @@
 
 struct Statistics
 {
+	struct UploadedFile
+	{
+		std::string nick;
+		std::string file;
+		uint64 bytesSent;
+		uint32 ip;
+	};
+	typedef std::vector<UploadedFile> UploadedFilesContainer;
+
 	Statistics():
 		nowUploaded(0), totalUploaded(0), totalUploadedFiles(0),
 		nowDownloaded(0), totalDownloaded(0), totalDownloadedFiles(0),
@@ -45,6 +54,7 @@ struct Statistics
 	time_t maxUptime;
 	time_t timeStart;
 	RecentlyDownloadedContainer recentlyDownloaded;
+	UploadedFilesContainer recentlyUploaded;
 };
 
 class StatisticsManager 
@@ -52,6 +62,7 @@ class StatisticsManager
 public:
 	StatisticsManager();
 	void AddUploaded(uint64 n);
+	void AddUploaded(const std::string& file, const std::string& nick, uint64 bytesSent, uint32 ip);
 	void AddDownloaded(uint64 n);
 	void AddDownloaded(const std::string& file, uint64 size);
 	void EraseDownloaded(const std::string& file);
