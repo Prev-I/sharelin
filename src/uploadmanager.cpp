@@ -23,7 +23,9 @@
 #include "uploader.h"
 #include "misc.h"
 #include "uploader.h"
+#include "statistics.h"
 
+extern StatisticsManager statisticsManager;
 extern Settings settings;
 extern TrafManager traf_manager;
 
@@ -46,7 +48,7 @@ void UploadManager::Tic()
 	for(uint j = 0; j < uploaders.size();) {
 		if(uploaders[j]->IsClosed()) {
 			UploadInfo inf = uploaders[j]->GetUploadInfo();
-			AddToHistory(inf.file_name, inf.size, inf.ip, inf.nick);
+			statisticsManager.AddUploaded(inf.file_name, inf.nick, inf.size, inf.ip);
 			
 			//if in queue:
 			if(uploaders.size() - j <= queue_size)
@@ -96,30 +98,6 @@ int UploadManager::QueueSize()
 	return queue_size;
 }
 
-void UploadManager::AddToHistory(const std::string& fname, int64 size, int32 ip, const std::string& nick)
-{
-	if(size == 0) return;
-	
-	MLock lock(mx_history);
-	History::iterator ih;
-	for(ih = history.begin(); ih != history.end(); ih++) 
-		if(ih->file_name == fname && ih->ip == ip && ih->nick == nick) 
-			break;
-	
-	if(ih == history.end()) {
-		HistoryItem item;
-		item.file_name = fname;
-		item.nick = nick;
-		item.ip = ip;
-		item.size = size;
-		history.push_front(item);
-	}
-	else {
-		ih->size += size;
-	}
-	
-}
-
 bool UploadManager::PrecreateUploader()
 {
 	//We will allow upload only if we have some space in queue
@@ -138,20 +116,13 @@ bool UploadManager::PrecreateUploader()
 	
 }
 
-UploadManager::History UploadManager::GetHistory()
-{
-	MLock lock(mx_history);
-	return history;
-}
-
 std::vector<UploadInfo> UploadManager::GetUploadsInfo()
 {
 	std::vector<UploadInfo> vec;
 	MLock lock(mx_net);
 	std::vector<Uploader*>::iterator i;
-	for(i = uploaders.begin(); i != uploaders.end(); i++){
+	for(i = uploaders.begin(); i != uploaders.end(); i++)
 		vec.push_back((*i)->GetUploadInfo());
-	}
 	return vec;
 }
 
@@ -180,3 +151,4 @@ bool UploadManager::HandleRequest(AsyncSocket* p_askt)
 	
 	return false;
 }
+

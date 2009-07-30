@@ -94,6 +94,30 @@ void StatisticsManager::AddUploaded(uint64 n)
 	statistics_.totalUploaded += n;
 }
 
+void StatisticsManager::AddUploaded(const std::string& file, const std::string& nick, uint64 bytesSent, uint32 ip)
+{
+	if(bytesSent == 0)
+		return;
+
+	Statistics::UploadedFilesList::iterator i;
+	MLock lock(mx_);
+	for(i = statistics_.recentlyUploaded.begin(); i != statistics_.recentlyUploaded.end(); ++i)
+		if(i->file == file && i->nick == nick && i->ip == ip)
+			break;
+
+	if(i != statistics_.recentlyUploaded.end())
+		i->bytesSent += bytesSent;
+	else
+	{
+		Statistics::UploadedFile f;
+		f.file = file;
+		f.nick = nick;
+		f.bytesSent = bytesSent;
+		f.ip = ip;
+		statistics_.recentlyUploaded.push_front(f);
+	}
+}
+
 void StatisticsManager::AddDownloaded(uint64 n)
 {
 	statistics_.nowDownloaded += n;

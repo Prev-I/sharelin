@@ -31,34 +31,21 @@ class AsyncSocket;
 
 class UploadManager {
 public:
-	struct HistoryItem {
-		std::string nick;
-		std::string file_name;
-		int32 ip;
-		int64 size;
-	};
-	
-	typedef std::list <HistoryItem> History;
-	
+	std::vector<UploadInfo> GetUploadsInfo();
+	bool HandleRequest(AsyncSocket* p_askt);
+	UploadManager();
+	void Tic();
+	void Shutdown();
+	int CountUploads();
+	int QueueSize();
+
 private:
 	std::vector<Uploader*> uploaders;
 	uint queue_size;
 	Mutex mx_net;
 	Period period_queue_moving;
-	History history;
-	Mutex mx_history;
 	bool PrecreateUploader();
 
-public:
-	void AddToHistory(const std::string& fname, int64 size, int32 ip, const std::string& nick);
-	std::vector<UploadInfo> GetUploadsInfo();
-	bool HandleRequest(AsyncSocket* p_askt);
-	UploadManager();
-	void Tic();
-	History GetHistory();
-	void Shutdown();
-	int CountUploads();
-	int QueueSize();
 };
 
 

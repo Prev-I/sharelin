@@ -533,21 +533,22 @@ std::string HtmlUploads()
 		}
 	}
 
-	UploadManager::History hist = upload_manager.GetHistory();
-	tpl.Add("total_history", hist.size());
-	UploadManager::History::iterator it_hist;
+	Statistics::UploadedFilesList uploaded = statisticsManager.GetStatistics().recentlyUploaded; 
+	tpl.Add("total_history", uploaded.size());
+	Statistics::UploadedFilesList::iterator i;
 	
 	int64 sum = 0;
-	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) 
-		sum += it_hist-> size;
+	for(i = uploaded.begin(); i != uploaded.end(); ++i) 
+		sum += i->bytesSent;
 	tpl.Add("total_size", ui::HumanReadable(sum));
 	
-	for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++) {
-		tpl.Add("h_name", AdaptString(it_hist->file_name));
-		tpl.Add("h_size", ui::HumanReadable(it_hist->size));
-		tpl.Add("h_address", IpToStr(it_hist->ip));
-		tpl.Add("h_nick", DecodeURL(it_hist->nick));
-		tpl.Add("h_type", FileType(it_hist->file_name));
+	for(i = uploaded.begin(); i != uploaded.end(); ++i) 
+	{
+		tpl.Add("h_name", AdaptString(i->file));
+		tpl.Add("h_size", ui::HumanReadable(i->bytesSent));
+		tpl.Add("h_address", IpToStr(i->ip));
+		tpl.Add("h_nick", DecodeURL(i->nick));
+		tpl.Add("h_type", FileType(i->file));
 	}
 	
 	return tpl.Get();

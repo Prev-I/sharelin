@@ -22,6 +22,7 @@
 #include "types.h"
 #include "thread.h"
 #include <string>
+#include <list>
 #include <map>
 #include "period.h"
 
@@ -34,7 +35,7 @@ struct Statistics
 		uint64 bytesSent;
 		uint32 ip;
 	};
-	typedef std::vector<UploadedFile> UploadedFilesContainer;
+	typedef std::list<UploadedFile> UploadedFilesList;
 
 	Statistics():
 		nowUploaded(0), totalUploaded(0), totalUploadedFiles(0),
@@ -54,7 +55,7 @@ struct Statistics
 	time_t maxUptime;
 	time_t timeStart;
 	RecentlyDownloadedContainer recentlyDownloaded;
-	UploadedFilesContainer recentlyUploaded;
+	UploadedFilesList recentlyUploaded;
 };
 
 class StatisticsManager 
@@ -80,3 +81,4 @@ private:
 };
 
 #endif //STATISTICS_H
+

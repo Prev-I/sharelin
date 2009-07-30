@@ -243,15 +243,14 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			}
 		}
 		if(rq.Has(ui::key_hist)) {
-			UploadManager::History hist = upload_manager.GetHistory();
+			Statistics::UploadedFilesList hist = statisticsManager.GetStatistics().recentlyUploaded;
 			SendString("History: \r\n");
 			int i = 1;
-			UploadManager::History::iterator it_hist;
-			for(it_hist = hist.begin(); it_hist != hist.end(); it_hist++, i++) {
+			for(Statistics::UploadedFilesList::iterator it_hist = hist.begin(); it_hist != hist.end(); it_hist++, i++) {
 				std::string s = "   ";
 				s += ToString(i) + ". ";
-				s += "name: " + it_hist->file_name + "  ";
-				s += "upld: " + ui::HumanReadable(it_hist->size) + "  ";
+				s += "name: " + it_hist->file + "  ";
+				s += "upld: " + ui::HumanReadable(it_hist->bytesSent) + "  ";
 				s += "addr: " + IpToStr(it_hist->ip) + "  ";
 				s += "nick: " + it_hist->nick;
 				s += "\r\n";
