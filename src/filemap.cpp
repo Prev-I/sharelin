@@ -48,7 +48,6 @@ bool FileMap::Validatable(const FileMap::Part& part)
 {
 	uint64 firstByte = part.first_byte;
 	const uint64 lastByte = part.last_byte;
-	const uint64 length = part.Length();
 	if(part.status == FP_FULL && versize_)
 	{
 		firstByte += firstByte % versize_ ? versize_ - firstByte % versize_ : 0;

@@ -183,7 +183,6 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 						if(pSearch = search_manager.GetSearch(id))
 						{
 							const srch::Criteria descr = pSearch->GetCriteria();
-							const srch::Status& stat = pSearch->GetStatus();;
 
 							std::string s = "   ";
 							s += "ID: " + ToString(id) + "  ";

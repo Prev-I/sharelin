@@ -38,10 +38,10 @@ struct Statistics
 	typedef std::map<std::string, uint64> RecentlyDownloadedContainer;
 	uint64 nowUploaded;
 	uint64 totalUploaded; 
+	uint64 totalUploadedFiles;
 	uint64 nowDownloaded;
 	uint64 totalDownloaded;
 	uint64 totalDownloadedFiles;
-	uint64 totalUploadedFiles;
 	time_t maxUptime;
 	time_t timeStart;
 	RecentlyDownloadedContainer recentlyDownloaded;
