@@ -118,9 +118,3 @@ Statistics StatisticsManager::GetStatistics()
 	return statistics_;
 }
 
-StatisticsManager::~StatisticsManager()
-{
-	MLock lock(mx_);
-	Save();
-}
-

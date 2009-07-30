@@ -51,17 +51,16 @@ class StatisticsManager
 {
 public:
 	StatisticsManager();
-	~StatisticsManager();
 	void AddUploaded(uint64 n);
 	void AddDownloaded(uint64 n);
 	void AddDownloaded(const std::string& file, uint64 size);
 	void EraseDownloaded(const std::string& file);
 	void EnableStoring(const std::string& file);
 	void Tic();
+	void Save();
 	Statistics GetStatistics();
 	
 private:
-	void Save();
 
 	Mutex mx_;
 	std::string storing_;

@@ -40,6 +40,7 @@ const FilePartStatus FP_INVALID = 	1 << 1;
 const FilePartStatus FP_ACTIVE = 	1 << 2;
 const FilePartStatus FP_EMPTY	 = 	1 << 3;
 const FilePartStatus FP_FULL = 	1 << 4;
+const FilePartStatus FP_VALIDATABLE = 1 << 5;
 
 struct FileRange
 {
@@ -53,7 +54,6 @@ typedef std::vector<FileRange> FileRangeList;
 
 class FileMap
 {
-	//TODO caching of status
 public:
 	
 	typedef boost::shared_ptr<FileMap> Ptr;
@@ -70,17 +70,6 @@ public:
 	
 	typedef std::set <Part> PartList;
 	
-private:
-	PartList parts_;
-	uint64 versize_;
-	Mutex mx_;
-	bool validationWanted_;
-	
-	void SetRange(uint64 first, uint64 last, FilePartStatus st);
-	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
-	bool Validatable(const Part& part);
-public:
-
 	FileMap();
 	void Init(uint64 size);
 	void SetVerificationSize(uint64 sz);
@@ -94,9 +83,18 @@ public:
 	PartList Get(FilePartStatus status = 0xFF);
 	void Set(const PartList& ps);
 	uint64 BytesInParts(FilePartStatus s);
-	bool WantValidation();	
 	FilePartStatus Status();
 	void Print();
+private:
+	void SetRange(uint64 first, uint64 last, FilePartStatus st);
+	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
+	PartList::iterator FindRange(uint64 offset);
+	bool Validatable(const Part& part);
+
+	PartList parts_;
+	uint64 versize_;
+	Mutex mx_;
+	FilePartStatus status_;	
 };
 
 bool operator< (const FileRange& r1, const FileRange& r2);

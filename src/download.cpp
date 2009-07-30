@@ -485,7 +485,7 @@ void Download::Tic()
 				dlthread.RequestTigerTreeValidation(this);
 			mx_data_.Unlock();
 		*/
-			if(file_map_->WantValidation())
+			if(thread_jobs_ == 0 && file_map_->Status() & FP_VALIDATABLE)
 				dlthread.RequestTigerTreeValidation(this);
 
 			if(thread_jobs_ == 0 && (st == FP_FULL || st == FP_VALID))

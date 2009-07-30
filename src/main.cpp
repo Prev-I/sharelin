@@ -226,12 +226,13 @@ int Run()
 		discovery.Tic();
 		statisticsManager.Tic();
 	}
-	
+
 	gatekeeper.Shutdown();
 	net_manager.Shutdown();
 	download_manager.Shutdown();
 	upload_manager.Shutdown();
 	share_manager.Save();
+	statisticsManager.Save();
 	
 	return 0;
 }
