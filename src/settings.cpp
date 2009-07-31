@@ -23,7 +23,7 @@
 #include "verbose.h"
 #include <iostream>
 
-extern Verbose verbose;
+extern Verbose verb;
 
 const char* value_type = "value of incorrect type";
 
