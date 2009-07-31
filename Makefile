@@ -8,11 +8,11 @@ else
 endif
 
 CC=c++
-CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -DTIXML_USE_STL
+CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -Wall -DTIXML_USE_STL
 CFLAGS=-g -c
 
 ifdef DEBUG
-	CPPFLAGS += -Wall -Werror
+	CPPFLAGS += -Werror
 endif
 
 LDFLAGS=-lpthread -lz

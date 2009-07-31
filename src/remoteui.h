@@ -104,22 +104,25 @@ namespace ui
 	const std::string key_srch = 		"srch";
 	const std::string key_dl = 		"dl";
 	const std::string key_upl = 		"upl";
-	const std::string key_neighb = 	"neighb";
+	const std::string key_neighb = 		"neighb";
 	const std::string key_verb = 		"verb";
-	const std::string key_update = 	"update";
+	const std::string key_update = 		"update";
 	const std::string key_bw = 		"bw";
-	const std::string key_option = 	"option";
-	const std::string key_search = 	"search";
+	const std::string key_option = 		"option";
+	const std::string key_search = 		"search";
 	const std::string key_net = 		"net";
 	const std::string key_info = 		"info";
-	const std::string key_resume = 	"resume";
+	const std::string key_resume = 		"resume";
 	const std::string key_incoming = 	"incoming";
 	const std::string key_home = 		"home";
 	const std::string key_settings = 	"settings";
-	const std::string key_statistics = "statistics";
+	const std::string key_statistics = 	"statistics";
 	const std::string key_log = 		"log";
 	const std::string key_none = 		"";
-	const std::string key_expand = 	"expand";
+	const std::string key_expand = 		"expand";
+	const std::string key_sort = 		"sort";
+	const std::string key_sortby = 		"sortby";
+	const std::string key_order = 		"order";
 
 	struct bad_command{};
 }

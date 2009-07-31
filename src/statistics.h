@@ -35,7 +35,7 @@ struct Statistics
 		uint64 bytesSent;
 		uint32 ip;
 	};
-	typedef std::list<UploadedFile> UploadedFilesList;
+	typedef std::list<UploadedFile> UploadedFilesType;
 
 	Statistics():
 		nowUploaded(0), totalUploaded(0), totalUploadedFiles(0),
@@ -45,7 +45,7 @@ struct Statistics
 	{}
 
 	time_t Uptime();
-	typedef std::map<std::string, uint64> RecentlyDownloadedContainer;
+	typedef std::map<std::string, uint64> DownloadedFilesType;
 	uint64 nowUploaded;
 	uint64 totalUploaded; 
 	uint64 totalUploadedFiles;
@@ -54,8 +54,8 @@ struct Statistics
 	uint64 totalDownloadedFiles;
 	time_t maxUptime;
 	time_t timeStart;
-	RecentlyDownloadedContainer recentlyDownloaded;
-	UploadedFilesList recentlyUploaded;
+	DownloadedFilesType recentlyDownloaded;
+	UploadedFilesType recentlyUploaded;
 };
 
 class StatisticsManager 

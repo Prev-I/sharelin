@@ -204,7 +204,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			{
 				ID id = rq.GetID(ui::key_srch);
 				ui::SRGroupContainer groups;
-				if(!ui::GetOrderedSRGroups(id, groups, "sources", "d"))
+				if(!ui::GetOrderedSRGroups(id, groups, ui::SortOptions("sources", true)))
 					SendString("Bad search id.\r\n");
 				else
 				{
@@ -243,10 +243,10 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			}
 		}
 		if(rq.Has(ui::key_hist)) {
-			Statistics::UploadedFilesList hist = statisticsManager.GetStatistics().recentlyUploaded;
+			Statistics::UploadedFilesType hist = statisticsManager.GetStatistics().recentlyUploaded;
 			SendString("History: \r\n");
 			int i = 1;
-			for(Statistics::UploadedFilesList::iterator it_hist = hist.begin(); it_hist != hist.end(); it_hist++, i++) {
+			for(Statistics::UploadedFilesType::iterator it_hist = hist.begin(); it_hist != hist.end(); it_hist++, i++) {
 				std::string s = "   ";
 				s += ToString(i) + ". ";
 				s += "name: " + it_hist->file + "  ";

@@ -22,6 +22,7 @@
 #include <string>
 #include "types.h"
 #include <vector>
+#include "statistics.h"
 
 namespace ui
 {
@@ -43,11 +44,27 @@ namespace ui
 		char alpha;
 	};
 
+	struct SortOptions
+	{
+		SortOptions(): forward(false) {}
+		SortOptions(const std::string& sb, bool f): sortby(sb), forward(f) {}
+		std::string sortby;
+		bool forward;
+	};
+
+	struct IncomingFile
+	{
+		std::string name;
+		uint64 size;
+	};
+
 	typedef std::vector<SharedFileStats> SFStatsContainer;
 	typedef std::vector<SearchResultGroup> SRGroupContainer;
+	typedef std::vector<IncomingFile> IncomingFilesType;
+	typedef std::vector<ID> IDList;
 
-	SFStatsContainer GetOrderedSFStatistics(const std::string& sortby, const std::string& direction);
-	bool GetOrderedSRGroups(ID sid, SRGroupContainer& orderedGroups, const std::string& sortby, const std::string& direction);
+	SFStatsContainer GetOrderedSFStatistics(const SortOptions& sopt);
+	bool GetOrderedSRGroups(ID sid, SRGroupContainer& orderedGroups, const SortOptions& sopt);
 
 	std::string RankedNumber(int64 x, const std::string& separator);
 	std::string HumanReadable(int64 x);
@@ -55,6 +72,9 @@ namespace ui
 	uint Progress(uint64 n, uint64 total);
 	ID DownloadWithSearch(ID sid, ID rid);
 	ID DownloadWithLink(const std::string& link);
+	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);
+	IncomingFilesType GetOrderedIncomingFiles(const SortOptions& sopt);
+	//Statistics::UploadedFilesType GetOrderedUploadedFiles(const SortOptions& sopt);
 };
 
 

@@ -99,7 +99,7 @@ void StatisticsManager::AddUploaded(const std::string& file, const std::string& 
 	if(bytesSent == 0)
 		return;
 
-	Statistics::UploadedFilesList::iterator i;
+	Statistics::UploadedFilesType::iterator i;
 	MLock lock(mx_);
 	for(i = statistics_.recentlyUploaded.begin(); i != statistics_.recentlyUploaded.end(); ++i)
 		if(i->file == file && i->nick == nick && i->ip == ip)

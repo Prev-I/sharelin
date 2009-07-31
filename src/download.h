@@ -40,6 +40,7 @@ class AsyncFile;
 class Search;
 
 struct DownloadInfo {
+	ID id; //reserved
 	std::string file_name;
 	uint64 file_size;
 	int avr_in;

@@ -39,6 +39,7 @@
 #include "uicommons.h"
 #include <stdexcept>
 #include "statistics.h"
+#include "thread.h"
 
 extern Settings settings;
 extern Verbose verbose;
@@ -50,6 +51,43 @@ extern TrafManager traf_manager;
 extern bool shutdown;
 extern ShareManager share_manager;
 extern StatisticsManager statisticsManager;
+
+namespace wui
+{
+	const std::string activeDownloads = "adl";
+	const std::string oldDownloads = "odl";
+	const std::string sharedFiles = "sfl";
+	const std::string incomingFiles = "ifl";
+	const std::string searchResults = "sres";
+	const std::string showDownloaders = "expdlr";
+}
+
+template <class C> class Preferences
+{
+public:
+	C Get(const std::string& key) const
+	{
+		MLock lock(mx_);
+		C result;
+		typename std::map<std::string, C>::const_iterator i = prefs_.find(ToLower(key));
+		if(i != prefs_.end())
+			result = i->second;
+		return result;
+	}
+
+	void Set(const std::string& key, const C& val)
+	{
+		MLock lock(mx_);
+		prefs_[ToLower(key)] = val;
+	}
+
+private:
+	mutable Mutex mx_;
+	std::map<std::string, C> prefs_;
+};
+
+static Preferences<ui::SortOptions> prefSort;
+static Preferences<std::string> prefGeneral;
 
 std::string HtmlHome();
 std::string HtmlShare();
@@ -67,6 +105,16 @@ std::string FileType(const std::string& name);
 std::string FormatPage(const std::string& content = "", const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatPage(const Template& tpl, const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatStatus(const std::string& text);
+
+void InitDefaults()
+{
+	prefSort.Set(wui::activeDownloads, ui::SortOptions("sources", false));
+	prefSort.Set(wui::sharedFiles, ui::SortOptions("name", true));
+	prefSort.Set(wui::searchResults, ui::SortOptions("sources", false));
+	prefSort.Set(wui::incomingFiles, ui::SortOptions("name", true));
+	prefGeneral.Set(wui::showDownloaders, "no");
+
+}
 
 std::string FormatPage(const std::string& content, const std::string& menu_item, const std::string& body)
 {
@@ -208,6 +256,19 @@ std::string OnCommand(const std::string& scommand)
 	bool status_only = false;
 	
 	const std::string cmd = request.GetCommand();
+
+	if(request.Has(ui::key_sort) && request.Has(ui::key_sortby))
+	{
+		const std::string keySort = request.GetString(ui::key_sort);
+		const std::string keySortby = request.GetString(ui::key_sortby);
+		ui::SortOptions sopt = prefSort.Get(keySort);
+
+		if(sopt.sortby == request.GetString(ui::key_sortby))
+			sopt.forward = !sopt.forward;
+		sopt.sortby = keySortby;
+		prefSort.Set(keySort, sopt);
+	}
+
 	if(cmd == ui::key_home || scommand.empty()) 
 		return FormatPage(HtmlHome(), "home");
 	else if (cmd == ui::key_dl) 
@@ -249,9 +310,9 @@ std::string OnCommand(const std::string& scommand)
 		if(!status_only) 
 		{
 			if(request.Has(ui::key_expand))
-				settings.webui.expanded_downloads = request.GetInt(ui::key_expand);
-			return 
-				FormatPage(HtmlDownloads(), "downloads");
+				prefGeneral.Set(wui::showDownloaders, request.GetString(ui::key_expand));
+
+			return FormatPage(HtmlDownloads(), "downloads");
 		}
 	}
 		
@@ -326,19 +387,13 @@ std::string HtmlIncoming()
 {
 	Template tpl("incoming.tpl");
 	
-	std::set<std::string> files;
+	ui::IncomingFilesType files = ui::GetOrderedIncomingFiles(prefSort.Get(wui::incomingFiles));
 	
-	FindFiles(settings.general.complete_folder, files, false, 0);
-	
-	for(std::set<std::string>::iterator i = files.begin(); i != files.end(); i++) {
-		int fd = open(i->c_str(), O_RDONLY);
-		if(fd >= 0) {
-			
-			tpl.Add("name", i->substr(i->find_last_of("/") + 1));
-			tpl.Add("size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
-			tpl.Add("type", FileType(*i));
-			close(fd);
-		}
+	for(ui::IncomingFilesType::iterator i = files.begin(); i != files.end(); ++i) 
+	{
+		tpl.Add("name", i->name);
+		tpl.Add("size", ui::HumanReadable(i->size));
+		tpl.Add("type", FileType(i->name));
 	}
 	
 	tpl.Add("total_files", files.size());
@@ -348,17 +403,17 @@ std::string HtmlIncoming()
 
 std::string HtmlShare()
 {
-	ui::SFStatsContainer v = ui::GetOrderedSFStatistics("size", "descending");
+	ui::SFStatsContainer v = ui::GetOrderedSFStatistics(prefSort.Get(wui::sharedFiles));
 	Template tpl( "share.tpl" );
 	for(ui::SFStatsContainer::iterator i = v.begin(); i != v.end(); ++i ) 
 	{
+		std::cout << i->name << std::endl;
 		tpl.Add("name", i->name);
 		tpl.Add("size", ui::HumanReadable(i->size));
 		tpl.Add("type", FileType(i->name));
 		tpl.Add("hits", i->hits);
 		tpl.Add("requests", i->requests);
 	}
-	
 	tpl.Add( "total_files", v.size() );
 	
 	return tpl.Get();
@@ -407,7 +462,7 @@ std::string HtmlDownloads()
 	Template tpl("downloads.tpl");
 	Template tpl_dlr("downloaders.tpl");
 	
-	std::vector<ID> ids = download_manager.GetIds();
+	ui::IDList ids = ui::GetOrderedDownloadsIDs(prefSort.Get(wui::activeDownloads));
 	tpl.Add("total_downloads", ids.size());
 	tpl.Add("expanded", settings.webui.expanded_downloads);
 	for(uint i = 0; i < ids.size(); i++) 
@@ -423,10 +478,10 @@ std::string HtmlDownloads()
 		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
 		tpl.Add("download_id", ids[i]);
 		tpl.Add("dl_paused", inf.paused);
-		tpl.Add("expanded_download", settings.webui.expanded_downloads);
+		tpl.Add("expanded_download", prefGeneral.Get(wui::showDownloaders));
 		
 		tpl_dlr.ClearValues();
-		if(settings.webui.expanded_downloads) {
+		if(ToLower(prefGeneral.Get(wui::showDownloaders)) == "yes") {
 			std::vector<DownloaderInfo>::iterator idlr;
 			for(idlr = inf.downloaders.begin(); idlr != inf.downloaders.end(); idlr++) {
 				tpl_dlr.Add("address", AddrToStr(idlr->address));
@@ -456,8 +511,9 @@ std::string HtmlDownloads()
 
 	}
 	
-	Statistics::RecentlyDownloadedContainer recently = statisticsManager.GetStatistics().recentlyDownloaded;
-	for(Statistics::RecentlyDownloadedContainer::iterator i = recently.begin(); i != recently.end(); i++) {
+	Statistics::DownloadedFilesType recently = statisticsManager.GetStatistics().recentlyDownloaded;
+	for(Statistics::DownloadedFilesType::iterator i = recently.begin(); i != recently.end(); i++) 
+	{
 		tpl.Add("recently_name", i->first);
 		tpl.Add("recently_type", FileType(i->first));
 		
@@ -533,9 +589,9 @@ std::string HtmlUploads()
 		}
 	}
 
-	Statistics::UploadedFilesList uploaded = statisticsManager.GetStatistics().recentlyUploaded; 
+	Statistics::UploadedFilesType uploaded = statisticsManager.GetStatistics().recentlyUploaded; 
 	tpl.Add("total_history", uploaded.size());
-	Statistics::UploadedFilesList::iterator i;
+	Statistics::UploadedFilesType::iterator i;
 	
 	int64 sum = 0;
 	for(i = uploaded.begin(); i != uploaded.end(); ++i) 
@@ -639,11 +695,12 @@ std::string HtmlSearchResults(ID id)
 
 	tpl.Add("endless", search->GetStatus().endless);
 	tpl.Add("dn", descr.dn);
+	tpl.Add("id", id);
 	if(descr.min) tpl.Add("min", ui::HumanReadable(descr.min));
 	if(descr.max) tpl.Add("max", ui::HumanReadable(descr.max));
 	
 	ui::SRGroupContainer groups;
-	if(!ui::GetOrderedSRGroups(id, groups, "sources", "descending"))
+	if(!ui::GetOrderedSRGroups(id, groups, prefSort.Get(wui::searchResults)))
 		return "Bad search ID (something wrong)";
 
 	Template tpl_group("resultsgroup.tpl");

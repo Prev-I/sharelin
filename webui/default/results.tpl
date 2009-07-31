@@ -13,13 +13,13 @@
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
-		<td><b>Name</b></td>
+		<td><b><a href=/srch?show=$id&sort=sres&sortby=name>Name</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b>Size</b></td>
+		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=size>Size</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b>Sources</b></td>
+		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
 #fancy dark	
 #foreach

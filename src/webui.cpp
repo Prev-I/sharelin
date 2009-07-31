@@ -295,7 +295,7 @@ bool WebUIClient::ProcessHeader(const std::string& str_header)
 bool WebUI::Start(int port) 
 {
 	UpdateStyle();
-//	LoadTemplates();
+	InitDefaults();
 	return ui::Server::Start(port);
 }
 

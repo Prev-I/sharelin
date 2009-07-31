@@ -2,33 +2,34 @@
 
 <h2 align = center>Downloads ($total_downloads)</h2>
 #if $total_downloads
-	#if $expanded
-		<div align = center><a href = "/dl?expand=0">collapse</a></div>
+	#if $expanded_download=yes
+		<div align = center><a href = "/dl?expand=no">collapse</a></div>
 	#else
-		<div align = center><a href = "/dl?expand=1">expand</a></div>
+		<div align = center><a href = "/dl?expand=yes">expand</a></div>
 	#endif
 		
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 	#fancy dark
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
-		<td align = left><b>Name</b></td>
+		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
+
 		<td width=10></td>
-			<td align=right><b>Size</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=size>Size</a></b></td>
 			
 		<td width=10></td>
-		<td align=right><b>Done %</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done %</a></b></td>
 		
 		<td width=10></td>
-		<td align=center><b>Rate</b></td>
+		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
 		<td width=10></td>
 	
-		<td align=right><b>Sources</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
 
 	</tr>
 
 	#foreach
-		#if $expanded_download
+		#if $expanded_download=yes
 			#fancy dark
 		#endif
 		<tr bgcolor = "$FANCY">

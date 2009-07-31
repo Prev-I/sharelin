@@ -36,6 +36,13 @@ class DownloadManager {
 	
 public:
 	std::vector<ID> GetIds();
+	template <typename Iterator>
+	void DumpIDs(Iterator i)
+	{
+		MLock lock(mx);
+		for(Downloads::iterator ii = downloads.begin(); ii != downloads.end(); ++ii)
+			*i = ii->first;
+	}
 	bool GetDownloadInfo(ID id, DownloadInfo& info);
 	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);

@@ -24,5 +24,6 @@
 
 std::string OnCommand(const std::string& scommand);
 void UpdateStyle();
+void InitDefaults();
 
 #endif //WEBUIHTML_H

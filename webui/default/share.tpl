@@ -4,11 +4,11 @@
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 	<tr>
 		<td></td>
-		<td align = left><b>Name</b></td>
+		<td align = left><b><a href = "/share?sort=sfl&sortby=name">Name</a></b></td>
 		<td width=10></td>
-		<td align = right><b>Requests</b></td>
+		<td align = right><b><a href = "/share?sort=sfl&sortby=requests">Requests</a></b></td>
 		<td width=10></td>
-		<td align = right><b>Hits</b></td>
+		<td align = right><b><a href = "/share?sort=sfl&sortby=hits">Hits</a></b></td>
 	</tr>
 #foreach
 	<tr bgcolor = $FANCY>
