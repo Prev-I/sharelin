@@ -5,7 +5,9 @@
 #foreach
 	#if $type != tmp
 		<tr bgcolor = $FANCY>
-			<td valign = middle><a href = "/incoming?del=$name"><img border = 0 src="/webui/default/img/remove-file.png"></a></td>
+			<td valign = middle><a href = "/incoming?del=$name" onclick="return confirm('The file will be deleted from the disk. Continue?')">
+				<img border = 0 title="Delete file" src="/webui/default/img/remove-file.png">
+			</a></td>
 			<td width = 2></td>
 		
 			<td valign = middle><img src="/webui/default/img/ext-$type.png"></td>
