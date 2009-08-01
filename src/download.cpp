@@ -242,7 +242,7 @@ bool Download::Save()
 	if(!ed2k_.Empty()) f << "ed2k:" << ed2k_.Encode() << std::endl;
  
 	if(!base_name_.empty())
-		f << "base_name:" << base_name_ << std::endl;
+		f << "basename:" << base_name_ << std::endl;
  
 	for(Names::iterator i = names_.begin(); i != names_.end(); ++i)
 		f << "name:" << *i << std::endl;
