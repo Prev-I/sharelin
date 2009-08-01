@@ -113,6 +113,7 @@ void InitSignalHandler()
 
 
 int main(int argc, char *argv[]){
+	srand(time(0));
 	InitSignalHandler();
 	verb.Open("sharelin.log");
 	verb.SetLevel(2);
