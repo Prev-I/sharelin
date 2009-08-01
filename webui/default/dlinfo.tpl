@@ -10,7 +10,6 @@
 	<tr><td>BP</td> <td>&nbsp;&nbsp;</td> <td><b>$bp</b></td></tr>
 	<tr><td>ED2K</td> <td>&nbsp;&nbsp;</td> <td><b>$ed2k</b></td></tr>
 	<tr><td>MD5</td> <td>&nbsp;&nbsp;</td> <td><b>$md5</b></td></tr>
-	<tr><td>Chunk size</td> <td>&nbsp;&nbsp;</td> <td><b>$chunk_size</b></td></tr>
 #if $tiger_min
 	<tr><td>TigerTree</td> <td>&nbsp;&nbsp;</td> <td><b>available (min chunk: $tiger_min)</b></td></tr>
 #else
@@ -18,8 +17,9 @@
 #endif
 
 </table>
-	
-<table cellspacing = 0 cellpadding = 0 border = 0 align = center width = 100% height = 25><tr>
+<br>
+<div align = center><b>File map</b></div><br>
+<table cellspacing = 0 cellpadding = 0 border = 0 align = center width = 50% height = 25><tr>
 #foreach
 <td bgcolor = 
 
@@ -55,16 +55,18 @@ width = $chunk_size%></td>
 #endfor
 </tr>
 </table>
-	
-	<br>
-	<div align = center>
-	<span style = "color: #DDDDDD;"><b>empty</b></span>, 
-	<span style = "color: #9999FF;"><b>not verified</b></span>, 
-	<span style = "color: #0000FF;"><b>valid</b></span>, 
-	<span style = "color: #33DD55;"><b>active</b></span>, 
-	<span style = "color: #333366;"><b>mixed</b></span>, 
-	<span style = "color: #000000;"><b>invalid</b></span>	
-	</div>
-	<br>
-<br>
+<br><br>
+<div align = center><b>Fragmentation</b><br>(number of parts followed by percent of file space)</div>
+<table align = center width = 50% cellspacing = 0 cellpadding=0><tr><td>
+Valid: $parts_valid  ($parts_valid_p%)<br>
+<table width = $parts_valid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#0000FF"></td> </tr></table>
+Not verified: $parts_full  ($parts_full_p%)<br>
+<table width = $parts_full_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#9999FF"></td> </tr></table>
+Empty: $parts_empty  ($parts_empty_p%)<br>
+<table width = $parts_empty_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#DDDDDD"></td> </tr></table>
+Active: $parts_active  ($parts_active_p%)<br>
+<table width = $parts_active_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#33DD55"></td> </tr></table>
+Invalid: $parts_invalid  ($parts_invalid_p%)<br>
+<table width = $parts_invalid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#000000"></td> </tr></table>
+</td></tr></table>
 
