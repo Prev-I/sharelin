@@ -65,16 +65,6 @@ bool Template::Load(const std::string& fname)
 	return LoadChain(fname);
 }
 
-void Template::Add(const std::string& key, const std::string& value)
-{
-	values[key].push_back(value);
-}
-
-void Template::Add(const std::string& key, int value)
-{
-	Add(key, ToString(value));
-}
-
 void Template::Add(const std::string& key, const Template& tpl)
 {
 	Add(key, tpl.Get());

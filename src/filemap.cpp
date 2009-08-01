@@ -162,7 +162,6 @@ void FileMap::SetPresent(uint64 offset, uint64 length, bool present)
 
 void FileMap::Print()
 {
-	MLock lock(mx_);
 	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
 	{
 		std::cout << "   " << i->first_byte << "-" << i->last_byte << ":";
@@ -334,14 +333,13 @@ void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
 	if(last < last_part.last_byte)
 		parts_.insert(Part(last + 1, last_part.last_byte, last_part.status));
 	
-	it_first = it_last = parts_.insert(Part(first, last, st)).first; // =) 
+	it_first = parts_.insert(Part(first, last, st)).first; 
 
 	if(it_first != parts_.begin())
 		--it_first;
-	if(++it_last != parts_.end())
-		++it_last;
 
-	for(PartList::iterator i = it_first; i != it_last;)
+	size_t affected_ranges = 3;
+	for(PartList::iterator i = it_first; affected_ranges && i != parts_.end(); --affected_ranges)
 	{
 		PartList::iterator next = i;
 		++next;

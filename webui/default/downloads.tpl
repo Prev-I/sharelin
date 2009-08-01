@@ -54,7 +54,7 @@
 			<td align=right>$download_rate</td>
 			<td width=10></td>
 
-			<td align=right>$sources</td>
+			<td align=right>$active_sources  ($sources)</td>
 		</tr>
 
 		#if $downloaders

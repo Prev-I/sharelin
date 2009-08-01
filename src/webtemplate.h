@@ -24,6 +24,8 @@
 #include <vector>
 #include <map>
 #include "types.h"
+#include <sstream>
+#include "misc.h"
 	
 class FancyColor {
 	bool flag;
@@ -72,8 +74,23 @@ public:
 	
 	void Set(const std::string& data_);
 	bool Load(const std::string& fname);
-	void Add(const std::string& key, const std::string& value);
-	void Add(const std::string& key, int value);
+	template <typename T>
+		void Add(const std::string& key, const T& value)
+		{
+			std::stringstream tmp;
+			tmp << value;
+			values[key].push_back(tmp.str());
+		}
+		
+/*	void Add(const std::string& key, const std::string& val)
+	{
+		values[key].push_back(val);
+	}
+	void Add(const std::string& key, int val)
+	{
+		Add(key, ToString(val));
+	}
+*/				
 	void Add(const std::string& key, const Template& tpl);
 	std::string Get() const;
 	void ClearValues();

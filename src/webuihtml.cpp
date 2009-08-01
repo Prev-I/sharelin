@@ -475,6 +475,7 @@ std::string HtmlDownloads()
 		tpl.Add("download_size", ui::HumanReadable(inf.file_size));
 		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
+		tpl.Add("active_sources", inf.downloaders.size());
 		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
 		tpl.Add("download_id", ids[i]);
 		tpl.Add("dl_paused", inf.paused);
@@ -549,6 +550,7 @@ std::string HtmlDownloadInfo(uint32 id)
 	tpl.Add("bp",  (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.Encode() + "." + inf.ttr.Encode());
 	tpl.Add("tiger_min", inf.tiger ? inf.valid_min : 0);
 	
+	std::map<FilePartStatus, std::pair<uint, uint64> > partsTable;
 	FileMap::PartList parts = inf.file_map->Get();
 	for(FileMap::PartList::iterator i = parts.begin(); i != parts.end(); ++i)
 	{
@@ -562,7 +564,20 @@ std::string HtmlDownloadInfo(uint32 id)
 			case FP_ACTIVE: tpl.Add("chunk_status", "active"); break;
 			default: tpl.Add("chunk_status", "mixed");
 		};
+		partsTable[i->status].first++;
+		partsTable[i->status].second += i->Length();
 	}
+
+	tpl.Add("parts_empty", partsTable[FP_EMPTY].first);
+	tpl.Add("parts_empty_p", ui::Progress(partsTable[FP_EMPTY].second, inf.file_size));
+	tpl.Add("parts_full", partsTable[FP_FULL].first);
+	tpl.Add("parts_full_p", ui::Progress(partsTable[FP_FULL].second, inf.file_size));
+	tpl.Add("parts_valid", partsTable[FP_VALID].first);
+	tpl.Add("parts_valid_p", ui::Progress(partsTable[FP_VALID].second, inf.file_size));
+	tpl.Add("parts_invalid", partsTable[FP_INVALID].first);
+	tpl.Add("parts_invalid_p", ui::Progress(partsTable[FP_INVALID].second, inf.file_size));
+	tpl.Add("parts_active", partsTable[FP_ACTIVE].first);
+	tpl.Add("parts_active_p", ui::Progress(partsTable[FP_ACTIVE].second, inf.file_size));
 
 	return tpl.Get();
 }
