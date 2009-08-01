@@ -192,7 +192,7 @@ void NetManager::Tic()
 		if(!nblist[i]->IsClosed()) 
 			nblist[i]->Tic();
 	
-	uint max_hubs = settings.net.max_hubs;
+	uint max_hubs = std::min(settings.net.max_hubs, uint(3));
 	bool connected = false;
 	for(uint i = 0; i < nblist.size(); i++) 
 		if(nblist[i]->G2Mode()) connected = true;
