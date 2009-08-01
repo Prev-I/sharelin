@@ -108,7 +108,7 @@ std::string FormatStatus(const std::string& text);
 
 void InitDefaults()
 {
-	prefSort.Set(wui::activeDownloads, ui::SortOptions("sources", false));
+	prefSort.Set(wui::activeDownloads, ui::SortOptions("name", true));
 	prefSort.Set(wui::sharedFiles, ui::SortOptions("name", true));
 	prefSort.Set(wui::searchResults, ui::SortOptions("sources", false));
 	prefSort.Set(wui::incomingFiles, ui::SortOptions("name", true));
