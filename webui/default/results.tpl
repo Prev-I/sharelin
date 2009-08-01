@@ -10,6 +10,9 @@
 	&nbsp;&nbsp;&nbsp;Max: <b>$max</b>
 #endif
 
+	<br>
+	<div align = center><a href = /srch?show=$id>refresh</a></div>
+	<br>
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
