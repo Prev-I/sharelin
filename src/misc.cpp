@@ -75,6 +75,15 @@ int64 FileSize(const std::string& name)
 	return size;
 }
 
+std::string FileExtension(const std::string& name)
+{
+	std::string ext;
+	std::string::size_type pos = name.find_last_of(".");
+	if(pos < name.size() - 1)
+		ext = name.substr(pos + 1);
+	return ext;
+}
+
 bool IsRemoteUIAllowed(int32 ip)
 {
 	IpRanges::iterator i;

@@ -23,9 +23,18 @@
 			#endif
 		</td>
 		#if $endless = 0
-			<td><a href="/srch?show=$id">$criteria</a></td>
+			<td><a href="/srch?show=$id">$criteria</a>
+			
+#if $extensions != 0
+			<br><b>$extensions</b>
+#endif
+			</td>
 		#else
-			<td><a href="/srch?show=$id"><i>$criteria</i></a></td>
+			<td><a href="/srch?show=$id"><i>$criteria</i></a>
+#if $extensions != 0
+			<br><b>$extensions</b>
+#endif
+			</td>
 		#endif
 		<td width=10></td>
 		

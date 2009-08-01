@@ -170,6 +170,18 @@ std::string GetTemplate(const std::string& name)
 	return tpl.Get();
 }
 
+namespace media
+{
+	const std::string video = "avi mp4 mpeg mpg";
+	const std::string audio = "mp3 wav mid ogg";
+	const std::string archive = "rar zip 7z cab";
+	const std::string virus = "exe com";
+	const std::string iso = "iso nrg bin";
+	const std::string document = "pdf doc txt chm docx odt rtf";
+	const std::string picture = "bmp psd gif png jpg jpeg xcf";
+	const std::string::size_type npos = std::string::npos;
+}
+
 std::string FileType(const std::string& name)
 {
 	std::string::size_type pos = name.find_last_of(".");
@@ -177,19 +189,19 @@ std::string FileType(const std::string& name)
 	
 	std::string ext = ToLower(name.substr(pos + 1));
 	if(ext == "tmp") return "tmp";
-	else if(ext == "avi" || ext == "mp4" || ext == "mpeg" || ext == "mpg") 
+	else if(media::video.find(ext) != media::npos)
 		return "video";
-	else if (ext == "mp3" || ext == "wav" || ext == "mid" || ext == "ogg")
+	else if(media::audio.find(ext) != media::npos)
 		return "audio";
-	else if (ext == "rar" || ext == "zip" || ext == "cab")
+	else if(media::archive.find(ext) != media::npos)
 		return "archive";
-	else if (ext == "exe" || ext == "com")
+	else if(media::virus.find(ext) != media::npos)
 		return "virus"; //most likely =)
-	else if (ext == "iso" || ext == "nrg")
+	else if(media::iso.find(ext) != media::npos)
 		return "iso";
-	else if (ext == "pdf" || ext == "doc" || ext == "txt" || ext == "chm" || ext == "docx" || ext == "odt" || ext == "rtf")
+	else if(media::document.find(ext) != media::npos)
 		return "doc";
-	else if (ext == "bmp" || ext == "psd" || ext == "gif" || ext == "png" || ext == "jpg" || ext == "jpeg" || ext == "xcf")
+	else if(media::picture.find(ext) != media::npos)
 		return "picture";
 	else 
 		return "unknown";
@@ -339,6 +351,35 @@ std::string OnCommand(const std::string& scommand)
 			
 			descr.dn = ToLower(DecodeURL(request.GetString(ui::key_dn)));
 			
+			if(request.Has(ui::key_media))
+			{
+				std::string extensions;
+				const std::string key_media = ToLower(request.GetString(ui::key_media));
+				if(key_media == "video")
+					extensions = media::video;
+				else if(key_media == "audio")
+					extensions = media::audio;
+				else if(key_media == "picture")
+					extensions = media::picture;
+				else if(key_media == "document")
+					extensions = media::document;
+				else if(key_media == "store")
+					extensions = media::archive + " " + media::iso;
+				else if(key_media == "virus")
+					extensions = media::virus;
+
+				std::stringstream streamext(extensions);
+				std::string ext;
+				while(streamext >> ext)
+					descr.extensions.insert(ext);
+			}
+			if(request.Has(ui::key_extensions))
+			{
+				std::stringstream streamext(request.GetString(ui::key_extensions));
+				std::string ext;
+				while(streamext >> ext)
+					descr.extensions.insert(ToLower(ext));
+			}
 			if (request.Has(ui::key_min)) 
 				descr.min = ui::GetSizeValue(ToLower(request.GetString(ui::key_min)).c_str());
 			if (request.Has(ui::key_max)) 
@@ -688,7 +729,7 @@ std::string HtmlSearches()
 			if(descr.max && descr.max != INFINITY) 
 				str_criteria += ", Max: " + ui::HumanReadable(descr.max);
 			tpl.Add("criteria", str_criteria);
-		
+			tpl.Add("extensions", ui::FormatExtensions(descr.extensions));	
 			tpl.Add("hits", search->CountResults());
 			tpl.Add("active", search->Active());
 			tpl.Add("endless", status.endless);
@@ -711,8 +752,12 @@ std::string HtmlSearchResults(ID id)
 	tpl.Add("endless", search->GetStatus().endless);
 	tpl.Add("dn", descr.dn);
 	tpl.Add("id", id);
-	if(descr.min) tpl.Add("min", ui::HumanReadable(descr.min));
-	if(descr.max) tpl.Add("max", ui::HumanReadable(descr.max));
+	if(descr.min) 
+		tpl.Add("min", ui::HumanReadable(descr.min));
+	if(descr.max) 
+		tpl.Add("max", ui::HumanReadable(descr.max));
+	if(!descr.extensions.empty()) 
+		tpl.Add("extensions", ui::FormatExtensions(descr.extensions));
 	
 	ui::SRGroupContainer groups;
 	if(!ui::GetOrderedSRGroups(id, groups, prefSort.Get(wui::searchResults)))

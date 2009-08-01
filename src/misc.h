@@ -95,6 +95,7 @@ GUID GenerateGuid();
 bool Compress(byte* dst, uint& dst_len, const byte* src, uint src_len);
 bool Uncompress(byte* dst, uint& dst_len, const byte* src, uint src_len);
 std::string AddrToStr(address4 addr);
+std::string FileExtension(const std::string& name);
 bool IsIP(const std::string& ip);
 bool FileExists(const std::string& fname);
 bool ParseStr(std::string str, std::string *p_param, std::string *p_val);

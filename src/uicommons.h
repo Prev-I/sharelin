@@ -23,6 +23,7 @@
 #include "types.h"
 #include <vector>
 #include "statistics.h"
+#include "searchmanager.h"
 
 namespace ui
 {
@@ -74,6 +75,7 @@ namespace ui
 	ID DownloadWithLink(const std::string& link);
 	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);
 	IncomingFilesType GetOrderedIncomingFiles(const SortOptions& sopt);
+	std::string FormatExtensions(const srch::Criteria::FileExtensionsType& extensions);
 	//Statistics::UploadedFilesType GetOrderedUploadedFiles(const SortOptions& sopt);
 };
 

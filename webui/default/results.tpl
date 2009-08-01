@@ -9,8 +9,11 @@
 #if $max
 	&nbsp;&nbsp;&nbsp;Max: <b>$max</b>
 #endif
-
 	<br>
+#if $extensions
+	File types: <b>$extensions</b>
+#endif
+<br>	<br>
 	<div align = center><a href = /srch?show=$id>refresh</a></div>
 	<br>
 <table align = center border=0 cellpadding=3 cellspacing=0 >

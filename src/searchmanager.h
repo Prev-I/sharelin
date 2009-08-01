@@ -66,10 +66,12 @@ namespace srch
 	
 	struct Criteria 
 	{
+		typedef std::set<std::string> FileExtensionsType;
 		Criteria(): min(0), max(0) {};
 		std::string dn;
 		int64 min;
 		int64 max;
+		FileExtensionsType extensions;
 		Hashes::SHA1 sha1;
 		Hashes::MD5 md5;
 		Hashes::TTR ttr;

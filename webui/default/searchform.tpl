@@ -26,8 +26,34 @@
 			(0 for any)
 		</td>
 	</tr>
+	<tr>
+		<td>
+			Media
+		</td>
+		<td>
+			<select name="media" class="texta">
+				<option value="any">any</option>
+				<option value="video">video</option>
+				<option value="audio">audio</option>
+				<option value="picture">image</option>
+				<option value="document">document</option>
+				<option value="store">archive/image</option>
+				<option value="virus">program</option>
+			</select>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			File types 
+		</td>
+		<td>
+			<INPUT type="text" class="texta" name="extensions" value="" size = "20" maxlength="100">
+			Example: &quot;gif jpeg mp3&quot;
+		</td>
+	</tr>
 </table>
 <div align = center> <input type="checkbox" name="endless"> Endless search (<i>Only for searching of something rare. See readme.</i>)</div>
+<br>
 <DIV align = center> <INPUT type="submit" class = "button" value="Search"></DIV>
 </FORM>
 <br>

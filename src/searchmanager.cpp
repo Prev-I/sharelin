@@ -522,6 +522,13 @@ bool Search::Pop(srch::Result& result)
 
 bool ValidateResult(const srch::Criteria& criteria, const srch::Hit& hit)
 {
+	if(!criteria.extensions.empty())
+	{
+		const std::string ext = ToLower(FileExtension(hit.dn));
+		if(ext.empty() || criteria.extensions.find(ext) == criteria.extensions.end())
+			return false;
+	}
+
 	std::string res_dn = ToLower(hit.dn);
 	std::string dn = ToLower(criteria.dn);
 	std::string::size_type i = 0, j = 0;

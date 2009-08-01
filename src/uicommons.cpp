@@ -362,3 +362,13 @@ Statistics::UploadedFilesType ui::GetOrderedUploadedFiles(const ui::SortOptions&
 	return files;
 }
 */
+std::string ui::FormatExtensions(const srch::Criteria::FileExtensionsType& extensions)
+{
+	std::string s;
+	for(srch::Criteria::FileExtensionsType::iterator i = extensions.begin(); i != extensions.end(); ++i)
+		s += *i + ", ";
+	if(s.size() >= 2)
+		s.erase(s.size() - 2);
+	return s;
+}
+
