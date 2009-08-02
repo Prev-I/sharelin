@@ -36,6 +36,7 @@
 #include <fstream>
 #include "filemap.h"
 #include "searchmanager.h"
+#include "sharemanager.h"
 #include <boost/algorithm/string.hpp>
 #include <unistd.h>
 #include <fcntl.h>
@@ -249,7 +250,7 @@ bool Download::Save()
 
 	for(std::map<address4, SourceHost>::iterator i = sources_.begin(); i != sources_.end(); i++)
 	{
-		f << "src:" << AddrToStr(i->first);
+		f << "source:" << AddrToStr(i->first);
 		if(!i->second.uri.empty())
 			f << i->second.uri;
 		f << std::endl;

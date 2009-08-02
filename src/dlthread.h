@@ -30,6 +30,7 @@ class DTRequest
 public:
 	Download* download;
 	virtual void ProcessRequest() = 0;
+	virtual ~DTRequest() {}
 };
 
 class DTRequestTigerTreeValidation: public DTRequest 

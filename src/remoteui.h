@@ -9,13 +9,10 @@
 #include "uploadmanager.h"
 #include "trafmanager.h"
 #include "netmanager.h"
-#include "misc.h"
 #include "settings.h"
 #include "verbose.h"
 
 typedef std::map <uint, std::pair<srch::Criteria, srch::Status> > SearchesInfo;
-
-class Link;
 
 namespace ui
 {

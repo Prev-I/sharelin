@@ -1,6 +1,7 @@
 #include "link.h"
 #include "remoteui.h"
 #include <cstring>
+#include "misc.h"
 #include "verbose.h"
 
 using namespace ui;

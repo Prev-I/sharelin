@@ -32,7 +32,7 @@ class Thread{
 		void CancelPoint();
 		void Cancel();
 		void Wait();
-
+		virtual ~Thread() {}
 };
 
 

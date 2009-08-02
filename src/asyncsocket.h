@@ -22,7 +22,6 @@
 
 #include "trafmeter.h"
 #include <sys/poll.h>
-#include "thread.h"
 #include <time.h>
 #include "types.h"
 /**************************************************************

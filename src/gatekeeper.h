@@ -19,6 +19,7 @@
 #ifndef GATEKEEPER_H
 #define GATEKEEPER_H
 #include "asyncsocket.h"
+#include "thread.h"
 #include <vector>
 
 class Speaker;

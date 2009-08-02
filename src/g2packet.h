@@ -20,7 +20,6 @@
 #define G2PACKET_H
 #include <string>
 #include "types.h"
-#include "misc.h"
 #include <list>
 #include "buffer.h"
 #include <vector>

@@ -46,6 +46,7 @@ public:
 	int Mode();
 	bool Assign(const std::string& name);
 	AFObject();
+	virtual ~AFObject() {}
 };
 
 class AsyncFile {

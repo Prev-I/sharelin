@@ -133,6 +133,7 @@ class RequestSender{
 public:
 	virtual void Send(const G2Packet&) = 0;
 	virtual address4 Address() = 0;
+	virtual ~RequestSender() {}
 };
 
 #endif //TYPES_H

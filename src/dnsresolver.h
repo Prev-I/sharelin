@@ -27,6 +27,7 @@ class DnsClient
 protected:
 	virtual void OnResolved(uint32 ip) = 0;
 	virtual void OnFailed() {}
+	virtual ~DnsClient() {}
 };
 
 class DnsResolver: public Thread

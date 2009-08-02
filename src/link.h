@@ -1,8 +1,6 @@
 #ifndef LINK_H
 #define LINK_H
 
-#include "hashes.h"
-#include "types.h"
 #include <vector>
 #include <string>
 

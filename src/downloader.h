@@ -22,7 +22,6 @@
 #include "asyncsocket.h"
 #include "types.h"
 #include "buffer.h"
-#include "hashes.h"
 #include <boost/shared_ptr.hpp>
 #include "filemap.h"
 
@@ -56,7 +55,6 @@ struct DownloaderInfo
 
 
 class Download;
-class PartialFile;
 
 class Downloader: public AsyncSocket 
 {

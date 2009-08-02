@@ -31,6 +31,7 @@
 #include <netdb.h>
 #include "asyncsocket.h"
 #include "misc.h"
+#include "thread.h"
 
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 

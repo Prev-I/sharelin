@@ -21,12 +21,9 @@
 #include "thread.h"
 #include "types.h"
 #include <vector>
-#include "hashes.h"
 #include "download.h"
-#include "downloader.h"
-#include "searchmanager.h"
 
-class Link;
+class DownloadRequest;
 
 class DownloadManager {
 	typedef std::map<ID, Download*> Downloads;

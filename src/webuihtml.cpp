@@ -62,6 +62,18 @@ namespace wui
 	const std::string showDownloaders = "expdlr";
 }
 
+namespace media
+{
+	const std::string video = "avi mp4 mpeg mpg ogm";
+	const std::string audio = "mp3 wav mid ogg";
+	const std::string archive = "rar zip 7z cab";
+	const std::string virus = "exe com";
+	const std::string iso = "iso nrg bin";
+	const std::string document = "pdf doc txt chm docx odt rtf";
+	const std::string picture = "bmp psd gif png jpg jpeg xcf";
+	const std::string::size_type npos = std::string::npos;
+}
+
 template <class C> class Preferences
 {
 public:
@@ -170,17 +182,6 @@ std::string GetTemplate(const std::string& name)
 	return tpl.Get();
 }
 
-namespace media
-{
-	const std::string video = "avi mp4 mpeg mpg";
-	const std::string audio = "mp3 wav mid ogg";
-	const std::string archive = "rar zip 7z cab";
-	const std::string virus = "exe com";
-	const std::string iso = "iso nrg bin";
-	const std::string document = "pdf doc txt chm docx odt rtf";
-	const std::string picture = "bmp psd gif png jpg jpeg xcf";
-	const std::string::size_type npos = std::string::npos;
-}
 
 std::string FileType(const std::string& name)
 {

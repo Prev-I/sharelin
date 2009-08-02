@@ -22,7 +22,6 @@
 #include <set>
 #include "queryhashtable.h"
 #include "thread.h"
-#include "searchmanager.h"
 #include "sharedcache.h"
 #include "types.h"
 

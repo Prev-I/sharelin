@@ -24,12 +24,14 @@
 #include "types.h"
 #include "hashes.h"
 #include <list>
+#include <set>
+#include <map>
 #include "g2packet.h"
 #include <boost/shared_ptr.hpp>
 #include "period.h"
 
-class HubCache;
 class G2Node;
+
 namespace srch
 {
 	struct Hit

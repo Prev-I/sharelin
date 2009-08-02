@@ -30,8 +30,6 @@
 class G2Node;
 class UdpTransceiver;
 class RequestSender;
-class HubCache;
-class Discovery;
 
 class NetManager {
 	typedef std::vector<G2Node*> G2Neighbors;

@@ -21,23 +21,19 @@
 
 #include "types.h"
 #include "thread.h"
-#include "period.h"
 #include <vector>
 #include "hashes.h"
 #include "downloader.h"
-#include "sharemanager.h"
 #include <boost/shared_ptr.hpp>
 #include <boost/scoped_ptr.hpp>
 #include <string>
+#include "asyncfile.h"
 #include "filemap.h"
+#include "searchmanager.h"
+#include "tigertree.h"
 
-struct DownloadTask;
 class Downloader;
-class SearchManager;
-class DownloadManager;
-class TigerTree;
-class AsyncFile;
-class Search;
+class DownloadRequest;
 
 struct DownloadInfo {
 	ID id; //reserved

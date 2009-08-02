@@ -20,7 +20,6 @@
 #define HUBCACHE_H
 #include <vector>
 #include "thread.h"
-#include "g2packet.h"
 #include "types.h"
 #include <list>
 #include <boost/multi_index_container.hpp>
@@ -32,8 +31,6 @@
 
 using boost::multi_index_container;
 using namespace boost::multi_index;
-
-class G2Node;
 
 struct HubInfo {
 	HubInfo(): timestamp(0) {};
