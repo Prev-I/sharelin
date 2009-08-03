@@ -207,10 +207,13 @@ void Downloader::OnData(const byte* p_buf, int len)
 	else if(task_ == FILE) 
 	{
 		download_->OnFileContent(p_buf, offset_ + received_, len, total_);
-		download_->GetFileMap()->SetPresent(offset_ + received_, len, true);
+		//download_->GetFileMap()->SetPresent(offset_ + received_, len, true);
 		received_ += len;
 		if(received_ == length_) 
+		{
+			download_->GetFileMap()->SetPresent(offset_, length_, true);
 			status_ = IDLE;
+		}
 	}
 	
 	received_total_ += len;
@@ -460,7 +463,8 @@ void Downloader::CancelPart()
 {
 	if(length_ && task_ == FILE)
 	{
-		download_->GetFileMap()->SetPresent(offset_ + received_, length_ - received_, false);
+		download_->GetFileMap()->SetPresent(offset_, length_, false);
+		//download_->GetFileMap()->SetPresent(offset_ + received_, length_ - received_, false);
 		offset_ = length_ = 0;
 	}
 }
