@@ -30,18 +30,6 @@
 #include <vector>
 #include "hashes.h"
 
-#ifdef DEBUG
-#define TRACE(a) std::cout << a << std::endl << std::flush;
-#define TRACE2(a, b) std::cout << a << b << std::endl << std::flush;
-#define TRACE3(a, b, c) std::cout << a << b << c << std::endl << std::flush;
-#define TRACE4(a, b, c, d) std::cout << a << b  << c << d << std::endl << std::flush;
-#else
-#define TRACE(a)
-#define TRACE2(a, b)
-#define TRACE3(a, b, c)
-#define TRACE4(a, b, c, d)
-#endif
-
 #define MIN(a, b) (a < b) ? a : b
 
 const int64 INFINITY = 0xFFFFFFFFFFFFll;

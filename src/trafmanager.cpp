@@ -52,7 +52,7 @@ void TrafManager::Tic()
 	int total_g2clients = 0;
 	
 	MLock lock(mx);
-	
+
 	allow_uploads = true;
 	allow_downloads = true;
 	

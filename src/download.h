@@ -55,6 +55,8 @@ struct DownloadInfo {
 	FileMap::Ptr file_map;
 };
 
+class DownloadSources;
+
 class Download
 {
 	friend class DTRequestTigerTreeValidation;
@@ -66,23 +68,11 @@ public:
 	enum FileIntegrity {INCOMPLETE, VALID, INVALID} integrity_;
 
 private:
-	struct SourceHost {
-		SourceHost(): max_downloads(1), try_after(0), downloads(0), failures(0) {}
-		address4 address;
-		int max_downloads;
-		uint32 try_after;
-		int downloads;
-		std::vector<address4> hubs;
-		GUID guid;
-		std::string uri;
-		int failures;
-	};
-	
-	typedef std::map <address4, SourceHost> Sources;
 	typedef std::set<std::string> Names;
 	typedef boost::scoped_ptr<TigerTree> TigerTreePtr;
 	typedef boost::scoped_ptr<AsyncFile> FilePtr;
 	typedef boost::shared_ptr<Search> SearchPtr;
+	typedef std::list <Downloader*> Downloaders;
 
 	
 	FileMap::Ptr file_map_;
@@ -92,7 +82,7 @@ private:
 	uint64 file_size_;
 	int thread_jobs_;
 	
-	Sources sources_;
+	DownloadSources* pSources_;
 	bool active_;
 	std::string base_name_;
 	std::string default_uri_;
@@ -102,7 +92,7 @@ private:
 	time_t time_save_;
 	time_t time_sources_;
 	GUID search_guid_;
-	std::vector <Downloader*> downloaders_;
+	Downloaders downloaders_;
 	Names names_;
 	Mutex mx_net_;
 	Mutex mx_data_;
@@ -136,8 +126,7 @@ public:
 	void GetInfo(DownloadInfo& info);
 	void AddSource(const std::string& addr);
 	void AddSource(const address4& addr, const GUID& g, const std::vector<address4>& hubs);
-	void AddSource(const SourceHost& source);
-	void SetHostMaxDownloaders(const address4& addr, int max);
+	void SetHostMaxDownloaders(const address4& addr, uint max);
 	bool Cancel();
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	void Stop();
