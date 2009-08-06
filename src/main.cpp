@@ -39,6 +39,7 @@
 #include "discovery.h"
 #include "dnsresolver.h"
 #include "identity.hpp"
+#include "debug.h"
 
 Settings settings;
 StatisticsManager statisticsManager;
@@ -112,7 +113,8 @@ void InitSignalHandler()
 }
 
 
-int main(int argc, char *argv[]){
+int main(int argc, char *argv[])
+{
 	srand(time(0));
 	InitSignalHandler();
 	verb.Open("sharelin.log");
@@ -156,6 +158,9 @@ void CheckDir(const std::string dir)
 
 int Run()
 {
+#ifdef DEBUG
+	verb.bas << "Debug build. Additional messages are enabled." << verb.flush;
+#endif
 	verb.adv << "Thread " << pthread_self() << ": Main" << verb.flush;
 	
 	verb.bas << "Loading settings" << verb.flush;

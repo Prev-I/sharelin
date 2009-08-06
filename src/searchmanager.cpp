@@ -26,6 +26,8 @@
 #include "verbose.h"
 #include "settings.h"
 #include <boost/bind.hpp>
+#include "debug.h"
+
 extern Settings settings;
 extern Verbose verb;
 extern Settings settings;
@@ -199,12 +201,13 @@ G2Packet Search::BuildQ2(const address4& addr, uint32 qkey)
 
 bool Search::Active() const
 {
-	return status_.start_time > 0 && status_.stop_time > time(0);
+	return status_.endless || status_.start_time > 0 && status_.stop_time > time(0);
 }
 
 void Search::Stop()
 {
 	status_.stop_time = time(0);
+	ASSERT(!status_.endless);
 }
 
 void Search::SetEndless(bool endless)

@@ -12,7 +12,8 @@ CPPFLAGS=-g -c -I /usr/local/include -I /usr/local/include/boost-1_34 -Wall -DTI
 CFLAGS=-g -c
 
 ifdef DEBUG
-	CPPFLAGS += -Werror
+	CPPFLAGS += -Werror -DDEBUG
+	CFLAGS += -DDEBUG
 endif
 
 LDFLAGS=-lpthread -lz
