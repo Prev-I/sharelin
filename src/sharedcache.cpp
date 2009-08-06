@@ -384,7 +384,6 @@ void SharedCache::Remove(const std::string& name)
 
 void SharedCache::Remove(ID id)
 {
-	std::cout << "Removing id: " << id << std::endl;
 	typedef std::set<std::string> StrSet;
 	CachedIterator it = cache.get<shr::id>().find(id);
 	if(it == cache.get<shr::id>().end()) return;
