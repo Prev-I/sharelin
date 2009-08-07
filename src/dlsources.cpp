@@ -55,7 +55,10 @@ void DownloadSources::Add(const SourceHost& host)
 	}
 
 	if(cache_.find(host.address) == cache_.end())
+	{
 		cache_[host.address] = host;
+		guids_[host.guid] = host.address;
+	}
 }
 
 void DownloadSources::SetMaxConnections(address4 address, uint maxConnections)
@@ -91,7 +94,8 @@ void DownloadSources::OnDisconnected(address4 address, HostStatus status)
 
 	if(i->second.failures == maxFailures)
 	{
-		const time_t banTime = 24 * 60 * 60; 
+		const time_t banTime = 60 * 60; 
+		guids_.erase(i->second.guid);
 		cache_.erase(i);
 		banned_[address] = time(0) + banTime;
 	}
@@ -110,9 +114,12 @@ SourceHost DownloadSources::GetHost(address4 address)
 SourceHost DownloadSources::GetHost(const GUID& guid)
 {
 	MLock lock(mx_);
-	for(HostCache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-		if(i->second.guid == guid)
-			return i->second;
+	GuidsTable::iterator i = guids_.find(guid);
+	if(i != guids_.end())
+	{
+		ASSERT(cache_.find(i->second) != cache_.end());
+		return cache_[i->second];
+	}
 	return SourceHost();
 }
 

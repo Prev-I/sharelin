@@ -18,6 +18,7 @@
 #include <iostream>
 #include "verbose.h"
 #include "types.h"
+#include "debug.h"
 
 const uint MAX_LINES = 550;
 

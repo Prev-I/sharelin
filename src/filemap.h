@@ -85,16 +85,23 @@ public:
 	uint64 BytesInParts(FilePartStatus s);
 	FilePartStatus Status();
 	void Print();
+	bool Complete();
+	bool Validatable();
+	bool NeedSources();
 private:
 	void SetRange(uint64 first, uint64 last, FilePartStatus st);
 	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
 	PartList::iterator FindRange(uint64 offset);
 	bool Validatable(const Part& part);
+	void UpdateFlags();
+	void UpdateFlags(const Part& part);
 
 	PartList parts_;
 	uint64 versize_;
 	Mutex mx_;
 	FilePartStatus status_;	
+	bool validatable_;
+	bool needSources_;
 };
 
 bool operator< (const FileRange& r1, const FileRange& r2);

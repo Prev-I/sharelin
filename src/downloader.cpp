@@ -64,8 +64,9 @@ Downloader::Downloader(Download* p, const address4& addr, const std::string& uri
 	received_total_ = 	0;
 	retry_after_ =		0;
 	offset_ = 		0;
+	transfer_start_ = 	0;
 	length_ = 		0;
-	pushed_ =			true;
+	pushed_ =		false;
 	bw_limit_ = 		false;
 	queued_ =			false;
 	
@@ -83,6 +84,8 @@ void Downloader::Assign(AsyncSocket* p)
 {
 	AsyncSocket::Assign(p);
 	status_ = IDLE;
+	pushed_ = true;
+	RequestSomething();
 }
 
 void Downloader::Connect()
@@ -108,6 +111,13 @@ void Downloader::OnConnect()
 
 void Downloader::RequestSomething()
 {
+	const time_t transferTime = time(0) - transfer_start_;
+	uint64 maxLength = std::max(DEFAULT_LENGTH, length_);
+	if(transferTime < 48)
+		maxLength *= 2;
+	if(transferTime > 2 * 48 && maxLength > DEFAULT_LENGTH)
+		maxLength /= 2;
+		
 	offset_ = length_ = received_ = 0;
 	buffer_.Clear();
 	traf_manager.Register(this, SocketType::DOWNLOAD);
@@ -122,7 +132,7 @@ void Downloader::RequestSomething()
 	}
 	else
 	{
-		if(download_->GetFileMap()->GetEmptyPart(offset_, length_, DEFAULT_LENGTH, ranges_))
+		if(download_->GetFileMap()->GetEmptyPart(offset_, length_, maxLength, ranges_))
 		{
 			req += "GET " + file_uri_ + " HTTP/1.1\r\n";
 			std::string srg = "Range: bytes=" + ToString(offset_) + "-";
@@ -274,10 +284,14 @@ void Downloader::OnReceive()
 
 void Downloader::ProcessReply()
 {
-	std::vector<std::string> lines;
-	SplitStr(reply_buf_, lines, "\r\n");
-	
-	chat_ += "\n\n" + reply_buf_;
+	typedef std::vector<std::string> StringVector;
+	StringVector lines;
+
+	boost::replace_all(reply_buf_, "\r\n", "\n");
+	boost::replace_all(reply_buf_, "\r", "\n");
+	boost::split(lines, reply_buf_, boost::is_any_of("\n"));
+
+	//chat_ += "\n\n" + reply_buf_;
 	
 	//std::cout << "\n\n\nCHAT: " << IpToStr(GetHostIp()) << std::endl << chat_ << std::endl;
 	
@@ -292,7 +306,7 @@ void Downloader::ProcessReply()
 	uint64 send_offset = 0, send_length = 0;
 	total_ = 0;
 	
-	for(std::vector<std::string>::iterator i = lines.begin(); i != lines.end(); i++) 
+	for(std::vector<std::string>::iterator i = lines.begin(); i != lines.end(); ++i) 
 	{
 		if(LeftMatch(*i, "X-Available-Ranges: bytes ")) 
 		{
@@ -316,7 +330,7 @@ void Downloader::ProcessReply()
 			SplitStr(str_locs, locs, ", ");
 			
 			std::vector<std::string>::iterator it_loc;
-			for(it_loc = locs.begin(); it_loc != locs.end(); it_loc++) {
+			for(it_loc = locs.begin(); it_loc != locs.end(); ++it_loc) {
 				//yeah it's pretty dumb now
 				size_t pos_begin = it_loc->find("http://");
 				size_t pos_uri = it_loc->find("/uri-res/N2R?urn:sha1:");
@@ -328,7 +342,7 @@ void Downloader::ProcessReply()
 			}
 			
 		} 
-		else if(LeftMatch(*i, "X-Thex-URI")) 
+		else if(tiger_uri_.empty() && LeftMatch(*i, "X-Thex-URI")) 
 		{
 			//urn:tree:tiger/:HEC2WDGR6DOTQ3OMICEXD5STSCYP3SWRKKGL4JY
 			std::string::size_type pos = i->find("urn:tree:tiger/:");
@@ -405,14 +419,14 @@ void Downloader::ProcessReply()
 				if(download_->GetFileMap()->AllowEmptyPart(offset_, length_))
 				{
 					msg << " Accepting.";
-					verb.adv << msg << verb.flush;
+					verb.adv << msg.str() << verb.flush;
 				}
 				else
 				{
 					offset_ = 0;
 					length_ = 0;
 					msg << " Rejecting.";
-					verb.adv << msg << verb.flush;
+					verb.adv << msg.str() << verb.flush;
 					Terminate(ERROR);
 					return;
 				}

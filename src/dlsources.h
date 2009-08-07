@@ -79,9 +79,12 @@ private:
 	*/
 	typedef std::map<address4, SourceHost> HostCache;
 	typedef std::map<address4, time_t> BannedHosts;
+	typedef std::map<GUID, address4> GuidsTable;
 	Mutex mx_;
 	HostCache cache_;
 	BannedHosts banned_;
+	GuidsTable guids_;
+
 };
 
 #endif //DLSOURCES_H

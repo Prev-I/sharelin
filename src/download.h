@@ -31,6 +31,7 @@
 #include "filemap.h"
 #include "searchmanager.h"
 #include "tigertree.h"
+#include "period.h"
 
 class Downloader;
 class DownloadRequest;
@@ -91,6 +92,8 @@ private:
 	time_t search_timestamp_;
 	time_t time_save_;
 	time_t time_sources_;
+	Period periodSources_;
+	Period periodSave_;
 	GUID search_guid_;
 	Downloaders downloaders_;
 	Names names_;

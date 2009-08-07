@@ -28,10 +28,11 @@ class Period{
 	void Update();
 
 public:
-	void SetMilliseconds(uint n);
-	void SetSeconds(uint n);
-	void SetMinutes(uint n);
-	void SetHours(uint n);
+	enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
+	void SetMilliseconds(uint n, InitWait w = DONT_WAIT);
+	void SetSeconds(uint n, InitWait w = DONT_WAIT);
+	void SetMinutes(uint n, InitWait w = DONT_WAIT);
+	void SetHours(uint n, InitWait w = DONT_WAIT);
 	bool Set();
 	Period();
 };

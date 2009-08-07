@@ -57,7 +57,7 @@ void TrafManager::Tic()
 	allow_downloads = true;
 	
 	//count connection types and get current bandwidth
-	for(std::map<AsyncSocket*, int>::iterator i = sockets.begin(); i != sockets.end(); i++) {
+	for(std::map<AsyncSocket*, int>::iterator i = sockets.begin(); i != sockets.end(); ++i) {
 		cur_in += i->first->GetAvrIn();
 		cur_out += i->first->GetAvrOut();
 		switch(i->second) {
@@ -80,7 +80,7 @@ void TrafManager::Tic()
 	if(unused_in < float(max_in * 0.05)) allow_downloads = false; 
 	if(unused_out < float(max_out * 0.05)) allow_uploads = false; 
 	
-	for(std::map<AsyncSocket*, int>::iterator i = sockets.begin(); i != sockets.end(); i++) {
+	for(std::map<AsyncSocket*, int>::iterator i = sockets.begin(); i != sockets.end(); ++i) {
 		switch(i->second) {
 			case SocketType::DOWNLOAD: {
 				if(unused_in) {

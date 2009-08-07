@@ -43,6 +43,7 @@
 #include <sys/stat.h>
 #include "dlthread.h"
 #include "dlsources.h"
+#include "debug.h"
 
 extern Settings settings;
 extern TrafManager traf_manager;
@@ -54,7 +55,6 @@ const time_t SEARCH_DURATION = 3 * 60;
 const time_t SEARCH_INTERVAL = 3 * 60;
 const time_t PERIOD_SOURCES = 10;
 const time_t PERIOD_SAVE = 30;
-const int MAX_FAILURES = 3;
 
 static DLThread dlthread;
 
@@ -76,6 +76,8 @@ Download::Download(const std::string& name)
 	file_map_ = FileMap::Ptr(new FileMap);
 	tiger_.reset(new TigerTree);
 	pSources_ = new DownloadSources;
+	periodSources_.SetSeconds(10, Period::RAND_WAIT);
+	periodSave_.SetMinutes(2, Period::RAND_WAIT);
 
 }
 Download::~Download()
@@ -289,7 +291,7 @@ void Download::ConnectSources()
 {
 	uint numConnects = 10;
 	SourceHost host;
-	while(numConnects-- && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && NeedSources() && pSources_->Suggest(host))
+	while(numConnects-- && traf_manager.AllowDownload() && Downloader::Count() < settings.net.max_downloads && pSources_->Suggest(host))
 	{
 		Downloader* p = new Downloader(this, host.address, host.uri.empty() ? default_uri_ : host.uri);
 		p->Connect();
@@ -306,7 +308,7 @@ bool Download::Active()
 void Download::UpdateDownloaders() 
 {
 	Downloaders::iterator i;
-
+	MLock lock(mx_net_);
 	for(i = downloaders_.begin(); i != downloaders_.end(); ++i) 
 		(*i)->Tic();
 
@@ -327,14 +329,12 @@ void Download::UpdateDownloaders()
 			pSources_->OnDisconnected(address, status);
 
 			SourceHost host = pSources_->GetHost(address);
-			if((*i)->CloseReason() == Downloader::TIMEOUT && !host.address.Empty() && !host.hubs.empty())
+			if((*i)->CloseReason() == Downloader::CONNECT_TIMEOUT && !host.address.Empty() && !host.hubs.empty())
 			{
 				verb.adv << "Failed to connect to " << AddrToStr(host.address) <<
 						" to download file. Pushing." << verb.flush;
 				download_manager.RequestPush(host.guid, host.hubs[rand() % host.hubs.size()]);
 			}
-			
-			verb.dev << "TIC: Deleting downloader " << IpToStr((*i)->GetHostIp()) << verb.flush;
 			
 			delete *i;
 			i = downloaders_.erase(i);
@@ -363,23 +363,31 @@ void Download::Tic()
 	{
 		case TRANSFER: 
 		{
-			FilePartStatus st = file_map_->Status();
-			if( st & (FP_EMPTY | FP_ACTIVE | FP_INVALID) ) 
+			//FilePartStatus st = file_map_->Status();
+			//if( st & (FP_EMPTY | FP_ACTIVE | FP_INVALID) ) 
+			if(!file_map_->Complete())
 			{
 				DoSearchRoutines();
 					
+				if(periodSources_.Set() && NeedSources())
+					ConnectSources();
+				/*
 				if( Since(time_sources_) > PERIOD_SOURCES ) 
 				{
 					time_sources_ = time(0);
-					ConnectSources();
+					if(NeedSources())
+						ConnectSources();
 				}
-					
+				*/	
+				if(periodSave_.Set())
+					Save();
+				/*
 				if(Since(time_save_) > PERIOD_SAVE) 
 				{
 					time_save_ = time(0);
 					Save();
 				}
-
+*/
 				UpdateDownloaders();
 			}
 			
@@ -388,12 +396,13 @@ void Download::Tic()
 				dlthread.RequestTigerTreeValidation(this);
 			mx_data_.Unlock();
 		*/
-			if(thread_jobs_ == 0 && file_map_->Status() & FP_VALIDATABLE)
+			if(thread_jobs_ == 0 && file_map_->Validatable())
 				dlthread.RequestTigerTreeValidation(this);
 
-			if(thread_jobs_ == 0 && (st == FP_FULL || st == FP_VALID))
+			if(thread_jobs_ == 0 && file_map_->Complete())
 			{
 				TerminateAllDownloaders();
+				FilePartStatus st = file_map_->Status();
 				if(st == FP_FULL)
 				{
 					status_ = HASH;
@@ -410,7 +419,8 @@ void Download::Tic()
 		}
 		break;
 		
-		case MOVE: {
+		case MOVE: 
+		{
 			if(thread_jobs_ == 0) 
 			{
 				unlink(inf_name_.c_str());
@@ -562,7 +572,8 @@ void Download::DoSearchRoutines()
 
 bool Download::NeedSources()
 {
-	return file_map_->Status() & (FP_EMPTY | FP_INVALID);
+	//return file_map_->Status() & (FP_EMPTY | FP_INVALID);
+	return file_map_->NeedSources();
 }
 
 void Download::StopSearch()

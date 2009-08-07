@@ -563,7 +563,7 @@ bool NetManager::OnPacket(const G2Packet& packet, RequestSender* p_sender)
 			//verb.fix << "packet type " << NAME_TO_STRING(packet.Type()) << " not supported." << verb.flush;
 			//p_packet->Show();
 	}
-	
+
 	return true;
 }
 

@@ -461,7 +461,7 @@ void SearchManager::OnQueryHit(const G2Packet& qh)
 			}
 			break;
 			case G2_PACKET_NH: 
-				hubs.push_back(address4(i->Read32(), i->Read16())); 
+				hubs.push_back(address4(i->Read32(), i->Read16(4))); 
 				break;
 			
 			//TODO other children

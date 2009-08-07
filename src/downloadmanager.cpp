@@ -27,6 +27,7 @@
 #include "link.h"
 #include "sharemanager.h"
 #include "statistics.h"
+#include "debug.h"
 
 extern Settings settings;
 extern SearchManager search_manager;
@@ -208,13 +209,18 @@ void DownloadManager::Tic()
 
 void DownloadManager::RequestPush(const GUID& guid, const address4& addr)
 {
-	G2Packet push(G2_PACKET_PUSH);
-	push.Write32(addr.ip);
-	push.Write16(addr.port);
-	G2Packet::iterator child = push.AddPacket(G2_PACKET_TO);
-	child->Write(guid.bytes, 16);
+	if(net_manager.IsDirect())
+	{
+		const address4 self = net_manager.SelfAddress();
+
+		G2Packet push(G2_PACKET_PUSH);
+		push.Write32(self.ip);
+		push.Write16(self.port);
+		G2Packet::iterator child = push.AddPacket(G2_PACKET_TO);
+		child->Write(guid.bytes, 16);
 	
-	net_manager.UdpSend(push, addr);
+		net_manager.UdpSend(push, addr);
+	}
 }
 
 bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
@@ -223,7 +229,7 @@ bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 	MLock lock(mx);
 	
 	std::map<uint, Download*>::iterator i = downloads.begin();
-	while(i != downloads.end() && !i->second->HandleGIV(guid, p_askt)) i++;
+	while(i != downloads.end() && !i->second->HandleGIV(guid, p_askt)) ++i;
 	
 	return i != downloads.end();
 }

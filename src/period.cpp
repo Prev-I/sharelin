@@ -18,27 +18,37 @@
 
 #include <sys/time.h>
 #include "period.h"
+#include <stdlib.h>
 
-void Period::SetMilliseconds(uint n)
+void Period::SetMilliseconds(uint n, InitWait w)
 {
 	sec = n / 1000;
 	usec = (n % 1000) * 1000;
-	Update();
+	next_sec = next_usec = 0;
+	
+	if(w == LONG_WAIT)
+		Update();
+	else if(w == RAND_WAIT)
+	{
+		Update();
+		next_sec -= sec > 0 ? rand() % sec : 0;
+		next_usec -= next_usec > 0 ? rand() % next_usec : 0;
+	}
 }
 
-void Period::SetSeconds(uint n)
+void Period::SetSeconds(uint n, InitWait w)
 {
-	SetMilliseconds(n * 1000);
+	SetMilliseconds(n * 1000, w);
 }
 
-void Period::SetMinutes(uint n)
+void Period::SetMinutes(uint n, InitWait w)
 {
-	SetSeconds(n * 60);
+	SetSeconds(n * 60, w);
 }
 
-void Period::SetHours(uint n)
+void Period::SetHours(uint n, InitWait w)
 {
-	SetMinutes(n * 60);
+	SetMinutes(n * 60, w);
 }
 
 void Period::Update()
