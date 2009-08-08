@@ -71,7 +71,7 @@
 		</td>
 		<td>
 <INPUT type="text" value = "$listenport" class="texta" name="listenport" size="15" maxlen="50">
-			<a target="_blank" href=http://gwc.dyndns.info:28960/connectiontest/?port=$listenport>Connection test</a>
+			<a target="_blank" href=http://gwc.dyndns.info:28960/connectiontest/?test=1&port=$listenport>Connection test</a>
 		</td>
 	</tr>
 	
