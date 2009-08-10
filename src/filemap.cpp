@@ -93,12 +93,12 @@ bool FileMap::GetForValidation(uint64& offset, uint64& length)
 			length = versize_;
 			if(offset < i->first_byte) 
 				offset += versize_;
-			bool result = (offset + versize_ - 1) <= i->last_byte; 
+			if(offset + versize_ - 1 <= i->last_byte) 
+				return true;
 			//if(result)
 				//std::cout << "give: " << offset << "-" << offset + length - 1 << std::endl;
 			//else
 				//std::cout << "nothing";
-			return result;
 		}
 	Part last_part = *parts_.rbegin();
 	if(last_part.status == FP_FULL && last_part.Length() < versize_)
@@ -108,6 +108,7 @@ bool FileMap::GetForValidation(uint64& offset, uint64& length)
 		return true;
 	}
 	//std::cout << "nothing";
+	validatable_ = false;
 	return false;
 }
 

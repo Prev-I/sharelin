@@ -67,12 +67,10 @@ Download::Download(const std::string& name)
 	default_uri_ = "/uri-res/N2R?urn:" + uri;
 	search_timestamp_ = 0;
 	thread_jobs_ = 0;
-	time_save_ = 0;
-	time_sources_ = 0;
 	file_size_ = 0;
+	priority_ = 0;
 	file_.reset(new AsyncFile);
-	active_ = true;
-	status_ = TRANSFER;
+	status_ = STOPPED;
 	file_map_ = FileMap::Ptr(new FileMap);
 	tiger_.reset(new TigerTree);
 	pSources_ = new DownloadSources;
@@ -80,6 +78,7 @@ Download::Download(const std::string& name)
 	periodSave_.SetMinutes(2, Period::RAND_WAIT);
 
 }
+
 Download::~Download()
 {
 	assert(downloaders_.empty());
@@ -100,6 +99,7 @@ void Download::SetFileSize(uint64 size)
 	byte b = 0;
 	if(file_->Write(&b, size - 1, 1) <= 0) 
 	{
+		verb.fix << "Can't set file size: " << file_name_ << verb.flush;
 		status_ = ERROR;
 		file_->Close();
 		return;
@@ -111,16 +111,37 @@ void Download::SetFileSize(uint64 size)
 
 bool Download::Create(const DownloadRequest& rq)
 {
-	if(!file_->Open(file_name_, AF_CREATE | AF_READ | AF_WRITE))
+	int fd = open(file_name_.c_str(), O_CREAT | O_RDWR);
+	if(fd < 0) 
 	{
+		status_ = ERROR;
 		verb.bas << "Can't create partial file: " << file_name_ << verb.flush;
+		return false;
+	}
+
+	if(rq.size > 0)
+	{
+		file_size_ = rq.size;
+		char c = 0;
+		if(fchmod(fd, S_IRUSR | S_IWUSR) == -1 || pwrite(fd, &c, 1, rq.size - 1) < 1)
+		{
+			close(fd);
+			status_ = ERROR;
+			verb.bas << "Can't initialize partial file: " << file_name_ << verb.flush;
+			return false;
+		}
+		file_map_->Init(file_size_);
+	}
+	close(fd);
+
+	/*if(!file_->Open(file_name_, AF_CREATE | AF_READ | AF_WRITE))
+	{
 		status_ = ERROR;
 		return false;
 	}
 	
-	//std::cout << rq.size << std::endl;
 	SetFileSize(rq.size);
-	
+*/	
 	sha1_ = rq.sha1;
 	ttr_ = rq.ttr;
 	md5_ = rq.md5;
@@ -139,7 +160,10 @@ void Download::OnFileContent(const byte* buf, uint64 offset, uint64 length, uint
 {
 	MLock lock(mx_file_);
 	if(file_->Write(buf, offset, length) <= 0)
+	{
+		verb.fix << "Can't write file: " << file_name_ << verb.flush;
 		status_ = ERROR;
+	}
 }
 
 void Download::OnTigerTree(const byte* buf, uint64 length)
@@ -164,6 +188,7 @@ bool Download::NeedTigerTree()
 
 void Download::Load()
 {
+/*	
 	if(!file_->Open(file_name_, AF_READ | AF_WRITE))
 	{
 		verb.bas << "Can't open file: " << file_name_ << verb.flush;
@@ -172,7 +197,7 @@ void Download::Load()
 	}
 	
 	file_size_ = file_->Size();
-	
+*/	
 	std::ifstream f(inf_name_.c_str());
 	if(!f.good())
 	{
@@ -193,7 +218,8 @@ void Download::Load()
 		else if(param == "md5") md5_.Decode(value);
 		else if(param == "ed2k") ed2k_.Decode(value);
 		else if(param == "ttr") ttr_.Decode(value);
-		else if(param == "paused") active_ = value != "true";
+		else if(param == "paused") status_ = value != "true" ? STOPPED : PAUSED;
+		else if(param == "priority") priority_ = atoi(value.c_str());
 		else if(param == "name") names_.insert(value);
 		else if(param == "source") AddSource(value);
 		else if(param == "basename") base_name_ = value;
@@ -227,7 +253,8 @@ bool Download::Save()
 	MLock lock(mx_data_);
 	std::ofstream f(inf_name_.c_str());
 	if(!f.good()) return false;
-	if(!active_) f << "paused: true" << std::endl;
+	f << "priority: " << int(priority_);
+	if(status_ == PAUSED) f << "paused: true" << std::endl;
 	if(!sha1_.Empty()) f << "sha1:" << sha1_.Encode() << std::endl;
 	if(!md5_.Empty()) f << "md5:" << md5_.Encode() << std::endl;
 	if(!ttr_.Empty()) f << "ttr:" << ttr_.Encode() << std::endl;
@@ -300,11 +327,6 @@ void Download::ConnectSources()
 	}
 }
 
-bool Download::Active()
-{
-	return active_;
-}
-
 void Download::UpdateDownloaders() 
 {
 	Downloaders::iterator i;
@@ -351,51 +373,23 @@ void Download::UpdateDownloaders()
 
 void Download::Tic()
 {
-	mx_data_.Lock();
-	if(!active_ || status_ == DONE || status_ == ERROR || status_ == CANCELED)
-	{
-		mx_data_.Unlock();
-		return;
-	}
-	mx_data_.Unlock();
-	
-	switch ( status_ ) 
+	switch (status_) 
 	{
 		case TRANSFER: 
 		{
-			//FilePartStatus st = file_map_->Status();
-			//if( st & (FP_EMPTY | FP_ACTIVE | FP_INVALID) ) 
 			if(!file_map_->Complete())
 			{
 				DoSearchRoutines();
 					
 				if(periodSources_.Set() && NeedSources())
 					ConnectSources();
-				/*
-				if( Since(time_sources_) > PERIOD_SOURCES ) 
-				{
-					time_sources_ = time(0);
-					if(NeedSources())
-						ConnectSources();
-				}
-				*/	
+
 				if(periodSave_.Set())
 					Save();
-				/*
-				if(Since(time_save_) > PERIOD_SAVE) 
-				{
-					time_save_ = time(0);
-					Save();
-				}
-*/
+
 				UpdateDownloaders();
 			}
 			
-			/*mx_data_.Lock();
-			if(st & FP_FULL && st != FP_FULL && !tiger_->Empty())
-				dlthread.RequestTigerTreeValidation(this);
-			mx_data_.Unlock();
-		*/
 			if(thread_jobs_ == 0 && file_map_->Validatable())
 				dlthread.RequestTigerTreeValidation(this);
 
@@ -439,6 +433,9 @@ void Download::Tic()
 		case ERROR: break;
 		case DONE: break;
 		case CANCELED: break;
+		case STOPPED: break;
+		case PAUSED: break;
+		case QUEUED: break;
 	}
 	
 }
@@ -468,38 +465,6 @@ bool Download::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 		return true;
 	}
 	return false;
-
-
-/*	if( NeedSources() ) return false;
-	
-	MLock lock(mx_data_);
-	
-	std::map<address4, SourceHost>::iterator i = sources_.begin();
-	
-	while(i != sources_.end() && i->second.guid != guid) i++;
-	
-	if(i != sources_.end()) {
-		if(i->second.downloads < i->second.max_downloads && 
-		  traf_manager.AllowDownload() && 
-		  Downloader::Count() < settings.net.max_downloads &&
-		  NeedSources()) 
-		{
-			verb.adv << "Connected to " << AddrToStr(i->first) << " indirectly. IP: " <<
-					IpToStr(p_askt->GetHostIp()) << verb.flush;
-			i->second.downloads++;
-			Downloader* p = new Downloader(this, i->first, i->second.uri.empty() ? default_uri_ : i->second.uri);
-			p->Assign(p_askt);
-			MLock lock_net(mx_net_);
-			downloaders_.push_back(p);
-			lock.Unlock();
-		}
-		return true; //Handled anyway
-	}
-	else {
-		return false;
-	}
-	
-*/	
 }
 
 
@@ -508,24 +473,6 @@ Download::StatusType Download::Status()
 	return status_;
 }
 
-bool Download::Cancel()
-{
-	if(status_ == MOVE || status_ == HASH) 
-		return false;
-	active_ = false;
-	dlthread.Cancel(this);
-	MLock lock(mx_net_);
-	TerminateAllDownloaders();
-	file_->Close();
-	
-	//std::cout << "removing: " << base_name_ << std::endl;
-	unlink(file_name_.c_str());
-	unlink(inf_name_.c_str());
-	
-	status_ = CANCELED;
-	
-	return true;
-}
 
 void Download::DoSearchRoutines()
 {
@@ -572,7 +519,6 @@ void Download::DoSearchRoutines()
 
 bool Download::NeedSources()
 {
-	//return file_map_->Status() & (FP_EMPTY | FP_INVALID);
 	return file_map_->NeedSources();
 }
 
@@ -593,11 +539,11 @@ void Download::GetInfo(DownloadInfo& info)
 	
 	info.file_name = GetName();
 	info.file_size = file_size_;
-	info.paused = !active_;
 	info.status = status_;
 	info.total_sources = pSources_->Size();
 	info.tiger = !tiger_->Empty();
 	info.sha1 = sha1_;
+	info.priority = priority_;
 	info.ttr = ttr_;
 	info.md5 = md5_;
 	info.ed2k = ed2k_;
@@ -618,9 +564,23 @@ std::string Download::GetName()
 	return names_.empty() ? RelativeName(file_name_) : *names_.begin();
 }
 
-void Download::Resume()
+bool Download::Resume()
 {
-	active_ = true;
+	MLock lock(mx_data_);
+	if(status_ == PAUSED || status_ == STOPPED || status_ == QUEUED)
+	{
+		if(!file_->Open(file_name_, AF_READ | AF_WRITE))
+		{
+			verb.fix << "Can't resume download: can't open file: " << file_name_ << verb.flush;
+			status_ = ERROR;
+			return false;
+		}
+	
+		file_size_ = file_->Size();
+		status_ = TRANSFER;
+		return true;
+	}
+	return false;
 }
 	
 FileMap::Ptr Download::GetFileMap()
@@ -628,18 +588,60 @@ FileMap::Ptr Download::GetFileMap()
 	return file_map_;
 }
 
-void Download::Stop() 
+bool Download::Stop() 
 {
-	if(status_ == TRANSFER && active_)
+	if(status_ == TRANSFER || status_ == ERROR)
 	{
-		mx_data_.Lock();
-		active_ = false;
-		mx_data_.Unlock();
 		mx_net_.Lock();
 		TerminateAllDownloaders();
 		mx_net_.Unlock();
 		StopSearch();
+		dlthread.Cancel(this);
+		file_->Close();
+		return true;
 	}
+
+	return status_ == QUEUED || status_ == STOPPED || status_ == PAUSED;
+}
+
+void Download::SetPaused()
+{
+	MLock lock(mx_data_);
+	if(Stop() && status_ != STOPPED)
+	{
+		status_ = PAUSED;
+		lock.Unlock();
+		Save();
+	}
+}
+
+void Download::SetQueued()
+{
+	MLock lock(mx_data_);
+	if(Stop() && status_ != PAUSED)
+		status_ = QUEUED;
+}
+
+void Download::SetStopped()
+{
+	MLock lock(mx_data_);
+	if(Stop())
+		status_ = STOPPED;
+}
+
+bool Download::SetCanceled()
+{
+	MLock lock(mx_data_);
+	if(Stop())
+	{
+		file_->Close();
+		unlink(file_name_.c_str());
+		unlink(inf_name_.c_str());
+		status_ = CANCELED;
+	
+		return true;
+	}
+	return false;
 }
 
 void Download::TerminateAllDownloaders()
@@ -662,4 +664,14 @@ void Download::AddName(const std::string& str)
 		if(base_name_.empty())
 			base_name_ = str;
 	}
+}
+
+void Download::SetPriority(byte priority)
+{
+	priority_ = priority;
+}
+
+byte Download::Priority()
+{
+	return priority_;
 }

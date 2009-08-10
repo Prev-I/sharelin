@@ -41,8 +41,7 @@ struct DownloadInfo {
 	std::string file_name;
 	uint64 file_size;
 	int avr_in;
-	bool paused;
-	bool moving;
+	byte priority;
 	int total_sources;
 	std::vector<DownloaderInfo> downloaders;
 	int status;
@@ -65,7 +64,7 @@ class Download
 	friend class DTRequestHashValidation;
 	friend class DLThread;
 public:
-	enum StatusType {TRANSFER, HASH, MOVE, DONE, ERROR, CANCELED} status_;
+	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED} status_;
 	enum FileIntegrity {INCOMPLETE, VALID, INVALID} integrity_;
 
 private:
@@ -82,16 +81,16 @@ private:
 	SearchPtr search_;
 	uint64 file_size_;
 	int thread_jobs_;
+	byte priority_;
 	
 	DownloadSources* pSources_;
 	bool active_;
+	bool paused_;
 	std::string base_name_;
 	std::string default_uri_;
 	std::string file_name_;
 	std::string inf_name_;
 	time_t search_timestamp_;
-	time_t time_save_;
-	time_t time_sources_;
 	Period periodSources_;
 	Period periodSave_;
 	GUID search_guid_;
@@ -116,6 +115,7 @@ private:
 	void SetFileSize(uint64 size);
 	bool NeedSources();
 	void StopSearch();
+	bool Stop();
 	
 public:
 	void OnFileContent(const byte* buf, uint64 offset, uint64 length, uint64 total);
@@ -132,13 +132,17 @@ public:
 	void SetHostMaxDownloaders(const address4& addr, uint max);
 	bool Cancel();
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
-	void Stop();
+	void SetStopped();
+	void SetPaused();
+	void SetQueued();
+	bool SetCanceled();
+	bool Resume();
 	bool Save();
 	void Load();
-	void Resume();
-	bool Active();
 	StatusType Status();
 	bool Create(const DownloadRequest& rq);
+	void SetPriority(byte priority);
+	byte Priority();
 
 };
 

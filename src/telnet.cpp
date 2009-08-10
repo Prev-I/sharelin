@@ -103,7 +103,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 			SendString("Please add DN parameter to start search\r\n");
 	}
 	else if (cmd == ui::key_del) {
-		if(rq.Has(ui::key_dl) && download_manager.CancelDownload(rq.GetInt(ui::key_dl))) 
+		if(rq.Has(ui::key_dl) && download_manager.Cancel(rq.GetInt(ui::key_dl))) 
 			SendString("Download removed\r\n");
 		else
 			SendString("Can't remove download\r\n");

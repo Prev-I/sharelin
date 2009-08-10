@@ -22,39 +22,47 @@
 #include "types.h"
 #include <vector>
 #include "download.h"
+#include <map>
 
 class DownloadRequest;
 
 class DownloadManager {
-	typedef std::map<ID, Download*> Downloads;
-	Mutex mx;
-	Mutex mx_recently;
-	Downloads downloads;
-	
 public:
 	std::vector<ID> GetIds();
-	template <typename Iterator>
-	void DumpIDs(Iterator i)
-	{
-		MLock lock(mx);
-		for(Downloads::iterator ii = downloads.begin(); ii != downloads.end(); ++ii)
-			*i = ii->first;
-	}
 	bool GetDownloadInfo(ID id, DownloadInfo& info);
 	uint CreateDownload(DownloadRequest rq);
 	void AddDownloadName(uint id, const std::string name);
 	void Tic();
 	DownloadManager();
 	void RequestPush(const GUID& guid, const address4& addr);
-	bool CancelDownload(uint id);
+	bool Cancel(uint id);
 	void Shutdown();
-	bool StopDownload(ID id);
-	bool StartDownload(ID id);
+	bool Pause(ID id);
+	bool Resume(ID id);
+	bool SetPriority(ID id, byte priority);
 	void Start();
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	int CountDownloads();
 	int CountDownloaders();
+
+private:
+	typedef std::vector<Download*> DownloadQueue;
+	typedef std::map<ID, Download*> DownloadsType;
+
+	void RearrangeDownloads();
+
+	Mutex mx_;
+	DownloadsType downloads_;
+	DownloadQueue dlqueue_;
 	
+public:
+	template <typename Iterator>
+	void DumpIDs(Iterator i)
+	{
+		MLock lock(mx_);
+		for(DownloadsType::iterator ii = downloads_.begin(); ii != downloads_.end(); ++ii)
+			*i = ii->first;
+	}
 };
 
 #endif //DOWNLOADMANAGER_H

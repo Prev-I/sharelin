@@ -122,6 +122,7 @@ namespace ui
 	const std::string key_order = 		"order";
 	const std::string key_extensions = 	"extensions";
 	const std::string key_media = 		"media";
+	const std::string key_priority = 	"priority";
 
 
 	struct bad_command{};

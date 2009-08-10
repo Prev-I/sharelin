@@ -43,49 +43,87 @@ struct IDStruct
 	bool partial;
 };
 
+bool CompareDownloads(Download* p1, Download* p2)
+{
+	const Download::StatusType s1 = p1->Status();
+	const Download::StatusType s2 = p2->Status();
+
+	if(s1 == Download::DONE || s1 == Download::ERROR || s1 == Download::CANCELED || s1 == Download::MOVE || s1 == Download::HASH)
+		return true;
+	if((s1 == Download::TRANSFER || s1 == Download::QUEUED) && (s2 == Download::TRANSFER || s2 == Download::QUEUED))
+		return p1->Priority() >= p2->Priority();
+	if(s1 == Download::QUEUED && s2 == Download::PAUSED)
+		return true;
+
+	return false;
+}
+
 DownloadManager::DownloadManager()
 {
 }
 
+void DownloadManager::RearrangeDownloads()
+{
+	std::stable_sort(dlqueue_.begin(), dlqueue_.end(), CompareDownloads);
+
+	uint max_active = 2;
+	for(size_t i = 0; i < dlqueue_.size(); ++i)
+	{
+		Download::StatusType st = dlqueue_[i]->Status();
+		if(i < max_active)
+		{
+			if(st == Download::QUEUED)
+				dlqueue_[i]->Resume();
+		}
+		else
+		{
+			if(st == Download::TRANSFER)
+				dlqueue_[i]->SetQueued();
+		}
+	}
+}
+
 int DownloadManager::CountDownloads()
 {
-	MLock lock(mx);
-	return downloads.size();
+	MLock lock(mx_);
+	return downloads_.size();
 }
 
 int DownloadManager::CountDownloaders()
 {
-	MLock lock(mx);
 	return Downloader::Count();
 }
 
 std::vector<ID> DownloadManager::GetIds()
 {
 	std::vector<ID> ids;
-	MLock lock(mx);
-	for(std::map<ID, Download*>::iterator i = downloads.begin(); i != downloads.end(); ++i)
+	MLock lock(mx_);
+	for(DownloadsType::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 		ids.push_back(i->first);
 	return ids;
 }
+
 bool DownloadManager::GetDownloadInfo(ID id, DownloadInfo& info)
 {
-	MLock lock(mx);
-	Downloads::iterator i = downloads.find(id);
-	if(i != downloads.end())
+	MLock lock(mx_);
+	DownloadsType::iterator i = downloads_.find(id);
+	if(i != downloads_.end())
 		i->second->GetInfo(info);
-	return i != downloads.end();
+	return i != downloads_.end();
 }
 
 uint DownloadManager::CreateDownload(DownloadRequest rq)
 {
+	const byte defaultPriority = 2;
+
 	if(!rq.bp.Empty()) 
 		Hashes::DecomposeBP(rq.bp, rq.sha1, rq.ttr);
 
 	if( rq.sha1.Empty() && rq.md5.Empty() && rq.ttr.Empty() && rq.ed2k.Empty() )
 		return INVALID_ID;
 
-	MLock lock (mx);
-	for(Downloads::iterator i = downloads.begin(); i != downloads.end(); ++i)
+	MLock lock (mx_);
+	for(DownloadsType::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
 		DownloadInfo info;
 		i->second->GetInfo(info);
@@ -111,27 +149,35 @@ uint DownloadManager::CreateDownload(DownloadRequest rq)
 	if(!p->Create(rq)) 
 	{
 		delete p;
-		return false;
+		return INVALID_ID;
 	}
 
 	ID id = GenID();
-	downloads[id] = p;
+	downloads_[id] = p;
+	dlqueue_.push_back(p);
+	p->SetQueued();
+	p->SetPriority(defaultPriority);
+	RearrangeDownloads();
 	
 	return id;
 }
 
-bool DownloadManager::CancelDownload(uint id)
+bool DownloadManager::Cancel(uint id)
 {
-	MLock lock(mx);
-	if(downloads.find(id) == downloads.end()) return false;
-	Download* p = downloads[id];
-	if(p->Cancel()) {
-		delete p;
-		downloads.erase(id);
-		return true;
-	}
-	else
+	MLock lock(mx_);
+	if(downloads_.find(id) == downloads_.end()) 
 		return false;
+
+	Download* p = downloads_[id];
+	p->SetCanceled();
+	downloads_.erase(id);
+	for(size_t i = 0; i < dlqueue_.size(); ++i)
+	       if(dlqueue_[i] == p)
+	       {
+			dlqueue_.erase(dlqueue_.begin() + i);
+			break;
+	       }		
+	return true;
 }
 
 void DownloadManager::Start()
@@ -145,66 +191,109 @@ void DownloadManager::Start()
 	{
 		Download* p = new Download(GetFileName(*i));
 		p->Load();
-		downloads[GenID()] = p;
+		if(p->Status() != Download::PAUSED)
+			p->SetQueued();
+		downloads_[GenID()] = p;
+		dlqueue_.push_back(p);
 	
 	}	
-	verb.bas << ToString(downloads.size()) << " download(s) created." << verb.flush;
+	RearrangeDownloads();
+	verb.bas << ToString(downloads_.size()) << " download(s) created." << verb.flush;
 		
 }
 
-bool DownloadManager::StopDownload(ID id)
+bool DownloadManager::Pause(ID id)
 {
-	MLock lock(mx);
-	if(downloads.find(id) == downloads.end()) return false;
-	downloads[id]->Stop();
-	downloads[id]->Save();
+	MLock lock(mx_);
+
+	if(downloads_.find(id) == downloads_.end()) 
+		return false;
+
+	downloads_[id]->SetPaused();
+	RearrangeDownloads();
+
 	return true;
 }
 
-bool DownloadManager::StartDownload(ID id)
+bool DownloadManager::Resume(ID id)
 {
-	MLock lock(mx);
-	if(downloads.find(id) == downloads.end()) return false;
-	downloads[id]->Resume();
+	MLock lock(mx_);
+
+	if(downloads_.find(id) == downloads_.end()) 
+		return false;
+
+	downloads_[id]->Resume();
+	RearrangeDownloads();
+
 	return true;
 }
 
 void DownloadManager::Shutdown()
 {
-	MLock lock(mx);
-	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end(); i++) {
+	MLock lock(mx_);
+	for(DownloadsType::iterator i = downloads_.begin(); i != downloads_.end(); ++i) 
+	{
 		i->second->Save();
-		i->second->Stop();
+		i->second->SetStopped();
 	}
-	
 }
 
 void DownloadManager::Tic()
 {
-	MLock lock(mx);
-	for(std::map<uint, Download*>::iterator i = downloads.begin(); i != downloads.end();) {
-		i->second->Tic();
-		switch(i->second->Status()) 
+	MLock lock(mx_);
+
+	for(size_t i = 0; i < dlqueue_.size();)
+	{
+		Download* p = dlqueue_[i];
+
+		p->Tic();
+
+		const Download::StatusType st = p->Status();
+		
+		if(st == Download::QUEUED || st == Download::STOPPED || st == Download::PAUSED)
+			break;
+
+		switch(st) 
 		{
 			case Download::DONE: 
 			{
 				DownloadInfo inf;
-				i->second->GetInfo(inf);
+				p->GetInfo(inf);
 				statisticsManager.AddDownloaded(inf.file_name, FileSize(settings.general.complete_folder + "/" + inf.file_name));
 			}
 			case Download::ERROR: 
+				p->SetStopped();
 			case Download::CANCELED:
 			{
-				std::map<uint, Download*>::iterator it_next = i;
-				it_next++;
-				delete i->second;
-				downloads.erase(i->first);
-				i = it_next;
+				for(DownloadsType::iterator iMap = downloads_.begin(); iMap != downloads_.end(); ++iMap)
+					if(iMap->second == p)
+					{
+						downloads_.erase(iMap);
+						break;
+					}
+
+				dlqueue_.erase(dlqueue_.begin() + i);
+				delete p;
+
+				RearrangeDownloads();
 				break;
 			}
 			default: ++i;
 		}
 	}
+}
+
+bool DownloadManager::SetPriority(ID id, byte priority)
+{
+	MLock lock(mx_);
+	DownloadsType::iterator i = downloads_.find(id);
+	if(i != downloads_.end())
+	{
+		i->second->SetPriority(priority);
+		RearrangeDownloads();
+	}
+
+	return i != downloads_.end();
 }
 
 void DownloadManager::RequestPush(const GUID& guid, const address4& addr)
@@ -226,11 +315,12 @@ void DownloadManager::RequestPush(const GUID& guid, const address4& addr)
 bool DownloadManager::HandleGIV(const GUID& guid, AsyncSocket* p_askt)
 {
 	//returns true if GIV handled
-	MLock lock(mx);
+	MLock lock(mx_);
 	
-	std::map<uint, Download*>::iterator i = downloads.begin();
-	while(i != downloads.end() && !i->second->HandleGIV(guid, p_askt)) ++i;
+	DownloadsType::iterator i = downloads_.begin();
+	while(i != downloads_.end() && !i->second->HandleGIV(guid, p_askt)) 
+		++i;
 	
-	return i != downloads.end();
+	return i != downloads_.end();
 }
 

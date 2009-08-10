@@ -7,7 +7,7 @@
 	#else
 		<div align = center><a href = "/dl?expand=yes">expand</a></div>
 	#endif
-		
+	<form method=POST action="/dl">	
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 	#fancy dark
 	<tr bgcolor = "#FFFFFF">
@@ -22,9 +22,15 @@
 		
 		<td width=10></td>
 		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
+		
 		<td width=10></td>
-	
 		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
+
+		<td width=10></td>
+		<td align=center><b>Status</b></td>
+
+		<td width=10></td>
+		<td align=center><b>Priority</b></td>
 
 	</tr>
 
@@ -33,13 +39,16 @@
 			#fancy dark
 		#endif
 		<tr bgcolor = "$FANCY">
-			<td>
-				<a href="/dl?del=$download_id"><img border = 0 title="Remove download" src=/webui/default/img/delete16.png></a>	&nbsp;&nbsp;
+			<td valign = middle>
+			<nobr>
+				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
+				<a href="/dl?del=$download_id"><img border = 0 title="Remove download" src=/webui/default/img/delete16.png></a>&nbsp;&nbsp;
 				#if $dl_paused
 					<a href="/dl?resume=$download_id"><img border = 0 title="Resume download" src=/webui/default/img/resume16.png></a>
 				#else
 					<a href="/dl?stop=$download_id"><img border = 0 title="Pause download" src=/webui/default/img/stop16.png></a>
 				#endif
+			</nobr>
 			</td>
 		
 			<td align = left><a href = "/dl?info=$download_id">$download_name</a></td>
@@ -51,20 +60,78 @@
 			<td align=right><b>$progress</b></td>
 			<td width=10></td>
 
-			<td align=right>$download_rate</td>
+			<td align=right>
+#if $status = transfer
+			$download_rate
+#endif
+#if $status = queued
+			queued
+#endif
+			</td>
 			<td width=10></td>
 
 			<td align=right>$active_sources  ($sources)</td>
+			<td width=10></td>
+
+			<td align=center>$status</td>
+			<td width=10></td>
+
+			<td align=center>
+#if $priority = 0
+			<b>L</b>
+#else
+			<a href="/dl?id=$download_id&priority=0">L</a>
+#endif
+			&nbsp;
+#if $priority = 1
+			<b>B</b>
+#else
+			<a href="/dl?id=$download_id&priority=1">B</a>
+#endif
+			&nbsp;
+#if $priority = 2
+			<b>N</b>
+#else
+			<a href="/dl?id=$download_id&priority=2">N</a>
+#endif
+			&nbsp;
+#if $priority = 3
+			<b>A</b>
+#else
+			<a href="/dl?id=$download_id&priority=3">A</a>
+#endif
+			&nbsp;
+#if $priority = 4
+			<b>H</b>
+#else
+			<a href="/dl?id=$download_id&priority=4">H</a>
+#endif
+			</td>
+			<td width=10></td>
 		</tr>
 
 		#if $downloaders
 			<tr>
 				<td></td>
-				<td>$downloaders</td>
+				<td colspan=11>$downloaders</td>
 			</tr>
 		#endif
 	#endfor
 	</table>
+	<br><br>
+	<select name="selected" class="texta" onchange='this.form.submit()'>
+		<option value="nothing">Apply to selected</option>
+		<option value="pause">Pause</option>
+		<option value="resume">Resume</option>
+		<option value="remove">Remove</option>
+		<option value="priorityl">Priority: LOW</option>
+		<option value="priorityb">Priority: BELOW LOW</option>
+		<option value="priorityn">Priority: NORMAL</option>
+		<option value="prioritya">Priority: ABOVE</option>
+		<option value="priorityh">Priority: HIGH</option>
+																						</select>
+																																
+	</form>
 	<br>
 #endif
 

@@ -66,10 +66,6 @@ template <typename T> std::string ToString(const T& t) {
 	return s.str();
 }
 
-template <typename T> std::string Min(const T& t1, const T& t2) {
-	return t1 < t2 ? t1 : t2;
-}
-
 std::string BinToHex(const byte* buf, int len);
 int HexToBin(const std::string& hex, byte* p);
 std::string ToUpper(const std::string& s);

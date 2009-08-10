@@ -117,6 +117,7 @@ std::string FileType(const std::string& name);
 std::string FormatPage(const std::string& content = "", const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatPage(const Template& tpl, const std::string& menu_item = "", const std::string& body = ""); 
 std::string FormatStatus(const std::string& text);
+void OnSelectedDownloads(const ui::Command& cmd);
 
 void InitDefaults()
 {
@@ -253,6 +254,59 @@ void UpdateStyle()
 	Template::SetRootDir("webui/" + style);
 }
 
+void OnSelectedDownloads(const ui::Command& cmd)
+{
+	enum SCom {UNKNOWN, REMOVE, PAUSE, RESUME, PLOW, PBELOW, PNORMAL, PABOVE, PHIGH} scom;
+	scom = UNKNOWN;
+	
+	const std::string selstr = cmd.GetString("selected");
+	if(selstr == "remove")
+		scom = REMOVE;
+	else if(selstr == "pause")
+		scom = PAUSE;
+	else if(selstr == "resume")
+		scom = RESUME;
+	else if(selstr == "priorityl")
+		scom = PLOW;
+	else if(selstr == "priorityb")
+		scom = PBELOW;
+	else if(selstr == "priorityn")
+		scom = PNORMAL;
+	else if(selstr == "prioritya")
+		scom = PABOVE;
+	else if(selstr == "priorityh")
+		scom = PHIGH;
+
+	if(scom == UNKNOWN)
+		return;
+
+	typedef std::vector<ID> IDVec;
+	IDVec ids;
+	download_manager.DumpIDs(std::back_inserter(ids));
+
+	for(IDVec::iterator i = ids.begin(); i != ids.end(); ++i)
+	{
+		const ID id = *i;
+		std::string selid("sel");
+		selid.append(ToString(id));
+		if(!cmd.Has(selid))
+			continue;
+
+		switch (scom)
+		{
+			case REMOVE: download_manager.Cancel(id); break;
+			case RESUME: download_manager.Resume(id); break;
+			case PAUSE: download_manager.Pause(id); break;
+			case PLOW: download_manager.SetPriority(id, 0); break;
+			case PBELOW: download_manager.SetPriority(id, 1); break;
+			case PNORMAL: download_manager.SetPriority(id, 2); break;
+			case PABOVE: download_manager.SetPriority(id, 3); break;
+			case PHIGH: download_manager.SetPriority(id, 4); break;
+			default: continue;
+		}
+	}
+}
+
 std::string OnCommand(const std::string& scommand)
 {
 	//if(scommand.empty()) return GetTemplate("index.tpl"); //frame page
@@ -305,21 +359,27 @@ std::string OnCommand(const std::string& scommand)
 			return FormatStatus("New download created. ID: " + ToString(id));
 		}
 			
+		if(request.Has(ui::key_priority) && request.Has(ui::key_id))
+			download_manager.SetPriority(request.GetID(ui::key_id), request.GetUInt(ui::key_priority));
+
 		if(request.Has(ui::key_stop)) 
-			if(!download_manager.StopDownload(request.GetInt(ui::key_stop)))
+			if(!download_manager.Pause(request.GetInt(ui::key_stop)))
 				return FormatStatus("Can't pause download: " + ToString(request.GetInt(ui::key_stop)));
 		
 		if(request.Has(ui::key_resume)) 
-			if(!download_manager.StartDownload(request.GetInt(ui::key_resume)))
+			if(!download_manager.Resume(request.GetInt(ui::key_resume)))
 				return FormatStatus("Can't start download: " + ToString(request.GetInt(ui::key_resume)));
 		
 		if(request.Has(ui::key_info)) 
 			return FormatPage(HtmlDownloadInfo(request.GetInt(ui::key_info)) + "<br>" + HtmlDownloads(), "downloads");
 		
 		if(request.Has(ui::key_del)) 
-			if(!download_manager.CancelDownload(request.GetInt(ui::key_del))) 
+			if(!download_manager.Cancel(request.GetInt(ui::key_del))) 
 				return FormatStatus("Can't remove download");
 			
+		if(request.Has("selected"))
+			OnSelectedDownloads(request);
+
 		if(!status_only) 
 		{
 			if(request.Has(ui::key_expand))
@@ -520,8 +580,21 @@ std::string HtmlDownloads()
 		tpl.Add("active_sources", inf.downloaders.size());
 		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
 		tpl.Add("download_id", ids[i]);
-		tpl.Add("dl_paused", inf.paused);
+		tpl.Add("priority", int(inf.priority));
+		tpl.Add("dl_paused", inf.status == Download::PAUSED);
 		tpl.Add("expanded_download", prefGeneral.Get(wui::showDownloaders));
+		switch(inf.status)
+		{
+			case Download::TRANSFER: tpl.Add("status", "transfer"); break;
+			case Download::HASH: tpl.Add("status", "hash"); break;
+			case Download::MOVE: tpl.Add("status", "move"); break;
+			case Download::DONE: tpl.Add("status", "done"); break;
+			case Download::PAUSED: tpl.Add("status", "paused"); break;
+			case Download::QUEUED: tpl.Add("status", "queued"); break;
+			case Download::STOPPED: tpl.Add("status", "stopped"); break;
+			case Download::ERROR: tpl.Add("status", "error"); break;
+			case Download::CANCELED: tpl.Add("status", "canceled"); break;
+		} 
 		
 		tpl_dlr.ClearValues();
 		if(ToLower(prefGeneral.Get(wui::showDownloaders)) == "yes") {
