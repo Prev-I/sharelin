@@ -177,6 +177,14 @@
 	
 	<tr>
 		<td>
+			Max concurrent downloaded files
+		</td>
+		<td>
+<INPUT type="text" value = "$maxfiles" class="texta" name="maxconcurrentfiles" size="15" maxlen="50">
+		</td>
+	</tr>
+	<tr>
+		<td>
 			Max concurrent downloads
 		</td>
 		<td>

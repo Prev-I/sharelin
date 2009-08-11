@@ -238,12 +238,14 @@ std::string ApplySettings(const ui::Command& rq)
 	settings.net.max_bw_out = st.net.max_bw_out;
 	settings.net.max_uploads = st.net.max_uploads;
 	settings.net.max_downloads = st.net.max_downloads;
+	settings.net.max_files = st.net.max_files;
 	settings.net.queue_size = st.net.queue_size;
 	settings.net.uploads_per_host = st.net.uploads_per_host;
 	settings.net.remote_ui_ranges = st.net.remote_ui_ranges;
 	settings.lib.hash_rate = st.lib.hash_rate;
 	settings.webui.style = st.webui.style;
 	UpdateStyle();
+	download_manager.OnSettingsUpdated();
 	
 	return FormatStatus(out);
 }
@@ -778,6 +780,7 @@ std::string HtmlSettings()
 	tpl.Add("maxuploads", settings.net.max_uploads);
 	tpl.Add("queuesize", settings.net.queue_size);
 	tpl.Add("maxdownloads", settings.net.max_downloads);
+	tpl.Add("maxfiles", settings.net.max_files);
 	tpl.Add("hashrate", settings.lib.hash_rate);
 	
 	return tpl.Get();

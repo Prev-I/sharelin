@@ -30,7 +30,7 @@
 		<td align=center><b>Status</b></td>
 
 		<td width=10></td>
-		<td align=center><b>Priority</b></td>
+		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
 
 	</tr>
 
@@ -66,6 +66,9 @@
 #endif
 #if $status = queued
 			queued
+#endif
+#if $status = paused
+			paused
 #endif
 			</td>
 			<td width=10></td>

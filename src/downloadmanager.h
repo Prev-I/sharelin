@@ -44,6 +44,7 @@ public:
 	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
 	int CountDownloads();
 	int CountDownloaders();
+	void OnSettingsUpdated();
 
 private:
 	typedef std::vector<Download*> DownloadQueue;

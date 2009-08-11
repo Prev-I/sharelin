@@ -36,6 +36,7 @@ const std::string listen_port = 		"ListenPort";
 const std::string listen_ip = 		"ListenIP";
 const std::string max_uploads = 		"MaxUploads";
 const std::string max_downloads = 		"MaxDownloads";
+const std::string max_files = 			"MaxConcurrentFiles";
 const std::string direct_able = 		"DirectAble";
 const std::string share = 			"Share";
 const std::string telnet_port = 		"TelnetPort";
@@ -73,6 +74,7 @@ struct Settings{
 		int webui_allowed;
 		int max_uploads;
 		int max_downloads;
+		int max_files;
 		uint queue_size;
 		int poll_min;
 		int poll_max;

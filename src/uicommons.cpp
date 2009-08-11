@@ -71,6 +71,7 @@ struct DLSortInfo
 		size = inf.file_size;
 		sources = inf.downloaders.size();
 		rate = inf.avr_in;
+		priority = inf.priority;
 	}
 
 	ID id;
@@ -79,6 +80,7 @@ struct DLSortInfo
 	uint64 size;
 	uint sources;
 	uint rate;
+	byte priority;
 
 };
 
@@ -173,6 +175,8 @@ ui::IDList ui::GetOrderedDownloadsIDs(const SortOptions& sopt)
 		std::sort(v.begin(), v.end(), boost::bind(std::less<uint>(), boost::bind(&DLSortInfo::sources, _1), boost::bind(&DLSortInfo::sources, _2)));
 	else if(ToLower(sopt.sortby) == "name") 
 		std::sort(v.begin(), v.end(), boost::bind(std::less<std::string>(), boost::bind(&DLSortInfo::name, _1), boost::bind(&DLSortInfo::name, _2)));
+	else if(ToLower(sopt.sortby) == "priority") 
+		std::sort(v.begin(), v.end(), boost::bind(std::less<byte>(), boost::bind(&DLSortInfo::priority, _1), boost::bind(&DLSortInfo::priority, _2)));
 
 	std::transform(v.begin(), v.end(), std::back_inserter(ids), boost::bind(&DLSortInfo::id, _1));
 

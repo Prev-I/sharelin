@@ -50,10 +50,12 @@ bool CompareDownloads(Download* p1, Download* p2)
 
 	if(s1 == Download::DONE || s1 == Download::ERROR || s1 == Download::CANCELED || s1 == Download::MOVE || s1 == Download::HASH)
 		return true;
-	if((s1 == Download::TRANSFER || s1 == Download::QUEUED) && (s2 == Download::TRANSFER || s2 == Download::QUEUED))
-		return p1->Priority() >= p2->Priority();
-	if(s1 == Download::QUEUED && s2 == Download::PAUSED)
+
+	if(s1 == Download::TRANSFER && (s2 == Download::TRANSFER || s2 == Download::QUEUED) && p1->Priority() >= p2->Priority())
 		return true;
+
+	if((s1 == Download::TRANSFER || s1 == Download::QUEUED) && (s2 == Download::TRANSFER || s2 == Download::QUEUED))
+		return p1->Priority() > p2->Priority();
 
 	return false;
 }
@@ -66,21 +68,24 @@ void DownloadManager::RearrangeDownloads()
 {
 	std::stable_sort(dlqueue_.begin(), dlqueue_.end(), CompareDownloads);
 
-	uint max_active = 2;
+	uint activeCount = settings.net.max_files;
 	for(size_t i = 0; i < dlqueue_.size(); ++i)
 	{
 		Download::StatusType st = dlqueue_[i]->Status();
-		if(i < max_active)
+		if(activeCount && st == Download::QUEUED)
 		{
-			if(st == Download::QUEUED)
-				dlqueue_[i]->Resume();
+			dlqueue_[i]->Resume();
+			--activeCount;
 		}
-		else
-		{
-			if(st == Download::TRANSFER)
-				dlqueue_[i]->SetQueued();
-		}
-	}
+		else if (activeCount == 0 && st == Download::TRANSFER)
+			dlqueue_[i]->SetQueued();
+	}	
+}
+
+void DownloadManager::OnSettingsUpdated()
+{
+	MLock lock(mx_);
+	RearrangeDownloads();
 }
 
 int DownloadManager::CountDownloads()

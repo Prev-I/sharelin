@@ -102,7 +102,6 @@ void TigerTree::Init(uint64 fileSize, uint maxDepth)
 		blockSize_ *= 2;
 		totalBlocks_ = totalBlocks_ % 2 ? (totalBlocks_ + 1) / 2 : totalBlocks_ / 2;
 	}
-	std::cout << "MINIMAL RANGE: " << blockSize_ << std::endl;
 
 	uint nodes = 0;
 	for(uint i = 1, j = 1; i <= depth; ++i, j *= 2) 

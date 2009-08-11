@@ -220,6 +220,7 @@ void Download::Load()
 		else if(param == "ttr") ttr_.Decode(value);
 		else if(param == "paused") status_ = value != "true" ? STOPPED : PAUSED;
 		else if(param == "priority") priority_ = atoi(value.c_str());
+		else if(param == "size") file_size_ = atoll(value.c_str());
 		else if(param == "name") names_.insert(value);
 		else if(param == "source") AddSource(value);
 		else if(param == "basename") base_name_ = value;
@@ -253,7 +254,8 @@ bool Download::Save()
 	MLock lock(mx_data_);
 	std::ofstream f(inf_name_.c_str());
 	if(!f.good()) return false;
-	f << "priority: " << int(priority_);
+	f << "priority:" << int(priority_) << std::endl;
+	f << "size:" << file_size_ << std::endl;
 	if(status_ == PAUSED) f << "paused: true" << std::endl;
 	if(!sha1_.Empty()) f << "sha1:" << sha1_.Encode() << std::endl;
 	if(!md5_.Empty()) f << "md5:" << md5_.Encode() << std::endl;

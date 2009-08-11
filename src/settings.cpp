@@ -41,6 +41,7 @@ Settings::Settings()
 	net.listen_ip = 		0;
 	net.max_uploads = 		6;
 	net.max_downloads = 	50;
+	net.max_files = 50;
 	net.webui_port =		0; //off if 0
 	net.telnet_port =		0; //off if 0
 	net.webui_allowed = 	0;
@@ -71,6 +72,7 @@ void Settings::Save(const std::string& fname)
 	f << opt::listen_ip << " = " << IpToStr(net.listen_ip) << std::endl;
 	f << opt::max_uploads << " = " << net.max_uploads << std::endl;
 	f << opt::max_downloads << " = " << net.max_downloads << std::endl;
+	f << opt::max_files << " = " << net.max_files << std::endl;
 	f << opt::direct_able << " = " << net.direct_able << std::endl;
 	f << opt::hash_rate << " = " << lib.hash_rate << std::endl;
 	f << opt::complete << " = " << general.complete_folder << std::endl;
@@ -179,6 +181,7 @@ void Settings::Set(std::string pr, std::string vl)
 	else if( pr == ToLower(opt::queue_size) ) net.queue_size = uint_val(vl);
 	else if( pr == ToLower(opt::max_uploads) ) net.max_uploads = uint_val(vl);
 	else if( pr == ToLower(opt::max_downloads) ) net.max_downloads = uint_val(vl);
+	else if( pr == ToLower(opt::max_files) ) net.max_files = uint_val(vl);
 	else if( pr == ToLower(opt::direct_able) ) net.direct_able = uint_val(vl);
 	else if( pr == ToLower(opt::uploads_per_host) ) net.uploads_per_host = uint_val(vl);
 	else if( pr == ToLower(opt::user_name) ) general.user_name = vl;
