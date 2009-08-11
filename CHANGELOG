@@ -1,3 +1,18 @@
+0.1.5
+	(dl) New downloading mechanism. File ranges handling improved. Validatable chunks are obtained faster.
+	(dl) Download priorities: (L)ow, (B)elow normal, (N)ormal, (A)bove normal, (H)igh
+	(net) GWebCache discovery services. Kudos to Brov for the initial version of discovery.
+	(webui) Endless search mode.
+	(webui) Columns sorting in several sections
+	(webui) Tooltips for some items 
+	(webui) File deletion confirmation dialog
+	(webui) Search results refresh link
+	(webui) Media types in search criteria in webui
+	(webui) Connection test link in settings page
+	(bugfix) Download name changing
+	(bugfix) Pushing sources
+	(bugfix) Search results overgrowth
+
 0.1.4
 	Shared files view in webui
 	Better signal handling. Hubcache won't be corrupded after SIGINT.

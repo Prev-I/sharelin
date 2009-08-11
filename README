@@ -45,6 +45,13 @@
 5.3 Web UI
 	To enable Web UI add some allowed ip ranges (see RemoteRanges 
 	option) and specify web UI port (see WebUIPort) option.
+5.3.1 The endless search
+	Usual search automatically finishes after a certain number of 
+	results found or the time ends. The endless search doesn't stop
+	under these conditions, but it becomes less active and never finishes
+	unless it is stopped manually. It is useful for searching for the
+	rare files, but should not be used if usual search gives
+	sufficient results.
 
 5.4 Telnet
 	To enable telnet support add some allowed ip ranges (see 

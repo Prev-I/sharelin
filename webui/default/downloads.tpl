@@ -80,35 +80,45 @@
 			<td width=10></td>
 
 			<td align=center>
+			<span title = "Low">
 #if $priority = 0
 			<b>L</b>
 #else
 			<a href="/dl?id=$download_id&priority=0">L</a>
 #endif
+			</span>
 			&nbsp;
+			<span title = "Below normal">
 #if $priority = 1
 			<b>B</b>
 #else
 			<a href="/dl?id=$download_id&priority=1">B</a>
 #endif
+			</span>
 			&nbsp;
+			<span title = "Normal">
 #if $priority = 2
 			<b>N</b>
 #else
 			<a href="/dl?id=$download_id&priority=2">N</a>
 #endif
+			</span>
 			&nbsp;
+			<span title = "Above normal">
 #if $priority = 3
 			<b>A</b>
 #else
 			<a href="/dl?id=$download_id&priority=3">A</a>
 #endif
+			</span>
 			&nbsp;
+			<span title = "High">
 #if $priority = 4
 			<b>H</b>
 #else
 			<a href="/dl?id=$download_id&priority=4">H</a>
 #endif
+			</span>
 			</td>
 			<td width=10></td>
 		</tr>
@@ -128,9 +138,9 @@
 		<option value="resume">Resume</option>
 		<option value="remove">Remove</option>
 		<option value="priorityl">Priority: LOW</option>
-		<option value="priorityb">Priority: BELOW LOW</option>
+		<option value="priorityb">Priority: BELOW NORMAL</option>
 		<option value="priorityn">Priority: NORMAL</option>
-		<option value="prioritya">Priority: ABOVE</option>
+		<option value="prioritya">Priority: ABOVE NORMAL</option>
 		<option value="priorityh">Priority: HIGH</option>
 																						</select>
 																																

@@ -56,7 +56,7 @@ width = $chunk_size%></td>
 </tr>
 </table>
 <br><br>
-<div align = center><b>Fragmentation</b><br>(number of parts followed by percent of file space)</div>
+<div align = center><b>Fragmentation</b><br>(number of fragments followed by percent of file space)</div>
 <table align = center width = 50% cellspacing = 0 cellpadding=0><tr><td>
 Valid: $parts_valid  ($parts_valid_p%)<br>
 <table width = $parts_valid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#0000FF"></td> </tr></table>
