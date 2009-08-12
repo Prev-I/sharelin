@@ -27,6 +27,7 @@
 #include <set>
 #include <vector>
 #include <assert.h>
+#include <queue>
 #include "thread.h"
 #include <boost/shared_ptr.hpp>
 
@@ -89,6 +90,8 @@ public:
 	bool Validatable();
 	bool NeedSources();
 private:
+	typedef std::queue<Part> PartsQueue;
+	void ClearActiveCache();
 	void SetRange(uint64 first, uint64 last, FilePartStatus st);
 	FilePartStatus RangeInfo(uint64 fb, uint64 lb);
 	PartList::iterator FindRange(uint64 offset);
@@ -96,6 +99,7 @@ private:
 	void UpdateFlags();
 	void UpdateFlags(const Part& part);
 
+	PartsQueue activeCache_;
 	PartList parts_;
 	uint64 versize_;
 	Mutex mx_;

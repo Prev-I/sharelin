@@ -183,8 +183,20 @@ void FileMap::SetPresent(uint64 offset, uint64 length, bool present)
 	if(!present)
 	{
 		ASSERT(RangeInfo(offset, offset + length - 1) == FP_ACTIVE);
+		activeCache_.push(Part(offset, offset + length - 1, FP_ACTIVE));
 	}
-	SetRange(offset, offset + length - 1, present ? FP_FULL : FP_EMPTY);
+	else 
+		SetRange(offset, offset + length - 1, present ? FP_FULL : FP_EMPTY);
+}
+
+void FileMap::ClearActiveCache()
+{
+	while(!activeCache_.empty())
+	{
+		const Part pr = activeCache_.front();
+		SetRange(pr.first_byte, pr.last_byte, FP_EMPTY);
+		activeCache_.pop();
+	}
 }
 
 void FileMap::Print()
@@ -208,6 +220,7 @@ void FileMap::Print()
 bool FileMap::AllowEmptyPart(uint64 offset, uint64 length)
 {
 	MLock lock(mx_);
+	ClearActiveCache();
 	//std::cout << "AllowEmptyPart: " << offset << "-" << offset + length - 1 << std::endl;
 	//Show(parts_);
 	FileRange range(offset, offset + length - 1);
@@ -235,6 +248,7 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, co
 		return GetEmptyPart(offset, length, max_length);
 	
 	MLock lock(mx_);
+	ClearActiveCache();
 	//std::cout << "GetEmptyPart(ranges): ";
 	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
 	{
@@ -272,6 +286,20 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 	//Show(parts_);
 	assert(max_length);
 	
+	if(!activeCache_.empty())
+	{
+		Part pr = activeCache_.front();
+		if(pr.Length() <= max_length)
+		{
+			offset = pr.first_byte;
+			length = pr.Length();	
+			activeCache_.pop();
+			return true;
+		}
+		else
+			ClearActiveCache();	
+	}
+
 	std::vector<Part> empty_parts;
 	//empty_parts.reserve(parts_.size());
 	

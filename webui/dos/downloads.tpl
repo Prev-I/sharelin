@@ -10,23 +10,30 @@
 	<br>
 	<div style = "margin-left:15;">
 		
+	<form method=POST action="/dl">
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 	#fancy dark
 	<tr>
 		<td></td>
-		<td align = left><b>Name</b></td>
+		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
+
 		<td width=10></td>
-			<td align=right><b>Size</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=size>Size</a></b></td>
 			
 		<td width=10></td>
-		<td align=right><b>Done %</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done %</a></b></td>
 		
 		<td width=10></td>
-		<td align=center><b>Rate</b></td>
+		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
+		
 		<td width=10></td>
-	
-		<td align=right><b>Sources</b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
 
+		<td width=10></td>
+		<td align=center><b>Status</b></td>
+
+		<td width=10></td>
+		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
 	</tr>
 
 	#foreach
@@ -35,11 +42,12 @@
 		#endif
 		<tr bgcolor = "$FANCY">
 			<td>
-				[<a href="/dl?del=$download_id">X</a>]&nbsp;
+				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
+				[<a title = "Remove download" href="/dl?del=$download_id">X</a>]&nbsp;
 				#if $dl_paused
-					[<a href="/dl?resume=$download_id">R</a>]
+					[<a title = "Resume download" href="/dl?resume=$download_id">R</a>]
 				#else
-					[<a href="/dl?stop=$download_id">P</a>]
+					[<a title = "Pause download" href="/dl?stop=$download_id">P</a>]
 				#endif
 			</td>
 		
@@ -52,10 +60,67 @@
 			<td align=right><b>$progress</b></td>
 			<td width=10></td>
 
-			<td align=right>$download_rate</td>
+			<td align=right>
+#if $status = transfer
+			$download_rate
+#endif
+#if $status = queued
+			queued
+#endif
+#if $status = paused
+			paused
+#endif
+			</td>
 			<td width=10></td>
 
-			<td align=right>$sources</td>
+			<td align=right>$active_sources  ($sources)</td>
+			<td width=10></td>
+
+			<td align=center>$status</td>
+			<td width=10></td>
+
+			<td align=center>
+			<span title = "Low">
+#if $priority = 0
+			<b>L</b>
+#else
+			<a href="/dl?id=$download_id&priority=0">l</a>
+#endif
+			</span>
+			&nbsp;
+			<span title = "Below normal">
+#if $priority = 1
+			<b>B</b>
+#else
+			<a href="/dl?id=$download_id&priority=1">b</a>
+#endif
+			</span>
+			&nbsp;
+			<span title = "Normal">
+#if $priority = 2
+			<b>N</b>
+#else
+			<a href="/dl?id=$download_id&priority=2">n</a>
+#endif
+			</span>
+			&nbsp;
+			<span title = "Above normal">
+#if $priority = 3
+			<b>A</b>
+#else
+			<a href="/dl?id=$download_id&priority=3">a</a>
+#endif
+			</span>
+			&nbsp;
+			<span title = "High">
+#if $priority = 4
+			<b>H</b>
+#else
+			<a href="/dl?id=$download_id&priority=4">h</a>
+#endif
+			</span>
+			</td>
+			<td width=10></td>
 		</tr>
 
 		#if $downloaders
@@ -66,6 +131,20 @@
 		#endif
 	#endfor
 	</table>
+	<br><br>
+	<select name="selected" class="texta" onchange='this.form.submit()'>
+		<option value="nothing">Apply to selected</option>
+		<option value="pause">Pause</option>
+		<option value="resume">Resume</option>
+		<option value="remove">Remove</option>
+		<option value="priorityl">Priority: LOW</option>
+		<option value="priorityb">Priority: BELOW NORMAL</option>
+		<option value="priorityn">Priority: NORMAL</option>
+		<option value="prioritya">Priority: ABOVE NORMAL</option>
+		<option value="priorityh">Priority: HIGH</option>
+																						</select>
+																																
+	</form>
 	<br>
 	</div>
 #endif

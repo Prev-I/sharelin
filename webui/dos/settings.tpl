@@ -73,6 +73,7 @@
 		</td>
 		<td>
 <INPUT type="text" value = "$listenport" class="texta" name="listenport" size="15" maxlen="50">
+			&gt;&gt;&gt;<a target="_blank" href=http://gwc.dyndns.info:28960/connectiontest/?test=1&port=$listenport>Connection test</a>&lt;&lt;&lt;
 		</td>
 	</tr>
 	
@@ -176,6 +177,14 @@
 		</td>
 	</tr>
 	
+	<tr>
+		<td>
+			Max concurrent downloaded files
+		</td>
+		<td>
+<INPUT type="text" value = "$maxfiles" class="texta" name="maxconcurrentfiles" size="15" maxlen="50">
+		</td>
+	</tr>
 	<tr>
 		<td>
 			Max concurrent downloads

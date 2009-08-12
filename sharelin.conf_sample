@@ -12,7 +12,11 @@ ListenPort = 6346
 #ListenIP - your ip for incomming connections. Change it to your own or leave it commented to use automatic ip resolving
 #ListenIP = 85.30.193.96
 
+#Maximum download connections to other hosts
 MaxDownloads = 50
+
+#Maximum number of files that can be downloaded simultaneously (other files are put in the queue)
+MaxConcurrentFiles = 50
 
 #If your machine is able to accept incomming connections, set:1, otherwise -- 0
 DirectAble = 0
