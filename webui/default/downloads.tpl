@@ -18,7 +18,7 @@
 		<td align=right><b><a href=/dl?sort=adl&sortby=size>Size</a></b></td>
 			
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done %</a></b></td>
+		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done&nbsp;%</a></b></td>
 		
 		<td width=10></td>
 		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
@@ -54,13 +54,13 @@
 			<td align = left><a href = "/dl?info=$download_id">$download_name</a></td>
 			<td width=10></td>
 
-			<td align=right>$download_size</td>
+			<td align=right><nobr>$download_size</nobr></td>
 			<td width=10></td>
 
 			<td align=right><b>$progress</b></td>
 			<td width=10></td>
 
-			<td align=right>
+			<td align=right><nobr>
 #if $status = transfer
 			$download_rate
 #endif
@@ -70,7 +70,7 @@
 #if $status = paused
 			paused
 #endif
-			</td>
+			</nobr></td>
 			<td width=10></td>
 
 			<td align=right>$active_sources  ($sources)</td>
