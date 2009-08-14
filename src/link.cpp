@@ -23,13 +23,11 @@ bool FromEd2k(const std::string& str, DownloadRequest& req)
 	
 	std::vector <std::string> parts;
 	SplitStr(str.substr(13), parts, '|');
-	std::cout << "ED: " << str.substr(13) << std::endl;
-	std::cout << "PARTS: " << parts.size() << std::endl;
 	if(parts.size() < 3) return false;
 	
 	if(parts[2].size() != 32) return false;
 	
-	req.base_name = parts[0];
+	req.base_name = DecodeURL(parts[0]);
 	req.size = atoll(parts[1].c_str());
 	if(!req.ed2k.Decode(parts[2])) return false;
 	
@@ -43,12 +41,10 @@ bool FromMagnet(const std::string& str, DownloadRequest& req)
 	ExtractParams(lnk, params, '&');
 	if(params.find("xt") == params.end()) //Case sensitive
 		return false;
-	std::cout << "MAGNET: " << str << std::endl;
 	std::multimap <std::string, std::string>::iterator mmit;
 	for(mmit = params.begin(); mmit != params.end(); mmit++) {
-		std::cout << mmit->second << std::endl;
 		std::string par = ToLower(mmit->first);
-		if(par == "dn") req.base_name = mmit->second;
+		if(par == "dn") req.base_name = DecodeURL(mmit->second);
 		else if(par == "xt") {
 			std::string hash = mmit->second.substr(mmit->second.find_last_of(":") + 1);
 			switch(GetHashType(mmit->second)) {

@@ -529,7 +529,7 @@ void UdpTransceiver::Send(const G2Packet& pk, const address4& addr)
 {
 //	std::cout << PacketName(pk.Type()) << std::endl;
 
-	if( departure_cache.cache.size() > 300 ) {
+	if( departure_cache.cache.size() > 5000 ) {
 		verb.fix << "Departure cache overflow" << verb.flush;
 	}
 //	verb.Print(PacketName(pk.Type()) +" >> UDP (" +AddrToStr(addr) +")", verb.DEV);

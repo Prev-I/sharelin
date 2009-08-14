@@ -72,13 +72,18 @@ void DownloadManager::RearrangeDownloads()
 	for(size_t i = 0; i < dlqueue_.size(); ++i)
 	{
 		Download::StatusType st = dlqueue_[i]->Status();
-		if(activeCount && st == Download::QUEUED)
+		if(activeCount > 0 && st == Download::QUEUED)
 		{
 			dlqueue_[i]->Resume();
 			--activeCount;
 		}
-		else if (activeCount == 0 && st == Download::TRANSFER)
-			dlqueue_[i]->SetQueued();
+		else if (st == Download::TRANSFER)
+		{
+			if(activeCount > 0)
+				--activeCount;
+			else
+				dlqueue_[i]->SetQueued();
+		}
 	}	
 }
 
