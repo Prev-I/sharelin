@@ -6,6 +6,8 @@
 		<td></td>
 		<td align = left><b><a href = "/share?sort=sfl&sortby=name">Name</a></b></td>
 		<td width=10></td>
+		<td align = right><b><a href = "/share?sort=sfl&sortby=size">Size</a></b></td>
+		<td width=10></td>
 		<td align = right><b><a href = "/share?sort=sfl&sortby=requests">Requests</a></b></td>
 		<td width=10></td>
 		<td align = right><b><a href = "/share?sort=sfl&sortby=hits">Hits</a></b></td>
@@ -13,13 +15,20 @@
 #foreach
 	<tr bgcolor = $FANCY>
 		<td valign = middle><img src="/webui/default/img/ext-$type.png"></td>
-		<td align = left valign = middle>$name<br>&nbsp;&nbsp;&nbsp;
+		<td align = left valign = middle>$name
+		<br>
+	<div style="margin-left:15; font-size:11px;">
+		$path
+		</div>
+</td>
+		<td width=10></td>
+		<td align = right>
 #if $size = 0 B
 	not scanned yet
 #else
-	<b>$size</b>
+	$size
 #endif
-</td>
+		</td>
 		<td width=10></td>
 		<td align = right>$requests</td>
 		<td width=10></td>

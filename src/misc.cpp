@@ -50,9 +50,16 @@ std::string DownloadInfoName(const std::string& fname)
 
 std::string GetFileName(const std::string& pathname)
 {
-	std::string::size_type pos = pathname.find_last_of('/');
+	const std::string::size_type pos = pathname.find_last_of('/');
 	if(pos == std::string::npos) return pathname;
 	return pathname.substr(pos + 1);
+}
+
+std::string GetFilePath(const std::string& pathname)
+{
+	const std::string::size_type pos = pathname.find_last_of('/');
+	if(pos == std::string::npos) return std::string();
+	return pathname.substr(0, pos);
 }
 
 void PrintByte(unsigned char x)
@@ -385,7 +392,8 @@ bool IsInt(std::string s)
 	return sscanf(s.c_str(), "%d", &x) == 1;
 }
 
-std::string ToLower(std::string s){ //TODO utf8
+std::string ToLower(std::string s)
+{ 
 	std::transform(s.begin(), s.end(), s.begin(), ::tolower);
 	return s;
 }

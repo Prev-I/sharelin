@@ -511,8 +511,8 @@ std::string HtmlShare()
 	Template tpl( "share.tpl" );
 	for(ui::SFStatsContainer::iterator i = v.begin(); i != v.end(); ++i ) 
 	{
-		std::cout << i->name << std::endl;
-		tpl.Add("name", i->name);
+		tpl.Add("name", GetFileName(i->name));
+		tpl.Add("path", GetFilePath(i->name));
 		tpl.Add("size", ui::HumanReadable(i->size));
 		tpl.Add("type", FileType(i->name));
 		tpl.Add("hits", i->hits);

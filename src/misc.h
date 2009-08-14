@@ -100,6 +100,7 @@ void FindFiles(const std::string& dir, std::set<std::string>& files, bool recurs
 uint GenID();
 std::string DownloadInfoName(const std::string& fname);
 std::string GetFileName(const std::string& pathname);
+std::string GetFilePath(const std::string& pathname);
 bool ValidFileName(const std::string& fname);
 void DropConnection(int skt);
 bool ExtractParams(const std::string& str, std::multimap<std::string, std::string>& params, char sep);

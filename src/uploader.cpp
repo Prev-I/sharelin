@@ -328,7 +328,7 @@ void Uploader::OnSend()
 	
 	assert(p_file);
 	int n = p_file->Read(buf, offset, std::min(bulk_size, length));
-	assert(n < 0 || uint(n) < length);
+
 	if(n > 0) {
 		n = Send(buf, n);
 		if(n > 0) {
