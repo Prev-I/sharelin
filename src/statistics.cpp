@@ -44,13 +44,20 @@ void StatisticsManager::EnableStoring(const std::string& file)
 		if(streamLine >> s)
 		{
 			if(ToLower(s) == "totaluploaded")	
+			{
 				streamLine >> statistics_.totalUploaded;	
+				statistics_.totalUploaded *= 1024;
+			}
 			else if(ToLower(s) == "totaldownloaded")
+			{
 				streamLine >> statistics_.totalDownloaded;
+				statistics_.totalDownloaded *= 1024;
+			}
 			else if(ToLower(s) == "maxuptime")
 				streamLine >> statistics_.maxUptime;
 		}
 	}
+
 }
 
 void StatisticsManager::Save()
@@ -62,8 +69,8 @@ void StatisticsManager::Save()
 	std::ofstream f(storing_.c_str());
 	if(f.good())
 	{
-		f << "TotalUploaded " << statistics_.totalUploaded << std::endl;
-		f << "TotalDownloaded " << statistics_.totalDownloaded << std::endl;
+		f << "TotalUploaded " << statistics_.totalUploaded / 1024 << std::endl;
+		f << "TotalDownloaded " << statistics_.totalDownloaded / 1024 << std::endl;
 		f << "MaxUptime " << statistics_.maxUptime << std::endl;
 		f << "LastUptime " << statistics_.Uptime() << std::endl;
 		verb.adv << "Statistics saved" << verb.flush;

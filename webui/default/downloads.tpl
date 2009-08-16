@@ -27,9 +27,6 @@
 		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
 
 		<td width=10></td>
-		<td align=center><b>Status</b></td>
-
-		<td width=10></td>
 		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
 
 	</tr>
@@ -57,7 +54,7 @@
 			<td align=right><nobr>$download_size</nobr></td>
 			<td width=10></td>
 
-			<td align=right><b>$progress</b></td>
+			<td align=right><span title="Status: $status"><b>$progress</b></span></td>
 			<td width=10></td>
 
 			<td align=right><nobr>
@@ -73,10 +70,7 @@
 			</nobr></td>
 			<td width=10></td>
 
-			<td align=right>$active_sources  ($sources)</td>
-			<td width=10></td>
-
-			<td align=center>$status</td>
+			<td align=right><span title="Known: $sources">$active_sources</span></td>
 			<td width=10></td>
 
 			<td align=center>

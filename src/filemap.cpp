@@ -382,7 +382,6 @@ FileMap::PartList::iterator FileMap::FindRange(uint64 offset)
 	return i;
 }
 
-
 void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
 {
 	PartList::iterator it_first = FindRange(first);
