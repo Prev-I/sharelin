@@ -74,7 +74,7 @@ bool AFObject::Attach(AsyncFile* p_afile, const std::string& name, int mode)
 		p->refs++;
 	}
 	
-	std::cout << "AFObject: opening " << name << " refs: " << p->refs << std::endl;
+	//std::cout << "AFObject: opening " << name << " refs: " << p->refs << std::endl;
 	
 	p_afile->p_afobject = p;
 	
@@ -89,7 +89,7 @@ void AFObject::Detach(AsyncFile* p_afile)
 		p_afile->p_afobject = 0;
 		p->refs--;
 		if(p->refs == 0) {
-			std::cout << "AFObject: closing " << p->file_name << std::endl;
+			//std::cout << "AFObject: closing " << p->file_name << std::endl;
 			close(p->fd);
 			af_map.erase(p->file_name);
 			delete p;
