@@ -38,7 +38,10 @@ protected:
 	
 public:
 	void ShowPromt();
-	~TelnetClient() { Close(); }
+	~TelnetClient() { 
+		if(!IsClosed())
+			Close(); 
+	}
 };
 
 void Telnet::OnClientConnected(ui::Client* p)

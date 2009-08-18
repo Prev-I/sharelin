@@ -41,12 +41,17 @@ namespace ui
 		Client();
 		void Send(const char* buf, int len);
 		void Send(const std::string& str);
-		virtual ~Client() { Close(); }
+		virtual ~Client() 
+		{ 
+			if(!IsClosed()) 
+				Close(); 
+		}
 	
 	};
 
 	class Server: protected AsyncSocket {
-		std::vector <Client*> clients;
+		typedef std::vector<Client*> ClientsType;
+		ClientsType clients;
 		Mutex mx_clients;
 	
 	protected:

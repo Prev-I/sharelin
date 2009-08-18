@@ -37,13 +37,14 @@ UploadManager::UploadManager()
 
 void UploadManager::Tic()
 {
-	MLock lock(mx_net);
-	std::vector<Uploader*>::iterator i;
-	
-	//Tics
-	for(i = uploaders.begin(); i != uploaders.end(); i++)
+	mx_net.Lock();
+	UploadersType tmpUploaders = uploaders;
+	mx_net.Unlock();
+
+	for(UploadersType::iterator i = tmpUploaders.begin(); i != tmpUploaders.end(); ++i)
 		(*i)->Tic();
-	
+
+	MLock lock(mx_net);	
 	//Delete closed uploaders
 	for(uint j = 0; j < uploaders.size();) {
 		if(uploaders[j]->IsClosed()) {
@@ -128,7 +129,6 @@ std::vector<UploadInfo> UploadManager::GetUploadsInfo()
 
 bool UploadManager::HandleRequest(AsyncSocket* p_askt)
 {
-	//std::cout << uploaders.size() << " " << queue_size << std::endl;
 	MLock lock(mx_net);
 
 	int count = 0;

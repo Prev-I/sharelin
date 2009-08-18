@@ -331,11 +331,14 @@ void Download::ConnectSources()
 
 void Download::UpdateDownloaders() 
 {
+	mx_net_.Lock();
+	Downloaders tmpDownloaders = downloaders_;
+	mx_net_.Unlock();
 	Downloaders::iterator i;
-	MLock lock(mx_net_);
-	for(i = downloaders_.begin(); i != downloaders_.end(); ++i) 
+	for(i = tmpDownloaders.begin(); i != tmpDownloaders.end(); ++i) 
 		(*i)->Tic();
 
+	MLock lock(mx_net_);
 	for(i = downloaders_.begin(); i != downloaders_.end();) 
 	{
 		const address4 address = (*i)->Address();
@@ -375,6 +378,8 @@ void Download::UpdateDownloaders()
 
 void Download::Tic()
 {
+	MLock lockExtnet(mxExtnet_);
+
 	switch (status_) 
 	{
 		case TRANSFER: 
@@ -594,9 +599,8 @@ bool Download::Stop()
 {
 	if(status_ == TRANSFER || status_ == ERROR)
 	{
-		mx_net_.Lock();
+		MLock lock(mxExtnet_);
 		TerminateAllDownloaders();
-		mx_net_.Unlock();
 		StopSearch();
 		dlthread.Cancel(this);
 		file_->Close();

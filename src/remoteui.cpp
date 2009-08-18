@@ -84,16 +84,21 @@ void Server::OnAccept(int skt)
 
 void Server::Tic()
 {
+	mx_clients.Lock();
+	ClientsType tmpClients = clients;
+	mx_clients.Unlock();
+	for(ClientsType::iterator i = tmpClients.begin(); i != tmpClients.end(); ++i)
+		(*i)->Tic();
+
 	MLock lock(mx_clients);
-	for(std::vector<Client*>::iterator i = clients.begin(); i != clients.end();) {
-		if((*i)->IsClosed()) {
+	for(ClientsType::iterator i = clients.begin(); i != clients.end();) {
+		if((*i)->IsClosed()) 
+		{
 			delete *i;
 			i = clients.erase(i);
 		}
-		else {
-			(*i)->Tic();
-			i++;
-		}
+		else 
+			++i;
 	}
 }
 

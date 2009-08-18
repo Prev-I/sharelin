@@ -394,7 +394,8 @@ Uploader::~Uploader()
 {
 	traf_manager.Erase(this);
 	if(p_file) delete p_file;
-	AsyncSocket::Close();
+	if(!IsClosed())
+		AsyncSocket::Close();
 }
 
 /*

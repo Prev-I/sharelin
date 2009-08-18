@@ -40,7 +40,8 @@ public:
 	int QueueSize();
 
 private:
-	std::vector<Uploader*> uploaders;
+	typedef std::vector<Uploader*> UploadersType;
+	UploadersType uploaders;
 	uint queue_size;
 	Mutex mx_net;
 	Period period_queue_moving;

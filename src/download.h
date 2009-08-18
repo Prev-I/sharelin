@@ -99,6 +99,7 @@ private:
 	Mutex mx_net_;
 	Mutex mx_data_;
 	Mutex mx_file_;
+	Mutex mxExtnet_;
 	Hashes::SHA1 sha1_;
 	Hashes::TTR ttr_;
 	Hashes::MD5 md5_;
