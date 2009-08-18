@@ -26,11 +26,13 @@
 #include "searchmanager.h"
 #include "netmanager.h"
 #include "identity.hpp"
+#include "sharemanager.h"
 
 extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
 extern NetManager net_manager;
+extern ShareManager share_manager;
 
 bool ParseHub(std::string s, address4& addr, uint32& ts)
 {
@@ -321,7 +323,7 @@ void G2Node::OnReceive(){
 			case SUCCESS:
 				lni_time = time(0);
 				g2mode = true;
-				//lib.UpdateQHT(this);
+				share_manager.UpdateQHT(this);
 				search_manager.OnHubConnected(this);
 				///net_manager.OnHub(this);
 				verb.bas << "Succesfuly connected to: " << IpToStr(GetHostIp()) << verb.flush;

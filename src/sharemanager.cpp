@@ -184,8 +184,7 @@ void ShareManager::Start()
 	if(FileExists( "share.dat" )) {
 		p_cache->Load();
 		p_cache->Status(status.files, status.size);
-		if(status.files > 0) 
-			p_cache->BuildQueryHash(hash_table);
+		p_cache->BuildQueryHash(hash_table);
 		
 	}
 	else {
