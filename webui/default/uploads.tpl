@@ -39,7 +39,7 @@
 
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/default/img/ext-$a_type.png"></td>
+			<td><img src="/webui/default/img/ext-$q_type.png"></td>
 			<td align = left>
 				$q_name<br>
 				&nbsp;&nbsp;&nbsp;

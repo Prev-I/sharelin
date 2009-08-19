@@ -1,25 +1,21 @@
-1. RELEASE NOTES
-	Minor fixes
-	New telnet command: statistics
-
-2. REQUIREMENTS 
+1. REQUIREMENTS 
 	g++
 	ZLib
 	Boost C++ libraries
 
-2.1 Ubuntu packets (for Ubuntu users)
+1.1 Ubuntu packets (for Ubuntu users)
 	libboost-serialization-dev 
 	zlib1g-dev (it's zlib_ONE_g, not zlib_L_g).
 
-3. RESOURCES
+2. RESOURCES
 	Sharelin home: http://sharelin.sf.net
 
-4. BUILDING
+3. BUILDING
 	untar archive
 	run make (use "gmake" if you have one)
 	run ./sharelin
 
-5. USING
+4. USING
 	Please remember that Sharelin was planned only to support 
 	Gnutella2 network by providing a tool to upload files for *nix 
 	users. Now it has downloading functionality but it can't 
@@ -28,24 +24,24 @@
 	Gnutella2, please be sure to share something usable to other 
 	users.
 
-5.1 Command line options
+4.1 Command line options
 	-h, --help          display help
 	-d, --daemon        run in background
 	-v n, --verbose n   set verbose level to n (use 2 or 4)
 
-5.2 Config file (sharelin.conf)
+4.2 Config file (sharelin.conf)
 	See sharealin.conf_sample for options explanations. 
 	You can rename it to sharelin.conf, edit and use.
 
-5.2 Sharing
+4.2 Sharing
 	Edit sharelin.conf to add shared folders (no '~' symbol. Only full 
 	paths (/home/john/share) ). You can rename sharelin.conf_sample and 
 	edit it.
 
-5.3 Web UI
+4.3 Web UI
 	To enable Web UI add some allowed ip ranges (see RemoteRanges 
 	option) and specify web UI port (see WebUIPort) option.
-5.3.1 The endless search
+4.3.1 The endless search
 	Usual search automatically finishes after a certain number of 
 	results found or the time ends. The endless search doesn't stop
 	under these conditions, but it becomes less active and never finishes
@@ -53,10 +49,10 @@
 	rare files, but should not be used if usual search gives
 	sufficient results.
 
-5.4 Telnet
+4.4 Telnet
 	To enable telnet support add some allowed ip ranges (see 
 	RemoteRanges option) and specify telnet port (see TelnetPort) option.
-5.4.1 Telnet commands
+4.4.1 Telnet commands
 	Basic telnet syntax: 
 	command param1 param2=val_no_spaces param3 = "val_with_spaces", ...
 	If parameter hasn't value, it is -- flag.
@@ -98,13 +94,13 @@
 			(download is started)
 
 		
-6. BUGS
-	There are bugs. If you've seen one, please notify me: gtsy@mail.ru . 
+5. BUGS
+	There are bugs. If you've seen one, please notify me: gtsy@mail.ru. 
 	It would be great if you added some technical details.
 
-7. ACKNOWLEDGEMENTS
+6. ACKNOWLEDGEMENTS
 Sharelin logo graphics by Michael Flug.
-Thanks for bug reports and proposals to all who sent them, especially to: Alex_H, Datz, Jonne.
+Thanks for bug reports and proposals to all who sent them, especially to: Alex_H, Datz, Jonne, Zigotozor, Dcat.
 
 Web UI icons: 
 eXperience (http://art.gnome.org/themes/icon/1096) 
