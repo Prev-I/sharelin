@@ -1,8 +1,15 @@
 <h2 align=center>$full_name</h2>
+<div align = center>
+	<a href = "http://sharelin.sf.net">Home</a>&nbsp;&nbsp;&nbsp;
+	<a href = "http://sourceforge.net/forum/?group_id=235758">Forums</a>&nbsp;&nbsp;&nbsp;
+	<a href = "irc://irc.p2pchat.net:6667/sharelin">IRC</a>
+</div>
+<br>
 <br>
 #include linkform.tpl
 	<br>
 <h3 align = center>Status</h3>
+<div align = center>
 	<table cellspacing = 0 cellpadding = 0 border = 0 align = center><tr><td>
 	<table cellspacing = 0 cellpadding = 0 border = 0>
 		<tr><td>Downloads</td> <td>&nbsp;&nbsp;</td> <td><b>$total_downloads</b></td></tr>
