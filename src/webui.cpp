@@ -44,6 +44,7 @@
 #include <map>
 #include "webtemplate.h"
 #include <sstream>
+#include "url.h"
 
 class WebUIClient: public ui::Client 
 {

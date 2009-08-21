@@ -20,13 +20,13 @@ LDFLAGS=-lpthread -lz
 
 VPATH = src
 
-CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp \
+CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp url.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp uicommons.cpp \
 queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp dlthread.cpp discovery.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
 filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp dnsresolver.cpp \
-dlsources.cpp
+dlsources.cpp http.cpp
 
 CSOURCES=tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
 

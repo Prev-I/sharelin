@@ -27,6 +27,7 @@
 #include "misc.h"
 #include <fstream>
 #include "verbose.h"
+#include "url.h"
 
 extern HubCache hub_cache;
 extern DnsResolver dns_resolver;
@@ -221,7 +222,7 @@ void Discovery::Gather()
 			
 			url.query = "net=gnutella2&support=1&get=1&client=" + MY_VENDOR_STRING + MY_VERSION;
 			requests_.push_back(new GwcRequest(url, this));
-			verb.adv << "Querying: " << url.Get() << verb.flush;
+			verb.adv << "Querying: " << url.Format() << verb.flush;
 		}
 		else
 			caches_[cv[i]].banned = true;
@@ -239,7 +240,7 @@ void Discovery::Tic()
 		if(url.port == 80) 
 			url.port = 0;
 		url.query.clear();
-		const std::string cache = url.Get();
+		const std::string cache = url.Format();
 		switch((*i)->status)
 		{
 			case GwcRequest::ACTIVE: 

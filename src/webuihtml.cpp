@@ -40,6 +40,7 @@
 #include <stdexcept>
 #include "statistics.h"
 #include "thread.h"
+#include "url.h"
 
 extern Settings settings;
 extern Verbose verbose;

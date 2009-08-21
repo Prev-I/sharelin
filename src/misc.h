@@ -47,19 +47,6 @@ struct DownloadRequest
 	std::vector<std::string> sources;
 };
 
-struct URL
-{
-	void Clear();
-	std::string Get() const;
-	std::string FormatQuery() const;
-	bool FromString(std::string str);
-	std::string proto;
-	std::string host;
-	std::string uri;
-	std::string query;
-	uint16 port;
-};
-
 template <typename T> std::string ToString(const T& t) {
 	std::stringstream s;
 	s << t;
@@ -111,12 +98,9 @@ class G2Packet;
 void ExtractUrn(const G2Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k, Hashes::BP& bp);
 time_t Since(time_t t);
 bool HashFile(const char* fname, uint64* p_size, Hashes::SHA1* p_sha1, Hashes::MD5* p_md5, Hashes::TTR* p_ttr, Hashes::BP* p_bp, Hashes::ED2K* p_ed2k, uint rate = 0);
-bool ParseURL(std::string sURL, URL *pURL);
 std::string RelativeName(const std::string& filename);
 bool Base64ToBytes(std::string encoded, ByteVector& decoded);
 std::string BytesToBase64(const ByteVector& decoded);
-std::string EncodeURL(const std::string& str);
-std::string DecodeURL(const std::string& str);
 
 
 #endif //MISC_H

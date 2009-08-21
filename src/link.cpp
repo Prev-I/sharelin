@@ -3,6 +3,7 @@
 #include "link.h"
 #include <iostream>
 #include "sharemanager.h"
+#include "url.h"
 
 enum HashType {UNKNOWN = 0, ED2K, SHA1, BP, TTR, MD5};
 
