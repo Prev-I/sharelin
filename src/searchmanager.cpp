@@ -552,7 +552,7 @@ bool ValidateResult(const srch::Criteria& criteria, const srch::Hit& hit)
 			while(i < dn.size() && dn[i] != '"') i++;
 		}
 		else 
-			while(i < dn.size() && isalnum(dn[i])) i++;
+			while(i < dn.size() && dn[i] != ' ') i++;
 		
 		bool found = res_dn.find(dn.substr(j, i - j)) != std::string::npos;
 		if(found && flag == '+') good++;
