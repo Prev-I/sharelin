@@ -1,3 +1,10 @@
+0.1.7
+	(webui) Notification if the new version is available. See Home section. Version is checket at startup and once per hour.
+	(webui) Fixed some glitches in Dos template.
+
+0.1.6	
+	(bugfix) Freeze during search if there are non alphanumeric characters in descriptive name.
+
 0.1.5
 	(dl) New downloading mechanism. File ranges handling improved. Validatable chunks are obtained faster.
 	(dl) Download priorities: (L)ow, (B)elow normal, (N)ormal, (A)bove normal, (H)igh
