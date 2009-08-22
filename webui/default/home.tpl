@@ -11,8 +11,8 @@
 #if $version
 	<table cellspacing = 5 cellpadding = 0 border = 0 align = center>
 	<tr>
-	<td><img src = /webui/default/img/hint.png></td>
-	<td><div align = center><b>New version available: <a href=$vlink>$version</a></b></div><br>$vcomments</td>
+	<td valign = top><img src = /webui/default/img/hint.png></td>
+	<td><div style="text-align: center; padding-right: 64px;"><b>New version available: <a href=$vlink>$version</a></b></div><br>$vcomments</td>
 	</tr>
 	</table>
 #endif
