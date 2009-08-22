@@ -10,7 +10,7 @@ extern Verbose verb;
 UpdatesWatch::UpdatesWatch():
 	active_(false)
 {
-	periodUpdates_.SetHours(1);
+	periodUpdates_.SetHours(24);
 }
 
 UpdatesWatch::~UpdatesWatch()
