@@ -2,6 +2,13 @@
 <br>
 #include linkform.tpl
 	<br>
+#if $version
+	<table cellspacing = 5 cellpadding = 0 border = 0 align = center>
+	<tr>
+	<td><div align = center><b>New version available: <a href=$vlink>$version</a></b></div><br>$vcomments</td>
+	</tr>
+	</table>
+#endif
 <h3>Status<br>======</h3>
 	<div style = "margin-left:15;">
 

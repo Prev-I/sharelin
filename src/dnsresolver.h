@@ -16,9 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifndef DNSRESOLVER_H
+#define DNSRESOLVER_H
+
 #include "thread.h"
 #include "types.h"
 #include <string>
+#include <netinet/in.h>
 #include <map>
 
 class DnsClient
@@ -33,7 +37,7 @@ protected:
 class DnsResolver: public Thread
 {
 public:
-	void Resolve(std::string& name, DnsClient* client);
+	void Resolve(const std::string& name, DnsClient* client);
 //	void Detach(DnsClient* client);
 
 private:
@@ -42,3 +46,5 @@ private:
 	Clients clients_;
 	void Run();
 };
+
+#endif //DNSRESOLVER_H

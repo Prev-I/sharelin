@@ -8,6 +8,15 @@
 <br>
 #include linkform.tpl
 	<br>
+#if $version
+	<table cellspacing = 5 cellpadding = 0 border = 0 align = center>
+	<tr>
+	<td><img src = /webui/default/img/hint.png></td>
+	<td><div align = center><b>New version available: <a href=$vlink>$version</a></b></div><br>$vcomments</td>
+	</tr>
+	</table>
+#endif
+
 <h3 align = center>Status</h3>
 <div align = center>
 	<table cellspacing = 0 cellpadding = 0 border = 0 align = center><tr><td>

@@ -18,9 +18,12 @@
 
 #include "dnsresolver.h"
 #include <netdb.h>
-#include <netinet/in.h>
+#include <arpa/inet.h>
+#include <sys/types.h>
+#include <sys/socket.h>
 
-void DnsResolver::Resolve(std::string& name, DnsClient* client)
+
+void DnsResolver::Resolve(const std::string& name, DnsClient* client)
 {
 	MLock lock(mx_);
 	clients_[client] = name;
@@ -50,7 +53,7 @@ void DnsResolver::Run()
 		mx_.Unlock();
 		if(client)
 		{
-			uint32 ip = inet_addr(url.host.c_str());
+			uint32 ip = inet_addr(name.c_str());
 			if(ip == INADDR_NONE)
 			{
 				hostent* h;

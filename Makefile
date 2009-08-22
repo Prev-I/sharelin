@@ -26,7 +26,7 @@ thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.c
 queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp dlthread.cpp discovery.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
 filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp dnsresolver.cpp \
-dlsources.cpp
+dlsources.cpp httptransfer.cpp updateswatch.cpp
 
 CSOURCES=tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
 

@@ -40,6 +40,7 @@
 #include "dnsresolver.h"
 #include "identity.hpp"
 #include "debug.h"
+#include "updateswatch.h"
 
 Settings settings;
 StatisticsManager statisticsManager;
@@ -56,6 +57,7 @@ WebUI webui;
 Telnet telnet;
 Discovery discovery;
 DnsResolver dns_resolver;
+UpdatesWatch updatesWatcher;
 
 NodeInfo local_node_info;
 
@@ -231,6 +233,7 @@ int Run()
 		telnet.Tic();
 		discovery.Tic();
 		statisticsManager.Tic();
+		updatesWatcher.Tic();
 	}
 
 	gatekeeper.Shutdown();

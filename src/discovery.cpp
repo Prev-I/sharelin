@@ -43,12 +43,14 @@ public:
 	URL url;
 	StatusType status;
 	void Tic();
+
 protected:
 	void OnConnect();
 	void OnClose(int err);
 	void OnReceive();
 	void OnResolved(uint32 ip);
 	void OnFailed();
+
 private:
 	StatusType HandleData(const StrVector& lines);
 	std::string buffer_;

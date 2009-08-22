@@ -41,6 +41,8 @@
 #include "statistics.h"
 #include "thread.h"
 #include "url.h"
+#include "updateswatch.h"
+#include <boost/algorithm/string.hpp>
 
 extern Settings settings;
 extern Verbose verbose;
@@ -52,6 +54,7 @@ extern TrafManager traf_manager;
 extern bool shutdown;
 extern ShareManager share_manager;
 extern StatisticsManager statisticsManager;
+extern UpdatesWatch updatesWatcher;
 
 namespace wui
 {
@@ -534,6 +537,15 @@ std::string HtmlHome()
 	home.Add("total_searches", ids.size());
 	home.Add("hr_avr_bw_in", ui::HumanReadable(traf_manager.GetAvrIn()));
 	home.Add("hr_avr_bw_out", ui::HumanReadable(traf_manager.GetAvrOut()));
+
+	std::string version;
+	std::string vlink;
+	std::string vcomments;
+	updatesWatcher.GetNewVersion(version, vlink, vcomments);
+	boost::replace_all(vcomments, "\n", "<br>");
+	home.Add("version", version);
+	home.Add("vlink", vlink);
+	home.Add("vcomments", vcomments);
 
 	std::vector <G2NodeInfo> inf(net_manager.GetNeighborsInfo());
 	
