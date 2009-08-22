@@ -1,4 +1,4 @@
-#Use gnu make to build sharelin (can be "gmake" on some os)
+#If you are using gmake, use gMakefile
 #You may want to rename sharelin.conf_sample to sharelin.conf and tweak it manually.
 
 ifdef VERSION
@@ -62,8 +62,8 @@ clean:
 	rm -f $(OBJLIST) $(DEPS) $(EXECUTABLE)
 
 rebuild:
-	gmake clean
-	gmake all
+	make clean
+	make all
 
 source-gz: 
 	-$(RM) $(DISTNAME)-src.tar.gz

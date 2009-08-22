@@ -22,7 +22,7 @@
 #include "misc.h"
 #include "uicommons.h"
 
-extern bool shutdown;
+extern bool globalShutdown;
 extern StatisticsManager statisticsManager;
 
 
@@ -92,7 +92,7 @@ void TelnetClient::ProceedRequest(ui::Command rq)
 	}
 	else if (cmd == ui::key_kill) {
 		SendString("Bye\r\n");
-		shutdown = true;
+		globalShutdown = true;
 	}
 	else if (cmd == ui::key_srch) {
 		if(rq.Has(ui::key_dn)) {

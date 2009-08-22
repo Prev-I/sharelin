@@ -51,7 +51,7 @@ extern DownloadManager download_manager;
 extern UploadManager upload_manager;
 extern SearchManager search_manager;
 extern TrafManager traf_manager;
-extern bool shutdown;
+extern bool globalShutdown;
 extern ShareManager share_manager;
 extern StatisticsManager statisticsManager;
 extern UpdatesWatch updatesWatcher;
@@ -484,7 +484,7 @@ std::string OnCommand(const std::string& scommand)
 		if(request.IsEmpty()) return FormatPage(HtmlSettings(), "settings");
 		else return ApplySettings(request);
 	}
-	else if(cmd == ui::key_kill) shutdown = true;
+	else if(cmd == ui::key_kill) globalShutdown = true;
 	
 	else return FormatStatus("Unknown command");
 	

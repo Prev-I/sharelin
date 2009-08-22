@@ -1,6 +1,7 @@
 #include "url.h"
 #include <sstream>
 #include <stdlib.h>
+#include <string.h>
 
 namespace {
 unsigned char HexToByte(char c)

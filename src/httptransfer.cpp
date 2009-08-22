@@ -3,6 +3,7 @@
 #include <cstddef>
 #include "debug.h"
 #include "misc.h"
+#include <algorithm>
 
 extern DnsResolver dns_resolver;
 

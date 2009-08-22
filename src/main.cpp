@@ -61,7 +61,7 @@ UpdatesWatch updatesWatcher;
 
 NodeInfo local_node_info;
 
-bool shutdown = false;
+bool globalShutdown = false;
 		
 int Run();
 	
@@ -85,7 +85,7 @@ void* SignalHandler(void* p)
 		
 		if(sig == SIGINT) {
 			std::cout << "Got SIGINT. Shutting down" << std::endl;
-			shutdown = true;
+			globalShutdown = true;
 			break;
 		}
 	}
@@ -219,7 +219,7 @@ int Run()
 	CheckDir(settings.general.incomplete_folder.c_str());
 	CheckDir((settings.general.incomplete_folder + "/inf").c_str());
 
-	while(!shutdown) { 
+	while(!globalShutdown) { 
 		usleep(250 * 1000);
 		net_manager.Tic();
 		download_manager.Tic();
