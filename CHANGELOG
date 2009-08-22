@@ -1,5 +1,5 @@
 0.1.7
-	(webui) Notification if the new version is available. See Home section. Version is checket at startup and once per hour.
+	(webui) Notification if the new version is available. See Home section. Version is checket at startup and once per day.
 	(webui) Fixed some glitches in Dos template.
 
 0.1.6	
