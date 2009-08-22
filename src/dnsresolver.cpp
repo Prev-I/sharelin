@@ -50,11 +50,15 @@ void DnsResolver::Run()
 		mx_.Unlock();
 		if(client)
 		{
-			hostent* h;
-			h = gethostbyname(name.c_str());
-			uint32 ip = 0;
-			if(h != NULL) 
-				ip = ((in_addr *)h->h_addr)->s_addr;
+			uint32 ip = inet_addr(url.host.c_str());
+			if(ip == INADDR_NONE)
+			{
+				hostent* h;
+				h = gethostbyname(name.c_str());
+				if(h != NULL) 
+					ip = ((in_addr *)h->h_addr)->s_addr;
+			}
+
 			MLock lock(mx_);
 			if(clients_.find(client) != clients_.end())
 			{
