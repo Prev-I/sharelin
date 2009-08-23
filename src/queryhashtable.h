@@ -1,0 +1,54 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef QUERYHASHTABLE_H
+#define QUERYHASHTABLE_H
+
+/**************************************************************
+Took some of QuerryHashTable code from Shareaza.
+http://shareaza.sourceforge.com
+
+sav.
+**************************************************************/
+
+class QueryHashTable{
+	byte* p_hashtable;
+	uint32 table_size;
+	uint32 BuildHash(const char* p_str, uint32 len, uint32 bits);
+	uint32 BuildHashNumber(uint32 num, int bits);
+	void Add(const char* p_str, int len);
+	int hash_bits;
+
+public:
+	QueryHashTable();
+	~QueryHashTable();
+	void Reset();
+	void AddWord(const std::string& wrd);
+	void AddExact(const std::string& s);
+	void AddString(const std::string& s);
+	void Show() const;
+	int HashBits() const ;
+	const byte* GetHashPtr() const;
+	int Size() const;
+	uint32 SizeInBits() const;
+//	void DirtyWorkaround();
+	
+	
+};
+
+#endif //QUERYHASHTABLE_H
