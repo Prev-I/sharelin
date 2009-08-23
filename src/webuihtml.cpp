@@ -43,6 +43,7 @@
 #include "url.h"
 #include "updateswatch.h"
 #include <boost/algorithm/string.hpp>
+#include "remoteui.h"
 
 extern Settings settings;
 extern Verbose verbose;

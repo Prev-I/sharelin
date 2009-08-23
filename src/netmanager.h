@@ -20,9 +20,8 @@
 #define NETMANAGER_H
 
 #include <vector>
-#include <map>
 #include "thread.h"
-#include "types.h"
+#include "g2types.h"
 #include "period.h"
 #include <time.h>
 #include <list>
@@ -37,10 +36,7 @@ class NetManager {
 	bool active;	
 	UdpTransceiver* p_udp;
 	std::list<address4> hub_list;
-	//std::map<address4, time_t> hubs_history;
 	Mutex mx_net;
-	//Mutex mx_hubs_history;
-	//Period period_hubhist_clean;
 	Period period_nodeinfo;
 	Period period_direct;
 	bool direct;

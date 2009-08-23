@@ -5,8 +5,6 @@
 #include "misc.h"
 #include <algorithm>
 
-extern DnsResolver dns_resolver;
-
 typedef unsigned int uint;
 
 namespace
@@ -155,24 +153,4 @@ void HttpTransfer::OnReceive()
 		Close();
 		OnClose(0);
 	}
-}
-
-void HttpTransfer::Connect(uint32 ip, uint16 port)
-{
-	port_ = port;
-	AsyncSocket::Connect(ip, port);
-}
-
-void HttpTransfer::Connect(const std::string& name, uint16 port)
-{
-	port_ = port;
-	dns_resolver.Resolve(name, this);
-}
-
-void HttpTransfer::OnResolved(uint32 ip)
-{
-	if(ip == INADDR_NONE)
-		OnClose(0);
-	else
-		Connect(ip, port_);
 }

@@ -20,6 +20,9 @@
 #define BUFFER_H
 #include <string>
 #include "types.h"
+#include "vectorspec.h"
+
+typedef std::vector<byte> ByteVector;
 
 class Buffer {
 	ByteVector data;

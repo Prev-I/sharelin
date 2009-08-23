@@ -20,12 +20,10 @@
 #define WEBTEMPLATE_H
 
 #include <string>
-#include <fstream>
 #include <vector>
 #include <map>
 #include "types.h"
 #include <sstream>
-#include "misc.h"
 	
 class FancyColor {
 	bool flag;

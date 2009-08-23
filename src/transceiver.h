@@ -19,7 +19,6 @@
 #ifndef TRANSCEIVER_H
 #define TRANSCEIVER_H
 #include "thread.h"
-#include <string>
 #include "types.h"
 #include "trafmeter.h"
 #include "period.h"
@@ -138,106 +137,4 @@ public:
 	RequestSenderUdp(const address4& addr, UdpTransceiver* p);
 };
 
-/*
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-struct SenderPacket{
-	address4 address;
-	unsigned int time_sent;
-	GND_HEADER header;
-	std::string payload;
-};
-class PacketPart{
-	//GND_HEADER header;
-	std::string payload;
-	//bool acknowledge;
-	//uint8 npart;
-	public:
-	PacketPart(){}
-	PacketPart(char*, int);
-};
-class UdpPacket{
-	//std::vector<UDPPacketPart> parts;
-	
-	std::map <uint8, std::string> parts;
-	bool deflate;
-	uint8 count;
-	uint16 sequence;
-	bool complete;
-	address4 address;
-	bool needs_acknowledge;
-	public:
-		address4 Address() const {return address;}
-		void BuildPacket(Buffer*) const;
-		bool Complete() const {return complete; }
-		uint16 Sequence() const { return sequence; }
-		void AddPart(uint8, std::string);
-		UdpPacket(){complete = false;}
-		UdpPacket(bool d, uint c):count(c),deflate(d){complete = false;}
-		UdpPacket(const address4& addr, uint8 c):address(addr), count(c), complete(false){}
-	
-};
-//class PacketPart{
-//	uint8 number;
-//	std::string data;
-//};
-struct PartHandler{
-	uint16 sequence;
-	uint8 number;
-};
-class CacheOut{
-	std::map <uint16, UdpPacket> packets;
-	public:
-		
-};
-class CacheIncoming{
-	
-	
-};
-struct G2PacketUDP{
-	address4 address;
-	G2Packet packet;
-};
-
-
-struct SendQuery{
-	char* data;
-	int size;
-};
-
-class UdpTransceiver;
-
-class UdpSender:public Thread, public Sleeper{
-	int skt;
-	//UdpTransceiver* p_handler;
-	std::vector<SenderPacket> send_vec;
-	void SendPackets();
-	Mutex mutex_vec;	
-			
-public:
-	void Acknowledge(const GND_HEADER&);
-	int Send(const SenderPacket&);
-	void Loop();
-	void Send(const G2Packet&, const address4&);
-	UdpSender(int);
-};
-
-*/
 #endif //TRANSCEIVER_H

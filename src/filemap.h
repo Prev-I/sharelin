@@ -21,12 +21,8 @@
 #include "thread.h"
 #include "types.h"
 #include <vector>
-#include <string>
-
-#include <iostream>
 #include <set>
 #include <vector>
-#include <assert.h>
 #include <queue>
 #include "thread.h"
 #include <boost/shared_ptr.hpp>

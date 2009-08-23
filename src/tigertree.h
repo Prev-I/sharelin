@@ -19,9 +19,9 @@
 #ifndef TIGERTREE_H
 #define TIGERTREE_H
 
-#include <vector>
 #include <string>
 #include "types.h"
+#include "vectorspec.h"
 	
 const size_t TIGER_BLOCK_SIZE = 1024;
 const size_t TIGER_HASH_SIZE = 24;

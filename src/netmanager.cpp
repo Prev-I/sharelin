@@ -19,18 +19,15 @@
 #include "netmanager.h"
 #include "g2node.h"
 #include "misc.h"
-#include "types.h"
 #include "transceiver.h"
 #include "sharemanager.h"
 #include "hubcache.h"
 #include "searchmanager.h"
 #include "settings.h"
 #include "verbose.h"
-#include "hubcache.h"
 #include "gatekeeper.h"
 #include <boost/bind.hpp>
 #include <functional>
-
 
 const unsigned int MAX_CONNECT = 20;
 

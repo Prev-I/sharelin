@@ -20,7 +20,7 @@
 #define DOWNLOADER_H
 
 #include "asyncsocket.h"
-#include "types.h"
+#include "g2types.h"
 #include "buffer.h"
 #include <boost/shared_ptr.hpp>
 #include "filemap.h"

@@ -22,16 +22,14 @@
 #include "verbose.h"
 #include "g2node.h"
 #include "hubcache.h"
-#include "netmanager.h"
 #include "searchmanager.h"
-#include "netmanager.h"
 #include "identity.hpp"
 #include "sharemanager.h"
+#include "netmanager.h"
 
 extern SearchManager search_manager;
 extern HubCache hub_cache;
 extern NodeInfo local_node_info;
-extern NetManager net_manager;
 extern ShareManager share_manager;
 
 bool ParseHub(std::string s, address4& addr, uint32& ts)

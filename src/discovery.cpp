@@ -17,23 +17,24 @@
 */
 
 #include "discovery.h"
-#include "dnsresolver.h"
 #include "asyncsocket.h"
 #include "identity.hpp"
 #include "hubcache.h"
-#include <netinet/in.h>
-#include <arpa/inet.h>
 #include <boost/algorithm/string.hpp>
 #include "misc.h"
 #include <fstream>
 #include "verbose.h"
 #include "url.h"
+#include "debug.h"
+#include <vector>
+#include <string>
 
 extern HubCache hub_cache;
-extern DnsResolver dns_resolver;
 extern Verbose verb;
 
-class GwcRequest: protected AsyncSocket, protected DnsClient
+typedef std::vector<std::string> StrVector;
+
+class GwcRequest: protected AsyncSocket
 {
 	friend class Discovery;
 public:
@@ -48,8 +49,6 @@ protected:
 	void OnConnect();
 	void OnClose(int err);
 	void OnReceive();
-	void OnResolved(uint32 ip);
-	void OnFailed();
 
 private:
 	StatusType HandleData(const StrVector& lines);
@@ -68,28 +67,15 @@ void GwcRequest::Tic()
 	}
 }
 
-void GwcRequest::OnResolved(uint32 ip)
-{
-	Connect(ip, url.port);
-}
-
-void GwcRequest::OnFailed()
-{
-	status = ERROR;
-}
-
 GwcRequest::GwcRequest(const URL& u, Discovery* discovery):
 	url(u), status(ACTIVE), discovery_(discovery), connect_time(0)
 {
-	uint32 ip = inet_addr(url.host.c_str());
-	if(ip == INADDR_NONE)
-		dns_resolver.Resolve(url.host, this);
-	else
-		Connect(ip, url.port);
+	Connect(url.host, url.port);
 }
 
 void GwcRequest::OnConnect()
 {
+	TRACE("CONNECTED");
 	std::stringstream header;
 	header << "GET " << url.FormatQuery() << " HTTP/1.0\r\n";
 	header << "Host: " << url.host << "\r\n";
@@ -342,8 +328,6 @@ void Discovery::AddCache(const std::string& address)
 		gwc.address = address;
 		AddCache(gwc);
 	}
-	else
-		std::cout << "Bad address: " << address << std::endl;
 }
 
 void Discovery::AddCache(const GWebCache& gwc)

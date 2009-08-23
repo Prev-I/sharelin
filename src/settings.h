@@ -21,6 +21,7 @@
 #include "types.h"
 #include <map>
 #include <vector>
+#include <string>
 
 typedef std::map<int32, int32> IpRanges;
 

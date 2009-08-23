@@ -22,11 +22,13 @@
 #include <set>
 #include "queryhashtable.h"
 #include "thread.h"
+#include "g2types.h"
+#include "sharedfile.h"
 #include "sharedcache.h"
-#include "types.h"
 
 class G2Node;
 class SMThread;
+class SharedCache;
 
 class ShareManager 
 {

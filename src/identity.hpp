@@ -4,7 +4,7 @@
 #include "types.h"
 
 const std::string MY_NAME = "Sharelin";
-const std::string MY_VERSION = "0.1.7-RC2";
+const std::string MY_VERSION = "0.1.8-dev";
 const uint MY_BIRTHDAY = 20090823;
 const std::string MY_FULL_NAME = MY_NAME + "-" + MY_VERSION;
 const std::string MY_VENDOR_STRING = "SHLN";

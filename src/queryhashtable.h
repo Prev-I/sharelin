@@ -19,6 +19,7 @@
 #ifndef QUERYHASHTABLE_H
 #define QUERYHASHTABLE_H
 
+#include "types.h"
 /**************************************************************
 Took some of QuerryHashTable code from Shareaza.
 http://shareaza.sourceforge.com
