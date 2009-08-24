@@ -1,4 +1,4 @@
-#If you are using gmake, use gMakefile
+#Use GNU make utility (make on linux, sometimes - gmake)
 #You may want to rename sharelin.conf_sample to sharelin.conf and tweak it manually.
 
 ifdef VERSION
@@ -61,9 +61,7 @@ $(EXECUTABLE): $(OBJLIST)
 clean:
 	rm -f $(OBJLIST) $(DEPS) $(EXECUTABLE)
 
-rebuild:
-	make clean
-	make all
+rebuild: clean all
 
 source-gz: 
 	-$(RM) $(DISTNAME)-src.tar.gz
