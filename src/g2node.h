@@ -22,7 +22,7 @@
 #include <queue>
 #include "asyncsocket.h"
 #include "thread.h"
-#include "g2types.h"
+#include "types.h"
 
 class NetManager;
 

@@ -21,17 +21,17 @@
 #include <arpa/inet.h>
 #include <netinet/in.h>
 #include <pthread.h>
+#include <iostream>
 #include <unistd.h>
 #include <fcntl.h>
+#include <stdlib.h>
 #include <vector>
 #include <map>
 #include <assert.h>
 #include <netdb.h>
-#include <iostream>
 #include "asyncsocket.h"
+#include "misc.h"
 #include "thread.h"
-#include "dnsresolver.h"
-#include "debug.h"
 
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 
@@ -39,8 +39,6 @@ http://mutella.sourceforge.net/
 
 sav.
 **************************************************************/
-
-static DnsResolver dnsResolver;
 
 int GetError(int fd)
 {
@@ -90,7 +88,6 @@ void AsyncSocket::Assign(AsyncSocket* p_askt)
 	accepting = p_askt->accepting;
 	fail_time = p_askt->fail_time;
 	last_error = p_askt->last_error;
-	resolving = p_askt->resolving;
 	AsyncSocket::Attach(this);
 }
 
@@ -105,53 +102,21 @@ void AsyncSocket::SendString(const std::string& str)
 		Send(str.c_str(), str.size());
 }
 
-bool AsyncSocket::Connect(uint32 ip, uint16 port, time_t tm)
+bool AsyncSocket::Connect(unsigned int ip, unsigned short port, time_t tm)
 {
-	resolving = false;
-	return InitConnect(ip, std::string(), port, tm);
-}
+	if( !CreateSocket() ) return false;
+	assert(skt != INVALID_SOCKET);
 
-bool AsyncSocket::Connect(const std::string& name, uint16 port, time_t tm)
-{
-	dnsResolver.Resolve(name);
-	resolving = true;
-	return InitConnect(INVALID_IP, name, port, tm);	
-}
-
-bool AsyncSocket::InitConnect(uint32 ip, const std::string& name, uint16 port, time_t tm)
-{
+	sockaddr_in sa;
+	sa.sin_family=AF_INET;
+	sa.sin_port=htons(port);
+	sa.sin_addr.s_addr=ip;
 	host_ip = ip;
-	host_name = name;
-	port_ = port;
-	fail_time = tm > 0 ? time(0) + tm : 0;
-	if(CreateSocket())
-	{
-		ModifyPollFlags(POLLOUT);
-		return Connect();
-	}
-	return false;
-}
-
-bool AsyncSocket::Connect()
-{
+	connect(skt, (sockaddr *)&sa, sizeof(sa));
+	
 	connecting = true;
-	if(host_ip == INVALID_IP && resolving)
-	{
-		TRACE(host_name);
-		DnsResolver::Result result = dnsResolver.Resolve(host_name);
-		resolving = !result.first;
-		host_ip = result.second;
-	}
-
-	if(host_ip != INVALID_IP)
-	{
-		sockaddr_in sa;
-		sa.sin_family = AF_INET;
-		sa.sin_port=htons(port_);
-		sa.sin_addr.s_addr = host_ip;
-		connect(skt, (sockaddr *)&sa, sizeof(sa));
-	}
-
+	if(tm > 0) fail_time = time(0) + tm;
+	ModifyPollFlags(POLLOUT);
 	return true;
 }
 
@@ -374,7 +339,6 @@ AsyncSocket* AsyncSocket::GetSockPtr(int sock)
 void AsyncSocket::StartCore()
 {
 	pthread_create(&core_thread, 0, &AsyncSocket::CoreLoop, 0);
-	dnsResolver.Start();
 	core_started = true;
 }
 
@@ -435,6 +399,7 @@ void* AsyncSocket::CoreLoop(void* p)
 		for(int i = 0; i < fds_size; i++) {
 			MLock event_lock(mx_event);
 			int fd = p_fds[i].fd;
+//			TRACE2("CoreLoop: got mutex ", fd)
 			
 			AsyncSocket* p_askt = 0;
 			mx_sockmap.Lock();
@@ -444,14 +409,10 @@ void* AsyncSocket::CoreLoop(void* p)
 			//we suppose that p_askt cant be delete[]ed till the end of for
 			
 			if(p_askt == 0) continue;
-			if(p_askt->connecting)
-			{
-				if(p_askt->fail_time && uint(time(0) > p_askt->fail_time)){
-					CloseWithEvent(fd, p_askt, 60);
-					continue;
-				}
-				else if(p_askt->resolving)
-					p_askt->Connect();
+			
+			if(p_askt->connecting && p_askt->fail_time && uint(time(0) > p_askt->fail_time)){
+				CloseWithEvent(fd, p_askt, 60);
+				continue;
 			}
 			
 			if(poll_result == 0 ) continue;
@@ -492,7 +453,6 @@ void* AsyncSocket::CoreLoop(void* p)
 				}
 				if(p_askt->connecting) {
 					p_askt->connecting = false;
-					p_askt->resolving = false;
 					p_askt->ModifyPollFlags(POLLIN, POLLOUT);
 					p_askt->OnConnect();
 				
@@ -507,10 +467,27 @@ void* AsyncSocket::CoreLoop(void* p)
 	return 0;
 }
 
-void AsyncSocket::OnReceive() { }
-void AsyncSocket::OnSend() { }
-void AsyncSocket::OnAccept(int) { }
-void AsyncSocket::OnClose(int) { }
-void AsyncSocket::OnConnect() { }
-void AsyncSocket::OnError(int) { }
+void AsyncSocket::OnReceive() 
+{
+}
+
+void AsyncSocket::OnSend() 
+{
+}
+
+void AsyncSocket::OnAccept(int) 
+{
+}
+
+void AsyncSocket::OnClose(int) 
+{
+}
+
+void AsyncSocket::OnConnect() 
+{
+}
+
+void AsyncSocket::OnError(int) 
+{
+}
 

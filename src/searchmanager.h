@@ -21,7 +21,7 @@
 
 #include "thread.h"
 #include <vector>
-#include "g2types.h"
+#include "types.h"
 #include "hashes.h"
 #include <list>
 #include <set>

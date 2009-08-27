@@ -18,13 +18,12 @@
 
 #ifndef ASYNCSOCKET_H
 #define ASYNCSOCKET_H
-
 #include <string>
+
 #include "trafmeter.h"
 #include <sys/poll.h>
 #include <time.h>
 #include "types.h"
-
 /**************************************************************
 Idea and some code from Max Zaitsev's mutella. 
 http://mutella.sourceforge.net/
@@ -41,6 +40,7 @@ struct sock_error{
 
 class AsyncSocket: public TrafMeter
 {
+	//Mutex mx_event;
 	static void* CoreLoop(void* p);
 	static void StartCore();
 	static void Detach(AsyncSocket* p_askt);
@@ -52,18 +52,13 @@ class AsyncSocket: public TrafMeter
 	bool RemoveBlocking();
 	bool CreateSocket();
 	bool SetLastError();
-	bool Connect();
-	bool InitConnect(uint32 ip, const std::string& name, uint16 port, time_t tm);
 	
 	std::string host_name;
 	int skt;
 	uint32 host_ip;
-	uint16 port_;
-
 	short poll_flags;
 	bool connecting;
 	bool accepting;
-	bool resolving;
 	time_t time_polled;
 	int last_error;
 	time_t fail_time;
@@ -80,7 +75,6 @@ public:
 	bool IsConnecting() const;
 	
 	bool Connect(uint32 ip, uint16 port, time_t tm = 5);
-	bool Connect(const std::string& name, uint16 port, time_t tm = 5);
 	bool Bind(int port);
 	bool Accept(int sock);
 	bool Listen(int max);

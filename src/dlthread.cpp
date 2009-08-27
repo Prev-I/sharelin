@@ -17,11 +17,11 @@
 */
 
 #include "dlthread.h"
+#include "misc.h"
 #include "verbose.h"
 #include "download.h"
 #include "ttr.h"
 #include "asyncfile.h"
-#include "misc.h"
 #include "tigertree.h"
 #include <unistd.h>
 #include <fcntl.h>

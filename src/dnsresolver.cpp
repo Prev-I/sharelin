@@ -20,69 +20,57 @@
 #include <netdb.h>
 #include <arpa/inet.h>
 #include <sys/types.h>
-#include <netinet/in.h>
 #include <sys/socket.h>
-#include "debug.h"
 
 
-DnsResolver::Result DnsResolver::Resolve(const std::string& name)
+void DnsResolver::Resolve(const std::string& name, DnsClient* client)
 {
-	const std::size_t maxNameSize = 50;
-	if(name.size() > maxNameSize)
-		return Result(true, INVALID_IP);
-
-	Result res(false, INVALID_IP);
 	MLock lock(mx_);
-	NameIpTable::iterator i = resolvedNames_.find(name);
-	if(i != resolvedNames_.end())
-		res = Result(true, i->second);
-	
-	pendingNames_.insert(name);
-
-	return res;
+	clients_[client] = name;
 }
+
+/*void DnsResolver::Detach(DnsClient* client)
+{
+	MLock lock(mx_);
+	clients_.erase(client);
+	client_->status_ = DnsClient::IDLE;
+}*/
 
 void DnsResolver::Run()
 {
 	const unsigned int delay = 1000;
-	const std::size_t maxNames = 10000;
 	for(;;)
 	{
 		usleep(delay);
-
+		DnsClient* client = 0;
 		std::string name;
 		mx_.Lock();
-		if(pendingNames_.empty())
+		if(!clients_.empty())
 		{
-			mx_.Unlock();
-			continue;
-		}
-		else
-		{
-			name = *pendingNames_.begin();
-			pendingNames_.erase(pendingNames_.begin());
+			client = clients_.begin()->first;
+			name = clients_.begin()->second;
 		}
 		mx_.Unlock();
-
-		uint32 ip = inet_addr(name.c_str());
-		if(ip == INADDR_NONE)
+		if(client)
 		{
-			hostent* h;
-			h = gethostbyname(name.c_str());
-			if(h != NULL) 
-				ip = ((in_addr *)h->h_addr)->s_addr;
+			uint32 ip = inet_addr(name.c_str());
+			if(ip == INADDR_NONE)
+			{
+				hostent* h;
+				h = gethostbyname(name.c_str());
+				if(h != NULL) 
+					ip = ((in_addr *)h->h_addr)->s_addr;
+			}
+
+			MLock lock(mx_);
+			if(clients_.find(client) != clients_.end())
+			{
+				clients_.erase(client);
+				if(ip)
+					client->OnResolved(ip);
+				else
+					client->OnFailed();
+			}
 		}
-
-		if(ip == INADDR_NONE)
-			ip = INVALID_IP;
-
-		MLock lock(mx_);
-		resolvedNames_[name] = ip;
-
-		if(pendingNames_.size() > maxNames)
-			pendingNames_.clear();
-
-		if(resolvedNames_.size() > maxNames)
-			resolvedNames_.clear();
 	}
 }

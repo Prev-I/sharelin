@@ -16,9 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <stdlib.h>
 #include "buffer.h"
-#include <algorithm>
 #include "misc.h"
+#include <algorithm>
 
 void Buffer::Clear()
 {

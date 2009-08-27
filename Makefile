@@ -1,4 +1,3 @@
-#Use GNU make utility (make on linux, sometimes - gmake)
 #You may want to rename sharelin.conf_sample to sharelin.conf and tweak it manually.
 
 ifdef VERSION
@@ -23,7 +22,7 @@ VPATH = src
 CPPSOURCES=netmanager.cpp main.cpp misc.cpp g2node.cpp g2packet.cpp sharedcache.cpp searchmanager.cpp url.cpp \
 verbose.cpp sharemanager.cpp transceiver.cpp settings.cpp statistics.cpp webuihtml.cpp tinystr.cpp tinyxml.cpp \
 thread.cpp hubcache.cpp uploader.cpp gatekeeper.cpp trafmeter.cpp tinyxmlerror.cpp tinyxmlparser.cpp uicommons.cpp \
-queryhashtable.cpp buffer.cpp g2types.cpp asyncsocket.cpp webtemplate.cpp period.cpp dlthread.cpp discovery.cpp \
+queryhashtable.cpp buffer.cpp types.cpp asyncsocket.cpp webtemplate.cpp period.cpp dlthread.cpp discovery.cpp \
 download.cpp downloader.cpp tigertree.cpp webui.cpp asyncfile.cpp trafmanager.cpp downloadmanager.cpp hashes.cpp \
 filemap.cpp uploadmanager.cpp remoteui.cpp telnet.cpp link.cpp CyoEncode.cpp CyoDecode.cpp dnsresolver.cpp \
 dlsources.cpp httptransfer.cpp updateswatch.cpp

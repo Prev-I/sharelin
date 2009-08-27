@@ -19,10 +19,9 @@
 #ifndef DLSOURCES_H
 #define DLSOURCES_H
 
-#include "g2types.h"
+#include "types.h"
 #include <string>
 #include <map>
-#include <vector>
 #include "thread.h"
 
 struct SourceHost

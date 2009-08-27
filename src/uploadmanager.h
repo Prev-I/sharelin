@@ -22,6 +22,7 @@
 #include "thread.h"
 #include "period.h"
 #include "uploader.h"
+#include <list>
 
 class Uploader;
 class Sharelin;

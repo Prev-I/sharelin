@@ -37,6 +37,7 @@
 #include "remoteui.h"
 #include <iostream>
 #include "discovery.h"
+#include "dnsresolver.h"
 #include "identity.hpp"
 #include "debug.h"
 #include "updateswatch.h"
@@ -55,6 +56,7 @@ UploadManager upload_manager;
 WebUI webui;
 Telnet telnet;
 Discovery discovery;
+DnsResolver dns_resolver;
 UpdatesWatch updatesWatcher;
 
 NodeInfo local_node_info;
@@ -188,6 +190,9 @@ int Run()
 	
 	verb.bas << "Starting gatekeeper" << verb.flush;
 	gatekeeper.Start();
+	
+	verb.bas << "Starting dns resolver" << verb.flush;
+	dns_resolver.Start();
 	
 	verb.bas << "Starting discovery service" << verb.flush;
 	discovery.Start();

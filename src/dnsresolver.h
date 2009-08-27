@@ -22,24 +22,28 @@
 #include "thread.h"
 #include "types.h"
 #include <string>
+#include <netinet/in.h>
 #include <map>
-#include <set>
 
-const uint32 INVALID_IP = 0;
+class DnsClient
+{
+	friend class DnsResolver;
+protected:
+	virtual void OnResolved(uint32 ip) = 0;
+	virtual void OnFailed() {}
+	virtual ~DnsClient() {}
+};
 
 class DnsResolver: public Thread
 {
 public:
-	typedef std::pair <bool, uint32> Result;
-	Result Resolve(const std::string& name);
+	void Resolve(const std::string& name, DnsClient* client);
+//	void Detach(DnsClient* client);
 
 private:
-	typedef std::map <std::string, uint32> NameIpTable;
-	typedef std::set<std::string> NameQueue;
-
-	NameIpTable resolvedNames_;
-	NameQueue pendingNames_;
 	Mutex mx_;
+	typedef std::map<DnsClient*, std::string> Clients;
+	Clients clients_;
 	void Run();
 };
 

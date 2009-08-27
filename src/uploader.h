@@ -21,7 +21,7 @@
 #include "thread.h"
 #include "asyncsocket.h"
 #include "asyncfile.h"
-#include "sharedfile.h"
+#include "sharedcache.h"
 #include "types.h"
 
 struct UploadInfo{

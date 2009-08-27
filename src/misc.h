@@ -19,14 +19,15 @@
 #ifndef MISC_H
 #define MISC_H
 #include <assert.h>
-#include "g2types.h"
+#include "types.h"
 #include <time.h>
 #include <stdlib.h>
 #include <sstream>
 #include <string>
 #include <set>
 #include <map>
-#include "vectorspec.h"
+#include <iostream>
+#include <vector>
 #include "hashes.h"
 
 #define MIN(a, b) (a < b) ? a : b

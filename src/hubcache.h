@@ -18,12 +18,15 @@
 
 #ifndef HUBCACHE_H
 #define HUBCACHE_H
+#include <vector>
 #include "thread.h"
-#include "g2types.h"
+#include "types.h"
+#include <list>
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include "period.h"
+#include <queue>
 #include <functional>
 
 using boost::multi_index_container;

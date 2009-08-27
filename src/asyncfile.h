@@ -20,7 +20,6 @@
 #define ASYNCFILE_H
 #include "thread.h"
 #include "types.h"
-#include <string>
 
 const int AF_CREATE = 1;
 const int AF_READ = 1 << 1;

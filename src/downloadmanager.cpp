@@ -22,15 +22,26 @@
 #include "settings.h"
 #include "g2packet.h"
 #include "gatekeeper.h"
+#include "searchmanager.h"
 #include "netmanager.h"
 #include "link.h"
+#include "sharemanager.h"
 #include "statistics.h"
 #include "debug.h"
 
 extern Settings settings;
+extern SearchManager search_manager;
+extern ShareManager share_manager;
 extern NetManager net_manager;
 extern NodeInfo local_node_info;
 extern StatisticsManager statisticsManager;
+
+struct IDStruct
+{
+	IDStruct(const SharedFile& f): id(f.id), partial(f.partial) {}
+	ID id;
+	bool partial;
+};
 
 bool CompareDownloads(Download* p1, Download* p2)
 {
