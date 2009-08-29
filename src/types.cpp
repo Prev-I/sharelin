@@ -16,24 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2node.h"
-#include "g2types.h"
-#include <stdlib.h>
-#include <string.h>
 #include <arpa/inet.h>
-
-GUID::GUID()
-{
-	memset(bytes, 0, 16);
-}
-
-
-bool GUID::empty() const
-{
-	for(int i = 0; i < 16; i++) 
-		if( bytes[i] ) return false;
-	return true;
-}
+#include "g2node.h"
+#include "types.h"
+#include <stdlib.h>
 
 address4::address4(char* s, uint16 p)
 {
@@ -45,6 +31,12 @@ address4::address4(const std::string& s)
 {
 	ip = inet_addr(s.substr(0, s.find(":")).c_str());
 	port = atoi(s.substr(s.find(":") + 1).c_str());
+/*	char sip[16];
+	for(i = 0; i < 16 && i < strlen(s) && s[i] != ':'; i++)
+		sip[i] = s[i];
+	sip[i] = 0;
+	ip = inet_addr(sip);
+	port = atoi(s + i + 1);*/
 }
 
 GUID::GUID(const byte* p)
