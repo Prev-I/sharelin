@@ -18,31 +18,36 @@
 
 #ifndef G2TRANSCEIVER_HPP
 #define G2TRANSCEIVER_HPP
-#include "types.h"
-#include "period.h"
-#include <ctime>
+#include "types.hpp"
 #include "io.hpp"
+#include "g2trinternals.hpp"
 
-class G2Packet;
-class NetManager;
-const int MTU = 512;
+namespace g2
+{
 
-//struct bad_packet {};
-class G2Transceiver
+class Transceiver
 {
 public:
-	G2Transceiver(ba::io_service& io, uint16 port);
+	Transceiver(ba::io_service& io, uint16 port);
 	void Send(EndpointV4 endpoint, const G2Packet& packet);
 
 private:
-	typedef std::map<uint16, UdpPacket> PacketsCache;
-	PacketsCache packetsIn_;
+	void OnTimer();
+	void Dispatch();
+
 	enum {MAX_BUFFER_SIZE = 1024};
-	char buffer_[MAX_BUFFER_SIZE];
+	char receiveBuffer_[MAX_BUFFER_SIZE];
+
+	char sendBuffer_[UDP_MTU];
+
 	ba::ip::udp::endpoint sender_;
 	ba::ip::udp socket_;
 	ba::io_service& io_;
 	ba::deadline_timer timer_;
+
+	DepartureCache departure_;
+	ArrivalCache arrival_;
+	bool sending_;
 };
 
 #endif //G2TRANSCEIVER_HPP
