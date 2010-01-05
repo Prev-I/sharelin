@@ -27,6 +27,7 @@
 #include <stdexcept>
 #include "identity.hpp"
 #include "staticname.hpp"
+#include <iostream>
 
 extern Verbose verb;
 

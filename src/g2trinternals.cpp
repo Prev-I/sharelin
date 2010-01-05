@@ -39,4 +39,27 @@ void DispatchCache::Add(EndpointV4 endpoint, const G2Packet& packet)
 	}
 }
 
+void ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
+{
+	std::vector <char> raw;
+
+	for(PartsContainer::iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
+		raw.insert(raw.end(), i->begin(), i->end());
+
+	if(pk.header.deflate)
+		ZLib::Uncompress(raw);
+
+	G2Packet g2pk;
+	try
+	{
+		g2pk.Set(raw);	
+	}
+	catch(...)
+	{
+		return;
+	}
+
+	completed_.push(g2pk);
+}
+
 

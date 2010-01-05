@@ -60,7 +60,7 @@ struct PacketHeader
 	uint8 totalParts;
 };
 
-class DispatchCache
+class DepartureCache
 {
 public:
 	void Acknowlege(uint packetId, uint partId);
@@ -92,16 +92,16 @@ public:
 	}
 		
 private:
-	struct OutPacket
+	struct Packet
 	{
-		OutPacket(): timestamp(0), attempts(0) {}
+		Packet(): timestamp(0), attempts(0) {}
 		PacketHeader header;
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
 	};
 
-	typedef std::list<OutPacket> Cache;
+	typedef std::list<Packet> Cache;
 	enum {DELAY = 5};
 	enum {MAX_ATTEMPTS = 3};
 	enum {MTU = 512};
@@ -109,6 +109,66 @@ private:
 	Cache cache_;
 };
 
+class ArrivalCache
+{
+public:
+	template <typename T> void Put(EndpointV4 endpoint, T iBegin, T iEnd)
+	{
+		PacketHeader header;
+
+		try
+		{
+			iBegin = header.Unpack(iBegin);
+		}
+		catch (std::runtime_error&)
+		{
+			return;
+		}
+
+		Cache::iterator i = cache_.find(header.id);
+
+		if(i == cache_.end())
+			i = cache_.insert(Packet(ebdpoint, header)); 
+
+		if(header.totalParts != i->parts.size())
+			return;
+
+		if(i->parts[header.partNumber].empty() && iBegin != iEnd)
+		{
+			i->parts[header.partNumber].assign(iBegin, iEnd);
+			i->validParts++;
+			if(i->validParts == i->parts.size())
+			{
+				OnCompleted(i->second);
+				cache_.erase(i);
+			}
+		}
+	}
+
+private:
+	void OnCompleted(const Packet& pk);
+	struct Packet
+	{
+		PacketHeader header;
+		std::vector<Payload> parts;
+		std::time_t created;
+		int validParts;
+		bool deflate_;
+		EndpointV4 endpoint;
+	};
+
+	typedef std::map<PacketID, Packet> Cache;
+	typedef std::pair<EndpointV4, G2Packet> AddressedPacket;
+
+	Cache cache_;
+	std::queue <AddressedPacket> completed_;
+};
+
+
+
+
+private:
+}
 class Packet 
 {
 public:
