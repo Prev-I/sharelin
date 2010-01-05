@@ -1,0 +1,69 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2009  Sharelin Project
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+#ifndef DISCOVERY_HPP
+#define DISCOVERY_HPP
+
+#include "io.hpp"
+#include <map>
+#include <string>
+#include "url.hpp"
+
+class HubCache;
+class G2Net;
+
+class Discovery
+{
+public:
+	Discovery(ba::io_service& io,HubCache& hubCache);
+	bool Active();
+
+private:
+	struct GWebCache
+	{
+		GWebCache(): timestamp(0), banned(false) {}
+		std::string address;
+		time_t timestamp;
+		bool banned;
+	};
+	enum {RESPONSE_MAX_SIZE = 8 * 1024};
+	typedef std::map<std::string, GWebCache> Caches;
+
+	void Load();
+	void Save();
+	void LoadDefaults();
+	void Stop();
+	void OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
+	void OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
+	void OnWrite(const bs::error_code& err);
+	void OnHeader(const bs::error_code& err);
+	void OnFile(const bs::error_code& err);
+	void OnFileReceived();
+	void AddCache(const std::string& address);
+	void AddCache(const GWebCache& gwc);
+
+	ba::ip::tcp::socket socket_;
+	ba::ip::tcp::resolver resolver_;
+	HubCache& hubCache_;
+	Caches caches_;
+	std::string address_;
+	bool active_;
+	ba::streambuf request_;
+	ba::streambuf response_;
+};
+
+#endif //DISCOVERY_HPP

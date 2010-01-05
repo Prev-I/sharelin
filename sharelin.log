@@ -1,0 +1,129 @@
+[13:28:46] Starting Sharelin
+[13:28:46] Debug build. Additional messages are enabled.
+[13:28:46] Creating io
+[13:28:46] Starting signal handler
+[13:28:46] Loading settings
+[13:28:46] Loading settingsThread 0x28401150: SignalHandler
+[13:28:46] Starting G2 net
+[13:28:46] 25 hub(s) loaded
+[13:28:46] Running io
+[13:28:47] Connecting to node 173.2.195.225:6346
+[13:28:47] Connecting to 173.2.195.225:6346
+[13:28:47] Connecting to node 98.30.124.163:6346
+[13:28:47] Connecting to 98.30.124.163:6346
+[13:28:47] Connecting to node 79.95.86.16:6346
+[13:28:47] Connecting to 79.95.86.16:6346
+[13:28:47] Connecting to node 116.27.213.210:37600
+[13:28:47] Connecting to 116.27.213.210:37600
+[13:28:47] Connecting to node 125.174.18.134:6346
+[13:28:47] Connecting to 125.174.18.134:6346
+[13:28:47] Connecting to node 172.162.130.149:6346
+[13:28:47] Connecting to 172.162.130.149:6346
+[13:28:47] Connecting to node 88.159.237.11:6346
+[13:28:47] Connecting to 88.159.237.11:6346
+[13:28:47] Connecting to node 118.69.34.234:6346
+[13:28:47] Connecting to 118.69.34.234:6346
+[13:28:47] Connecting to node 95.30.23.124:6346
+[13:28:47] Connecting to 95.30.23.124:6346
+[13:28:47] Connecting to node 124.169.136.220:6346
+[13:28:47] Connecting to 124.169.136.220:6346
+[13:28:47] Connecting to node 88.161.185.214:6346
+[13:28:47] Connecting to 88.161.185.214:6346
+[13:28:47] Connecting to node 80.57.220.205:6346
+[13:28:47] Connecting to 80.57.220.205:6346
+[13:28:47] Connecting to node 84.100.92.253:6346
+[13:28:47] Connecting to 84.100.92.253:6346
+[13:28:47] Connecting to node 68.196.104.147:6346
+[13:28:47] Connecting to 68.196.104.147:6346
+[13:28:47] Connecting to node 62.178.145.173:6346
+[13:28:47] Connecting to 62.178.145.173:6346
+[13:28:47] Connecting to node 200.160.74.214:6346
+[13:28:47] Connecting to 200.160.74.214:6346
+[13:28:47] Connecting to node 218.65.64.99:34859
+[13:28:47] Connecting to 218.65.64.99:34859
+[13:28:47] Connecting to node 24.179.228.132:64145
+[13:28:47] Connecting to 24.179.228.132:64145
+[13:28:47] Connecting to node 79.90.134.153:6346
+[13:28:47] Connecting to 79.90.134.153:6346
+[13:28:47] Connecting to node 68.84.227.121:7853
+[13:28:47] Connecting to 68.84.227.121:7853
+[13:28:47] Connecting to node 41.250.223.40:6346
+[13:28:47] Connecting to 41.250.223.40:6346
+[13:28:47] Connecting to node 195.132.217.21:6346
+[13:28:47] Connecting to 195.132.217.21:6346
+[13:28:47] Connecting to node 116.205.166.169:18595
+[13:28:47] Connecting to 116.205.166.169:18595
+[13:28:47] Connecting to node 68.174.212.179:55043
+[13:28:47] Connecting to 68.174.212.179:55043
+[13:28:47] Connecting to node 81.67.134.186:6346
+[13:28:47] Connecting to 81.67.134.186:6346
+[13:28:47] Connected to 62.178.145.173:6346
+[13:28:47] Connected to 195.132.217.21:6346
+[13:28:47] Connected to 68.84.227.121:7853
+[13:28:47] Failed to connect to 98.30.124.163:6346 Connection refused
+[13:28:47] Terminating connection 98.30.124.163:6346
+[13:28:47] Failed to connect to 118.69.34.234:6346 Connection refused
+[13:28:47] Terminating connection 118.69.34.234:6346
+[13:28:47] Failed to connect to 116.205.166.169:18595 Connection refused
+[13:28:47] Terminating connection 116.205.166.169:18595
+[13:28:47] Terminating connection 68.84.227.121:7853
+[13:28:47] Connected to 124.169.136.220:6346
+[13:28:47] Terminating connection 195.132.217.21:6346
+[13:28:48] Connecting to node 203.186.211.228:1109
+[13:28:48] Connecting to 203.186.211.228:1109
+[13:28:48] Connecting to node 81.67.119.217:6346
+[13:28:48] Connecting to 81.67.119.217:6346
+[13:28:48] Connecting to node 24.17.245.79:24961
+[13:28:48] Connecting to 24.17.245.79:24961
+[13:28:48] Connecting to node 188.24.36.130:6346
+[13:28:48] Connecting to 188.24.36.130:6346
+[13:28:48] Connecting to node 68.228.55.146:6346
+[13:28:48] Connecting to 68.228.55.146:6346
+[13:28:48] Connected to 81.67.119.217:6346
+[13:28:48] Connected to 188.24.36.130:6346
+[13:28:48] Connected to 68.228.55.146:6346
+[13:28:48] Connected to 24.17.245.79:24961
+[13:28:48] Terminating connection 188.24.36.130:6346
+[13:28:48] Terminating connection 81.67.119.217:6346
+[13:28:48] Terminating connection 124.169.136.220:6346
+[13:28:48] Connected to 203.186.211.228:1109
+[13:28:48] Terminating connection 62.178.145.173:6346
+[13:28:48] Terminating connection 24.17.245.79:24961
+[13:28:49] Terminating connection 68.228.55.146:6346
+[13:28:49] Resolved self IP: 95.84.148.28
+[13:28:49] Connected to G2 hub: 203.186.211.228:1109
+[13:28:49] Connecting to node 82.227.156.227:6346
+[13:28:49] Connecting to 82.227.156.227:6346
+[13:28:49] Connecting to node 75.140.243.167:6346
+[13:28:49] Connecting to 75.140.243.167:6346
+[13:28:49] Connecting to node 76.112.115.162:1492
+[13:28:49] Connecting to 76.112.115.162:1492
+[13:28:49] Connecting to node 83.70.167.61:47630
+[13:28:49] Connecting to 83.70.167.61:47630
+[13:28:49] Connecting to node 88.172.54.145:6346
+[13:28:49] Connecting to 88.172.54.145:6346
+[13:28:49] Connecting to node 76.181.17.85:1167
+[13:28:49] Connecting to 76.181.17.85:1167
+[13:28:49] Connected to 82.227.156.227:6346
+[13:28:49] Connected to 76.181.17.85:1167
+[13:28:49] Connected to 76.112.115.162:1492
+[13:28:49] Connected to 75.140.243.167:6346
+[13:28:49] Terminating connection 82.227.156.227:6346
+[13:28:49] Terminating connection 76.112.115.162:1492
+[13:28:49] Connected to 88.172.54.145:6346
+[13:28:49] Terminating connection 75.140.243.167:6346
+[13:28:50] Terminating connection 76.181.17.85:1167
+[13:28:50] Terminating connection 88.172.54.145:6346
+[13:28:50] Connecting to node 67.175.166.39:6346
+[13:28:50] Connecting to 67.175.166.39:6346
+[13:28:50] Connecting to node 24.233.148.182:6346
+[13:28:50] Connecting to 24.233.148.182:6346
+[13:28:50] Connecting to node 80.171.63.150:6346
+[13:28:50] Connecting to 80.171.63.150:6346
+[13:28:50] Connecting to node 77.248.59.148:6346
+[13:28:50] Connecting to 77.248.59.148:6346
+[13:28:50] Connecting to node 86.209.132.88:6346
+[13:28:50] Connecting to 86.209.132.88:6346
+[13:28:50] Connected to 77.248.59.148:6346
+[13:28:50] Connected to 80.171.63.150:6346
+[13:28:50] Shutting down

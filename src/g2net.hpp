@@ -1,0 +1,69 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef G2NET_HPP
+#define G2NET_HPP
+
+#include "io.hpp"
+#include "hubcache.hpp"
+#include <boost/shared_ptr.hpp>
+#include "types.hpp"
+
+class Discovery;
+class NetClient;
+class G2Node;
+
+namespace g2
+{
+	class Packet;
+}
+
+class G2Net
+{
+	typedef boost::shared_ptr<NetClient> NetClientPtr;
+	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
+	typedef boost::shared_ptr<G2Node> G2NodePtr;
+
+public:
+	G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
+	void OnG2Hub(G2NodePtr p);
+	void Detach(EndpointV4 endpoint);
+	void OnMyIp(IPv4 ip);
+	void OnPacket(const g2::Packet& packet, EndpointV4 endpoint);
+	NodeInfo SelfInfo();
+
+	HubCache hubCache;
+
+private:
+	typedef std::map<EndpointV4, G2NodePtr> AddressedNodes;
+	void OnTimer();
+	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
+	void ConnectMoreHubs();
+
+	AddressedNodes g2hubs_;
+	AddressedNodes g2connectors_;
+	ba::io_service& io_;
+	ba::ip::tcp::acceptor acceptor_;
+	ba::deadline_timer timer_;
+	DiscoveryPtr pDiscovery_;
+	ba::streambuf request_;
+	ba::streambuf response_;
+	NodeInfo selfInfo_;
+};
+
+#endif //G2NET_HPP

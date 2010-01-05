@@ -1,0 +1,547 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "assert.h"
+#include "g2packet.hpp"
+#include <iostream>
+#include <stdexcept>
+#include "debug.hpp"
+
+void Print(const byte* s, int len)
+{
+	for(int i = 0; i < len; i++){
+		char c = *(s + i);
+		if(isalnum(c)) std::cout << c;
+		else 
+			printf("(%02X)", (uint8_t)c);
+	} 
+	std::cout << std::endl;
+}
+
+ControlByte DecodeControlByte(byte b)
+{
+	ControlByte cb;
+	cb.lengthSize = 	(b & 0xC0) >> 6;
+	cb.nameSize = 		((b & 0x38) >> 3) + 1;
+	cb.compound = 		b & 0x04;
+	cb.bigendian = 		b & 0x02;
+	return cb;
+}
+
+bool ReadHeader(const byte* p, int size, Header& hd)
+{
+	if (size < 1) return false;
+	byte cb = *p;
+	int lenLen = (cb & 0xC0) >> 6;
+	int nameLen = ((cb & 0x38) >> 3) + 1;
+	hd.compound = (cb & 0x04);
+	hd.bigEndian = (cb & 0x02);
+	
+	hd.headerSize = 1 + lenLen + nameLen;
+
+	if(hd.headerSize > size) return false;
+	
+	hd.dataSize = 0;
+	memcpy(&hd.dataSize, p + 1, lenLen);
+	//if(hd.header_size + hd.data_size > size) return false;
+
+	hd.type = 0;
+	
+	for(int i = 0; i < nameLen; i++) 
+		((char*)(&hd.type))[i] = *(p + 1 + lenLen + i);
+	
+//	std::cout << "RH: " << NAME_TO_STRING(hd.type) << " len_len=" << len_len << "  name_len=" << name_len << "  comp=" << hd.compound << " ds= " << hd.data_size << " hs= " <<hd.header_size << " sz=" << size<< std::endl;
+	
+	return true;
+}
+
+inline byte LenLength(int len)
+{
+	return ((len & 0x000000ff)>0) + ((len & 0x0000ff00)>0) + ((len & 0x00ff0000)>0);
+}
+
+inline byte NameLength(G2_PACKET t)
+{
+	return 	((t & 0x000000ff) > 0) + 
+			((t & 0x0000ff00) > 0) + 
+			((t & 0x00ff0000) > 0) + 
+			((t & 0xff000000) > 0) + 
+			(((t >> 32) & 0x000000ff) > 0) + 
+			(((t >> 32) & 0x0000ff00) > 0) + 
+			(((t >> 32) & 0x00ff0000) > 0) + 
+			(((t >> 32) & 0xff000000) > 0);
+}
+
+G2Packet::const_iterator G2Packet::begin() const
+{
+	return const_iterator(children.begin());
+}
+
+G2Packet::const_iterator G2Packet::end() const
+{
+	return const_iterator(children.end());
+}
+
+int G2Packet::PayloadSize() const
+{
+	return data.size();
+}
+
+void G2Packet::Clear()
+{
+	data.clear();
+	type = 0;
+	
+	for(Packets::iterator i = children.begin(); i != children.end(); i++) 
+		delete *i;
+	
+	children.clear();
+}
+
+const byte* G2Packet::PayloadData() const 
+{
+	assert(!data.empty());
+	return &data[0];
+}
+
+void G2Packet::WriteByte(byte x)
+{
+	Write(&x, 1);
+}
+
+void G2Packet::Write16(uint16 x)
+{
+	Write((byte*)&x, 2);
+}
+
+void G2Packet::Write32(uint32 x)
+{
+	Write((byte*)&x, 4);
+}
+
+void G2Packet::Write64(uint64 x)
+{
+	Write((byte*)&x, 8);
+}
+
+void G2Packet::WriteString(const std::string& str)
+{
+	Write((const byte*)str.c_str(), str.size());
+}
+
+byte G2Packet::ReadByte(uint offset) const
+{
+	byte x;
+	Read(&x, 1, offset);
+	return x;
+}
+
+uint16 G2Packet::Read16(uint offset) const
+{
+	uint16 x;
+	Read((byte*)&x, 2, offset);
+	return x;
+}
+
+uint32 G2Packet::Read32(uint offset) const
+{
+	uint32 x;
+	Read((byte*)&x, 4, offset);
+	return x;
+}
+
+uint64 G2Packet::Read64(uint offset) const
+{
+	uint64 x;
+	Read((byte*)&x, 8, offset);
+	return x;
+}
+	
+std::string G2Packet::ReadString(uint offset, std::string::size_type len) const
+{
+	assert(data.size() > offset);
+	if(len == std::string::npos) len = data.size() - offset;
+	std::string s((char*)PayloadData() + offset, len);
+	return s;
+}
+
+G2_PACKET G2Packet::Type() const
+{
+	return type;
+}
+
+void G2Packet::Read(byte* buf, uint len, uint offset) const
+{
+	if(len + offset > data.size()) throw std::range_error("Chunk too big");
+	memcpy(buf, PayloadData() + offset, len);
+}
+
+int G2Packet::CountPackets() const
+{
+	int count = children.size();
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+		count += (*i)->CountPackets();
+	return count;
+
+}
+
+G2Packet::~G2Packet()
+{
+	for(Packets::iterator i = children.begin(); i != children.end(); i++) 
+		delete *i;
+}
+
+void G2Packet::PackHeader(byte* headerCache, int& packetCount) const
+{
+	//if(p_header) delete[] p_header;
+	
+	dataSize = data.size();
+	//int header_offset = 1;
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) {
+		const G2Packet& pk = **i;
+	//	pk.PackHeader(header_cache + header_offset * 12);
+		pk.PackHeader(headerCache, packetCount);
+		dataSize += pk.headerSize + pk.dataSize;
+	}
+	
+	if(!children.empty() && !data.empty()) dataSize++; //zero-byte
+	
+	byte lenLen = LenLength(dataSize);
+	byte nameLen = NameLength(type);
+	
+	byte cb = 0x0;
+	cb |= lenLen << 6;
+	cb |= (nameLen - 1) << 3;
+	if(!children.empty()) cb |= 0x04;
+	
+	headerSize = 1 + lenLen + nameLen;
+	//p_header = (byte*)malloc(header_size);
+	
+//	*p_header = cb;
+	byte* p_hc = headerCache + packetCount * 12;
+	packetCount++;
+	*p_hc = cb;
+			//header_cache = cb;
+	//memcpy(header_cache + 1, (char*)&data_size, len_len);
+	memcpy(p_hc + 1, (char*)&dataSize, lenLen);
+	
+	byte c;
+	for(int i = 0; ( c = ((byte*)(&type))[i] ) && (i < 8); i++)
+		p_hc[1 + lenLen + i] = c;
+	//	header_cache[1 + len_len + i] = c;
+//char name[name_len + 1];
+//	TypeToStr(type, name);
+//	memcpy(p_header + 1 + len_len, name, name_len);
+}
+
+void G2Packet::Write(const byte* buf, int len)
+{
+	assert(len > 0);
+	std::copy(buf, buf + len, std::back_inserter(data));
+}
+
+int G2Packet::Set(const byte* buf, int len)
+{
+	Header hd;
+	if( !ReadHeader(buf, len, hd) || hd.headerSize + hd.dataSize > len) 
+		throw std::range_error("Calculated packet size is greater than the given sequence");
+	
+	type = hd.type;
+	int offset = hd.headerSize;
+	int posEnd = hd.headerSize + hd.dataSize;
+
+	while(offset < posEnd && hd.compound && *(buf + offset)) 
+	{
+		G2Packet* p_pk = new G2Packet;
+		offset += p_pk->Set(buf + offset, len - offset);
+		children.push_back(p_pk);
+	}
+	
+	if(offset < posEnd && hd.compound && *(buf + offset) == 0) offset++; //skip zero-byte
+	
+	data.clear();
+	
+	if(offset < posEnd) 
+		std::copy(buf + offset, buf + posEnd, std::back_inserter(data));
+	
+	return hd.headerSize + hd.dataSize;
+}
+
+
+int G2Packet::Pack(byte** p_pack) const
+{
+	byte* header_cache = new byte[(1 + CountPackets()) * 12];
+	int packet_count = 0;
+	PackHeader(header_cache, packet_count);
+	packet_count = 0;
+	*p_pack = new byte[headerSize + dataSize];
+	//std::cout << Size() << std::endl;
+	
+	int sz = Pack(*p_pack, header_cache, packet_count);
+	delete[] header_cache;
+	return sz;
+}
+
+int G2Packet::Pack(byte* p_pack, byte* headerCache, int& packetCount) const
+{
+	int offset = headerSize;
+	//int header_offset = 1;
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++/*, header_offset++*/) 
+		offset += (*i)->Pack(p_pack + offset, headerCache, packetCount);
+		//offset += (*i)->Pack(p_pack + offset, header_cache + header_offset * 12);
+	memcpy(p_pack, headerCache + packetCount * 12, headerSize);
+	packetCount++;
+	
+	if(!data.empty()) 
+	{
+		if(!children.empty()) p_pack[offset++] = 0;
+		memcpy(p_pack + offset, PayloadData(), data.size());
+	}
+	
+	return offset + data.size();
+}
+
+void G2Packet::Pack(PacketBuffer& pk) const 
+{
+	SizeCache cache;
+	const unsigned int size = BuildSizeCache(cache);
+	assert(pk.empty());
+	pk.reserve(size);
+	Pack(pk, cache);
+	std::cout << "SZ: " << pk.size() << " " << size << std::endl;
+	assert(pk.size() == size);
+}
+
+void G2Packet::Pack(PacketBuffer& pk, const SizeCache& cache) const
+{
+	ASSERT(cache.find(this) != cache.end());
+
+	unsigned int dataSize = 0;
+	for(Packets::const_iterator i = children.begin(); i != children.end(); ++i)
+		dataSize += cache.find(*i)->second;
+	if(!children.empty() && !data.empty())
+		++dataSize;
+	dataSize += data.size();
+
+	byte lenLen = LenLength(dataSize);
+	byte nameLen = NameLength(type);
+
+	byte cb = 0;
+	cb |= lenLen << 6;
+	cb |= (nameLen - 1) << 3;
+	if(!children.empty())
+		cb |= 0x04;
+	pk.push_back(cb);
+
+	std::copy((const byte*)&dataSize, (const byte*)&dataSize + lenLen, std::back_inserter(pk));
+	
+	byte c;
+	for(int i = 0; ( c = ((byte*)(&type))[i] ) && (i < 8); ++i)
+		pk.push_back(c);
+
+	for(Packets::const_iterator i = children.begin(); i != children.end(); ++i)
+		(*i)->Pack(pk, cache);
+
+	if(!children.empty() && !data.empty())
+		pk.push_back(0);
+
+	std::copy(data.begin(), data.end(), std::back_inserter(pk));
+}
+
+unsigned int G2Packet::BuildSizeCache(SizeCache& cache) const 
+{
+	unsigned int size = 0;
+
+	for(Packets::const_iterator i = children.begin(); i != children.end(); ++i)
+		size += (*i)->BuildSizeCache(cache);
+
+	if(!children.empty() && !data.empty())
+		++size;
+
+	size += data.size();
+
+	size += LenLength(size);
+	size += NameLength(type);
+	++size;
+
+	cache[this] = size;
+
+	return size;
+}
+
+int G2Packet::Size() const
+{
+	int headerSize = 1;
+	headerSize += LenLength(DataSize());
+	headerSize += NameLength(type);
+	
+//	std::cout << "Size(" << NAME_TO_STRING(type) << "): " << header_size << " " << DataSize() << " " << header_size + DataSize() << std::endl;
+	return headerSize + DataSize();
+}
+
+int G2Packet::DataSize() const
+{
+	int dataSize = 0;
+	
+	for(Packets::const_iterator i = children.begin(); i != children.end(); i++) 
+		dataSize += (*i)->Size();
+	
+	if(!children.empty() && !data.empty()) dataSize++; //zero byte;
+	
+	dataSize += data.size();
+	
+	return dataSize;
+}
+
+G2Packet::iterator G2Packet::AddPacket(G2_PACKET t)
+{
+	return iterator(children.insert(children.end(), new G2Packet(t)));
+}
+
+G2Packet::iterator G2Packet::AddPacket(const G2Packet& pk)
+{
+	return iterator(children.insert(children.end(), new G2Packet(pk)));
+}
+
+G2Packet* G2Packet::iterator::operator->()
+{
+	return *i;
+}
+
+G2Packet& G2Packet::iterator::operator*()
+{
+	return **i;
+}
+
+const G2Packet* G2Packet::const_iterator::operator->()
+{
+	return *i;
+}
+
+const G2Packet& G2Packet::const_iterator::operator*()
+{
+	return **i;
+}
+
+G2Packet::G2Packet(G2_PACKET t, const byte* buf, int len)
+{
+	std::copy(buf, buf + len, std::back_inserter(data));
+	type = t;
+}
+
+byte& G2Packet::operator[](unsigned int index)
+{
+	if(index >= data.size()) throw std::range_error("Byte index is greater than data size");
+	return data[index];
+}
+
+bool G2Packet::Has(G2_PACKET t) const
+{
+	const_iterator i;
+	for(i = begin(); i != end(); i++)
+		if(i->Type() == t) break;
+	return i != end();
+}
+
+const byte& G2Packet::operator[](unsigned int index) const
+{
+	if(index >= data.size()) throw std::range_error("Byte index is greater than data size");
+	return data[index];
+}
+
+G2Packet::G2Packet(G2_PACKET t)
+{
+	type = t;
+}
+
+void G2Packet::CopyFrom(const G2Packet& pk)
+{
+	data = pk.data;
+	//global_count++;
+	for(Packets::iterator i = children.begin(); i != children.end(); i++)
+		delete *i;
+	
+	children.clear();
+	
+	for(Packets::const_iterator i = pk.children.begin(); i != pk.children.end(); i++)
+		children.push_back(new G2Packet(**i));
+	
+	type = pk.type;
+}
+
+G2Packet::G2Packet()
+{
+}
+
+G2Packet::G2Packet(const G2Packet& pk)
+{
+	CopyFrom(pk);
+}
+
+G2Packet& G2Packet::operator=(const G2Packet& pk)
+{
+	if(this != &pk) CopyFrom(pk);
+	return *this;
+}
+
+G2Packet::iterator G2Packet::begin()
+{
+	return iterator(children.begin());
+}
+
+G2Packet::iterator G2Packet::end()
+{
+	return iterator(children.end());
+}
+
+void G2Packet::Print(int deep) const
+{
+	const std::string spaces(deep * 2, ' ');
+	
+	std::cout << spaces << NAME_TO_STRING(type) << "(" << data.size() << "): ";
+	if(!data.empty())
+		::Print(PayloadData(), data.size());
+	
+	for(G2Packet::const_iterator i = begin(); i != end(); i++)
+		i->Print(deep + 1);
+	
+}
+
+uint64 STRING_TO_NAME(const std::string& str)
+{
+	assert(str.size() <= 8);
+	
+	uint64 x = 0;
+	
+	for(uint i = 0; i < str.size(); i++) 
+		((char*)(&x))[i] = unsigned(str[i]);
+	
+	return x;
+}
+
+std::string NAME_TO_STRING(uint64 nm)
+{
+	char c;
+	std::string s;
+	
+	for(int i = 0; ( c = ((char*)(&nm))[i] ) && (i < 8); i++)
+		s += c;
+	
+	return s;
+}
+
