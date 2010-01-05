@@ -417,7 +417,11 @@ NodeInfo G2Node::Info() const{
 G2Node::G2Node(NetManager* p, address4 addr){
 	p_net = p;
 	state = IDLE;
-	Reset();
+	handshake_state = NONE;
+	state = IDLE;
+	idle = true; 
+	qkey_time = 0;
+	g2mode = false;
 	Connect(addr.ip, addr.port);
 	create_time = time(0);
 }
