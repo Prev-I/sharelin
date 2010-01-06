@@ -5,10 +5,8 @@
 #include <list>
 #include <vector>
 
-namespace g2
-{
-namespace udp
-{
+
+const std::size_t UDP_MTU = 512;
 
 typedef std::vector <char> Payload;
 
@@ -64,31 +62,32 @@ class DepartureCache
 {
 public:
 	void Acknowlege(uint packetId, uint partId);
-	void Add(EndpointV4 endpoint, const UdpPacket& packet);
+	void Add(EndpointV4 endpoint, const UdpPacket& packet, bool acknowlege = false);
 
 	template <typename T>
-	bool Get(EndpointV4& endpoint, T iBytes)
+	std::size_t Get(T iBytes, EndpointV4& endpoint)
 	{
-		//TODO optimize
+		std::size_t size = 0;
 
-		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
+		if(!cache_.empty() && cache_.begin()->timestamp + DELAY < time(0))
 		{
-			if(i->timestamp + DELAY < time(0))
-			{
-				i->header.Pack(iBytes);
-				std::copy(i->payload.begin(), i->payload.end(), iBytes);
-				endpoint = i->endpoint;
-				i->timestamp = time(0);
-				i->attempts++;
+			const Cache::iterator i = cache_.begin();
 
-				if(!i->header.acknowlege || i->attempts >= MAX_ATTEMPTS)
-					cache_.erase(i);
+			size = HEADER_SIZE + i->payload.size();
+			iBytes = header.Pack(iBytes);
+			std::copy(i->payload.begin(), i->payload.end(), iBytes);
+			endpoint = i->endpoint;
 
-				return true;
-			}
+			i->attempts++;
+			i->timestamp = time(0);
+
+			if(i->header.acknowlege && i->attempts < MAX_ATTEMPTS)
+				cache_.push_back(*i);
+
+			cache_.erase(i);
 		}
 
-		return false;
+		return size;
 	}
 		
 private:
@@ -99,13 +98,15 @@ private:
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
+		EndpointV4 endpoint;
 	};
 
 	typedef std::list<Packet> Cache;
 	enum {DELAY = 5};
 	enum {MAX_ATTEMPTS = 3};
 	enum {MTU = 512};
-	enum {PAYLOAD_SIZE = 512 - 8};
+	enum {HEADER_SIZE = 8};
+	enum {PAYLOAD_SIZE = UDP_MTU - HEADER_SIZE};
 	Cache cache_;
 };
 

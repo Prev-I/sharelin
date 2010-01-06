@@ -91,7 +91,7 @@ void Transceiver::Dispatch()
 	assert(!sending_);
 
 	EndpointV4 endpoint;
-	std::size_t size = dispatch_.Get(sendBuffer_, endpoint);
+	const std::size_t size = dispatch_.Get(sendBuffer_, endpoint);
 	if(size > 0)
 	{
 		sending_ = true;

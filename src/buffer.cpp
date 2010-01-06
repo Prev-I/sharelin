@@ -16,82 +16,26 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "buffer.h"
-#include <algorithm>
-#include "misc.h"
+#include "buffer.hpp"
 
-void Buffer::Clear()
+void Buffer::uncompress()
 {
-	data.clear();
-}
+	if(empty()) return;
 
-uint Buffer::Size() const
-{
-	return data.size();
-}
+	const std::size_t MAX_SIZE = 10 * 1024 * 1024;
+	std::vector <char> v;
 
-void Buffer::Put(const std::string& str)
-{
-	Put((const byte*)str.c_str(), str.size());
+	zlib::uncompress(*this, v, MAX_SIZE);
+	assign(v);
 }
 
-void Buffer::Put(const byte* src, uint len)
+void Buffer::compress()
 {
-	if(len < 1) throw bad_length();
-	data.reserve(data.size() + len);
-	std::copy(src, src + len, std::back_inserter(data));
+	if(empty()) return;
+
+	std::vector<char> v;
+
+	zlib::compress(*this, v);
+	assign(v);
 }
 
-void Buffer::Pop(byte* dst, uint len)
-{
-	if(len > data.size()) throw bad_length();
-	memcpy(dst, Get(), len);
-	Pop(len);
-}
-void Buffer::Pop(uint len)
-{
-	if(len > data.size()) throw bad_length();
-	data.erase(data.begin(), data.begin() + len);
-}
-
-void Buffer::Pop(ByteVector& v)
-{
-	v = data;
-	data.clear();
-}
-
-void Buffer::PopString(std::string& s)
-{
-	if(!data.empty()) s = std::string((char*)Get(), data.size());
-	else s.clear();
-	data.clear();
-}
-const byte* Buffer::Get() const
-{
-	if(data.empty()) throw bad_length();
-	return &data[0];
-}
-
-bool Buffer::Uncompress()
-{
-	uint sz = 100 * 1024;
-	byte* uncompressed = new byte[sz];
-	bool r = ::Uncompress(uncompressed, sz, Get(), data.size());
-	if(r) {
-		Clear();
-		Put(uncompressed, sz);
-	}
-	delete[] uncompressed;
-	return r;
-}
-
-const byte* Buffer::Get(uint pos) const 
-{
-	if(pos > data.size()) throw bad_length();
-	return Get() + pos;
-}
-
-bool Buffer::Empty() const
-{
-	return data.empty();
-}

@@ -1,4 +1,23 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #include "g2trinternals.hpp"
+#include "buffer.hpp"
 
 using namespace g2::udp;
 
@@ -14,15 +33,20 @@ void DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 	}
 }
 
-void DispatchCache::Add(EndpointV4 endpoint, const G2Packet& packet)
+void DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 {
-	std::vector<char> buf;
+	Buffer buf;
 	packet.Pack(buf);
 
 	Header hd;
-	hd.deflate = false; //TODO
-	hd.acknowlege = false; //TODO
-	hd.packetId = GenPacketID();
+	hd.deflate = false;
+	if(buf.size() > MIN_DEFLATE)
+	{
+		buf.compress();
+		hd.deflate = true;
+	}
+	hd.acknowlege = acknowlege;
+	hd.packetId = rand() & 0xFFFF;
 	hd.totalParts = buf.size() / PAYLOAD_SIZE + (buf.size() % PAYLOAD_SIZE ? 1 : 0);
 	
 	for(uint i = 0; i < buf.size(); i += PAYLOAD_SIZE)
@@ -41,18 +65,18 @@ void DispatchCache::Add(EndpointV4 endpoint, const G2Packet& packet)
 
 void ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
-	std::vector <char> raw;
+	Buffer buf;
 
 	for(PartsContainer::iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
-		raw.insert(raw.end(), i->begin(), i->end());
+		buf.insert(raw.end(), i->begin(), i->end());
 
-	if(pk.header.deflate)
-		ZLib::Uncompress(raw);
+	if(pk.header.deflate && !buf.Uncompress())
+		return;
 
 	G2Packet g2pk;
 	try
 	{
-		g2pk.Set(raw);	
+		g2pk.Set(buf);	
 	}
 	catch(...)
 	{
