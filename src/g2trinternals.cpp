@@ -19,9 +19,7 @@
 #include "g2trinternals.hpp"
 #include "buffer.hpp"
 
-using namespace g2::udp;
-
-void DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
+void g2::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 {
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
@@ -33,7 +31,7 @@ void DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 	}
 }
 
-void DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
+void g2::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 {
 	Buffer buf;
 	packet.Pack(buf);
@@ -42,7 +40,15 @@ void DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 	hd.deflate = false;
 	if(buf.size() > MIN_DEFLATE)
 	{
-		buf.compress();
+		try
+		{
+			buf.Compress();
+		}
+		catch(zlib::error& err)
+		{
+			verb.fix << "UDP packet compress error: " << err.what() << verb.flush;
+			return;
+		}
 		hd.deflate = true;
 	}
 	hd.acknowlege = acknowlege;
@@ -63,23 +69,34 @@ void DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 	}
 }
 
-void ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
+void g2::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
 
 	for(PartsContainer::iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
 		buf.insert(raw.end(), i->begin(), i->end());
 
-	if(pk.header.deflate && !buf.Uncompress())
-		return;
+	if(pk.header.deflate)
+	{
+		try
+		{
+			buf.Uncompress())
+		}
+		catch(zlib::error& e)
+		{
+			verb.adv << "UDP packet uncompress error: " << e.what() << verb.flush;
+			return;
+		}
+	}
 
 	G2Packet g2pk;
 	try
 	{
 		g2pk.Set(buf);	
 	}
-	catch(...)
+	catch(G2Packet::Error&)
 	{
+		verb.dev << "UDP can't build incomming packet." << verb.flush;
 		return;
 	}
 

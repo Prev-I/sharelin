@@ -20,26 +20,14 @@
 #define BUFFER_HPP
 
 #include "types.hpp"
-
+#include <vector>
 
 class Buffer: public std::vector<char>
 {
-	ByteVector data;
-
 public:
-	struct bad_length{};
-	void Put(const byte* src, uint len);
-	void Put(const std::string& str);
-	void Clear();
-	uint Size() const;
-	void Pop(byte* dst, uint len);
-	void PopString(std::string& s);
-	void Pop(uint len);
-	void Pop(ByteVector& v);
-	const byte* Get() const;
-	bool Empty() const;
-	const byte* Get(uint pos) const;
-	bool Uncompress();
-
+	void Compress() throw;
+	void Uncompress() throw;
 };
+
 #endif //BUFFER_HPP
+

@@ -17,25 +17,22 @@
 */
 
 #include "buffer.hpp"
+#include "zlib.hpp"
 
 void Buffer::uncompress()
 {
-	if(empty()) return;
-
 	const std::size_t MAX_SIZE = 10 * 1024 * 1024;
 	std::vector <char> v;
 
-	zlib::uncompress(*this, v, MAX_SIZE);
+	zlib::Uncompress(*this, v, MAX_SIZE);
 	assign(v);
 }
 
 void Buffer::compress()
 {
-	if(empty()) return;
-
 	std::vector<char> v;
 
-	zlib::compress(*this, v);
+	zlib::Compress(*this, v);
 	assign(v);
 }
 

@@ -5,6 +5,8 @@
 #include <list>
 #include <vector>
 
+namespace g2
+{
 
 const std::size_t UDP_MTU = 512;
 
@@ -113,7 +115,8 @@ private:
 class ArrivalCache
 {
 public:
-	template <typename T> void Put(EndpointV4 endpoint, T iBegin, T iEnd)
+	template <typename T> 
+	void Put(T iBegin, T iEnd, EndpointV4 endpoint)
 	{
 		PacketHeader header;
 
@@ -150,6 +153,7 @@ private:
 	void OnCompleted(const Packet& pk);
 	struct Packet
 	{
+		Packet(EndpointV4 e, PacketHeader h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
 		PacketHeader header;
 		std::vector<Payload> parts;
 		std::time_t created;
@@ -164,32 +168,6 @@ private:
 	Cache cache_;
 	std::queue <AddressedPacket> completed_;
 };
-
-
-
-
-private:
-}
-class Packet 
-{
-public:
-	Packet(EndpointV4 endpoint, uint16 id, uint total, bool deflate);
-	Packet(EndpointV4 endpoint, PacketHeader header);
-	bool Complete() const;
-	void Compose(G2Packet& packet);
-	void Add(uint part, const char* buf, std::size_t length);
-	std::time_t Created();
-
-private:
-	std::vector <Payload> parts_;
-	uint8 validParts_;
-	bool deflate_;
-	std::time_t created_;
-	uint16 id_;
-	EndpointV4 endpoint_;
-};
-
-} //udp
 
 } //g2
 
