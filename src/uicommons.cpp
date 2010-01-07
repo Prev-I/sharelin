@@ -30,6 +30,7 @@
 #include <fcntl.h>
 #include <sys/stat.h>
 #include "settings.h"
+#include <stdio.h>
 
 using namespace ui;
 
