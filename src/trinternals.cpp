@@ -16,10 +16,12 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2trinternals.hpp"
+#include "trinternals.hpp"
 #include "buffer.hpp"
 
-void g2::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
+using g2::udp;
+
+void udp::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 {
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
@@ -31,7 +33,7 @@ void g2::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 	}
 }
 
-void g2::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
+void udp::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 {
 	Buffer buf;
 	packet.Pack(buf);
@@ -69,7 +71,7 @@ void g2::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
 	}
 }
 
-void g2::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
+void udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
 

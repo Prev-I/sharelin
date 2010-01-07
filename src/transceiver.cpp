@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2transceiver.hpp"
+#include "transceiver.hpp"
 #include "g2packet.hpp"
 #include "misc.hpp"
 #include <iostream>
@@ -25,12 +25,11 @@
 
 extern Verbose verb;
 
-using namespace g2;
-
-Transceiver::Transceiver(ba::io_service& io, uint16 port):
+Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 	io_(io),
 	socket_(io, ba::ip::udp::endpoint(ba::ip::udp::v4(), port)),
 	timer_(io, boost::posix_time::seconds(1)),
+	g2net_(net),
 	sending_(false)
 {
 	socket_.async_receive_from(ba::buffer(buffer_, MAX_BUFFER_SIZE), sender_, 

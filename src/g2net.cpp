@@ -31,7 +31,7 @@ extern Verbose verb;
 extern Settings settings;
 
 G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
-	io_(io), acceptor_(io, endpoint), timer_(io, boost::posix_time::seconds(1))
+	io_(io), acceptor_(io, endpoint), timer_(io, boost::posix_time::seconds(1)), transceiver_(io, *this, endpoint.port())
 {
 	NetClientPtr pNewClient(new NetClient(io, *this));	
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&G2Net::OnAccept, this, pNewClient, ba::placeholders::error));

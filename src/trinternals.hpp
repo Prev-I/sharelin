@@ -1,11 +1,32 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov
 
-#ifndef G2TRINTERNALS_HPP
-#define G2TRINTERNALS_HPP
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef TRINTERNALS_HPP
+#define TRINTERNALS_HPP
 
 #include <list>
 #include <vector>
 
 namespace g2
+{
+	class Packet;
+
+namespace udp
 {
 
 const std::size_t UDP_MTU = 512;
@@ -25,7 +46,7 @@ struct PacketHeader
 
 		*i = 0;
 		if(deflate) *i |= 0x01;
-		if(acknowlege) *i |= 0x02;
+		if(acknowledge) *i |= 0x02;
 		++i;
 
 		*i++ = sequence & 0xFF;
@@ -35,14 +56,14 @@ struct PacketHeader
 	}
 
 	template <typename T>
-	void Unpack(T i) throw
+	void Unpack(T i) 
 	{
 		if(*i++ != 'G') throw std::runtime_error();
 		if(*i++ != 'N') throw std::runtime_error();
 		if(*i++ != 'D') throw std::runtime_error();
 
 		deflate = *i & 0x1;
-		acknowlege = *i & 0x2;
+		acknowledge = *i & 0x2;
 		++i;
 
 		sequence = *i++;
@@ -64,7 +85,7 @@ class DepartureCache
 {
 public:
 	void Acknowlege(uint packetId, uint partId);
-	void Add(EndpointV4 endpoint, const UdpPacket& packet, bool acknowlege = false);
+	void Add(EndpointV4 endpoint, const g2::Packet& packet, bool acknowledge = false);
 
 	template <typename T>
 	std::size_t Get(T iBytes, EndpointV4& endpoint)
@@ -169,6 +190,8 @@ private:
 	std::queue <AddressedPacket> completed_;
 };
 
+} //udp
+
 } //g2
 
-#endif //G2TRINTERNALS_HPP
+#endif //TRINTERNALS_HPP

@@ -21,7 +21,7 @@ LDFLAGS=-L/usr/local/lib -L/usr/lib -lpthread -lz -lboost_system
 VPATH = src
 
 CPPSOURCES=main.cpp verbose.cpp g2net.cpp netclient.cpp settings.cpp misc.cpp types.cpp hubcache.cpp discovery.cpp url.cpp \
-	   g2node.cpp g2packet.cpp period.cpp staticname.cpp
+	   g2node.cpp g2packet.cpp period.cpp staticname.cpp buffer.cpp zlib.cpp transceiver.cpp trinternals.cpp
 
 CSOURCES=tiger.c sboxes.c ttr.c sha1.c md5.c ed2khash.c
 

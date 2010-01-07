@@ -23,6 +23,7 @@
 #include "hubcache.hpp"
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
+#include "transceiver.hpp"
 
 class Discovery;
 class NetClient;
@@ -64,6 +65,7 @@ private:
 	ba::streambuf request_;
 	ba::streambuf response_;
 	NodeInfo selfInfo_;
+	Transceiver transceiver_;
 };
 
 #endif //G2NET_HPP

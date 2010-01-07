@@ -16,19 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2TRANSCEIVER_HPP
-#define G2TRANSCEIVER_HPP
+#ifndef TRANSCEIVER_HPP
+#define TRANSCEIVER_HPP
 #include "types.hpp"
 #include "io.hpp"
-#include "g2trinternals.hpp"
+#include "trinternals.hpp"
 
-namespace g2
-{
+class G2Net;
 
 class Transceiver
 {
 public:
-	Transceiver(ba::io_service& io, uint16 port);
+	Transceiver(ba::io_service& io, G2Net& net, uint16 port);
 	void Send(EndpointV4 endpoint, const G2Packet& packet);
 
 private:
@@ -44,10 +43,11 @@ private:
 	ba::ip::udp socket_;
 	ba::io_service& io_;
 	ba::deadline_timer timer_;
+	G2Net& g2net_;
 
 	DepartureCache departure_;
 	ArrivalCache arrival_;
 	bool sending_;
 };
 
-#endif //G2TRANSCEIVER_HPP
+#endif //TRANSCEIVER_HPP
