@@ -21,6 +21,7 @@
 
 #include <list>
 #include <vector>
+#include <stdexcept>
 
 namespace g2
 {
@@ -32,47 +33,19 @@ namespace udp
 const std::size_t UDP_MTU = 512;
 
 typedef std::vector <char> Payload;
+typedef std::vector <char> RawPacket;
 
-struct PacketHeader
+class PacketError: public std::runtime_error
 {
-	PacketHeader(): deflate(false), acknowledge(false), sequence(0), partNumber(0), totalParts(0) {}
+	explicit PacketError(const std::string& msg): std::runtime_error(msg) {}
+};
 
-	template <typename T>
-	void Pack(T i)
-	{
-		*i++ = 'G';
-		*i++ = 'N';
-		*i++ = 'D';
+struct Header
+{
+	Header(): deflate(false), acknowledge(false), sequence(0), partNumber(0), totalParts(0) {}
+	void Pack(RawPacket& pk) const;
+	void Unpack(const RawPacket& pk) const throw;
 
-		*i = 0;
-		if(deflate) *i |= 0x01;
-		if(acknowledge) *i |= 0x02;
-		++i;
-
-		*i++ = sequence & 0xFF;
-		*i++ = (sequence >> 8) & 0xFF;
-		*i++ = partNumber;
-		*i = totalParts;
-	}
-
-	template <typename T>
-	void Unpack(T i) 
-	{
-		if(*i++ != 'G') throw std::runtime_error();
-		if(*i++ != 'N') throw std::runtime_error();
-		if(*i++ != 'D') throw std::runtime_error();
-
-		deflate = *i & 0x1;
-		acknowledge = *i & 0x2;
-		++i;
-
-		sequence = *i++;
-		sequence += *i++ << 8;
-
-		partNumber = *i++;
-
-		totalParts = *i;
-	}
 
 	bool deflate;
 	bool acknowledge;
@@ -97,7 +70,8 @@ public:
 			const Cache::iterator i = cache_.begin();
 
 			size = HEADER_SIZE + i->payload.size();
-			iBytes = header.Pack(iBytes);
+			iBytes = i->header.Pack(iBytes);
+			++iBytes;
 			std::copy(i->payload.begin(), i->payload.end(), iBytes);
 			endpoint = i->endpoint;
 

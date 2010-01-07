@@ -20,6 +20,42 @@
 #include "buffer.hpp"
 
 using g2::udp;
+void udp::Header::Pack(udp::RawPacket& pk)
+{
+	pk.push_back('G');
+	pk.push_back('N');
+	pk.push_back('D');
+
+	char flags = 0;
+	if(deflate) flags |= 0x01;
+	if(acknowledge) flags |= 0x02;
+	pk.push_back(flags);
+
+	pk.push_back(sequence & 0xFF);
+	pk.push_back((sequence >> 8) & 0xFF);
+	pk.push_back(partNumber);
+	pk.push_back(totalParts);
+}
+
+void udp::Header::Unpack(const udp::RawPacket& pk)
+{
+	udp::RawPacket::const_iterator i = pk.begin();
+
+	if(*i++ != 'G') throw udp::packet_error("GND failed");
+	if(*i++ != 'N') throw udp::packet_error("GND failed");
+	if(*i++ != 'D') throw udp::packet_error("GND failed");
+
+	deflate = *i & 0x1;
+	acknowledge = *i & 0x2;
+	++i;
+
+	sequence = *i++;
+	sequence += *i++ << 8;
+
+	partNumber = *i++;
+
+	totalParts = *i;
+}
 
 void udp::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 {
