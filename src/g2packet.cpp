@@ -31,13 +31,15 @@ struct Header {
 
 void Print(const byte* s, int len)
 {
-	for(int i = 0; i < len; i++){
+	//disabled
+/*	for(int i = 0; i < len; i++){
 		char c = *(s + i);
 		if(isalnum(c)) std::cout << c;
 		else 
 			printf("(%02X)", (uint8_t)c);
 	} 
 	std::cout << std::endl;
+	*/
 }
 
 bool ReadHeader(const byte* p, int size, Header& hd)
@@ -482,7 +484,8 @@ G2Packet::iterator G2Packet::end()
 
 void G2Packet::Print(int deep) const
 {
-	const std::string spaces(deep * 2, ' ');
+	//disabled
+/*	const std::string spaces(deep * 2, ' ');
 	
 	std::cout << spaces << NAME_TO_STRING(type) << "(" << data.size() << "): ";
 	if(!data.empty())
@@ -490,7 +493,8 @@ void G2Packet::Print(int deep) const
 	
 	for(G2Packet::const_iterator i = begin(); i != end(); i++)
 		i->Print(deep + 1);
-	
+*/
+
 }
 
 uint64 STRING_TO_NAME(const std::string& str)
