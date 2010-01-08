@@ -26,6 +26,7 @@
 #include <sys/stat.h>
 #include "hashes.h"
 #include "misc.h"
+#include <stdio.h>
 
 const uint BLOCK_SIZE = 1024; //1024;
 const uint TIGER_SIZE = 24;

@@ -50,7 +50,8 @@ class Mutex{
 		void Unlock();
 };
 
-class MLock{
+class MLock
+{
 	Mutex* p_mutex;
 	public:
 		MLock(Mutex& mutex);

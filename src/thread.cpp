@@ -52,7 +52,7 @@ void Thread::Cancel()
 	pthread_cancel(thread_id);
 }
 
-Mutex::Mutex()
+Mutex::Mutex(): locked(false)
 {
 	pthread_mutex_init (&mutex, NULL);
 }
