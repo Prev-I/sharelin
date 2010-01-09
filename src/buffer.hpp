@@ -19,14 +19,14 @@
 #ifndef BUFFER_HPP
 #define BUFFER_HPP
 
-#include "types.hpp"
 #include <vector>
+#include "zlib.hpp"
 
 class Buffer: public std::vector<char>
 {
 public:
-	void Compress() throw;
-	void Uncompress() throw;
+	void compress();
+	void uncompress();
 };
 
 #endif //BUFFER_HPP

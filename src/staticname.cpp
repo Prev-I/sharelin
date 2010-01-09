@@ -18,10 +18,7 @@
 
 #include "staticname.hpp"
 
-namespace sn
-{
-
-uint64 Encode(const std::string& str)
+uint64 sn::Encode(const std::string& str)
 {
 	uint64 x = 0;
 
@@ -31,7 +28,7 @@ uint64 Encode(const std::string& str)
        	return x;
 }
  
-std::string Decode(uint64 nm)
+std::string sn::Decode(uint64 nm)
 {
 	char c;
        	std::string s;
@@ -42,4 +39,3 @@ std::string Decode(uint64 nm)
 	return s;
 }
 
-} //namespace sn

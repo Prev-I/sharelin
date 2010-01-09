@@ -23,31 +23,37 @@
 #include "trinternals.hpp"
 
 class G2Net;
+namespace g2
+{
+	class Packet;
+}
 
 class Transceiver
 {
 public:
 	Transceiver(ba::io_service& io, G2Net& net, uint16 port);
-	void Send(EndpointV4 endpoint, const G2Packet& packet);
+	void Send(const g2::Packet& packet, EndpointV4 endpoint);
 
 private:
 	void OnTimer();
 	void Dispatch();
+	void OnReceived(const bs::error_code& err, std::size_t bytesReceived);
+	void OnSent(const bs::error_code& err, std::size_t bytesSent);
 
-	enum {MAX_BUFFER_SIZE = 1024};
-	char receiveBuffer_[MAX_BUFFER_SIZE];
+	enum {BUFFER_SIZE = 1024};
+	char receiveBuffer_[BUFFER_SIZE];
 
-	char sendBuffer_[UDP_MTU];
+	char sendBuffer_[Udp::MTU];
 
-	ba::ip::udp::endpoint sender_;
-	ba::ip::udp socket_;
 	ba::io_service& io_;
+	ba::ip::udp::socket socket_;
 	ba::deadline_timer timer_;
 	G2Net& g2net_;
 
-	DepartureCache departure_;
-	ArrivalCache arrival_;
+	Udp::DepartureCache departure_;
+	Udp::ArrivalCache arrival_;
 	bool sending_;
+	ba::ip::udp::endpoint sender_;
 };
 
 #endif //TRANSCEIVER_HPP

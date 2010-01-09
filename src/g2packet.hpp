@@ -116,6 +116,12 @@ namespace g2
 		PacketsContainer children_;
 
 	public:
+		class Error: public std::runtime_error
+		{
+		public:
+			Error(const std::string& e): std::runtime_error(e) {}
+		};
+
 		class iterator: public iterator_base<PacketsContainer::iterator> 
 		{
 		public:

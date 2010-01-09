@@ -42,6 +42,7 @@ const IPv4 INVALID_IP = 0;
 struct EndpointV4
 {
 	EndpointV4(): ip(INVALID_IP), port(0) {}
+	EndpointV4(IPv4 i, uint16 p): ip(i), port(p) {}
 	bool Empty() const { return ip == INVALID_IP; }
 	IPv4 ip;
 	uint16 port;

@@ -19,21 +19,21 @@
 #include "zlib.hpp"
 #include <zlib.h>
 
-void zlib::Compress(const zlib::ByteVector& src, zlib::ByteVector& dst)
+void ZLib::Compress(const ZLib::ByteVector& src, ZLib::ByteVector& dst)
 {
 	if(src.empty()) return;
 
 	uLong srcSize = src.size();
-	uLong dstSize = upperBound(srcSize);
+	uLong dstSize = compressBound(srcSize);
 	dst.resize(dstSize);
 
 	if(Z_OK == compress(reinterpret_cast<Bytef*>(&dst[0]), &dstSize, reinterpret_cast<const Bytef*>(&src[0]), srcSize))
 		dst.resize(dstSize);
 	else
-		throw zlib::error("Compress error");
+		throw ZLib::Error("Compress error");
 }
 
-void zlib::Uncompress(const zlib::ByteVector& src, zlib::ByteVector& dst, unsigned int maxSize)
+void ZLib::Uncompress(const ZLib::ByteVector& src, ZLib::ByteVector& dst, unsigned int maxSize)
 {
 	if(src.empty()) return;
 
@@ -45,16 +45,16 @@ void zlib::Uncompress(const zlib::ByteVector& src, zlib::ByteVector& dst, unsign
 	{
 		dstSize <<= 1;
 		if(maxSize && dstSize > maxSize)
-			throw zlib::error("Maximum uncompressed size exceeded");
+			throw ZLib::Error("Maximum uncompressed size exceeded");
 		dst.resize(dstSize);
 	}
 
 	switch(result)
 	{
 		case Z_OK: dst.resize(dstSize); break;
-		case Z_MEM_ERROR: throw zlib::error("Z_MEM_ERROR");
-		case Z_BUF_ERROR: throw zlib::error("Z_BUF_ERROR");
-		case Z_DATA_ERROR: throw zlib::error("Z_DATA_ERROR");
+		case Z_MEM_ERROR: throw ZLib::Error("Z_MEM_ERROR");
+		case Z_BUF_ERROR: throw ZLib::Error("Z_BUF_ERROR");
+		case Z_DATA_ERROR: throw ZLib::Error("Z_DATA_ERROR");
 	}
 }
 

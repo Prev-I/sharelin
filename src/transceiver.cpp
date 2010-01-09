@@ -29,10 +29,10 @@ Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 	io_(io),
 	socket_(io, ba::ip::udp::endpoint(ba::ip::udp::v4(), port)),
 	timer_(io, boost::posix_time::seconds(1)),
-	g2net_(net),
+	g2net_(net), 
 	sending_(false)
 {
-	socket_.async_receive_from(ba::buffer(buffer_, MAX_BUFFER_SIZE), sender_, 
+	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
@@ -40,27 +40,28 @@ Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
 {
-	PacketHeader header;
-	EndpointV4 endpoint(sender_.address(), sender_.port());
+	Udp::Header header;
+	EndpointV4 endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
 
-	if(!err && bytesReceived >= HEADER_SIZE && header.Unpack(buffer_))
+	if(!err && bytesReceived >= Udp::HEADER_SIZE && header.Unpack(receiveBuffer_))
 	{
-		if(bytesReceived == HEADER_SIZE || header.totalParts == 0)
-			departure_.Acknowlege(header.id, header.part);
+		if(bytesReceived == Udp::HEADER_SIZE || header.totalParts == 0)
+			departure_.Acknowlege(header.id, header.partNumber);
 		else 
 		{
 			if(header.acknowledge)
 			{
-				PacketHeader ackHeader = header;
-				ackHeader.compressed = false;
+				Udp::Header ackHeader = header;
+				ackHeader.deflate = false;
 				ackHeader.acknowledge =false;
 				ackHeader.totalParts = 0;
-				departure_.Put(endpoint, ackHeader);
+				departure_.Put(ackHeader, endpoint);
 			}
 
-			arrival_.Put(buffer_, buffer_ + bytesReceived, endpoint);
-			G2Packet pk;
-			if(arrival_.GetCompleted(pk))
+			arrival_.Put(receiveBuffer_, receiveBuffer_ + bytesReceived, endpoint);
+
+			g2::Packet pk;
+			if(arrival_.Get(pk, endpoint))
 				g2net_.OnPacket(pk, endpoint);
 
 		}
@@ -68,11 +69,11 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	else
 		verb.fix << "G2Transceiver::OnReceived error" << verb.flush;
 
-	socket_.async_receive_from(ba::buffer(buffer_, MAX_BUFFER_SIZE), sender_, 
-			boost::bind(&G2Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
+			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 }
 
-void Transceiver::Send(const G2Packet& packet, EndpointV4 endpoint)
+void Transceiver::Send(const g2::Packet& packet, EndpointV4 endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }
@@ -90,7 +91,7 @@ void Transceiver::Dispatch()
 	assert(!sending_);
 
 	EndpointV4 endpoint;
-	const std::size_t size = dispatch_.Get(sendBuffer_, endpoint);
+	const std::size_t size = departure_.Get(sendBuffer_, endpoint);
 	if(size > 0)
 	{
 		sending_ = true;
@@ -99,10 +100,10 @@ void Transceiver::Dispatch()
 	}
 }
 
-void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesReceived)
+void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesSent)
 {
 	if(err)
-		verb.fixme << "Problem in transceiver" << verb.flush;
+		verb.fix << "Problem in transceiver" << verb.flush;
 
 	sending_ = false;
 

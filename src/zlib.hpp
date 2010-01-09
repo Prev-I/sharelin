@@ -22,17 +22,17 @@
 #include <stdexcept>
 #include <vector>
 
-namespace zlib
+namespace ZLib
 {
 	typedef std::vector <char> ByteVector;
-	class error: public std::runtime_error
+	class Error: public std::runtime_error
 	{
 	public:
-		explicit error(const std::string& err): std::runtime_error(err) {}
+		explicit Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	void Compress(const ByteVector& src, ByteVector& dst) throw;
-	void Uncompress(const ByteVector& src, ByteVector& dst, unsigned int maxSize = 0) throw;
+	void Compress(const ByteVector& src, ByteVector& dst);
+	void Uncompress(const ByteVector& src, ByteVector& dst, unsigned int maxSize = 0);
 
 	template <typename SrcIterator, typename DstIterator>
 	void Compress(SrcIterator begin, SrcIterator end, DstIterator dest)

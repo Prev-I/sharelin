@@ -18,50 +18,15 @@
 
 #include "trinternals.hpp"
 #include "buffer.hpp"
+#include "g2packet.hpp"
+#include <assert.h>
+#include <iostream>
 
-using g2::udp;
-void udp::Header::Pack(udp::RawPacket& pk)
-{
-	pk.push_back('G');
-	pk.push_back('N');
-	pk.push_back('D');
-
-	char flags = 0;
-	if(deflate) flags |= 0x01;
-	if(acknowledge) flags |= 0x02;
-	pk.push_back(flags);
-
-	pk.push_back(sequence & 0xFF);
-	pk.push_back((sequence >> 8) & 0xFF);
-	pk.push_back(partNumber);
-	pk.push_back(totalParts);
-}
-
-void udp::Header::Unpack(const udp::RawPacket& pk)
-{
-	udp::RawPacket::const_iterator i = pk.begin();
-
-	if(*i++ != 'G') throw udp::packet_error("GND failed");
-	if(*i++ != 'N') throw udp::packet_error("GND failed");
-	if(*i++ != 'D') throw udp::packet_error("GND failed");
-
-	deflate = *i & 0x1;
-	acknowledge = *i & 0x2;
-	++i;
-
-	sequence = *i++;
-	sequence += *i++ << 8;
-
-	partNumber = *i++;
-
-	totalParts = *i;
-}
-
-void udp::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
+void Udp::DepartureCache::Acknowlege(PacketID id, uint8 number)
 {
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
-		if(i->header.packetId == packetId && i->header.partId == partId)
+		if(i->header.id == id && i->header.partNumber == number)
 		{
 			cache_.erase(i);
 			return;
@@ -69,10 +34,16 @@ void udp::DispatchCache::Acknowlege(uint16 packetId, uint8 partId)
 	}
 }
 
-void udp::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege)
+void Udp::DepartureCache::Put(Udp::Header header, EndpointV4 endpoint)
+{
+	cache_.push_back(Packet(header, endpoint));
+}
+
+void Udp::DepartureCache::Put(const g2::Packet& packet, EndpointV4 endpoint, bool acknowledge)
 {
 	Buffer buf;
-	packet.Pack(buf);
+	//packet.Pack(buf);
+	assert(!"do the packing here");
 
 	Header hd;
 	hd.deflate = false;
@@ -80,22 +51,22 @@ void udp::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege
 	{
 		try
 		{
-			buf.Compress();
+			buf.compress();
 		}
-		catch(zlib::error& err)
+		catch(ZLib::Error& err)
 		{
-			verb.fix << "UDP packet compress error: " << err.what() << verb.flush;
+			std::cerr << "UDP packet compress error: " << err.what() << std::endl;
 			return;
 		}
 		hd.deflate = true;
 	}
-	hd.acknowlege = acknowlege;
-	hd.packetId = rand() & 0xFFFF;
+	hd.acknowledge = acknowledge;
+	hd.id = rand() & 0xFFFF;
 	hd.totalParts = buf.size() / PAYLOAD_SIZE + (buf.size() % PAYLOAD_SIZE ? 1 : 0);
 	
 	for(uint i = 0; i < buf.size(); i += PAYLOAD_SIZE)
 	{
-		OutPacket pk;
+		Packet pk;
 		pk.header = hd;
 		pk.endpoint = endpoint;
 		pk.payload.assign(buf.begin() + i, 
@@ -103,42 +74,56 @@ void udp::DispatchCache::Add(const G2Packet& packet, EndpointV4, bool acknowlege
 
 		cache_.push_back(pk);
 
-		hd.partId++;
+		hd.partNumber++;
 	}
 }
 
-void udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
+bool Udp::ArrivalCache::Get(g2::Packet& pk, EndpointV4& endpoint)
+{
+	bool empty = completed_.empty();
+
+	if(!empty)
+	{
+		pk = completed_.front().first;
+		endpoint = completed_.front().second;
+		completed_.pop();
+	}
+
+	return !empty;
+}
+	
+void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
 
-	for(PartsContainer::iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
-		buf.insert(raw.end(), i->begin(), i->end());
+	for(PartsContainer::const_iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
+		buf.insert(buf.end(), i->begin(), i->end());
 
 	if(pk.header.deflate)
 	{
 		try
 		{
-			buf.Uncompress())
+			buf.uncompress();
 		}
-		catch(zlib::error& e)
+		catch(ZLib::Error& e)
 		{
-			verb.adv << "UDP packet uncompress error: " << e.what() << verb.flush;
+			std::cerr << "UDP packet uncompress error: " << e.what() << std::endl;
 			return;
 		}
 	}
 
-	G2Packet g2pk;
+	g2::Packet g2pk;
 	try
 	{
-		g2pk.Set(buf);	
+		g2pk.Set(&buf[0], buf.size());	
 	}
-	catch(G2Packet::Error&)
+	catch(g2::Packet::Error&)
 	{
-		verb.dev << "UDP can't build incomming packet." << verb.flush;
+		std::cerr << "UDP can't build incomming packet." << std::endl;
 		return;
 	}
 
-	completed_.push(g2pk);
+	completed_.push(std::make_pair(g2pk, pk.endpoint));
 }
 
 

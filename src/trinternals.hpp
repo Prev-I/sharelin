@@ -22,34 +22,72 @@
 #include <list>
 #include <vector>
 #include <stdexcept>
+#include <queue>
+#include "g2packet.hpp"
+#include <string>
 
-namespace g2
+namespace Udp
 {
-	class Packet;
 
-namespace udp
-{
-
-const std::size_t UDP_MTU = 512;
+const std::size_t MTU = 512;
+const std::size_t HEADER_SIZE = 8;
 
 typedef std::vector <char> Payload;
 typedef std::vector <char> RawPacket;
+typedef uint16 PacketID;
 
 class PacketError: public std::runtime_error
 {
-	explicit PacketError(const std::string& msg): std::runtime_error(msg) {}
+public:
+	PacketError(const std::string& msg): std::runtime_error(msg) {}
 };
 
 struct Header
 {
-	Header(): deflate(false), acknowledge(false), sequence(0), partNumber(0), totalParts(0) {}
-	void Pack(RawPacket& pk) const;
-	void Unpack(const RawPacket& pk) const throw;
+	Header(): deflate(false), acknowledge(false), id(0), partNumber(0), totalParts(0) {}
 
+	template <typename T> T Pack(T i)
+	{
+		*i++ = 'G';
+		*i++ = 'N';
+		*i++ = 'D';
+
+		*i = 0;
+		if(deflate) *i |= 0x01;
+		if(acknowledge) *i |= 0x02;
+		i++;
+
+		*i++ = id & 0xFF;
+		*i++ = (id >> 8) & 0xFF;
+
+		*i++ = partNumber;
+		*i++ = totalParts;
+
+		return i;
+	}
+
+	template <typename T> T Unpack(T i)
+	{
+		if(*i++ != 'G') throw PacketError("GND failed");
+		if(*i++ != 'N') throw PacketError("GND failed");
+		if(*i++ != 'D') throw PacketError("GND failed");
+
+		deflate = *i & 0x1;
+		acknowledge = *i & 0x2;
+		++i;
+
+		id = *i++;
+		id += *i++ << 8;
+
+		partNumber = *i++;
+		totalParts = *i++;
+
+		return i;
+	}
 
 	bool deflate;
 	bool acknowledge;
-	int sequence;
+	PacketID id; //sequence
 	uint8 partNumber;
 	uint8 totalParts;
 };
@@ -57,8 +95,9 @@ struct Header
 class DepartureCache
 {
 public:
-	void Acknowlege(uint packetId, uint partId);
-	void Add(EndpointV4 endpoint, const g2::Packet& packet, bool acknowledge = false);
+	void Acknowlege(PacketID id, uint8 number);
+	void Put(const g2::Packet& packet, EndpointV4 endpoint, bool acknowledge = false);
+	void Put(Header header, EndpointV4 endpoint);
 
 	template <typename T>
 	std::size_t Get(T iBytes, EndpointV4& endpoint)
@@ -78,7 +117,7 @@ public:
 			i->attempts++;
 			i->timestamp = time(0);
 
-			if(i->header.acknowlege && i->attempts < MAX_ATTEMPTS)
+			if(i->header.acknowledge && i->attempts < MAX_ATTEMPTS)
 				cache_.push_back(*i);
 
 			cache_.erase(i);
@@ -91,7 +130,8 @@ private:
 	struct Packet
 	{
 		Packet(): timestamp(0), attempts(0) {}
-		PacketHeader header;
+		Packet(Header h, EndpointV4 e): header(h), timestamp(0), attempts(0), endpoint(e) {}
+		Header header;
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
@@ -102,8 +142,8 @@ private:
 	enum {DELAY = 5};
 	enum {MAX_ATTEMPTS = 3};
 	enum {MTU = 512};
-	enum {HEADER_SIZE = 8};
-	enum {PAYLOAD_SIZE = UDP_MTU - HEADER_SIZE};
+	enum {PAYLOAD_SIZE = MTU - HEADER_SIZE};
+	enum {MIN_DEFLATE = PAYLOAD_SIZE + 1};
 	Cache cache_;
 };
 
@@ -113,7 +153,7 @@ public:
 	template <typename T> 
 	void Put(T iBegin, T iEnd, EndpointV4 endpoint)
 	{
-		PacketHeader header;
+		Header header;
 
 		try
 		{
@@ -127,16 +167,16 @@ public:
 		Cache::iterator i = cache_.find(header.id);
 
 		if(i == cache_.end())
-			i = cache_.insert(Packet(ebdpoint, header)); 
+			i = cache_.insert(std::make_pair(header.id, Packet(endpoint, header))).first; 
 
-		if(header.totalParts != i->parts.size())
+		if(header.totalParts != i->second.parts.size())
 			return;
 
-		if(i->parts[header.partNumber].empty() && iBegin != iEnd)
+		if(i->second.parts[header.partNumber].empty() && iBegin != iEnd)
 		{
-			i->parts[header.partNumber].assign(iBegin, iEnd);
-			i->validParts++;
-			if(i->validParts == i->parts.size())
+			i->second.parts[header.partNumber].assign(iBegin, iEnd);
+			i->second.validParts++;
+			if(i->second.validParts == i->second.parts.size())
 			{
 				OnCompleted(i->second);
 				cache_.erase(i);
@@ -144,28 +184,30 @@ public:
 		}
 	}
 
+	bool Get(g2::Packet& pk, EndpointV4& endpoint);
+
 private:
-	void OnCompleted(const Packet& pk);
+	typedef std::vector <Payload> PartsContainer;
 	struct Packet
 	{
-		Packet(EndpointV4 e, PacketHeader h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
-		PacketHeader header;
-		std::vector<Payload> parts;
+		Packet(EndpointV4 e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
+		Header header;
+		PartsContainer parts;
 		std::time_t created;
-		int validParts;
+		uint validParts;
 		bool deflate_;
 		EndpointV4 endpoint;
 	};
 
+	void OnCompleted(const Packet& pk);
+
 	typedef std::map<PacketID, Packet> Cache;
-	typedef std::pair<EndpointV4, G2Packet> AddressedPacket;
+	typedef std::pair<g2::Packet, EndpointV4> AddressedPacket;
 
 	Cache cache_;
 	std::queue <AddressedPacket> completed_;
 };
 
 } //udp
-
-} //g2
 
 #endif //TRINTERNALS_HPP
