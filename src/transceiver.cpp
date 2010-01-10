@@ -32,10 +32,10 @@ Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 	g2net_(net), 
 	sending_(false)
 {
-	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
-			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+//	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
+//			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 
-	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
+//	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
 }
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)

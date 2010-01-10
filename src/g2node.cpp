@@ -97,7 +97,7 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	dispatchQueue_.front().Pack(packetBuf_);
-	std::cout << "Dispatching " << sn::Decode(dispatchQueue_.front().Type()) << std::endl;
+	std::cout << "Dispatching " << StaticName::ToString(dispatchQueue_.front().Type()) << std::endl;
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
 }
 
@@ -266,14 +266,14 @@ void G2Node::HandlePacket()
 		pk.Set(&rawPacket_[0], rawPacket_.size());
 		//std::vector<byte> test;
 		//pk.Pack(test);
-		if(pk.Type() == g2::packets::LNI)
+		if(pk.Type() == g2::Packets::LNI)
 		{
-			for(g2::Packet::iterator i = pk.begin(); i != pk.end(); i++) 
+			for(g2::PacketsContainer::iterator i = pk.packets.begin(); i != pk.packets.end(); i++) 
 			{
 				switch(i->Type()) 
 				{
-					case g2::packets::GU:
-						i->Read(myInfo_.guid.bytes, 16);
+					case g2::Packets::GU:
+						i->payload.read(myInfo_.guid.bytes, 16);
 						break;
 						//TODO other packets
 				}
@@ -283,9 +283,13 @@ void G2Node::HandlePacket()
 		else
 			net_.OnPacket(pk, myInfo_.endpoint);
 	}
-	catch(std::range_error&)
+	catch(g2::Packet::Error& e)
 	{
-		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet" << verb.flush;
+		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
+	}
+	catch(g2::Payload::Error& e)
+	{
+		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
 	}
 
 	ReadPacket();
@@ -294,15 +298,15 @@ void G2Node::HandlePacket()
 void G2Node::UpdateLNI()
 {
 	NodeInfo self = net_.SelfInfo();
-	g2::Packet lni(g2::packets::LNI);
+	g2::Packet lni(g2::Packets::LNI);
 
-	g2::Packet::iterator i = lni.AddPacket(g2::packets::NA);
-	i->WritePod<uint32>(self.endpoint.ip);
-	i->WritePod<uint16>(self.endpoint.port);
+	g2::PacketsContainer::iterator i = lni.packets.add(g2::Packets::NA);
+	i->payload.write_pod<uint32>(self.endpoint.ip);
+	i->payload.write_pod<uint16>(self.endpoint.port);
 
-	lni.AddPacket(g2::Packet(g2::packets::GU, self.guid.bytes, 16));
+	lni.packets.add(g2::Packet(g2::Packets::GU, self.guid.bytes, 16));
 
-	lni.AddPacket(g2::Packet(g2::packets::V, (char*)&MY_VENDOR_ID, 4));
+	lni.packets.add(g2::Packet(g2::Packets::V, (char*)&MY_VENDOR_ID, 4));
 
 	Send(lni);
 }

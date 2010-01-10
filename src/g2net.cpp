@@ -26,12 +26,16 @@
 #include "misc.hpp"
 #include "g2packet.hpp"
 #include "identity.hpp"
+#include "transceiver.hpp"
 
 extern Verbose verb;
 extern Settings settings;
 
 G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
-	io_(io), acceptor_(io, endpoint), timer_(io, boost::posix_time::seconds(1)), transceiver_(io, *this, endpoint.port())
+	io_(io), 
+	acceptor_(io, endpoint), 
+	timer_(io, boost::posix_time::seconds(1)), 
+	pTransceiver_(new Transceiver(io, *this, endpoint.port()))
 {
 	NetClientPtr pNewClient(new NetClient(io, *this));	
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&G2Net::OnAccept, this, pNewClient, ba::placeholders::error));
@@ -41,6 +45,12 @@ G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 	selfInfo_.endpoint.port = endpoint.port();
 	selfInfo_.guid = GenerateGuid();
 	selfInfo_.vendor = MY_VENDOR_ID;
+}
+
+G2Net::~G2Net()
+{
+	delete pTransceiver_;
+	pTransceiver_ = 0;
 }
 
 void G2Net::OnTimer()

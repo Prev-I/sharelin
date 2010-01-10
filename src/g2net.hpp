@@ -23,11 +23,11 @@
 #include "hubcache.hpp"
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
-#include "transceiver.hpp"
 
 class Discovery;
 class NetClient;
 class G2Node;
+class Transceiver;
 
 namespace g2
 {
@@ -49,6 +49,7 @@ public:
 	NodeInfo SelfInfo();
 
 	HubCache hubCache;
+	~G2Net();
 
 private:
 	typedef std::map<EndpointV4, G2NodePtr> AddressedNodes;
@@ -65,7 +66,7 @@ private:
 	ba::streambuf request_;
 	ba::streambuf response_;
 	NodeInfo selfInfo_;
-	Transceiver transceiver_;
+	Transceiver* pTransceiver_;
 };
 
 #endif //G2NET_HPP

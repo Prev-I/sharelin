@@ -18,7 +18,7 @@
 
 #include "staticname.hpp"
 
-uint64 sn::Encode(const std::string& str)
+uint64 StaticName::FromString(const std::string& str)
 {
 	uint64 x = 0;
 
@@ -28,7 +28,7 @@ uint64 sn::Encode(const std::string& str)
        	return x;
 }
  
-std::string sn::Decode(uint64 nm)
+std::string StaticName::ToString(uint64 nm)
 {
 	char c;
        	std::string s;

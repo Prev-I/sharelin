@@ -22,7 +22,7 @@
 #include <string>
 #include "types.hpp"
 
-namespace sn
+namespace StaticName
 {
 	template <char a = 0, char b = 0, char c = 0, char d = 0, char e = 0, char f = 0, char g = 0, char h = 0> 
 	struct Encoder
@@ -35,8 +35,8 @@ namespace sn
 		};
 	};
 
-	uint64 Encode(const std::string& str);
-	std::string Decode(uint64 nm);
+	uint64 FromString(const std::string& str);
+	std::string ToString(uint64 nm);
 }
 
 #endif //STATICNAME_HPP

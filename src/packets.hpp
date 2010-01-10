@@ -23,15 +23,15 @@
 
 namespace g2
 {
-	namespace packets
+	namespace Packets
 	{
 		typedef uint64 Type;
 
 		const Type NONE = 	0;
-		const Type LNI = 	sn::Encoder<'L', 'N', 'I'>::result;
-		const Type V = 		sn::Encoder<'V'>::result;
-		const Type GU = 	sn::Encoder<'G', 'U'>::result;
-		const Type NA = 	sn::Encoder<'N', 'A'>::result;
+		const Type LNI = 	StaticName::Encoder<'L', 'N', 'I'>::result;
+		const Type V = 		StaticName::Encoder<'V'>::result;
+		const Type GU = 	StaticName::Encoder<'G', 'U'>::result;
+		const Type NA = 	StaticName::Encoder<'N', 'A'>::result;
 	}
 }
 
