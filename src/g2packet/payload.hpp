@@ -24,7 +24,7 @@
 #include <algorithm>
 #include <stdexcept>
 
-namespace g2
+namespace G2
 {
 	class Payload: public std::vector <char>
 	{

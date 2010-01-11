@@ -16,14 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef PACKETS_HPP
-#define PACKETS_HPP
+#ifndef PACKETTYPE_HPP
+#define PACKETTYPE_HPP
 
 #include "staticname.hpp"
 
-namespace g2
+namespace G2
 {
-	namespace Packets
+	namespace PacketType
 	{
 		typedef uint64 Type;
 
@@ -35,5 +35,5 @@ namespace g2
 	}
 }
 
-#endif //PACKETS_HPP
+#endif //PACKETTYPE_HPP
 

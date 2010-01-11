@@ -25,9 +25,10 @@
 #include <ctime>
 #include "period.hpp"
 #include <queue>
+#include "g2types.hpp"
 
 class G2Net;
-namespace g2
+namespace G2
 {
 	class Packet;
 }
@@ -39,7 +40,7 @@ class G2Node
 		~G2Node();
 		NodeInfo Info();
 		void Close();
-		void Send(const g2::Packet& pk);
+		void Send(const G2::Packet& pk);
 
 	private:
 		void OnConnected(const bs::error_code& err);
@@ -72,7 +73,7 @@ class G2Node
 		std::time_t lniTime_;
 		Period periodLNI_;
 		NodeInfo myInfo_;
-		std::queue<g2::Packet> dispatchQueue_;
+		std::queue<G2::Packet> dispatchQueue_;
 		std::vector<byte> packetBuf_;
 };
 

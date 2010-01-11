@@ -29,7 +29,7 @@ class NetClient;
 class G2Node;
 class Transceiver;
 
-namespace g2
+namespace G2
 {
 	class Packet;
 }
@@ -45,7 +45,7 @@ public:
 	void OnG2Hub(G2NodePtr p);
 	void Detach(EndpointV4 endpoint);
 	void OnMyIp(IPv4 ip);
-	void OnPacket(const g2::Packet& packet, EndpointV4 endpoint);
+	void OnPacket(const G2::Packet& packet, EndpointV4 endpoint);
 	NodeInfo SelfInfo();
 
 	HubCache hubCache;

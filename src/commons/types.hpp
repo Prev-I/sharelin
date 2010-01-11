@@ -98,12 +98,6 @@ struct GUID
 	char bytes[16];
 };
 
-struct NodeInfo
-{
-	EndpointV4 endpoint;
-	GUID guid;
-	uint32 vendor;
-};
 
 bool operator<(const EndpointV4& p1, const EndpointV4& p2);
 bool operator==(const EndpointV4& p1, const EndpointV4& p2);

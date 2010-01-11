@@ -96,7 +96,7 @@ class DepartureCache
 {
 public:
 	void Acknowlege(PacketID id, uint8 number);
-	void Put(const g2::Packet& packet, EndpointV4 endpoint, bool acknowledge = false);
+	void Put(const G2::Packet& packet, EndpointV4 endpoint, bool acknowledge = false);
 	void Put(Header header, EndpointV4 endpoint);
 
 	template <typename T>
@@ -184,7 +184,7 @@ public:
 		}
 	}
 
-	bool Get(g2::Packet& pk, EndpointV4& endpoint);
+	bool Get(G2::Packet& pk, EndpointV4& endpoint);
 
 private:
 	typedef std::vector <Payload> PartsContainer;
@@ -202,7 +202,7 @@ private:
 	void OnCompleted(const Packet& pk);
 
 	typedef std::map<PacketID, Packet> Cache;
-	typedef std::pair<g2::Packet, EndpointV4> AddressedPacket;
+	typedef std::pair<G2::Packet, EndpointV4> AddressedPacket;
 
 	Cache cache_;
 	std::queue <AddressedPacket> completed_;

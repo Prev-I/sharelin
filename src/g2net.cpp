@@ -68,7 +68,7 @@ void G2Net::OnTimer()
 	timer_.async_wait(boost::bind(&G2Net::OnTimer, this));
 }
 
-void G2Net::OnPacket(const g2::Packet& packet, EndpointV4 endpoint)
+void G2Net::OnPacket(const G2::Packet& packet, EndpointV4 endpoint)
 {
 }
 

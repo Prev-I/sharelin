@@ -39,7 +39,7 @@ void Udp::DepartureCache::Put(Udp::Header header, EndpointV4 endpoint)
 	cache_.push_back(Packet(header, endpoint));
 }
 
-void Udp::DepartureCache::Put(const g2::Packet& packet, EndpointV4 endpoint, bool acknowledge)
+void Udp::DepartureCache::Put(const G2::Packet& packet, EndpointV4 endpoint, bool acknowledge)
 {
 	Buffer buf;
 	//packet.Pack(buf);
@@ -78,7 +78,7 @@ void Udp::DepartureCache::Put(const g2::Packet& packet, EndpointV4 endpoint, boo
 	}
 }
 
-bool Udp::ArrivalCache::Get(g2::Packet& pk, EndpointV4& endpoint)
+bool Udp::ArrivalCache::Get(G2::Packet& pk, EndpointV4& endpoint)
 {
 	bool empty = completed_.empty();
 
@@ -112,12 +112,12 @@ void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 		}
 	}
 
-	g2::Packet g2pk;
+	G2::Packet g2pk;
 	try
 	{
-		g2pk.Set(&buf[0], buf.size());	
+		g2pk.Assign(buf);	
 	}
-	catch(g2::Packet::Error&)
+	catch(G2::Packet::Error&)
 	{
 		std::cerr << "UDP can't build incomming packet." << std::endl;
 		return;

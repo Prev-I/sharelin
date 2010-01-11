@@ -21,7 +21,7 @@
 
 #include <list>
 
-namespace g2
+namespace G2
 {
 	class Packet;
 	class PacketsContainer: public std::list <Packet>

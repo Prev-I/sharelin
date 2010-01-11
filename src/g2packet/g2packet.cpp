@@ -34,74 +34,26 @@ void Print(const char* s, int len)
 	std::cout << std::endl;
 }
 
-namespace g2
-{
-
-void ControlByte::Decode(char b)
-{
-	lengthSize = 	(b & 0xC0) >> 6;
-	nameSize = 		((b & 0x38) >> 3) + 1;
-	compound = 		b & 0x04;
-	bigendian = 		b & 0x02;
-}
-
-bool PacketHeader::Decode(const char* p, std::size_t maxSize)
-{
-	if(maxSize ==  0)
-		return false;
-
-	const char cb = *p;
-	int lenLen = (cb & 0xC0) >> 6;
-	int nameLen = ((cb & 0x38) >> 3) + 1;
-	compound = (cb & 0x04);
-	bigEndian = (cb & 0x02);
-	
-	headerSize = 1 + lenLen + nameLen;
-
-	if(headerSize > maxSize) 
-		return false;
-	
-	dataSize = 0;
-	memcpy(&dataSize, p + 1, lenLen);
-
-	type = 0;
-	
-	for(int i = 0; i < nameLen; i++) 
-		((char*)(&type))[i] = *(p + 1 + lenLen + i);
-	
-	/*
-	std::cout << "RH: " << NAME_TO_STRING(hd.type) 
-		<< " len_len=" << len_len << " name_len=" << name_len 
-		<< " comp=" << hd.compound << " ds= " << hd.data_size << " hs= " 
-		<< hd.header_size << " sz=" << size << std::endl;
-	*/	
-	return true;
-}
-
-void Packet::Clear()
+void G2::Packet::Clear()
 {
 	payload.clear();
-	type_ = 0;
+	type = 0;
 	
 	packets.clear();
 }
 
-Packets::Type Packet::Type() const
+void G2::Packet::Assign(const char* buf, std::size_t len)
 {
-	return type_;
+	Set(buf, len);
 }
 
-Packet::~Packet()
-{
-}
-
-int Packet::Set(const char* buf, std::size_t len)
+int G2::Packet::Set(const char* buf, std::size_t len)
 {
 	PacketHeader hd;
 	if( !hd.Decode(buf, len) || hd.headerSize + hd.dataSize > len) 
 		throw Error("Calculated packet size is greater than the given sequence");
 	
-	type_ = hd.type;
+	type = hd.type;
 	int offset = hd.headerSize;
 	int posEnd = hd.headerSize + hd.dataSize;
 
@@ -123,7 +75,7 @@ int Packet::Set(const char* buf, std::size_t len)
 	return hd.headerSize + hd.dataSize;
 }
 
-unsigned int Packet::BuildSizeCache(SizeCache& cache) const 
+unsigned int G2::Packet::BuildSizeCache(SizeCache& cache) const 
 {
 	std::size_t size = 0;
 
@@ -136,7 +88,7 @@ unsigned int Packet::BuildSizeCache(SizeCache& cache) const
 	size += payload.size();
 
 	size += LenLength(size);
-	size += NameLength(type_);
+	size += NameLength(type);
 	++size;
 
 	cache[this] = size;
@@ -144,45 +96,45 @@ unsigned int Packet::BuildSizeCache(SizeCache& cache) const
 	return size;
 }
 
-Packet::Packet(Packets::Type t):
-	type_(t)
+G2::Packet::Packet(PacketType::Type t):
+	type(t)
 {
 }
 
-Packet::Packet(Packets::Type type, const char* p, std::size_t size):
-	type_(type)
+G2::Packet::Packet(PacketType::Type type, const char* p, std::size_t size):
+	type(type)
 {
 	payload.write(p, p + size);
 }
 
-void Packet::CopyFrom(const Packet& pk)
+void G2::Packet::CopyFrom(const Packet& pk)
 {
 	payload = pk.payload;
 	packets = pk.packets;
 	
-	type_ = pk.type_;
+	type = pk.type;
 }
 
-Packet::Packet()
+G2::Packet::Packet()
 {
 }
 
-Packet::Packet(const Packet& pk)
+G2::Packet::Packet(const Packet& pk)
 {
 	CopyFrom(pk);
 }
 
-Packet& Packet::operator=(const Packet& pk)
+G2::Packet& G2::Packet::operator=(const Packet& pk)
 {
 	if(this != &pk) CopyFrom(pk);
 	return *this;
 }
 
-void Packet::Print(int depth) const
+void G2::Packet::Print(int depth) const
 {
 	const std::string spaces(depth * 2, ' ');
 	
-	std::cout << spaces << StaticName::ToString(type_) << "(" << payload.size() << "): ";
+	std::cout << spaces << StaticName::ToString(type) << "(" << payload.size() << "): ";
 	if(!payload.empty())
 		::Print(payload.data(), payload.size());
 	
@@ -191,4 +143,3 @@ void Packet::Print(int depth) const
 	
 }
 
-}

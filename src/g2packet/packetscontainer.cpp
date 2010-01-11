@@ -19,7 +19,7 @@
 #include "packetscontainer.hpp"
 #include "g2packet.hpp"
 
-g2::PacketsContainer::iterator g2::PacketsContainer::add(const g2::Packet& pk)
+G2::PacketsContainer::iterator G2::PacketsContainer::add(const G2::Packet& pk)
 {
 	return insert(end(), pk);
 }

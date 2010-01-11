@@ -23,134 +23,101 @@
 #include <list>
 #include <map>
 #include <stdexcept>
-#include "packets.hpp"
+#include "packettype.hpp"
 #include <boost/type_traits/is_pod.hpp>
 #include "payload.hpp"
 #include "packetscontainer.hpp"
+#include "packetheader.hpp"
 
-namespace g2
+namespace G2
 {
-	class Packet;
-	
-
-	struct ControlByte
-	{
-		ControlByte(){};
-		ControlByte(char b) { Decode(b); }
-
-		void Decode(char b);
-		char Encode() const;
-		std::size_t lengthSize;
-		std::size_t nameSize;
-		bool compound;
-		bool bigendian;
-	};
-
-	struct PacketHeader 
-	{
-		bool Decode(const char* p, std::size_t maxSize);
-		Packets::Type type;
-		bool compound;
-		bool bigEndian;
-		uint32 dataSize;
-		uint32 headerSize;
-	};
-
-	inline char LenLength(int len)
-	{
-		return ((len & 0x000000ff)>0) + ((len & 0x0000ff00)>0) + ((len & 0x00ff0000)>0);
-	}
-
-	inline char NameLength(g2::Packets::Type t)
-	{
-		return 	((t & 0x000000ff) > 0) + 
-		((t & 0x0000ff00) > 0) + 
-		((t & 0x00ff0000) > 0) + 
-		((t & 0xff000000) > 0) + 
-		(((t >> 32) & 0x000000ff) > 0) + 
-		(((t >> 32) & 0x0000ff00) > 0) + 
-		(((t >> 32) & 0x00ff0000) > 0) + 
-		(((t >> 32) & 0xff000000) > 0);
-	}
-
 	class Packet 
 	{
-	private:
-		typedef std::map<const Packet*, unsigned int> SizeCache;
+		public:
 
-		std::size_t BuildSizeCache(SizeCache& cache) const;
-		void CopyFrom(const Packet& pk);
-
-	private:
-		Packets::Type type_;
-
-	public:
 		class Error: public std::runtime_error
 		{
 			public:
 			Error(const std::string& e): std::runtime_error(e) {}
 		};
+
+
 		PacketsContainer packets;
 		Payload payload;
+		PacketType::Type type;
 
 		Packet();
 		Packet(const Packet& pk);
-		Packet(Packets::Type t);
-		Packet(Packets::Type type, const char* p, std::size_t size);
+		Packet(PacketType::Type t);
+		Packet(PacketType::Type type, const char* p, std::size_t size);
 		Packet& operator=(const Packet& pk);
-		~Packet();
-	
-		Packets::Type Type() const;
-	
 	
 		void Clear();
 		void Print(int depth = 0) const;
+		void Assign(const char* buf, std::size_t len);
+
+		template <typename Container>
+		void Assign(const Container& cnt)
+		{
+			Assign(&cnt[0], cnt.size());
+		}
+
+		private:
+
+		typedef std::map<const Packet*, unsigned int> SizeCache;
+
+		public:
+
+		template <typename Container>
+		void Pack(Container& pk, const SizeCache& cache) const
+		{
+			std::size_t dataSize = 0;
+			for(PacketsContainer::const_iterator i = packets.begin(); i != packets.end(); ++i)
+				dataSize += cache.find(&*i)->second;
+			if(!packets.empty() && !payload.empty())
+				++dataSize;
+			dataSize += payload.size();
+
+			byte lenLen = LenLength(dataSize);
+			byte nameLen = NameLength(type);
+
+			byte cb = 0;
+			cb |= lenLen << 6;
+			cb |= (nameLen - 1) << 3;
+			if(!packets.empty())
+				cb |= 0x04;
+			pk.push_back(cb);
+
+			std::copy((const char*)&dataSize, (const char*)&dataSize + lenLen, std::back_inserter(pk));
+
+			byte c;
+			for(int i = 0; ( c = ((char*)(&type))[i] ) && (i < 8); ++i)
+				pk.push_back(c);
+
+			for(PacketsContainer::const_iterator i = packets.begin(); i != packets.end(); ++i)
+				i->Pack(pk, cache);
+
+			if(!packets.empty() && !payload.empty())
+				pk.push_back(0);
+
+			std::copy(payload.begin(), payload.end(), std::back_inserter(pk));
+		}
+
+		template <typename Container>
+		void Pack(Container& pk)
+		{
+			SizeCache cache;
+			const std::size_t size = BuildSizeCache(cache);
+			pk.reserve(size);
+			Pack(pk, cache);
+			assert(pk.size() == size);
+		}
+
+		private:
+
+		std::size_t BuildSizeCache(SizeCache& cache) const;
+		void CopyFrom(const Packet& pk);
 		int Set(const char* buf, std::size_t len);
-
-		template <typename Container>
-			void Pack(Container& pk, const SizeCache& cache) const
-			{
-				std::size_t dataSize = 0;
-				for(PacketsContainer::const_iterator i = packets.begin(); i != packets.end(); ++i)
-					dataSize += cache.find(&*i)->second;
-				if(!packets.empty() && !payload.empty())
-					++dataSize;
-				dataSize += payload.size();
-
-				byte lenLen = LenLength(dataSize);
-				byte nameLen = NameLength(type_);
-
-				byte cb = 0;
-				cb |= lenLen << 6;
-				cb |= (nameLen - 1) << 3;
-				if(!packets.empty())
-					cb |= 0x04;
-				pk.push_back(cb);
-
-				std::copy((const char*)&dataSize, (const char*)&dataSize + lenLen, std::back_inserter(pk));
-	
-				byte c;
-				for(int i = 0; ( c = ((char*)(&type_))[i] ) && (i < 8); ++i)
-					pk.push_back(c);
-
-				for(PacketsContainer::const_iterator i = packets.begin(); i != packets.end(); ++i)
-					i->Pack(pk, cache);
-
-				if(!packets.empty() && !payload.empty())
-					pk.push_back(0);
-
-				std::copy(payload.begin(), payload.end(), std::back_inserter(pk));
-			}
-
-		template <typename Container>
-			void Pack(Container& pk)
-			{
-				SizeCache cache;
-				const std::size_t size = BuildSizeCache(cache);
-				pk.reserve(size);
-				Pack(pk, cache);
-				assert(pk.size() == size);
-			}
 	};
 }
 

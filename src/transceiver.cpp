@@ -60,7 +60,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 			arrival_.Put(receiveBuffer_, receiveBuffer_ + bytesReceived, endpoint);
 
-			g2::Packet pk;
+			G2::Packet pk;
 			if(arrival_.Get(pk, endpoint))
 				g2net_.OnPacket(pk, endpoint);
 
@@ -73,7 +73,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 }
 
-void Transceiver::Send(const g2::Packet& packet, EndpointV4 endpoint)
+void Transceiver::Send(const G2::Packet& packet, EndpointV4 endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }

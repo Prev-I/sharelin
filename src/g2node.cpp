@@ -28,6 +28,7 @@
 #include "identity.hpp"
 #include "staticname.hpp"
 #include <iostream>
+#include "packetheader.hpp"
 
 extern Verbose verb;
 
@@ -86,7 +87,7 @@ void G2Node::OnGreetingSent(const bs::error_code& err)
 	}
 }
 
-void G2Node::Send(const g2::Packet& packet)
+void G2Node::Send(const G2::Packet& packet)
 {
 	dispatchQueue_.push(packet);
 	if(packetBuf_.empty())
@@ -97,7 +98,7 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	dispatchQueue_.front().Pack(packetBuf_);
-	std::cout << "Dispatching " << StaticName::ToString(dispatchQueue_.front().Type()) << std::endl;
+	std::cout << "Dispatching " << StaticName::ToString(dispatchQueue_.front().type) << std::endl;
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
 }
 
@@ -205,7 +206,7 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	if(!err)
 	{
 		rawPacket_.push_back(g2buffer_[0]);
-		g2::ControlByte cb(g2buffer_[0]);
+		G2::ControlByte cb(g2buffer_[0]);
 		std::cout << "GOT CB. " << cb.lengthSize << " " << cb.nameSize << std::endl;
 		g2buffer_.resize(cb.lengthSize + cb.nameSize);
 		ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPacketHeader, this, ba::placeholders::error));
@@ -223,7 +224,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 	{
 		ASSERT(g2buffer_.size() > 0);
 		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
-		g2::PacketHeader hd;
+		G2::PacketHeader hd;
 		if(hd.Decode(&rawPacket_[0], rawPacket_.size()))
 		{
 			if(hd.dataSize > 0)
@@ -260,19 +261,19 @@ void G2Node::OnPayload(const bs::error_code& err)
 
 void G2Node::HandlePacket()
 {
-	g2::Packet pk;
+	G2::Packet pk;
 	try
 	{
-		pk.Set(&rawPacket_[0], rawPacket_.size());
+		pk.Assign(rawPacket_);
 		//std::vector<byte> test;
 		//pk.Pack(test);
-		if(pk.Type() == g2::Packets::LNI)
+		if(pk.type == G2::PacketType::LNI)
 		{
-			for(g2::PacketsContainer::iterator i = pk.packets.begin(); i != pk.packets.end(); i++) 
+			for(G2::PacketsContainer::iterator i = pk.packets.begin(); i != pk.packets.end(); i++) 
 			{
-				switch(i->Type()) 
+				switch(i->type) 
 				{
-					case g2::Packets::GU:
+					case G2::PacketType::GU:
 						i->payload.read(myInfo_.guid.bytes, 16);
 						break;
 						//TODO other packets
@@ -283,11 +284,11 @@ void G2Node::HandlePacket()
 		else
 			net_.OnPacket(pk, myInfo_.endpoint);
 	}
-	catch(g2::Packet::Error& e)
+	catch(G2::Packet::Error& e)
 	{
 		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
 	}
-	catch(g2::Payload::Error& e)
+	catch(G2::Payload::Error& e)
 	{
 		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
 	}
@@ -298,15 +299,15 @@ void G2Node::HandlePacket()
 void G2Node::UpdateLNI()
 {
 	NodeInfo self = net_.SelfInfo();
-	g2::Packet lni(g2::Packets::LNI);
+	G2::Packet lni(G2::PacketType::LNI);
 
-	g2::PacketsContainer::iterator i = lni.packets.add(g2::Packets::NA);
+	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
 	i->payload.write_pod<uint32>(self.endpoint.ip);
 	i->payload.write_pod<uint16>(self.endpoint.port);
 
-	lni.packets.add(g2::Packet(g2::Packets::GU, self.guid.bytes, 16));
+	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.bytes, 16));
 
-	lni.packets.add(g2::Packet(g2::Packets::V, (char*)&MY_VENDOR_ID, 4));
+	lni.packets.add(G2::Packet(G2::PacketType::V, (char*)&MY_VENDOR_ID, 4));
 
 	Send(lni);
 }
