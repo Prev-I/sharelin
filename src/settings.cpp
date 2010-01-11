@@ -110,7 +110,6 @@ void Settings::Set(const std::string& name, const std::string& value)
 {
 	using namespace boost;
 
-
 	if(iequals(name, Option::userName)) general.userName = value;
 	else if(iequals(name, Option::maxHubs)) net.maxHubs = lexical_cast<uint>(value);
 	else if(iequals(name, Option::maxBwIn)) net.maxBwIn = 1024 * lexical_cast<uint>(value);

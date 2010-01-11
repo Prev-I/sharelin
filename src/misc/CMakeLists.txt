@@ -6,6 +6,7 @@
 			time
 			zlib
 			url
+			env
 	    )
 	add_library (misc STATIC ${MISC_SRC})
 
