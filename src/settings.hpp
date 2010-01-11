@@ -24,30 +24,31 @@
 #include <string>
 
 
-namespace opt {
-const std::string userName = 		"UserName";
-const std::string statisticsFile = 		"Statistics";
-const std::string maxHubs = 			"MaxHubs";
-const std::string maxBwIn = 		"MaxBWin";
-const std::string maxBwOut = 		"MaxBWout";
-const std::string listenPort = 		"ListenPort";
-const std::string listenIp = 		"ListenIP";
-const std::string maxUploads = 		"MaxUploads";
-const std::string maxDownloads = 		"MaxDownloads";
-const std::string maxFiles = 			"MaxConcurrentFiles";
-const std::string directAble = 		"DirectAble";
-const std::string share = 			"Share";
-const std::string telnetPort = 		"TelnetPort";
-const std::string queueSize =	 	"QueueSize";
-const std::string uploadsPerHost = 	"UploadsPerHost";
-const std::string webuiPort = 		"WebUIPort";
-const std::string webuiAllowIp = 		"WebUIAllowIP";
-const std::string remotePort = 		"RemotePort";
-const std::string remoteRanges = 		"RemoteRanges";
-const std::string complete = 			"Complete";
-const std::string incomplete = 		"Incomplete";
-const std::string hashRate = 		"HashRate";
-const std::string webuiStyle = 		"WebUIStyle";
+namespace Option
+{
+	const char userName[] = "UserName";
+	const char maxHubs[] = "MaxHubs";
+	const char statisticsFile[] = 		"Statistics";
+	const char maxBwIn[] = 		"MaxBWin";
+	const char maxBwOut[] = 		"MaxBWout";
+	const char listenPort[] = 		"ListenPort";
+	const char listenIp[] = 		"ListenIP";
+	const char maxUploads[] = 		"MaxUploads";
+	const char maxDownloads[] = 		"MaxDownloads";
+	const char maxFiles[] = 			"MaxConcurrentFiles";
+	const char directAble[] = 		"DirectAble";
+	const char share[] = 			"Share";
+	const char telnetPort[] = 		"TelnetPort";
+	const char queueSize[] =	 	"QueueSize";
+	const char uploadsPerHost[] = 	"UploadsPerHost";
+	const char webuiPort[] = 		"WebUIPort";
+	const char webuiAllowIp[] = 		"WebUIAllowIP";
+	const char remotePort[] = 		"RemotePort";
+	const char remoteRanges[] = 		"RemoteRanges";
+	const char complete[] = 			"Complete";
+	const char incomplete[] = 		"Incomplete";
+	const char hashRate[] = 		"HashRate";
+	const char webuiStyle[] = 		"WebUIStyle";
 }
 
 struct Settings
@@ -58,8 +59,8 @@ struct Settings
 	{
 		std::string userName;
 		std::string statisticsFile;
-		std::string incompleteFolder;
-		std::string completeFolder;
+		std::string incomplete;
+		std::string complete;
 		IpRanges remoteIpRanges;
 	} general;
 	
@@ -104,6 +105,7 @@ struct Settings
 	//bool Reset();
 	void Load();
 	void Save();
+	void Set(const std::string& name, const std::string& value);
 };
 
 #endif //SETTINGS_HPP

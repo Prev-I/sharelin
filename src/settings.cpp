@@ -22,6 +22,10 @@
 #include <stdexcept>
 #include "misc.hpp"
 #include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+
+using boost::lexical_cast;
+using boost::bad_lexical_cast;
 
 extern Verbose verb;
 const std::string configFile = "sharelin.conf";
@@ -31,8 +35,8 @@ Settings::Settings()
 {
 	general.userName = 		"User";
 	general.statisticsFile = 		"";
-	general.incompleteFolder = 	"incomplete";
-	general.completeFolder = 	"complete";
+	general.incomplete = 	"incomplete";
+	general.complete = 	"complete";
 
 	net.queueSize =		10;
 	net.maxHubs = 		2;
@@ -56,37 +60,38 @@ Settings::Settings()
 	share.hashRate = 		0; //MBps
 }
 
+
 void Settings::Save()
 {
 	std::ofstream f(configFile.c_str());
 	if(!f.good())
 		throw std::runtime_error("Can't open file " + configFile); 
 
-	f << opt::userName << " = " << general.userName << std::endl;
-	f << opt::statisticsFile << " = " << general.statisticsFile << std::endl;
-	f << opt::maxHubs << " = " << net.maxHubs << std::endl;
-	f << opt::maxBwIn << " = " << net.maxBwIn / 1024 << std::endl;
-	f << opt::maxBwOut << " = " << net.maxBwOut / 1024 << std::endl;
-	f << opt::listenPort << " = " << net.listenPort << std::endl;
-	f << opt::listenIp << " = " << IpToString(net.listenIp) << std::endl;
-	f << opt::maxUploads << " = " << net.maxUploads << std::endl;
-	f << opt::maxDownloads << " = " << net.maxDownloads << std::endl;
-	f << opt::maxFiles << " = " << net.maxFiles << std::endl;
-	f << opt::directAble << " = " << net.directAble << std::endl;
-	f << opt::hashRate << " = " << share.hashRate << std::endl;
-	f << opt::complete << " = " << general.completeFolder << std::endl;
-	f << opt::incomplete << " = " << general.incompleteFolder << std::endl;
-	f << opt::uploadsPerHost << " = " << net.uploadsPerHost << std::endl;
-	f << opt::queueSize << " = " << net.queueSize << std::endl;
-	f << opt::webuiPort << " = " << webui.port << std::endl;
-	f << opt::webuiStyle << " = " << webui.style << std::endl;
+	f << Option::userName << " = " << general.userName << std::endl;
+	f << Option::statisticsFile << " = " << general.statisticsFile << std::endl;
+	f << Option::maxHubs << " = " << net.maxHubs << std::endl;
+	f << Option::maxBwIn << " = " << net.maxBwIn / 1024 << std::endl;
+	f << Option::maxBwOut << " = " << net.maxBwOut / 1024 << std::endl;
+	f << Option::listenPort << " = " << net.listenPort << std::endl;
+	f << Option::listenIp << " = " << IpToString(net.listenIp) << std::endl;
+	f << Option::maxUploads << " = " << net.maxUploads << std::endl;
+	f << Option::maxDownloads << " = " << net.maxDownloads << std::endl;
+	f << Option::maxFiles << " = " << net.maxFiles << std::endl;
+	f << Option::directAble << " = " << net.directAble << std::endl;
+	f << Option::hashRate << " = " << share.hashRate << std::endl;
+	f << Option::complete << " = " << general.complete << std::endl;
+	f << Option::incomplete << " = " << general.incomplete << std::endl;
+	f << Option::uploadsPerHost << " = " << net.uploadsPerHost << std::endl;
+	f << Option::queueSize << " = " << net.queueSize << std::endl;
+	f << Option::webuiPort << " = " << webui.port << std::endl;
+	f << Option::webuiStyle << " = " << webui.style << std::endl;
 
-	f << opt::share << " = ";
+	f << Option::share << " = ";
 	for(Share::SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i) 
 		f << *i << ";";
 	f << std::endl;
 	
-	f << opt::remoteRanges << " = ";
+	f << Option::remoteRanges << " = ";
 	for(IpRanges::iterator i = general.remoteIpRanges.begin(); i != general.remoteIpRanges.end(); ++i) 
 	{
 		if(i != general.remoteIpRanges.begin()) 
@@ -97,8 +102,71 @@ void Settings::Save()
 	}
 	f << std::endl;
 	
-	f << opt::telnetPort << " = " << telnet.port << std::endl;
+	f << Option::telnetPort << " = " << telnet.port << std::endl;
 	
+}
+
+void Settings::Set(const std::string& name, const std::string& value)
+{
+	using namespace boost;
+
+
+	if(iequals(name, Option::userName)) general.userName = value;
+	else if(iequals(name, Option::maxHubs)) net.maxHubs = lexical_cast<uint>(value);
+	else if(iequals(name, Option::maxBwIn)) net.maxBwIn = 1024 * lexical_cast<uint>(value);
+	else if(iequals(name, Option::maxBwOut)) net.maxBwOut = 1024 * lexical_cast<uint>(value);
+	else if(iequals(name, Option::listenPort)) net.listenPort = lexical_cast<uint>(value);
+	else if(iequals(name, Option::queueSize)) net.queueSize = lexical_cast<uint>(value);
+	else if(iequals(name, Option::maxUploads)) net.maxUploads = lexical_cast<uint>(value);
+	else if(iequals(name, Option::maxDownloads)) net.maxDownloads = lexical_cast<uint>(value);
+	else if(iequals(name, Option::maxFiles)) net.maxFiles = lexical_cast<uint>(value);
+	else if(iequals(name, Option::directAble)) net.directAble = lexical_cast<uint>(value);
+	else if(iequals(name, Option::uploadsPerHost)) net.uploadsPerHost = lexical_cast<uint>(value);
+	else if(iequals(name, Option::statisticsFile)) general.statisticsFile = value;
+	else if(iequals(name, Option::complete)) general.complete = value;
+	else if(iequals(name, Option::incomplete)) general.incomplete = value;
+	else if(iequals(name, Option::telnetPort)) telnet.port = lexical_cast<uint>(value);
+	else if(iequals(name, Option::webuiPort)) webui.port = lexical_cast<uint>(value);
+	else if(iequals(name, Option::hashRate)) share.hashRate = lexical_cast<uint>(value);
+	else if(iequals(name, Option::webuiStyle)) webui.style = value;
+	else if(iequals(name, Option::share))
+	{
+		share.folders.clear();
+		split(share.folders, value, is_any_of(";"));
+		for(Share::SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
+		{
+			trim(*i);
+			trim_left_if(*i, is_any_of("/"));
+		}
+	}
+	else if(iequals(name, Option::remoteRanges))
+	{
+		typedef std::vector<std::string> StringVector;
+		StringVector ranges;
+		split(ranges, value, is_any_of(","));
+
+		for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
+			trim(*i);
+
+		for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
+		{
+			std::string strIp1;
+			std::stringstream srange;
+			if(srange >> strIp1) 
+			{
+				std::string strIp2 = strIp1;
+				char ipDelim;
+				srange >> ipDelim >> strIp2;
+				try
+				{
+					general.remoteIpRanges[StringToIp(strIp1)] = StringToIp(strIp2);
+				}
+				catch(std::runtime_error& e)
+				{
+				}
+			}
+		}
+	}
 }
 
 void Settings::Load()
@@ -109,81 +177,31 @@ void Settings::Load()
 		throw std::runtime_error("Can't open file " + configFile);
 
 	std::string line;
+	int lineNumber = 0;
 	while(std::getline(f, line))
 	{
+		++lineNumber;
+
 		std::stringstream s(line);
-		std::string option;
+		std::string name;
 		char delim;
-		if((s >> option >> delim) && delim == '=' && option[0] != '#')
+		std::string value;
+
+		if(line.empty() || line[0] == '#') continue;
+		else if((s >> name >> delim >> value) && delim == '=')
 		{
-			if(iequals(option, opt::maxHubs)) s >> net.maxHubs;
-			else if(iequals(option, opt::maxBwIn)) 
+			try
 			{
-				s >> net.maxBwIn;
-				net.maxBwIn *= 1024;
+				Set(name, value); 
 			}
-			else if(iequals(option, opt::maxBwOut))
+			catch (bad_lexical_cast)
 			{
-				s >> net.maxBwOut;
-				net.maxBwOut *= 1024;
+				verb.bas << "Bad option value on line " << lineNumber << verb.flush;
 			}
-			else if(iequals(option, opt::listenPort)) s >> net.listenPort;
-			else if(iequals(option, opt::queueSize)) s >> net.queueSize;
-			else if(iequals(option, opt::maxUploads)) s >> net.maxUploads;
-			else if(iequals(option, opt::maxDownloads)) s >> net.maxDownloads;
-			else if(iequals(option, opt::maxFiles)) s >> net.maxFiles;
-			else if(iequals(option, opt::directAble)) s >> net.directAble;
-			else if(iequals(option, opt::uploadsPerHost)) s >> net.uploadsPerHost;
-			else if(iequals(option, opt::userName)) s >> general.userName;
-			else if(iequals(option, opt::statisticsFile)) s >> general.statisticsFile;
-			else if(iequals(option, opt::complete)) s >> general.completeFolder;
-			else if(iequals(option, opt::incomplete)) s >> general.incompleteFolder;
-			else if(iequals(option, opt::telnetPort)) s >> telnet.port;
-			else if(iequals(option, opt::webuiPort)) s >> webui.port;
-			else if(iequals(option, opt::hashRate)) s >> share.hashRate;
-			else if(iequals(option, opt::webuiStyle)) s >> webui.style;
-			else if(iequals(option, opt::share))
-			{
-				share.folders.clear();
-				std::string strFolders;
-				std::getline(s, strFolders);
-				split(share.folders, strFolders, is_any_of(";"));
-				for(Share::SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
-				{
-					trim(*i);
-					trim_left_if(*i, is_any_of("/"));
-				}
-			}
-			else if(iequals(option, opt::remoteRanges))
-			{
-				typedef std::vector<std::string> StringVector;
-				StringVector ranges;
-				std::string strRanges;
-				std::getline(s, strRanges);
-				split(ranges, strRanges, is_any_of(","));
-
-				for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
-					trim(*i);
-
-				for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
-				{
-					std::string strIp1;
-					std::stringstream srange;
-					if(srange >> strIp1) 
-					{
-						std::string strIp2 = strIp1;
-						char ipDelim;
-						srange >> ipDelim >> strIp2;
-						try
-						{
-							general.remoteIpRanges[StringToIp(strIp1)] = StringToIp(strIp2);
-						}
-						catch(std::runtime_error& e)
-						{
-						}
-					}
-				}
-			}
+		}
+		else 
+		{
+			verb.bas << "Bad option value on line " << lineNumber << verb.flush;
 		}
 	}
 }
