@@ -23,20 +23,20 @@
 #include "misc.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
+#include "env.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 
 extern Verbose verb;
-const std::string configFile = "sharelin.conf";
-
 
 Settings::Settings()
 {
+	general.appHome = Env::HomeFolder() + "/.sharelin";
 	general.userName = 		"User";
 	general.statisticsFile = 		"";
-	general.incomplete = 	"incomplete";
-	general.complete = 	"complete";
+	general.incomplete = 	general.appHome + "/incomplete";
+	general.complete = 	general.appHome + "/complete";
 
 	net.queueSize =		10;
 	net.maxHubs = 		2;
@@ -63,9 +63,14 @@ Settings::Settings()
 
 void Settings::Save()
 {
+	const std::string configFile = general.appHome + "/sharelin.conf";
+
 	std::ofstream f(configFile.c_str());
 	if(!f.good())
-		throw std::runtime_error("Can't open file " + configFile); 
+	{
+		verb.bas << "Can't save settings to " << configFile << verb.flush;
+		return;
+	}
 
 	f << Option::userName << " = " << general.userName << std::endl;
 	f << Option::statisticsFile << " = " << general.statisticsFile << std::endl;
@@ -122,8 +127,18 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::directAble)) net.directAble = lexical_cast<uint>(value);
 	else if(iequals(name, Option::uploadsPerHost)) net.uploadsPerHost = lexical_cast<uint>(value);
 	else if(iequals(name, Option::statisticsFile)) general.statisticsFile = value;
-	else if(iequals(name, Option::complete)) general.complete = value;
-	else if(iequals(name, Option::incomplete)) general.incomplete = value;
+	else if(iequals(name, Option::complete)) 
+	{
+		if(value[0] != '/' && value[0] != '~')
+			general.complete = general.appHome + "/"; 
+		general.complete += value;
+	}
+	else if(iequals(name, Option::incomplete)) 
+	{
+		if(value[0] != '/' && value[0] != '~')
+			general.incomplete = general.appHome + "/"; 
+		general.incomplete += value;
+	}
 	else if(iequals(name, Option::telnetPort)) telnet.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::webuiPort)) webui.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::hashRate)) share.hashRate = lexical_cast<uint>(value);
@@ -168,12 +183,19 @@ void Settings::Set(const std::string& name, const std::string& value)
 	}
 }
 
-void Settings::Load()
+void Settings::Init()
 {
 	using namespace boost;
+
+	const std::string configFile = general.appHome + "/sharelin.conf";
 	std::ifstream f(configFile.c_str());
+
 	if(!f.good())
-		throw std::runtime_error("Can't open file " + configFile);
+	{
+		verb.bas << configFile << " not found. Creating one with default settings." << verb.flush;
+		Save();
+		return;
+	}
 
 	std::string line;
 	int lineNumber = 0;
@@ -187,8 +209,9 @@ void Settings::Load()
 		std::string value;
 
 		if(line.empty() || line[0] == '#') continue;
-		else if((s >> name >> delim >> value) && delim == '=')
+		else if((s >> name >> delim) && delim == '=')
 		{
+			s >> value;
 			try
 			{
 				Set(name, value); 

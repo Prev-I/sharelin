@@ -22,5 +22,5 @@
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
 
-	target_link_libraries (sharelin commons misc g2packet ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin commons misc g2packet ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 

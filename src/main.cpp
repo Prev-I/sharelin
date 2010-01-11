@@ -27,11 +27,14 @@
 #include <stdexcept>
 #include "misc.hpp"
 #include <cstdlib>
+#include <boost/filesystem.hpp>
+#include "env.hpp"
 
 Settings settings;
 Verbose verb;
 
 int Run();
+void PrepareFolder(const std::string& folder);
 	
 sigset_t signalset;
 
@@ -127,6 +130,9 @@ int Run()
 
 	//try
 	{
+		const std::string myFolder = Env::HomeFolder() + "/.sharelin";
+		PrepareFolder(myFolder);
+
 		verb.adv << "Creating io" << verb.flush;
 		ba::io_service io;
 
@@ -134,14 +140,9 @@ int Run()
 		InitSignalHandler(io);
 
 		verb.adv << "Loading settings" << verb.flush;
-		try
-		{
-			settings.Load();
-		}
-		catch (std::runtime_error& e)
-		{
-			verb.fix << "Can't load settings. " << e.what() << " Using defaults" << verb.flush;
-		}
+		settings.Init();
+		PrepareFolder(settings.general.complete);
+		PrepareFolder(settings.general.incomplete);
 
 		verb.adv << "Starting G2 net" << verb.flush;
 		ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
@@ -213,5 +214,16 @@ int Run()
 	
 
 	return 0;
+}
+
+void PrepareFolder(const std::string& folder)
+{
+	using namespace boost::filesystem;
+	path p(folder);
+	if(!exists(p))
+	{
+		verb.bas << "Folder " << folder << " doesn't exist. Creating." << verb.flush;
+		create_directory(p);
+	}
 }
 

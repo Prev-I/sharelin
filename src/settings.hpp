@@ -58,6 +58,7 @@ struct Settings
 	struct General 
 	{
 		std::string userName;
+		std::string appHome;
 		std::string statisticsFile;
 		std::string incomplete;
 		std::string complete;
@@ -103,7 +104,7 @@ struct Settings
 	Settings();
 
 	//bool Reset();
-	void Load();
+	void Init();
 	void Save();
 	void Set(const std::string& name, const std::string& value);
 };
