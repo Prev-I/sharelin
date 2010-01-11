@@ -1,23 +1,19 @@
 	add_subdirectory (commons)
 	add_subdirectory (misc)
-
-	include_directories (commons)
-	include_directories (misc)
+	add_subdirectory (g2packet)
 
 	link_directories (commons)
 	link_directories (misc)
+	link_directories (g2packet)
+	link_directories ( ${Boost_LIBRARY_DIRS} )
 
 	set (SHARELIN_SRC
 			discovery
 			g2net
 			g2node
-			g2packet
 			hubcache
 			main
 			netclient
-			packets
-			packetscontainer
-			payload
 			settings
 			transceiver
 			trinternals
@@ -26,5 +22,5 @@
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
 
-	target_link_libraries (sharelin commons misc ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin commons misc g2packet ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 

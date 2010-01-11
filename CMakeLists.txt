@@ -5,8 +5,9 @@ project (Sharelin)
 	find_package(Boost COMPONENTS system REQUIRED)
 	find_package(ZLIB REQUIRED)
 	include_directories(${Boost_INCLUDE_DIRS})
-	include_directories(src/commons)
-	include_directories(src/tools)
-	link_directories ( ${Boost_LIBRARY_DIRS} )
-	add_subdirectory (src sharelin)
+        include_directories(src/commons)
+        include_directories(src/misc)
+        include_directories(src/g2packet)
+
+add_subdirectory (src sharelin)
 
