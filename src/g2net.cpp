@@ -43,7 +43,7 @@ G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 	if(hubCache.Load())
 		verb.adv << hubCache.Size() << " hub(s) loaded" << verb.flush;
 	selfInfo_.endpoint.port = endpoint.port();
-	selfInfo_.guid = GenerateGuid();
+	selfInfo_.guid.Generate();
 	selfInfo_.vendor = MY_VENDOR_ID;
 }
 
@@ -68,7 +68,7 @@ void G2Net::OnTimer()
 	timer_.async_wait(boost::bind(&G2Net::OnTimer, this));
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, EndpointV4 endpoint)
+void G2Net::OnPacket(const G2::Packet& packet, Endpoint ep)
 {
 }
 
@@ -78,28 +78,28 @@ void G2Net::ConnectMoreHubs()
 	const uint amplifier = 5;
 	uint needConnectors = needHubs * amplifier;
 	needConnectors = needConnectors > g2connectors_.size() ? needConnectors - g2connectors_.size() : 0;
-	typedef std::vector<EndpointV4> Endpoints;
-	Endpoints endpoints;
+	typedef std::vector<Endpoint> EndpointsContainer;
+	EndpointsContainer endpoints;
 	hubCache.Dump(std::back_inserter(endpoints), boost::bind(&HubInfo::endpoint, _1), settings.net.maxHubs * amplifier);
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
-		const EndpointV4 ep = endpoints[i];
+		const Endpoint ep = endpoints[i];
 		if(g2hubs_.find(ep) == g2hubs_.end() && g2connectors_.find(ep) == g2connectors_.end())
 		{
-			verb.adv << "Connecting to node " << EndpointToString(ep) << verb.flush;
+			verb.adv << "Connecting to node " << ep.ToString() << verb.flush;
 			g2connectors_[ep] = G2NodePtr(new G2Node(io_, *this, ep));
 			--needConnectors;
 		}
 	}
 }
 
-void G2Net::Detach(EndpointV4 endpoint)
+void G2Net::Detach(Endpoint ep)
 {
-	verb.adv << "Terminating connection " << EndpointToString(endpoint) << verb.flush;
-	hubCache.Remove(endpoint);
-	assert(g2hubs_.find(endpoint) != g2hubs_.end() || g2connectors_.find(endpoint) != g2connectors_.end());
-	g2hubs_.erase(endpoint);
-	g2connectors_.erase(endpoint);
+	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
+	hubCache.Remove(ep);
+	assert(g2hubs_.find(ep) != g2hubs_.end() || g2connectors_.find(ep) != g2connectors_.end());
+	g2hubs_.erase(ep);
+	g2connectors_.erase(ep);
 	//io_.post(boost::bind(&G2Net::ActualDetach, this, endpoint));
 }
 
@@ -127,9 +127,9 @@ NodeInfo G2Net::SelfInfo()
 	return selfInfo_;
 }
 
-void G2Net::OnMyIp(IPv4 ip)
+void G2Net::OnMyIp(IpAddress ip)
 {
 	if(selfInfo_.endpoint.ip != ip)
-		verb.adv << "Resolved self IP: " << IpToString(ip) << verb.flush;
+		verb.adv << "Resolved self IP: " << ip.ToString() << verb.flush;
 	selfInfo_.endpoint.ip = ip;
 }

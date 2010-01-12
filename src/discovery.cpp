@@ -28,6 +28,8 @@
 #include "url.hpp"
 #include "debug.hpp"
 #include <vector>
+#include "time.hpp"
+#include "netaddr.hpp"
 
 extern Verbose verb;
 
@@ -162,7 +164,7 @@ void Discovery::OnFile(const bs::error_code& err)
 
 void Discovery::OnFileReceived()
 {
-	typedef std::map<EndpointV4, uint> Endpoints;
+	typedef std::map<Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 	Endpoints hubs;
 	WebCaches webcaches;
@@ -198,11 +200,9 @@ void Discovery::OnFileReceived()
 				if(s >> address)
 				{
 					s >> seen;
-					try
-					{
-						hubs[StringToEndpoint(address)] = time(0) - seen;
-					}
-					catch(std::runtime_error&){};
+					Endpoint ep;
+					if(ep.FromString(address))
+						hubs[ep] = Time::Since(seen);
 				}
 				break;
 			}

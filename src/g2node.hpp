@@ -36,7 +36,7 @@ namespace G2
 class G2Node
 {
 	public:
-		G2Node(ba::io_service& io, G2Net& net, EndpointV4 e);
+		G2Node(ba::io_service& io, G2Net& net, Endpoint e);
 		~G2Node();
 		NodeInfo Info();
 		void Close();

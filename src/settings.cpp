@@ -78,7 +78,7 @@ void Settings::Save()
 	f << Option::maxBwIn << " = " << net.maxBwIn / 1024 << std::endl;
 	f << Option::maxBwOut << " = " << net.maxBwOut / 1024 << std::endl;
 	f << Option::listenPort << " = " << net.listenPort << std::endl;
-	f << Option::listenIp << " = " << IpToString(net.listenIp) << std::endl;
+	f << Option::listenIp << " = " << net.listenIp.ToString() << std::endl;
 	f << Option::maxUploads << " = " << net.maxUploads << std::endl;
 	f << Option::maxDownloads << " = " << net.maxDownloads << std::endl;
 	f << Option::maxFiles << " = " << net.maxFiles << std::endl;
@@ -101,9 +101,9 @@ void Settings::Save()
 	{
 		if(i != general.remoteIpRanges.begin()) 
 			f << ", ";
-		f << IpToString(i->first);
-		if(i->second) 
-			f << "-" + IpToString(i->second);
+		f << i->first.ToString();
+		if(!i->second.Empty()) 
+			f << "-" + i->second.ToString();
 	}
 	f << std::endl;
 	
@@ -171,13 +171,9 @@ void Settings::Set(const std::string& name, const std::string& value)
 				std::string strIp2 = strIp1;
 				char ipDelim;
 				srange >> ipDelim >> strIp2;
-				try
-				{
-					general.remoteIpRanges[StringToIp(strIp1)] = StringToIp(strIp2);
-				}
-				catch(std::runtime_error& e)
-				{
-				}
+				IpAddress ip1, ip2;
+				if(ip1.FromString(strIp1) && ip2.FromString(strIp2))
+					general.remoteIpRanges[ip1] = ip2;
 			}
 		}
 	}

@@ -20,17 +20,18 @@
 #define G2TYPES_HPP
 
 #include "types.hpp"
+#include "netaddr.hpp"
 
 struct HubInfo 
 {
 	HubInfo(): timestamp(0) {};
 	uint32 timestamp;
-	EndpointV4 endpoint;
+	Endpoint endpoint;
 };
 
 struct NodeInfo
 {
-	EndpointV4 endpoint;
+	Endpoint endpoint;
 	GUID guid;
 	uint32 vendor;
 };

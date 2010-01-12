@@ -29,12 +29,13 @@
 #include "staticname.hpp"
 #include <iostream>
 #include "packetheader.hpp"
+#include "time.hpp"
 
 extern Verbose verb;
 
 const std::time_t LNI_EXPIRE = 120;
 
-G2Node::G2Node(ba::io_service& io, G2Net& net, EndpointV4 e):
+G2Node::G2Node(ba::io_service& io, G2Net& net, Endpoint e):
 	io_(io),
 	socket_(io), 
 	timer_(io, boost::posix_time::seconds(5)), 
@@ -44,9 +45,9 @@ G2Node::G2Node(ba::io_service& io, G2Net& net, EndpointV4 e):
 	lniTime_(0)
 {
 	myInfo_.endpoint = e;
-	verb.dev << "Connecting to " << EndpointToString(e) << verb.flush;
-	ba::ip::address_v4 ip(e.ip);
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip), e.port);
+	verb.dev << "Connecting to " << e.ToString() << verb.flush;
+	ba::ip::address_v4 ip(e.ip.value);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.value), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
 	periodLNI_.SetMinutes(1, Period::DONT_WAIT);
@@ -56,13 +57,13 @@ void G2Node::OnConnected(const bs::error_code& err)
 {
 	if(!err)
 	{
-		verb.dev << "Connected to " << EndpointToString(myInfo_.endpoint) << verb.flush;
+		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		EndpointV4 myaddr = net_.SelfInfo().endpoint;
-		if(myaddr.ip != INVALID_IP)
-			r << "Listen-IP: " << EndpointToString(net_.SelfInfo().endpoint) << "\r\n";
-		r << "Remote-IP: " << IpToString(myInfo_.endpoint.ip) << "\r\n";
+		Endpoint myaddr = net_.SelfInfo().endpoint;
+		if(!myaddr.ip.Empty())
+			r << "Listen-IP: " << net_.SelfInfo().endpoint.ToString() << "\r\n";
+		r << "Remote-IP: " << myInfo_.endpoint.ip.ToString() << "\r\n";
 		r << "User-Agent: " << MY_FULL_NAME << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
@@ -72,7 +73,7 @@ void G2Node::OnConnected(const bs::error_code& err)
 	}
 	else 
 	{
-		verb.dev << "Failed to connect to " << EndpointToString(myInfo_.endpoint) << " " << err.message() << verb.flush;
+		verb.dev << "Failed to connect to " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
@@ -133,8 +134,9 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				{
 					std::string strIp;
 					s >> strIp;
-					IPv4 ip = StringToIp(strIp);
-					net_.OnMyIp(ip);
+					IpAddress ip;
+					if(ip.FromString(strIp))
+						net_.OnMyIp(ip);
 				}
 				else if(boost::iequals(header, "X-Try-Hubs:"))
 				{
@@ -168,9 +170,8 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		std::stringstream s(hubs[i]);
 		std::string sHub;
 		s >> sHub;
-		EndpointV4 ep;
-		ep = StringToEndpoint(sHub);
-		if(!ep.Empty())
+		Endpoint ep;
+		if(ep.FromString(sHub))
 			net_.hubCache.Add(ep, time(0)); //TODO fix timespamping
 	}
 }
@@ -181,7 +182,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 	{
 		g2mode_ = true;
 		lniTime_ = std::time(0);
-		verb.adv << "Connected to G2 hub: " << EndpointToString(myInfo_.endpoint) << verb.flush;
+		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
 		ReadPacket();
 	}
 	else
@@ -207,13 +208,11 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	{
 		rawPacket_.push_back(g2buffer_[0]);
 		G2::ControlByte cb(g2buffer_[0]);
-		std::cout << "GOT CB. " << cb.lengthSize << " " << cb.nameSize << std::endl;
 		g2buffer_.resize(cb.lengthSize + cb.nameSize);
 		ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPacketHeader, this, ba::placeholders::error));
 	}
 	else
 	{
-		std::cout << "CB! " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -286,11 +285,11 @@ void G2Node::HandlePacket()
 	}
 	catch(G2::Packet::Error& e)
 	{
-		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
+		verb.adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << verb.flush;
 	}
 	catch(G2::Payload::Error& e)
 	{
-		verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " sent a corrupted packet: " << e.what() << verb.flush;
+		verb.adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << verb.flush;
 	}
 
 	ReadPacket();
@@ -302,7 +301,7 @@ void G2Node::UpdateLNI()
 	G2::Packet lni(G2::PacketType::LNI);
 
 	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
-	i->payload.write_pod<uint32>(self.endpoint.ip);
+	i->payload.write_pod<uint32>(self.endpoint.ip.value);
 	i->payload.write_pod<uint16>(self.endpoint.port);
 
 	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.bytes, 16));
@@ -316,9 +315,9 @@ void G2Node::OnTimer(const bs::error_code& err)
 {
 	if(!err)
 	{
-		if(g2mode_ && Since(lniTime_) > LNI_EXPIRE)
+		if(g2mode_ && Time::Since(lniTime_) > LNI_EXPIRE)
 		{
-		       verb.adv << "Host " << EndpointToString(myInfo_.endpoint) << " doesn't update LNI. Dropping." << verb.flush;
+		       verb.adv << "Host " << myInfo_.endpoint.ip.ToString() << " doesn't update LNI. Dropping." << verb.flush;
 		       Close();
 		}
 		else if(!g2mode_)

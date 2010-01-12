@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2009  Sharelin Project
+    Copyright (C) 2008-2009 Andrey Stroganov <gtsy@mail.ru> 
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -21,16 +21,6 @@
 
 #include "types.hpp"
 #include <string>
-#include <ctime>
 
-std::string IpToString(IPv4 ip);
-IPv4 StringToIp(std::string str);
-
-std::string EndpointToString(EndpointV4 p);
-EndpointV4 StringToEndpoint(std::string str);
-
-GUID GenerateGuid();
-
-std::time_t Since(std::time_t t);
 
 #endif //MISC_HPP

@@ -22,6 +22,7 @@
 #include <map>
 #include <vector>
 #include <string>
+#include "netaddr.hpp"
 
 
 namespace Option
@@ -53,7 +54,7 @@ namespace Option
 
 struct Settings
 {
-	typedef std::map<int32, int32> IpRanges;
+	typedef std::map<IpAddress, IpAddress> IpRanges;
 
 	struct General 
 	{
@@ -71,7 +72,7 @@ struct Settings
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		uint32 listenIp;
+		IpAddress listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;

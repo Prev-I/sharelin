@@ -25,6 +25,7 @@
 #include <queue>
 #include "g2packet.hpp"
 #include <string>
+#include "netaddr.hpp"
 
 namespace Udp
 {
@@ -96,11 +97,11 @@ class DepartureCache
 {
 public:
 	void Acknowlege(PacketID id, uint8 number);
-	void Put(const G2::Packet& packet, EndpointV4 endpoint, bool acknowledge = false);
-	void Put(Header header, EndpointV4 endpoint);
+	void Put(const G2::Packet& packet, Endpoint ep, bool acknowledge = false);
+	void Put(Header header, Endpoint ep);
 
 	template <typename T>
-	std::size_t Get(T iBytes, EndpointV4& endpoint)
+	std::size_t Get(T iBytes, Endpoint& endpoint)
 	{
 		std::size_t size = 0;
 
@@ -130,12 +131,12 @@ private:
 	struct Packet
 	{
 		Packet(): timestamp(0), attempts(0) {}
-		Packet(Header h, EndpointV4 e): header(h), timestamp(0), attempts(0), endpoint(e) {}
+		Packet(Header h, Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
 		Header header;
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
-		EndpointV4 endpoint;
+		Endpoint endpoint;
 	};
 
 	typedef std::list<Packet> Cache;
@@ -151,7 +152,7 @@ class ArrivalCache
 {
 public:
 	template <typename T> 
-	void Put(T iBegin, T iEnd, EndpointV4 endpoint)
+	void Put(T iBegin, T iEnd, Endpoint endpoint)
 	{
 		Header header;
 
@@ -184,25 +185,25 @@ public:
 		}
 	}
 
-	bool Get(G2::Packet& pk, EndpointV4& endpoint);
+	bool Get(G2::Packet& pk, Endpoint& endpoint);
 
 private:
 	typedef std::vector <Payload> PartsContainer;
 	struct Packet
 	{
-		Packet(EndpointV4 e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
+		Packet(Endpoint e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
 		Header header;
 		PartsContainer parts;
 		std::time_t created;
 		uint validParts;
 		bool deflate_;
-		EndpointV4 endpoint;
+		Endpoint endpoint;
 	};
 
 	void OnCompleted(const Packet& pk);
 
 	typedef std::map<PacketID, Packet> Cache;
-	typedef std::pair<G2::Packet, EndpointV4> AddressedPacket;
+	typedef std::pair<G2::Packet, Endpoint> AddressedPacket;
 
 	Cache cache_;
 	std::queue <AddressedPacket> completed_;

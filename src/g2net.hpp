@@ -23,6 +23,7 @@
 #include "hubcache.hpp"
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
+#include "netaddr.hpp"
 
 class Discovery;
 class NetClient;
@@ -43,16 +44,16 @@ class G2Net
 public:
 	G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
 	void OnG2Hub(G2NodePtr p);
-	void Detach(EndpointV4 endpoint);
-	void OnMyIp(IPv4 ip);
-	void OnPacket(const G2::Packet& packet, EndpointV4 endpoint);
+	void Detach(Endpoint ep);
+	void OnMyIp(IpAddress ip);
+	void OnPacket(const G2::Packet& packet, Endpoint ep);
 	NodeInfo SelfInfo();
 
 	HubCache hubCache;
 	~G2Net();
 
 private:
-	typedef std::map<EndpointV4, G2NodePtr> AddressedNodes;
+	typedef std::map<Endpoint, G2NodePtr> AddressedNodes;
 	void OnTimer();
 	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
 	void ConnectMoreHubs();

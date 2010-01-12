@@ -33,7 +33,7 @@ bool HubCache::Save()
 	f << "#Sharelin's hub cache." << std::endl;
 	f << "#To add hub manually just type it's address and port. Don't add timestamp." << std::endl;
 	for(HubSet::iterator i = cache_.begin(); i != cache_.end(); i++)
-		f << EndpointToString(i->endpoint) << " " << i->timestamp << "\n";
+		f << i->endpoint.ToString() << " " << i->timestamp << "\n";
 	return true;
 }
 
@@ -49,23 +49,21 @@ bool HubCache::Load()
 			continue;
 
 		std::stringstream s(line);
-		std::string endpoint;
+		std::string strEndpoint;
 		uint32 ts = 0;
-		s >> endpoint >> ts;	
-		try
-		{
-			Add(StringToEndpoint(endpoint), ts);
-		}
-		catch(std::runtime_error&) { }
+		s >> strEndpoint >> ts;	
+		Endpoint ep;
+		if(ep.FromString(strEndpoint))
+			Add(ep, ts);
 	}
 	f.close();
 	return true;
 }
 
-void HubCache::Add(EndpointV4 endpoint, uint32 ts)
+void HubCache::Add(Endpoint ep, uint32 ts)
 {
 	HubInfo hi;
-	hi.endpoint = endpoint;
+	hi.endpoint = ep;
 	hi.timestamp = ts;
 	Add(hi);
 }
@@ -83,7 +81,7 @@ void HubCache::Add(const HubInfo& info)
 		cache_.get<key_timestamp>().erase(cache_.get<key_timestamp>().rbegin()->timestamp);
 }
 
-void HubCache::Remove(EndpointV4 endpoint)
+void HubCache::Remove(Endpoint endpoint)
 {
 	cache_.get<key_endpoint>().erase(endpoint);
 }
