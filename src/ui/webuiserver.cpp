@@ -19,11 +19,11 @@
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"
 
-WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
+WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 	io_(io),
 	acceptor_(io, endpoint)
 {
-	WebUIClientPtr pNewClient(new WebUiClient(io, *this));
+	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 
@@ -35,7 +35,7 @@ void WebUIServer::Detach(WebUIClientPtr p)
 void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	clients_.insert(p);
-	WebUIClientPtr pNewClient(new WebUiClient(io, *this));
+	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 

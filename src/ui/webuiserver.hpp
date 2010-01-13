@@ -34,7 +34,7 @@ class WebUIServer
 	void Detach(WebUIClientPtr p);
 
 	private:
-	void Accept(WebUICLientPtr p, const bs::error_code& err);
+	void Accept(WebUIClientPtr p, const bs::error_code& err);
 	std::set<WebUIClientPtr> clients_;
 
 	ba::io_service& io_;
