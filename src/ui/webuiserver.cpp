@@ -18,10 +18,12 @@
 
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"
+#include "g2net.hpp"
 
-WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
+WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, G2Net& g2net):
 	io_(io),
-	acceptor_(io, endpoint)
+	acceptor_(io, endpoint),
+	g2net_(g2net)
 {
 	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));

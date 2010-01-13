@@ -9,6 +9,7 @@ project (Sharelin)
         include_directories(src/misc)
         include_directories(src/g2packet)
 	include_directories(src/ui)
+	include_directories(src)
 
 add_subdirectory (src sharelin)
 

@@ -29,6 +29,7 @@
 #include <cstdlib>
 #include <boost/filesystem.hpp>
 #include "env.hpp"
+#include "webuiserver.hpp"
 
 Settings settings;
 Verbose verb;
@@ -91,7 +92,6 @@ void InitSignalHandler(ba::io_service& io)
 int main(int argc, char *argv[])
 {
 	std::srand(time(0));
-	verb.Open("sharelin.log");
 	verb.SetLevel(2);
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) {
@@ -118,20 +118,16 @@ int main(int argc, char *argv[])
 
 	if(daemon)
 		if(fork()>0) return 0;
-	verb.bas << "Starting Sharelin" << verb.flush;
 	return Run();
 }
 
 int Run()
 {
-#ifdef DEBUG
-	verb.bas << "Debug build. Additional messages are enabled." << verb.flush;
-#endif
-
 	//try
 	{
 		const std::string myFolder = Env::HomeFolder() + "/.sharelin";
 		PrepareFolder(myFolder);
+		verb.Open(myFolder + "/sharelin.log");
 
 		verb.adv << "Creating io" << verb.flush;
 		ba::io_service io;
@@ -147,6 +143,10 @@ int Run()
 		verb.adv << "Starting G2 net" << verb.flush;
 		ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
 		G2Net g2net(io, netEndpoint);
+
+		verb.adv << "Starting WebUI" << verb.flush;
+		ba::ip::tcp::endpoint webUIEndpoint(ba::ip::tcp::v4(), settings.webui.port);
+		WebUIServer webui(io, webUIEndpoint, g2net);
 
 		verb.adv << "Running io" << verb.flush;
 		io.run();
