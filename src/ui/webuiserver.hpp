@@ -1,0 +1,45 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov <wieldar@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef WEBUISERVER_HPP
+#define WEBUISERVER_HPP
+
+#include "io.hpp"
+#include <boost/shared_ptr.hpp>
+#include <set>
+
+class WebUIClient;
+
+typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
+
+class WebUIServer
+{
+	public:
+	WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
+	void Detach(WebUIClientPtr p);
+
+	private:
+	void Accept(WebUICLientPtr p, const bs::error_code& err);
+	std::set<WebUIClientPtr> clients_;
+
+	ba::io_service& io_;
+	ba::ip::tcp::acceptor acceptor_;
+};
+
+#endif //WEBUISERVER_HPP
+

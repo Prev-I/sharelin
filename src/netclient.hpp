@@ -2,10 +2,11 @@
 #define NETCLIENT_HPP
 
 #include "io.hpp"
+#include "boost/enable_shared_from_this.hpp"
 
 class G2Net;
 
-class NetClient
+class NetClient: public boost::enable_shared_from_this<NetClient>
 {
 	public:
 		NetClient(ba::io_service& io, G2Net& net);
