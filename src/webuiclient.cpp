@@ -1,0 +1,87 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "webuiclient.hpp"
+#include "webuiserver.hpp"
+#include <boost/algorithm/string.hpp>
+
+WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server):
+	socket_(io), server_(server), request_(REQUEST_SIZE)
+{
+	ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+}
+
+void WebUIClient::OnHeader(const bs::error_code& err)
+{
+	if(!err)
+	{
+		uint contentLength = 0;
+		std::istream r(&request_);
+		std::string reqType, reqObject, reqProto;
+		if(r >> reqType >> requestedObject_ >> reqProto)
+		{
+			std::string line;
+			while(getline(r, line))
+			{
+				std::stringstream s(line);
+				std::string field;
+				s >> field;
+				if(boost::iequals(field, "Connection:"))
+				{
+					boost::to_lower(line);
+					keepAlive_ = line.find("keep-alive") != std::string::npos;
+				}
+				if(boost::iequals(field, "content-length:"))
+					s >> contentLength;
+			}
+
+			if(contentLength > REQUEST_SIZE) DetachMe();
+			else if(contentLength > 0)
+				ba::async_read(socket_, request_, ba::transfer_at_least(contentLength), 
+						boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
+			else OnRequest();
+		}
+		else DetachMe();
+	}
+	else DetachMe();
+}
+
+void WebUIClient::DetachMe()
+{
+	server_.Detach(shared_from_this());
+}
+
+void WebUIClient::OnContent(const bs::error_code& err)
+{
+	if(!err)
+	{
+		std::istream r(&request_);
+		std::string line;
+		getline(r, line);
+		requestedObject_.push_back( requestedObject_.find("?") == std::string::npos ? '?' : '&' );
+		requestedObject_ += line;
+		OnRequest();
+	}
+	else DetachMe();
+}
+
+void WebUIClient::OnRequest()
+{
+
+}
+

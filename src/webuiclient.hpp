@@ -3,6 +3,7 @@
 
 #include "io.hpp"
 #include "boost/enable_shared_from_this.hpp"
+#include <string>
 
 class WebUIServer;
 
@@ -13,8 +14,20 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		ba::ip::tcp::socket& Socket() { return socket_; }
 
 	private:
+		void OnContent(const bs::error_code& err);
+		void OnHeader(const bs::error_code& err);
+		void OnRequest();
+		void DetachMe();
+
+		enum {REQUEST_SIZE = 16 * 1024};
 		ba::ip::tcp::socket socket_;
 		WebUIServer& server_;
+
+		
+		ba::streambuf request_;
+		ba::streambuf response_;
+		bool keepAlive_;
+		std::string requestedObject_;
 };
 
 #endif //WEBUICLIENT_HPP
