@@ -21,8 +21,11 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 #include "settings.hpp"
+#include <ui/command.hpp>
+#include "verbose.hpp"
 
 extern Settings settings;
+extern Verbose verb;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server):
 	socket_(io), server_(server), request_(REQUEST_SIZE)
@@ -42,8 +45,8 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 	{
 		uint contentLength = 0;
 		std::istream r(&request_);
-		std::string reqType, reqObject, reqProto;
-		if(r >> reqType >> requestedObject_ >> reqProto)
+		std::string reqType, reqProto;
+		if(r >> reqType >> object_ >> reqProto)
 		{
 			std::string line;
 			while(getline(r, line))
@@ -87,8 +90,8 @@ void WebUIClient::OnContent(const bs::error_code& err)
 		std::istream r(&request_);
 		std::string line;
 		getline(r, line);
-		requestedObject_.push_back( requestedObject_.find("?") == std::string::npos ? '?' : '&' );
-		requestedObject_ += line;
+		object_.push_back(object_.find("?") == std::string::npos ? '?' : '&' );
+		object_ += line;
 		OnRequest();
 	}
 	else DetachMe();
@@ -96,14 +99,26 @@ void WebUIClient::OnContent(const bs::error_code& err)
 
 void WebUIClient::OnRequest()
 {
-	std::cout << "Requested object: " << requestedObject_ << std::endl;
+	std::cout << "Requested object: " << object_ << std::endl;
 
-	HandleCommand();
+	try
+	{
+		HandleCommand();
+	}
+	catch(ui::Command::Error& err)
+	{
+		verb.bas << "WebUI: " << err.what() << verb.flush;
+	}
 }
 
 void WebUIClient::HandleCommand()
 {
-	
+	ui::Command cmd;
+	std::string::size_type cmdSepPos = object_.find('?');
+	if(cmdSepPos == std::string::npos)
+		cmd.FromString(object_);
+	else
+		cmd.FromString(object_.substr(0, cmdSepPos), object_.substr(cmdSepPos + 1));
 }
 
 

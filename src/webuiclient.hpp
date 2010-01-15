@@ -29,7 +29,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		ba::streambuf request_;
 		ba::streambuf response_;
 		bool keepAlive_;
-		std::string requestedObject_;
+		std::string object_;
 
 		std::string webuiRoot_;
 };

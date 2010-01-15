@@ -37,7 +37,7 @@ namespace ui
 		class Error: public std::runtime_error
 		{
 			public:
-			Error(const std::string& s): std::runtime_error("Parse error: " + s) {}
+			Error(const std::string& s): std::runtime_error("Command error: " + s) {}
 		};
 
 		void FromString(const std::string& s, char sep = ' ');	
