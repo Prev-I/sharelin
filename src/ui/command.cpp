@@ -53,9 +53,12 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-void ui::Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
+void UI::Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
 {
-	command_ = sCmd;
+	if(sCmd.empty() || sCmd.size() > 8)
+		throw Error(sCmd);
+
+	command_ = StaticName::FromString(boost::to_lower_copy(sCmd));
 
 	parameters_.clear();
 
@@ -64,7 +67,7 @@ void ui::Command::FromString(const std::string& sCmd, const std::string& sParams
 	while(*p)
 	{
 		std::string strParam = ReadStringItem(p, sep);
-		if(strParam.empty())
+		if(strParam.empty() || strParam.size() > 8)
 			throw Error(sParams);
 
 		std::string strVal;
@@ -77,11 +80,11 @@ void ui::Command::FromString(const std::string& sCmd, const std::string& sParams
 				++p;
 		}
 
-		parameters_[boost::to_lower_copy(strParam)] = strVal;
+		parameters_[StaticName::FromString(boost::to_lower_copy(strParam))] = strVal;
 	}
 }
 
-void ui::Command::FromString(const std::string& s, char sep)
+void UI::Command::FromString(const std::string& s, char sep)
 {
 	if(s.empty())
 		throw Error(s);
@@ -91,28 +94,32 @@ void ui::Command::FromString(const std::string& s, char sep)
 	if(pos < s.size())
 		FromString(s.substr(0, pos), s.substr(pos + 1), sep);
 	else 
-		command_ = s;
+	{
+		if(s.size() > 8)
+			throw Error(s);
+		command_ = StaticName::FromString(boost::to_lower_copy(s));
+	}
 }
 
-bool ui::Command::Has(const std::string& param) const
+bool UI::Command::Has(UI::Tag::Type tag) const
 {
-	return parameters_.find(boost::to_lower_copy(param)) != parameters_.end();
+	return parameters_.find(tag) != parameters_.end();
 }
 
-bool ui::Command::IsFlag(const std::string& param) const
+bool UI::Command::IsFlag(UI::Tag::Type tag) const
 {
-	ParamsContainer::const_iterator i = parameters_.find(boost::to_lower_copy(param));
+	ParamsContainer::const_iterator i = parameters_.find(tag);
 	if(i == parameters_.end())
-		throw Error(param);
+		throw Error(tag);
 
 	return i->second.empty();
 }
 
-std::string ui::Command::Param(const std::string& param) const
+std::string UI::Command::Param(UI::Tag::Type tag) const
 {
-	ParamsContainer::const_iterator i = parameters_.find(boost::to_lower_copy(param));
+	ParamsContainer::const_iterator i = parameters_.find(tag);
 	if(i == parameters_.end())
-		throw Error(param);
+		throw Error(tag);
 
 	return i->second;
 }

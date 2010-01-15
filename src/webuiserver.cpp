@@ -19,13 +19,14 @@
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"
 #include "g2net.hpp"
+#include "uiport.hpp"
 
-WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, G2Net& g2net):
+WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, UIPort& uiport):
 	io_(io),
 	acceptor_(io, endpoint),
-	g2net_(g2net)
+	uiport_(uiport)
 {
-	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
+	WebUIClientPtr pNewClient(new WebUIClient(io_, *this, uiport_));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 
@@ -38,7 +39,7 @@ void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	clients_.insert(p);
 	p->Start();
-	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
+	WebUIClientPtr pNewClient(new WebUIClient(io_, *this, uiport_));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 

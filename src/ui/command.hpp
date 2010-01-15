@@ -23,42 +23,44 @@
 #include <stdexcept>
 #include <sstream>
 #include <map>
+#include "tag.hpp"
 
-namespace ui
+namespace UI
 {
 	class Command
 	{
 		private:
-		typedef std::map <std::string, std::string> ParamsContainer;
+		typedef std::map <Tag::Type, std::string> ParamsContainer;
 		ParamsContainer parameters_;
-		std::string command_;
+		Tag::Type command_;
 
 		public:
 		class Error: public std::runtime_error
 		{
 			public:
 			Error(const std::string& s): std::runtime_error("Command error: " + s) {}
+			Error(Tag::Type tag): std::runtime_error(StaticName::ToString(tag)) {}
 		};
 
 		void FromString(const std::string& s, char sep = ' ');	
 		void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
-		bool Has(const std::string& param) const;
-		bool IsFlag(const std::string& param) const;
+		bool Has(Tag::Type tag) const;
+		bool IsFlag(Tag::Type tag) const;
 
-		std::string Cmd() const { return command_; } 
-		std::string Param(const std::string& param) const;
+		Tag::Type Cmd() const { return command_; } 
+		std::string Param(Tag::Type tag) const;
 
 		template <class T>
-		T Param(const std::string& param) const
+		T Param(Tag::Type tag) const
 		{
-			if(!Has(param)) 
-				throw Error(param);
+			if(!Has(tag)) 
+				throw Error(tag);
 
-			std::stringstream s(parameters_[param]);
+			std::stringstream s(parameters_[tag]);
 
 			T result;
 			if(!(s >> result)) 
-				throw Error(param);
+				throw Error(tag);
 
 			return result;
 		}

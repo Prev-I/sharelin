@@ -23,12 +23,13 @@
 #include "settings.hpp"
 #include <ui/command.hpp>
 #include "verbose.hpp"
+#include "uiport.hpp"
 
 extern Settings settings;
 extern Verbose verb;
 
-WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server):
-	socket_(io), server_(server), request_(REQUEST_SIZE)
+WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
+	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE)
 {
 }
 
@@ -99,13 +100,13 @@ void WebUIClient::OnContent(const bs::error_code& err)
 
 void WebUIClient::OnRequest()
 {
-	std::cout << "Requested object: " << object_ << std::endl;
+	verb.adv << "WebUI request: " << object_ << verb.flush;
 
 	try
 	{
 		HandleCommand();
 	}
-	catch(ui::Command::Error& err)
+	catch(UI::Command::Error& err)
 	{
 		verb.bas << "WebUI: " << err.what() << verb.flush;
 	}
@@ -113,12 +114,30 @@ void WebUIClient::OnRequest()
 
 void WebUIClient::HandleCommand()
 {
-	ui::Command cmd;
+	using namespace UI;
+
+	assert(!object_.empty());
+	object_.erase(0, 1);
+
+	if(object_.empty()) 
+		object_ = StaticName::ToString(Tag::home);
+
+	UI::Command cmd;
+	
 	std::string::size_type cmdSepPos = object_.find('?');
 	if(cmdSepPos == std::string::npos)
 		cmd.FromString(object_);
 	else
 		cmd.FromString(object_.substr(0, cmdSepPos), object_.substr(cmdSepPos + 1));
+
+	switch (cmd.Cmd())
+	{
+		case Tag::home:
+		{
+	//		return FormatPage(PageHome(), "home");
+		}
+		break;
+	}
 }
 
 

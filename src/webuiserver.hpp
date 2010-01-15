@@ -24,14 +24,14 @@
 #include <set>
 
 class WebUIClient;
-class G2Net;
+class UIPort;
 
 typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
 
 class WebUIServer
 {
 	public:
-	WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, G2Net& g2net);
+	WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, UIPort& uiport);
 	void Detach(WebUIClientPtr p);
 
 	private:
@@ -41,7 +41,7 @@ class WebUIServer
 	ba::io_service& io_;
 	ba::ip::tcp::acceptor acceptor_;
 
-	G2Net& g2net_;
+	UIPort& uiport_;
 };
 
 #endif //WEBUISERVER_HPP

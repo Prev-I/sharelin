@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2009  Sharelin Project
+    Copyright (C) 2008-2009 Andrey Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,19 +17,17 @@
 */
 
 #include <signal.h>
-#include "verbose.hpp"
 #include <iostream>
-#include "identity.hpp"
-#include "debug.hpp"
-#include "io.hpp"
-#include "g2net.hpp"
 #include "settings.hpp"
-#include <stdexcept>
-#include "misc.hpp"
-#include <cstdlib>
-#include <boost/filesystem.hpp>
+#include "io.hpp"
+#include "identity.hpp"
 #include "env.hpp"
+#include <boost/filesystem.hpp>
+#include "uiport.hpp"
+#include "verbose.hpp"
 #include "webuiserver.hpp"
+#include "g2net.hpp"
+
 
 Settings settings;
 Verbose verb;
@@ -118,100 +116,41 @@ int main(int argc, char *argv[])
 
 	if(daemon)
 		if(fork()>0) return 0;
+
 	return Run();
 }
 
 int Run()
 {
-	//try
-	{
-		const std::string myFolder = Env::HomeFolder() + "/.sharelin";
-		PrepareFolder(myFolder);
-		verb.Open(myFolder + "/sharelin.log");
+	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
+	PrepareFolder(myFolder);
+	verb.Open(myFolder + "/sharelin.log");
 
-		verb.adv << "Creating io" << verb.flush;
-		ba::io_service io;
+	verb.adv << "Creating io" << verb.flush;
+	ba::io_service io;
 
-		verb.adv << "Starting signal handler" << verb.flush;
-		InitSignalHandler(io);
+	verb.adv << "Starting signal handler" << verb.flush;
+	InitSignalHandler(io);
 
-		verb.adv << "Loading settings" << verb.flush;
-		settings.Init();
-		PrepareFolder(settings.general.complete);
-		PrepareFolder(settings.general.incomplete);
+	verb.adv << "Loading settings" << verb.flush;
+	settings.Init();
+	PrepareFolder(settings.general.complete);
+	PrepareFolder(settings.general.incomplete);
 
-		verb.adv << "Starting G2 net" << verb.flush;
-		ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
-		G2Net g2net(io, netEndpoint);
+	verb.adv << "Starting G2 net" << verb.flush;
+	ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
+	G2Net g2net(io, netEndpoint);
 
-		verb.adv << "Starting WebUI" << verb.flush;
-		ba::ip::tcp::endpoint webUIEndpoint(ba::ip::tcp::v4(), settings.webui.port);
-		WebUIServer webui(io, webUIEndpoint, g2net);
+	verb.adv << "Starting WebUI" << verb.flush;
+	ba::ip::tcp::endpoint webUIEndpoint(ba::ip::tcp::v4(), settings.webui.port);
 
-		verb.adv << "Running io" << verb.flush;
-		io.run();
-	}
-	//catch (std::exception& e)
-	{
-	//	verb.fix << "Exception in main: " << e.what() << verb.flush;
-	}
-	
+	UIPort uiport(g2net);
 
+	WebUIServer webui(io, webUIEndpoint, uiport);
+
+	verb.adv << "Running io" << verb.flush;
+	io.run();
 	verb.bas << "Shutting down" << verb.flush;
-
-//	verb.bas << "Loading settings" << verb.flush;
-//	settings.Load();
-	
-//	statisticsManager.EnableStoring(settings.general.stats_file);
-	
-	/*local_node_info.guid = GenerateGuid();
-	local_node_info.vendor = MY_VENDOR_ID;
-	local_node_info.address.ip = settings.net.listen_ip;
-	local_node_info.address.port = settings.net.listen_port;
-	
-	verb.bas << "Starting hub cache" << verb.flush;
-	hub_cache.Start();
-	
-	verb.bas << "Starting share manager" << verb.flush;
-	share_manager.Start();
-	local_node_info.lib_status = share_manager.Status();
-	
-	verb.bas << "Starting net manager" << verb.flush;
-	net_manager.Start();
-	
-	verb.bas << "Starting download manager" << verb.flush;
-	download_manager.Start();
-	
-	verb.bas << "Starting gatekeeper" << verb.flush;
-	gatekeeper.Start();
-	
-	verb.bas << "Starting discovery service" << verb.flush;
-	discovery.Start();
-
-	//	ui_server.Start();
-	if(!settings.net.remote_ui_ranges.empty()) {
-		if( settings.net.webui_port ) {
-			verb.bas << "Starting web UI" << verb.flush;
-			webui.Start(settings.net.webui_port);
-		}
-		
-		if( settings.net.telnet_port ) {
-			verb.bas << "Starting telnet" << verb.flush;
-			telnet.Start(settings.net.telnet_port);
-		}
-		
-	}
-	
-	//remote manager is under construction
-//	if(settings.net.remote_port)
-//		remote_manager.StartCore(); //TODO can be disabled by user
-*/	
-//	CheckDir(settings.general.complete_folder.c_str());
-//	CheckDir(settings.general.incomplete_folder.c_str());
-//	CheckDir((settings.general.incomplete_folder + "/inf").c_str());
-
-//	statisticsManager.Save();
-	
 
 	return 0;
 }

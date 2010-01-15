@@ -22,6 +22,8 @@
 			verbose
 			webuiserver
 			webuiclient
+			uiport
+			uimanager
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
