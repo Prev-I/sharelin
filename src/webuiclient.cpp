@@ -24,6 +24,7 @@
 #include <ui/command.hpp>
 #include "verbose.hpp"
 #include "uiport.hpp"
+#include "uimanager.hpp"
 
 extern Settings settings;
 extern Verbose verb;
@@ -130,14 +131,8 @@ void WebUIClient::HandleCommand()
 	else
 		cmd.FromString(object_.substr(0, cmdSepPos), object_.substr(cmdSepPos + 1));
 
-	switch (cmd.Cmd())
-	{
-		case Tag::home:
-		{
-	//		return FormatPage(PageHome(), "home");
-		}
-		break;
-	}
+	UIManager ui(uiport_, settings.general.appHome + "/webui/default");
+	ui.Do(cmd);
 }
 
 
