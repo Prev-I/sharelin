@@ -19,15 +19,25 @@
 #include "webuiclient.hpp"
 #include "webuiserver.hpp"
 #include <boost/algorithm/string.hpp>
+#include <iostream>
+#include "settings.hpp"
+
+extern Settings settings;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server):
 	socket_(io), server_(server), request_(REQUEST_SIZE)
 {
+}
+
+void WebUIClient::Start()
+{
 	ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+	webuiRoot_ = settings.general.appHome + "/webui/default";
 }
 
 void WebUIClient::OnHeader(const bs::error_code& err)
 {
+	std::cout << "Reading headers" << std::endl;
 	if(!err)
 	{
 		uint contentLength = 0;
@@ -58,7 +68,11 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 		}
 		else DetachMe();
 	}
-	else DetachMe();
+	else 
+	{
+		std::cout << err.message() << std::endl;
+		DetachMe();
+	}
 }
 
 void WebUIClient::DetachMe()
@@ -82,6 +96,14 @@ void WebUIClient::OnContent(const bs::error_code& err)
 
 void WebUIClient::OnRequest()
 {
+	std::cout << "Requested object: " << requestedObject_ << std::endl;
 
+	HandleCommand();
 }
+
+void WebUIClient::HandleCommand()
+{
+	
+}
+
 

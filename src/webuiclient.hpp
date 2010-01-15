@@ -12,12 +12,14 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 	public:
 		WebUIClient(ba::io_service& io, WebUIServer& server);
 		ba::ip::tcp::socket& Socket() { return socket_; }
+		void Start();
 
 	private:
 		void OnContent(const bs::error_code& err);
 		void OnHeader(const bs::error_code& err);
 		void OnRequest();
 		void DetachMe();
+		void HandleCommand();
 
 		enum {REQUEST_SIZE = 16 * 1024};
 		ba::ip::tcp::socket socket_;
@@ -28,6 +30,8 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		ba::streambuf response_;
 		bool keepAlive_;
 		std::string requestedObject_;
+
+		std::string webuiRoot_;
 };
 
 #endif //WEBUICLIENT_HPP

@@ -37,6 +37,7 @@ void WebUIServer::Detach(WebUIClientPtr p)
 void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	clients_.insert(p);
+	p->Start();
 	WebUIClientPtr pNewClient(new WebUIClient(io_, *this));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
