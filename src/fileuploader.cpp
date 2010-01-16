@@ -17,7 +17,7 @@
 */
 
 #include "fileuploader.hpp"
-#include "mappedfile/mfsource.hpp"
+#include "asyncfile.hpp"
 
 void FileUploader::Transfer()
 {
@@ -31,7 +31,7 @@ void FileUploader::Transfer()
 	{
 		pFile_->Read(std::back_inserter(buffer_), offset_, bufSize);
 	}
-	catch(MappedFileSource::Error&)
+	catch(AsyncFile::Error&)
 	{
 		handler_(bs::error_code(bs::errc::io_error, bs::system_category));
 	}
@@ -40,6 +40,13 @@ void FileUploader::Transfer()
 	size_ -= bufSize;	
 
 	ba::async_write(socket_, ba::buffer(buffer_), boost::bind(&FileUploader::OnSent, this, ba::placeholders::error));
+}
+
+void FileUploader::Init(FileUploader::FilePtr pFile, boost::intmax_t offset, boost::intmax_t size)
+{
+	pFile_ = pFile;
+	offset_ = offset;
+	size_ = size;
 }
 
 void FileUploader::OnSent(const bs::error_code& err)

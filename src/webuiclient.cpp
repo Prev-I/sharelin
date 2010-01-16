@@ -26,12 +26,14 @@
 #include "uiport.hpp"
 #include "uimanager.hpp"
 #include "ui/template.hpp"
+#include "filesystem.hpp"
+#include "asyncfile.hpp"
 
 extern Settings settings;
 extern Verbose verb;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
-	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(socket_)
+	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(io, socket_)
 {
 }
 
@@ -48,6 +50,8 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 		uint contentLength = 0;
 		std::istream r(&request_);
 		std::string reqType, reqProto;
+		fileOffset_ = 0;
+		fileLength_ = 0;
 		if(r >> reqType >> object_ >> reqProto)
 		{
 			std::string line;
@@ -105,12 +109,14 @@ void WebUIClient::OnRequest()
 
 	try
 	{
-		/*
+		
 		if(boost::starts_with(object_, "/img"))
+		{
+			object_.insert(0, settings.general.appHome + "/webui/default");
 			ServeFile();
+		}
 		else
-		*/	HandleCommand();
-		uploader_.Send(10, boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
+			HandleCommand();
 
 	}
 	catch(UI::Command::Error& err)
@@ -118,37 +124,66 @@ void WebUIClient::OnRequest()
 		verb.bas << "WebUI: " << err.what() << verb.flush;
 	}
 }
-/*
+
 void WebUIClient::ServeFile()
 {
-	if(!object.empty())
-		object_.erase(0, 1);
-
+	std::cout << "serving file: " << object_ << std::endl;
 	std::ostream r(&response_);
-	r << "HTTP/1.1 200 OK\r\n";
 
-	r << "Content-Type: text/html\r\n";
-	r << "Content-Length: " << content_.size() << "\r\n";
-	r << "\r\n";
-
-	if(object_.find("..") == std::string::npos)
+	bool good = false;
+	if(object_.find("..") != std::string::npos)
 		r << "404 Not Found\r\n";
 	else
 	{
-		FilePtr pFile = FilePtr(new std::fstream(object_.c_str(), std::ios::binary | std::ios::in));
-		if(pFile->good())
+		if(FileSystem::Exists(object_))
 		{
-
+			std::cout << "File EXISTS: " << object_ << std::endl;
+			r << "HTTP/1.1 200 OK\r\n";
+			const std::string ext = FileSystem::Extension(object_);
+			if(boost::iequals(ext, "png"))
+				r << "Content-Type: image/png\r\n";
+			else if(boost::iequals(ext, "css"))
+				r << "Content-Type: text/html\r\n";
+			else
+				r << "Content-Type: application/octet-stream\r\n";
 			
-			r << "500 Internal Server Error\r\n";
-
+			fileLength_ = fileLength_ > 0 ? fileLength_ : FileSystem::FileSize(object_);
+			r << "Content-Length: " << fileLength_ << "\r\n";
+			good = true;
+		}
+		else
+			r << "404 Not Found\r\n";
+	}
 
 	if(keepAlive_) 
 		r << "Keep-Alive: 60\r\n";
 
-	ba::async_write(socket_, response_, boost::bind(&WebUIClient::PageHeaderSent, this, ba::placeholders::error));
+	r << "\r\n";
+	
+	std::cout << "Sending reply" << std::endl;
+	if(good)
+		ba::async_write(socket_, response_, boost::bind(&WebUIClient::FileHeaderSent, this, ba::placeholders::error));
+	else
+		ba::async_write(socket_, response_, boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 }
-*/
+
+void WebUIClient::FileHeaderSent(const bs::error_code& err)
+{
+	if(!err)
+	{
+		AsyncFile::Ptr pFile = AsyncFile::Ptr(new AsyncFile(object_));
+		if(pFile->Opened())
+		{
+			uploader_.Init(pFile, fileOffset_, fileLength_);
+			uploader_.Send(boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
+		}
+		else
+			DetachMe();
+	}
+	else
+		DetachMe();
+}
+
 void WebUIClient::HandleCommand()
 {
 	using namespace UI;

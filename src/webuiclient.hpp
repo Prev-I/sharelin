@@ -24,6 +24,8 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		void HandleCommand();
 		void PageHeaderSent(const bs::error_code& err);
 		void TransferComplete(const bs::error_code& err);
+		void FileHeaderSent(const bs::error_code& err);
+		void ServeFile();
 
 		enum {REQUEST_SIZE = 16 * 1024};
 		ba::ip::tcp::socket socket_;
@@ -37,6 +39,8 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		bool keepAlive_;
 		std::string object_;
 		FileUploader uploader_;
+		boost::intmax_t fileOffset_;
+		boost::intmax_t fileLength_;
 
 };
 

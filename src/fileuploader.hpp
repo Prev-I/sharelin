@@ -23,23 +23,22 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
 #include <vector>
+#include <assert.h>
 
-class MappedFileSource;
+class AsyncFile;
 
 class FileUploader
 {
-	typedef boost::shared_ptr<MappedFileSource> FilePtr;
+	typedef boost::shared_ptr<AsyncFile> FilePtr;
 	typedef boost::intmax_t LargeInt;
 public:
 	FileUploader(ba::io_service& io, ba::ip::tcp::socket& socket): io_(io), socket_(socket) {}
+	void Init(FilePtr pFile, LargeInt offset, LargeInt size);
 	
 	template < typename SendHandler >
-	void Send(FilePtr pFile, LargeInt offset, LargeInt size, SendHandler handler)
+	void Send(SendHandler handler)
 	{
 		handler_ = handler;
-		offset_ = offset;
-		size_ = size;
-		pFile_ = pFile;
 		io_.post(boost::bind(&FileUploader::Transfer, this));
 	}
 private:

@@ -16,17 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "mfsource.hpp"
+#ifndef FILESYSTEM_HPP
+#define FILESYSTEM_HPP
 
-MappedFileSource::MappedFileSource(const std::string& path): path_(path), file_(path)
+#include <string>
+#include <boost/cstdint.hpp>
+
+namespace FileSystem
 {
+	bool Exists(const std::string& path);
+	boost::intmax_t FileSize(const std::string& path);
+	std::string Extension(const std::string& path);
 }
 
-void MappedFileSource::Open(const std::string& path)
-{
-	if(Opened())
-		throw Error("MF already opened: " + path_);
-	path_ = path;
-	file_.open(path_);
-}
+#endif //FILESYSTEM_HPP
 

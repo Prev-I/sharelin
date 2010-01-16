@@ -16,16 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef MFSOURCE_HPP
-#define MFSOURCE_HPP
+#ifndef ASYNCFILE_HPP
+#define ASYNCFILE_HPP
 
 #include <boost/iostreams/device/mapped_file.hpp>
+#include <boost/shared_ptr.hpp>
 #include <string>
 #include <stdexcept>
 
-class MappedFileSource
+class AsyncFile
 {
-	typedef boost::intmax_t Offset;
 public:
 	class Error: public std::runtime_error
 	{
@@ -33,15 +33,16 @@ public:
 			Error(const std::string& err): std::runtime_error(err) {}
 	};
 
+	typedef boost::shared_ptr<AsyncFile> Ptr;
 	enum {MAX_SIZE = 20 * 1024 * 1024};
-	MappedFileSource(const std::string& path);
-	MappedFileSource() {};
+	AsyncFile() {};
+	AsyncFile(const std::string& path);
 	
 	void Open(const std::string& path);
 	bool Opened() const { return file_.is_open(); }
 
 	template <typename T>
-	void Read(T i, Offset offset, std::size_t size)
+	void Read(T i, boost::intmax_t offset, std::size_t size)
 	{
 		Page(offset, size);
 		assert(offset_ <= offset);
@@ -54,7 +55,7 @@ public:
 	}	
 	
 private:
-	void Page(Offset offset, std::size_t size)
+	void Page(boost::intmax_t offset, std::size_t size)
 	{
 		if(!Opened())
 			throw Error("file not opened");
@@ -68,10 +69,10 @@ private:
 		}
 	}
 
+	std::string path_;
 	mutable boost::iostreams::mapped_file_source file_;
 	mutable boost::intmax_t offset_;
-	std::string path_;
 };
 
-#endif //MFSOURCE_HPP
+#endif //ASYNCFILE_HPP
 
