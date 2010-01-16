@@ -4,6 +4,7 @@
 #include "io.hpp"
 #include "boost/enable_shared_from_this.hpp"
 #include <string>
+#include "fileuploader.hpp"
 
 class WebUIServer;
 class UIPort;
@@ -35,6 +36,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		std::vector<char> content_;
 		bool keepAlive_;
 		std::string object_;
+		FileUploader uploader_;
 
 };
 

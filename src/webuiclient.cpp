@@ -31,7 +31,7 @@ extern Settings settings;
 extern Verbose verb;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
-	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE)
+	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(socket_)
 {
 }
 
@@ -105,10 +105,13 @@ void WebUIClient::OnRequest()
 
 	try
 	{
+		/*
 		if(boost::starts_with(object_, "/img"))
 			ServeFile();
 		else
-			HandleCommand();
+		*/	HandleCommand();
+		uploader_.Send(10, boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
+
 	}
 	catch(UI::Command::Error& err)
 	{
@@ -150,7 +153,7 @@ void WebUIClient::HandleCommand()
 {
 	using namespace UI;
 
-	if(!object.empty())
+	if(!object_.empty())
 		object_.erase(0, 1);
 
 	if(object_.empty()) 

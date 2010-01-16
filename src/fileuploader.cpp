@@ -1,0 +1,56 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "fileuploader.hpp"
+#include "mappedfile/mfsource.hpp"
+
+void FileUploader::Transfer()
+{
+	const LargeInt MAX = 16 * 1024;
+	const LargeInt bufSize = std::min(MAX, size_);
+
+	buffer_.clear();
+	buffer_.reserve(bufSize);
+
+	try
+	{
+		pFile_->Read(std::back_inserter(buffer_), offset_, bufSize);
+	}
+	catch(MappedFileSource::Error&)
+	{
+		handler_(bs::error_code(bs::errc::io_error, bs::system_category));
+	}
+
+	offset_ += bufSize;
+	size_ -= bufSize;	
+
+	ba::async_write(socket_, ba::buffer(buffer_), boost::bind(&FileUploader::OnSent, this, ba::placeholders::error));
+}
+
+void FileUploader::OnSent(const bs::error_code& err)
+{
+	if(!err)
+	{
+		if(size_ > 0)
+			Transfer();
+		else
+			handler_(bs::error_code());
+	}
+	else
+		handler_(err);
+}
