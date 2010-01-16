@@ -25,11 +25,14 @@
 #include <vector>
 #include <assert.h>
 
-class AsyncFile;
+namespace MappedFile
+{
+	class Source;
+}
 
 class FileUploader
 {
-	typedef boost::shared_ptr<AsyncFile> FilePtr;
+	typedef boost::shared_ptr<MappedFile::Source> FilePtr;
 	typedef boost::intmax_t LargeInt;
 public:
 	FileUploader(ba::io_service& io, ba::ip::tcp::socket& socket): io_(io), socket_(socket) {}
@@ -42,7 +45,7 @@ public:
 		io_.post(boost::bind(&FileUploader::Transfer, this));
 	}
 private:
-	typedef boost::function1<void, bs::error_code> HandlerFunction;
+	typedef boost::function1<void, const bs::error_code& > HandlerFunction;
 	typedef std::vector<char> Buffer;
 
 	void Transfer();

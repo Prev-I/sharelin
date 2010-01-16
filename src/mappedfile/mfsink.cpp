@@ -16,17 +16,9 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "asyncfile.hpp"
+#include "mfsink.hpp"
 
-AsyncFile::AsyncFile(const std::string& path): path_(path), file_(path)
+MappedFile::Sink::Sink(const std::string& path): Base<boost::iostreams::mapped_file_sink>(path)
 {
-}
-
-void AsyncFile::Open(const std::string& path)
-{
-	if(Opened())
-		throw Error("AF already opened: " + path_);
-	path_ = path;
-	file_.open(path_);
 }
 

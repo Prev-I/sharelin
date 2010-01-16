@@ -27,10 +27,12 @@
 #include "uimanager.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
-#include "asyncfile.hpp"
+#include "mappedfile/mfsource.hpp"
 
 extern Settings settings;
 extern Verbose verb;
+
+using MappedFile::Source;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
 	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(io, socket_)
@@ -171,7 +173,7 @@ void WebUIClient::FileHeaderSent(const bs::error_code& err)
 {
 	if(!err)
 	{
-		AsyncFile::Ptr pFile = AsyncFile::Ptr(new AsyncFile(object_));
+		Source::Ptr pFile = Source::Ptr(new Source(object_));
 		if(pFile->Opened())
 		{
 			uploader_.Init(pFile, fileOffset_, fileLength_);
