@@ -31,7 +31,7 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 	if(depth > MAX_DEPTH) 
 		throw Error("Too deep");
 	
-	std::ifstream f((root + "/" + fname).c_str());
+	std::ifstream f(fname.c_str());
 	if(!f.good()) 
 		throw Error("Template not found: " + fname);
 	
@@ -40,7 +40,7 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 	{
 		boost::trim(line);
 		if(boost::istarts_with(line, "#include ")) 
-			LoadChain(root + "/" + line.substr(line.find(' ')), depth + 1);
+			LoadChain(root + "/" + boost::trim_copy(line.substr(line.find(' '))), depth + 1);
 		else 
 			lines_.push_back(line);
 	}
@@ -58,6 +58,7 @@ bool UI::Template::Load(const std::string& fname)
 		std::cout << "FIXME: template: " << err.what() << std::endl;
 		return false;
 	}
+	return true;
 }
 
 void UI::Template::ClearValues()

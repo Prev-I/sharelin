@@ -57,7 +57,7 @@ namespace UI
 		struct Variables
 		{
 			Variables(): arrayIndex(0) {}
-			int arrayIndex;
+			unsigned int arrayIndex;
 			FancyColor color;
 		};
 

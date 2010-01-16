@@ -38,7 +38,6 @@ WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport
 void WebUIClient::Start()
 {
 	ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
-	webuiRoot_ = settings.general.appHome + "/webui/default";
 }
 
 void WebUIClient::OnHeader(const bs::error_code& err)
@@ -106,20 +105,53 @@ void WebUIClient::OnRequest()
 
 	try
 	{
-		HandleCommand();
+		if(boost::starts_with(object_, "/img"))
+			ServeFile();
+		else
+			HandleCommand();
 	}
 	catch(UI::Command::Error& err)
 	{
 		verb.bas << "WebUI: " << err.what() << verb.flush;
 	}
 }
+/*
+void WebUIClient::ServeFile()
+{
+	if(!object.empty())
+		object_.erase(0, 1);
 
+	std::ostream r(&response_);
+	r << "HTTP/1.1 200 OK\r\n";
+
+	r << "Content-Type: text/html\r\n";
+	r << "Content-Length: " << content_.size() << "\r\n";
+	r << "\r\n";
+
+	if(object_.find("..") == std::string::npos)
+		r << "404 Not Found\r\n";
+	else
+	{
+		FilePtr pFile = FilePtr(new std::fstream(object_.c_str(), std::ios::binary | std::ios::in));
+		if(pFile->good())
+		{
+
+			
+			r << "500 Internal Server Error\r\n";
+
+
+	if(keepAlive_) 
+		r << "Keep-Alive: 60\r\n";
+
+	ba::async_write(socket_, response_, boost::bind(&WebUIClient::PageHeaderSent, this, ba::placeholders::error));
+}
+*/
 void WebUIClient::HandleCommand()
 {
 	using namespace UI;
 
-	assert(!object_.empty());
-	object_.erase(0, 1);
+	if(!object.empty())
+		object_.erase(0, 1);
 
 	if(object_.empty()) 
 		object_ = StaticName::ToString(Tag::home);
@@ -135,18 +167,14 @@ void WebUIClient::HandleCommand()
 	const std::string root = settings.general.appHome + "/webui/default";
 
 	UIManager ui(uiport_, root);
-/*
-	Template page(root + "/page.tpl");
-	/page.Put(ui.Do(cmd));
-	//TODO look the var in template
-	//TODO add reply size in constructor
 	std::string result;
-       	page.Format(result);
+	ui.Do(cmd, result);
+	std::cout << result << std::endl;
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));
 
-	std::ostream r(&reply_);
+	std::ostream r(&response_);
 	r << "HTTP/1.1 200 OK\r\n";
 	r << "Content-Type: text/html\r\n";
 	r << "Content-Length: " << content_.size() << "\r\n";
@@ -154,7 +182,29 @@ void WebUIClient::HandleCommand()
 		r << "Keep-Alive: 60\r\n";
 	r << "\r\n";
 
-*/
+	ba::async_write(socket_, response_, boost::bind(&WebUIClient::PageHeaderSent, this, ba::placeholders::error));
 }
 
+void WebUIClient::PageHeaderSent(const bs::error_code& err)
+{
+	if(!err)
+	{
+		if(content_.empty())
+			ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+		else
+			ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
+	}
+	else
+		server_.Detach(shared_from_this());
+}
+
+
+void WebUIClient::TransferComplete(const bs::error_code& err)
+{
+	//TODO keepAlive
+	if(!err)
+		ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+	else
+		server_.Detach(shared_from_this());
+}
 

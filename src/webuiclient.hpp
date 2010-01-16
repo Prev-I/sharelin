@@ -21,6 +21,8 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		void OnRequest();
 		void DetachMe();
 		void HandleCommand();
+		void PageHeaderSent(const bs::error_code& err);
+		void TransferComplete(const bs::error_code& err);
 
 		enum {REQUEST_SIZE = 16 * 1024};
 		ba::ip::tcp::socket socket_;
@@ -30,10 +32,10 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		
 		ba::streambuf request_;
 		ba::streambuf response_;
+		std::vector<char> content_;
 		bool keepAlive_;
 		std::string object_;
 
-		std::string webuiRoot_;
 };
 
 #endif //WEBUICLIENT_HPP
