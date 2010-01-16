@@ -16,11 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "webtemplate.h"
-#include "misc.h"
+#include "template.hpp"
 #include <sstream>
 #include <fstream>
 #include <boost/algorithm/string.hpp>
+#include <iostream>
 
 void UI::Template::LoadChain(const std::string& fname, int depth)
 {
@@ -31,7 +31,7 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 	if(depth > MAX_DEPTH) 
 		throw Error("Too deep");
 	
-	std::ifstream f((root_ + "/" + fname).c_str());
+	std::ifstream f((root + "/" + fname).c_str());
 	if(!f.good()) 
 		throw Error("Template not found: " + fname);
 	
@@ -97,7 +97,7 @@ std::string UI::Template::OnLine(const std::string& str, Variables& vars) const
 		if(name == "FANCY") 
 			out += vars.color.Get();
 		else 
-			out += GetValue(name);
+			out += GetValue(name, vars);
 	}
 	return out;
 }
@@ -105,7 +105,7 @@ std::string UI::Template::OnLine(const std::string& str, Variables& vars) const
 std::string UI::Template::GetValue(const std::string& key, Variables& vars) const
 {
 	Values::const_iterator i = values_.find(key);
-	if(r == values_.end() || vars.arrayIndex >= i->second.size())
+	if(i == values_.end() || vars.arrayIndex >= i->second.size())
 		throw Error(key, "Out of range");
 	
 	return i->second[vars.arrayIndex];
@@ -146,15 +146,15 @@ bool UI::Template::Evaluate(std::string expr, Variables& vars) const
 		throw Error(expr, varval);
 	
 	//if we are not in the loop and template is just checking if var is defined
-	if(op.empty() && val.empty() && values.find(var) == values.end() && vars.arrayIndex == 0)
+	if(op.empty() && val.empty() && values_.find(var) == values_.end() && vars.arrayIndex == 0)
 		return false;
 	
-	varval = GetValue(var);
+	varval = GetValue(var, vars);
 	
 	//bool evaluation
 	if(op.empty() && val.empty()) 
 	{ 
-		val = GetValue(var);
+		val = GetValue(var, vars);
 		return !val.empty() && val != "0";
 	}
 	else 
@@ -171,30 +171,29 @@ bool UI::Template::Evaluate(std::string expr, Variables& vars) const
 	return false;
 }
 
-std::string UI::Template::Format() const
+void UI::Template::Format(std::string& out) const
 {
 	const int NO_FOR = -1;
 
 	Variables vars;
 
-	std::string out;
 	std::string forBuf;
 	int forIndex = NO_FOR;
 
-	for(uint i = 0; i < lines.size(); i++) 
+	for(uint i = 0; i < lines_.size(); i++) 
 	{
-		const std::string& line = lines[i];
+		const std::string& line = lines_[i];
 		try
 		{
 			if(line == "#foreach")
 			{
-				if(for_index == NO_FOR) 
+				if(forIndex == NO_FOR) 
 				{
 					vars.arrayIndex = 0;
 					forIndex = i;
 					forBuf.clear();
 				}
-				else out += "Error: nested #foreach. Line: " + ToString(i) + '\n';
+				else out += "Error: nested #foreach: " + line + '\n';
 			}
 			else if(line == "#endfor") 
 			{
@@ -205,25 +204,25 @@ std::string UI::Template::Format() const
 			}
 			else if(boost::istarts_with(line, "#if") || boost::istarts_with(line, "#else")) 
 			{
-				if(boost::istarts_with(line, "#if") && Evaluate(line.substr(3))) continue; //Go into IF
+				if(boost::istarts_with(line, "#if") && Evaluate(line.substr(3), vars)) continue; //Go into IF
 			
 				int balance = 0;
 				++i;
-				for(; i < lines.size(); ++i) 
+				for(; i < lines_.size(); ++i) 
 				{
-					if(LeftMatch(lines[i], "#if")) 
+					if(boost::istarts_with(lines_[i], "#if")) 
 						++balance;
-					else if (lines[i] == "#endif") 
+					else if (lines_[i] == "#endif") 
 					{
 						if(balance == 0) break;
 
 						--balance;
 					}
-					else if (lines[i] == "#else" && balance == 0)
+					else if (lines_[i] == "#else" && balance == 0)
 						break;
 				}
 			}
-			else if(boost::istarts_with(line, "#fancycolor")line == "#fancy" || line == "#fancy dark") color.Reset(true);
+			else if(boost::istarts_with(line, "#fancycolor"))
 			{
 				std::stringstream s(line);
 				std::string fc;
@@ -238,8 +237,8 @@ std::string UI::Template::Format() const
 			else 
 			{
 				if(forIndex == NO_FOR) 
-					out += OnLine(line);
-				else forBuf += OnLine(line);
+					out += OnLine(line, vars);
+				else forBuf += OnLine(line, vars);
 			}
 			out += '\n';		
 		}
@@ -248,20 +247,19 @@ std::string UI::Template::Format() const
 			//if in for, go to endfor, else return
 			if(forIndex != NO_FOR) 
 			{
-				while(i < lines.size() && lines[i] != "#endfor") ++i;
+				while(i < lines_.size() && lines_[i] != "#endfor") ++i;
 				vars.arrayIndex = 0;
 				forIndex = NO_FOR;
 			}
 			else 
-				return err.what() + " Line: " + line;
+				out = std::string(err.what()) + " Line: " + line;
 		}
 	}
-	return out;
 }	
 
 UI::Template::Template(const std::string& fname)
 {
 	if(!Load(fname))
-		Set("Failed to load template: " + fname);
+		lines_.push_back("Failed to load template: " + fname);
 }
 

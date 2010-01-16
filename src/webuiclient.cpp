@@ -25,6 +25,7 @@
 #include "verbose.hpp"
 #include "uiport.hpp"
 #include "uimanager.hpp"
+#include "ui/template.hpp"
 
 extern Settings settings;
 extern Verbose verb;
@@ -131,8 +132,29 @@ void WebUIClient::HandleCommand()
 	else
 		cmd.FromString(object_.substr(0, cmdSepPos), object_.substr(cmdSepPos + 1));
 
-	UIManager ui(uiport_, settings.general.appHome + "/webui/default");
-	ui.Do(cmd);
+	const std::string root = settings.general.appHome + "/webui/default";
+
+	UIManager ui(uiport_, root);
+/*
+	Template page(root + "/page.tpl");
+	/page.Put(ui.Do(cmd));
+	//TODO look the var in template
+	//TODO add reply size in constructor
+	std::string result;
+       	page.Format(result);
+	content_.clear();
+	content_.reserve(result.size());
+	std::copy(result.begin(), result.end(), std::back_inserter(content_));
+
+	std::ostream r(&reply_);
+	r << "HTTP/1.1 200 OK\r\n";
+	r << "Content-Type: text/html\r\n";
+	r << "Content-Length: " << content_.size() << "\r\n";
+	if(keepAlive_) 
+		r << "Keep-Alive: 60\r\n";
+	r << "\r\n";
+
+*/
 }
 
 

@@ -35,7 +35,7 @@ namespace UI
 		Template();
 		Template(const std::string& fname);
 		bool Load(const std::string& fname);
-		std::string Format() const;
+		void Format(std::string& out) const;
 		void ClearValues();
 
 		template <typename T>
@@ -43,7 +43,7 @@ namespace UI
 		{
 			std::stringstream tmp;
 			tmp << value;
-			values[key].push_back(tmp.str());
+			values_[key].push_back(tmp.str());
 		}
 		
 	private:
@@ -51,19 +51,20 @@ namespace UI
 		{
 			public:
 			Error(const std::string& err): std::runtime_error(err) {}	
+			Error(const std::string& key, const std::string& err): std::runtime_error(key + ": " + err) {}
 		};
 		
 		struct Variables
 		{
-			Variables(): forIndex(0) {}
-			int forIndex;
+			Variables(): arrayIndex(0) {}
+			int arrayIndex;
 			FancyColor color;
 		};
 
 		enum {MAX_DEPTH = 5};
 		enum {MAX_SIZE = 100 * 1024};
 	
-		bool LoadChain(const std::string& name, int depth = 0);
+		void LoadChain(const std::string& name, int depth = 0);
 		std::string OnLine(const std::string& str, Variables& vars) const;
 		bool Evaluate(std::string expr, Variables& vars) const;
 		std::string GetValue(const std::string& key, Variables& vars) const;
