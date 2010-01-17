@@ -28,6 +28,7 @@ namespace UI
 	{
 		typedef uint64 Type;
 		const Type home = StaticName::Encoder<'h', 'o', 'm', 'e'>::result;
+		const Type srch = StaticName::Encoder<'s', 'r', 'c', 'h'>::result;
 	}
 }
 

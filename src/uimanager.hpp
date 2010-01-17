@@ -38,6 +38,7 @@ class UIManager
 	private:
 	std::string Tpl(const std::string& tpl) const;
 	void DoHome(UI::Template& content);
+	void DoSearch(UI::Template& content);
 	UIPort& uiport_;
 	std::string root_;
 };	

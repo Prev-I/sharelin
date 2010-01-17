@@ -39,7 +39,13 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		case UI::Tag::home: 
 		{
 			DoHome(content);
-			page.Put("hl", "home");
+			page.Put("pgname", "home");
+			break;
+		}
+		case UI::Tag::srch:
+		{
+			DoSearch(content);
+			page.Put("pgname", "search");
 			break;
 		}
 	}
@@ -76,6 +82,12 @@ void UIManager::DoHome(UI::Template& content)
 
 		}
 	}
+}
+
+void UIManager::DoSearch(UI::Template& content)
+{
+	content.Load(Tpl("searches"));
+	content.Put("total_searches", "not implemented");
 }
 
 std::string UIManager::Tpl(const std::string& tpl) const
