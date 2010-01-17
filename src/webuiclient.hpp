@@ -28,6 +28,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		void ServeFile();
 
 		enum {REQUEST_SIZE = 16 * 1024};
+		enum {ALIVE_TIME = 60};
 		ba::ip::tcp::socket socket_;
 		WebUIServer& server_;
 		UIPort& uiport_;

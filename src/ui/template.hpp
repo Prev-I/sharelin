@@ -26,13 +26,14 @@
 #include <sstream>
 #include <stdexcept>
 #include "fancycolor.hpp"
+#include <ostream>
 	
 namespace UI
 {
 	class Template 
 	{
 	public:
-		Template();
+		Template() {};
 		Template(const std::string& fname);
 		bool Load(const std::string& fname);
 		void Format(std::string& out) const;
@@ -76,5 +77,14 @@ namespace UI
 	};
 
 }
+
+template <typename Elem, typename Traits > 
+std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const UI::Template& tpl)
+{
+	std::string result;
+	tpl.Format(result);
+	os << result;
+	return os;
+}	
 
 #endif //TEMPLATE_HPP

@@ -36,11 +36,13 @@ namespace G2
 class G2Node
 {
 	public:
+		enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
 		G2Node(ba::io_service& io, G2Net& net, Endpoint e);
 		~G2Node();
 		NodeInfo Info();
 		void Close();
 		void Send(const G2::Packet& pk);
+		StatusType Status() const { return status_; }
 
 	private:
 		void OnConnected(const bs::error_code& err);
@@ -75,6 +77,7 @@ class G2Node
 		NodeInfo myInfo_;
 		std::queue<G2::Packet> dispatchQueue_;
 		std::vector<byte> packetBuf_;
+		StatusType status_;
 };
 
 #endif //G2NODE_HPP

@@ -34,10 +34,7 @@ void FileUploader::Transfer()
 	}
 	catch(MappedFile::Error& e)
 	{
-		std::cout << "HANDLER1 BEGIN" << std::endl;
-		std::cout << e.what() << std::endl;
 		handler_(bs::error_code(bs::errc::io_error, bs::system_category));
-		std::cout << "HANDLER1 END" << std::endl;
 		return;
 	}
 
@@ -62,16 +59,12 @@ void FileUploader::OnSent(const bs::error_code& err)
 			Transfer();
 		else
 		{
-			std::cout << "HANDLER2 BEGIN" << std::endl;
 			handler_(bs::error_code());
-			std::cout << "HANDLER2 END" << std::endl;
 		}
 
 	}
 	else
 	{
-		std::cout << "HANDLER3 BEGIN" << std::endl;
 		handler_(err);
-		std::cout << "HANDLER3 END" << std::endl;
 	}
 }

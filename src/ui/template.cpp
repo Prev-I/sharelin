@@ -178,6 +178,7 @@ void UI::Template::Format(std::string& out) const
 
 	Variables vars;
 
+	out.clear();
 	std::string forBuf;
 	int forIndex = NO_FOR;
 

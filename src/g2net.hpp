@@ -47,6 +47,14 @@ public:
 	void Detach(Endpoint ep);
 	void OnMyIp(IpAddress ip);
 	void OnPacket(const G2::Packet& packet, Endpoint ep);
+	template <typename T>
+		void DumpNodes(T iOut)
+		{
+			for(AddressedNodes::iterator i = g2hubs_.begin(); i != g2hubs_.end(); ++i)
+				*iOut++ = i->second;
+			for(AddressedNodes::iterator i = g2connectors_.begin(); i != g2connectors_.end(); ++i)
+				*iOut++ = i->second;
+		}
 	NodeInfo SelfInfo();
 
 	HubCache hubCache;

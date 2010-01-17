@@ -44,7 +44,7 @@ G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 		verb.adv << hubCache.Size() << " hub(s) loaded" << verb.flush;
 	selfInfo_.endpoint.port = endpoint.port();
 	selfInfo_.guid.Generate();
-	selfInfo_.vendor = MY_VENDOR_ID;
+	selfInfo_.vendor = Ident::vid;
 }
 
 G2Net::~G2Net()

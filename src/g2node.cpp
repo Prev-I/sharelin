@@ -51,6 +51,7 @@ G2Node::G2Node(ba::io_service& io, G2Net& net, Endpoint e):
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
 	periodLNI_.SetMinutes(1, Period::DONT_WAIT);
+	status_ = CONNECT;
 }
 	
 void G2Node::OnConnected(const bs::error_code& err)
@@ -64,12 +65,13 @@ void G2Node::OnConnected(const bs::error_code& err)
 		if(!myaddr.ip.Empty())
 			r << "Listen-IP: " << net_.SelfInfo().endpoint.ToString() << "\r\n";
 		r << "Remote-IP: " << myInfo_.endpoint.ip.ToString() << "\r\n";
-		r << "User-Agent: " << MY_FULL_NAME << "\r\n";
+		r << "User-Agent: " << Ident::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "X-Hub-Needed: True\r\n";
 		r << "\r\n";
 		ba::async_write(socket_, request_, boost::bind(&G2Node::OnGreetingSent, this, ba::placeholders::error));
+		status_ = HANDSHAKE;
 	}
 	else 
 	{
@@ -180,6 +182,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 {
 	if(!err)
 	{
+		status_ = G2;
 		g2mode_ = true;
 		lniTime_ = std::time(0);
 		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
@@ -306,7 +309,7 @@ void G2Node::UpdateLNI()
 
 	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.bytes, 16));
 
-	lni.packets.add(G2::Packet(G2::PacketType::V, (char*)&MY_VENDOR_ID, 4));
+	lni.packets.add(G2::Packet(G2::PacketType::V, (char*)&Ident::vid, 4));
 
 	Send(lni);
 }
@@ -349,7 +352,7 @@ void G2Node::Close()
 	
 void G2Node::DetachMe()
 {
-
+	status_ = CLOSE;
 	socket_.close();
 	bs::error_code err;
 	timer_.cancel(err);

@@ -28,6 +28,7 @@
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "mappedfile/mfsource.hpp"
+#include "misc/time.hpp"
 
 extern Settings settings;
 extern Verbose verb;
@@ -65,7 +66,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 				if(boost::iequals(field, "Connection:"))
 				{
 					boost::to_lower(line);
-					keepAlive_ = line.find("keep-alive") != std::string::npos;
+					keepAlive_ = line.find("keep-alive") != std::string::npos ? Time::Now() : 0;
 				}
 				if(boost::iequals(field, "content-length:"))
 					s >> contentLength;
@@ -111,7 +112,6 @@ void WebUIClient::OnRequest()
 
 	try
 	{
-		
 		if(boost::starts_with(object_, "/img"))
 		{
 			object_.insert(0, settings.general.appHome + "/webui/default");
@@ -129,7 +129,7 @@ void WebUIClient::OnRequest()
 
 void WebUIClient::ServeFile()
 {
-	std::cout << "serving file: " << object_ << std::endl;
+	//std::cout << "serving file: " << object_ << std::endl;
 	std::ostream r(&response_);
 
 	bool good = false;
@@ -139,7 +139,7 @@ void WebUIClient::ServeFile()
 	{
 		if(FileSystem::Exists(object_))
 		{
-			std::cout << "File EXISTS: " << object_ << std::endl;
+		//	std::cout << "File EXISTS: " << object_ << std::endl;
 			r << "HTTP/1.1 200 OK\r\n";
 			const std::string ext = FileSystem::Extension(object_);
 			if(boost::iequals(ext, "png"))
@@ -158,11 +158,14 @@ void WebUIClient::ServeFile()
 	}
 
 	if(keepAlive_) 
-		r << "Keep-Alive: 60\r\n";
+	{
+		r << "Keep-Alive: " << ALIVE_TIME << "\r\n";
+		keepAlive_ = Time::Now() + ALIVE_TIME;
+	}
 
 	r << "\r\n";
 	
-	std::cout << "Sending reply" << std::endl;
+	//std::cout << "Sending reply" << std::endl;
 	if(good)
 		ba::async_write(socket_, response_, boost::bind(&WebUIClient::FileHeaderSent, this, ba::placeholders::error));
 	else
@@ -219,7 +222,10 @@ void WebUIClient::HandleCommand()
 	r << "Content-Type: text/html\r\n";
 	r << "Content-Length: " << content_.size() << "\r\n";
 	if(keepAlive_) 
+	{
 		r << "Keep-Alive: 60\r\n";
+		keepAlive_ = Time::Now() + ALIVE_TIME;
+	}
 	r << "\r\n";
 
 	ba::async_write(socket_, response_, boost::bind(&WebUIClient::PageHeaderSent, this, ba::placeholders::error));
@@ -230,7 +236,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 	if(!err)
 	{
 		if(content_.empty())
-			ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+			TransferComplete(err);
 		else
 			ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 	}
@@ -241,8 +247,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 
 void WebUIClient::TransferComplete(const bs::error_code& err)
 {
-	//TODO keepAlive
-	if(!err)
+	if(!err && keepAlive_ >= Time::Now())
 		ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
 	else
 		server_.Detach(shared_from_this());

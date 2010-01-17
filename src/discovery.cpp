@@ -53,11 +53,11 @@ Discovery::Discovery(ba::io_service& io, HubCache& hubCache):
 	{
 		if(url.port == 0) url.port = 80;
 
-		url.query = "net=gnutella2&support=1&get=1&client=" + MY_VENDOR_STRING + MY_VERSION;
+		url.query = "net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + std::string(Ident::version);
 		std::ostream s(&request_);
 		s << "GET " << url.FormatQuery() << " HTTP/1.0\r\n";
 		s << "Host: " << url.host << "\r\n";
-		s << "User-Agent: " << MY_FULL_NAME << "\r\n";
+		s << "User-Agent: " << Ident::fullname << "\r\n";
 		s << "Conection: close\r\n";
 		s << "\r\n";
 
