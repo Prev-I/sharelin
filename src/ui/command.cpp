@@ -21,34 +21,37 @@
 
 inline std::string ReadStringItem(const char*& p, char sep) 
 {
-	while(*p == sep) p++; //Skip spaces
-	bool subtext = *p == '"';
-	
-	if(subtext) p++;
-	
+	while(*p && *p == sep) ++p; //Skip spaces
 	std::string s;
+	if(*p)
+	{
+		bool subtext = *p == '"';
 	
-	//while not end of string and *p != separator 
-	while(*p) {
-		if(*p == '\\' && *(p + 1)) //if backslash, use the symbol after it
-			s += *(++p);
-		else
-			s += *p;
+		if(subtext) ++p;
+
+		//while not end of string and *p != separator 
+		while(*p) 
+		{
+			if(*p == '\\' && *(p + 1)) //if backslash, use the symbol after it
+				s += *(++p);
+			else s += *p;
 		
-		p++;
+			++p;
 		
-		if(*p == 0) break;
+			if(*p == 0) break;
 		
-		if(subtext && *p == '"') {
-			p++;
-			break;
+			if(subtext && *p == '"') 
+			{
+				++p;
+				break;
+			}
+		
+			if(!subtext && (*p == sep || *p == '='))
+				break;
 		}
-		
-		if(!subtext && (*p == sep || *p == '='))
-			break;
-	}
 	
-	while(*p == sep) p++; //Skip spaces
+		while(*p && *p == sep) ++p; //Skip spaces
+	}
 	
 	return s;
 }
@@ -71,13 +74,16 @@ void UI::Command::FromString(const std::string& sCmd, const std::string& sParams
 			throw Error(sParams);
 
 		std::string strVal;
-		if(*p == '=')
+		if(*p && *p == '=')
 		{
 			++p;
-			if(*p != sep)
-				strVal = ReadStringItem(p, sep);
-			else
-				++p;
+			if(*p)
+			{
+				if(*p != sep)
+					strVal = ReadStringItem(p, sep);
+				else
+					++p;
+			}
 		}
 
 		parameters_[StaticName::FromString(boost::to_lower_copy(strParam))] = strVal;
@@ -86,8 +92,7 @@ void UI::Command::FromString(const std::string& sCmd, const std::string& sParams
 
 void UI::Command::FromString(const std::string& s, char sep)
 {
-	if(s.empty())
-		throw Error(s);
+	if(s.empty()) throw Error(s);
 
 	std::string::size_type pos = s.find(sep);
 
@@ -95,8 +100,7 @@ void UI::Command::FromString(const std::string& s, char sep)
 		FromString(s.substr(0, pos), s.substr(pos + 1), sep);
 	else 
 	{
-		if(s.size() > 8)
-			throw Error(s);
+		if(s.size() > 8) throw Error(s);
 		command_ = StaticName::FromString(boost::to_lower_copy(s));
 	}
 }

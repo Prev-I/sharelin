@@ -42,6 +42,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		FileUploader uploader_;
 		boost::intmax_t fileOffset_;
 		boost::intmax_t fileLength_;
+		uint contentLength_;
 
 };
 

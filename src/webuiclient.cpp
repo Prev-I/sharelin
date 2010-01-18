@@ -50,7 +50,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 	std::cout << "Reading headers" << std::endl;
 	if(!err)
 	{
-		uint contentLength = 0;
+		contentLength_ = 0;
 		std::istream r(&request_);
 		std::string reqType, reqProto;
 		fileOffset_ = 0;
@@ -58,9 +58,11 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 		if(r >> reqType >> object_ >> reqProto)
 		{
 			std::string line;
-			while(getline(r, line))
+			r.ignore(1);
+			while(getline(r, line) && line != "\r")
 			{
 				std::stringstream s(line);
+				std::cout << line << std::endl;
 				std::string field;
 				s >> field;
 				if(boost::iequals(field, "Connection:"))
@@ -69,14 +71,13 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 					keepAlive_ = line.find("keep-alive") != std::string::npos ? Time::Now() : 0;
 				}
 				if(boost::iequals(field, "content-length:"))
-					s >> contentLength;
+				{
+					s >> contentLength_;
+				}
 			}
 
-			if(contentLength > REQUEST_SIZE) DetachMe();
-			else if(contentLength > 0)
-				ba::async_read(socket_, request_, ba::transfer_at_least(contentLength), 
-						boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
-			else OnRequest();
+			if(contentLength_ > REQUEST_SIZE) DetachMe();
+			else OnContent(err);
 		}
 		else DetachMe();
 	}
@@ -94,14 +95,17 @@ void WebUIClient::DetachMe()
 
 void WebUIClient::OnContent(const bs::error_code& err)
 {
-	if(!err)
+	if(!err && contentLength_ >= request_.size())
 	{
+		contentLength_ -= request_.size();
 		std::istream r(&request_);
-		std::string line;
-		getline(r, line);
-		object_.push_back(object_.find("?") == std::string::npos ? '?' : '&' );
-		object_ += line;
-		OnRequest();
+		std::copy(std::istreambuf_iterator<char>(r), std::istreambuf_iterator<char>(), std::back_inserter(content_));
+		if(contentLength_ > 0)
+			ba::async_read(socket_, request_, ba::transfer_at_least(1), 
+				boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
+		else
+			OnRequest();
+
 	}
 	else DetachMe();
 }
@@ -192,6 +196,11 @@ void WebUIClient::FileHeaderSent(const bs::error_code& err)
 void WebUIClient::HandleCommand()
 {
 	using namespace UI;
+	if(content_.size() > 0)
+	{
+		object_.push_back('&');
+		std::copy(content_.begin(), content_.end(), std::back_inserter(object_));
+	}
 
 	if(!object_.empty())
 		object_.erase(0, 1);
@@ -202,17 +211,17 @@ void WebUIClient::HandleCommand()
 	UI::Command cmd;
 	
 	std::string::size_type cmdSepPos = object_.find('?');
-	if(cmdSepPos == std::string::npos)
-		cmd.FromString(object_);
-	else
-		cmd.FromString(object_.substr(0, cmdSepPos), object_.substr(cmdSepPos + 1));
+	if(cmdSepPos != std::string::npos)
+		object_[cmdSepPos] = '&';
+
+	std::cout << "COMMAND: " << object_ << std::endl;
+	cmd.FromString(object_, '&');
 
 	const std::string root = settings.general.appHome + "/webui/default";
 
 	UIManager ui(uiport_, root);
 	std::string result;
 	ui.Do(cmd, result);
-	std::cout << result << std::endl;
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));
