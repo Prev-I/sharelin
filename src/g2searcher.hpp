@@ -23,6 +23,7 @@
 #include "types.hpp"
 #include <set>
 #include <string>
+#include "media.hpp"
 
 class G2Packet;
 
@@ -37,9 +38,10 @@ public:
 
 	typedef std::vector<SearchResult> ResultsType;
 
-	const std::string dn;
+	std::string dn;
 	uint min;
 	uint max;
+	Media::Type mediaType;
 	std::set <std::string> extensions;
 };
 

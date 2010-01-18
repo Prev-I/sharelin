@@ -29,6 +29,12 @@ namespace UI
 		typedef uint64 Type;
 		const Type home = StaticName::Encoder<'h', 'o', 'm', 'e'>::result;
 		const Type srch = StaticName::Encoder<'s', 'r', 'c', 'h'>::result;
+		const Type min = StaticName::Encoder<'m', 'i', 'n'>::result;
+		const Type max = StaticName::Encoder<'m', 'a', 'x'>::result;
+		const Type media = StaticName::Encoder<'m', 'e', 'd', 'i', 'a'>::result;
+		const Type ext = StaticName::Encoder<'e', 'x', 't'>::result;
+		const Type dn = StaticName::Encoder<'d', 'n'>::result;
+
 	}
 }
 

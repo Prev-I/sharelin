@@ -44,19 +44,21 @@ namespace UI
 
 		void FromString(const std::string& s, char sep = ' ');	
 		void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
-		bool Has(Tag::Type tag) const;
-		bool IsFlag(Tag::Type tag) const;
+		bool HasTag(Tag::Type tag) const;
+		bool HasValue(Tag::Type tag) const;
 
 		Tag::Type Cmd() const { return command_; } 
-		std::string Param(Tag::Type tag) const;
+		std::string Get(Tag::Type tag) const;
 
 		template <class T>
-		T Param(Tag::Type tag) const
+		T Get(Tag::Type tag) const
 		{
-			if(!Has(tag)) 
+			ParamsContainer::const_iterator i = parameters_.find(tag);
+
+			if(i == parameters_.end()) 
 				throw Error(tag);
 
-			std::stringstream s(parameters_[tag]);
+			std::stringstream s(i->second);
 
 			T result;
 			if(!(s >> result)) 

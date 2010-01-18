@@ -30,6 +30,7 @@
 			filesystem
 			g2search
 			g2searcher
+			media
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})

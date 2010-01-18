@@ -20,13 +20,15 @@
 #define UIPORT_HPP
 
 #include "g2net.hpp"
+#include "g2search.hpp"
 
 class UIPort
 {
 	public:
-	UIPort(G2Net& g2net_): g2net(g2net_) {}
+	UIPort(G2Net& g2net_, G2Search& g2search_): g2net(g2net_), g2search(g2search_) {}
 
 	G2Net& g2net;
+	G2Search& g2search;
 };
 
 #endif //UIPORT_HPP

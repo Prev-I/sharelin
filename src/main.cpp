@@ -140,7 +140,7 @@ int Run()
 
 	G2Net net(io, netEndpoint);
 	G2Search search(io, net);
-	UIPort uiport(net);
+	UIPort uiport(net, search);
 	WebUIServer webui(io, webuiEndpoint, uiport);
 
 	io.run();

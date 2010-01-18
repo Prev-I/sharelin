@@ -105,21 +105,17 @@ void UI::Command::FromString(const std::string& s, char sep)
 	}
 }
 
-bool UI::Command::Has(UI::Tag::Type tag) const
+bool UI::Command::HasValue(UI::Tag::Type tag) const
+{
+	return HasTag(tag) && !parameters_.find(tag)->second.empty();
+}
+
+bool UI::Command::HasTag(UI::Tag::Type tag) const
 {
 	return parameters_.find(tag) != parameters_.end();
 }
 
-bool UI::Command::IsFlag(UI::Tag::Type tag) const
-{
-	ParamsContainer::const_iterator i = parameters_.find(tag);
-	if(i == parameters_.end())
-		throw Error(tag);
-
-	return i->second.empty();
-}
-
-std::string UI::Command::Param(UI::Tag::Type tag) const
+std::string UI::Command::Get(UI::Tag::Type tag) const
 {
 	ParamsContainer::const_iterator i = parameters_.find(tag);
 	if(i == parameters_.end())

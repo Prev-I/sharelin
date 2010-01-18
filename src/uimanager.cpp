@@ -24,6 +24,9 @@
 #include "g2node.hpp"
 #include <boost/shared_ptr.hpp>
 #include <iostream>
+#include "media.hpp"
+#include "g2search.hpp"
+#include "g2searcher.hpp"
 
 UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
 	uiport_(uiport), root_(templateRoot)
@@ -44,6 +47,25 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		}
 		case UI::Tag::srch:
 		{
+			if(cmd.HasValue(UI::Tag::dn))
+			{
+				boost::shared_ptr<G2Searcher> pSearcher (new G2Searcher);
+				pSearcher->dn = cmd.Get(UI::Tag::dn);
+				if(cmd.HasValue(UI::Tag::min))
+					pSearcher->min = cmd.Get<uint64>(UI::Tag::min);
+				if(cmd.HasValue(UI::Tag::max))
+					pSearcher->max = cmd.Get<uint64>(UI::Tag::max);
+				if(cmd.HasValue(UI::Tag::media))
+					pSearcher->mediaType = Media::FromString(cmd.Get(UI::Tag::media));
+				if(cmd.HasValue(UI::Tag::ext))
+				{
+					std::stringstream s(cmd.Get(UI::Tag::ext));
+					std::string ext;
+					while(s >> ext)
+						pSearcher->extensions.insert(ext);
+				}
+				uiport_.g2search.Attach(pSearcher);
+			}
 			DoSearch(content);
 			page.Put("pgname", "search");
 			break;
