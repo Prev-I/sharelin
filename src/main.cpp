@@ -27,7 +27,7 @@
 #include "verbose.hpp"
 #include "webuiserver.hpp"
 #include "g2net.hpp"
-
+#include "g2search.hpp"
 
 Settings settings;
 Verbose verb;
@@ -126,31 +126,24 @@ int Run()
 	PrepareFolder(myFolder);
 	verb.Open(myFolder + "/sharelin.log");
 
-	verb.adv << "Creating io" << verb.flush;
 	ba::io_service io;
 
-	verb.adv << "Starting signal handler" << verb.flush;
 	InitSignalHandler(io);
 
-	verb.adv << "Loading settings" << verb.flush;
 	settings.Init();
+
+	ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
+	ba::ip::tcp::endpoint webuiEndpoint(ba::ip::tcp::v4(), settings.webui.port);
+
 	PrepareFolder(settings.general.complete);
 	PrepareFolder(settings.general.incomplete);
 
-	verb.adv << "Starting G2 net" << verb.flush;
-	ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
-	G2Net g2net(io, netEndpoint);
+	G2Net net(io, netEndpoint);
+	G2Search search(io, net);
+	UIPort uiport(net);
+	WebUIServer webui(io, webuiEndpoint, uiport);
 
-	verb.adv << "Starting WebUI" << verb.flush;
-	ba::ip::tcp::endpoint webUIEndpoint(ba::ip::tcp::v4(), settings.webui.port);
-
-	UIPort uiport(g2net);
-
-	WebUIServer webui(io, webUIEndpoint, uiport);
-
-	verb.adv << "Running io" << verb.flush;
 	io.run();
-	verb.bas << "Shutting down" << verb.flush;
 
 	return 0;
 }

@@ -28,6 +28,8 @@
 			uiport
 			uimanager
 			filesystem
+			g2search
+			g2searcher
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
