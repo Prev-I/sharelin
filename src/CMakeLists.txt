@@ -31,6 +31,8 @@
 			g2search
 			g2searcher
 			media
+			keykeeper
+			keygather
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})

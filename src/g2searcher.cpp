@@ -18,3 +18,7 @@
 
 #include "g2searcher.hpp"
 
+bool G2Searcher::Searched(IpAddress ip)
+{
+	return true;
+}

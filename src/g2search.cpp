@@ -20,9 +20,152 @@
 #include "g2net.hpp"
 #include "hubcache.hpp"
 #include "g2searcher.hpp"
+#include "time.hpp"
+#include "verbose.hpp"
+
+extern Verbose verb;
 
 G2Search::G2Search(ba::io_service& io, G2Net& net):
-	io_(io), timer_(io, boost::posix_time::seconds(1)), net_(net)
+	io_(io), 
+	timer_(io, boost::posix_time::seconds(1)), 
+	net_(net), 
+	searchStarted_(0),
+	gatherStarted_(0),
+	searchActive_(false),
+	gatherActive_(false)
+
 {
+	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::OnTimer()
+{
+	if(searchers_.empty() ) return; //nothing to do
+
+	if(searchActive_) SearchRound();
+	else if (Time::Since(searchStarted_) > 60)
+	{
+		bool searchNeeded = false;
+		for(SearchersType::iterator i = searchers_.begin(); 
+				i != searchers_.end(); ++i)
+			if(i->second->rate)
+			{
+				searchNeeded = true;
+				break;
+			}
+		if(searchNeeded) 
+		{
+			verb.adv << "Starting new search round" << verb.flush;
+			pending_.clear();
+			for(SearchersType::iterator i = searchers_.begin(); 
+					i != searchers_.end(); ++i)
+				pending_.push_back(i->second);
+			std::random_shuffle(pending_.begin(), pending_.end());
+			searchStarted_ = Time::Now();
+			searchActive_ = true;
+		}
+	}
+
+	if(gatherActive_) GatherRound();
+	else if (Time::Since(gatherStarted_) > 3 * 60 && keyKeeper_.Size() < 200)
+	{
+		keyGather_.Clear();
+		std::list <Endpoint> eps;
+		net_.hubCache.Dump(std::back_inserter(eps), 
+				boost::bind(&HubInfo::endpoint, _1));
+		for(std::list <Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
+			keyGather_.Add(*i);
+		gatherStarted_ = Time::Now();
+		gatherActive_ = true;
+	}
+}
+
+void G2Search::SearchRound()
+{
+	while(!pending_.empty() && pending_.front()->rate == 0)
+		pending_.erase(pending_.begin());
+
+	if(pending_.empty()) return;
+
+	SearcherPtr pSearcher = pending_.front();
+	pending_.erase(pending_.begin());
+
+	int rate = pSearcher->rate;
+	int attempts = rate * 3;
+	while(rate > 0 && attempts > 0)
+	{
+		try
+		{
+			HubWithKey hub = keyKeeper_.Top();
+			if(!pSearcher->Searched(hub.endpoint.ip))
+			{
+				//Do search of on hub
+				--rate;
+			}
+			keyKeeper_.Move();
+		}
+		catch(KeyKeeper::Error& )
+		{
+			searchActive_ = false;
+			break;
+		}
+		--attempts;
+	}
+	if(attempts == 0) searchActive_ = false;
+}
+
+void G2Search::GatherRound()
+{
+	int count = 3;
+	try
+	{
+		while(count > 0)
+		{
+			Endpoint ep = keyGather_.GetToQuery();
+			if(keyKeeper_.Has(ep.ip)) continue;
+			--count;
+			//Send query
+		}
+	}
+	catch (KeyGather::Error())
+	{
+		gatherActive_ = false;
+	}
+}
+
+void G2Search::Attach(G2Search::SearcherPtr pSearcher)
+{
+	searchers_[pSearcher->guid] = pSearcher;
+	pending_.push_back(pSearcher);
+}
+
+void G2Search::Detach(G2Search::SearcherPtr pSearcher)
+{
+	for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+		if(i->second == pSearcher)
+		{
+			searchers_.erase(i);
+			break;
+		}
+
+	for(PendingSearchers::iterator i = pending_.begin(); i != pending_.end(); ++i)
+		if(*i == pSearcher)
+		{
+			pending_.erase(i);
+			break;
+		}
+}
+
+G2Search::SearchersType::iterator G2Search::Find(GUID guid)
+{
+	SearchersType::iterator i = searchers_.find(guid);
+	if(i == searchers_.end())
+		throw Error("Bad guid");
+	return i;
+}
+
+G2Search::SearcherPtr G2Search::Get(GUID guid)
+{
+	return Find(guid)->second;
 }
 

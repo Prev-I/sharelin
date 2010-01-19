@@ -29,6 +29,15 @@ struct HubInfo
 	Endpoint endpoint;
 };
 
+struct HubWithKey
+{
+	HubWithKey(): key(0), timestamp(0), query(0) {}
+	Endpoint endpoint;
+	uint32 key;
+	std::time_t timestamp;
+	std::time_t query;
+};
+
 struct NodeInfo
 {
 	Endpoint endpoint;

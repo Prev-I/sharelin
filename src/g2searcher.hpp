@@ -24,6 +24,7 @@
 #include <set>
 #include <string>
 #include "media.hpp"
+#include "netaddr.hpp"
 
 class G2Packet;
 
@@ -35,6 +36,7 @@ class G2Searcher
 {
 public:
 	void OnHit(const G2Packet& pk);
+	bool Searched(IpAddress ip);
 
 	typedef std::vector<SearchResult> ResultsType;
 
@@ -43,6 +45,8 @@ public:
 	uint max;
 	Media::Type mediaType;
 	std::set <std::string> extensions;
+	uint8 rate;
+	GUID guid;
 };
 
 #endif //G2SEARCHER_HPP

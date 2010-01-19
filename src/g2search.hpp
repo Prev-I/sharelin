@@ -23,26 +23,52 @@
 #include <boost/shared_ptr.hpp>
 #include "g2types.hpp"
 #include <queue>
+#include <stdexcept>
+#include "keygather.hpp"
+#include "keykeeper.hpp"
+#include <map>
+#include <vector>
 
 class G2Searcher;
 class G2Net;
 
 class G2Search
 {
-	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 public:
+	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+
+	class Error: public std::runtime_error
+	{
+		public:
+		Error(const std::string& err): std::runtime_error(err) {}
+	};
+
 	G2Search(ba::io_service& io, G2Net& net);
-	void Attach(SearcherPtr);
-	void Detach(SearcherPtr);
+	void Attach(SearcherPtr pSearcher);
+	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
 private:
 	typedef std::map<GUID, SearcherPtr> SearchersType;
-	std::queue <Endpoint> HubsType;
+	typedef std::vector<SearcherPtr> PendingSearchers;
+
+	void SearchRound();
+	void GatherRound();
+	void OnTimer();
+	SearchersType::iterator Find(GUID guid);
 
 	ba::io_service& io_;
 	ba::deadline_timer timer_;
+
 	G2Net& net_;
+
 	SearchersType searchers_;
+	PendingSearchers pending_;
+	KeyKeeper keyKeeper_;
+	KeyGather keyGather_;
+	std::time_t searchStarted_;
+	std::time_t gatherStarted_;
+	bool searchActive_;
+	bool gatherActive_;
 };
 
 #endif //G2SEARCH_HPP
