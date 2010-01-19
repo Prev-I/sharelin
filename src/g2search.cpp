@@ -22,6 +22,7 @@
 #include "g2searcher.hpp"
 #include "time.hpp"
 #include "verbose.hpp"
+#include <iostream>
 
 extern Verbose verb;
 
@@ -99,6 +100,7 @@ void G2Search::SearchRound()
 			HubWithKey hub = keyKeeper_.Top();
 			if(!pSearcher->Searched(hub.endpoint.ip))
 			{
+				std::cout << "SEARCHING HUB" << std::endl;
 				//Do search of on hub
 				--rate;
 			}
@@ -124,6 +126,7 @@ void G2Search::GatherRound()
 			Endpoint ep = keyGather_.GetToQuery();
 			if(keyKeeper_.Has(ep.ip)) continue;
 			--count;
+			std::cout << "SENDING QUERY" << std::endl;
 			//Send query
 		}
 	}
@@ -135,6 +138,8 @@ void G2Search::GatherRound()
 
 void G2Search::Attach(G2Search::SearcherPtr pSearcher)
 {
+	pSearcher->id = pSearcher->type == G2Searcher::USER ? idgen_.Get() : 0;
+	pSearcher->guid.Generate();
 	searchers_[pSearcher->guid] = pSearcher;
 	pending_.push_back(pSearcher);
 }

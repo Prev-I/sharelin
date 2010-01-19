@@ -22,6 +22,7 @@
 #include <vector>
 #include "types.hpp"
 #include <set>
+#include "g2types.hpp"
 #include <string>
 #include "media.hpp"
 #include "netaddr.hpp"
@@ -40,13 +41,12 @@ public:
 
 	typedef std::vector<SearchResult> ResultsType;
 
-	std::string dn;
-	uint min;
-	uint max;
-	Media::Type mediaType;
-	std::set <std::string> extensions;
+	enum SearchType {USER, SYSTEM} type;
+	SearchCriteria criteria;
 	uint8 rate;
 	GUID guid;
+	ResultsType results;
+	ID id;
 };
 
 #endif //G2SEARCHER_HPP

@@ -33,6 +33,7 @@
 			media
 			keykeeper
 			keygather
+			g2types
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})

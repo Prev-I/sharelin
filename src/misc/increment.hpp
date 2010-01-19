@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,34 +16,22 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2TYPES_HPP
-#define G2TYPES_HPP
+#ifndef INCREMENT_HPP
+#define INCREMENT_HPP
 
-#include "types.hpp"
-#include "netaddr.hpp"
-
-struct HubInfo 
+namespace Misc
 {
-	HubInfo(): timestamp(0) {};
-	uint32 timestamp;
-	Endpoint endpoint;
-};
-
-struct HubWithKey
-{
-	HubWithKey(): key(0), timestamp(0), query(0) {}
-	Endpoint endpoint;
-	uint32 key;
-	std::time_t timestamp;
-	std::time_t query;
-};
-
-struct NodeInfo
-{
-	Endpoint endpoint;
-	GUID guid;
-	uint32 vendor;
-};
-
-#endif //G2TYPES_HPP
+	template <class T>
+	class Increment
+	{
+	public:
+		Increment(): i_() {}
+		Increment(T val): i_(val) {};
+		T Get() { return i_++; }
+	public:
+		T i_;
+	};
+}
+			
+#endif //INCREMENT_HPP
 

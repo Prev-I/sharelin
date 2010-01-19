@@ -28,6 +28,8 @@
 #include "g2search.hpp"
 #include "g2searcher.hpp"
 
+const uint64 INFINIT = 0xFFFFFFFFFFFFLL;
+
 UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
 	uiport_(uiport), root_(templateRoot)
 {
@@ -50,20 +52,22 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 			if(cmd.HasValue(UI::Tag::dn))
 			{
 				boost::shared_ptr<G2Searcher> pSearcher (new G2Searcher);
-				pSearcher->dn = cmd.Get(UI::Tag::dn);
+
+				pSearcher->criteria.dn = cmd.Get(UI::Tag::dn);
 				if(cmd.HasValue(UI::Tag::min))
-					pSearcher->min = cmd.Get<uint64>(UI::Tag::min);
+					pSearcher->criteria.min = cmd.Get<uint64>(UI::Tag::min);
 				if(cmd.HasValue(UI::Tag::max))
-					pSearcher->max = cmd.Get<uint64>(UI::Tag::max);
+					pSearcher->criteria.max = cmd.Get<uint64>(UI::Tag::max);
 				if(cmd.HasValue(UI::Tag::media))
-					pSearcher->mediaType = Media::FromString(cmd.Get(UI::Tag::media));
+					pSearcher->criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
 				if(cmd.HasValue(UI::Tag::ext))
 				{
 					std::stringstream s(cmd.Get(UI::Tag::ext));
 					std::string ext;
 					while(s >> ext)
-						pSearcher->extensions.insert(ext);
+						pSearcher->criteria.extensions.insert(ext);
 				}
+				pSearcher->type = G2Searcher::USER;
 				uiport_.g2search.Attach(pSearcher);
 			}
 			DoSearch(content);
@@ -108,8 +112,30 @@ void UIManager::DoHome(UI::Template& content)
 
 void UIManager::DoSearch(UI::Template& content)
 {
+	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+	typedef std::list<SearcherPtr> SearchersType;
+	SearchersType searchers;
+	uiport_.g2search.DumpSearchers(std::back_inserter(searchers));
 	content.Load(Tpl("searches"));
-	content.Put("total_searches", "not implemented");
+	content.Put("total_searches", searchers.size());
+
+	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
+	{
+		SearcherPtr p = *i;
+		SearchCriteria crit = p->criteria;
+		content.Put("id", p->id);
+		std::stringstream s;
+		s << crit.dn;
+		if(crit.min) 
+			s << ", Min: " << crit.min;
+		if(crit.max && crit.max != INFINITY) 
+			s << ", Max: " << crit.max;
+		content.Put("criteria", s.str());
+		content.Put("extensions", "not implemented");
+		content.Put("hits", p->results.size());
+		content.Put("active", "1");
+		content.Put("endless", "1");
+	}
 }
 
 std::string UIManager::Tpl(const std::string& tpl) const

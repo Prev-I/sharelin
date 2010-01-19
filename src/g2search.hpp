@@ -28,6 +28,7 @@
 #include "keykeeper.hpp"
 #include <map>
 #include <vector>
+#include "misc/increment.hpp"
 
 class G2Searcher;
 class G2Net;
@@ -36,6 +37,7 @@ class G2Search
 {
 public:
 	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+	typedef std::map<GUID, SearcherPtr> SearchersType;
 
 	class Error: public std::runtime_error
 	{
@@ -43,12 +45,20 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
+	template <typename T>
+	void DumpSearchers(T p)
+	{
+		for(SearchersType::iterator i = searchers_.begin();
+				i != searchers_.end(); ++i)
+			*p++ = i->second;
+	}
+
 	G2Search(ba::io_service& io, G2Net& net);
 	void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
+
 private:
-	typedef std::map<GUID, SearcherPtr> SearchersType;
 	typedef std::vector<SearcherPtr> PendingSearchers;
 
 	void SearchRound();
@@ -69,6 +79,7 @@ private:
 	std::time_t gatherStarted_;
 	bool searchActive_;
 	bool gatherActive_;
+	Misc::Increment<ID> idgen_;
 };
 
 #endif //G2SEARCH_HPP

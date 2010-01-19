@@ -1,5 +1,4 @@
 	set (COMMONS_SRC
-			g2types
 			types
 			io
 			debug
