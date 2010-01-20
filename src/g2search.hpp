@@ -29,9 +29,11 @@
 #include <map>
 #include <vector>
 #include "misc/increment.hpp"
+#include "net.hpp"
 
 class G2Searcher;
 class G2Net;
+namespace G2 { class Packet; }
 
 class G2Search
 {
@@ -57,6 +59,7 @@ public:
 	void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
+	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
 
 private:
 	typedef std::vector<SearcherPtr> PendingSearchers;

@@ -62,7 +62,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 			G2::Packet pk;
 			if(arrival_.Get(pk, endpoint))
-				g2net_.OnPacket(pk, endpoint);
+				g2net_.OnPacket(pk, endpoint, Net::Protocol::UDP);
 
 		}
 	}

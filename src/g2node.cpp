@@ -284,7 +284,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 		else
-			net_.OnPacket(pk, myInfo_.endpoint);
+			net_.OnPacket(pk, myInfo_.endpoint, Net::Protocol::TCP);
 	}
 	catch(G2::Packet::Error& e)
 	{

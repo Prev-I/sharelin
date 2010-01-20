@@ -25,7 +25,7 @@
 namespace Net
 {
 
-namespace Transport
+namespace Protocol
 {
 	enum Type {ANY, TCP, UDP};
 }

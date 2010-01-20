@@ -24,37 +24,42 @@
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
 #include "net.hpp"
+#include <boost/function.hpp>
+#include "g2packet.hpp"
 
 class Discovery;
 class NetClient;
 class G2Node;
 class Transceiver;
 
-namespace G2
-{
-	class Packet;
-}
-
 class G2Net
 {
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
 	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
+	typedef boost::function3<void, const G2::Packet&, Net::Endpoint, Net::Protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
 	void OnG2Hub(G2NodePtr p);
 	void Detach(Net::Endpoint ep);
 	void OnMyIp(Net::IpAddress ip);
-	void OnPacket(const G2::Packet& packet, Net::Endpoint ep);
+	void OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
+
+	template <typename PacketHandler>
+	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
+	{
+		handlers_[packetType].push_back(handler);
+	}
+
 	template <typename T>
-		void DumpNodes(T iOut)
-		{
-			for(AddressedNodes::iterator i = g2hubs_.begin(); i != g2hubs_.end(); ++i)
-				*iOut++ = i->second;
-			for(AddressedNodes::iterator i = g2connectors_.begin(); i != g2connectors_.end(); ++i)
-				*iOut++ = i->second;
-		}
+	void DumpNodes(T iOut)
+	{
+		for(AddressedNodes::iterator i = g2hubs_.begin(); i != g2hubs_.end(); ++i)
+			*iOut++ = i->second;
+		for(AddressedNodes::iterator i = g2connectors_.begin(); i != g2connectors_.end(); ++i)
+			*iOut++ = i->second;
+	}
 	NodeInfo SelfInfo();
 
 	HubCache hubCache;
@@ -62,6 +67,9 @@ public:
 
 private:
 	typedef std::map<Net::Endpoint, G2NodePtr> AddressedNodes;
+	typedef std::list <PacketHandlerFunction> HandlersContainer;
+	typedef std::map<G2::PacketType::Type, HandlersContainer> Handlers;
+
 	void OnTimer();
 	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
 	void ConnectMoreHubs();
@@ -76,6 +84,7 @@ private:
 	ba::streambuf response_;
 	NodeInfo selfInfo_;
 	Transceiver* pTransceiver_;
+	Handlers handlers_;
 };
 
 #endif //G2NET_HPP

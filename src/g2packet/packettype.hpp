@@ -32,6 +32,7 @@ namespace G2
 		const Type V = 		StaticName::Encoder<'V'>::result;
 		const Type GU = 	StaticName::Encoder<'G', 'U'>::result;
 		const Type NA = 	StaticName::Encoder<'N', 'A'>::result;
+		const Type QKA = 	StaticName::Encoder<'Q', 'K', 'A'>::result;
 	}
 }
 

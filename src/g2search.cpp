@@ -23,6 +23,8 @@
 #include "time.hpp"
 #include "verbose.hpp"
 #include <iostream>
+#include "g2packet.hpp"
+#include <boost/bind.hpp>
 
 extern Verbose verb;
 
@@ -36,7 +38,13 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 	gatherActive_(false)
 
 {
+	net_.AddHandler(G2::PacketType::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
 	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
+{
+	std::cout << "GOT QKA FROM " << endpoint.ToString() << std::endl;
 }
 
 void G2Search::OnTimer()
