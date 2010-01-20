@@ -16,12 +16,12 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "netaddr.hpp"
+#include "net.hpp"
 #include <assert.h>
 #include <sstream>
 #include <iostream>
 
-bool IpAddress::FromString(const std::string& sip)
+bool Net::IpAddress::FromString(const std::string& sip)
 {
 	std::string tmpStr(sip);
 
@@ -41,14 +41,14 @@ bool IpAddress::FromString(const std::string& sip)
 	return false;
 }
 
-std::string IpAddress::ToString() const
+std::string Net::IpAddress::ToString() const
 {
         std::stringstream s;
 	s << (value >> 24) << "." << ((value & 0x00FF0000) >> 16) << "." << ((value & 0x0000FF00) >> 8) << "." << (value & 0x000000FF);
         return s.str();
 }
 
-bool Endpoint::FromString(const std::string& ep)
+bool Net::Endpoint::FromString(const std::string& ep)
 {
 	std::string tmpStr(ep);
 	std::string::size_type i = tmpStr.find(':');
@@ -64,39 +64,39 @@ bool Endpoint::FromString(const std::string& ep)
         return false; 
 }
 
-std::string Endpoint::ToString() const
+std::string Net::Endpoint::ToString() const
 {
 	std::stringstream s;
         s << ip.ToString() << ":" << port;
 	return s.str();
 }
 
-bool operator< (const IpAddress& ip1, const IpAddress& ip2)
+bool Net::operator< (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
 {
 	return ip1.value < ip2.value;
 }
 
-bool operator< (const Endpoint& ep1, const Endpoint& ep2)
+bool Net::operator< (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
 {
 	return ep1.ip.value == ep2.ip.value ? ep1.port < ep2.port : ep1.ip.value < ep2.ip.value;
 }
 
-bool operator== (const IpAddress& ip1, const IpAddress& ip2)
+bool Net::operator== (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
 {
 	return ip1.value == ip2.value;
 }
 
-bool operator!= (const IpAddress& ip1, const IpAddress& ip2)
+bool Net::operator!= (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
 {
 	return !(ip1 == ip2);
 }
 
-bool operator== (const Endpoint& ep1, const Endpoint& ep2)
+bool Net::operator== (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
 {
 	return ep1.ip == ep2.ip && ep1.port == ep2.port;
 }
 
-bool operator!= (const Endpoint& ep1, const Endpoint& ep2)
+bool Net::operator!= (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
 {
 	return !(ep1 == ep2);
 }

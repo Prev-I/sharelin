@@ -19,7 +19,7 @@
 #ifndef KEYGATHER_HPP
 #define KEYGATHER_HPP
 
-#include "netaddr.hpp"
+#include "net.hpp"
 #include <stdexcept>
 #include <map>
 #include <list>
@@ -33,15 +33,15 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	Endpoint Retrieve(IpAddress ip);
-	void Add(Endpoint ep);
-	Endpoint GetToQuery();
+	Net::Endpoint Retrieve(Net::IpAddress ip);
+	void Add(Net::Endpoint ep);
+	Net::Endpoint GetToQuery();
 	void Clear();
 	std::size_t CountHubs() const;
 
 private:
-	typedef std::map <IpAddress, Endpoint> Cache;
-	typedef std::list <Endpoint> HubsType;
+	typedef std::map <Net::IpAddress, Net::Endpoint> Cache;
+	typedef std::list <Net::Endpoint> HubsType;
 
 	Cache cache_;
 	HubsType hubs_;

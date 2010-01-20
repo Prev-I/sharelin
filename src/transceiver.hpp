@@ -32,7 +32,7 @@ class Transceiver
 {
 public:
 	Transceiver(ba::io_service& io, G2Net& net, uint16 port);
-	void Send(const G2::Packet& packet, Endpoint endpoint);
+	void Send(const G2::Packet& packet, Net::Endpoint endpoint);
 
 private:
 	void OnTimer();

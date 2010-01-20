@@ -64,6 +64,7 @@ private:
 	void SearchRound();
 	void GatherRound();
 	void OnTimer();
+	void ManageRounds();
 	SearchersType::iterator Find(GUID guid);
 
 	ba::io_service& io_;

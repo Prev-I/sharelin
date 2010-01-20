@@ -41,8 +41,16 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 
 void G2Search::OnTimer()
 {
-	if(searchers_.empty() ) return; //nothing to do
+	if(!searchers_.empty() )
+		ManageRounds();
 
+
+	timer_.expires_from_now(boost::posix_time::seconds(1));
+	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::ManageRounds()
+{
 	if(searchActive_) SearchRound();
 	else if (Time::Since(searchStarted_) > 60)
 	{
@@ -71,10 +79,10 @@ void G2Search::OnTimer()
 	else if (Time::Since(gatherStarted_) > 3 * 60 && keyKeeper_.Size() < 200)
 	{
 		keyGather_.Clear();
-		std::list <Endpoint> eps;
+		std::list <Net::Endpoint> eps;
 		net_.hubCache.Dump(std::back_inserter(eps), 
 				boost::bind(&HubInfo::endpoint, _1));
-		for(std::list <Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
+		for(std::list <Net::Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
 			keyGather_.Add(*i);
 		gatherStarted_ = Time::Now();
 		gatherActive_ = true;
@@ -119,18 +127,19 @@ void G2Search::SearchRound()
 void G2Search::GatherRound()
 {
 	int count = 3;
+	std::cout << "Gather" << std::endl;
 	try
 	{
 		while(count > 0)
 		{
-			Endpoint ep = keyGather_.GetToQuery();
+			Net::Endpoint ep = keyGather_.GetToQuery();
 			if(keyKeeper_.Has(ep.ip)) continue;
 			--count;
-			std::cout << "SENDING QUERY" << std::endl;
+			std::cout << "SENDING QUERY: " << ep.ToString() << std::endl;
 			//Send query
 		}
 	}
-	catch (KeyGather::Error())
+	catch (KeyGather::Error&)
 	{
 		gatherActive_ = false;
 	}

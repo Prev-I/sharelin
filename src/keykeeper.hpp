@@ -21,7 +21,7 @@
 
 #include <list>
 #include <set>
-#include "netaddr.hpp"
+#include "net.hpp"
 #include "types.hpp"
 #include <stdexcept>
 #include "g2types.hpp"
@@ -36,15 +36,14 @@ public:
 	};
 
 	std::size_t Size() const;
-	bool Has(IpAddress ip) const;
+	bool Has(Net::IpAddress ip) const;
 	void Move();
-	void Shuffle();
-	void Remove(IpAddress ip);
-	void AddKey(IpAddress ip, uint32 key);
+	void Remove(Net::IpAddress ip);
+	void AddKey(Net::IpAddress ip, uint32 key);
 	HubWithKey& Top();
 	
 private:
-	typedef std::set<IpAddress> Cache;
+	typedef std::set<Net::IpAddress> Cache;
 	typedef std::list<HubWithKey> HubsType;
 
 	Cache cache_;

@@ -26,7 +26,7 @@ std::size_t KeyKeeper::Size() const
 	return cache_.size();
 }
 
-bool KeyKeeper::Has(IpAddress ip) const
+bool KeyKeeper::Has(Net::IpAddress ip) const
 {
 	return cache_.find(ip) != cache_.end();
 }
@@ -43,7 +43,7 @@ void KeyKeeper::Move()
 			Remove(hubs_.front().endpoint.ip);
 }
 
-void KeyKeeper::Remove(IpAddress ip)
+void KeyKeeper::Remove(Net::IpAddress ip)
 {
 	for(HubsType::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		if(i->endpoint.ip == ip)

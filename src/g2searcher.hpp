@@ -25,7 +25,7 @@
 #include "g2types.hpp"
 #include <string>
 #include "media.hpp"
-#include "netaddr.hpp"
+#include "net.hpp"
 
 class G2Packet;
 
@@ -37,7 +37,7 @@ class G2Searcher
 {
 public:
 	void OnHit(const G2Packet& pk);
-	bool Searched(IpAddress ip);
+	bool Searched(Net::IpAddress ip);
 
 	typedef std::vector<SearchResult> ResultsType;
 

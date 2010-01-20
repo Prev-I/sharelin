@@ -92,7 +92,7 @@ void Settings::Save()
 	f << Option::webuiStyle << " = " << webui.style << std::endl;
 
 	f << Option::share << " = ";
-	for(Share::SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i) 
+	for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i) 
 		f << *i << ";";
 	f << std::endl;
 	
@@ -147,7 +147,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	{
 		share.folders.clear();
 		split(share.folders, value, is_any_of(";"));
-		for(Share::SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
+		for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
 		{
 			trim(*i);
 			trim_left_if(*i, is_any_of("/"));
@@ -171,7 +171,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 				std::string strIp2 = strIp1;
 				char ipDelim;
 				srange >> ipDelim >> strIp2;
-				IpAddress ip1, ip2;
+				Net::IpAddress ip1, ip2;
 				if(ip1.FromString(strIp1) && ip2.FromString(strIp2))
 					general.remoteIpRanges[ip1] = ip2;
 			}

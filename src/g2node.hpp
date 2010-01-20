@@ -26,6 +26,7 @@
 #include "period.hpp"
 #include <queue>
 #include "g2types.hpp"
+#include "net.hpp"
 
 class G2Net;
 namespace G2
@@ -37,7 +38,7 @@ class G2Node
 {
 	public:
 		enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
-		G2Node(ba::io_service& io, G2Net& net, Endpoint e);
+		G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e);
 		~G2Node();
 		NodeInfo Info();
 		void Close();

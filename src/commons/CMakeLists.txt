@@ -2,7 +2,7 @@
 			types
 			io
 			debug
-			netaddr
+			net
 	    )
 	add_library (commons STATIC ${COMMONS_SRC})
 

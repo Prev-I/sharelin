@@ -25,7 +25,7 @@
 #include <queue>
 #include "g2packet.hpp"
 #include <string>
-#include "netaddr.hpp"
+#include "net.hpp"
 
 namespace Udp
 {
@@ -97,11 +97,11 @@ class DepartureCache
 {
 public:
 	void Acknowlege(PacketID id, uint8 number);
-	void Put(const G2::Packet& packet, Endpoint ep, bool acknowledge = false);
-	void Put(Header header, Endpoint ep);
+	void Put(const G2::Packet& packet, Net::Endpoint ep, bool acknowledge = false);
+	void Put(Header header, Net::Endpoint ep);
 
 	template <typename T>
-	std::size_t Get(T iBytes, Endpoint& endpoint)
+	std::size_t Get(T iBytes, Net::Endpoint& endpoint)
 	{
 		std::size_t size = 0;
 
@@ -131,12 +131,12 @@ private:
 	struct Packet
 	{
 		Packet(): timestamp(0), attempts(0) {}
-		Packet(Header h, Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
+		Packet(Header h, Net::Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
 		Header header;
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
-		Endpoint endpoint;
+		Net::Endpoint endpoint;
 	};
 
 	typedef std::list<Packet> Cache;
@@ -152,7 +152,7 @@ class ArrivalCache
 {
 public:
 	template <typename T> 
-	void Put(T iBegin, T iEnd, Endpoint endpoint)
+	void Put(T iBegin, T iEnd, Net::Endpoint endpoint)
 	{
 		Header header;
 
@@ -185,25 +185,25 @@ public:
 		}
 	}
 
-	bool Get(G2::Packet& pk, Endpoint& endpoint);
+	bool Get(G2::Packet& pk, Net::Endpoint& endpoint);
 
 private:
 	typedef std::vector <Payload> PartsContainer;
 	struct Packet
 	{
-		Packet(Endpoint e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
+		Packet(Net::Endpoint e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
 		Header header;
 		PartsContainer parts;
 		std::time_t created;
 		uint validParts;
 		bool deflate_;
-		Endpoint endpoint;
+		Net::Endpoint endpoint;
 	};
 
 	void OnCompleted(const Packet& pk);
 
 	typedef std::map<PacketID, Packet> Cache;
-	typedef std::pair<G2::Packet, Endpoint> AddressedPacket;
+	typedef std::pair<G2::Packet, Net::Endpoint> AddressedPacket;
 
 	Cache cache_;
 	std::queue <AddressedPacket> completed_;

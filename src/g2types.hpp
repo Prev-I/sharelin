@@ -20,7 +20,7 @@
 #define G2TYPES_HPP
 
 #include "types.hpp"
-#include "netaddr.hpp"
+#include "net.hpp"
 #include "media.hpp"
 #include <string>
 #include <set>
@@ -29,13 +29,13 @@ struct HubInfo
 {
 	HubInfo(): timestamp(0) {};
 	uint32 timestamp;
-	Endpoint endpoint;
+	Net::Endpoint endpoint;
 };
 
 struct HubWithKey
 {
 	HubWithKey(): key(0), timestamp(0), query(0) {}
-	Endpoint endpoint;
+	Net::Endpoint endpoint;
 	uint32 key;
 	std::time_t timestamp;
 	std::time_t query;
@@ -43,7 +43,7 @@ struct HubWithKey
 
 struct NodeInfo
 {
-	Endpoint endpoint;
+	Net::Endpoint endpoint;
 	GUID guid;
 	uint32 vendor;
 };

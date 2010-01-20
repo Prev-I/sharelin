@@ -22,6 +22,14 @@
 #include <string>
 #include "types.hpp"
 
+namespace Net
+{
+
+namespace Transport
+{
+	enum Type {ANY, TCP, UDP};
+}
+
 struct IpAddress
 {
 	IpAddress(): value(0) {} 
@@ -55,6 +63,8 @@ bool operator!= (const IpAddress& ip1, const IpAddress& ip2);
 
 bool operator== (const Endpoint& ep1, const Endpoint& ep2);
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
+
+} //namespace Net
 
 #endif //NETADDR_HPP
 

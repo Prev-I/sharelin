@@ -52,7 +52,7 @@ bool HubCache::Load()
 		std::string strEndpoint;
 		uint32 ts = 0;
 		s >> strEndpoint >> ts;	
-		Endpoint ep;
+		Net::Endpoint ep;
 		if(ep.FromString(strEndpoint))
 			Add(ep, ts);
 	}
@@ -60,7 +60,7 @@ bool HubCache::Load()
 	return true;
 }
 
-void HubCache::Add(Endpoint ep, uint32 ts)
+void HubCache::Add(Net::Endpoint ep, uint32 ts)
 {
 	HubInfo hi;
 	hi.endpoint = ep;
@@ -81,7 +81,7 @@ void HubCache::Add(const HubInfo& info)
 		cache_.get<key_timestamp>().erase(cache_.get<key_timestamp>().rbegin()->timestamp);
 }
 
-void HubCache::Remove(Endpoint endpoint)
+void HubCache::Remove(Net::Endpoint endpoint)
 {
 	cache_.get<key_endpoint>().erase(endpoint);
 }

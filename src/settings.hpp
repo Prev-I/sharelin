@@ -22,7 +22,7 @@
 #include <map>
 #include <vector>
 #include <string>
-#include "netaddr.hpp"
+#include "net.hpp"
 
 
 namespace Option
@@ -54,9 +54,10 @@ namespace Option
 
 struct Settings
 {
-	typedef std::map<IpAddress, IpAddress> IpRanges;
+	typedef std::map<Net::IpAddress, Net::IpAddress> IpRanges;
+	typedef std::vector<std::string> SharedFolders;
 
-	struct General 
+	struct 
 	{
 		std::string userName;
 		std::string appHome;
@@ -66,13 +67,13 @@ struct Settings
 		IpRanges remoteIpRanges;
 	} general;
 	
-	struct Net 
+	struct  
 	{
 		uint maxHubs;
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		IpAddress listenIp;
+		Net::IpAddress listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;
@@ -84,19 +85,18 @@ struct Settings
 		uint qkeyPeriod;
 	} net;
 	
-	struct Share 
+	struct 
 	{
-		typedef std::vector<std::string> SharedFolders;
 		SharedFolders folders;
 		uint hashRate;
 	} share;
 	
-	struct Telnet
+	struct 
 	{
 		uint16 port;
 	} telnet;
 
-	struct WebUI 
+	struct 
 	{
 		std::string style;
 		uint16 port;

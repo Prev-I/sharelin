@@ -34,12 +34,12 @@ void Udp::DepartureCache::Acknowlege(PacketID id, uint8 number)
 	}
 }
 
-void Udp::DepartureCache::Put(Udp::Header header, Endpoint endpoint)
+void Udp::DepartureCache::Put(Udp::Header header, Net::Endpoint endpoint)
 {
 	cache_.push_back(Packet(header, endpoint));
 }
 
-void Udp::DepartureCache::Put(const G2::Packet& packet, Endpoint endpoint, bool acknowledge)
+void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, bool acknowledge)
 {
 	Buffer buf;
 	//packet.Pack(buf);
@@ -78,7 +78,7 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Endpoint endpoint, bool 
 	}
 }
 
-bool Udp::ArrivalCache::Get(G2::Packet& pk, Endpoint& endpoint)
+bool Udp::ArrivalCache::Get(G2::Packet& pk, Net::Endpoint& endpoint)
 {
 	bool empty = completed_.empty();
 

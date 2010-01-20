@@ -23,7 +23,7 @@
 #include <boost/multi_index/member.hpp>
 #include "types.hpp"
 #include "g2types.hpp"
-#include "netaddr.hpp"
+#include "net.hpp"
 
 class HubCache 
 {
@@ -33,15 +33,15 @@ class HubCache
 	typedef boost::multi_index_container<
 		HubInfo, boost::multi_index::indexed_by<
 			boost::multi_index::ordered_unique<
-				boost::multi_index::tag<key_endpoint>, BOOST_MULTI_INDEX_MEMBER(HubInfo, Endpoint, endpoint)>,
+				boost::multi_index::tag<key_endpoint>, BOOST_MULTI_INDEX_MEMBER(HubInfo, Net::Endpoint, endpoint)>,
 			boost::multi_index::ordered_non_unique<
 				boost::multi_index::tag<key_timestamp>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, timestamp), std::greater<uint32> > >
 	> HubSet;
 
 public:
-	void Add(Endpoint ep, uint32 ts) ;
+	void Add(Net::Endpoint ep, uint32 ts) ;
 	void Add(const HubInfo& info);
-	void Remove(Endpoint ep);
+	void Remove(Net::Endpoint ep);
 	bool Save();
 	bool Load();
 	std::size_t Size() const;

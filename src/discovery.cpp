@@ -29,7 +29,7 @@
 #include "debug.hpp"
 #include <vector>
 #include "time.hpp"
-#include "netaddr.hpp"
+#include "net.hpp"
 
 extern Verbose verb;
 
@@ -164,7 +164,7 @@ void Discovery::OnFile(const bs::error_code& err)
 
 void Discovery::OnFileReceived()
 {
-	typedef std::map<Endpoint, uint> Endpoints;
+	typedef std::map<Net::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 	Endpoints hubs;
 	WebCaches webcaches;
@@ -200,7 +200,7 @@ void Discovery::OnFileReceived()
 				if(s >> address)
 				{
 					s >> seen;
-					Endpoint ep;
+					Net::Endpoint ep;
 					if(ep.FromString(address))
 						hubs[ep] = Time::Since(seen);
 				}
