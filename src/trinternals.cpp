@@ -21,6 +21,7 @@
 #include "g2packet.hpp"
 #include <assert.h>
 #include <iostream>
+#include "debug.hpp"
 
 void Udp::DepartureCache::Acknowlege(PacketID id, uint8 number)
 {
@@ -95,10 +96,13 @@ bool Udp::ArrivalCache::Get(G2::Packet& pk, Net::Endpoint& endpoint)
 void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
+	Debug::PrintHex(pk.parts.begin()->begin(), pk.parts.begin()->end());
 
 	for(PartsContainer::const_iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
 		buf.insert(buf.end(), i->begin(), i->end());
 
+	std::cout << "ONCOMPLETED" << std::endl;
+	Debug::PrintHex(buf.begin(), buf.end());
 	if(pk.header.deflate)
 	{
 		try

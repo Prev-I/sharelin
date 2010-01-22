@@ -27,6 +27,7 @@
 #include <string>
 #include "net.hpp"
 #include <iostream>
+#include "debug.hpp"
 
 namespace Udp
 {
@@ -155,8 +156,9 @@ public:
 	template <typename T> 
 	void Put(T iBegin, T iEnd, Net::Endpoint endpoint)
 	{
-		Header header;
 		std::cout << "ARRIVAL" << std::endl;
+		Debug::PrintHex(iBegin, iEnd);
+		Header header;
 
 		try
 		{
@@ -168,6 +170,7 @@ public:
 			return;
 		}
 
+		Debug::PrintHex(iBegin, iEnd);
 		Cache::iterator i = cache_.find(header.id);
 
 		if(i == cache_.end())

@@ -30,6 +30,7 @@
 #include <vector>
 #include "time.hpp"
 #include "net.hpp"
+#include <assert.h>
 
 extern Verbose verb;
 
@@ -44,7 +45,7 @@ Discovery::Discovery(ba::io_service& io, HubCache& hubCache):
 	StringVector goodCaches;
 	for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
 		if(!i->second.banned) goodCaches.push_back(i->second.address);
-	ASSERT(!goodCaches.empty());
+	assert(!goodCaches.empty());
 
 	address_ = goodCaches[rand() % goodCaches.size()];
 			

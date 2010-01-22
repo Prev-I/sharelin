@@ -30,6 +30,7 @@
 #include <iostream>
 #include "packetheader.hpp"
 #include "time.hpp"
+#include <assert.h>
 
 extern Verbose verb;
 
@@ -208,7 +209,7 @@ G2Node::~G2Node()
 
 void G2Node::OnControlByte(const bs::error_code& err)
 {
-		ASSERT(g2buffer_.size() == 1);
+	assert(g2buffer_.size() == 1);
 	if(!err)
 	{
 		rawPacket_.push_back(g2buffer_[0]);
@@ -226,7 +227,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 {
 	if(!err)
 	{
-		ASSERT(g2buffer_.size() > 0);
+		assert(g2buffer_.size() > 0);
 		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
 		G2::PacketHeader hd;
 		if(hd.Decode(&rawPacket_[0], rawPacket_.size()))
@@ -330,7 +331,7 @@ void G2Node::OnTimer(const bs::error_code& err)
 			Close();
 		else
 		{
-			ASSERT(g2mode_);
+			assert(g2mode_);
 
 			if(periodLNI_.Set())
 				UpdateLNI();
