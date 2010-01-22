@@ -32,14 +32,16 @@ Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 	g2net_(net), 
 	sending_(false)
 {
-//	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
-//			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+	std::cout << "Binging transceiver: " << port << std::endl;
+	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
+			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 
-//	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
+	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
 }
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
 {
+	std::cout << "TRANSCEIVER: got something" << std::endl;
 	Udp::Header header;
 	Net::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
 
@@ -49,6 +51,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			departure_.Acknowlege(header.id, header.partNumber);
 		else 
 		{
+			std::cout << "TRANSCEIVER: got NOT ACK" << std::endl;
 			if(header.acknowledge)
 			{
 				Udp::Header ackHeader = header;
@@ -62,7 +65,10 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 			G2::Packet pk;
 			if(arrival_.Get(pk, endpoint))
+			{
+				assert(!"got packet via UDP");
 				g2net_.OnPacket(pk, endpoint, Net::Protocol::UDP);
+			}
 
 		}
 	}

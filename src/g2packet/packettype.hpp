@@ -33,6 +33,8 @@ namespace G2
 		const Type GU = 	StaticName::Encoder<'G', 'U'>::result;
 		const Type NA = 	StaticName::Encoder<'N', 'A'>::result;
 		const Type QKA = 	StaticName::Encoder<'Q', 'K', 'A'>::result;
+		const Type PI = 	StaticName::Encoder<'P', 'I'>::result;
+		const Type UDP = 	StaticName::Encoder<'U', 'D', 'P'>::result;
 	}
 }
 

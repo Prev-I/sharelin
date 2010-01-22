@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov
+    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,10 +19,15 @@
 #ifndef PERIOD_HPP
 #define PERIOD_HPP
 
+#include <ctime>
+
+namespace Time {
+
+enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
+
 class Period
 {
 public:
-	enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
 
 	Period();
 
@@ -36,12 +41,13 @@ public:
 private:
 	void Update();
 
-	time_t sec_;
+	std::time_t sec_;
 	unsigned int usec_;
-	time_t nextSec_;
+	std::time_t nextSec_;
 	unsigned int nextUsec_;
 };
 
+} //Time
 
 
 #endif //PERIOD_HPP

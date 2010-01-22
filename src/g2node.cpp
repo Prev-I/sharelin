@@ -50,7 +50,7 @@ G2Node::G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e):
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.value), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
-	periodLNI_.SetMinutes(1, Period::DONT_WAIT);
+	periodLNI_.SetMinutes(1, Time::DONT_WAIT);
 	status_ = CONNECT;
 }
 	
@@ -92,6 +92,7 @@ void G2Node::OnGreetingSent(const bs::error_code& err)
 
 void G2Node::Send(const G2::Packet& packet)
 {
+	std::cout << "Want to send: " << StaticName::ToString(packet.type) << std::endl;
 	dispatchQueue_.push(packet);
 	if(packetBuf_.empty())
 		SendPackets();
@@ -186,6 +187,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		g2mode_ = true;
 		lniTime_ = std::time(0);
 		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
+		net_.OnHub(myInfo_.endpoint);
 		ReadPacket();
 	}
 	else
@@ -267,6 +269,7 @@ void G2Node::HandlePacket()
 	try
 	{
 		pk.Assign(rawPacket_);
+		std::cout << "GOT TCP PACKET: " << StaticName::ToString(pk.type) << std::endl;
 		//std::vector<byte> test;
 		//pk.Pack(test);
 		if(pk.type == G2::PacketType::LNI)

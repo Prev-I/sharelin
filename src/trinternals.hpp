@@ -26,6 +26,7 @@
 #include "g2packet.hpp"
 #include <string>
 #include "net.hpp"
+#include <iostream>
 
 namespace Udp
 {
@@ -155,6 +156,7 @@ public:
 	void Put(T iBegin, T iEnd, Net::Endpoint endpoint)
 	{
 		Header header;
+		std::cout << "ARRIVAL" << std::endl;
 
 		try
 		{
@@ -162,6 +164,7 @@ public:
 		}
 		catch (std::runtime_error&)
 		{
+			std::cout << "ARRIVAL: CANT UNPACK HEADER" << std::endl;
 			return;
 		}
 
@@ -171,12 +174,17 @@ public:
 			i = cache_.insert(std::make_pair(header.id, Packet(endpoint, header))).first; 
 
 		if(header.totalParts != i->second.parts.size())
+		{
+			std::cout << "ARRIVAL: PARTS MISMATCH" << std::endl;
 			return;
+		}
 
 		if(i->second.parts[header.partNumber].empty() && iBegin != iEnd)
 		{
+			std::cout << "ARRIVAL: ADDING PART" << std::endl;
 			i->second.parts[header.partNumber].assign(iBegin, iEnd);
 			i->second.validParts++;
+			std::cout << i->second.validParts << " " << i->second.parts.size() << std::endl;
 			if(i->second.validParts == i->second.parts.size())
 			{
 				OnCompleted(i->second);

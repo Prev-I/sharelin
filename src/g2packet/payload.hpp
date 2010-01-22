@@ -44,13 +44,11 @@ namespace G2
 			std::copy(begin() + offset, begin() + offset + nBytes, iter);
 		}
 
-		template <class C>
-		C read_pod(std::size_t offset = 0) const
+		template <typename T>
+		void read_pod(T& val, std::size_t offset = 0) const
 		{
-			BOOST_STATIC_ASSERT(boost::is_pod<C>::value);
-			C n();
-			read(static_cast<char*>(&n), sizeof(C), offset);
-			return n;
+			BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
+			read(reinterpret_cast<char*>(&val), sizeof(T), offset);
 		}
 
 		template <typename T> 
@@ -59,10 +57,10 @@ namespace G2
 			insert(end(), iBegin, iEnd);
 		}
 
-		template <class C>
-		void write_pod(C pod)
+		template <typename T>
+		void write_pod(T pod)
 		{
-			BOOST_STATIC_ASSERT(boost::is_pod<C>::value);
+			BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
 			const char* p = (char*)(&pod);
 			write(p, p + sizeof(pod));
 		}

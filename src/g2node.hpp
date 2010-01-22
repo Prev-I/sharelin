@@ -27,6 +27,7 @@
 #include <queue>
 #include "g2types.hpp"
 #include "net.hpp"
+#include "period.hpp"
 
 class G2Net;
 namespace G2
@@ -74,7 +75,7 @@ class G2Node
 		std::vector<char> g2buffer_;
 		std::vector<char> rawPacket_;
 		std::time_t lniTime_;
-		Period periodLNI_;
+		Time::Period periodLNI_;
 		NodeInfo myInfo_;
 		std::queue<G2::Packet> dispatchQueue_;
 		std::vector<byte> packetBuf_;

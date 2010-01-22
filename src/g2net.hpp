@@ -26,6 +26,8 @@
 #include "net.hpp"
 #include <boost/function.hpp>
 #include "g2packet.hpp"
+#include <stdexcept>
+#include "period.hpp"
 
 class Discovery;
 class NetClient;
@@ -40,11 +42,19 @@ class G2Net
 	typedef boost::function3<void, const G2::Packet&, Net::Endpoint, Net::Protocol::Type> PacketHandlerFunction;
 
 public:
+	class Error: public std::runtime_error
+	{
+		public:
+		Error(const std::string& err): std::runtime_error(err) {}
+	};
+
 	G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
-	void OnG2Hub(G2NodePtr p);
+	void OnHub(Net::Endpoint endpoint);
 	void Detach(Net::Endpoint ep);
 	void OnMyIp(Net::IpAddress ip);
 	void OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
+	void Dispatch(const G2::Packet& packet);
+	Net::Endpoint RandomHub() const;
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -55,9 +65,9 @@ public:
 	template <typename T>
 	void DumpNodes(T iOut)
 	{
-		for(AddressedNodes::iterator i = g2hubs_.begin(); i != g2hubs_.end(); ++i)
+		for(AddressedNodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 			*iOut++ = i->second;
-		for(AddressedNodes::iterator i = g2connectors_.begin(); i != g2connectors_.end(); ++i)
+		for(AddressedNodes::iterator i = connectors_.begin(); i != connectors_.end(); ++i)
 			*iOut++ = i->second;
 	}
 	NodeInfo SelfInfo();
@@ -74,8 +84,8 @@ private:
 	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
 	void ConnectMoreHubs();
 
-	AddressedNodes g2hubs_;
-	AddressedNodes g2connectors_;
+	AddressedNodes hubs_;
+	AddressedNodes connectors_;
 	ba::io_service& io_;
 	ba::ip::tcp::acceptor acceptor_;
 	ba::deadline_timer timer_;
@@ -85,6 +95,8 @@ private:
 	NodeInfo selfInfo_;
 	Transceiver* pTransceiver_;
 	Handlers handlers_;
+	int extcount;
+	Time::Period periodConnType_;
 };
 
 #endif //G2NET_HPP

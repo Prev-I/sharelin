@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008  Andrey Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,6 +19,8 @@
 #include <sys/time.h>
 #include "period.hpp"
 #include <stdlib.h>
+
+using namespace Time;
 
 void Period::SetMilliseconds(unsigned int n, InitWait w)
 {
