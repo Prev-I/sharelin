@@ -24,4 +24,12 @@ G2::PacketsContainer::iterator G2::PacketsContainer::add(const G2::Packet& pk)
 	return insert(end(), pk);
 }
 
+bool G2::PacketsContainer::contains(G2::PacketType::Type type) const
+{
+	for(const_iterator i = begin(); i != end(); ++i)
+		if(i->type == type)
+			return true;
+	return false;
+}
+
 

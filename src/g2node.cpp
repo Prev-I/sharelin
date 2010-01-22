@@ -104,6 +104,7 @@ void G2Node::SendPackets()
 	assert(packetBuf_.empty());
 	dispatchQueue_.front().Pack(packetBuf_);
 	std::cout << "Dispatching " << StaticName::ToString(dispatchQueue_.front().type) << std::endl;
+	Debug::PrintHex(packetBuf_.begin(), packetBuf_.end());
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
 }
 
@@ -270,7 +271,6 @@ void G2Node::HandlePacket()
 	try
 	{
 		pk.Assign(rawPacket_);
-		std::cout << "GOT TCP PACKET: " << StaticName::ToString(pk.type) << std::endl;
 		//std::vector<byte> test;
 		//pk.Pack(test);
 		if(pk.type == G2::PacketType::LNI)

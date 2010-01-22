@@ -38,7 +38,7 @@ G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 	acceptor_(io, endpoint), 
 	timer_(io, boost::posix_time::seconds(1)), 
 	pTransceiver_(new Transceiver(io, *this, endpoint.port())),
-	extcount(0)
+	extcount_(0)
 {
 	NetClientPtr pNewClient(new NetClient(io, *this));	
 
@@ -92,6 +92,7 @@ void G2Net::OnTimer()
 		i->payload.write_pod(selfInfo_.endpoint.ip.value);
 		i->payload.write_pod(settings.net.listenPort);
 		std::cout << "PINGING" << std::endl;
+		if(extcount_ > 0) --extcount_;
 		Dispatch(pi);
 	}
 
@@ -107,11 +108,31 @@ void G2Net::Dispatch(const G2::Packet& packet)
 
 void G2Net::OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
 {
+	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(packet.type);
 	if(i != handlers_.end())
 		std::for_each(i->second.begin(), i->second.end(), 
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
+
+void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
+{
+	std::cout << "GOT " << (proto == Net::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
+	switch(packet.type)
+	{
+		case G2::PacketType::PO:
+		{
+			packet.Print();
+
+			if(packet.packets.contains(G2::PacketType::RELAY) && 
+					proto == Net::Protocol::UDP && extcount_ < 100) 
+				if(++extcount_ == 1) 
+					verb.adv << "Yoopy! I'm not firewalled." << verb.flush;
+			break;
+		}
+	}
+}
+
 
 void G2Net::ConnectMoreHubs()
 {

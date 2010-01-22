@@ -170,6 +170,12 @@ public:
 			return;
 		}
 
+		if(header.partNumber == 0)
+		{
+			std::cout << "FIXME: partNumber = 0" << std::endl;
+			return;
+		}
+
 		Debug::PrintHex(iBegin, iEnd);
 		Cache::iterator i = cache_.find(header.id);
 
@@ -182,18 +188,24 @@ public:
 			return;
 		}
 
-		if(i->second.parts[header.partNumber].empty() && iBegin != iEnd)
+		if(i->second.parts.at(header.partNumber - 1).empty() && iBegin != iEnd)
 		{
 			std::cout << "ARRIVAL: ADDING PART" << std::endl;
-			i->second.parts[header.partNumber].assign(iBegin, iEnd);
+			i->second.parts.at(header.partNumber - 1).assign(iBegin, iEnd);
 			i->second.validParts++;
 			std::cout << i->second.validParts << " " << i->second.parts.size() << std::endl;
+			std::cout << int(header.partNumber - 1) << std::endl;
 			if(i->second.validParts == i->second.parts.size())
 			{
 				OnCompleted(i->second);
 				cache_.erase(i);
 			}
 		}
+		else if(!i->second.parts[header.partNumber - 1].empty())
+		{
+			std::cout << "CHUNK is avaliable" << std::endl;
+		}
+
 	}
 
 	bool Get(G2::Packet& pk, Net::Endpoint& endpoint);

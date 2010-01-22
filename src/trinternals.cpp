@@ -70,12 +70,11 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, 
 		Packet pk;
 		pk.header = hd;
 		pk.endpoint = endpoint;
+		hd.partNumber++;
 		pk.payload.assign(buf.begin() + i, 
 				buf.begin() + (buf.size() - i > PAYLOAD_SIZE ? PAYLOAD_SIZE : buf.size() - i));
 
 		cache_.push_back(pk);
-
-		hd.partNumber++;
 	}
 }
 
@@ -96,12 +95,12 @@ bool Udp::ArrivalCache::Get(G2::Packet& pk, Net::Endpoint& endpoint)
 void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
+	std::cout << "ONCOMPLETED" << std::endl;
 	Debug::PrintHex(pk.parts.begin()->begin(), pk.parts.begin()->end());
 
 	for(PartsContainer::const_iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
 		buf.insert(buf.end(), i->begin(), i->end());
 
-	std::cout << "ONCOMPLETED" << std::endl;
 	Debug::PrintHex(buf.begin(), buf.end());
 	if(pk.header.deflate)
 	{

@@ -35,6 +35,8 @@ namespace G2
 		const Type QKA = 	StaticName::Encoder<'Q', 'K', 'A'>::result;
 		const Type PI = 	StaticName::Encoder<'P', 'I'>::result;
 		const Type UDP = 	StaticName::Encoder<'U', 'D', 'P'>::result;
+		const Type RELAY = 	StaticName::Encoder<'R', 'E', 'L', 'A', 'Y'>::result;
+		const Type PO = 	StaticName::Encoder<'P', 'O'>::result;
 	}
 }
 

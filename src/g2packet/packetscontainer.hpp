@@ -20,6 +20,7 @@
 #define PACKETSCONTAINER_HPP
 
 #include <list>
+#include "packettype.hpp"
 
 namespace G2
 {
@@ -28,6 +29,7 @@ namespace G2
 	{
 		public:
 		iterator add(const Packet& pk);
+		bool contains(PacketType::Type type) const;
 	};
 }
 

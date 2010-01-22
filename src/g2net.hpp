@@ -55,6 +55,7 @@ public:
 	void OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
 	Net::Endpoint RandomHub() const;
+	void DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -95,7 +96,7 @@ private:
 	NodeInfo selfInfo_;
 	Transceiver* pTransceiver_;
 	Handlers handlers_;
-	int extcount;
+	int extcount_;
 	Time::Period periodConnType_;
 };
 
