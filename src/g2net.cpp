@@ -29,6 +29,7 @@
 #include "transceiver.hpp"
 #include <boost/bind/apply.hpp>
 #include <iostream>
+#include "misc.hpp"
 
 extern Verbose verb;
 extern Settings settings;
@@ -89,6 +90,7 @@ void G2Net::OnTimer()
 	{
 		G2::Packet pi(G2::PacketType::PI);
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
+		uint32 ip = selfInfo_.endpoint.ip.value;
 		i->payload.write_pod(selfInfo_.endpoint.ip.value);
 		i->payload.write_pod(settings.net.listenPort);
 		std::cout << "PINGING" << std::endl;
@@ -131,6 +133,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net
 			break;
 		}
 	}
+	assert(packet.type != G2::PacketType::PO);
 }
 
 

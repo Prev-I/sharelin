@@ -28,6 +28,7 @@
 #include "webuiserver.hpp"
 #include "g2net.hpp"
 #include "g2search.hpp"
+#include "net.hpp"
 
 Settings settings;
 Verbose verb;

@@ -34,7 +34,8 @@ bool Net::IpAddress::FromString(const std::string& sip)
         uint a, b, c, d;
         if((s >> a >> b >> c >> d) && a <= 255 && b <= 255 && c <= 255 && d <= 255)
 	{
-                value = (a << 24) | (b << 16) | (c << 8) | d; 
+                value = (d << 24) | (c << 16) | (b << 8) | a; 
+		assert(ToString() == sip);
 		return true;
 	}
 
@@ -44,8 +45,13 @@ bool Net::IpAddress::FromString(const std::string& sip)
 std::string Net::IpAddress::ToString() const
 {
         std::stringstream s;
-	s << (value >> 24) << "." << ((value & 0x00FF0000) >> 16) << "." << ((value & 0x0000FF00) >> 8) << "." << (value & 0x000000FF);
+	s << (value & 0x000000FF) << "." << ((value & 0x0000FF00) >> 8) << "." << ((value & 0x00FF0000) >> 16) << "." << (value >> 24);
         return s.str();
+}
+
+uint32 Net::IpAddress::Reversed() const
+{
+	return ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
 bool Net::Endpoint::FromString(const std::string& ep)

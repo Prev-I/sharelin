@@ -39,6 +39,7 @@ struct IpAddress
 
 	bool FromString(const std::string& s);
 	std::string ToString() const;
+	uint32 Reversed() const;
 
 	uint32 value;
 };

@@ -23,4 +23,18 @@
 #include <string>
 
 
+		template <typename T> void ReversePod(T& n)
+		{
+			T x = n & 0XFF;
+			n >>= 8;
+
+			while(n)
+			{
+				x <<= 8;
+				x += n & 0xFF;
+				n >>= 8;
+			}
+			n = x;
+		}
+
 #endif //MISC_HPP

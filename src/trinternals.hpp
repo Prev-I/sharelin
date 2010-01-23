@@ -60,8 +60,8 @@ struct Header
 		if(acknowledge) *i |= 0x02;
 		i++;
 
-		*i++ = id & 0xFF;
 		*i++ = (id >> 8) & 0xFF;
+		*i++ = id & 0xFF;
 
 		*i++ = partNumber;
 		*i++ = totalParts;
@@ -79,8 +79,8 @@ struct Header
 		acknowledge = *i & 0x2;
 		++i;
 
-		id = *i++;
-		id += *i++ << 8;
+		id = *i++ << 8;
+		id += *i++;
 
 		partNumber = *i++;
 		totalParts = *i++;

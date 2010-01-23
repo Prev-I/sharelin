@@ -48,7 +48,7 @@ G2Node::G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e):
 	myInfo_.endpoint = e;
 	verb.dev << "Connecting to " << e.ToString() << verb.flush;
 	ba::ip::address_v4 ip(e.ip.value);
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.value), e.port);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
 	periodLNI_.SetMinutes(1, Time::DONT_WAIT);
@@ -116,6 +116,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 		dispatchQueue_.pop();
 		if(!dispatchQueue_.empty())
 			SendPackets();
+		std::cout << "=)" << std::endl;
 	}
 	else
 		DetachMe();

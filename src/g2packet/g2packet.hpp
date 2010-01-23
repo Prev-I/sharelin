@@ -106,6 +106,7 @@ namespace G2
 		template <typename Container>
 		void Pack(Container& pk)
 		{
+			pk.clear();
 			SizeCache cache;
 			const std::size_t size = BuildSizeCache(cache);
 			pk.reserve(size);
