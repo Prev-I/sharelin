@@ -90,11 +90,10 @@ void G2Net::OnTimer()
 	{
 		G2::Packet pi(G2::PacketType::PI);
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
-		uint32 ip = selfInfo_.endpoint.ip.value;
 		i->payload.write_pod(selfInfo_.endpoint.ip.value);
 		i->payload.write_pod(settings.net.listenPort);
 		std::cout << "PINGING" << std::endl;
-		if(extcount_ > 0) --extcount_;
+		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
 		Dispatch(pi);
 	}
 
@@ -128,14 +127,23 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net
 
 			if(packet.packets.contains(G2::PacketType::RELAY) && 
 					proto == Net::Protocol::UDP && extcount_ < 100) 
-				if(++extcount_ == 1) 
+			{
+				if(extcount_ == 0) 
 					verb.adv << "Yoopy! I'm not firewalled." << verb.flush;
+				extcount_ += 2; //each UDP PO increases rating by 2
+			}
 			break;
 		}
 	}
-	assert(packet.type != G2::PacketType::PO);
 }
 
+void G2Net::Send(const G2::Packet& packet, Net::Endpoint endpoint, Net::Protocol::Type proto)
+{
+	if(proto == Net::Protocol::UDP)
+		pTransceiver_->Send(packet, endpoint);
+	else if(hubs_.find(endpoint) != hubs_.end())
+		hubs_[endpoint]->Send(packet);
+}
 
 void G2Net::ConnectMoreHubs()
 {

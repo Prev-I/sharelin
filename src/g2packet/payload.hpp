@@ -28,7 +28,7 @@ namespace G2
 {
 	class Payload: public std::vector <char>
 	{
-		template <typename T> void ReversePod(T& n)
+		/*template <typename T> void ReversePod(T& n)
 		{
 			T x = n & 0XFF;
 			n >>= 8;
@@ -41,7 +41,7 @@ namespace G2
 			}
 			n = x;
 		}
-
+		*/
 		public:
 		
 		class Error: public std::runtime_error
@@ -63,7 +63,6 @@ namespace G2
 		{
 			BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
 			read(reinterpret_cast<char*>(&val), sizeof(T), offset);
-		//	ReversePod(val);
 		}
 
 		template <typename T> 
@@ -76,7 +75,6 @@ namespace G2
 		void write_pod(T pod)
 		{
 			BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
-		//	ReversePod(pod);
 			const char* p = (char*)(&pod);
 			write(p, p + sizeof(pod));
 		}

@@ -43,8 +43,7 @@ void Udp::DepartureCache::Put(Udp::Header header, Net::Endpoint endpoint)
 void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, bool acknowledge)
 {
 	Buffer buf;
-	//packet.Pack(buf);
-	assert(!"do the packing here");
+	packet.Pack(buf);
 
 	Header hd;
 	hd.deflate = false;
@@ -64,6 +63,7 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, 
 	hd.acknowledge = acknowledge;
 	hd.id = rand() & 0xFFFF;
 	hd.totalParts = buf.size() / PAYLOAD_SIZE + (buf.size() % PAYLOAD_SIZE ? 1 : 0);
+	hd.partNumber = 0;
 	
 	for(uint i = 0; i < buf.size(); i += PAYLOAD_SIZE)
 	{

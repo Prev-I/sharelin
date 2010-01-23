@@ -56,6 +56,7 @@ public:
 	void Dispatch(const G2::Packet& packet);
 	Net::Endpoint RandomHub() const;
 	void DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
+	void Send(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -72,6 +73,7 @@ public:
 			*iOut++ = i->second;
 	}
 	NodeInfo SelfInfo();
+	bool IsDirect() { return extcount_; }
 
 	HubCache hubCache;
 	~G2Net();

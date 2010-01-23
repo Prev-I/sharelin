@@ -144,38 +144,28 @@ void G2Search::GatherRound()
 			if(keyKeeper_.Has(endpoint.ip)) continue;
 			--count;
 			std::cout << "SENDING QUERY: " << endpoint.ToString() << std::endl;
-			/*address4 addr_issued;
-			  106 			if(net_manager.IsDirect())
-				    107 			{
-					      108 				addr_issued = net_manager.SelfAddress();
-					        109 				G2Packet qkr(G2_PACKET_QKR);
-						  110 				G2Packet::iterator child = qkr.AddPacket(G2_PACKET_RNA);
-						    111 				child->Write32(addr_issued.ip);
-						      112 				child->Write16(addr_issued.port);
-						        113 				net_manager.UdpSend(qkr, query_hub);
-							  114 			}
-							    115 			else
-								      116 			{
-									        117 				if(net_manager.GetRandomHub(addr_issued))
-											  118 				{
-												    119 					G2Packet qkr(G2_PACKET_QKR);
-												      120 					G2Packet::iterator child = qkr.AddPacket(G2_PACKET_QNA);
-												        121 					child->Write32(query_hub.ip);
-													  122 					child->Write16(query_hub.port);
-													    123 					net_manager.Send(qkr, addr_issued);
-													      124 				}
-													        125 				else
-															  126 					return;
-														  127 			}
-
-														  */
-			//Send query
+			Net::Endpoint returnEndpoint;
+			G2::Packet qkr(G2::PacketType::QKR);
+			if(net_.IsDirect())
+			{
+				returnEndpoint = net_.SelfInfo().endpoint;
+				G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
+				i->payload.write_pod(returnEndpoint.ip.value);
+				i->payload.write_pod(returnEndpoint.port);
+				net_.Send(qkr, endpoint, Net::Protocol::UDP);
+			}
+			else
+			{
+				returnEndpoint = net_.RandomHub();
+				G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);
+				i->payload.write_pod(endpoint.ip.value);
+				i->payload.write_pod(endpoint.port);
+				net_.Send(qkr, returnEndpoint, Net::Protocol::TCP);
+			}
 		}
 	}
-	catch (KeyGather::Error&)
-	{
-		gatherActive_ = false;
-	}
+	catch (KeyGather::Error&) { gatherActive_ = false; }
+	catch (G2Net::Error&) { gatherActive_ = false; }
 }
 
 void G2Search::Attach(G2Search::SearcherPtr pSearcher)

@@ -28,6 +28,7 @@
 #include "payload.hpp"
 #include "packetscontainer.hpp"
 #include "packetheader.hpp"
+#include <assert.h>
 
 namespace G2
 {
@@ -104,7 +105,7 @@ namespace G2
 		}
 
 		template <typename Container>
-		void Pack(Container& pk)
+		void Pack(Container& pk) const
 		{
 			pk.clear();
 			SizeCache cache;

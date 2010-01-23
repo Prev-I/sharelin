@@ -31,6 +31,8 @@ namespace G2
 		iterator add(const Packet& pk);
 		bool contains(PacketType::Type type) const;
 	};
+
+	typedef PacketsContainer::iterator PacketIterator; 
 }
 
 #endif //PACKETSCONTAINER_HPP
