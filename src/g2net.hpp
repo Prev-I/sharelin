@@ -73,7 +73,7 @@ public:
 			*iOut++ = i->second;
 	}
 	NodeInfo SelfInfo();
-	bool IsDirect() { return extcount_; }
+	bool IsDirect();
 
 	HubCache hubCache;
 	~G2Net();

@@ -95,13 +95,13 @@ bool Udp::ArrivalCache::Get(G2::Packet& pk, Net::Endpoint& endpoint)
 void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 {
 	Buffer buf;
-	std::cout << "ONCOMPLETED" << std::endl;
-	Debug::PrintHex(pk.parts.begin()->begin(), pk.parts.begin()->end());
+	//std::cout << "ONCOMPLETED" << std::endl;
+	//Debug::PrintHex(pk.parts.begin()->begin(), pk.parts.begin()->end());
 
 	for(PartsContainer::const_iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
 		buf.insert(buf.end(), i->begin(), i->end());
 
-	Debug::PrintHex(buf.begin(), buf.end());
+	//Debug::PrintHex(buf.begin(), buf.end());
 	if(pk.header.deflate)
 	{
 		try
@@ -110,7 +110,7 @@ void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 		}
 		catch(ZLib::Error& e)
 		{
-			std::cerr << "UDP packet uncompress error: " << e.what() << std::endl;
+	//		std::cerr << "UDP packet uncompress error: " << e.what() << std::endl;
 			return;
 		}
 	}
@@ -122,7 +122,7 @@ void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 	}
 	catch(G2::Packet::Error&)
 	{
-		std::cerr << "UDP can't build incomming packet." << std::endl;
+	//	std::cerr << "UDP can't build incomming packet." << std::endl;
 		return;
 	}
 

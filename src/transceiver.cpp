@@ -41,7 +41,7 @@ Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
 {
-	std::cout << "TRANSCEIVER: got something" << std::endl;
+//	std::cout << "TRANSCEIVER: got something" << std::endl;
 	Udp::Header header;
 	Net::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
 
@@ -51,7 +51,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			departure_.Acknowlege(header.id, header.partNumber);
 		else 
 		{
-			std::cout << "TRANSCEIVER: got NOT ACK" << std::endl;
+//			std::cout << "TRANSCEIVER: got NOT ACK" << std::endl;
 			if(header.acknowledge)
 			{
 				Udp::Header ackHeader = header;
@@ -80,6 +80,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 void Transceiver::Send(const G2::Packet& packet, Net::Endpoint endpoint)
 {
+	std::cout << "TRANSC: sending: " << StaticName::ToString(packet.type) << std::endl;
 	departure_.Put(packet, endpoint);	
 }
 
@@ -100,7 +101,7 @@ void Transceiver::Dispatch()
 	if(size > 0)
 	{
 		sending_ = true;
-		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.ip.value), endpoint.port), 
+		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.ip.Reversed()), endpoint.port), 
 				boost::bind(&Transceiver::OnSent, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	}
 }

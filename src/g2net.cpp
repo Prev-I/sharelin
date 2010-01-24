@@ -134,6 +134,11 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net
 			}
 			break;
 		}
+		case G2::PacketType::QKA:
+		{
+			if(proto == Net::Protocol::UDP)
+			assert(!"qka");
+		}
 	}
 }
 
@@ -196,6 +201,12 @@ void G2Net::OnHub(Net::Endpoint endpoint)
 				i != connectors_.end(); ++i)
 			i->second->Close();
 	}
+}
+
+bool G2Net::IsDirect()
+{
+	return settings.net.directAble == Settings::YES || 
+		(settings.net.directAble == Settings::AUTO && extcount_);
 }
 
 void G2Net::OnAccept(NetClientPtr pClient, const bs::error_code& error)

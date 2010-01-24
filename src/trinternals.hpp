@@ -156,8 +156,8 @@ public:
 	template <typename T> 
 	void Put(T iBegin, T iEnd, Net::Endpoint endpoint)
 	{
-		std::cout << "ARRIVAL" << std::endl;
-		Debug::PrintHex(iBegin, iEnd);
+		//std::cout << "ARRIVAL" << std::endl;
+		//Debug::PrintHex(iBegin, iEnd);
 		Header header;
 
 		try
@@ -176,7 +176,7 @@ public:
 			return;
 		}
 
-		Debug::PrintHex(iBegin, iEnd);
+		//Debug::PrintHex(iBegin, iEnd);
 		Cache::iterator i = cache_.find(header.id);
 
 		if(i == cache_.end())
@@ -190,11 +190,11 @@ public:
 
 		if(i->second.parts.at(header.partNumber - 1).empty() && iBegin != iEnd)
 		{
-			std::cout << "ARRIVAL: ADDING PART" << std::endl;
+		//	std::cout << "ARRIVAL: ADDING PART" << std::endl;
 			i->second.parts.at(header.partNumber - 1).assign(iBegin, iEnd);
 			i->second.validParts++;
-			std::cout << i->second.validParts << " " << i->second.parts.size() << std::endl;
-			std::cout << int(header.partNumber - 1) << std::endl;
+		//	std::cout << i->second.validParts << " " << i->second.parts.size() << std::endl;
+		//	std::cout << int(header.partNumber - 1) << std::endl;
 			if(i->second.validParts == i->second.parts.size())
 			{
 				OnCompleted(i->second);

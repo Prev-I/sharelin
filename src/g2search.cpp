@@ -25,6 +25,7 @@
 #include <iostream>
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
+#include <assert.h>
 
 extern Verbose verb;
 
@@ -44,7 +45,34 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
 {
-	std::cout << "GOT QKA FROM " << endpoint.ToString() << std::endl;
+	uint32 qkey = 0;
+	Net::Endpoint issued;
+	for(G2::PacketConstIterator i = qka.packets.begin(); i != qka.packets.end(); ++i)
+	{
+		switch(i->type)
+		{
+			case G2::PacketType::QK: i->payload.read_pod(qkey); break;
+			case G2::PacketType::QNA:
+			{
+				 i->payload.read_pod(issued.ip.value);
+				 if(i->payload.size() == 6)
+					 i->payload.read_pod(issued.port, 4);
+				 else
+				 {
+					 try
+					 {
+						 issued = keyGather_.Retrieve(issued.ip);
+					 }
+					 catch(KeyGather::Error&)
+					 {
+						 return;
+					 }
+				 }
+				 break;
+			}
+		}
+	}
+	keyKeeper_.AddKey(issued, qkey);
 }
 
 void G2Search::OnTimer()
@@ -148,6 +176,7 @@ void G2Search::GatherRound()
 			G2::Packet qkr(G2::PacketType::QKR);
 			if(net_.IsDirect())
 			{
+				std::cout << "SENDING QKR via UDP" << std::endl;
 				returnEndpoint = net_.SelfInfo().endpoint;
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
 				i->payload.write_pod(returnEndpoint.ip.value);

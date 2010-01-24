@@ -57,6 +57,8 @@ struct Settings
 	typedef std::map<Net::IpAddress, Net::IpAddress> IpRanges;
 	typedef std::vector<std::string> SharedFolders;
 
+	enum {YES, NO, AUTO};
+
 	struct 
 	{
 		std::string userName;

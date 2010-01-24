@@ -50,7 +50,7 @@ Settings::Settings()
 	net.pollMin =			40;
 	net.pollMax = 		120;
 	net.uploadsPerHost =	2;
-	net.directAble	=	0;
+	net.directAble	=	AUTO;
 	net.qkeyPeriod = 		60 * 60;
 
 	webui.port =		0; //off if 0
@@ -82,7 +82,16 @@ void Settings::Save()
 	f << Option::maxUploads << " = " << net.maxUploads << std::endl;
 	f << Option::maxDownloads << " = " << net.maxDownloads << std::endl;
 	f << Option::maxFiles << " = " << net.maxFiles << std::endl;
-	f << Option::directAble << " = " << net.directAble << std::endl;
+
+	f << Option::directAble << " = ";
+       	switch(net.directAble)
+	{
+		case YES: f << "yes"; break;
+		case NO: f << "no"; break;
+		case AUTO: f << "auto"; break;
+	}
+	f << std::endl;
+
 	f << Option::hashRate << " = " << share.hashRate << std::endl;
 	f << Option::complete << " = " << general.complete << std::endl;
 	f << Option::incomplete << " = " << general.incomplete << std::endl;
@@ -124,7 +133,12 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::maxUploads)) net.maxUploads = lexical_cast<uint>(value);
 	else if(iequals(name, Option::maxDownloads)) net.maxDownloads = lexical_cast<uint>(value);
 	else if(iequals(name, Option::maxFiles)) net.maxFiles = lexical_cast<uint>(value);
-	else if(iequals(name, Option::directAble)) net.directAble = lexical_cast<uint>(value);
+	else if(iequals(name, Option::directAble))
+	{
+		if(boost::iequals(value, "yes")) net.directAble = YES;
+		if(boost::iequals(value, "no")) net.directAble = NO;
+		else net.directAble = AUTO;
+	}
 	else if(iequals(name, Option::uploadsPerHost)) net.uploadsPerHost = lexical_cast<uint>(value);
 	else if(iequals(name, Option::statisticsFile)) general.statisticsFile = value;
 	else if(iequals(name, Option::complete)) 

@@ -33,6 +33,7 @@ namespace G2
 	};
 
 	typedef PacketsContainer::iterator PacketIterator; 
+	typedef PacketsContainer::const_iterator PacketConstIterator; 
 }
 
 #endif //PACKETSCONTAINER_HPP
