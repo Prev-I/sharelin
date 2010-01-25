@@ -54,6 +54,11 @@ uint32 Net::IpAddress::Reversed() const
 	return ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
+void Net::IpAddress::Reverse()
+{
+	value = ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
+}
+
 bool Net::Endpoint::FromString(const std::string& ep)
 {
 	std::string tmpStr(ep);

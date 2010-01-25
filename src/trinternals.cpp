@@ -44,6 +44,7 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, 
 {
 	Buffer buf;
 	packet.Pack(buf);
+	std::cout << "Departure: " << StaticName::ToString(packet.type) << std::endl;
 
 	Header hd;
 	hd.deflate = false;
@@ -69,8 +70,8 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, 
 	{
 		Packet pk;
 		pk.header = hd;
+		pk.header.partNumber++;
 		pk.endpoint = endpoint;
-		hd.partNumber++;
 		pk.payload.assign(buf.begin() + i, 
 				buf.begin() + (buf.size() - i > PAYLOAD_SIZE ? PAYLOAD_SIZE : buf.size() - i));
 

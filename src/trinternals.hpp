@@ -113,7 +113,6 @@ public:
 
 			size = HEADER_SIZE + i->payload.size();
 			iBytes = i->header.Pack(iBytes);
-			++iBytes;
 			std::copy(i->payload.begin(), i->payload.end(), iBytes);
 			endpoint = i->endpoint;
 

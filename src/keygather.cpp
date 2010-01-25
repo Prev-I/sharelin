@@ -18,13 +18,13 @@
 
 #include "keygather.hpp"
 
-Net::Endpoint KeyGather::Retrieve(Net::IpAddress ip)
+KeyGather::Hub KeyGather::Retrieve(Net::IpAddress ip)
 {
 	Cache::iterator i = cache_.find(ip);
 	if(i == cache_.end()) throw Error("No hub");
-	Net::Endpoint ep = i->second;
+	Hub hub = i->second;
 	cache_.erase(i);
-	return ep;
+	return hub;
 }
 
 void KeyGather::Add(Net::Endpoint ep)
@@ -33,17 +33,19 @@ void KeyGather::Add(Net::Endpoint ep)
 		hubs_.push_back(ep);
 }
 
-Net::Endpoint KeyGather::GetToQuery()
+void KeyGather::Requested(Net::Endpoint endpoint, Net::Endpoint returnEndpoint)
+{
+	cache_[endpoint.ip] = Hub(endpoint, returnEndpoint);
+}
+
+Net::Endpoint KeyGather::Front()
 {
 	while(!hubs_.empty() && cache_.find(hubs_.front().ip) != cache_.end())
 		hubs_.pop_front();
 
 	if(hubs_.empty()) throw Error("No hubs");
 
-	Net::Endpoint ep = hubs_.front();
-	cache_[ep.ip] = ep;
-	hubs_.pop_front();
-	return ep;
+	return hubs_.front();
 }
 
 void KeyGather::Clear()

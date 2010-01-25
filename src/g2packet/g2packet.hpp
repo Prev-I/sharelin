@@ -42,16 +42,16 @@ namespace G2
 			Error(const std::string& e): std::runtime_error(e) {}
 		};
 
-
-		PacketsContainer packets;
-		Payload payload;
-		PacketType::Type type;
-
 		Packet();
 		Packet(const Packet& pk);
 		Packet(PacketType::Type t);
+		Packet(PacketType::Type t, const Payload& pl): type(t), payload(pl) {}
 		Packet(PacketType::Type type, const char* p, std::size_t size);
 		Packet& operator=(const Packet& pk);
+
+		PacketsContainer packets;
+		PacketType::Type type;
+		Payload payload;
 	
 		void Clear();
 		void Print(int depth = 0) const;

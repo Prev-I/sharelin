@@ -60,7 +60,7 @@ HubWithKey& KeyKeeper::Top()
 	return hubs_.front();
 }
 
-void KeyKeeper::AddKey(Net::Endpoint endpoint, uint32 key)
+void KeyKeeper::AddKey(Net::Endpoint endpoint, Net::Endpoint returnEndpoint, uint32 key)
 {
 	if(!Has(endpoint.ip))
 	{
@@ -68,6 +68,7 @@ void KeyKeeper::AddKey(Net::Endpoint endpoint, uint32 key)
 		hub.timestamp = Time::Now();
 		hub.key = key;
 		hub.endpoint = endpoint;
+		hub.returnEndpoint = returnEndpoint;
 		hubs_.push_back(hub);
 		cache_.insert(endpoint.ip);
 	}

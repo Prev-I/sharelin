@@ -93,7 +93,6 @@ void G2Node::OnGreetingSent(const bs::error_code& err)
 
 void G2Node::Send(const G2::Packet& packet)
 {
-	std::cout << "Want to send: " << StaticName::ToString(packet.type) << std::endl;
 	dispatchQueue_.push(packet);
 	if(packetBuf_.empty())
 		SendPackets();
@@ -103,7 +102,6 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	dispatchQueue_.front().Pack(packetBuf_);
-	std::cout << "Dispatching " << StaticName::ToString(dispatchQueue_.front().type) << std::endl;
 	Debug::PrintHex(packetBuf_.begin(), packetBuf_.end());
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
 }
@@ -116,7 +114,6 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 		dispatchQueue_.pop();
 		if(!dispatchQueue_.empty())
 			SendPackets();
-		std::cout << "=)" << std::endl;
 	}
 	else
 		DetachMe();

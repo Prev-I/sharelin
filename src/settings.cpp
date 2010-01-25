@@ -24,6 +24,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "env.hpp"
+#include <iostream>
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -136,7 +137,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::directAble))
 	{
 		if(boost::iequals(value, "yes")) net.directAble = YES;
-		if(boost::iequals(value, "no")) net.directAble = NO;
+		else if(boost::iequals(value, "no")) net.directAble = NO;
 		else net.directAble = AUTO;
 	}
 	else if(iequals(name, Option::uploadsPerHost)) net.uploadsPerHost = lexical_cast<uint>(value);

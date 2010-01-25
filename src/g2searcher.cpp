@@ -17,8 +17,41 @@
 */
 
 #include "g2searcher.hpp"
+#include "g2packet.hpp"
 
 bool G2Searcher::Searched(Net::IpAddress ip)
 {
-	return true;
+	HubsType::const_iterator i = searchedHubs.find(ip);
+	return i != searchedHubs.end() && Time::Since(i->second) < 60 * 60;
 }
+
+void G2Searcher::AddSearched(Net::IpAddress ip)
+{
+	assert(!Searched(ip));
+	searchedHubs[ip] = Time::Now();
+}
+
+void G2Searcher::BuildQuery(G2::Packet& q2)
+{
+	q2.payload.write(guid.bytes, guid.bytes + GUID::size);
+	if(criteria.min || criteria.max)
+	{
+		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
+		i->payload.write_pod(criteria.min);
+		i->payload.write_pod(criteria.max);
+	}
+
+	if(!criteria.dn.empty())
+		q2.packets.add(G2::Packet(G2::PacketType::DN, G2::Payload(criteria.dn.begin(), criteria.dn.end())));
+
+}
+
+void G2Searcher::BuildQuery(G2::Packet& q2, Net::Endpoint endpoint, uint32 qkey)
+{
+	BuildQuery(q2);
+	G2::PacketIterator i = q2.packets.add(G2::PacketType::UDP);
+	i->payload.write_pod(endpoint.ip.value);
+	i->payload.write_pod(endpoint.port);
+	i->payload.write_pod(qkey);
+}
+

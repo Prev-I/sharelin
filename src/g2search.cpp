@@ -46,22 +46,22 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
 {
 	uint32 qkey = 0;
-	Net::Endpoint issued;
+	Net::Endpoint returnEndpoint = net_.SelfInfo().endpoint;
 	for(G2::PacketConstIterator i = qka.packets.begin(); i != qka.packets.end(); ++i)
 	{
 		switch(i->type)
 		{
 			case G2::PacketType::QK: i->payload.read_pod(qkey); break;
-			case G2::PacketType::QNA:
+		/*	case G2::PacketType::QNA:
 			{
-				 i->payload.read_pod(issued.ip.value);
+				 i->payload.read_pod(endpoint.ip.value);
 				 if(i->payload.size() == 6)
-					 i->payload.read_pod(issued.port, 4);
+					 i->payload.read_pod(endpoint.port, 4);
 				 else
 				 {
 					 try
 					 {
-						 issued = keyGather_.Retrieve(issued.ip);
+						 endpoint = keyGather_.Retrieve(endpoint.ip);
 					 }
 					 catch(KeyGather::Error&)
 					 {
@@ -70,9 +70,10 @@ void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protoco
 				 }
 				 break;
 			}
+			*/
 		}
 	}
-	keyKeeper_.AddKey(issued, qkey);
+	keyKeeper_.AddKey(endpoint, returnEndpoint, qkey);
 }
 
 void G2Search::OnTimer()
@@ -144,9 +145,13 @@ void G2Search::SearchRound()
 			HubWithKey hub = keyKeeper_.Top();
 			if(!pSearcher->Searched(hub.endpoint.ip))
 			{
-				std::cout << "SEARCHING HUB" << std::endl;
-				//Do search on hub
+				std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
 				--rate;
+				G2::Packet packet;
+				pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
+				net_.Send(packet, hub.endpoint, Net::Protocol::UDP);
+				pSearcher->AddSearched(hub.endpoint.ip);
+
 			}
 			keyKeeper_.Move();
 		}
@@ -163,34 +168,38 @@ void G2Search::SearchRound()
 void G2Search::GatherRound()
 {
 	int count = 3;
-	std::cout << "Gather" << std::endl;
 	try
 	{
 		while(count > 0)
 		{
-			Net::Endpoint endpoint = keyGather_.GetToQuery();
-			if(keyKeeper_.Has(endpoint.ip)) continue;
+			while(keyKeeper_.Has(keyGather_.Front().ip))
+				keyGather_.PopFront();
+
+			Net::Endpoint endpoint = keyGather_.Front();
 			--count;
-			std::cout << "SENDING QUERY: " << endpoint.ToString() << std::endl;
 			Net::Endpoint returnEndpoint;
 			G2::Packet qkr(G2::PacketType::QKR);
 			if(net_.IsDirect())
 			{
-				std::cout << "SENDING QKR via UDP" << std::endl;
 				returnEndpoint = net_.SelfInfo().endpoint;
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
 				i->payload.write_pod(returnEndpoint.ip.value);
 				i->payload.write_pod(returnEndpoint.port);
+				std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
 				net_.Send(qkr, endpoint, Net::Protocol::UDP);
 			}
 			else
 			{
-				returnEndpoint = net_.RandomHub();
+				std::cout << "FIREWALLED SEARCH not supported" << std::endl;
+				return;
+				/*returnEndpoint = net_.RandomHub();
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);
 				i->payload.write_pod(endpoint.ip.value);
 				i->payload.write_pod(endpoint.port);
 				net_.Send(qkr, returnEndpoint, Net::Protocol::TCP);
+				*/
 			}
+			keyGather_.Requested(endpoint, returnEndpoint);
 		}
 	}
 	catch (KeyGather::Error&) { gatherActive_ = false; }

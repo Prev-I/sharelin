@@ -39,7 +39,7 @@ public:
 	bool Has(Net::IpAddress ip) const;
 	void Move();
 	void Remove(Net::IpAddress ip);
-	void AddKey(Net::Endpoint endpoint, uint32 key);
+	void AddKey(Net::Endpoint endpoint, Net::Endpoint returnEndpoint, uint32 key);
 	HubWithKey& Top();
 	
 private:

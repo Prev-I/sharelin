@@ -21,13 +21,14 @@
 
 #include <vector>
 #include "types.hpp"
-#include <set>
+#include <map>
 #include "g2types.hpp"
 #include <string>
 #include "media.hpp"
 #include "net.hpp"
+#include "time.hpp"
 
-class G2Packet;
+namespace G2 { class Packet; }
 
 struct SearchResult
 {
@@ -36,12 +37,17 @@ struct SearchResult
 class G2Searcher
 {
 public:
-	void OnHit(const G2Packet& pk);
+	void OnHit(const G2::Packet& pk);
 	bool Searched(Net::IpAddress ip);
+	void AddSearched(Net::IpAddress ip);
+	void BuildQuery(G2::Packet& packet, Net::Endpoint endpoint, uint32 qkey);
+	void BuildQuery(G2::Packet& packet);
 
 	typedef std::vector<SearchResult> ResultsType;
+	typedef std::map<Net::IpAddress, std::time_t> HubsType;
 
 	enum SearchType {USER, SYSTEM} type;
+	HubsType searchedHubs;
 	SearchCriteria criteria;
 	uint8 rate;
 	GUID guid;

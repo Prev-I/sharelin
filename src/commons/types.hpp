@@ -48,7 +48,9 @@ struct GUID
 	bool empty() const; 
 	operator bool() const;
 
-	char bytes[16];
+	enum {size = 16};
+
+	char bytes[size];
 };
 
 #endif //TYPES_HPP

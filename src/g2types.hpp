@@ -36,6 +36,7 @@ struct HubWithKey
 {
 	HubWithKey(): key(0), timestamp(0), query(0) {}
 	Net::Endpoint endpoint;
+	Net::Endpoint returnEndpoint;
 	uint32 key;
 	std::time_t timestamp;
 	std::time_t query;

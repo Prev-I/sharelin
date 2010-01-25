@@ -41,6 +41,8 @@ namespace G2
 		const Type QNA = 	StaticName::Encoder<'Q', 'N', 'A'>::result;
 		const Type RNA = 	StaticName::Encoder<'R', 'N', 'A'>::result;
 		const Type QK = 	StaticName::Encoder<'Q', 'K'>::result;
+		const Type DN = 	StaticName::Encoder<'D', 'N'>::result;
+		const Type SZR = 	StaticName::Encoder<'S', 'Z', 'R'>::result;
 	}
 }
 

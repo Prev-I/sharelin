@@ -44,6 +44,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 //	std::cout << "TRANSCEIVER: got something" << std::endl;
 	Udp::Header header;
 	Net::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
+	endpoint.ip.Reverse();
 
 	if(!err && bytesReceived >= Udp::HEADER_SIZE && header.Unpack(receiveBuffer_))
 	{
@@ -80,7 +81,6 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 void Transceiver::Send(const G2::Packet& packet, Net::Endpoint endpoint)
 {
-	std::cout << "TRANSC: sending: " << StaticName::ToString(packet.type) << std::endl;
 	departure_.Put(packet, endpoint);	
 }
 

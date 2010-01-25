@@ -33,14 +33,24 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	Net::Endpoint Retrieve(Net::IpAddress ip);
+	struct Hub
+	{
+		Hub() {}
+		Hub(Net::Endpoint ep, Net::Endpoint rep): endpoint(ep), returnEndpoint(rep) {}
+		Net::Endpoint endpoint;
+		Net::Endpoint returnEndpoint;
+	};
+
+	Hub Retrieve(Net::IpAddress ip);
+	Net::Endpoint Front();
+	void PopFront() { hubs_.pop_front(); }
+	void Requested(Net::Endpoint endpoint, Net::Endpoint returnEndpoint);
 	void Add(Net::Endpoint ep);
-	Net::Endpoint GetToQuery();
 	void Clear();
 	std::size_t CountHubs() const;
 
 private:
-	typedef std::map <Net::IpAddress, Net::Endpoint> Cache;
+	typedef std::map <Net::IpAddress, Hub> Cache;
 	typedef std::list <Net::Endpoint> HubsType;
 
 	Cache cache_;

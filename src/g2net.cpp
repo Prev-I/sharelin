@@ -54,7 +54,7 @@ G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
 	selfInfo_.guid.Generate();
 	selfInfo_.vendor = Ident::vid;
 	//myConnection_ = UNKNOWN;
-	periodConnType_.SetSeconds(15);
+	periodConnType_.SetSeconds(60);
 }
 
 G2Net::~G2Net()
@@ -92,7 +92,6 @@ void G2Net::OnTimer()
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
 		i->payload.write_pod(selfInfo_.endpoint.ip.value);
 		i->payload.write_pod(settings.net.listenPort);
-		std::cout << "PINGING" << std::endl;
 		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
 		Dispatch(pi);
 	}
@@ -109,6 +108,7 @@ void G2Net::Dispatch(const G2::Packet& packet)
 
 void G2Net::OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
 {
+	std::cout << "GOT " << (proto == Net::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(packet.type);
 	if(i != handlers_.end())
@@ -118,7 +118,6 @@ void G2Net::OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::
 
 void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
 {
-	std::cout << "GOT " << (proto == Net::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
 	switch(packet.type)
 	{
 		case G2::PacketType::PO:
@@ -136,8 +135,8 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net
 		}
 		case G2::PacketType::QKA:
 		{
-			if(proto == Net::Protocol::UDP)
-			assert(!"qka");
+			//if(proto == Net::Protocol::UDP)
+			//assert(!"qka");
 		}
 	}
 }

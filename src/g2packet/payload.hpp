@@ -50,6 +50,11 @@ namespace G2
 			Error(): std::runtime_error("Bad range requested") {};
 		};
 
+		Payload() {}
+
+		template <typename T>
+		Payload(T iBegin, T iEnd): std::vector<char>(iBegin, iEnd) {}
+
 		template <typename T> 
 		void read(T iter, std::size_t nBytes, std::size_t offset = 0) const
 		{
