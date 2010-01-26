@@ -68,6 +68,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 						pSearcher->criteria.extensions.insert(ext);
 				}
 				pSearcher->type = G2Searcher::USER;
+				pSearcher->rate = 3;
 				uiport_.g2search.Attach(pSearcher);
 			}
 			DoSearch(content);

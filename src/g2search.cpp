@@ -88,28 +88,18 @@ void G2Search::OnTimer()
 
 void G2Search::ManageRounds()
 {
-	if(searchActive_) SearchRound();
-	else if (Time::Since(searchStarted_) > 60)
+	SearchRound();
+	if (Time::Since(searchStarted_) > 60)
 	{
-		bool searchNeeded = false;
+		std::vector<SearcherPtr> tmpPending;
+		tmpPending.reserve(searchers_.size());
+
 		for(SearchersType::iterator i = searchers_.begin(); 
 				i != searchers_.end(); ++i)
-			if(i->second->rate)
-			{
-				searchNeeded = true;
-				break;
-			}
-		if(searchNeeded) 
-		{
-			verb.adv << "Starting new search round" << verb.flush;
-			pending_.clear();
-			for(SearchersType::iterator i = searchers_.begin(); 
-					i != searchers_.end(); ++i)
-				pending_.push_back(i->second);
-			std::random_shuffle(pending_.begin(), pending_.end());
-			searchStarted_ = Time::Now();
-			searchActive_ = true;
-		}
+			tmpPending.push_back(i->second);
+		std::random_shuffle(tmpPending.begin(), tmpPending.end());
+		pending_.assign(tmpPending.begin(), tmpPending.end());
+		searchStarted_ = Time::Now();
 	}
 
 	if(gatherActive_) GatherRound();
@@ -129,12 +119,16 @@ void G2Search::ManageRounds()
 void G2Search::SearchRound()
 {
 	while(!pending_.empty() && pending_.front()->rate == 0)
-		pending_.erase(pending_.begin());
+	{
+		pending_.push_back(pending_.front());
+		pending_.pop_front();
+	}
 
 	if(pending_.empty()) return;
 
 	SearcherPtr pSearcher = pending_.front();
-	pending_.erase(pending_.begin());
+	pending_.push_back(pending_.front());
+	pending_.pop_front();
 
 	int rate = pSearcher->rate;
 	int attempts = rate * 3;
@@ -157,12 +151,10 @@ void G2Search::SearchRound()
 		}
 		catch(KeyKeeper::Error& )
 		{
-			searchActive_ = false;
 			break;
 		}
 		--attempts;
 	}
-	if(attempts == 0) searchActive_ = false;
 }
 
 void G2Search::GatherRound()

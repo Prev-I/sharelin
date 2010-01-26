@@ -62,7 +62,7 @@ public:
 	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
 
 private:
-	typedef std::vector<SearcherPtr> PendingSearchers;
+	typedef std::list<SearcherPtr> PendingSearchers;
 
 	void SearchRound();
 	void GatherRound();

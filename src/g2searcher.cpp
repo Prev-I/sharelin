@@ -33,6 +33,7 @@ void G2Searcher::AddSearched(Net::IpAddress ip)
 
 void G2Searcher::BuildQuery(G2::Packet& q2)
 {
+	q2.type = G2::PacketType::Q2;
 	q2.payload.write(guid.bytes, guid.bytes + GUID::size);
 	if(criteria.min || criteria.max)
 	{
