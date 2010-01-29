@@ -16,12 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef HEX_HPP
-#define HEX_HPP
+#ifndef BINCODEHEX_HPP
+#define BINCODEHEX_HPP
 
-#include "bincode.hpp"
+#include "common.hpp"
 
 namespace BinCode {
+
+namespace Hex {
 
 typedef unsigned char byte;
 
@@ -49,51 +51,55 @@ inline byte HexByte(char c)
 	}
 }
 
-class Hex
+class Encoder
 {
 public:
-	Hex(): empty(true), last(0) {}
-
 	template <typename IteratorOut>
-	void FinishEncode(IteratorOut out)
+	void Finish(IteratorOut out) {}
+	
+	template <typename IteratorOut>
+	void Process(char c, IteratorOut out)
 	{
+		static const char* digits = "0123456789abcdef";
+		*out++ = digits[(c & 0xF0) >> 4];
+		*out++ = digits[c & 0x0F];
 	}
+};	
+
+class Decoder
+{
+public:
+	Decoder(): empty_(true), last_(0) {}
 
 	template <typename IteratorOut>
-	void FinishDecode(IteratorOut out)
+	void Finish(IteratorOut out)
 	{
-		if(!empty)
+		if(!empty_)
 			throw Error("Bad hex string size");
 	}
 
 	template <typename IteratorOut>
-	void Encode(char c, IteratorOut out)
+	void Process(char c, IteratorOut out)
 	{
-		const char digits[] = "0123456789abcdef";
-		*out++ = digits[(c & 0xF0) >> 4];
-		*out++ = digits[c & 0x0F];
-	}
-
-	template <typename IteratorOut>
-	void Decode(char c, IteratorOut out)
-	{
-		if(!empty)	
+		if(!empty_)	
 		{
-			const byte b1 = HexByte(last);
+			const byte b1 = HexByte(last_);
 			const byte b2 = HexByte(c);
 			*out++ = (b1 << 4) | b2;
 		}
 
-		last = c;
-		empty = !empty;
+		last_ = c;
+		empty_ = !empty_;
 	}
 
 private:
-	bool empty;
-	char last;
+	bool empty_;
+	char last_;
 };
+
+} //namespace Hex
 
 } //namespace BinCode
 
-#endif //HEX_HPP
+#endif //BINCODEHEX_HPP
 

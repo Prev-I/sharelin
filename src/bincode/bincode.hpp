@@ -19,32 +19,19 @@
 #ifndef BINCODE_HPP
 #define BINCODE_HPP
 
-#include <stdexcept>
+#include "common.hpp"
+#include "base32.hpp"
+#include "hex.hpp"
 
 namespace BinCode {
 
-class Error: public std::runtime_error
-{
-public:
-	Error(const std::string& err): std::runtime_error(err) {}
-};
-
 template <class Coder, typename IteratorIn, typename IteratorOut>
-void Encode(IteratorIn begin, IteratorIn end, IteratorOut out)
+void Convert(IteratorIn begin, IteratorIn end, IteratorOut out)
 {
 	Coder c;
 	for(IteratorIn i = begin; i != end; ++i)
-		c.Encode(*i, out++);
-	c.FinishEncode(out);
-}
-
-template <class Coder, typename IteratorIn, typename IteratorOut>
-void Decode(IteratorIn begin, IteratorIn end, IteratorOut out)
-{
-	Coder c;
-	for(IteratorIn i = begin; i != end; ++i)
-		c.Decode(*i, out++);
-	c.FinishDecode(out);
+		c.Process(*i, out++);
+	c.Finish(out);
 }
 
 } //namespace BinCode 
