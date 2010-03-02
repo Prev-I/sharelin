@@ -11,101 +11,123 @@ template
 <
 	class HashType,
 	int hash_size, 
-	class CodingPolicy
+	class Converter
 > 
 class Hash 
 {
 public:
-	template <class HT, int h_s, class CodingPolicy> 	
-	friend bool operator==(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
+	template <class HT, int h_s, class Converter> 	
+	friend bool operator==(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
 	
-	template <class HT, int h_s, class CodingPolicy> 	
-	friend bool operator!=(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
+	template <class HT, int h_s, class Converter> 	
+	friend bool operator!=(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
 	
-	template <class HT, int h_s, class CodingPolicy> 	
-	friend bool operator<(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
+	template <class HT, int h_s, class Converter> 	
+	friend bool operator<(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
 
 	typedef char* iterator;
 	typedef const char* const_iterator;
 
-	Hash(): empty(true) {}
-	Hash(const char* h) { FromBytes(h); }
-	Hash(const Hash<HashType, hash_size>& h) 
-	{
-		std::memcpy(hash, h.hash, hash_size);
-		empty = h.empty;
+	Hash() { Clear(); }
+
+	template <typename InputIterator>
+	Hash(InputIterator iBegin) 
+	{ 
+		Assign(iBegin); 
 	}
 
-	iterator begin() { return hash; }
-	const_iterator begin() const { return hash; }
-	iterator end() { return hash + hash_size; }
-	const_iterator end() const { return hash + hash_size; }
-	bool Empty() const { return empty; }
-	void Clear() { empty = true; }
+	Hash(const Hash<HashType, hash_size, Converter>& h) 
+	{
+		Assign(h.begin());
+	}
+
+	iterator begin() { return hash_; }
+	const_iterator begin() const { return hash_; }
+	iterator end() { return hash_ + hash_size; }
+	const_iterator end() const { return hash_ + hash_size; }
+
+	bool Empty() const 
+	{ 
+		for(std::size_t i = 0; i < hash_size; ++i)
+			if(hash_[i])
+				return true;
+		return false;
+	}
+
+	void Clear() 
+	{ 
+		std::fill(hash_, hash_ + hash_size, 0);
+	}
+
 	static int Size() { return hash_size; }
 	
-	void FromBytes(const char* h)
-	{
-		std::memcpy(hash, h, hash_size);
-		empty = false;
-	}
-
-
 	template <typename T>
-	void Assign(T iBegin, T iEnd)
+	void Assign(T iBegin)
 	{
-		for(int i = 0; i < hash_size && iBegin != iEnd; ++i, ++iBegin)
-			hash[i] = *iBegin;
-		if(i < hash_size)
-			throw Error("Bad size");
+		for(int i = 0; i < hash_size; ++i, ++iBegin)
+			hash_[i] = *iBegin;
 	}
 
-	Hash<HashType, hash_size, CodingPolicy>& operator= (const Hash<HashType, hash_size, CodingPolicy>& h) 
+	Hash<HashType, hash_size, Converter>& operator= (const Hash<HashType, hash_size, Converter>& h) 
 	{
-		if(this != &h) {
-			std::memcpy(hash, h.hash, hash_size);
-			empty = h.empty;
-		}
+		if(this != &h) 
+			Assign(h.begin());
 		
 		return *this;	
 	}
 	
 	std::string ToString() const
 	{
-		return CodingPolicy::ToString(begin(), end());
+		std::string result;
+		try
+		{
+			Converter::Encode(begin(), end(), std::back_inserter(result));
+		}
+		catch(...)
+		{
+			throw Error("Conversion error");
+		}
+		return result;
 	}
 
 	void FromString(const std::string& str)
 	{
-		CodingPolicy::FromString(str, begin(), end());
+		std::vector <char> v;
+		try
+		{
+			Converter::Decode(str.begin(), str.end(), std::back_inserter(v));
+		}
+		catch(...)
+		{
+			throw Error("Conversion error");
+		}
+		
+		if(v.size() != hash_size) throw Error("Conversion error: size mismatch");
+
+		Assign(v.begin());
 	}
 	
 	
-private:
-	char hash[hash_size];
-	bool empty;
+protected:
+	char hash_[hash_size];
 };	
 
-template <class HashType, int hash_size, class CodingPolicy> 
-bool operator==(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
+template <class HashType, int hash_size, class Converter> 
+bool operator==(const Hash<HashType, hash_size, Converter>& h1, const Hash<HashType, hash_size, Converter>& h2)
 {
-	return h1.empty && h2.empty || memcmp(h1.hash, h2.hash, hash_size) == 0;
+	return std::equal(h1.begin(), h1.end(), h2.begin());
 }
 
-template <class HashType, int hash_size, class CodingPolicy> 
-bool operator!=(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
+template <class HashType, int hash_size, class Converter> 
+bool operator!=(const Hash<HashType, hash_size, Converter>& h1, const Hash<HashType, hash_size, Converter>& h2)
 {
 	return !(h1 == h2);
 }
 
-template <class HashType, int hash_size, class CodingPolicy> 
-bool operator<(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
+template <class HashType, int hash_size, class Converter> 
+bool operator<(const Hash<HashType, hash_size, Converter>& h1, const Hash<HashType, hash_size, Converter>& h2)
 {
-	if(h1.empty && !h2.empty) 
-		return true;
-	if(!h1.empty && !h2.empty && std::memcmp(h1.hash, h2.hash, hash_size) < 0)
-		return true;
-	return false;
+	return std::lexicographical_compare(h1.begin(), h1.end(), h2.begin(), h2.end());
 }
 
 } //namespace Hashes

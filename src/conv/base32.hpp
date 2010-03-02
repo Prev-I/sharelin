@@ -74,34 +74,6 @@ static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
 	}
 }
 
-template <typename InputIterator, typename OutputIterator>
-static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
-{
-	const std::size_t SIZE = 8;
-	char buffer[SIZE];
-	std::size_t padding = 0;
-
-	for(InputIterator i = begin; i != end;)
-	{
-		for(std::size_t index = 0; index < SIZE; ++index)
-		{
-			byte b = 32;
-		        if(i != end)
-				b = Base32ToDecimal(*i++);
-
-			padding += b == 32 ? 1 : 0;
-			if(padding && b != 32) throw Error("format");
-			buffer[index] = b;
-		}
-
-        	*out++ = ((buffer[0] & 0x1F) << 3) | ((buffer[1] & 0x1C) >> 2);
-		if(padding <= 4) *out++ = ((buffer[1] & 0x03) << 6) | ((buffer[2] & 0x1F) << 1) | ((buffer[3] & 0x10) >> 4);
-		if(padding <= 3) *out++ = ((buffer[3] & 0x0F) << 4) | ((buffer[4] & 0x1E) >> 1);
-		if(padding <= 1) *out++ = ((buffer[4] & 0x01) << 7) | ((buffer[5] & 0x1F) << 2) | ((buffer[6] & 0x18) >> 3);
-		if(padding == 0) *out++ = ((buffer[6] & 0x07) << 5) | (buffer[7] & 0x1F);
-	}
-}
-
 enum EncodeType {standart, compact};
 
 template <typename InputIterator, typename OutputIterator>
@@ -336,7 +308,7 @@ typedef GenericEncoder<Compact> CompactEncoder;
 typedef GenericEncoder<Standart> Encoder;
 */
 
-} //class Base32
+}; //class Base32
 
 } //namespace Conv 
 

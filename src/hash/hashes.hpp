@@ -104,11 +104,20 @@ public:
 	template <typename InputIterator, typename OutpoutIterator>
 	static void Encode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
-		assert(begin + BP_SIZE == end);
-		Conv::Base32::Encode(begin, begin + SHA1_SIZE, out);
+		InputIterator sep;
+		for(std::size_t i = 0; sep != end && i < SHA1_SIZE; ++i, ++sep);
+		assert(sep != end);
+
+		Conv::Base32::Encode(begin, sep, out);
 		for(std::size_t i = 0; i < SHA1_SIZE; ++i, ++out);
 		*out++ = '.';
-		Conv::Base32::Encode(begin + SHA1_SIZE, end, out);
+
+		Conv::Base32::Encode(sep, end, out);
+
+#ifdef DEBUG
+		for(std::size_t i = 0; i < BP_SIZE; ++i, ++begin)
+			assert(begin != end);
+#endif
 	}
 
 	template <typename InputIterator, typename OutpoutIterator>
@@ -131,7 +140,7 @@ public:
 			*out++ = ttr[i];
 	}
 };
-
+/*
 template <class Converter>
 class HashCoder
 {
@@ -161,22 +170,70 @@ public:
 			throw Error("FromString: source too small");
 	}
 };
+*/
 
+class Base32HashConverter
+{
+public:
+	template <typename InputIterator, typename OutpoutIterator>
+	static void Encode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
+	{
+		Conv::Base32::Encode(ibegin, iend, iout, Conv::Base32::compact);
+	}
+
+	template <typename InputIterator, typename OutpoutIterator>
+	static void Decode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
+	{
+		Conv::Base32::Decode(ibegin, iend, iout);
+	}
+};
+	
 struct type_sha1{};
 struct type_md5{};
 struct type_ttr{};
 struct type_bp{};
 struct type_ed2k{};
 
-typedef Hash<type_md5, 16, Coder<Conv::Hex> > MD5;
-typedef Hash<type_ed2k, 16, Coder<Conv::Hex> > ED2K;
-typedef Hash<type_sha1, 20, Coder<Conv::Base32> > SHA1;
-typedef Hash<type_ttr, 24, Coder<Conv::Base32> > TTR;
-typedef Hash<type_bp, 44, Coder<BPConverter> > BP;
+typedef Hash<type_md5, MD5_SIZE, Conv::Hex> MD5;
+typedef Hash<type_ed2k, ED2K_SIZE, Conv::Hex> ED2K;
+typedef Hash<type_sha1, SHA1_SIZE, Base32HashConverter> SHA1;
+typedef Hash<type_ttr, TTR_SIZE, Base32HashConverter> TTR;
 
+class BP: public Hash<type_bp, BP_SIZE, BPConverter>
+{
+public:
+	BP() {} 
+	BP(const BP& bp)
+	{
+		Assign(bp.begin);
+	}
 
-BP ComposeBP(const SHA1& sha1, const TTR& ttr);
-void DecomposeBP(const BP& bp, SHA1& sha1, TTR& ttr);
+	BP(const SHA1& sha1, const TTR& ttr)
+	{
+		std::copy(sha1.begin(), sha1.end(), hash_);
+		std::copy(ttr.begin(), ttr.end(), hash_ + SHA1_SIZE);
+	}
+
+	void Split(SHA1& sha1, TTR& ttr) const
+	{
+		sha1.Assign(hash_);
+		ttr.Assign(hash_ + SHA1_SIZE);
+	}
+
+	SHA1 GetSHA1() const 
+	{
+		SHA1 h(hash_);
+		return h;
+	}
+
+	TTR GetTTR() const
+	{
+		TTR h(hash_ + SHA1_SIZE);
+		return h;
+	}
+
+	using Hash<type_bp, BP_SIZE, BPConverter>::operator= (const Hash<type_bp, BP_SIZE, BPConverter>&);
+};
 
 } //namespace Hashes
 
