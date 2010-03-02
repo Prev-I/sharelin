@@ -98,17 +98,81 @@ const std::size_t TTR_SIZE = 24;
 const std::size_t MD5_SIZE = 16;
 const std::size_t BP_SIZE = SHA1_SIZE + TTR_SIZE;
 
+class BPConverter
+{
+public:
+	template <typename InputIterator, typename OutpoutIterator>
+	static void Encode(InputIterator begin, InputIterator end, OutputIterator out)
+	{
+		assert(begin + BP_SIZE == end);
+		Conv::Base32::Encode(begin, begin + SHA1_SIZE, out);
+		for(std::size_t i = 0; i < SHA1_SIZE; ++i, ++out);
+		*out++ = '.';
+		Conv::Base32::Encode(begin + SHA1_SIZE, end, out);
+	}
+
+	template <typename InputIterator, typename OutpoutIterator>
+	static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
+	{
+		InputIterator sep = begin;
+		while(sep != end && *sep != '.') ++sep;
+		if(sep == end || sep == begin) throw Error("BP separator error.");
+		assert(*sep == '.');
+
+		std::vector<char> sha1;
+		std::vector<char> ttr;
+		Conv::Base32::Decode(begin, sep, std::back_inserter(sha1));
+		++sep;
+		Conv::Base32::Decode(sep, end, std::back_inserter(ttr));
+
+		for(std::size_t i = 0; i < sha1.size(); ++i)
+			*out++ = sha1[i];
+		for(std::size_t i = 0; i < ttr.size(); ++i)
+			*out++ = ttr[i];
+	}
+};
+
+template <class Converter>
+class HashCoder
+{
+public:
+	template <typename InputIterator>
+	static std::string ToString(InputIterator begin, InputIterator end)
+	{
+		std::string result;
+		Converter::Encode(begin, end, std::back_inserter(result));
+		return result;
+	}
+
+	template <typename InputIterator>
+	static void FromString(const std::string& s, InputIterator begin, InputIterator end)
+	{
+		std::vector<char> v;
+		Converter::Decode(s.begin(), s.end(), std::back_inserter(v));
+		for(std::size_t i = 0; i < v.size(); ++i)
+		{
+			if(begin == end) 
+				throw Error("FromString: source too big");
+			assert(begin != end);
+			*begin++ = v[i];
+		}
+
+		if(begin != end) 
+			throw Error("FromString: source too small");
+	}
+};
+
 struct type_sha1{};
 struct type_md5{};
 struct type_ttr{};
 struct type_bp{};
 struct type_ed2k{};
 
-typedef Hash<type_md5, 16, BinCode::Hex::Ecoder, BinCode::Hex::Decoder> MD5;
-typedef Hash<type_ed2k, 16, BinCode::Hex::Encoder, BinCode::Hex::Decoder> ED2K;
-typedef Hash<type_sha1, 20, BinCode::Base32::Encoder, BinCode::Base32::Decoder> SHA1;
-typedef Hash<type_ttr, 24, BinCode::Base32::Encoder, BinCode::Base32::Decoder> TTR;
-typedef Hash<type_bp, 44, BinCode::Base32::Encoder, BinCode::Base32::Decoder> BP;
+typedef Hash<type_md5, 16, Coder<Conv::Hex> > MD5;
+typedef Hash<type_ed2k, 16, Coder<Conv::Hex> > ED2K;
+typedef Hash<type_sha1, 20, Coder<Conv::Base32> > SHA1;
+typedef Hash<type_ttr, 24, Coder<Conv::Base32> > TTR;
+typedef Hash<type_bp, 44, Coder<BPConverter> > BP;
 
 
 BP ComposeBP(const SHA1& sha1, const TTR& ttr);

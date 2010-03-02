@@ -11,20 +11,19 @@ template
 <
 	class HashType,
 	int hash_size, 
-	class Encoder,
-	class Decoder
+	class CodingPolicy
 > 
 class Hash 
 {
 public:
-	template <class HT, int h_s, class Encoder, class Decoder> 	
-	friend bool operator==(const Hash<HT, h_s, Encoder, Decoder>& h1, const Hash<HT, h_s, Encoder, Decoder>& h2);
+	template <class HT, int h_s, class CodingPolicy> 	
+	friend bool operator==(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
 	
-	template <class HT, int h_s, class Encoder, class Decoder> 	
-	friend bool operator!=(const Hash<HT, h_s, Encoder, Decoder>& h1, const Hash<HT, h_s, Encoder, Decoder>& h2);
+	template <class HT, int h_s, class CodingPolicy> 	
+	friend bool operator!=(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
 	
-	template <class HT, int h_s, class Encoder, class Decoder> 	
-	friend bool operator<(const Hash<HT, h_s, Encoder, Decoder>& h1, const Hash<HT, h_s, Encoder, Decoder>& h2);
+	template <class HT, int h_s, class CodingPolicy> 	
+	friend bool operator<(const Hash<HT, h_s, CodingPolicy>& h1, const Hash<HT, h_s, CodingPolicy>& h2);
 
 	typedef char* iterator;
 	typedef const char* const_iterator;
@@ -61,7 +60,7 @@ public:
 			throw Error("Bad size");
 	}
 
-	Hash<HashType, hash_size, Encoder, Decoder>& operator= (const Hash<HashType, hash_size, Encoder, Decoder>& h) 
+	Hash<HashType, hash_size, CodingPolicy>& operator= (const Hash<HashType, hash_size, CodingPolicy>& h) 
 	{
 		if(this != &h) {
 			std::memcpy(hash, h.hash, hash_size);
@@ -73,32 +72,12 @@ public:
 	
 	std::string ToString() const
 	{
-		std::string result;
-		try
-		{
-			BinCoder::Convert<Encoder>(begin(), end(), std::back_inserter(result));
-		}
-		catch(BinCoder::Error&)
-		{
-			throw Error("Encoder error");
-		}
-
-		return result;
+		return CodingPolicy::ToString(begin(), end());
 	}
 
 	void FromString(const std::string& str)
 	{
-		std::vector<char> tmp;
-		try
-		{
-			BinCoder::Convert<Decoder>(str.begin(), str.end(), std::back_inserter(tmp));
-		}
-		catch(BinCoder::Error&)
-		{
-			throw Error("Decoder error");
-		}
-
-		Assign(tmp.begin(), t.end());
+		CodingPolicy::FromString(str, begin(), end());
 	}
 	
 	
@@ -107,20 +86,20 @@ private:
 	bool empty;
 };	
 
-template <class HashType, int hash_size, class Encoder, class Decoder> 
-bool operator==(const Hash<HashType, hash_size, Encoder, Decoder>& h1, const Hash<HashType, hash_size, Encoder, Decoder>& h2)
+template <class HashType, int hash_size, class CodingPolicy> 
+bool operator==(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
 {
 	return h1.empty && h2.empty || memcmp(h1.hash, h2.hash, hash_size) == 0;
 }
 
-template <class HashType, int hash_size, class Encoder, class Decoder> 
-bool operator!=(const Hash<HashType, hash_size, Encoder, Decoder>& h1, const Hash<HashType, hash_size, Encoder, Decoder>& h2)
+template <class HashType, int hash_size, class CodingPolicy> 
+bool operator!=(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
 {
 	return !(h1 == h2);
 }
 
-template <class HashType, int hash_size, class Encoder, class Decoder> 
-bool operator<(const Hash<HashType, hash_size, Encoder, Decoder>& h1, const Hash<HashType, hash_size, Encoder, Decoder>& h2)
+template <class HashType, int hash_size, class CodingPolicy> 
+bool operator<(const Hash<HashType, hash_size, CodingPolicy>& h1, const Hash<HashType, hash_size, CodingPolicy>& h2)
 {
 	if(h1.empty && !h2.empty) 
 		return true;

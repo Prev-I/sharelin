@@ -32,56 +32,6 @@ public:
 	Error(const std::string& err): std::runtime_error(err) {}
 };
 
-const std::size_t ANY_SIZE = -1;
-
-template <class OutputIterator>
-class Wrapper
-{
-public:
-	Wrapper(OutputIterator& i, std::size_t maxSize = ANY_SIZE):
-		i_(&i), maxSize_(maxSize), outputSize_(0) {}
-
-	void Put(char c)
-	{
-		if(outputSize_ >= maxSize_)
-			throw Error("Size limit");
-		**i_ = c;
-		Next();
-		++outputSize_;
-	}
-
-	void Next() { ++(*i_); }
-
-
-	std::size_t OutputSize() const { return outputSize_; }
-
-private:
-	OutputIterator* i_;
-	std::size_t maxSize_;
-	std::size_t outputSize_;
-};
-
-template <class OutputIterator>
-class ConverterIterator
-{
-public:
-	ConverterIterator(Wrapper<OutputIterator>& w): 
-		w_(&w) {}
-	ConverterIterator<OutputIterator>& operator=(char c)
-	{
-		w_->Put(c);
-		return *this;
-	}
-
-	std::size_t OutputSize() const { return w_->OutputSize(); }
-	ConverterIterator<OutputIterator>& operator++() { return *this; }
-	ConverterIterator<OutputIterator>& operator*() { return *this; }
-	ConverterIterator<OutputIterator> operator++(int) { return *this; }
-
-private:
-	Wrapper<OutputIterator>* w_;
-};
-
 } //namespace Conv
 
 #endif //CONVCOMMON_HPP
