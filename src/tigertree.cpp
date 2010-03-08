@@ -16,26 +16,27 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "tigertree.h"
+#include "tigertree.hpp"
 #include <iostream>
 #include <assert.h>
-#include "tiger.h"
+#include "hash/tiger.h"
 #include <unistd.h>
 #include <fcntl.h>
-#include "ttr.h"
+#include "hash/ttr.h"
 #include <sys/stat.h>
-#include "hashes.h"
-#include "misc.h"
+#include "hashes.hpp"
 #include <stdio.h>
-
-const uint BLOCK_SIZE = 1024; //1024;
-const uint TIGER_SIZE = 24;
-const int INVALID_NODE = 0;
 
 void Tiger(const byte* buf, std::size_t len, byte* hash)
 {
 	::tiger((word64*)buf, len, (word64*)hash);
 }
+namespace Hashes {
+
+const uint BLOCK_SIZE = 1024; //1024;
+const uint TIGER_SIZE = 24;
+const int INVALID_NODE = 0;
+
 
 /*void TigerTree::Hasher::Init(uint64 fileSize, uint depth)
 {
@@ -278,6 +279,8 @@ const byte* TigerTree::Root() const
 	assert(!Empty());
 	return (byte*)tree_[0]->hash;
 }
+
+} //namespace Hashes
 
 /*int main()
 {

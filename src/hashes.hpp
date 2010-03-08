@@ -19,89 +19,21 @@
 #ifndef HASHES_HPP
 #define HASHES_HPP
 
-#include "hash.hpp"
-#include <bincode/bincode.hpp>
+#include "hash/hash.hpp"
+#include "conv/conv.hpp"
 
 namespace Hashes {
-/*
-class BPEncoder
-{
-public:
-	template <typename InputIterator, typename OutputIterator>
-	void Encode(InputIterator begin, InputIterator end, OutputIterator out)
-	{
-		char bufferIn[44];
-
-		int offset = 0;
-		InputIterator i = begin;
-		for(; i < 44 && i != end; ++i, ++offset)
-			bufferIn[offset] = *i;
-
-		assert(i == end);
-		assert(offset == 44);
-
-		std::string bufferOut;
-		Conv::Convert<Conv::Base32::CompactEncoder>(bufferIn, bufferIn + 20, std::back_inserter(bufferOut));
-		bufferOut.push_back('.');
-		Conv::Convert<Conv::Base32::CompactEncoder>(bufferIn + 20, bufferIn + 44, std::back_inserter(bufferOut));
-
-		std::copy(bufferOut.begin(), bufferOut.end(), out);
-	}	
-
-private:
-	enum {BUFFER_SIZE = 44};
-	char buffer_[BUFFER_SIZE];
-	int size_;
-};
-
-class BPDecoder
-{
-public:
-	template <typename IteratorOut>
-	void Process(char c, IteratorOut out)
-	{
-		buffer_.push_back(c);
-	}
-
-	template <typename IteratorOut>
-	void Finish(IteratorOut out)
-	{
-		using namespace BinCoder;
-		
-		const std::size_t pos = buffer_.find('.');
-
-		if(pos == std::string::npos)
-			throw BinCode::Error("Hash size");
-
-		std::vector<char> sha1;
-		std::vector<char> ttr;
-
-		Convert<Base32::Decoder>(buffer_.begin(), buffer_.begin() + pos, std::back_inserter(sha1));
-		Convert<Base32::Decoder>(buffer_.begin() + pos + 1, buffer_.end(), std::back_inserter(ttr));
-
-		if(sha1.size() != 20 || ttr.size() != 24)
-			throw BinCode::Error("Hash size");
-
-		std::copy(sha1.begin(), sha1.end(), out);
-		for(int i = 0; i < 20; ++i, ++out);
-		std::copy(ttr.begin(), ttr.end(), out);
-	}
-
-
-private:
-	std::string buffer_;
-}
-*/
 
 const std::size_t SHA1_SIZE = 20;
 const std::size_t TTR_SIZE = 24;
 const std::size_t MD5_SIZE = 16;
+const std::size_t ED2K_SIZE = 16;
 const std::size_t BP_SIZE = SHA1_SIZE + TTR_SIZE;
 
 class BPConverter
 {
 public:
-	template <typename InputIterator, typename OutpoutIterator>
+	template <typename InputIterator, typename OutputIterator>
 	static void Encode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		InputIterator sep;
@@ -120,7 +52,7 @@ public:
 #endif
 	}
 
-	template <typename InputIterator, typename OutpoutIterator>
+	template <typename InputIterator, typename OutputIterator>
 	static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		InputIterator sep = begin;
@@ -175,13 +107,13 @@ public:
 class Base32HashConverter
 {
 public:
-	template <typename InputIterator, typename OutpoutIterator>
+	template <typename InputIterator, typename OutputIterator>
 	static void Encode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
 	{
 		Conv::Base32::Encode(ibegin, iend, iout, Conv::Base32::compact);
 	}
 
-	template <typename InputIterator, typename OutpoutIterator>
+	template <typename InputIterator, typename OutputIterator>
 	static void Decode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
 	{
 		Conv::Base32::Decode(ibegin, iend, iout);
@@ -205,7 +137,7 @@ public:
 	BP() {} 
 	BP(const BP& bp)
 	{
-		Assign(bp.begin);
+		Assign(bp.begin());
 	}
 
 	BP(const SHA1& sha1, const TTR& ttr)
@@ -232,7 +164,7 @@ public:
 		return h;
 	}
 
-	using Hash<type_bp, BP_SIZE, BPConverter>::operator= (const Hash<type_bp, BP_SIZE, BPConverter>&);
+	using Hash<type_bp, BP_SIZE, BPConverter>::operator=;
 };
 
 } //namespace Hashes

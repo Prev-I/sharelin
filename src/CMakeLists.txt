@@ -4,6 +4,7 @@
 	add_subdirectory (ui)
 	add_subdirectory (mappedfile)
 	add_subdirectory (conv)
+	add_subdirectory (hash)
 
 	link_directories (commons)
 	link_directories (misc)
@@ -12,6 +13,8 @@
 	link_directories (ui)
 	link_directories (mappedfile)
 	link_directories (conv)
+	link_directories (hash)
+
 
 	set (SHARELIN_SRC
 			discovery
@@ -36,9 +39,11 @@
 			keykeeper
 			keygather
 			g2types
+			hashes
+			tigertree
 	    )
 	add_executable (sharelin ${SHARELIN_SRC})
 	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
 
-	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet hash ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 

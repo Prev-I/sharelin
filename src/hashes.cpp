@@ -17,9 +17,7 @@
 */
 
 #include "hashes.hpp"
-#include <cyoencode.h>
-#include <cyodecode.h>
-#include <stdexcept>
+/*#include <stdexcept>
 
 byte HexByte(char c)
 {
@@ -165,3 +163,4 @@ void Hashes::DecomposeBP(const Hashes::BP& bp, Hashes::SHA1& sha1, Hashes::TTR& 
 	sha1.Set(bp.Get());
 	ttr.Set(bp.Get() + Hashes::SHA1::Size());
 }
+*/

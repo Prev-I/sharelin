@@ -1,11 +1,18 @@
 #ifndef HASH_HPP
 #define HASH_HPP
 
-#include <cstring>
 #include <string>
-#include <bincode/bincode.hpp>
+#include <algorithm>
+#include <stdexcept>
+#include <vector>
 
 namespace Hashes {
+
+class Error: public std::runtime_error
+{
+	public:
+		Error(const std::string& err): std::runtime_error(err) {}
+};
 
 template 
 <
@@ -16,14 +23,14 @@ template
 class Hash 
 {
 public:
-	template <class HT, int h_s, class Converter> 	
-	friend bool operator==(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
+	template <class HT, int h_s, class Cnv> 	
+	friend bool operator==(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
 	
-	template <class HT, int h_s, class Converter> 	
-	friend bool operator!=(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
+	template <class HT, int h_s, class Cnv> 	
+	friend bool operator!=(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
 	
-	template <class HT, int h_s, class Converter> 	
-	friend bool operator<(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Converter>& h2);
+	template <class HT, int h_s, class Cnv> 	
+	friend bool operator<(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
 
 	typedef char* iterator;
 	typedef const char* const_iterator;
