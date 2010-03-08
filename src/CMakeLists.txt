@@ -42,8 +42,9 @@
 			hashes
 			tigertree
 	    )
-	add_executable (sharelin ${SHARELIN_SRC})
-	LINK_DIRECTORIES(${Boost_LIBRARY_DIRS})
 
+
+	add_executable (sharelin ${SHARELIN_SRC})
 	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet hash ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+
 

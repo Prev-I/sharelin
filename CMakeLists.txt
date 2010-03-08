@@ -9,6 +9,7 @@ project (Sharelin)
         include_directories(src/misc)
         include_directories(src/g2packet)
 	include_directories(src/ui)
+	include_directories(src/hash)
 	include_directories(src)
 	SET(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -g -Wall")
 
