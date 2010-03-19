@@ -41,6 +41,7 @@
 			g2types
 			hashes
 			tigertree
+			sharedfileinfo
 	    )
 
 
