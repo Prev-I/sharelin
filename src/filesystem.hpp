@@ -27,6 +27,7 @@ namespace FileSystem
 	bool Exists(const std::string& path);
 	boost::intmax_t FileSize(const std::string& path);
 	std::string Extension(const std::string& path);
+	std::string FileName(const std::string& path);
 }
 
 #endif //FILESYSTEM_HPP

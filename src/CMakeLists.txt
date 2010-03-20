@@ -5,6 +5,7 @@
 	add_subdirectory (mappedfile)
 	add_subdirectory (conv)
 	add_subdirectory (hash)
+	add_subdirectory (xml)
 
 	link_directories (commons)
 	link_directories (misc)
@@ -14,6 +15,7 @@
 	link_directories (mappedfile)
 	link_directories (conv)
 	link_directories (hash)
+	link_directories (xml)
 
 
 	set (SHARELIN_SRC
@@ -41,11 +43,13 @@
 			g2types
 			hashes
 			tigertree
-			sharedfileinfo
+			sharefileinfo
+			sharecache
+			queryhashtable
 	    )
 
 
 	add_executable (sharelin ${SHARELIN_SRC})
-	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet hash ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet hash xml ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 
 

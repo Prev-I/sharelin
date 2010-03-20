@@ -24,13 +24,13 @@ class Hash
 {
 public:
 	template <class HT, int h_s, class Cnv> 	
-	friend bool operator==(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
+	friend bool operator==(const Hash<HT, h_s, Cnv>& h1, const Hash<HT, h_s, Cnv>& h2);
 	
 	template <class HT, int h_s, class Cnv> 	
-	friend bool operator!=(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
+	friend bool operator!=(const Hash<HT, h_s, Cnv>& h1, const Hash<HT, h_s, Cnv>& h2);
 	
 	template <class HT, int h_s, class Cnv> 	
-	friend bool operator<(const Hash<HT, h_s, Converter>& h1, const Hash<HT, h_s, Cnv>& h2);
+	friend bool operator<(const Hash<HT, h_s, Cnv>& h1, const Hash<HT, h_s, Cnv>& h2);
 
 	typedef char* iterator;
 	typedef const char* const_iterator;

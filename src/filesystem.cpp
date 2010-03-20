@@ -38,3 +38,8 @@ std::string FileSystem::Extension(const std::string& path)
 	return p.extension();
 }
 
+std::string FileSystem::FileName(const std::string& path)
+{
+	fs::path p(path);
+	return p.filename();
+}

@@ -8,6 +8,7 @@
 			url
 			env
 			increment
+			idgen
 	    )
 	add_library (misc STATIC ${MISC_SRC})
 

@@ -12,6 +12,7 @@ project (Sharelin)
 	include_directories(src/hash)
 	include_directories(src)
 	SET(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -g -Wall")
+	add_definitions(-DTIXML_USE_STL)
 
 
 add_subdirectory (src sharelin)
