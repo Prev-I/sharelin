@@ -28,12 +28,23 @@
 class AsyncFile
 {
 public:
+	enum ErrorCode {OPEN_MODE};
+	class Error: public std::exception
+	{
+	public:
+		Error(ErrorCode err): code_(err) {}
+		ErrorCode Code() const { return code_; }
+	private:
+		ErrorCode code_;
+	};
+
 	enum Mode {READONLY = 1, RW};
 
-	bool Open(const std::string& fileName, Mode flags);
+	void Open(const std::string& fileName, Mode mode);
 	void Close();
 	void Read(int64 offset, char* buffer, int64 length);
 	void Write(int64 offset, const char* buffer, int64 length);
+	bool Opened() const;
 
 private:
 	boost::iostreams::file file_;

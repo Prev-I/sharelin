@@ -18,3 +18,40 @@
 
 #include "asyncfile.hpp"
 
+void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
+{
+	std::ios_base::openmode m = std::ios_base::binary;
+	switch (mode)
+	{
+		case READONLY: m |= BOOST_IOS::in; break;
+		case RW: m |= BOOST_IOS::in | BOOST_IOS::out; break;
+		default:
+			 throw Error(OPEN_MODE);
+	}
+
+	file_.open(fileName.c_str(), m);
+	mode_ = mode;
+}
+
+void AsyncFile::Read(int64 offset, char* buffer, int64 length)
+{
+	boost::iostreams::seek(file_, offset, BOOST_IOS::cur);
+	file_.read(buffer, length);
+}
+
+void AsyncFile::Write(int64 offset, const char* buffer, int64 length)
+{
+	boost::iostreams::seek(file_, offset, BOOST_IOS::cur);
+	file_.write(buffer, length);
+}
+
+void AsyncFile::Close()
+{
+	file_.close();
+}
+
+bool AsyncFile::Opened() const
+{
+	return file_.is_open();
+}
+
