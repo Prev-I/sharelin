@@ -24,6 +24,16 @@
 
 namespace Hashes {
 
+namespace Mask 
+{
+	typedef char Type;
+	const Type NONE = 0;
+	const Type SHA1 = 1;
+	const Type MD5 = 1 << 1;
+	const Type TTR = 1 << 2;
+	const Type ED2K = 1 << 3;
+}
+
 const std::size_t SHA1_SIZE = 20;
 const std::size_t TTR_SIZE = 24;
 const std::size_t MD5_SIZE = 16;

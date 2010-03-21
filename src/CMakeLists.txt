@@ -46,6 +46,8 @@
 			sharedfileinfo
 			sharedcache
 			queryhashtable
+			hasher
+			asyncfile
 	    )
 
 

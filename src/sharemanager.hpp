@@ -21,19 +21,28 @@
 
 #include <map>
 #include <stdexcept>
+#include "types.hpp"
+
+class SharedFileInfo;
 
 class ShareManager
 {
 public:
-	class NotFound: public std::runtime_error
+	class Error: public std::runtime_error
 	{
 	public:
-		NotFound(): std::runtime_error("ID not found") {}
+		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	
+	SharedFileInfo& GetInfo(ID id);
 
 private:
+	typedef std::map <ID, SharedFileInfo> SharedFiles;
+	typedef std::list <ID> IDList;
+
+	SharedFiles files_;
+	IDList requestedFiles_;
+
 };
 
 #endif //SHAREMANAGER_HPP
