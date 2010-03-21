@@ -25,12 +25,20 @@
 
 struct SharedFileInfo
 {
+	SharedFileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	
 	std::string name;
-	int64 size;
 	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
+	Hashes::TTR ttr;
+	Hashes::BP bp;
+	int64 size;
+	time_t hashed;
+	uint hits;
+	uint requests;
+	ID id;
+	ID partial;
 };
 
 #endif //SHAREDFILEINFO_HPP

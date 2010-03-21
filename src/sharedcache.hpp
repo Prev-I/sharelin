@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2010 by Andrew Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,29 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHAREFILEINFO_HPP
-#define SHAREFILEINFO_HPP
+#ifndef SHAREDCACHE_HPP
+#define SHAREDCACHE_HPP
 
-#include "hashes.hpp"
-#include <string>
-#include "types.hpp"
-
-struct FileInfo
+class SharedCache
 {
-	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
-	
-	std::string name;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
-	Hashes::TTR ttr;
-	Hashes::BP bp;
-	int64 size;
-	time_t hashed;
-	uint hits;
-	uint requests;
-	ID id;
-	ID partial;
 };
 
-#endif //SHAREFILEINFO_HPP
+#endif //SHAREDCACHE_HPP

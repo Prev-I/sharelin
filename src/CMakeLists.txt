@@ -43,8 +43,8 @@
 			g2types
 			hashes
 			tigertree
-			sharefileinfo
-			sharecache
+			sharedfileinfo
+			sharedcache
 			queryhashtable
 	    )
 

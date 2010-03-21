@@ -20,16 +20,20 @@
 #define SHAREMANAGER_HPP
 
 #include <map>
-#include "sharedfileinfo.hpp"
-#include <boost/shared_ptr.hpp>
+#include <stdexcept>
 
-typedef boost::shared_ptr<SharedFileInfo> SFInfoPtr;
 class ShareManager
 {
 public:
+	class NotFound: public std::runtime_error
+	{
+	public:
+		NotFound(): std::runtime_error("ID not found") {}
+	};
+
+	
+
 private:
-	typedef std::vector<ID, SFInfoPtr> FilesType;
-	FilesType files_;
 };
 
 #endif //SHAREMANAGER_HPP
