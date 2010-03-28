@@ -25,15 +25,6 @@
 #include <queue>
 
 
-typedef unsigned char FilePartStatus;
-const FilePartStatus FP_NONE = 		0;
-const FilePartStatus FP_VALID = 		1;
-const FilePartStatus FP_INVALID = 	1 << 1;
-const FilePartStatus FP_ACTIVE = 	1 << 2;
-const FilePartStatus FP_EMPTY	 = 	1 << 3;
-const FilePartStatus FP_FULL = 	1 << 4;
-const FilePartStatus FP_VALIDATABLE = 1 << 5;
-
 struct FileRange
 {
 	uint64 first_byte;
@@ -44,6 +35,8 @@ struct FileRange
 
 struct FilePart: FileRange
 {
+	typedef unsigned char StatusType;
+
 	FilePart(uint64 fb, uint64 lb, StatusType st): FileRange(fb, lb), status(st) {} 
 	FilePart(): status(EMPTY) {}
 	uint64 Length() const
@@ -51,7 +44,6 @@ struct FilePart: FileRange
 		return last_byte - first_byte + 1;
 	}
 
-	typedef unsigned char StatusType;
 	enum {
 		NONE = 0, 
 		VALID = 1, 
@@ -61,6 +53,8 @@ struct FilePart: FileRange
 		FULL = 1 << 4,
 		VALIDATABLE = 1 << 5
 	};
+
+	StatusType status;
 };
 
 
@@ -92,17 +86,16 @@ public:
 private:
 	typedef std::queue<FilePart> PartsQueue;
 	void ClearActiveCache();
-	void SetRange(uint64 first, uint64 last, FilePartStatus st);
+	void SetRange(uint64 first, uint64 last, FilePart::StatusType st);
 	FilePart::StatusType RangeInfo(uint64 fb, uint64 lb);
 	PartList::iterator FindRange(uint64 offset);
-	bool Validatable(const Part& part);
+	bool Validatable(const FilePart& part);
 	void UpdateFlags();
-	void UpdateFlags(const Part& part);
+	void UpdateFlags(const FilePart& part);
 
 	PartsQueue activeCache_;
 	PartList parts_;
 	uint64 versize_;
-	Mutex mx_;
 	FilePart::StatusType status_;	
 	bool validatable_;
 	bool needSources_;

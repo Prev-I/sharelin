@@ -34,7 +34,7 @@ bool FileMap::Validatable()
 	return validatable_;
 }
 
-FilePartStatus FileMap::Status()
+FilePart::StatusType FileMap::Status()
 {
 	if(status_ == FilePart::NONE)
 	{
@@ -93,7 +93,7 @@ bool FileMap::GetForValidation(uint64& offset, uint64& length)
 			//else
 				//std::cout << "nothing";
 		}
-	Part last_part = *parts_.rbegin();
+	FilePart last_part = *parts_.rbegin();
 	if(last_part.status == FilePart::FULL && last_part.Length() < versize_)
 	{
 		offset = last_part.first_byte;
@@ -172,7 +172,7 @@ void FileMap::SetPresent(uint64 offset, uint64 length, bool present)
 	if(!present)
 	{
 		assert(RangeInfo(offset, offset + length - 1) == FilePart::ACTIVE);
-		activeCache_.push(Part(offset, offset + length - 1, FilePart::ACTIVE));
+		activeCache_.push(FilePart(offset, offset + length - 1, FilePart::ACTIVE));
 	}
 	else 
 		SetRange(offset, offset + length - 1, present ? FilePart::FULL : FilePart::EMPTY);
@@ -182,7 +182,7 @@ void FileMap::ClearActiveCache()
 {
 	while(!activeCache_.empty())
 	{
-		const Part pr = activeCache_.front();
+		const FilePart pr = activeCache_.front();
 		SetRange(pr.first_byte, pr.last_byte, FilePart::EMPTY);
 		activeCache_.pop();
 	}
@@ -200,7 +200,7 @@ void FileMap::Print()
 			case FilePart::INVALID: std::cout << "I"; break;
 			case FilePart::ACTIVE: std::cout << "A"; break;
 			case FilePart::EMPTY: std::cout << "E"; break;
-			case FilrPart::FULL: std::cout << "F"; break;
+			case FilePart::FULL: std::cout << "F"; break;
 		}
 	}
 	std::cout << std::endl;
@@ -274,7 +274,7 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 	
 	if(!activeCache_.empty())
 	{
-		Part pr = activeCache_.front();
+		FilePart pr = activeCache_.front();
 		if(pr.Length() <= max_length)
 		{
 			offset = pr.first_byte;
@@ -286,7 +286,7 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 			ClearActiveCache();	
 	}
 
-	std::vector<Part> empty_parts;
+	std::vector<FilePart> empty_parts;
 	//empty_parts.reserve(parts_.size());
 	
 	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
@@ -311,7 +311,7 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 		return false;
 	}
 	
-	Part part = empty_parts[rand() % empty_parts.size()];
+	FilePart part = empty_parts[rand() % empty_parts.size()];
 	
 	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
 	if(versize_ && part.first_byte & versize_)
@@ -347,7 +347,7 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 
 void FileMap::Init(uint64 size)
 {
-	parts_.insert(Part(0, size - 1, FP_EMPTY));
+	parts_.insert(FilePart(0, size - 1, FilePart::EMPTY));
 	validatable_ = false;
 	needSources_ = true;
 }
@@ -359,7 +359,7 @@ bool FileMap::NeedSources()
 
 FileMap::PartList::iterator FileMap::FindRange(uint64 offset)
 {
-	Part p;
+	FilePart p;
 	p.first_byte = offset;
 	PartList::iterator i = std::lower_bound(parts_.begin(), parts_.end(), p);  
 	if(i == parts_.end() || i->first_byte > offset)
@@ -367,21 +367,21 @@ FileMap::PartList::iterator FileMap::FindRange(uint64 offset)
 	return i;
 }
 
-void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
+void FileMap::SetRange(uint64 first, uint64 last, FilePart::StatusType st)
 {
 	PartList::iterator it_first = FindRange(first);
 	PartList::iterator it_last = FindRange(last);	
-	Part first_part = *it_first;
-	Part last_part = *it_last;
+	FilePart first_part = *it_first;
+	FilePart last_part = *it_last;
 
 	parts_.erase(it_first, ++it_last);
 	
 	if(first > first_part.first_byte)
-		parts_.insert(Part(first_part.first_byte, first - 1, first_part.status));
+		parts_.insert(FilePart(first_part.first_byte, first - 1, first_part.status));
 	if(last < last_part.last_byte)
-		parts_.insert(Part(last + 1, last_part.last_byte, last_part.status));
+		parts_.insert(FilePart(last + 1, last_part.last_byte, last_part.status));
 	
-	it_first = parts_.insert(Part(first, last, st)).first; 
+	it_first = parts_.insert(FilePart(first, last, st)).first; 
 
 	if(it_first != parts_.begin())
 		--it_first;
@@ -395,7 +395,7 @@ void FileMap::SetRange(uint64 first, uint64 last, FilePartStatus st)
 		++next;
 		if(next != parts_.end() && i->last_byte == next->first_byte - 1 && i->status == next->status)
 		{
-			Part part = *i;
+			FilePart part = *i;
 			part.last_byte = next->last_byte;
 			parts_.erase(i, ++next);
 			std::pair<PartList::iterator, bool> result = parts_.insert(part);

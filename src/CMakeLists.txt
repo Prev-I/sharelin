@@ -50,6 +50,7 @@
 			asyncfile
 			sharedfile
 			filemanager
+			filemap
 	    )
 
 
