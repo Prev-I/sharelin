@@ -48,6 +48,8 @@
 			queryhashtable
 			hasher
 			asyncfile
+			sharedfile
+			filemanager
 	    )
 
 

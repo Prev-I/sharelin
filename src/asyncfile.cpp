@@ -17,41 +17,60 @@
 */
 
 #include "asyncfile.hpp"
+#include <boost/static_assert.hpp>
+#include <sys/types.h>
+#include <sys/uio.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <stdexcept>
 
 void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 {
-	std::ios_base::openmode m = std::ios_base::binary;
+	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
+
+	int flags = 0;
+
+	if(Opened()) 
+		throw std::runtime_error("AsyncFile: Already opened");
+
 	switch (mode)
 	{
-		case READONLY: m |= BOOST_IOS::in; break;
-		case RW: m |= BOOST_IOS::in | BOOST_IOS::out; break;
+		case READONLY: flags = O_RDONLY; break;
+		case READWRITE: flags = O_RDWR | O_CREAT; break;
 		default:
-			 throw Error(OPEN_MODE);
+			 throw std::runtime_error("AsyncFile: mode error");
 	}
 
-	file_.open(fileName.c_str(), m);
-	mode_ = mode;
+	fd_ = open(fileName.c_str(), flags);
+
+	if(fd_ == -1)
+	{
+		mode_ = mode;
+		name_ = fileName;
+	}
 }
 
 void AsyncFile::Read(int64 offset, char* buffer, int64 length)
 {
-	boost::iostreams::seek(file_, offset, BOOST_IOS::cur);
-	file_.read(buffer, length);
+	pread(fd_, static_cast <void*> (buffer), length, offset);
 }
 
 void AsyncFile::Write(int64 offset, const char* buffer, int64 length)
 {
-	boost::iostreams::seek(file_, offset, BOOST_IOS::cur);
-	file_.write(buffer, length);
+	pwrite(fd_, static_cast <const void*> (buffer), length, offset);
 }
 
 void AsyncFile::Close()
 {
-	file_.close();
+	if(Opened())
+	{
+		close(fd_);
+		mode_ = CLOSED;
+	}
 }
 
 bool AsyncFile::Opened() const
 {
-	return file_.is_open();
+	return mode_ != CLOSED;
 }
 

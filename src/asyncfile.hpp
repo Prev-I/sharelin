@@ -20,34 +20,25 @@
 #define ASYNCFILE_HPP
 
 #include "types.hpp"
-#include <boost/iostreams/device/file.hpp>
-#include <boost/iostreams/positioning.hpp>
-#include <stdexcept>
 #include <string>
 
 class AsyncFile
 {
 public:
-	enum ErrorCode {OPEN_MODE};
-	class Error: public std::exception
-	{
-	public:
-		Error(ErrorCode err): code_(err) {}
-		ErrorCode Code() const { return code_; }
-	private:
-		ErrorCode code_;
-	};
 
-	enum Mode {READONLY = 1, RW};
+	enum Mode {CLOSED = 0, READONLY = 0x01, READWRITE = 0x03};
 
+	AsyncFile(): mode_(CLOSED) {}
 	void Open(const std::string& fileName, Mode mode);
 	void Close();
 	void Read(int64 offset, char* buffer, int64 length);
 	void Write(int64 offset, const char* buffer, int64 length);
 	bool Opened() const;
+	Mode GetMode() const { return mode_; }
+	std::string PathName() const { return name_; }
 
 private:
-	boost::iostreams::file file_;
+	int fd_;
 	std::string name_;
 	Mode mode_;
 };
