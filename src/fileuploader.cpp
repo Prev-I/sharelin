@@ -17,7 +17,7 @@
 */
 
 #include "fileuploader.hpp"
-#include "mappedfile/mfsource.hpp"
+#include "asyncfile.hpp"
 #include <iostream>
 
 void FileUploader::Transfer()
@@ -26,13 +26,13 @@ void FileUploader::Transfer()
 	const LargeInt bufSize = std::min(MAX, size_);
 
 	buffer_.clear();
-	buffer_.reserve(bufSize);
+	buffer_.resize(bufSize);
 
 	try
 	{
-		pFile_->Read(std::back_inserter(buffer_), offset_, bufSize);
+		pFile_->Read(&buffer_[0], bufSize, offset_);
 	}
-	catch(MappedFile::Error& e)
+	catch(std::runtime_error& e)
 	{
 		handler_(bs::error_code(bs::errc::io_error, bs::system_category));
 		return;

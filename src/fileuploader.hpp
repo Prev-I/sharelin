@@ -25,14 +25,11 @@
 #include <vector>
 #include <assert.h>
 
-namespace MappedFile
-{
-	class Source;
-}
+class AsyncFile;
 
 class FileUploader
 {
-	typedef boost::shared_ptr<MappedFile::Source> FilePtr;
+	typedef boost::shared_ptr<AsyncFile> FilePtr;
 	typedef boost::intmax_t LargeInt;
 public:
 	FileUploader(ba::io_service& io, ba::ip::tcp::socket& socket): io_(io), socket_(socket) {}

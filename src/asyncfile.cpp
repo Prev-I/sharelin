@@ -23,6 +23,8 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <stdexcept>
+#include <iostream>
+#include <assert.h>
 
 void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 {
@@ -43,19 +45,19 @@ void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 
 	fd_ = open(fileName.c_str(), flags);
 
-	if(fd_ == -1)
+	if(fd_ != -1)
 	{
 		mode_ = mode;
 		name_ = fileName;
 	}
 }
 
-void AsyncFile::Read(int64 offset, char* buffer, int64 length)
+void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	pread(fd_, static_cast <void*> (buffer), length, offset);
 }
 
-void AsyncFile::Write(int64 offset, const char* buffer, int64 length)
+void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
 {
 	pwrite(fd_, static_cast <const void*> (buffer), length, offset);
 }

@@ -27,13 +27,12 @@
 #include "uimanager.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
-#include "mappedfile/mfsource.hpp"
 #include "misc/time.hpp"
+#include "asyncfile.hpp"
 
 extern Settings settings;
 extern Verbose verb;
-
-using MappedFile::Source;
+typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
 WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
 	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(io, socket_)
@@ -47,7 +46,6 @@ void WebUIClient::Start()
 
 void WebUIClient::OnHeader(const bs::error_code& err)
 {
-	std::cout << "Reading headers" << std::endl;
 	if(!err)
 	{
 		contentLength_ = 0;
@@ -62,7 +60,6 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 			while(getline(r, line) && line != "\r")
 			{
 				std::stringstream s(line);
-				std::cout << line << std::endl;
 				std::string field;
 				s >> field;
 				if(boost::iequals(field, "Connection:"))
@@ -83,7 +80,6 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 	}
 	else 
 	{
-		std::cout << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -133,7 +129,6 @@ void WebUIClient::OnRequest()
 
 void WebUIClient::ServeFile()
 {
-	//std::cout << "serving file: " << object_ << std::endl;
 	std::ostream r(&response_);
 
 	bool good = false;
@@ -143,12 +138,11 @@ void WebUIClient::ServeFile()
 	{
 		if(FileSystem::Exists(object_))
 		{
-		//	std::cout << "File EXISTS: " << object_ << std::endl;
 			r << "HTTP/1.1 200 OK\r\n";
 			const std::string ext = FileSystem::Extension(object_);
-			if(boost::iequals(ext, "png"))
+			if(boost::iequals(ext, ".png"))
 				r << "Content-Type: image/png\r\n";
-			else if(boost::iequals(ext, "css"))
+			else if(boost::iequals(ext, ".css"))
 				r << "Content-Type: text/html\r\n";
 			else
 				r << "Content-Type: application/octet-stream\r\n";
@@ -169,7 +163,6 @@ void WebUIClient::ServeFile()
 
 	r << "\r\n";
 	
-	//std::cout << "Sending reply" << std::endl;
 	if(good)
 		ba::async_write(socket_, response_, boost::bind(&WebUIClient::FileHeaderSent, this, ba::placeholders::error));
 	else
@@ -180,14 +173,17 @@ void WebUIClient::FileHeaderSent(const bs::error_code& err)
 {
 	if(!err)
 	{
-		Source::Ptr pFile = Source::Ptr(new Source(object_));
+		AsyncFilePtr pFile = AsyncFilePtr(new AsyncFile);
+		pFile->Open(object_, AsyncFile::READONLY);
 		if(pFile->Opened())
 		{
 			uploader_.Init(pFile, fileOffset_, fileLength_);
 			uploader_.Send(boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 		}
 		else
+		{
 			DetachMe();
+		}
 	}
 	else
 		DetachMe();
@@ -214,7 +210,6 @@ void WebUIClient::HandleCommand()
 	if(cmdSepPos != std::string::npos)
 		object_[cmdSepPos] = '&';
 
-	std::cout << "COMMAND: " << object_ << std::endl;
 	cmd.FromString(object_, '&');
 
 	const std::string root = settings.general.appHome + "/webui/default";
@@ -257,8 +252,12 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 void WebUIClient::TransferComplete(const bs::error_code& err)
 {
 	if(!err && keepAlive_ >= Time::Now())
+	{
 		ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
+	}
 	else
+	{
 		server_.Detach(shared_from_this());
+	}
 }
 

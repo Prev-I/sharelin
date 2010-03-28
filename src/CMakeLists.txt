@@ -2,7 +2,6 @@
 	add_subdirectory (misc)
 	add_subdirectory (g2packet)
 	add_subdirectory (ui)
-	add_subdirectory (mappedfile)
 	add_subdirectory (conv)
 	add_subdirectory (hash)
 	add_subdirectory (xml)
@@ -12,7 +11,6 @@
 	link_directories (g2packet)
 	link_directories ( ${Boost_LIBRARY_DIRS} )
 	link_directories (ui)
-	link_directories (mappedfile)
 	link_directories (conv)
 	link_directories (hash)
 	link_directories (xml)
@@ -55,6 +53,6 @@
 
 
 	add_executable (sharelin ${SHARELIN_SRC})
-	target_link_libraries (sharelin ui conv commons mappedfile misc g2packet hash xml ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin ui conv commons misc g2packet hash xml ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 
 

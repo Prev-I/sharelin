@@ -31,8 +31,8 @@ public:
 	AsyncFile(): mode_(CLOSED) {}
 	void Open(const std::string& fileName, Mode mode);
 	void Close();
-	void Read(int64 offset, char* buffer, int64 length);
-	void Write(int64 offset, const char* buffer, int64 length);
+	void Read(char* buffer, int64 length, int64 offset);
+	void Write(const char* buffer, int64 length, int64 offset);
 	bool Opened() const;
 	Mode GetMode() const { return mode_; }
 	std::string PathName() const { return name_; }

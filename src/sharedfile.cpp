@@ -26,12 +26,12 @@ SharedFile::SharedFile(FileManager& manager, AsyncFilePtr pFile):
 
 void SharedFile::Read(int64 offset, char* buffer, int64 length)
 {
-	pFile_->Read(offset, buffer, length);	
+	pFile_->Read(buffer, length, offset);	
 }
 
 void SharedFile::Write(int64 offset, const char* buffer, int64 length)
 {
-	pFile_->Write(offset, buffer, length);
+	pFile_->Write(buffer, length, offset);
 }
 
 void SharedFile::Close()
