@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ID_HPP
-#define ID_HPP
+#ifndef IDGEN_HPP
+#define IDGEN_HPP
 
 #include "types.hpp"
 #include "increment.hpp"
@@ -44,5 +44,5 @@ ID GenID();
 
 } //namespace Misc
 
-#endif //ID_HPP
+#endif //IDGEN_HPP
 

@@ -40,7 +40,12 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 
 {
 	net_.AddHandler(G2::PacketType::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
+	net_.AddHandler(G2::PacketType::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
 	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto)
+{
 }
 
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)

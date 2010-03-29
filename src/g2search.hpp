@@ -28,7 +28,7 @@
 #include "keykeeper.hpp"
 #include <map>
 #include <vector>
-#include "misc/increment.hpp"
+#include "misc/idgen.hpp"
 #include "net.hpp"
 
 class G2Searcher;
@@ -60,6 +60,7 @@ public:
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
 	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
+	void OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto);
 
 private:
 	typedef std::list<SearcherPtr> PendingSearchers;
@@ -83,7 +84,7 @@ private:
 	std::time_t gatherStarted_;
 	bool searchActive_;
 	bool gatherActive_;
-	Misc::Increment<ID> idgen_;
+	Misc::IDGenerator idgen_;
 };
 
 #endif //G2SEARCH_HPP
