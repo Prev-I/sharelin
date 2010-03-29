@@ -46,6 +46,12 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 
 void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto)
 {
+	GUID guid;
+	qh2.payload.read(guid.bytes, 16, 1);
+
+	SearchersType::iterator i = searchers_.find(guid);
+	if(i != searchers_.end())
+		i->second->OnHit(qh2);
 }
 
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
@@ -56,7 +62,7 @@ void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protoco
 	{
 		switch(i->type)
 		{
-			case G2::PacketType::QK: i->payload.read_pod(qkey); break;
+			case G2::PacketType::QK: qkey = i->payload.read_pod<uint32>(); break;
 		/*	case G2::PacketType::QNA:
 			{
 				 i->payload.read_pod(endpoint.ip.value);

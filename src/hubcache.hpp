@@ -22,7 +22,7 @@
 #include <boost/multi_index/ordered_index.hpp>
 #include <boost/multi_index/member.hpp>
 #include "types.hpp"
-#include "g2types.hpp"
+#include "g2commons.hpp"
 #include "net.hpp"
 
 class HubCache 

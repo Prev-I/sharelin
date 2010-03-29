@@ -38,7 +38,6 @@
 			media
 			keykeeper
 			keygather
-			g2types
 			hashes
 			tigertree
 			sharedfileinfo
@@ -49,6 +48,7 @@
 			sharedfile
 			filemanager
 			filemap
+			g2commons
 	    )
 
 

@@ -22,18 +22,14 @@
 #include <vector>
 #include "types.hpp"
 #include <map>
-#include "g2types.hpp"
+#include "g2commons.hpp"
 #include <string>
 #include "media.hpp"
 #include "net.hpp"
 #include "time.hpp"
 
 namespace G2 { class Packet; }
-
-struct SearchResult
-{
-};
-
+	
 class G2Searcher
 {
 public:
@@ -43,15 +39,15 @@ public:
 	void BuildQuery(G2::Packet& packet, Net::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
 
-	typedef std::vector<SearchResult> ResultsType;
-	typedef std::map<Net::IpAddress, std::time_t> HubsType;
+	typedef std::vector<SearchResult> ResultsContainer;
+	typedef std::map<Net::IpAddress, std::time_t> HubsContainer;
 
 	enum SearchType {USER, SYSTEM} type;
-	HubsType searchedHubs;
+	HubsContainer searchedHubs;
 	SearchCriteria criteria;
 	uint8 rate;
 	GUID guid;
-	ResultsType results;
+	ResultsContainer results;
 	ID id;
 };
 

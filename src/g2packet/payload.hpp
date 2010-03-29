@@ -64,10 +64,12 @@ namespace G2
 		}
 
 		template <typename T>
-		void read_pod(T& val, std::size_t offset = 0) const
+		T read_pod(std::size_t offset = 0) const
 		{
+			T val;
 			BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
 			read(reinterpret_cast<char*>(&val), sizeof(T), offset);
+			return val;
 		}
 
 		template <typename T> 

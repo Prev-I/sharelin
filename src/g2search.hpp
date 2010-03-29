@@ -21,7 +21,7 @@
 
 #include "commons/io.hpp"
 #include <boost/shared_ptr.hpp>
-#include "g2types.hpp"
+#include "g2commons.hpp"
 #include <queue>
 #include <stdexcept>
 #include "keygather.hpp"

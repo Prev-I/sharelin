@@ -45,6 +45,9 @@ namespace G2
 		const Type SZR = 	StaticName::Encoder<'S', 'Z', 'R'>::result;
 		const Type Q2 = 	StaticName::Encoder<'Q', '2'>::result;
 		const Type QH2 =	StaticName::Encoder<'Q', 'H', '2'>::result;
+		const Type H = 		StaticName::Encoder<'H'>::result;
+		const Type URN = 	StaticName::Encoder<'U', 'R', 'N'>::result;
+		const Type SZ = 	StaticName::Encoder<'S', 'Z'>::result;
 	}
 }
 

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov
+    Copyright (C) 2008-2010 Andrey Stroganov <wieldar@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,14 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2TYPES_HPP
-#define G2TYPES_HPP
+#ifndef G2COMMONS_HPP
+#define G2COMMONS_HPP
 
 #include "types.hpp"
 #include "net.hpp"
 #include "media.hpp"
 #include <string>
 #include <set>
+#include <vector>
+#include "hashes.hpp"
 
 struct HubInfo 
 {
@@ -59,5 +61,37 @@ struct SearchCriteria
 	std::set <std::string> extensions;
 };
 
-#endif //G2TYPES_HPP
+struct QueryHit
+{
+	QueryHit(): available(false), partial(0), id(0), size(0), group(0){}
+
+	bool available;
+	uint32 partial;
+	uint32 id;
+	int64 size;
+	char group;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::TTR ttr;
+	Hashes::ED2K ed2k;
+	std::string url;
+	std::string dn;
+	std::string meta;
+	uint16 cachedSources;
+	std::string comment;
+};
+	
+struct SearchResult
+{
+	typedef std::vector<Net::Endpoint> HubsContainer;
+	QueryHit hit;
+	GUID senderGuid;
+	Net::Endpoint senderEndpoint;
+	HubsContainer hubs;
+	uint32 vendor;
+	std::string nick;
+	uint id;
+};
+
+#endif //G2COMMONS_HPP
 
