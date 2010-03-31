@@ -66,7 +66,7 @@ public:
 		std::fill(hash_, hash_ + hash_size, 0);
 	}
 
-	static int Size() { return hash_size; }
+	static std::size_t Size() { return hash_size; }
 	
 	template <typename T>
 	void Assign(T iBegin)

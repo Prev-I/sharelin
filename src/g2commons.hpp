@@ -27,6 +27,12 @@
 #include <vector>
 #include "hashes.hpp"
 
+namespace G2 {
+	class Packet;
+}
+
+void ExtractUrn(const G2::Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
+
 struct HubInfo 
 {
 	HubInfo(): timestamp(0) {};

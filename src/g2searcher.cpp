@@ -29,7 +29,7 @@ void TranslateHit(const G2::Packet& h, QueryHit& hit)
 		switch (i->type) 
 		{
 		case G2::PacketType::URN:
-//			ExtractUrn(*i, hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+			ExtractUrn(*i, hit.sha1, hit.ttr, hit.md5, hit.ed2k);
 			break;
 		case G2::PacketType::DN: 
 		{
