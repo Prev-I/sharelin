@@ -20,6 +20,8 @@
 #define UIMANAGER_HPP
 
 #include <string>
+#include "types.hpp"
+#include "uicommons.hpp"
 
 class UIPort;
 
@@ -39,8 +41,11 @@ class UIManager
 	std::string Tpl(const std::string& tpl) const;
 	void DoHome(UI::Template& content);
 	void DoSearch(UI::Template& content);
+	void DoSearchResults(ID id, UI::Template& content);
 	UIPort& uiport_;
 	std::string root_;
+
+	UI::Preferences<UI::SortOption> sortPrefs_;
 };	
 
 #endif //UIMANAGER_HPP

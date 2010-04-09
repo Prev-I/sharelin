@@ -34,6 +34,8 @@ namespace UI
 		const Type media = StaticName::Encoder<'m', 'e', 'd', 'i', 'a'>::result;
 		const Type ext = StaticName::Encoder<'e', 'x', 't'>::result;
 		const Type dn = StaticName::Encoder<'d', 'n'>::result;
+		const Type show = StaticName::Encoder<'s', 'h', 'o', 'w'>::result;
+		const Type stop = StaticName::Encoder<'s', 't', 'o', 'p'>::result;
 
 	}
 }

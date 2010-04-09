@@ -46,6 +46,8 @@ namespace UI
 			tmp << value;
 			values_[key].push_back(tmp.str());
 		}
+
+		void PutLine(const std::string& s) { lines_.push_back(s); }
 		
 	private:
 		class Error: public std::runtime_error

@@ -49,6 +49,7 @@
 			filemanager
 			filemap
 			g2commons
+			uicommons
 	    )
 
 

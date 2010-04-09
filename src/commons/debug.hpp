@@ -13,6 +13,7 @@ template <typename T> void PrintHex(T begin, T end)
 		std::cout << std::uppercase << std::hex << (int(*i) & 0xFF);
 		std::cout << ' ';
 	}
+	std::cout << std::dec;
 	std::cout << std::endl;
 }
 

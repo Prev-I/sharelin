@@ -59,12 +59,17 @@ struct NodeInfo
 
 struct SearchCriteria
 {
-	SearchCriteria(): mediaType(0), min(0), max(0) {}
+	SearchCriteria(): mediaType(0), min(0), max(0), endless(false) {}
 	std::string dn;
 	Media::Type mediaType;
 	uint64 min;
 	uint64 max;
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
 	std::set <std::string> extensions;
+	bool endless;
 };
 
 struct QueryHit

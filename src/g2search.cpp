@@ -51,7 +51,7 @@ void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protoco
 
 	SearchersType::iterator i = searchers_.find(guid);
 	if(i != searchers_.end())
-		i->second->OnHit(qh2);
+		i->second->OnHit(qh2, endpoint);
 }
 
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
@@ -129,11 +129,14 @@ void G2Search::ManageRounds()
 
 void G2Search::SearchRound()
 {
+	/*
+	   //warning: hangs 
 	while(!pending_.empty() && pending_.front()->rate == 0)
 	{
 		pending_.push_back(pending_.front());
 		pending_.pop_front();
 	}
+	*/
 
 	if(pending_.empty()) return;
 
@@ -245,5 +248,13 @@ G2Search::SearchersType::iterator G2Search::Find(GUID guid)
 G2Search::SearcherPtr G2Search::Get(GUID guid)
 {
 	return Find(guid)->second;
+}
+
+G2Search::SearcherPtr G2Search::Get(ID id)
+{
+	for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+		if(i->second->id == id)
+			return i->second;
+	throw Error("Bad guid");
 }
 

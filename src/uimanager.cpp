@@ -20,6 +20,7 @@
 #include "uiport.hpp"
 #include "ui/command.hpp"
 #include "ui/template.hpp"
+#include "uicommons.hpp"
 #include <identity.hpp>
 #include "g2node.hpp"
 #include <boost/shared_ptr.hpp>
@@ -30,6 +31,8 @@
 
 const uint64 INFINIT = 0xFFFFFFFFFFFFLL;
 
+typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+
 UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
 	uiport_(uiport), root_(templateRoot)
 {
@@ -37,6 +40,8 @@ UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
 
 void UIManager::Do(const UI::Command& cmd, std::string& result)
 {
+	typedef boost::shared_ptr<G2Searcher> G2SearcherPtr;
+
 	UI::Template content;
 	UI::Template page(Tpl("page"));
 	switch(cmd.Cmd())
@@ -70,6 +75,21 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 				pSearcher->type = G2Searcher::USER;
 				pSearcher->rate = 3;
 				uiport_.g2search.Attach(pSearcher);
+			}
+			else if(cmd.HasValue(UI::Tag::show))
+			{
+				DoSearchResults(cmd.Get<ID>(UI::Tag::show), content);
+			}
+			else if(cmd.HasValue(UI::Tag::stop))
+			{
+				try
+				{
+					G2SearcherPtr p = uiport_.g2search.Get(cmd.Get<ID>(UI::Tag::stop));
+					p->rate = 0;
+				}
+				catch(G2Search::Error&)
+				{
+				}
 			}
 			DoSearch(content);
 			page.Put("pgname", "search");
@@ -115,6 +135,7 @@ void UIManager::DoSearch(UI::Template& content)
 {
 	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 	typedef std::list<SearcherPtr> SearchersType;
+
 	SearchersType searchers;
 	uiport_.g2search.DumpSearchers(std::back_inserter(searchers));
 	content.Load(Tpl("searches"));
@@ -137,6 +158,98 @@ void UIManager::DoSearch(UI::Template& content)
 		content.Put("active", "1");
 		content.Put("endless", "1");
 	}
+}
+
+void UIManager::DoSearchResults(ID id, UI::Template& content)
+{
+	SearcherPtr pSearcher;
+	content.Load(Tpl("results"));
+	try
+	{
+		pSearcher = uiport_.g2search.Get(id);
+	}
+	catch (G2Search::Error& err)
+	{
+		content.PutLine("Bad id");
+		return;
+	}
+
+	content.PutLine("good id");
+
+	typedef std::vector<SearchResult> ResultsContainer;
+	ResultsContainer results;
+	std::copy(pSearcher->results.begin(), pSearcher->results.end(), 
+			std::back_inserter(results));
+
+	SearchCriteria criteria = pSearcher->criteria;
+
+	content.Put("endless", criteria.endless);
+	content.Put("dn", criteria.dn);
+	content.Put("id", id);
+
+	if(criteria.min)
+		content.Put("min", UI::HumanReadable(criteria.min));
+	if(criteria.max)
+		content.Put("max", UI::HumanReadable(criteria.max));
+	content.Put("extensions", UI::FormatExtensions(criteria.extensions.begin(), 
+				criteria.extensions.end()));
+
+	UI::SRGroupContainer groups;
+	UI::CreateOrderedSRGroups(pSearcher->results.begin(), 
+			pSearcher->results.end(), groups, sortPrefs_.Get(UI::Tag::searchResults));
+
+	UI::Template tpl_group(Tpl("resultsgroup"));
+
+ 	for(UI::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+ 	{
+ 		tpl_group.ClearValues();
+		size_t showNames = 2;
+		std::string fileType;
+ 		for(UI::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
+ 		{
+ 			tpl_group.Put("name", UI::AdaptString(iName->first));
+ 			tpl_group.Put("rid", iName->second);
+ 			tpl_group.Put("sid", id);
+ 			if(fileType.empty())
+				fileType = UI::FileType(iName->first);
+ 
+ 		}
+ 
+ 		content.Put("name", tpl_group);
+ 		content.Put("size", UI::HumanReadable(i->fileSize));
+ 		content.Put("type", fileType);
+		content.Put("sources", i->sources);
+ 	}
+/*
+
+  853 	if(!ui::GetOrderedSRGroups(id, groups, prefSort.Get(wui::searchResults)))
+  854 		return "Bad search ID (something wrong)";
+  855 
+  856 	Template tpl_group("resultsgroup.tpl");
+  857 
+  858 	for(ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+  859 	{
+    860 		tpl_group.ClearValues();
+    861 		size_t showNames = 2;
+    862 		std::string fileType;
+    863 		for(ui::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
+    864 		{
+      865 			tpl_group.Add("name", AdaptString(iName->first));
+      866 			tpl_group.Add("rid", iName->second);
+      867 			tpl_group.Add("sid", id);
+      868 			if(fileType.empty())
+      869 				fileType = FileType(iName->first);
+      870 
+      871 		}
+    872 
+    873 		tpl.Add("name", tpl_group);
+    874 		tpl.Add("size", ui::HumanReadable(i->fileSize));
+    875 		tpl.Add("type", fileType);
+    876 		tpl.Add("sources", i->sources);
+    877 	}
+  878 
+  879 	return tpl.Get();
+  */
 }
 
 std::string UIManager::Tpl(const std::string& tpl) const

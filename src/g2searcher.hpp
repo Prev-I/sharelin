@@ -27,13 +27,14 @@
 #include "media.hpp"
 #include "net.hpp"
 #include "time.hpp"
+#include <set>
 
 namespace G2 { class Packet; }
 	
 class G2Searcher
 {
 public:
-	void OnHit(const G2::Packet& pk);
+	void OnHit(const G2::Packet& pk, Net::Endpoint fromEndpoint);
 	bool Searched(Net::IpAddress ip);
 	void AddSearched(Net::IpAddress ip);
 	void BuildQuery(G2::Packet& packet, Net::Endpoint endpoint, uint32 qkey);
@@ -41,9 +42,11 @@ public:
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<Net::IpAddress, std::time_t> HubsContainer;
+	typedef std::set<Net::Endpoint> NodesContainer;
 
 	enum SearchType {USER, SYSTEM} type;
 	HubsContainer searchedHubs;
+	NodesContainer searchedNodes;
 	SearchCriteria criteria;
 	uint8 rate;
 	GUID guid;

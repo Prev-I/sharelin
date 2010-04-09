@@ -20,6 +20,33 @@
 #include "g2packet.hpp"
 #include "g2commons.hpp"
 
+bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
+{
+	const int64 min = criteria.min;
+	const int64 max = criteria.max;
+
+	if(hit.sha1.Empty() && hit.ttr.Empty() && 
+		hit.md5.Empty() && hit.ed2k.Empty()) 
+		return false;
+				
+	if((min || max) && (hit.size < min || hit.size > max)) 
+		return false;
+				
+	if( !(criteria.sha1.Empty() && criteria.ttr.Empty() && 
+		criteria.md5.Empty() && criteria.ed2k.Empty()) )
+	{
+		const bool match = 
+		!criteria.sha1.Empty() && criteria.sha1 == hit.sha1 ||
+		!criteria.ttr.Empty() && criteria.ttr == hit.ttr ||
+		!criteria.md5.Empty() && criteria.md5 == hit.md5 ||
+		!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k;
+
+		if(!match) return false;;
+	}
+
+	return true;
+}
+
 void TranslateHit(const G2::Packet& h, QueryHit& hit)
 {
 	assert(h.type == G2::PacketType::H);
@@ -90,12 +117,14 @@ void G2Searcher::BuildQuery(G2::Packet& q2, Net::Endpoint endpoint, uint32 qkey)
 	i->payload.write_pod(qkey);
 }
 
-void G2Searcher::OnHit(const G2::Packet& qh2)
+void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 {
 	if(rate == 0) return;
+	if(searchedNodes.find(fromEndpoint) != searchedNodes.end()) return;
+
 	std::vector <QueryHit> hits;
 	std::vector <Net::Endpoint> hubs;
-	Net::Endpoint senderEndpoint;
+	Net::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
 	for(G2::PacketsContainer::const_iterator i = qh2.packets.begin(); i != qh2.packets.end(); ++i)
 	{
@@ -114,58 +143,37 @@ void G2Searcher::OnHit(const G2::Packet& qh2)
 			case G2::PacketType::V: break; //TODO it
 
 			case G2::PacketType::H: 
+			{
 				QueryHit hit;
 				TranslateHit(*i, hit);
-		}
-	}
-
-				//for(G2::PacketsContainer::const_iterator i = 
-
-				/*
-		
-				int64 min = is->second->criteria_.min;
-				int64 max = is->second->criteria_.max;
-				if(hit.sha1.Empty() && hit.ttr.Empty() && hit.md5.Empty() && hit.ed2k.Empty() && hit.bp.Empty()) 
-					continue;
-				
-				if((min || max) && (hit.size < min || hit.size > max)) 
-					continue;
-				
-				hit.bp = ComposeBP(hit.sha1, hit.ttr);
-		
-				hits.push_back(hit);				
-				*/
-
-	/*	switch (i->type) {
-			break;
-			case G2_PACKET_NH: 
-				hubs.push_back(address4(i->Read32(), i->Read16(4))); 
+				if(ValidateHit(hit, criteria))
+					hits.push_back(hit);				
 				break;
-			
-			//TODO other children
+			}
+
+			case G2::PacketType::NH: 
+				hubs.push_back(Net::Endpoint(i->payload.read_pod<uint32>(), 
+							i->payload.read_pod<uint16>(4))); 
+				break;
 		}
+
 	}
-	
-	//TODO improve approach
-	for(uint i = 0; i < hits.size(); i++) 
+
+	if(searchedNodes.find(senderEndpoint) != searchedNodes.end())
+		return;
+
+	searchedNodes.insert(senderEndpoint);
+	std::cout << searchedNodes.size() << std::endl;
+
+	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
-		if(pSearch->resultCache_.find(Search::ResultKey(sender_address, hits[i].dn)) != pSearch->resultCache_.end())
-			continue;	
-
-		if(ValidateResult(is->second->criteria_, hits[i]) || is->second->type_ == Search::DOWNLOAD)
-		{
-			srch::Result sr;
-			sr.id = is->second->results_.size();
-			sr.sender_guid = sender_guid;
-			sr.sender_address = sender_address;
-			sr.hubs = hubs;
-			sr.hit = hits[i];
-			pSearch->results_.push_back(sr);
-			pSearch->resultCache_.insert(Search::ResultKey(sender_address, hits[i].dn));
-		}
+		SearchResult sr;
+		sr.id = results.size();
+		sr.senderGuid = senderGuid;
+		sr.senderEndpoint = senderEndpoint;
+		sr.hubs = hubs;
+		sr.hit = hits[i];
+		results.push_back(sr);
 	}
-
-*/
-
 }
 

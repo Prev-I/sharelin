@@ -59,6 +59,7 @@ public:
 	void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
+	SearcherPtr Get(ID id);
 	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
 	void OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto);
 

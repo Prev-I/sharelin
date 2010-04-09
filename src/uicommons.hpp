@@ -1,0 +1,226 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef UICOMMONS_HPP
+#define UICOMMONS_HPP
+
+#include <string>
+#include "types.hpp"
+#include <sstream>
+#include <map>
+#include <boost/algorithm/string.hpp>
+#include <vector>
+#include "hashes.hpp"
+#include <assert.h>
+#include "g2commons.hpp"
+#include <boost/bind.hpp>
+#include <algorithm>
+
+namespace UI {
+
+namespace Tag {
+	const char searchResults[] = "sres";
+}
+
+template <class C> class Preferences
+{
+public:
+	C Get(const std::string& key) const
+	{
+ 		C result;
+		typename std::map<std::string, C>::const_iterator i = prefs_.find(boost::to_lower_copy(key));
+ 		if(i != prefs_.end())
+			result = i->second;
+ 		return result;
+ 	}
+
+	void Set(const std::string& key, const C& val)
+	{
+		prefs_[boost::to_lower_copy(key)] = val;
+	}
+
+private:
+	std::map<std::string, C> prefs_;
+};
+
+struct SortOption
+{
+	SortOption(): forward(false) {}
+	SortOption(const std::string& sb, bool f): sortby(sb), forward(f) {}
+	std::string sortby;
+	bool forward;
+};
+
+struct SearchResultGroup
+{
+	typedef std::pair<std::string, ID> NameIdPair;
+	typedef std::vector<NameIdPair> RankedNames;
+	uint64 fileSize;
+	uint sources;
+	RankedNames names;
+	char alpha;
+};
+
+struct TempRankName
+{
+	std::string name;
+	ID id;
+	uint counter;
+	TempRankName(): id(0), counter(0) {}
+};
+
+struct TempRankName_to_RankName
+{
+	SearchResultGroup::NameIdPair operator()(const TempRankName& tmp)
+	{
+		SearchResultGroup::NameIdPair x;
+		x.first = tmp.name;
+		x.second = tmp.id;
+		return x;
+	}
+};
+
+std::string HumanReadable(int64 x);
+std::string FileType(const std::string& name);
+std::string AdaptString(std::string s);
+typedef std::vector<SearchResultGroup> SRGroupContainer;
+
+bool operator< (const TempRankName& r1, const TempRankName& r2);
+
+template <typename T>
+std::string FormatExtensions(T begin, T end)
+{
+	std::stringstream s;
+	for(T i = begin; i != end; ++i)
+	{
+		if(i != begin) s << ", ";
+
+		s << *i;
+	}
+
+	return s.str();
+}
+
+template <typename InputIterator>
+SearchResultGroup::RankedNames MakeRankedNames(InputIterator resItersBegin, InputIterator resItersEnd)
+{
+	std::map<std::string, TempRankName> rankTop;
+	for(InputIterator i = resItersBegin; i != resItersEnd; ++i)
+	{
+		const SearchResult& result = **i;
+		if(rankTop.find(result.hit.dn) == rankTop.end())
+		{
+			TempRankName tmp;
+			tmp.name = result.hit.dn;
+			tmp.id = result.id;
+			rankTop[result.hit.dn] = tmp;
+		}
+		rankTop[result.hit.dn].counter++;
+	}
+
+	std::vector<TempRankName> tempRanks;
+	for(std::map<std::string, TempRankName>::iterator i = rankTop.begin(); i != rankTop.end(); ++i)
+		tempRanks.push_back(i->second);	
+
+	std::sort(tempRanks.begin(), tempRanks.end());
+	SearchResultGroup::RankedNames names;
+	std::transform(tempRanks.begin(), tempRanks.end(), std::back_inserter(names), TempRankName_to_RankName());
+	return names;
+}
+
+template <typename InputIterator>
+void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd, 
+		SRGroupContainer& orderedGroups, const SortOption& sopt)
+{
+	orderedGroups.clear();
+
+	typedef std::vector<InputIterator> ResultIteratorsContainer;
+	typedef std::map<Hashes::SHA1, ResultIteratorsContainer> SHA1Table;
+	SHA1Table sha1Table;
+
+	for(InputIterator i = resultsBegin; i != resultsEnd; ++i)
+		sha1Table[i->hit.sha1].push_back(i);
+
+	
+	for(typename SHA1Table::iterator i = sha1Table.begin(); i != sha1Table.end(); ++i)
+	{
+		SearchResultGroup gr;
+		gr.names = MakeRankedNames(i->second.begin(), i->second.end());
+		gr.sources = i->second.size();
+		assert(gr.names.size() > 0);
+		assert(gr.names.begin()->first.size() > 0);
+		gr.alpha = gr.names.begin()->first[0];
+		const SearchResult& firstResult = **(i->second.begin());
+		gr.fileSize = firstResult.hit.size;
+		orderedGroups.push_back(gr);
+	}
+
+	if(boost::iequals(sopt.sortby, "sources"))
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+		       	boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), 
+				boost::bind(&SearchResultGroup::sources, _2)));
+	else if(boost::iequals(sopt.sortby, "size"))
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+			boost::bind(std::less<uint64>(), boost::bind(&SearchResultGroup::fileSize, _1), 
+				boost::bind(&SearchResultGroup::fileSize, _2)));
+	else
+		std::sort(orderedGroups.begin(), orderedGroups.end(),
+			boost::bind(std::less<char>(), boost::bind(&SearchResultGroup::alpha, _1), 
+				boost::bind(&SearchResultGroup::alpha, _2)));
+
+	if(!sopt.forward)
+		std::reverse(orderedGroups.begin(), orderedGroups.end());
+}
+	/*
+	struct SharedFileStats
+	{
+		std::string name;
+		int64 size;
+		uint hits;
+		uint requests;
+	};
+
+
+
+	struct IncomingFile
+	{
+		std::string name;
+		uint64 size;
+	};
+
+	typedef std::vector<SharedFileStats> SFStatsContainer;
+	typedef std::vector<IncomingFile> IncomingFilesType;
+	typedef std::vector<ID> IDList;
+
+	SFStatsContainer GetOrderedSFStatistics(const SortOptions& sopt);
+
+	std::string RankedNumber(int64 x, const std::string& separator);
+	int64 GetSizeValue(const char* str);
+	uint Progress(uint64 n, uint64 total);
+	ID DownloadWithSearch(ID sid, ID rid);
+	ID DownloadWithLink(const std::string& link);
+	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);
+	IncomingFilesType GetOrderedIncomingFiles(const SortOptions& sopt);
+	std::string FormatExtensions(const srch::Criteria::FileExtensionsType& extensions);
+	//Statistics::UploadedFilesType GetOrderedUploadedFiles(const SortOptions& sopt);
+	*/
+}; //namespace UI
+
+
+#endif //UICOMMONS_HPP
+
