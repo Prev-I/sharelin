@@ -51,3 +51,8 @@ void ExtractUrn(const G2::Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Has
  		ed2k.Assign(pl.begin() + 5);
 }
 
+bool operator< (const HubWithKey& hub1, const HubWithKey& hub2)
+{
+	return hub1.endpoint < hub2.endpoint;
+}
+

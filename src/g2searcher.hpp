@@ -28,6 +28,7 @@
 #include "net.hpp"
 #include "time.hpp"
 #include <set>
+#include <list>
 
 namespace G2 { class Packet; }
 	
@@ -39,14 +40,18 @@ public:
 	void AddSearched(Net::IpAddress ip);
 	void BuildQuery(G2::Packet& packet, Net::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
+	void AddQHub(HubWithKey hub);
+	bool GetQHub(HubWithKey& hub);
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<Net::IpAddress, std::time_t> HubsContainer;
 	typedef std::set<Net::Endpoint> NodesContainer;
+	typedef std::list <HubWithKey> QueryHubsContainer;
 
 	enum SearchType {USER, SYSTEM} type;
 	HubsContainer searchedHubs;
 	NodesContainer searchedNodes;
+	QueryHubsContainer queryHubs;
 	SearchCriteria criteria;
 	uint8 rate;
 	GUID guid;

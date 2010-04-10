@@ -65,11 +65,13 @@ public:
 
 private:
 	typedef std::list<SearcherPtr> PendingSearchers;
+	typedef std::map<Net::IpAddress, HubWithKey> QueryHubsContainer;
 
 	void SearchRound();
 	void GatherRound();
 	void OnTimer();
-	void ManageRounds();
+	void RequestMoreKeys();
+	void RotateSearches();
 	SearchersType::iterator Find(GUID guid);
 
 	ba::io_service& io_;
@@ -77,15 +79,12 @@ private:
 
 	G2Net& net_;
 
+	QueryHubsContainer queryHubs_;
 	SearchersType searchers_;
 	PendingSearchers pending_;
-	KeyKeeper keyKeeper_;
 	KeyGather keyGather_;
-	std::time_t searchStarted_;
-	std::time_t gatherStarted_;
-	bool searchActive_;
-	bool gatherActive_;
 	Misc::IDGenerator idgen_;
+	int requestKeys_;
 };
 
 #endif //G2SEARCH_HPP

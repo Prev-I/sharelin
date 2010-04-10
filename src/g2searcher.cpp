@@ -117,6 +117,26 @@ void G2Searcher::BuildQuery(G2::Packet& q2, Net::Endpoint endpoint, uint32 qkey)
 	i->payload.write_pod(qkey);
 }
 
+void G2Searcher::AddQHub(HubWithKey hub)
+{
+	if(!Searched(hub.endpoint.ip))
+		queryHubs.push_back(hub);
+}
+
+bool G2Searcher::GetQHub(HubWithKey& hub)
+{
+	while(!queryHubs.empty() && Searched(queryHubs.front().endpoint.ip))
+		queryHubs.pop_front();
+
+	if(!queryHubs.empty())
+	{
+		hub = queryHubs.front();
+		queryHubs.pop_front();
+	}
+
+	return !queryHubs.empty();
+}
+
 void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 {
 	if(rate == 0) return;

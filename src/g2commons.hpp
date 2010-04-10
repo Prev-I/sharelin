@@ -50,6 +50,8 @@ struct HubWithKey
 	std::time_t query;
 };
 
+bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);
+
 struct NodeInfo
 {
 	Net::Endpoint endpoint;

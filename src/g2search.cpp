@@ -33,10 +33,7 @@ G2Search::G2Search(ba::io_service& io, G2Net& net):
 	io_(io), 
 	timer_(io, boost::posix_time::seconds(1)), 
 	net_(net), 
-	searchStarted_(0),
-	gatherStarted_(0),
-	searchActive_(false),
-	gatherActive_(false)
+	requestKeys_(0)
 
 {
 	net_.AddHandler(G2::PacketType::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
@@ -56,13 +53,14 @@ void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protoco
 
 void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
 {
-	uint32 qkey = 0;
-	Net::Endpoint returnEndpoint = net_.SelfInfo().endpoint;
+	HubWithKey hub;
+	hub.endpoint = endpoint;
+	hub.returnEndpoint = net_.SelfInfo().endpoint;
 	for(G2::PacketConstIterator i = qka.packets.begin(); i != qka.packets.end(); ++i)
 	{
 		switch(i->type)
 		{
-			case G2::PacketType::QK: qkey = i->payload.read_pod<uint32>(); break;
+			case G2::PacketType::QK: hub.key = i->payload.read_pod<uint32>(); break;
 		/*	case G2::PacketType::QNA:
 			{
 				 i->payload.read_pod(endpoint.ip.value);
@@ -84,90 +82,72 @@ void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protoco
 			*/
 		}
 	}
-	keyKeeper_.AddKey(endpoint, returnEndpoint, qkey);
+
+	queryHubs_[hub.endpoint.ip] = hub;
+	for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+		i->second->AddQHub(hub);
 }
 
-void G2Search::OnTimer()
+void G2Search::RequestMoreKeys()
 {
-	if(!searchers_.empty() )
-		ManageRounds();
-
-
-	timer_.expires_from_now(boost::posix_time::seconds(1));
-	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
-}
-
-void G2Search::ManageRounds()
-{
-	SearchRound();
-	if (Time::Since(searchStarted_) > 60)
+	const std::size_t max = 50;
+	if(keyGather_.CountHubs() < max)
 	{
-		std::vector<SearcherPtr> tmpPending;
-		tmpPending.reserve(searchers_.size());
-
-		for(SearchersType::iterator i = searchers_.begin(); 
-				i != searchers_.end(); ++i)
-			tmpPending.push_back(i->second);
-		std::random_shuffle(tmpPending.begin(), tmpPending.end());
-		pending_.assign(tmpPending.begin(), tmpPending.end());
-		searchStarted_ = Time::Now();
-	}
-
-	if(gatherActive_) GatherRound();
-	else if (Time::Since(gatherStarted_) > 3 * 60 && keyKeeper_.Size() < 200)
-	{
-		keyGather_.Clear();
 		std::list <Net::Endpoint> eps;
 		net_.hubCache.Dump(std::back_inserter(eps), 
 				boost::bind(&HubInfo::endpoint, _1));
 		for(std::list <Net::Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
 			keyGather_.Add(*i);
-		gatherStarted_ = Time::Now();
-		gatherActive_ = true;
 	}
+
+	requestKeys_ = max;
 }
 
-void G2Search::SearchRound()
+void G2Search::OnTimer()
 {
-	/*
-	   //warning: hangs 
-	while(!pending_.empty() && pending_.front()->rate == 0)
+	SearchRound();
+	GatherRound();
+
+	timer_.expires_from_now(boost::posix_time::seconds(1));
+	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::RotateSearches()
+{
+	int count = pending_.size();
+	while(count --> 0 && pending_.front()->rate == 0)
 	{
 		pending_.push_back(pending_.front());
 		pending_.pop_front();
 	}
-	*/
 
-	if(pending_.empty()) return;
+}
+
+void G2Search::SearchRound()
+{
+	RotateSearches();
+
+	if(pending_.empty() || pending_.front()->rate == 0) return;
 
 	SearcherPtr pSearcher = pending_.front();
-	pending_.push_back(pending_.front());
-	pending_.pop_front();
 
 	int rate = pSearcher->rate;
-	int attempts = rate * 3;
-	while(rate > 0 && attempts > 0)
+	while(rate --> 0)
 	{
-		try
+		HubWithKey hub;
+		if(pSearcher->GetQHub(hub))
 		{
-			HubWithKey hub = keyKeeper_.Top();
-			if(!pSearcher->Searched(hub.endpoint.ip))
-			{
-				std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
-				--rate;
-				G2::Packet packet;
-				pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
-				net_.Send(packet, hub.endpoint, Net::Protocol::UDP);
-				pSearcher->AddSearched(hub.endpoint.ip);
-
-			}
-			keyKeeper_.Move();
+			pSearcher->AddSearched(hub.endpoint.ip);
+			std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
+			G2::Packet packet;
+			pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
+			net_.Send(packet, hub.endpoint, Net::Protocol::UDP);
 		}
-		catch(KeyKeeper::Error& )
+		else 
 		{
+			RequestMoreKeys();
 			break;
 		}
-		--attempts;
 	}
 }
 
@@ -176,13 +156,14 @@ void G2Search::GatherRound()
 	int count = 3;
 	try
 	{
-		while(count > 0)
+		while(count --> 0 && requestKeys_ > 0)
 		{
-			while(keyKeeper_.Has(keyGather_.Front().ip))
+			--requestKeys_;
+			std::cout << requestKeys_ << std::endl;
+			while(queryHubs_.find(keyGather_.Front().ip) != queryHubs_.end())
 				keyGather_.PopFront();
 
 			Net::Endpoint endpoint = keyGather_.Front();
-			--count;
 			Net::Endpoint returnEndpoint;
 			G2::Packet qkr(G2::PacketType::QKR);
 			if(net_.IsDirect())
@@ -206,10 +187,12 @@ void G2Search::GatherRound()
 				*/
 			}
 			keyGather_.Requested(endpoint, returnEndpoint);
+
+			
 		}
 	}
-	catch (KeyGather::Error&) { gatherActive_ = false; }
-	catch (G2Net::Error&) { gatherActive_ = false; }
+	catch (KeyGather::Error&) {  }
+	catch (G2Net::Error&) {}  
 }
 
 void G2Search::Attach(G2Search::SearcherPtr pSearcher)
@@ -218,6 +201,8 @@ void G2Search::Attach(G2Search::SearcherPtr pSearcher)
 	pSearcher->guid.Generate();
 	searchers_[pSearcher->guid] = pSearcher;
 	pending_.push_back(pSearcher);
+	for(QueryHubsContainer::iterator i = queryHubs_.begin(); i != queryHubs_.end(); ++i)
+		pSearcher->AddQHub(i->second);
 }
 
 void G2Search::Detach(G2Search::SearcherPtr pSearcher)
