@@ -202,6 +202,7 @@ G2Search::SearcherPtr G2Search::Create(const SearchCriteria& criteria, uint8 rat
 
 	ID id = assignID ? idgen_.Get() : 0;
 	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, id));
+	searchers_[guid] = p;
 	pending_.push_back(p);
 	for(QueryHubsContainer::iterator i = queryHubs_.begin(); i != queryHubs_.end(); ++i)
 		p->AddQHub(i->second);

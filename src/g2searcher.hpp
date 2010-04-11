@@ -47,22 +47,30 @@ public:
 	SearchCriteria GetCriteria();
 	ID GetID();
 	uint8 Rate() { return rate_; }
+	std::size_t CountResults() { return results_.size(); }
+
+	template <typename OutIter>
+	void DumpResults(OutIter i)
+	{
+		std::copy(results_.begin(), results_.end(), i);
+	}
+
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<Net::IpAddress, std::time_t> HubsContainer;
 	typedef std::set<Net::Endpoint> NodesContainer;
 	typedef std::list <HubWithKey> QueryHubsContainer;
 
-	HubsContainer searchedHubs;
-	NodesContainer searchedNodes;
-	QueryHubsContainer queryHubs;
-	ResultsContainer results;
 
 private:
 	SearchCriteria criteria_;
 	uint8 rate_;
 	GUID guid_;
 	ID id_;
+	HubsContainer searchedHubs_;
+	NodesContainer searchedNodes_;
+	QueryHubsContainer queryHubs_;
+	ResultsContainer results_;
 };
 
 #endif //G2SEARCHER_HPP

@@ -152,7 +152,7 @@ void UIManager::DoSearch(UI::Template& content)
 			s << ", Max: " << crit.max;
 		content.Put("criteria", s.str());
 		content.Put("extensions", "not implemented");
-		content.Put("hits", p->results.size());
+		content.Put("hits", p->CountResults());
 		content.Put("active", "1");
 		content.Put("endless", "1");
 	}
@@ -176,11 +176,9 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	ResultsContainer results;
-	std::copy(pSearcher->results.begin(), pSearcher->results.end(), 
-			std::back_inserter(results));
+	pSearcher->DumpResults(std::back_inserter(results));
 
 	SearchCriteria criteria = pSearcher->GetCriteria();
-
 	content.Put("endless", criteria.endless);
 	content.Put("dn", criteria.dn);
 	content.Put("id", id);
@@ -193,8 +191,7 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 				criteria.extensions.end()));
 
 	UI::SRGroupContainer groups;
-	UI::CreateOrderedSRGroups(pSearcher->results.begin(), 
-			pSearcher->results.end(), groups, sortPrefs_.Get(UI::Tag::searchResults));
+	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sortPrefs_.Get(UI::Tag::searchResults));
 
 	UI::Template tpl_group(Tpl("resultsgroup"));
 
