@@ -20,6 +20,29 @@
 #include "g2packet.hpp"
 #include "g2commons.hpp"
 
+G2Searcher::G2Searcher(const SearchCriteria& criteria, uint8 rate, GUID guid, ID id):
+	criteria_(criteria),
+	rate_(rate),
+	guid_(guid),
+	id_(id)
+{
+}
+
+void G2Searcher::SetRate(uint8 rate)
+{
+	rate_ = rate;
+}
+
+SearchCriteria G2Searcher::GetCriteria()
+{
+	return criteria_;
+}
+
+ID G2Searcher::GetID()
+{
+	return id_;
+}
+
 bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
 {
 	const int64 min = criteria.min;
@@ -95,16 +118,16 @@ void G2Searcher::AddSearched(Net::IpAddress ip)
 void G2Searcher::BuildQuery(G2::Packet& q2)
 {
 	q2.type = G2::PacketType::Q2;
-	q2.payload.write(guid.bytes, guid.bytes + GUID::size);
-	if(criteria.min || criteria.max)
+	q2.payload.write(guid_.bytes, guid_.bytes + GUID::size);
+	if(criteria_.min || criteria_.max)
 	{
 		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
-		i->payload.write_pod(criteria.min);
-		i->payload.write_pod(criteria.max);
+		i->payload.write_pod(criteria_.min);
+		i->payload.write_pod(criteria_.max);
 	}
 
-	if(!criteria.dn.empty())
-		q2.packets.add(G2::Packet(G2::PacketType::DN, G2::Payload(criteria.dn.begin(), criteria.dn.end())));
+	if(!criteria_.dn.empty())
+		q2.packets.add(G2::Packet(G2::PacketType::DN, G2::Payload(criteria_.dn.begin(), criteria_.dn.end())));
 
 }
 
@@ -139,7 +162,7 @@ bool G2Searcher::GetQHub(HubWithKey& hub)
 
 void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 {
-	if(rate == 0) return;
+	if(rate_ == 0) return;
 	if(searchedNodes.find(fromEndpoint) != searchedNodes.end()) return;
 
 	std::vector <QueryHit> hits;
@@ -166,7 +189,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 			{
 				QueryHit hit;
 				TranslateHit(*i, hit);
-				if(ValidateHit(hit, criteria))
+				if(ValidateHit(hit, criteria_))
 					hits.push_back(hit);				
 				break;
 			}

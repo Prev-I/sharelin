@@ -56,25 +56,23 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		{
 			if(cmd.HasValue(UI::Tag::dn))
 			{
-				boost::shared_ptr<G2Searcher> pSearcher (new G2Searcher);
+				SearchCriteria criteria;
 
-				pSearcher->criteria.dn = cmd.Get(UI::Tag::dn);
+				criteria.dn = cmd.Get(UI::Tag::dn);
 				if(cmd.HasValue(UI::Tag::min))
-					pSearcher->criteria.min = cmd.Get<uint64>(UI::Tag::min);
+					criteria.min = cmd.Get<uint64>(UI::Tag::min);
 				if(cmd.HasValue(UI::Tag::max))
-					pSearcher->criteria.max = cmd.Get<uint64>(UI::Tag::max);
+					criteria.max = cmd.Get<uint64>(UI::Tag::max);
 				if(cmd.HasValue(UI::Tag::media))
-					pSearcher->criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
+					criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
 				if(cmd.HasValue(UI::Tag::ext))
 				{
 					std::stringstream s(cmd.Get(UI::Tag::ext));
 					std::string ext;
 					while(s >> ext)
-						pSearcher->criteria.extensions.insert(ext);
+						criteria.extensions.insert(ext);
 				}
-				pSearcher->type = G2Searcher::USER;
-				pSearcher->rate = 3;
-				uiport_.g2search.Attach(pSearcher);
+				uiport_.g2search.Create(criteria, 3, true);
 			}
 			else if(cmd.HasValue(UI::Tag::show))
 			{
@@ -85,7 +83,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 				try
 				{
 					G2SearcherPtr p = uiport_.g2search.Get(cmd.Get<ID>(UI::Tag::stop));
-					p->rate = 0;
+					p->SetRate(0);
 				}
 				catch(G2Search::Error&)
 				{
@@ -144,8 +142,8 @@ void UIManager::DoSearch(UI::Template& content)
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
 	{
 		SearcherPtr p = *i;
-		SearchCriteria crit = p->criteria;
-		content.Put("id", p->id);
+		SearchCriteria crit = p->GetCriteria();
+		content.Put("id", p->GetID());
 		std::stringstream s;
 		s << crit.dn;
 		if(crit.min) 
@@ -181,7 +179,7 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 	std::copy(pSearcher->results.begin(), pSearcher->results.end(), 
 			std::back_inserter(results));
 
-	SearchCriteria criteria = pSearcher->criteria;
+	SearchCriteria criteria = pSearcher->GetCriteria();
 
 	content.Put("endless", criteria.endless);
 	content.Put("dn", criteria.dn);

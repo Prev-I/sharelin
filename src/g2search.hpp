@@ -56,7 +56,8 @@ public:
 	}
 
 	G2Search(ba::io_service& io, G2Net& net);
-	void Attach(SearcherPtr pSearcher);
+	SearcherPtr Create(const SearchCriteria& criteria, uint8 rate, bool assignID);
+	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);

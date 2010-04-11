@@ -35,6 +35,7 @@ namespace G2 { class Packet; }
 class G2Searcher
 {
 public:
+	G2Searcher(const SearchCriteria& criteria, uint8 rate, GUID guid, ID id);
 	void OnHit(const G2::Packet& pk, Net::Endpoint fromEndpoint);
 	bool Searched(Net::IpAddress ip);
 	void AddSearched(Net::IpAddress ip);
@@ -42,21 +43,26 @@ public:
 	void BuildQuery(G2::Packet& packet);
 	void AddQHub(HubWithKey hub);
 	bool GetQHub(HubWithKey& hub);
+	void SetRate(uint8 rate);
+	SearchCriteria GetCriteria();
+	ID GetID();
+	uint8 Rate() { return rate_; }
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<Net::IpAddress, std::time_t> HubsContainer;
 	typedef std::set<Net::Endpoint> NodesContainer;
 	typedef std::list <HubWithKey> QueryHubsContainer;
 
-	enum SearchType {USER, SYSTEM} type;
 	HubsContainer searchedHubs;
 	NodesContainer searchedNodes;
 	QueryHubsContainer queryHubs;
-	SearchCriteria criteria;
-	uint8 rate;
-	GUID guid;
 	ResultsContainer results;
-	ID id;
+
+private:
+	SearchCriteria criteria_;
+	uint8 rate_;
+	GUID guid_;
+	ID id_;
 };
 
 #endif //G2SEARCHER_HPP

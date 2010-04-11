@@ -115,7 +115,7 @@ void G2Search::OnTimer()
 void G2Search::RotateSearches()
 {
 	int count = pending_.size();
-	while(count --> 0 && pending_.front()->rate == 0)
+	while(count --> 0 && pending_.front()->Rate() == 0)
 	{
 		pending_.push_back(pending_.front());
 		pending_.pop_front();
@@ -127,11 +127,11 @@ void G2Search::SearchRound()
 {
 	RotateSearches();
 
-	if(pending_.empty() || pending_.front()->rate == 0) return;
+	if(pending_.empty() || pending_.front()->Rate() == 0) return;
 
 	SearcherPtr pSearcher = pending_.front();
 
-	int rate = pSearcher->rate;
+	int rate = pSearcher->Rate();
 	while(rate --> 0)
 	{
 		HubWithKey hub;
@@ -195,6 +195,19 @@ void G2Search::GatherRound()
 	catch (G2Net::Error&) {}  
 }
 
+G2Search::SearcherPtr G2Search::Create(const SearchCriteria& criteria, uint8 rate, bool assignID)
+{
+	GUID guid;
+	guid.Generate();
+
+	ID id = assignID ? idgen_.Get() : 0;
+	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, id));
+	pending_.push_back(p);
+	for(QueryHubsContainer::iterator i = queryHubs_.begin(); i != queryHubs_.end(); ++i)
+		p->AddQHub(i->second);
+	return p;
+}
+/*
 void G2Search::Attach(G2Search::SearcherPtr pSearcher)
 {
 	pSearcher->id = pSearcher->type == G2Searcher::USER ? idgen_.Get() : 0;
@@ -204,7 +217,7 @@ void G2Search::Attach(G2Search::SearcherPtr pSearcher)
 	for(QueryHubsContainer::iterator i = queryHubs_.begin(); i != queryHubs_.end(); ++i)
 		pSearcher->AddQHub(i->second);
 }
-
+*/
 void G2Search::Detach(G2Search::SearcherPtr pSearcher)
 {
 	for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
@@ -238,7 +251,7 @@ G2Search::SearcherPtr G2Search::Get(GUID guid)
 G2Search::SearcherPtr G2Search::Get(ID id)
 {
 	for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second->id == id)
+		if(i->second->GetID() == id)
 			return i->second;
 	throw Error("Bad guid");
 }
