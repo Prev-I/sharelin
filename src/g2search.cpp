@@ -138,7 +138,7 @@ void G2Search::SearchRound()
 		if(pSearcher->GetQHub(hub))
 		{
 			pSearcher->AddSearched(hub.endpoint.ip);
-			std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
+			//std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
 			G2::Packet packet;
 			pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
 			net_.Send(packet, hub.endpoint, Net::Protocol::UDP);
@@ -159,7 +159,7 @@ void G2Search::GatherRound()
 		while(count --> 0 && requestKeys_ > 0)
 		{
 			--requestKeys_;
-			std::cout << requestKeys_ << std::endl;
+			//std::cout << requestKeys_ << std::endl;
 			while(queryHubs_.find(keyGather_.Front().ip) != queryHubs_.end())
 				keyGather_.PopFront();
 
@@ -172,7 +172,7 @@ void G2Search::GatherRound()
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
 				i->payload.write_pod(returnEndpoint.ip.value);
 				i->payload.write_pod(returnEndpoint.port);
-				std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
+				//std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
 				net_.Send(qkr, endpoint, Net::Protocol::UDP);
 			}
 			else

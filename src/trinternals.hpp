@@ -183,7 +183,7 @@ public:
 
 		if(header.totalParts != i->second.parts.size())
 		{
-			std::cout << "ARRIVAL: PARTS MISMATCH" << std::endl;
+			//std::cout << "ARRIVAL: PARTS MISMATCH" << std::endl;
 			return;
 		}
 
@@ -202,7 +202,7 @@ public:
 		}
 		else if(!i->second.parts[header.partNumber - 1].empty())
 		{
-			std::cout << "CHUNK is avaliable" << std::endl;
+			//std::cout << "CHUNK is avaliable" << std::endl;
 		}
 
 	}

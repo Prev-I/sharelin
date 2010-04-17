@@ -61,6 +61,7 @@ Verbose::Verbose(const std::string& fname): level(1), bas(this, 1), adv(this, 2)
 	Open(fname);
 }
 
+
 VerboseLevel& VerboseLevel::operator<<(const VerboseFlush& f)
 {
 	p_verbose->OnData(prefix + buffer, level);

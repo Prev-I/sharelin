@@ -29,6 +29,18 @@ class Verbose;
 
 struct VerboseFlush{};
 
+struct VerbTag
+{
+	VerbTag(const std::string& tag_): tag(tag_) {}
+	template <typename OutStream>
+	OutStream& operator<<(OutStream& ostr)
+	{
+		ostr << ' ' << tag << ' ';
+		return ostr;
+	}
+	std::string tag;
+};
+
 class VerboseLevel {
 	std::string buffer;
 	Verbose* p_verbose;
@@ -41,7 +53,8 @@ public:
 	{
 		std::stringstream s;
 		s << data;
-		buffer += s.str();
+		buffer += s.str(); 
+
 		return *this;
 	}
 	VerboseLevel& operator<<(const VerboseFlush& f);

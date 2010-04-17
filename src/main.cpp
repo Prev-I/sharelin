@@ -92,7 +92,7 @@ void InitSignalHandler(ba::io_service& io)
 int main(int argc, char *argv[])
 {
 	std::srand(time(0));
-	verb.SetLevel(2);
+	verb.SetLevel(1);
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) {
 		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) {
@@ -124,6 +124,7 @@ int main(int argc, char *argv[])
 
 int Run()
 {
+	verb.bas << "Starting " << Ident::name << "..." << verb.flush; 
 	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
 	PrepareFolder(myFolder);
 	verb.Open(myFolder + "/sharelin.log");
@@ -145,6 +146,7 @@ int Run()
 	UIPort uiport(net, search);
 	WebUIServer webui(io, webuiEndpoint, uiport);
 
+	verb.bas << "Running io" << verb.flush;
 	io.run();
 
 	return 0;

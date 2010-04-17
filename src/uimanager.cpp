@@ -28,6 +28,9 @@
 #include "media.hpp"
 #include "g2search.hpp"
 #include "g2searcher.hpp"
+#include "settings.hpp"
+
+extern Settings settings;
 
 const uint64 INFINIT = 0xFFFFFFFFFFFFLL;
 
@@ -41,6 +44,18 @@ UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
 void UIManager::Do(const UI::Command& cmd, std::string& result)
 {
 	typedef boost::shared_ptr<G2Searcher> G2SearcherPtr;
+
+	if(cmd.HasValue(UI::Tag::sort) && cmd.HasValue(UI::Tag::sortby))
+ 	{
+		const UI::Tag::Type keySort = StaticName::FromString(cmd.Get(UI::Tag::sort));
+		const UI::Tag::Type keySortby = StaticName::FromString(cmd.Get(UI::Tag::sortby));
+
+		Settings::SortOption sopt = settings.webui.sortOptions[keySort];
+		if(sopt.sortby == keySortby)
+			sopt.forward = !sopt.forward;
+		sopt.sortby = keySortby;
+		settings.webui.sortOptions[keySort] = sopt;
+	}
 
 	UI::Template content;
 	UI::Template page(Tpl("page"));
@@ -191,7 +206,8 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 				criteria.extensions.end()));
 
 	UI::SRGroupContainer groups;
-	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sortPrefs_.Get(UI::Tag::searchResults));
+	Settings::SortOption sopt = settings.webui.sortOptions[UI::Tag::sres];
+	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
 
 	UI::Template tpl_group(Tpl("resultsgroup"));
 

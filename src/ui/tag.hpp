@@ -36,6 +36,11 @@ namespace UI
 		const Type dn = StaticName::Encoder<'d', 'n'>::result;
 		const Type show = StaticName::Encoder<'s', 'h', 'o', 'w'>::result;
 		const Type stop = StaticName::Encoder<'s', 't', 'o', 'p'>::result;
+		const Type sort = StaticName::Encoder<'s', 'o', 'r', 't'>::result;
+		const Type sortby = StaticName::Encoder<'s', 'o', 'r', 't', 'b', 'y'>::result;
+		const Type sources = StaticName::Encoder<'s', 'o', 'u', 'r', 'c', 'e', 's'>::result;
+		const Type size = StaticName::Encoder<'s', 'i', 'z', 'e'>::result;
+		const Type sres = StaticName::Encoder<'s', 'r', 'e', 's'>::result;
 
 	}
 }

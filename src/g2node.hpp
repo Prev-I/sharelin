@@ -45,10 +45,10 @@ class G2Node
 		void Close();
 		void Send(const G2::Packet& pk);
 		StatusType Status() const { return status_; }
+		void OnTimer();
 
 	private:
 		void OnConnected(const bs::error_code& err);
-		void OnTimer(const bs::error_code& err);
 		void OnGreetingSent(const bs::error_code& err);
 		void OnGreetingResponse(const bs::error_code& err);
 		void OnG2Connected(const bs::error_code& err);
@@ -67,7 +67,6 @@ class G2Node
 
 		ba::io_service& io_;
 		ba::ip::tcp::socket socket_;
-		ba::deadline_timer timer_;
 		G2Net& net_;
 		bool g2mode_;
 		ba::streambuf response_;
@@ -75,6 +74,7 @@ class G2Node
 		std::vector<char> g2buffer_;
 		std::vector<char> rawPacket_;
 		std::time_t lniTime_;
+		std::time_t startTime_;
 		Time::Period periodLNI_;
 		NodeInfo myInfo_;
 		std::queue<G2::Packet> dispatchQueue_;

@@ -44,8 +44,6 @@ class UIManager
 	void DoSearchResults(ID id, UI::Template& content);
 	UIPort& uiport_;
 	std::string root_;
-
-	UI::Preferences<UI::SortOption> sortPrefs_;
 };	
 
 #endif //UIMANAGER_HPP

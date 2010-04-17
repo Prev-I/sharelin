@@ -30,13 +30,11 @@
 #include "g2commons.hpp"
 #include <boost/bind.hpp>
 #include <algorithm>
+#include "ui/tag.hpp"
 
 namespace UI {
 
-namespace Tag {
-	const char searchResults[] = "sres";
-}
-
+/*
 template <class C> class Preferences
 {
 public:
@@ -65,7 +63,7 @@ struct SortOption
 	std::string sortby;
 	bool forward;
 };
-
+*/
 struct SearchResultGroup
 {
 	typedef std::pair<std::string, ID> NameIdPair;
@@ -145,7 +143,7 @@ SearchResultGroup::RankedNames MakeRankedNames(InputIterator resItersBegin, Inpu
 
 template <typename InputIterator>
 void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd, 
-		SRGroupContainer& orderedGroups, const SortOption& sopt)
+		SRGroupContainer& orderedGroups, UI::Tag::Type sortby, bool sortForward)
 {
 	orderedGroups.clear();
 
@@ -170,20 +168,25 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 		orderedGroups.push_back(gr);
 	}
 
-	if(boost::iequals(sopt.sortby, "sources"))
+	switch(sortby)
+	{
+	case UI::Tag::sources:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
-		       	boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), 
+	       		boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), 
 				boost::bind(&SearchResultGroup::sources, _2)));
-	else if(boost::iequals(sopt.sortby, "size"))
+		break;
+	case UI::Tag::size:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 			boost::bind(std::less<uint64>(), boost::bind(&SearchResultGroup::fileSize, _1), 
 				boost::bind(&SearchResultGroup::fileSize, _2)));
-	else
+		break;
+	default:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 			boost::bind(std::less<char>(), boost::bind(&SearchResultGroup::alpha, _1), 
 				boost::bind(&SearchResultGroup::alpha, _2)));
+	}
 
-	if(!sopt.forward)
+	if(!sortForward)
 		std::reverse(orderedGroups.begin(), orderedGroups.end());
 }
 	/*

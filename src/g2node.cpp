@@ -35,11 +35,11 @@
 extern Verbose verb;
 
 const std::time_t LNI_EXPIRE = 120;
+const std::time_t CONNECT_EXPIRE = 5;
 
 G2Node::G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e):
 	io_(io),
 	socket_(io), 
-	timer_(io, boost::posix_time::seconds(5)), 
 	net_(net), 
 	g2mode_(false),
 	response_(BUFFER_SIZE),
@@ -50,9 +50,9 @@ G2Node::G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e):
 	ba::ip::address_v4 ip(e.ip.value);
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
-	timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
 	periodLNI_.SetMinutes(1, Time::DONT_WAIT);
 	status_ = CONNECT;
+	startTime_ = Time::Now();
 }
 	
 void G2Node::OnConnected(const bs::error_code& err)
@@ -74,7 +74,7 @@ void G2Node::OnConnected(const bs::error_code& err)
 		ba::async_write(socket_, request_, boost::bind(&G2Node::OnGreetingSent, this, ba::placeholders::error));
 		status_ = HANDSHAKE;
 	}
-	else 
+	else if(err != ba::error::operation_aborted) 
 	{
 		verb.dev << "Failed to connect to " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
@@ -85,8 +85,9 @@ void G2Node::OnGreetingSent(const bs::error_code& err)
 {
 	if(!err)
 		ba::async_read_until(socket_, response_, "\r\n\r\n", boost::bind(&G2Node::OnGreetingResponse, this, ba::placeholders::error));
-	else
+	else if(err != ba::error::operation_aborted) 
 	{
+		verb.dev << "OnGreetingSent " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
@@ -102,7 +103,6 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	dispatchQueue_.front().Pack(packetBuf_);
-	Debug::PrintHex(packetBuf_.begin(), packetBuf_.end());
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
 }
 
@@ -115,8 +115,11 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 		if(!dispatchQueue_.empty())
 			SendPackets();
 	}
-	else
+	else if(err != ba::error::operation_aborted) 
+	{
+		verb.dev << "OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
+	}
 }
 
 void G2Node::OnGreetingResponse(const bs::error_code& err)
@@ -156,12 +159,16 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				r << "X-Hub: False\r\n";
 				r << "\r\n";
 				ba::async_write(socket_, request_, boost::bind(&G2Node::OnG2Connected, this, ba::placeholders::error));
-				return;
 			}
+			else DetachMe();
 		}
+		else DetachMe();
 	}
-
-	DetachMe();
+	else if(err != ba::error::operation_aborted) 
+	{
+		verb.dev << "OnGreetingResponse " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		DetachMe();
+	}
 }
 
 void G2Node::ExtractHubs(const std::string& strHubs)
@@ -190,8 +197,11 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		net_.OnHub(myInfo_.endpoint);
 		ReadPacket();
 	}
-	else
+	else if(err != ba::error::operation_aborted) 
+	{
+		verb.dev << "OnG2Connected " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
+	}
 }
 
 void G2Node::ReadPacket()
@@ -216,8 +226,9 @@ void G2Node::OnControlByte(const bs::error_code& err)
 		g2buffer_.resize(cb.lengthSize + cb.nameSize);
 		ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPacketHeader, this, ba::placeholders::error));
 	}
-	else
+	else if(err != ba::error::operation_aborted) 
 	{
+		verb.dev << "OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
@@ -242,9 +253,9 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 		else
 			ReadPacket();
 	}
-	else
+	else if(err != ba::error::operation_aborted) 
 	{
-		std::cout << "PH!" << std::endl;
+		verb.dev << "OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
@@ -256,9 +267,9 @@ void G2Node::OnPayload(const bs::error_code& err)
 		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
 		HandlePacket();
 	}
-	else
+	else if(err != ba::error::operation_aborted) 
 	{
-		std::cout << "PL!" << std::endl;
+		verb.dev << "OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
@@ -316,28 +327,20 @@ void G2Node::UpdateLNI()
 	Send(lni);
 }
 
-void G2Node::OnTimer(const bs::error_code& err)
+void G2Node::OnTimer()
 {
-	if(!err)
+	if(g2mode_)
 	{
-		if(g2mode_ && Time::Since(lniTime_) > LNI_EXPIRE)
+		if(Time::Since(lniTime_) > LNI_EXPIRE)
 		{
-		       verb.adv << "Host " << myInfo_.endpoint.ip.ToString() << " doesn't update LNI. Dropping." << verb.flush;
-		       Close();
+	       		verb.adv << "Host " << myInfo_.endpoint.ip.ToString() << " doesn't update LNI. Dropping." << verb.flush;
+	       		DetachMe();
 		}
-		else if(!g2mode_)
-			Close();
-		else
-		{
-			assert(g2mode_);
-
-			if(periodLNI_.Set())
-				UpdateLNI();
-
-			timer_.expires_from_now(boost::posix_time::seconds(1));
-			timer_.async_wait(boost::bind(&G2Node::OnTimer, this, ba::placeholders::error));
-		}
+		else if(periodLNI_.Set())
+			UpdateLNI();
 	}
+	else if(Time::Since(startTime_) > CONNECT_EXPIRE)
+		DetachMe();
 }
 
 NodeInfo G2Node::Info()
@@ -348,15 +351,15 @@ NodeInfo G2Node::Info()
 void G2Node::Close()
 {
 	g2mode_ = false;
-	bs::error_code err;
-	socket_.cancel(err);
+	status_ = CLOSE;
+	socket_.close();
 }
 	
 void G2Node::DetachMe()
 {
+	g2mode_ = false;
 	status_ = CLOSE;
 	socket_.close();
-	bs::error_code err;
-	timer_.cancel(err);
-	io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
+	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
+	net_.Detach(myInfo_.endpoint);
 }

@@ -100,6 +100,7 @@ private:
 	Handlers handlers_;
 	int extcount_;
 	Time::Period periodConnType_;
+	Time::Period periodNodesTimer_;
 };
 
 #endif //G2NET_HPP

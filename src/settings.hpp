@@ -23,7 +23,7 @@
 #include <vector>
 #include <string>
 #include "net.hpp"
-
+#include "ui/tag.hpp"
 
 namespace Option
 {
@@ -58,6 +58,14 @@ struct Settings
 	typedef std::vector<std::string> SharedFolders;
 
 	enum {YES, NO, AUTO};
+
+	struct SortOption
+	{
+		SortOption(): forward(false) {}
+		SortOption(UI::Tag::Type sb, bool f): sortby(sb), forward(f) {}
+		UI::Tag::Type sortby;
+		bool forward;
+	};
 
 	struct 
 	{
@@ -102,6 +110,7 @@ struct Settings
 	{
 		std::string style;
 		uint16 port;
+		std::map<UI::Tag::Type, SortOption> sortOptions;
 	} webui;
 
 	Settings();

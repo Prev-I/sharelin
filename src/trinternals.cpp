@@ -44,7 +44,7 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, Net::Endpoint endpoint, 
 {
 	Buffer buf;
 	packet.Pack(buf);
-	std::cout << "Departure: " << StaticName::ToString(packet.type) << std::endl;
+	//std::cout << "Departure: " << StaticName::ToString(packet.type) << std::endl;
 
 	Header hd;
 	hd.deflate = false;
