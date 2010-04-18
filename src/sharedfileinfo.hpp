@@ -22,6 +22,8 @@
 #include "hashes.hpp"
 #include <string>
 #include "types.hpp"
+#include <boost/shared_ptr.hpp>
+#include <stdexcept>
 
 struct SharedFileInfo
 {
@@ -40,5 +42,7 @@ struct SharedFileInfo
 	ID id;
 	ID partial;
 };
+
+typedef boost::shared_ptr<SharedFileInfo> SFInfoPtr;
 
 #endif //SHAREDFILEINFO_HPP

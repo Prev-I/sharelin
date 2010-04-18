@@ -20,29 +20,44 @@
 #define SHAREMANAGER_HPP
 
 #include <map>
+#include <set>
 #include <stdexcept>
 #include "types.hpp"
+#include "sharedfileinfo.hpp"
 
-class SharedFileInfo;
 
 class ShareManager
 {
 public:
-	class Error: public std::runtime_error
+	enum {FILE_INVALID};
+	class Subscriber
 	{
 	public:
-		Error(const std::string& err): std::runtime_error(err) {}
+		virtual void OnEvent(int event) = 0;
 	};
 
-	SharedFileInfo& GetInfo(ID id);
+	class NotFound: public std::runtime_error
+	{
+	public:
+		NotFound(): std::runtime_error("Object not found") {}
+	};
+
+	void Start();
+	SFInfoPtr GetInfo(ID id);
+	void Attach(ID id, Subscriber* p);
+	void Detach(ID id, Subscriber* p);
 
 private:
-	typedef std::map <ID, SharedFileInfo> SharedFiles;
-	typedef std::list <ID> IDList;
+	typedef std::map <ID, SFInfoPtr> SharedFiles;
+	typedef std::set <Subscriber*> SubscribersPtrs;
+	typedef std::map <ID, SubscribersPtrs> SubscribersContainer; 
+	
+	bool Load();
+	bool Save();
+	void Notify(ID id, int event);
 
 	SharedFiles files_;
-	IDList requestedFiles_;
-
+	SubscribersContainer subscribers_;
 };
 
 #endif //SHAREMANAGER_HPP

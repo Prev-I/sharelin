@@ -30,6 +30,7 @@
 #include "g2search.hpp"
 #include "net.hpp"
 #include "conv/conv.hpp"
+#include "sharemanager.hpp"
 
 Settings settings;
 Verbose verb;
@@ -143,6 +144,9 @@ int Run()
 
 	G2Net net(io, netEndpoint);
 	G2Search search(io, net);
+	ShareManager shareman;
+	shareman.Start();
+
 	UIPort uiport(net, search);
 	WebUIServer webui(io, webuiEndpoint, uiport);
 

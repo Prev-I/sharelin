@@ -42,6 +42,7 @@
 			tigertree
 			sharedfileinfo
 			sharedcache
+			sharemanager
 			queryhashtable
 			hasher
 			asyncfile
