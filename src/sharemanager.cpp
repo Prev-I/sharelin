@@ -21,9 +21,18 @@
 #include <vector>
 #include "settings.hpp"
 #include "verbose.hpp"
+#include <fstream>
+#include <boost/lexical_cast.hpp>
+#include <boost/algorithm/string.hpp>
+#include "misc/idgen.hpp"
 
 extern Settings settings;
 extern Verbose verb;
+
+using boost::lexical_cast;
+using boost::bad_lexical_cast;
+using boost::iequals;
+using boost::trim_copy;
 
 void ShareManager::Start()
 {
@@ -65,9 +74,91 @@ SFInfoPtr ShareManager::GetInfo(ID id)
 
 bool ShareManager::Load()
 {
+	const std::string fname = settings.general.appHome + "/share.dat";
+
+	std::ifstream f(fname.c_str());
+	if(!f) return false;
+
+	std::string line;
+	int lineNum = 0;
+	while(f)
+	{
+		while(std::getline(f, line) && !boost::iequals(line, "[file]")) ++lineNum;
+		
+		SFInfoPtr p(new SharedFileInfo);
+
+		while(std::getline(f, line) && !boost::iequals(line, "[/file]"))
+		{
+			++lineNum;
+			std::string::size_type sep = line.find(":");
+			if(sep == std::string::npos) continue;
+			std::string first = trim_copy(line.substr(0, sep));
+			std::string second = trim_copy(line.substr(sep + 1));
+
+			try
+			{
+				if(iequals(first, "name"))
+					p->name = second;
+				else if(iequals(first, "sha1"))
+					p->sha1.FromString(second);
+				else if(iequals(first, "ttr"))
+					p->ttr.FromString(second);
+				else if(iequals(first, "md5"))
+					p->md5.FromString(second);
+				else if(iequals(first, "ed2k"))
+					p->ed2k.FromString(second);
+				else if(iequals(first, "size"))
+					p->size = lexical_cast<int64>(second);
+				else if(iequals(first, "hashed"))
+					p->hashed = lexical_cast<std::time_t>(second);
+				else if(iequals(first, "hits"))
+					p->hits = lexical_cast<uint>(second);
+				else if(iequals(first, "requests"))
+					p->requests = lexical_cast<uint>(second);
+			}
+			catch(HashConversionError&)
+			{
+				verb.adv << "share.dat:" << lineNum << " Bad hash value: " << line << verb.flush;
+			}
+			catch(bad_lexical_cast&)
+			{
+				verb.adv << "share.dat:" << lineNum << " Bad value: " << line << verb.flush;
+			}
+		}
+
+		if(p->name.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
+			continue;
+		
+		files_[Misc::GenID()] = p;
+	}
+	f.close();
+	return true;
 }
 
 bool ShareManager::Save()
 {
+	const std::string fname = settings.general.appHome + "/share.dat";
+
+	std::ofstream f(fname.c_str());
+	if(!f) return false;
+
+	for(SharedFiles::iterator i = files_.begin(); i != files_.end(); ++i)
+	{
+		SFInfoPtr p = i->second;
+		f << "[file]" << std::endl;
+		f << "name: " << p->name << std::endl;
+		f << "sha1: " << p->sha1.ToString() << std::endl;
+		f << "ttr: " << p->ttr.ToString() << std::endl;
+		f << "md5: " << p->md5.ToString() << std::endl;
+		f << "ed2k: " << p->ed2k.ToString() << std::endl;
+		f << "size: " << p->size << std::endl;
+		f << "hashed: " << p->hashed << std::endl;
+		f << "hits: " << p->hits << std::endl;
+		f << "requests: " << p->requests << std::endl;
+		f << "[/file]" << std::endl;
+	}
+	f.close();
+	return true;
 }
+
 

@@ -6,12 +6,11 @@
 #include <stdexcept>
 #include <vector>
 
-namespace Hashes {
 
-class Error: public std::runtime_error
+class HashConversionError: public std::runtime_error
 {
-	public:
-		Error(const std::string& err): std::runtime_error(err) {}
+public:
+	HashConversionError(): std::runtime_error("Hash conversion error") {}
 };
 
 template 
@@ -23,6 +22,7 @@ template
 class Hash 
 {
 public:
+
 	template <class HT, int h_s, class Cnv> 	
 	friend bool operator==(const Hash<HT, h_s, Cnv>& h1, const Hash<HT, h_s, Cnv>& h2);
 	
@@ -92,7 +92,7 @@ public:
 		}
 		catch(...)
 		{
-			throw Error("Conversion error");
+			throw HashConversionError();
 		}
 		return result;
 	}
@@ -106,10 +106,10 @@ public:
 		}
 		catch(...)
 		{
-			throw Error("Conversion error");
+			throw HashConversionError();
 		}
 		
-		if(v.size() != hash_size) throw Error("Conversion error: size mismatch");
+		if(v.size() != hash_size) throw HashConversionError();
 
 		Assign(v.begin());
 	}
@@ -136,7 +136,5 @@ bool operator<(const Hash<HashType, hash_size, Converter>& h1, const Hash<HashTy
 {
 	return std::lexicographical_compare(h1.begin(), h1.end(), h2.begin(), h2.end());
 }
-
-} //namespace Hashes
 
 #endif //HASH_HPP

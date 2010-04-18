@@ -28,6 +28,7 @@ namespace FileSystem
 	boost::intmax_t FileSize(const std::string& path);
 	std::string Extension(const std::string& path);
 	std::string FileName(const std::string& path);
+	void Rename(const std::string& path1, const std::string& path2);
 }
 
 #endif //FILESYSTEM_HPP

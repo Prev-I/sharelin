@@ -67,7 +67,7 @@ public:
 	{
 		InputIterator sep = begin;
 		while(sep != end && *sep != '.') ++sep;
-		if(sep == end || sep == begin) throw Error("BP separator error.");
+		if(sep == end || sep == begin) throw HashConversionError();
 		assert(*sep == '.');
 
 		std::vector<char> sha1;

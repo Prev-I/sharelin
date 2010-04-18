@@ -26,6 +26,13 @@ bool FileSystem::Exists(const std::string& path)
 	return fs::exists(p);
 }
 
+void FileSystem::Rename(const std::string& path1, const std::string& path2)
+{
+	fs::path p1(path1);
+	fs::path p2(path2);
+	fs::rename(p1, p2);
+}
+
 boost::intmax_t FileSystem::FileSize(const std::string& path)
 {
 	fs::path p(path);
