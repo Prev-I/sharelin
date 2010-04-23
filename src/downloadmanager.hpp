@@ -1,0 +1,72 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef DOWNLOADMANAGER_HPP
+#define DOWNLOADMANAGER_HPP
+
+#include "type.hpp"
+#include <boost/shared_ptr.hpp>
+#include <vector>
+#include <map>
+#include "download.hpp"
+
+class DownloadRequest;
+
+class DownloadManager
+{
+public:
+	ID Create(const DownloadRequest& request);
+	void Cancel(ID id);
+	void OnTimer();
+	void Start();
+
+	/*
+	bool GetDownloadInfo(ID id, DownloadInfo& info);
+	uint CreateDownload(DownloadRequest rq);
+	void AddDownloadName(uint id, const std::string name);
+	void Tic();
+	DownloadManager();
+	void RequestPush(const GUID& guid, const address4& addr);
+	bool Cancel(uint id);
+	void Shutdown();
+	bool Pause(ID id);
+	bool Resume(ID id);
+	bool SetPriority(ID id, byte priority);
+	void Start();
+	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
+	int CountDownloads();
+	int CountDownloaders();
+	void OnSettingsUpdated();
+	*/
+
+	template <typename T>
+	void DumpIDs(T begin)
+	{
+		for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end; ++i)
+			*i++ = i->GetID();
+	}
+private:
+	typedef boost::shared_ptr <Download> DownloadPtr;
+	typedef std::vector<DownloadPtr> DownloadsContainer;
+
+	void UpdateQueue();
+
+	DownloadsContainer downloads_;
+};
+#endif //DOWNLOADMANAGER_HPP
+
