@@ -18,7 +18,7 @@
 
 #include "downloadmanager.hpp"
 #include "settings.hpp"
-#include "verb.hpp"
+#include "verbose.hpp"
 #include <set>
 #include <assert.h>
 #include <boost/lexical_cast.hpp>

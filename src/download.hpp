@@ -19,6 +19,9 @@
 #ifndef DOWNLOAD_HPP
 #define DOWNLOAD_HPP
 
+#include "sharedfileinfo.hpp"
+#include "types.hpp"
+
 class DownloadManager;
 class G2Search;
 class ShareManager;
@@ -27,9 +30,11 @@ class FileManager;
 class Download
 {
 public:
-	Download(DownloadManager& dlman, SFInfoPtr pInfo)
+	Download(DownloadManager& dlman, SFInfoPtr pInfo);
 
+	ID GetID() const { return id_; }
 private:
+	ID id_;
 };
 
 

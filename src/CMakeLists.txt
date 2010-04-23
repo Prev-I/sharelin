@@ -51,6 +51,8 @@
 			filemap
 			g2commons
 			uicommons
+			downloadmanager
+			download
 	    )
 
 

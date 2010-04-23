@@ -22,6 +22,7 @@
 #include <map>
 #include <string>
 #include "sharedfile.hpp"
+#include "asyncfile.hpp"
 
 class FileManager
 {
