@@ -106,5 +106,14 @@ struct SearchResult
 	uint id;
 };
 
+struct DownloadRequest
+{
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+};
+	
+
 #endif //G2COMMONS_HPP
 
