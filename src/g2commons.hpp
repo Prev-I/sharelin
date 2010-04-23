@@ -106,12 +106,34 @@ struct SearchResult
 	uint id;
 };
 
+struct SourceHost
+{
+	typedef std::vector<Net::Endpoint> HubsContainer;
+
+	SourceHost(): tryAfter(0), failures(0), connections(0), maxConnections(1) {}
+
+	Net::Endpoint endpoint;
+	std::string uri;
+	GUID guid;
+	HubsContainer hubs;
+	std::time_t tryAfter;
+	uint failures;
+	uint connections;
+	uint maxConnections;
+};
+
+typedef std::vector<SourceHost> SourceHostsContainer;
+
 struct DownloadRequest
 {
+	typedef std::vector<std::string> NamesContainer;
 	Hashes::SHA1 sha1;
 	Hashes::TTR ttr;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
+	SourceHostsContainer sources;
+	std::string name;
+	NamesContainer alternativeNames;
 };
 	
 

@@ -19,10 +19,9 @@
 #ifndef FILEMANAGER_HPP
 #define FILEMANAGER_HPP
 
-#include "sharedfile.hpp"
 #include <map>
 #include <string>
-#include "asyncfile.hpp"
+#include "sharedfile.hpp"
 
 class FileManager
 {

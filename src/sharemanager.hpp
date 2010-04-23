@@ -46,6 +46,7 @@ public:
 	SFInfoPtr GetInfo(ID id);
 	void Attach(ID id, Subscriber* p);
 	void Detach(ID id, Subscriber* p);
+	SFInfoPtr FindByPath(const std::string& path);
 
 private:
 	typedef std::map <ID, SFInfoPtr> SharedFiles;
