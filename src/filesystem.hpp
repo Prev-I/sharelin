@@ -21,6 +21,8 @@
 
 #include <string>
 #include <boost/cstdint.hpp>
+#include <boost/filesystem.hpp>
+#include <assert.h>
 
 namespace FileSystem
 {
@@ -30,6 +32,33 @@ namespace FileSystem
 	std::string FileName(const std::string& path);
 	void Rename(const std::string& path1, const std::string& path2);
 	void CreateDirectory(const std::string& path);
+
+	template <typename OutIter>
+	void ScanDirectory(const std::string& strPath, OutIter out, bool walkDirs = false)
+	{
+
+		typedef boost::filesystem::directory_iterator iterator;
+
+		if(!Exists(strPath)) return;
+
+		boost::filesystem::path p(strPath);
+//		if(boost::filesystem::is_symlink(p)) return;
+		iterator end;
+		iterator i;
+
+		try { i = iterator(p); }
+		catch(std::exception&) { return; }	
+		
+		for(; i != end; ++i)
+		{
+			if(boost::filesystem::is_symlink(i->path())) continue;
+
+			if(boost::filesystem::is_directory(i->status()) || boost::filesystem::is_regular_file(i->status()))
+				*out++ = i->string();
+			if(walkDirs && boost::filesystem::is_directory(i->status()))
+				ScanDirectory(i->string(), out, walkDirs);
+		}
+	}
 }
 
 #endif //FILESYSTEM_HPP
