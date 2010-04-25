@@ -27,7 +27,7 @@
 #include <vector>
 #include "hashes.hpp"
 #include <assert.h>
-#include "g2commons.hpp"
+#include "structures.hpp"
 #include <boost/bind.hpp>
 #include <algorithm>
 #include "ui/tag.hpp"

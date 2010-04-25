@@ -25,7 +25,7 @@
 #include <ctime>
 #include "period.hpp"
 #include <queue>
-#include "g2commons.hpp"
+#include "structures.hpp"
 #include "ip.hpp"
 #include "period.hpp"
 

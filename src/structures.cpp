@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2commons.hpp"
+#include "structures.hpp"
 #include "g2packet/g2packet.hpp"
 
 void ExtractUrn(const G2::Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)

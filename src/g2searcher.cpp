@@ -18,7 +18,7 @@
 
 #include "g2searcher.hpp"
 #include "g2packet.hpp"
-#include "g2commons.hpp"
+#include "structures.hpp"
 
 G2Searcher::G2Searcher(const SearchCriteria& criteria, uint8 rate, GUID guid, ID id):
 	criteria_(criteria),

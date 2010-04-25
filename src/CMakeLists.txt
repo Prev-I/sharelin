@@ -17,20 +17,10 @@
 
 
 	set (SHARELIN_SRC
-			discovery
-			g2net
-			g2node
 			hubcache
-			main
-			netclient
 			settings
-			fileuploader
-			transceiver
 			trinternals
 			verbose
-			webuiserver
-			webuiclient
-			uimanager
 			filesystem
 			g2search
 			g2searcher
@@ -48,10 +38,20 @@
 			sharedfile
 			filemanager
 			filemap
-			g2commons
+			structures
 			uicommons
 			downloadmanager
 			download
+			discovery
+			g2net
+			g2node
+			main
+			netclient
+			fileuploader
+			transceiver
+			webuiserver
+			webuiclient
+			uimanager
 			application
 	    )
 

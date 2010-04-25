@@ -20,7 +20,7 @@
 #define G2SEARCH_HPP
 
 #include <boost/shared_ptr.hpp>
-#include "g2commons.hpp"
+#include "structures.hpp"
 #include <queue>
 #include <stdexcept>
 #include "keygather.hpp"

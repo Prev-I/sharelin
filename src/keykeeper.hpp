@@ -24,7 +24,7 @@
 #include "ip.hpp"
 #include "types.hpp"
 #include <stdexcept>
-#include "g2commons.hpp"
+#include "structures.hpp"
 
 class KeyKeeper
 {

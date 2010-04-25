@@ -22,7 +22,7 @@
 #include <vector>
 #include "types.hpp"
 #include <map>
-#include "g2commons.hpp"
+#include "structures.hpp"
 #include <string>
 #include "media.hpp"
 #include "ip.hpp"

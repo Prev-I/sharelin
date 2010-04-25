@@ -27,7 +27,7 @@
 #include <stdexcept>
 #include "period.hpp"
 #include "io.hpp"
-#include "g2commons.hpp"
+#include "structures.hpp"
 
 class Discovery;
 class NetClient;
