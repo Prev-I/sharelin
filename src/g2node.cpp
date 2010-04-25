@@ -35,11 +35,6 @@
 #include "hubcache.hpp"
 #include <boost/bind.hpp>
 
-extern Verbose verb;
-
-const std::time_t LNI_EXPIRE = 120;
-const std::time_t CONNECT_EXPIRE = 5;
-
 G2Node::G2Node(Application& app, IP::Endpoint e):
 	app_(app),
 	socket_(app_.io), 

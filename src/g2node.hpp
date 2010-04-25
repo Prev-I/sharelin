@@ -65,6 +65,8 @@ class G2Node
 		void SendPackets();
 
 		enum {BUFFER_SIZE = 100 * 1024};
+		enum {LNI_EXPIRE = 120};
+		enum {CONNECT_EXPIRE = 5};
 
 		Application& app_;
 

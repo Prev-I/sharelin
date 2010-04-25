@@ -59,6 +59,7 @@ public:
 	IP::Endpoint RandomHub() const;
 	void DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
 	void Send(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
+	void OnTimer();
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -84,7 +85,6 @@ private:
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType::Type, HandlersContainer> Handlers;
 
-	void OnTimer();
 	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
 	void ConnectMoreHubs();
 
@@ -92,7 +92,6 @@ private:
 	AddressedNodes hubs_;
 	AddressedNodes connectors_;
 	ba::ip::tcp::acceptor acceptor_;
-	ba::deadline_timer timer_;
 	ba::streambuf request_;
 	ba::streambuf response_;
 	NodeInfo selfInfo_;

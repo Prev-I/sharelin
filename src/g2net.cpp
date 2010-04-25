@@ -36,7 +36,6 @@
 G2Net::G2Net(Application& app):
 	app_(app),
 	acceptor_(app_.io, ba::ip::tcp::v4()), 
-	timer_(app_.io, boost::posix_time::seconds(1)), 
 	pTransceiver_(new Transceiver(app_.io, *this)),
 	extcount_(0),
 	periodConnType_(Time::Seconds(60)),
@@ -55,8 +54,6 @@ void G2Net::Start()
 	const uint port = app_.pSettings->net.listenPort;
 
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-
-	timer_.async_wait(boost::bind(&G2Net::OnTimer, this));
 
 	selfInfo_.endpoint.port = port;
 	selfInfo_.guid.Generate();
@@ -117,9 +114,6 @@ void G2Net::OnTimer()
 		for(uint i = 0; i < nodes.size(); ++i)
 			nodes[i]->OnTimer();
 	}
-
-	timer_.expires_from_now(boost::posix_time::seconds(1));
-	timer_.async_wait(boost::bind(&G2Net::OnTimer, this));
 }
 
 void G2Net::Dispatch(const G2::Packet& packet)
