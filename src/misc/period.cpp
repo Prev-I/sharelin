@@ -19,13 +19,27 @@
 #include <sys/time.h>
 #include "period.hpp"
 #include <stdlib.h>
+#include <ctime>
+#include <assert.h>
 
 using namespace Time;
 
-void Period::SetMilliseconds(unsigned int n, InitWait w)
+Period::Period()
 {
-	sec_ = n / 1000;
-	usec_ = (n % 1000) * 1000;
+	nextSec_ = 0;
+	nextUsec_ = 0;
+}
+
+Period::Period(const Duration& duration, InitWait w)
+{
+	Set(duration, w);
+}
+
+void Period::Set(const Duration& duration, InitWait w)
+{
+	unsigned int ms = duration.Get();
+	sec_ = ms / 1000;
+	usec_ = (ms % 1000) * 1000;
 	nextSec_ = nextUsec_ = 0;
 	
 	if(w == LONG_WAIT)
@@ -36,21 +50,6 @@ void Period::SetMilliseconds(unsigned int n, InitWait w)
 		nextSec_ -= sec_ > 0 ? rand() % sec_ : 0;
 		nextUsec_ -= nextUsec_ > 0 ? rand() % nextUsec_ : 0;
 	}
-}
-
-void Period::SetSeconds(unsigned int n, InitWait w)
-{
-	SetMilliseconds(n * 1000, w);
-}
-
-void Period::SetMinutes(unsigned int n, InitWait w)
-{
-	SetSeconds(n * 60, w);
-}
-
-void Period::SetHours(unsigned int n, InitWait w)
-{
-	SetMinutes(n * 60, w);
 }
 
 void Period::Update()
@@ -65,10 +64,13 @@ void Period::Update()
 bool Period::Set()
 {
 	timeval tv;
-	gettimeofday(&tv, 0);
-	if(tv.tv_sec < nextSec_) 
+	if(gettimeofday(&tv, 0) == -1)
+		throw GetTimeError();
+	assert(tv.tv_sec >= 0);
+	assert(tv.tv_usec >= 0);
+	if(unsigned(tv.tv_sec) < nextSec_) 
 		return false;
-	if(tv.tv_sec > int(nextSec_) || tv.tv_usec > int(nextUsec_))
+	if(unsigned(tv.tv_sec) > nextSec_ || unsigned(tv.tv_usec) > nextUsec_)
 	{
 		Update();
 		return true;
@@ -76,9 +78,4 @@ bool Period::Set()
 	return false;
 }
 
-Period::Period()
-{
-	nextSec_ = 0;
-	nextUsec_ = 0;
-}
 

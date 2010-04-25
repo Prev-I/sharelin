@@ -31,6 +31,11 @@ extern Verbose verb;
 
 typedef DownloadManager::DownloadPtr DownloadPtr;
 
+DownloadManager::DownloadManager(Application& app):
+	app_(app)
+{
+}
+
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 {
 	const Download::StatusType s1 = p1->Status();
@@ -50,6 +55,7 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 
 void DownloadManager::Start()
 {
+	/*
 	typedef std::set<std::string> StringSet;
 	StringSet files;
 
@@ -79,10 +85,12 @@ void DownloadManager::Start()
 	UpdateQueue();
 
 	verb.bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << verb.flush;
+	*/
 }
 
 void DownloadManager::UpdateQueue()
 {
+/*
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 
 	uint activeCount = settings.net.maxFiles;
@@ -102,6 +110,7 @@ void DownloadManager::UpdateQueue()
 				downloads_[i]->SetQueued();
 		}
 	}	
+	*/
 }
 
 

@@ -18,77 +18,26 @@
 
 #include <signal.h>
 #include <iostream>
-#include "settings.hpp"
-#include "io.hpp"
-#include "identity.hpp"
-#include "env.hpp"
-#include <boost/filesystem.hpp>
-#include "uiport.hpp"
 #include "verbose.hpp"
-#include "webuiserver.hpp"
-#include "g2net.hpp"
-#include "g2search.hpp"
-#include "net.hpp"
-#include "conv/conv.hpp"
-#include "sharemanager.hpp"
+#include "application.hpp"
+#include <boost/asio.hpp>
+#include <boost/bind.hpp>
 
-Settings settings;
 Verbose verb;
-
-int Run();
-void PrepareFolder(const std::string& folder);
-	
 sigset_t signalset;
+ 
+void* SignalHandler(void* p);
+void InitSignalHandler(Application* pApp);
 
-void* SignalHandler(void* p)
+void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, Application* pApp)
 {
-	ba::io_service& io = *static_cast<ba::io_service*>(p);
-	sigset_t set;
-	sigemptyset(&set);
-	sigaddset(&set, SIGPIPE);
-	sigaddset(&set, SIGINT);
-	
-	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
-	
-	verb.adv << "Thread " << pthread_self() << ": SignalHandler" << verb.flush;
-	
-	for (;;) 
+	if(!err)
 	{
-		int sig;
-		if(sigwait(&set, &sig)) 
-			std::cout << "Error in sigwait()" << std::endl;
-		
-		if(sig == SIGINT) {
-			std::cout << "Got SIGINT. Shutting down" << std::endl;
-			io.stop();
-			break;
-		}
-	}
-	
-	return 0;
-}
-	  
-void InitSignalHandler(ba::io_service& io)
-{
-	sigemptyset(&signalset);
-	sigaddset(&signalset, SIGPIPE);
-	sigaddset(&signalset, SIGINT);
-	
-	int n;
-	n = pthread_sigmask(SIG_BLOCK, &signalset, NULL);
-	if(n) {
-		std::cout << "Error in pthread_sigmask()" << std::endl;
-		exit(n);
-	}
-	
-	pthread_t thread;
-	n = pthread_create(&thread, NULL, &SignalHandler, &io);
-	if(n) {
-		std::cout << "Can't create signal handling thread" << std::endl;
-		exit(n);
+		pApp->OnTimer();
+		pTimer->expires_from_now(boost::posix_time::milliseconds(250));
+		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
 	}
 }
-
 
 int main(int argc, char *argv[])
 {
@@ -120,50 +69,66 @@ int main(int argc, char *argv[])
 	if(daemon)
 		if(fork()>0) return 0;
 
-	return Run();
-}
+	boost::asio::io_service io;
+	Application app(io);
 
-int Run()
-{
-	verb.bas << "Starting " << Ident::name << "..." << verb.flush; 
-	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
-	PrepareFolder(myFolder);
-	verb.Open(myFolder + "/sharelin.log");
+	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(250));
+	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &app));
+	InitSignalHandler(&app);
 
-	ba::io_service io;
-
-	InitSignalHandler(io);
-
-	settings.Init();
-
-	ba::ip::tcp::endpoint netEndpoint(ba::ip::tcp::v4(), settings.net.listenPort);
-	ba::ip::tcp::endpoint webuiEndpoint(ba::ip::tcp::v4(), settings.webui.port);
-
-	PrepareFolder(settings.general.complete);
-	PrepareFolder(settings.general.incomplete);
-
-	G2Net net(io, netEndpoint);
-	G2Search search(io, net);
-	ShareManager shareman;
-	shareman.Start();
-
-	UIPort uiport(net, search);
-	WebUIServer webui(io, webuiEndpoint, uiport);
-
-	verb.bas << "Running io" << verb.flush;
-	io.run();
+	app.Run();
 
 	return 0;
 }
 
-void PrepareFolder(const std::string& folder)
+void* SignalHandler(void* p)
 {
-	using namespace boost::filesystem;
-	path p(folder);
-	if(!exists(p))
+	Application* pApp = static_cast<Application*>(p);
+	sigset_t set;
+	sigemptyset(&set);
+	sigaddset(&set, SIGPIPE);
+	sigaddset(&set, SIGINT);
+	
+	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
+	
+	verb.adv << "Thread " << pthread_self() << ": SignalHandler" << verb.flush;
+	
+	for (;;) 
 	{
-		verb.bas << "Folder " << folder << " doesn't exist. Creating." << verb.flush;
-		create_directory(p);
+		int sig;
+		if(sigwait(&set, &sig)) 
+			std::cout << "Error in sigwait()" << std::endl;
+		
+		if(sig == SIGINT) {
+			std::cout << "Got SIGINT. Shutting down" << std::endl;
+			pApp->Shutdown();
+			break;
+		}
+	}
+	
+	return 0;
+}
+	  
+void InitSignalHandler(Application* pApp)
+{
+	sigemptyset(&signalset);
+	sigaddset(&signalset, SIGPIPE);
+	sigaddset(&signalset, SIGINT);
+	
+	int n;
+	n = pthread_sigmask(SIG_BLOCK, &signalset, NULL);
+	if(n) {
+		std::cout << "Error in pthread_sigmask()" << std::endl;
+		exit(n);
+	}
+	
+	pthread_t thread;
+	n = pthread_create(&thread, NULL, &SignalHandler, pApp);
+	if(n) {
+		std::cout << "Can't create signal handling thread" << std::endl;
+		exit(n);
 	}
 }
+
+
 

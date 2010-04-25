@@ -22,6 +22,7 @@
 #include <io.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
+#include <boost/bind.hpp>
 #include <vector>
 #include <assert.h>
 

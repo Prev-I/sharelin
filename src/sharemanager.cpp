@@ -25,14 +25,18 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 #include "misc/idgen.hpp"
-
-extern Settings settings;
-extern Verbose verb;
+#include "application.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::iequals;
 using boost::trim_copy;
+
+
+ShareManager::ShareManager(Application& app):
+	app_(app)
+{
+}
 
 void ShareManager::Start()
 {
@@ -74,7 +78,7 @@ SFInfoPtr ShareManager::GetInfo(ID id)
 
 bool ShareManager::Load()
 {
-	const std::string fname = settings.general.appHome + "/share.dat";
+	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -137,7 +141,7 @@ bool ShareManager::Load()
 
 bool ShareManager::Save()
 {
-	const std::string fname = settings.general.appHome + "/share.dat";
+	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
 
 	std::ofstream f(fname.c_str());
 	if(!f) return false;

@@ -31,26 +31,28 @@
 #include "packetheader.hpp"
 #include "time.hpp"
 #include <assert.h>
+#include "application.hpp"
+#include "hubcache.hpp"
+#include <boost/bind.hpp>
 
 extern Verbose verb;
 
 const std::time_t LNI_EXPIRE = 120;
 const std::time_t CONNECT_EXPIRE = 5;
 
-G2Node::G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e):
-	io_(io),
-	socket_(io), 
-	net_(net), 
+G2Node::G2Node(Application& app, Net::Endpoint e):
+	app_(app),
+	socket_(app_.io), 
 	g2mode_(false),
 	response_(BUFFER_SIZE),
-	lniTime_(0)
+	lniTime_(0),
+	periodLNI_(Time::Minutes(1))
 {
 	myInfo_.endpoint = e;
 	verb.dev << "Connecting to " << e.ToString() << verb.flush;
 	ba::ip::address_v4 ip(e.ip.value);
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
-	periodLNI_.SetMinutes(1, Time::DONT_WAIT);
 	status_ = CONNECT;
 	startTime_ = Time::Now();
 }
@@ -62,9 +64,9 @@ void G2Node::OnConnected(const bs::error_code& err)
 		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		Net::Endpoint myaddr = net_.SelfInfo().endpoint;
+		Net::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
 		if(!myaddr.ip.Empty())
-			r << "Listen-IP: " << net_.SelfInfo().endpoint.ToString() << "\r\n";
+			r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint.ToString() << "\r\n";
 		r << "Remote-IP: " << myInfo_.endpoint.ip.ToString() << "\r\n";
 		r << "User-Agent: " << Ident::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
@@ -142,7 +144,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 					s >> strIp;
 					Net::IpAddress ip;
 					if(ip.FromString(strIp))
-						net_.OnMyIp(ip);
+						app_.pNet->OnMyIp(ip);
 				}
 				else if(boost::iequals(header, "X-Try-Hubs:"))
 				{
@@ -182,7 +184,7 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		s >> sHub;
 		Net::Endpoint ep;
 		if(ep.FromString(sHub))
-			net_.hubCache.Add(ep, time(0)); //TODO fix timespamping
+			app_.pHubCache->Add(ep, time(0)); //TODO fix timespamping
 	}
 }
 
@@ -194,7 +196,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		g2mode_ = true;
 		lniTime_ = std::time(0);
 		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
-		net_.OnHub(myInfo_.endpoint);
+		app_.pNet->OnHub(myInfo_.endpoint);
 		ReadPacket();
 	}
 	else if(err != ba::error::operation_aborted) 
@@ -297,7 +299,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 		else
-			net_.OnPacket(pk, myInfo_.endpoint, Net::Protocol::TCP);
+			app_.pNet->OnPacket(pk, myInfo_.endpoint, Net::Protocol::TCP);
 	}
 	catch(G2::Packet::Error& e)
 	{
@@ -313,7 +315,7 @@ void G2Node::HandlePacket()
 
 void G2Node::UpdateLNI()
 {
-	NodeInfo self = net_.SelfInfo();
+	NodeInfo self = app_.pNet->SelfInfo();
 	G2::Packet lni(G2::PacketType::LNI);
 
 	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
@@ -361,5 +363,5 @@ void G2Node::DetachMe()
 	status_ = CLOSE;
 	socket_.close();
 	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
-	net_.Detach(myInfo_.endpoint);
+	app_.pNet->Detach(myInfo_.endpoint);
 }

@@ -17,7 +17,6 @@
 */
 
 #include "uimanager.hpp"
-#include "uiport.hpp"
 #include "ui/command.hpp"
 #include "ui/template.hpp"
 #include "uicommons.hpp"
@@ -29,15 +28,16 @@
 #include "g2search.hpp"
 #include "g2searcher.hpp"
 #include "settings.hpp"
-
-extern Settings settings;
+#include "application.hpp"
+#include "g2net.hpp"
 
 const uint64 INFINIT = 0xFFFFFFFFFFFFLL;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
-UIManager::UIManager(UIPort& uiport, const std::string& templateRoot):
-	uiport_(uiport), root_(templateRoot)
+UIManager::UIManager(Application& app, const std::string& templateRoot):
+	app_(app),
+	root_(templateRoot)
 {
 }
 
@@ -50,11 +50,11 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		const UI::Tag::Type keySort = StaticName::FromString(cmd.Get(UI::Tag::sort));
 		const UI::Tag::Type keySortby = StaticName::FromString(cmd.Get(UI::Tag::sortby));
 
-		Settings::SortOption sopt = settings.webui.sortOptions[keySort];
+		Settings::SortOption sopt = app_.pSettings->webui.sortOptions[keySort];
 		if(sopt.sortby == keySortby)
 			sopt.forward = !sopt.forward;
 		sopt.sortby = keySortby;
-		settings.webui.sortOptions[keySort] = sopt;
+		app_.pSettings->webui.sortOptions[keySort] = sopt;
 	}
 
 	UI::Template content;
@@ -87,7 +87,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 					while(s >> ext)
 						criteria.extensions.insert(ext);
 				}
-				uiport_.g2search.Create(criteria, 3, true);
+				app_.pSearch->Create(criteria, 3, true);
 			}
 			else if(cmd.HasValue(UI::Tag::show))
 			{
@@ -97,7 +97,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 			{
 				try
 				{
-					G2SearcherPtr p = uiport_.g2search.Get(cmd.Get<ID>(UI::Tag::stop));
+					G2SearcherPtr p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::stop));
 					p->SetRate(0);
 				}
 				catch(G2Search::Error&)
@@ -127,7 +127,7 @@ void UIManager::DoHome(UI::Template& content)
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef std::vector < G2NodePtr > NodesType;
 	NodesType nodes;
-	uiport_.g2net.DumpNodes(std::back_inserter(nodes));
+	app_.pNet->DumpNodes(std::back_inserter(nodes));
 	for(std::size_t i = 0; i < nodes.size(); ++i)
 	{
 		content.Put("num", i + 1);
@@ -150,7 +150,7 @@ void UIManager::DoSearch(UI::Template& content)
 	typedef std::list<SearcherPtr> SearchersType;
 
 	SearchersType searchers;
-	uiport_.g2search.DumpSearchers(std::back_inserter(searchers));
+	app_.pSearch->DumpSearchers(std::back_inserter(searchers));
 	content.Load(Tpl("searches"));
 	content.Put("total_searches", searchers.size());
 
@@ -179,7 +179,7 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 	content.Load(Tpl("results"));
 	try
 	{
-		pSearcher = uiport_.g2search.Get(id);
+		pSearcher = app_.pSearch->Get(id);
 	}
 	catch (G2Search::Error& err)
 	{
@@ -206,7 +206,7 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 				criteria.extensions.end()));
 
 	UI::SRGroupContainer groups;
-	Settings::SortOption sopt = settings.webui.sortOptions[UI::Tag::sres];
+	Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::sres];
 	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
 
 	UI::Template tpl_group(Tpl("resultsgroup"));

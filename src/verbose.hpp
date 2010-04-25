@@ -89,8 +89,6 @@ public:
 	VerboseLevel fix;
 };
 
-
-
 #endif //VERBOSE_HPP
 
 extern Verbose verb;

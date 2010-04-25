@@ -25,6 +25,7 @@
 #include <map>
 #include "download.hpp"
 
+class Application;
 class DownloadRequest;
 
 class DownloadManager
@@ -32,6 +33,7 @@ class DownloadManager
 public:
 	typedef boost::shared_ptr <Download> DownloadPtr;
 
+	DownloadManager(Application& app);
 	ID Create(const DownloadRequest& request);
 	void Cancel(ID id);
 	void OnTimer();
@@ -67,6 +69,7 @@ private:
 
 	void UpdateQueue();
 
+	Application& app_;
 	DownloadsContainer downloads_;
 };
 #endif //DOWNLOADMANAGER_HPP

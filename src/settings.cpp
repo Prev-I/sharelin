@@ -194,7 +194,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	}
 }
 
-void Settings::Init()
+void Settings::Start()
 {
 	using namespace boost;
 

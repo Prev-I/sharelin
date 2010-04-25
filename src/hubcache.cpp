@@ -22,12 +22,22 @@
 #include <string>
 #include "misc.hpp"
 #include <sstream>
+#include "verbose.hpp"
 
-const std::string hubsFile = "hubs.dat";
+HubCache::HubCache():
+	periodSave_(Time::Minutes(5), Time::LONG_WAIT)
+{
+}
+
+void HubCache::OnTimer()
+{
+	if(periodSave_.Set())
+		Save();
+}
 
 bool HubCache::Save()
 {
-	std::ofstream f(hubsFile.c_str());
+	std::ofstream f(hubsFile_.c_str());
 	if(!f.good()) return false; 
 
 	f << "#Sharelin's hub cache." << std::endl;
@@ -37,10 +47,16 @@ bool HubCache::Save()
 	return true;
 }
 
-bool HubCache::Load()
+bool HubCache::Start(const std::string& fname)
 {
-	std::ifstream f(hubsFile.c_str());
-	if(!f.good()) return false;
+	verb.bas << "Starting hub cache" << verb.flush;
+	hubsFile_ = fname;
+	std::ifstream f(hubsFile_.c_str());
+	if(f.good()) 
+	{
+		verb.bas << "Can't open " << hubsFile_ << verb.flush;
+		return false;
+	}
 
 	std::string line;
 	while(std::getline(f, line))
@@ -57,6 +73,9 @@ bool HubCache::Load()
 			Add(ep, ts);
 	}
 	f.close();
+
+	verb.bas << Size() << " hub(s) loaded" << verb.flush;
+
 	return true;
 }
 

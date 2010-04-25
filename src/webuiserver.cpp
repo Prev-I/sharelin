@@ -18,15 +18,23 @@
 
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"
-#include "g2net.hpp"
-#include "uiport.hpp"
+#include "application.hpp"
+#include "settings.hpp"
+#include "verbose.hpp"
 
-WebUIServer::WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, UIPort& uiport):
-	io_(io),
-	acceptor_(io, endpoint),
-	uiport_(uiport)
+WebUIServer::WebUIServer(Application& app):
+	app_(app),
+	acceptor_(app_.io, ba::ip::tcp::v4())
 {
-	WebUIClientPtr pNewClient(new WebUIClient(io_, *this, uiport_));
+}
+
+void WebUIServer::Start()
+{
+	verb.bas << "Starting web ui server on port " << app_.pSettings->webui.port << verb.flush;
+
+	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), app_.pSettings->webui.port));
+	acceptor_.listen();
+	WebUIClientPtr pNewClient(new WebUIClient(app_));
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 
@@ -37,10 +45,13 @@ void WebUIServer::Detach(WebUIClientPtr p)
 
 void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
-	clients_.insert(p);
-	p->Start();
-	WebUIClientPtr pNewClient(new WebUIClient(io_, *this, uiport_));
-	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+	if(!err)
+	{
+		clients_.insert(p);
+		p->Start();
+		WebUIClientPtr pNewClient(new WebUIClient(app_));
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+	}
 }
 
 

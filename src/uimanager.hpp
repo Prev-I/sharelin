@@ -23,7 +23,7 @@
 #include "types.hpp"
 #include "uicommons.hpp"
 
-class UIPort;
+class Application;
 
 namespace UI
 {
@@ -34,7 +34,7 @@ namespace UI
 class UIManager
 {
 	public:
-	UIManager(UIPort& uiport, const std::string& templateRoot);
+	UIManager(Application& app, const std::string& templateRoot);
 	void Do(const UI::Command& cmd, std::string& result);
 
 	private:
@@ -42,7 +42,7 @@ class UIManager
 	void DoHome(UI::Template& content);
 	void DoSearch(UI::Template& content);
 	void DoSearchResults(ID id, UI::Template& content);
-	UIPort& uiport_;
+	Application& app_;
 	std::string root_;
 };	
 

@@ -19,7 +19,6 @@
 #ifndef G2SEARCH_HPP
 #define G2SEARCH_HPP
 
-#include "commons/io.hpp"
 #include <boost/shared_ptr.hpp>
 #include "g2commons.hpp"
 #include <queue>
@@ -30,9 +29,12 @@
 #include <vector>
 #include "misc/idgen.hpp"
 #include "net.hpp"
+#include "misc/period.hpp"
 
 class G2Searcher;
 class G2Net;
+class Application;
+
 namespace G2 { class Packet; }
 
 class G2Search
@@ -55,12 +57,14 @@ public:
 			*p++ = i->second;
 	}
 
-	G2Search(ba::io_service& io, G2Net& net);
+	G2Search(Application& app);
+	void Start();
 	SearcherPtr Create(const SearchCriteria& criteria, uint8 rate, bool assignID);
 	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);
+	void OnTimer();
 	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
 	void OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto);
 
@@ -70,15 +74,11 @@ private:
 
 	void SearchRound();
 	void GatherRound();
-	void OnTimer();
 	void RequestMoreKeys();
 	void RotateSearches();
 	SearchersType::iterator Find(GUID guid);
 
-	ba::io_service& io_;
-	ba::deadline_timer timer_;
-
-	G2Net& net_;
+	Application& app_;
 
 	QueryHubsContainer queryHubs_;
 	SearchersType searchers_;
@@ -86,6 +86,7 @@ private:
 	KeyGather keyGather_;
 	Misc::IDGenerator idgen_;
 	int requestKeys_;
+	Time::Period periodRounds_;
 };
 
 #endif //G2SEARCH_HPP

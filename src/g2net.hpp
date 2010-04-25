@@ -19,8 +19,6 @@
 #ifndef G2NET_HPP
 #define G2NET_HPP
 
-#include "io.hpp"
-#include "hubcache.hpp"
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
 #include "net.hpp"
@@ -28,17 +26,20 @@
 #include "g2packet.hpp"
 #include <stdexcept>
 #include "period.hpp"
+#include "io.hpp"
+#include "g2commons.hpp"
 
 class Discovery;
 class NetClient;
 class G2Node;
 class Transceiver;
+class Application;
 
 class G2Net
 {
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
-	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
+	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
 	typedef boost::function3<void, const G2::Packet&, Net::Endpoint, Net::Protocol::Type> PacketHandlerFunction;
 
 public:
@@ -48,7 +49,8 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint);
+	G2Net(Application& app);
+	void Start();
 	void OnHub(Net::Endpoint endpoint);
 	void Detach(Net::Endpoint ep);
 	void OnMyIp(Net::IpAddress ip);
@@ -75,7 +77,6 @@ public:
 	NodeInfo SelfInfo();
 	bool IsDirect();
 
-	HubCache hubCache;
 	~G2Net();
 
 private:
@@ -87,12 +88,11 @@ private:
 	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
 	void ConnectMoreHubs();
 
+	Application& app_;
 	AddressedNodes hubs_;
 	AddressedNodes connectors_;
-	ba::io_service& io_;
 	ba::ip::tcp::acceptor acceptor_;
 	ba::deadline_timer timer_;
-	DiscoveryPtr pDiscovery_;
 	ba::streambuf request_;
 	ba::streambuf response_;
 	NodeInfo selfInfo_;
@@ -101,6 +101,7 @@ private:
 	int extcount_;
 	Time::Period periodConnType_;
 	Time::Period periodNodesTimer_;
+	DiscoveryPtr pDiscovery_;
 };
 
 #endif //G2NET_HPP

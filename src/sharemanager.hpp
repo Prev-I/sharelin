@@ -25,6 +25,7 @@
 #include "types.hpp"
 #include "sharedfileinfo.hpp"
 
+class Application;
 
 class ShareManager
 {
@@ -42,6 +43,7 @@ public:
 		NotFound(): std::runtime_error("Object not found") {}
 	};
 
+	ShareManager(Application& app);
 	void Start();
 	SFInfoPtr GetInfo(ID id);
 	void Attach(ID id, Subscriber* p);
@@ -56,6 +58,8 @@ private:
 	bool Load();
 	bool Save();
 	void Notify(ID id, int event);
+
+	Application& app_;
 
 	SharedFiles files_;
 	SubscribersContainer subscribers_;

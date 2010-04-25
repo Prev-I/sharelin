@@ -30,32 +30,39 @@
 #include <boost/bind/apply.hpp>
 #include <iostream>
 #include "misc.hpp"
+#include "application.hpp"
+#include "hubcache.hpp"
 
-extern Verbose verb;
-extern Settings settings;
-
-G2Net::G2Net(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint):
-	io_(io), 
-	acceptor_(io, endpoint), 
-	timer_(io, boost::posix_time::seconds(1)), 
-	pTransceiver_(new Transceiver(io, *this, endpoint.port())),
-	extcount_(0)
+G2Net::G2Net(Application& app):
+	app_(app),
+	acceptor_(app_.io, ba::ip::tcp::v4()), 
+	timer_(app_.io, boost::posix_time::seconds(1)), 
+	pTransceiver_(new Transceiver(app_.io, *this)),
+	extcount_(0),
+	periodConnType_(Time::Seconds(60)),
+	periodNodesTimer_(Time::Seconds(5))
 {
-	NetClientPtr pNewClient(new NetClient(io, *this));	
+//	NetClientPtr pNewClient(new NetClient(pApp_->io(), *this));	
 
 //	acceptor_.async_accept(pNewClient->Socket(), 
 //			boost::bind(&G2Net::OnAccept, this, pNewClient, 
 //				ba::placeholders::error));
 
+}
+
+void G2Net::Start()
+{
+	const uint port = app_.pSettings->net.listenPort;
+
+	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+
 	timer_.async_wait(boost::bind(&G2Net::OnTimer, this));
-	if(hubCache.Load())
-		verb.bas << hubCache.Size() << " hub(s) loaded" << verb.flush;
-	selfInfo_.endpoint.port = endpoint.port();
+
+	selfInfo_.endpoint.port = port;
 	selfInfo_.guid.Generate();
 	selfInfo_.vendor = Ident::vid;
-	//myConnection_ = UNKNOWN;
-	periodConnType_.SetSeconds(60);
-	periodNodesTimer_.SetSeconds(5);
+
+	pTransceiver_->Start(port);
 }
 
 G2Net::~G2Net()
@@ -81,13 +88,10 @@ void G2Net::OnTimer()
 	if(pDiscovery_ && !pDiscovery_->Active())
 		pDiscovery_.reset();
 
-	if(hubCache.Size() < 10 && !pDiscovery_)
-	{
-		verb.bas << "I need more hubs. Starting discovery." << verb.flush;
-		pDiscovery_ = DiscoveryPtr(new Discovery(io_, hubCache));
-	}
+	if(app_.pHubCache->Size() < 10 && !pDiscovery_)
+		pDiscovery_ = DiscoveryPtr(new Discovery(app_));
 
-	if(hubs_.size() < settings.net.maxHubs && connectors_.size() < 10)
+	if(hubs_.size() < app_.pSettings->net.maxHubs && connectors_.size() < 10)
 		ConnectMoreHubs();
 
 	if(periodConnType_.Set())
@@ -96,7 +100,7 @@ void G2Net::OnTimer()
 		G2::Packet pi(G2::PacketType::PI);
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
 		i->payload.write_pod(selfInfo_.endpoint.ip.value);
-		i->payload.write_pod(settings.net.listenPort);
+		i->payload.write_pod(app_.pSettings->net.listenPort);
 		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
 		Dispatch(pi);
 	}
@@ -167,7 +171,7 @@ void G2Net::Send(const G2::Packet& packet, Net::Endpoint endpoint, Net::Protocol
 
 void G2Net::ConnectMoreHubs()
 {
-	const uint needHubs = settings.net.maxHubs - hubs_.size();
+	const uint needHubs = app_.pSettings->net.maxHubs - hubs_.size();
 	const uint amplifier = 5;
 	uint needConnectors = needHubs * amplifier;
 	needConnectors = needConnectors > connectors_.size() ? 
@@ -175,9 +179,9 @@ void G2Net::ConnectMoreHubs()
 	typedef std::vector<Net::Endpoint> EndpointsContainer;
 	EndpointsContainer endpoints;
 
-	hubCache.Dump(std::back_inserter(endpoints), 
+	app_.pHubCache->Dump(std::back_inserter(endpoints), 
 			boost::bind(&HubInfo::endpoint, _1), 
-			settings.net.maxHubs * amplifier);
+			app_.pSettings->net.maxHubs * amplifier);
 
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
@@ -186,7 +190,7 @@ void G2Net::ConnectMoreHubs()
 				connectors_.find(ep) == connectors_.end())
 		{
 			verb.adv << "Connecting to node " << ep.ToString() << verb.flush;
-			connectors_[ep] = G2NodePtr(new G2Node(io_, *this, ep));
+			connectors_[ep] = G2NodePtr(new G2Node(app_, ep));
 			--needConnectors;
 		}
 	}
@@ -195,7 +199,7 @@ void G2Net::ConnectMoreHubs()
 void G2Net::Detach(Net::Endpoint ep)
 {
 	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
-	hubCache.Remove(ep);
+	app_.pHubCache->Remove(ep);
 	assert(hubs_.find(ep) != hubs_.end() || connectors_.find(ep) != connectors_.end());
 	hubs_.erase(ep);
 	connectors_.erase(ep);
@@ -211,7 +215,7 @@ void G2Net::OnHub(Net::Endpoint endpoint)
 	hubs_[endpoint] = connectors_[endpoint];
 	connectors_.erase(endpoint);
 
-	if(hubs_.size() >= settings.net.maxHubs)
+	if(hubs_.size() >= app_.pSettings->net.maxHubs)
 	{
 		for(AddressedNodes::iterator i = connectors_.begin(); 
 				i != connectors_.end(); ++i)
@@ -222,14 +226,14 @@ void G2Net::OnHub(Net::Endpoint endpoint)
 
 bool G2Net::IsDirect()
 {
-	return settings.net.directAble == Settings::YES || 
-		(settings.net.directAble == Settings::AUTO && extcount_);
+	return app_.pSettings->net.directAble == Settings::YES || 
+		(app_.pSettings->net.directAble == Settings::AUTO && extcount_);
 }
 
 void G2Net::OnAccept(NetClientPtr pClient, const bs::error_code& error)
 {
 	verb.bas << "OnAccept()" << verb.flush;
-	NetClientPtr pNewClient(new NetClient(io_, *this));	
+	NetClientPtr pNewClient(new NetClient(app_.io, *this));	
 
 	acceptor_.async_accept(pNewClient->Socket(), 
 			boost::bind(&G2Net::OnAccept, this, pNewClient, 

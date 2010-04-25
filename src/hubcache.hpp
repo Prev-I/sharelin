@@ -24,6 +24,7 @@
 #include "types.hpp"
 #include "g2commons.hpp"
 #include "net.hpp"
+#include "misc/period.hpp"
 
 class HubCache 
 {
@@ -39,12 +40,14 @@ class HubCache
 	> HubSet;
 
 public:
+	HubCache();
 	void Add(Net::Endpoint ep, uint32 ts) ;
 	void Add(const HubInfo& info);
 	void Remove(Net::Endpoint ep);
 	bool Save();
-	bool Load();
+	bool Start(const std::string& fname);
 	std::size_t Size() const;
+	void OnTimer();
 
 	template <typename Iterator, typename Functor> 
 	void Dump(Iterator iter, Functor f, size_t maxSize = 0)
@@ -57,6 +60,8 @@ public:
 
 private:
 	HubSet cache_;
+	std::string hubsFile_;
+	Time::Period periodSave_;
 };
 	
 #endif //HUBCACHE_HPP

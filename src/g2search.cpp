@@ -26,19 +26,21 @@
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
 #include <assert.h>
+#include "application.hpp"
 
 extern Verbose verb;
 
-G2Search::G2Search(ba::io_service& io, G2Net& net):
-	io_(io), 
-	timer_(io, boost::posix_time::seconds(1)), 
-	net_(net), 
-	requestKeys_(0)
-
+G2Search::G2Search(Application& app):
+	app_(app),
+	requestKeys_(0),
+	periodRounds_(Time::Seconds(1))
 {
-	net_.AddHandler(G2::PacketType::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
-	net_.AddHandler(G2::PacketType::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
-	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+}
+
+void G2Search::Start()
+{
+	app_.pNet->AddHandler(G2::PacketType::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
+	app_.pNet->AddHandler(G2::PacketType::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
 }
 
 void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto)
@@ -55,7 +57,7 @@ void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protoco
 {
 	HubWithKey hub;
 	hub.endpoint = endpoint;
-	hub.returnEndpoint = net_.SelfInfo().endpoint;
+	hub.returnEndpoint = app_.pNet->SelfInfo().endpoint;
 	for(G2::PacketConstIterator i = qka.packets.begin(); i != qka.packets.end(); ++i)
 	{
 		switch(i->type)
@@ -94,7 +96,7 @@ void G2Search::RequestMoreKeys()
 	if(keyGather_.CountHubs() < max)
 	{
 		std::list <Net::Endpoint> eps;
-		net_.hubCache.Dump(std::back_inserter(eps), 
+		app_.pHubCache->Dump(std::back_inserter(eps), 
 				boost::bind(&HubInfo::endpoint, _1));
 		for(std::list <Net::Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
 			keyGather_.Add(*i);
@@ -105,11 +107,11 @@ void G2Search::RequestMoreKeys()
 
 void G2Search::OnTimer()
 {
-	SearchRound();
-	GatherRound();
-
-	timer_.expires_from_now(boost::posix_time::seconds(1));
-	timer_.async_wait(boost::bind(&G2Search::OnTimer, this));
+	if(periodRounds_.Set())
+	{
+		SearchRound();
+		GatherRound();
+	}
 }
 
 void G2Search::RotateSearches()
@@ -141,7 +143,7 @@ void G2Search::SearchRound()
 			//std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
 			G2::Packet packet;
 			pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
-			net_.Send(packet, hub.endpoint, Net::Protocol::UDP);
+			app_.pNet->Send(packet, hub.endpoint, Net::Protocol::UDP);
 		}
 		else 
 		{
@@ -166,14 +168,14 @@ void G2Search::GatherRound()
 			Net::Endpoint endpoint = keyGather_.Front();
 			Net::Endpoint returnEndpoint;
 			G2::Packet qkr(G2::PacketType::QKR);
-			if(net_.IsDirect())
+			if(app_.pNet->IsDirect())
 			{
-				returnEndpoint = net_.SelfInfo().endpoint;
+				returnEndpoint = app_.pNet->SelfInfo().endpoint;
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
 				i->payload.write_pod(returnEndpoint.ip.value);
 				i->payload.write_pod(returnEndpoint.port);
 				//std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
-				net_.Send(qkr, endpoint, Net::Protocol::UDP);
+				app_.pNet->Send(qkr, endpoint, Net::Protocol::UDP);
 			}
 			else
 			{

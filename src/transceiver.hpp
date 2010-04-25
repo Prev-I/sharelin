@@ -31,7 +31,8 @@ namespace g2
 class Transceiver
 {
 public:
-	Transceiver(ba::io_service& io, G2Net& net, uint16 port);
+	Transceiver(ba::io_service& io, G2Net& net);
+	void Start(uint16 port);
 	void Send(const G2::Packet& packet, Net::Endpoint endpoint);
 
 private:

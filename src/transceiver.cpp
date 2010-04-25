@@ -22,20 +22,26 @@
 #include <iostream>
 #include "g2net.hpp"
 #include "verbose.hpp"
+#include <boost/bind.hpp>
 
 extern Verbose verb;
 
-Transceiver::Transceiver(ba::io_service& io, G2Net& net, uint16 port):
+Transceiver::Transceiver(ba::io_service& io, G2Net& net):
 	io_(io),
-	socket_(io, ba::ip::udp::endpoint(ba::ip::udp::v4(), port)),
+	socket_(io, ba::ip::udp::v4()),
 	timer_(io, boost::posix_time::seconds(1)),
 	g2net_(net), 
 	sending_(false)
 {
-	std::cout << "Binging transceiver: " << port << std::endl;
+}
+
+void Transceiver::Start(uint16 port)
+{
+	std::cout << "Starting transceiver on port: " << port << std::endl;
+
+	socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
-
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
 }
 

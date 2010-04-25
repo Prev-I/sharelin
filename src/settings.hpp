@@ -116,7 +116,7 @@ struct Settings
 	Settings();
 
 	//bool Reset();
-	void Init();
+	void Start();
 	void Save();
 	void Set(const std::string& name, const std::string& value);
 };

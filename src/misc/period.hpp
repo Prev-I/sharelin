@@ -19,31 +19,35 @@
 #ifndef PERIOD_HPP
 #define PERIOD_HPP
 
-#include <ctime>
+#include <stdexcept>
+#include "duration.hpp"
 
 namespace Time {
+
+class Duration;
 
 enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
 
 class Period
 {
 public:
+	class GetTimeError: public std::runtime_error
+	{
+	public:
+		GetTimeError(): std::runtime_error("Can't get time of day") {}
+	};
 
 	Period();
-
-	void SetMilliseconds(unsigned int n, InitWait w = DONT_WAIT);
-	void SetSeconds(unsigned int n, InitWait w = DONT_WAIT);
-	void SetMinutes(unsigned int n, InitWait w = DONT_WAIT);
-	void SetHours(unsigned int n, InitWait w = DONT_WAIT);
-
+	Period(const Duration& duration, InitWait w = DONT_WAIT);
+	void Set(const Duration& duration, InitWait w = DONT_WAIT);
 	bool Set();
 
 private:
 	void Update();
 
-	std::time_t sec_;
+	unsigned int sec_;
 	unsigned int usec_;
-	std::time_t nextSec_;
+	unsigned int nextSec_;
 	unsigned int nextUsec_;
 };
 

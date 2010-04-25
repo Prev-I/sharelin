@@ -29,7 +29,8 @@
 #include "net.hpp"
 #include "period.hpp"
 
-class G2Net;
+class Application;
+
 namespace G2
 {
 	class Packet;
@@ -39,7 +40,7 @@ class G2Node
 {
 	public:
 		enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
-		G2Node(ba::io_service& io, G2Net& net, Net::Endpoint e);
+		G2Node(Application& app, Net::Endpoint e);
 		~G2Node();
 		NodeInfo Info();
 		void Close();
@@ -65,9 +66,9 @@ class G2Node
 
 		enum {BUFFER_SIZE = 100 * 1024};
 
-		ba::io_service& io_;
+		Application& app_;
+
 		ba::ip::tcp::socket socket_;
-		G2Net& net_;
 		bool g2mode_;
 		ba::streambuf response_;
 		ba::streambuf request_;

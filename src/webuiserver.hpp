@@ -25,23 +25,24 @@
 
 class WebUIClient;
 class UIPort;
+class Application;
 
 typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
 
 class WebUIServer
 {
-	public:
-	WebUIServer(ba::io_service& io, const ba::ip::tcp::endpoint& endpoint, UIPort& uiport);
+public:
+	WebUIServer(Application& app);
+	void Start();
 	void Detach(WebUIClientPtr p);
 
-	private:
+private:
 	void Accept(WebUIClientPtr p, const bs::error_code& err);
+
+	Application& app_;
 	std::set<WebUIClientPtr> clients_;
 
-	ba::io_service& io_;
 	ba::ip::tcp::acceptor acceptor_;
-
-	UIPort& uiport_;
 };
 
 #endif //WEBUISERVER_HPP

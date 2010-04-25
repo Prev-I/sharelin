@@ -50,3 +50,10 @@ std::string FileSystem::FileName(const std::string& path)
 	fs::path p(path);
 	return p.filename();
 }
+
+void FileSystem::CreateDirectory(const std::string& path)
+{
+	fs::path p(path);
+	fs::create_directory(p);
+}
+

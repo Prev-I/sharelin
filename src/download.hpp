@@ -30,11 +30,16 @@ class FileManager;
 class Download
 {
 public:
+	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
 	Download(DownloadManager& dlman, SFInfoPtr pInfo);
 
 	ID GetID() const { return id_; }
+	StatusType Status() const { return status_; }
+	byte Priority() const { return priority_; }
 private:
 	ID id_;
+	StatusType status_;
+	byte priority_;
 };
 
 

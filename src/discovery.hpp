@@ -23,13 +23,12 @@
 #include <string>
 #include "url.hpp"
 
-class HubCache;
-class G2Net;
+class Application;
 
 class Discovery
 {
 public:
-	Discovery(ba::io_service& io,HubCache& hubCache);
+	Discovery(Application& app);
 	bool Active();
 
 private:
@@ -56,9 +55,10 @@ private:
 	void AddCache(const std::string& address);
 	void AddCache(const GWebCache& gwc);
 
+	Application& app_;
+
 	ba::ip::tcp::socket socket_;
 	ba::ip::tcp::resolver resolver_;
-	HubCache& hubCache_;
 	Caches caches_;
 	std::string address_;
 	bool active_;

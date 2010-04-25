@@ -53,6 +53,7 @@
 			uicommons
 			downloadmanager
 			download
+			application
 	    )
 
 

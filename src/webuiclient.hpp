@@ -8,11 +8,12 @@
 
 class WebUIServer;
 class UIPort;
+class Application;
 
 class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 {
 	public:
-		WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport);
+		WebUIClient(Application& app);
 		ba::ip::tcp::socket& Socket() { return socket_; }
 		void Start();
 
@@ -29,10 +30,9 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 
 		enum {REQUEST_SIZE = 16 * 1024};
 		enum {ALIVE_TIME = 60};
-		ba::ip::tcp::socket socket_;
-		WebUIServer& server_;
-		UIPort& uiport_;
 
+		Application& app_;
+		ba::ip::tcp::socket socket_;
 		
 		ba::streambuf request_;
 		ba::streambuf response_;

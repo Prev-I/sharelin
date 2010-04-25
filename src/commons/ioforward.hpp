@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2008-2009  Sharelin Project
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,20 +16,22 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef UIPORT_HPP
-#define UIPORT_HPP
+#ifndef IOFORWARD_HPP
+#define IOFORWARD_HPP
 
-#include "g2net.hpp"
-#include "g2search.hpp"
+namespace boost {
+	namespace asio {
+		class io_service;
+		class socket;
+	}
 
-class UIPort
-{
-	public:
-	UIPort(G2Net& g2net_, G2Search& g2search_): g2net(g2net_), g2search(g2search_) {}
+	namespace system {
+		class error_code;
+	}
+}
 
-	G2Net& g2net;
-	G2Search& g2search;
-};
+namespace ba = boost::asio;
+namespace bs = boost::system;
 
-#endif //UIPORT_HPP
+#endif //IOFORWARD_HPP
 

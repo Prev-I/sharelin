@@ -23,19 +23,20 @@
 #include "settings.hpp"
 #include <ui/command.hpp>
 #include "verbose.hpp"
-#include "uiport.hpp"
 #include "uimanager.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "misc/time.hpp"
 #include "asyncfile.hpp"
+#include "application.hpp"
 
-extern Settings settings;
-extern Verbose verb;
 typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
-WebUIClient::WebUIClient(ba::io_service& io, WebUIServer& server, UIPort& uiport):
-	socket_(io), server_(server), uiport_(uiport), request_(REQUEST_SIZE), uploader_(io, socket_)
+WebUIClient::WebUIClient(Application& app):
+	app_(app),
+	socket_(app_.io), 
+	request_(REQUEST_SIZE), 
+	uploader_(app_.io, socket_)
 {
 }
 
@@ -86,7 +87,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 
 void WebUIClient::DetachMe()
 {
-	server_.Detach(shared_from_this());
+	app_.pWebUI->Detach(shared_from_this());
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -114,7 +115,7 @@ void WebUIClient::OnRequest()
 	{
 		if(boost::starts_with(object_, "/img"))
 		{
-			object_.insert(0, settings.general.appHome + "/webui/default");
+			object_.insert(0, app_.pSettings->general.appHome + "/webui/default");
 			ServeFile();
 		}
 		else
@@ -212,9 +213,9 @@ void WebUIClient::HandleCommand()
 
 	cmd.FromString(object_, '&');
 
-	const std::string root = settings.general.appHome + "/webui/default";
+	const std::string root = app_.pSettings->general.appHome + "/webui/default";
 
-	UIManager ui(uiport_, root);
+	UIManager ui(app_, root);
 	std::string result;
 	ui.Do(cmd, result);
 	content_.clear();
@@ -245,7 +246,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 			ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 	}
 	else
-		server_.Detach(shared_from_this());
+		app_.pWebUI->Detach(shared_from_this());
 }
 
 
@@ -257,7 +258,7 @@ void WebUIClient::TransferComplete(const bs::error_code& err)
 	}
 	else
 	{
-		server_.Detach(shared_from_this());
+		app_.pWebUI->Detach(shared_from_this());
 	}
 }
 

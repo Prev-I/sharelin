@@ -29,6 +29,7 @@ namespace FileSystem
 	std::string Extension(const std::string& path);
 	std::string FileName(const std::string& path);
 	void Rename(const std::string& path1, const std::string& path2);
+	void CreateDirectory(const std::string& path);
 }
 
 #endif //FILESYSTEM_HPP

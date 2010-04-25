@@ -31,15 +31,17 @@
 #include "time.hpp"
 #include "net.hpp"
 #include <assert.h>
-
-extern Verbose verb;
+#include "application.hpp"
+#include "settings.hpp"
 
 typedef std::vector<std::string> StringVector;
 
-const std::string cacheFile = "discovery.dat";
-
-Discovery::Discovery(ba::io_service& io, HubCache& hubCache):
-	socket_(io), resolver_(io), hubCache_(hubCache), active_(true), response_(RESPONSE_MAX_SIZE)
+Discovery::Discovery(Application& app):
+	app_(app),
+	socket_(app_.io), 
+	resolver_(app_.io), 
+	active_(true), 
+	response_(RESPONSE_MAX_SIZE)
 {
 	Load();
 	StringVector goodCaches;
@@ -62,7 +64,7 @@ Discovery::Discovery(ba::io_service& io, HubCache& hubCache):
 		s << "Conection: close\r\n";
 		s << "\r\n";
 
-		verb.adv << "Querying: " << url.Format() << verb.flush;
+		verb.bas << "Discovery started for: " << url.Format() << verb.flush;
 		ba::ip::tcp::resolver::query query(url.host, boost::lexical_cast<std::string>(url.port));
 		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
 	}
@@ -224,11 +226,11 @@ void Discovery::OnFileReceived()
 	{
 		verb.adv << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << verb.flush;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			hubCache_.Add(i->first, i->second);
+			app_.pHubCache->Add(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 		if(!hubs.empty())
-			hubCache_.Save();
+			app_.pHubCache->Save();
 	}
 	else
 		caches_[address_].banned = true;
@@ -269,7 +271,7 @@ void Discovery::LoadDefaults()
 void Discovery::Load()
 {
 	
-	std::ifstream f(cacheFile.c_str());
+	std::ifstream f((app_.pSettings->general.appHome + "/discovery.dat").c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))
@@ -320,7 +322,7 @@ void Discovery::AddCache(const Discovery::GWebCache& gwc)
 
 void Discovery::Save()
 {
-	std::ofstream f("discovery.dat");
+	std::ofstream f((app_.pSettings->general.appHome + "/discovery.dat").c_str());
 	f << "#Web caches. To add a cache use A prefix followed by space and cache address. For example:" << std::endl;
 	f << "#A http://some_site/gwc.php" << std::endl;
 	f << "#Third parameter is a timestamp. Don't change it manually." << std::endl;
