@@ -103,13 +103,13 @@ void TranslateHit(const G2::Packet& h, QueryHit& hit)
 	}
 }
 
-bool G2Searcher::Searched(Net::IpAddress ip)
+bool G2Searcher::Searched(IP::Address ip)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(ip);
 	return i != searchedHubs_.end() && Time::Since(i->second) < 60 * 60;
 }
 
-void G2Searcher::AddSearched(Net::IpAddress ip)
+void G2Searcher::AddSearched(IP::Address ip)
 {
 	assert(!Searched(ip));
 	searchedHubs_[ip] = Time::Now();
@@ -131,7 +131,7 @@ void G2Searcher::BuildQuery(G2::Packet& q2)
 
 }
 
-void G2Searcher::BuildQuery(G2::Packet& q2, Net::Endpoint endpoint, uint32 qkey)
+void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
 {
 	BuildQuery(q2);
 	G2::PacketIterator i = q2.packets.add(G2::PacketType::UDP);
@@ -160,14 +160,14 @@ bool G2Searcher::GetQHub(HubWithKey& hub)
 	return !queryHubs_.empty();
 }
 
-void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
+void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 {
 	if(rate_ == 0) return;
 	if(searchedNodes_.find(fromEndpoint) != searchedNodes_.end()) return;
 
 	std::vector <QueryHit> hits;
-	std::vector <Net::Endpoint> hubs;
-	Net::Endpoint senderEndpoint = fromEndpoint;
+	std::vector <IP::Endpoint> hubs;
+	IP::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
 	for(G2::PacketsContainer::const_iterator i = qh2.packets.begin(); i != qh2.packets.end(); ++i)
 	{
@@ -179,7 +179,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 
 			case G2::PacketType::NA:
 				senderEndpoint = 
-					Net::Endpoint(i->payload.read_pod<uint32>(), 
+					IP::Endpoint(i->payload.read_pod<uint32>(), 
 						i->payload.read_pod<uint16>(4));
 				break;
 
@@ -195,7 +195,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, Net::Endpoint fromEndpoint)
 			}
 
 			case G2::PacketType::NH: 
-				hubs.push_back(Net::Endpoint(i->payload.read_pod<uint32>(), 
+				hubs.push_back(IP::Endpoint(i->payload.read_pod<uint32>(), 
 							i->payload.read_pod<uint16>(4))); 
 				break;
 		}

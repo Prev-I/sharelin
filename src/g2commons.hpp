@@ -20,7 +20,7 @@
 #define G2COMMONS_HPP
 
 #include "types.hpp"
-#include "net.hpp"
+#include "ip.hpp"
 #include "media.hpp"
 #include <string>
 #include <set>
@@ -37,14 +37,14 @@ struct HubInfo
 {
 	HubInfo(): timestamp(0) {};
 	uint32 timestamp;
-	Net::Endpoint endpoint;
+	IP::Endpoint endpoint;
 };
 
 struct HubWithKey
 {
 	HubWithKey(): key(0), timestamp(0), query(0) {}
-	Net::Endpoint endpoint;
-	Net::Endpoint returnEndpoint;
+	IP::Endpoint endpoint;
+	IP::Endpoint returnEndpoint;
 	uint32 key;
 	std::time_t timestamp;
 	std::time_t query;
@@ -54,7 +54,7 @@ bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);
 
 struct NodeInfo
 {
-	Net::Endpoint endpoint;
+	IP::Endpoint endpoint;
 	GUID guid;
 	uint32 vendor;
 };
@@ -96,10 +96,10 @@ struct QueryHit
 	
 struct SearchResult
 {
-	typedef std::vector<Net::Endpoint> HubsContainer;
+	typedef std::vector<IP::Endpoint> HubsContainer;
 	QueryHit hit;
 	GUID senderGuid;
-	Net::Endpoint senderEndpoint;
+	IP::Endpoint senderEndpoint;
 	HubsContainer hubs;
 	uint32 vendor;
 	std::string nick;
@@ -108,11 +108,11 @@ struct SearchResult
 
 struct SourceHost
 {
-	typedef std::vector<Net::Endpoint> HubsContainer;
+	typedef std::vector<IP::Endpoint> HubsContainer;
 
 	SourceHost(): tryAfter(0), failures(0), connections(0), maxConnections(1) {}
 
-	Net::Endpoint endpoint;
+	IP::Endpoint endpoint;
 	std::string uri;
 	GUID guid;
 	HubsContainer hubs;

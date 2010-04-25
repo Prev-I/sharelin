@@ -22,7 +22,7 @@
 #include <map>
 #include <vector>
 #include <string>
-#include "net.hpp"
+#include "ip.hpp"
 #include "ui/tag.hpp"
 
 namespace Option
@@ -54,7 +54,7 @@ namespace Option
 
 struct Settings
 {
-	typedef std::map<Net::IpAddress, Net::IpAddress> IpRanges;
+	typedef std::map<IP::Address, IP::Address> IpRanges;
 	typedef std::vector<std::string> SharedFolders;
 
 	enum {YES, NO, AUTO};
@@ -83,7 +83,7 @@ struct Settings
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		Net::IpAddress listenIp;
+		IP::Address listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;

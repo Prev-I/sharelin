@@ -19,7 +19,7 @@
 #ifndef KEYGATHER_HPP
 #define KEYGATHER_HPP
 
-#include "net.hpp"
+#include "ip.hpp"
 #include <stdexcept>
 #include <map>
 #include <list>
@@ -36,22 +36,22 @@ public:
 	struct Hub
 	{
 		Hub() {}
-		Hub(Net::Endpoint ep, Net::Endpoint rep): endpoint(ep), returnEndpoint(rep) {}
-		Net::Endpoint endpoint;
-		Net::Endpoint returnEndpoint;
+		Hub(IP::Endpoint ep, IP::Endpoint rep): endpoint(ep), returnEndpoint(rep) {}
+		IP::Endpoint endpoint;
+		IP::Endpoint returnEndpoint;
 	};
 
-	Hub Retrieve(Net::IpAddress ip);
-	Net::Endpoint Front();
+	Hub Retrieve(IP::Address ip);
+	IP::Endpoint Front();
 	void PopFront() { hubs_.pop_front(); }
-	void Requested(Net::Endpoint endpoint, Net::Endpoint returnEndpoint);
-	void Add(Net::Endpoint ep);
+	void Requested(IP::Endpoint endpoint, IP::Endpoint returnEndpoint);
+	void Add(IP::Endpoint ep);
 	void Clear();
 	std::size_t CountHubs() const;
 
 private:
-	typedef std::map <Net::IpAddress, Hub> Cache;
-	typedef std::list <Net::Endpoint> HubsType;
+	typedef std::map <IP::Address, Hub> Cache;
+	typedef std::list <IP::Endpoint> HubsType;
 
 	Cache cache_;
 	HubsType hubs_;

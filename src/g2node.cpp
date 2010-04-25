@@ -40,7 +40,7 @@ extern Verbose verb;
 const std::time_t LNI_EXPIRE = 120;
 const std::time_t CONNECT_EXPIRE = 5;
 
-G2Node::G2Node(Application& app, Net::Endpoint e):
+G2Node::G2Node(Application& app, IP::Endpoint e):
 	app_(app),
 	socket_(app_.io), 
 	g2mode_(false),
@@ -64,7 +64,7 @@ void G2Node::OnConnected(const bs::error_code& err)
 		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		Net::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
+		IP::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
 		if(!myaddr.ip.Empty())
 			r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint.ToString() << "\r\n";
 		r << "Remote-IP: " << myInfo_.endpoint.ip.ToString() << "\r\n";
@@ -142,7 +142,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				{
 					std::string strIp;
 					s >> strIp;
-					Net::IpAddress ip;
+					IP::Address ip;
 					if(ip.FromString(strIp))
 						app_.pNet->OnMyIp(ip);
 				}
@@ -182,7 +182,7 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		std::stringstream s(hubs[i]);
 		std::string sHub;
 		s >> sHub;
-		Net::Endpoint ep;
+		IP::Endpoint ep;
 		if(ep.FromString(sHub))
 			app_.pHubCache->Add(ep, time(0)); //TODO fix timespamping
 	}
@@ -299,7 +299,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 		else
-			app_.pNet->OnPacket(pk, myInfo_.endpoint, Net::Protocol::TCP);
+			app_.pNet->OnPacket(pk, myInfo_.endpoint, IP::Protocol::TCP);
 	}
 	catch(G2::Packet::Error& e)
 	{

@@ -30,7 +30,6 @@
 			verbose
 			webuiserver
 			webuiclient
-			uiport
 			uimanager
 			filesystem
 			g2search

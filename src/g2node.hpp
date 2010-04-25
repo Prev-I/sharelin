@@ -26,7 +26,7 @@
 #include "period.hpp"
 #include <queue>
 #include "g2commons.hpp"
-#include "net.hpp"
+#include "ip.hpp"
 #include "period.hpp"
 
 class Application;
@@ -40,7 +40,7 @@ class G2Node
 {
 	public:
 		enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
-		G2Node(Application& app, Net::Endpoint e);
+		G2Node(Application& app, IP::Endpoint e);
 		~G2Node();
 		NodeInfo Info();
 		void Close();

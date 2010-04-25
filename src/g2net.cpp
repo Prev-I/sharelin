@@ -71,7 +71,7 @@ G2Net::~G2Net()
 	pTransceiver_ = 0;
 }
 
-Net::Endpoint G2Net::RandomHub() const
+IP::Endpoint G2Net::RandomHub() const
 {
 	if(hubs_.empty())
 		throw Error("No hubs");
@@ -128,9 +128,9 @@ void G2Net::Dispatch(const G2::Packet& packet)
 		i->second->Send(packet);
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
+void G2Net::OnPacket(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto)
 {
-	//std::cout << "GOT " << (proto == Net::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
+	//std::cout << "GOT " << (proto == IP::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(packet.type);
 	if(i != handlers_.end())
@@ -138,14 +138,14 @@ void G2Net::OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto)
+void G2Net::DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto)
 {
 	switch(packet.type)
 	{
 		case G2::PacketType::PO:
 		{
 			if(packet.packets.contains(G2::PacketType::RELAY) && 
-					proto == Net::Protocol::UDP && extcount_ < 100) 
+					proto == IP::Protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
 					verb.bas << "Yoopy! I'm not firewalled." << verb.flush;
@@ -155,15 +155,15 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net
 		}
 		case G2::PacketType::QKA:
 		{
-			//if(proto == Net::Protocol::UDP)
+			//if(proto == IP::Protocol::UDP)
 			//assert(!"qka");
 		}
 	}
 }
 
-void G2Net::Send(const G2::Packet& packet, Net::Endpoint endpoint, Net::Protocol::Type proto)
+void G2Net::Send(const G2::Packet& packet, IP::Endpoint endpoint, IP::Protocol::Type proto)
 {
-	if(proto == Net::Protocol::UDP)
+	if(proto == IP::Protocol::UDP)
 		pTransceiver_->Send(packet, endpoint);
 	else if(hubs_.find(endpoint) != hubs_.end())
 		hubs_[endpoint]->Send(packet);
@@ -176,7 +176,7 @@ void G2Net::ConnectMoreHubs()
 	uint needConnectors = needHubs * amplifier;
 	needConnectors = needConnectors > connectors_.size() ? 
 		needConnectors - connectors_.size() : 0;
-	typedef std::vector<Net::Endpoint> EndpointsContainer;
+	typedef std::vector<IP::Endpoint> EndpointsContainer;
 	EndpointsContainer endpoints;
 
 	app_.pHubCache->Dump(std::back_inserter(endpoints), 
@@ -185,7 +185,7 @@ void G2Net::ConnectMoreHubs()
 
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
-		const Net::Endpoint ep = endpoints[i];
+		const IP::Endpoint ep = endpoints[i];
 		if(hubs_.find(ep) == hubs_.end() && 
 				connectors_.find(ep) == connectors_.end())
 		{
@@ -196,7 +196,7 @@ void G2Net::ConnectMoreHubs()
 	}
 }
 
-void G2Net::Detach(Net::Endpoint ep)
+void G2Net::Detach(IP::Endpoint ep)
 {
 	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
 	app_.pHubCache->Remove(ep);
@@ -206,7 +206,7 @@ void G2Net::Detach(Net::Endpoint ep)
 	//io_.post(boost::bind(&G2Net::ActualDetach, this, endpoint));
 }
 
-void G2Net::OnHub(Net::Endpoint endpoint)
+void G2Net::OnHub(IP::Endpoint endpoint)
 {
 	verb.bas << "Connected to G2 hub " << endpoint.ToString() << verb.flush;
 	assert(hubs_.find(endpoint) == hubs_.end());
@@ -245,7 +245,7 @@ NodeInfo G2Net::SelfInfo()
 	return selfInfo_;
 }
 
-void G2Net::OnMyIp(Net::IpAddress ip)
+void G2Net::OnMyIp(IP::Address ip)
 {
 	if(selfInfo_.endpoint.ip != ip)
 		verb.bas << "Resolved self IP: " << ip.ToString() << verb.flush;

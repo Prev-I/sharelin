@@ -21,7 +21,7 @@
 
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
-#include "net.hpp"
+#include "ip.hpp"
 #include <boost/function.hpp>
 #include "g2packet.hpp"
 #include <stdexcept>
@@ -40,7 +40,7 @@ class G2Net
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
-	typedef boost::function3<void, const G2::Packet&, Net::Endpoint, Net::Protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, IP::Endpoint, IP::Protocol::Type> PacketHandlerFunction;
 
 public:
 	class Error: public std::runtime_error
@@ -51,14 +51,14 @@ public:
 
 	G2Net(Application& app);
 	void Start();
-	void OnHub(Net::Endpoint endpoint);
-	void Detach(Net::Endpoint ep);
-	void OnMyIp(Net::IpAddress ip);
-	void OnPacket(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
+	void OnHub(IP::Endpoint endpoint);
+	void Detach(IP::Endpoint ep);
+	void OnMyIp(IP::Address ip);
+	void OnPacket(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
-	Net::Endpoint RandomHub() const;
-	void DefaultPacketHandler(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
-	void Send(const G2::Packet& packet, Net::Endpoint ep, Net::Protocol::Type proto);
+	IP::Endpoint RandomHub() const;
+	void DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
+	void Send(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -80,7 +80,7 @@ public:
 	~G2Net();
 
 private:
-	typedef std::map<Net::Endpoint, G2NodePtr> AddressedNodes;
+	typedef std::map<IP::Endpoint, G2NodePtr> AddressedNodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType::Type, HandlersContainer> Handlers;
 

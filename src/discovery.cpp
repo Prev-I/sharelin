@@ -29,7 +29,7 @@
 #include "debug.hpp"
 #include <vector>
 #include "time.hpp"
-#include "net.hpp"
+#include "ip.hpp"
 #include <assert.h>
 #include "application.hpp"
 #include "settings.hpp"
@@ -167,7 +167,7 @@ void Discovery::OnFile(const bs::error_code& err)
 
 void Discovery::OnFileReceived()
 {
-	typedef std::map<Net::Endpoint, uint> Endpoints;
+	typedef std::map<IP::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 	Endpoints hubs;
 	WebCaches webcaches;
@@ -203,7 +203,7 @@ void Discovery::OnFileReceived()
 				if(s >> address)
 				{
 					s >> seen;
-					Net::Endpoint ep;
+					IP::Endpoint ep;
 					if(ep.FromString(address))
 						hubs[ep] = Time::Since(seen);
 				}

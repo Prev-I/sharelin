@@ -2,7 +2,7 @@
 			types
 			io
 			debug
-			net
+			ip
 	    )
 	add_library (commons STATIC ${COMMONS_SRC})
 

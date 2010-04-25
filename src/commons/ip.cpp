@@ -16,12 +16,12 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "net.hpp"
+#include "ip.hpp"
 #include <assert.h>
 #include <sstream>
 #include <iostream>
 
-bool Net::IpAddress::FromString(const std::string& sip)
+bool IP::Address::FromString(const std::string& sip)
 {
 	std::string tmpStr(sip);
 
@@ -42,24 +42,24 @@ bool Net::IpAddress::FromString(const std::string& sip)
 	return false;
 }
 
-std::string Net::IpAddress::ToString() const
+std::string IP::Address::ToString() const
 {
         std::stringstream s;
 	s << (value & 0x000000FF) << "." << ((value & 0x0000FF00) >> 8) << "." << ((value & 0x00FF0000) >> 16) << "." << (value >> 24);
         return s.str();
 }
 
-uint32 Net::IpAddress::Reversed() const
+uint32 IP::Address::Reversed() const
 {
 	return ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-void Net::IpAddress::Reverse()
+void IP::Address::Reverse()
 {
 	value = ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-bool Net::Endpoint::FromString(const std::string& ep)
+bool IP::Endpoint::FromString(const std::string& ep)
 {
 	std::string tmpStr(ep);
 	std::string::size_type i = tmpStr.find(':');
@@ -75,39 +75,39 @@ bool Net::Endpoint::FromString(const std::string& ep)
         return false; 
 }
 
-std::string Net::Endpoint::ToString() const
+std::string IP::Endpoint::ToString() const
 {
 	std::stringstream s;
         s << ip.ToString() << ":" << port;
 	return s.str();
 }
 
-bool Net::operator< (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
+bool IP::operator< (const IP::Address& ip1, const IP::Address& ip2)
 {
 	return ip1.value < ip2.value;
 }
 
-bool Net::operator< (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
+bool IP::operator< (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
 {
 	return ep1.ip.value == ep2.ip.value ? ep1.port < ep2.port : ep1.ip.value < ep2.ip.value;
 }
 
-bool Net::operator== (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
+bool IP::operator== (const IP::Address& ip1, const IP::Address& ip2)
 {
 	return ip1.value == ip2.value;
 }
 
-bool Net::operator!= (const Net::IpAddress& ip1, const Net::IpAddress& ip2)
+bool IP::operator!= (const IP::Address& ip1, const IP::Address& ip2)
 {
 	return !(ip1 == ip2);
 }
 
-bool Net::operator== (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
+bool IP::operator== (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
 {
 	return ep1.ip == ep2.ip && ep1.port == ep2.port;
 }
 
-bool Net::operator!= (const Net::Endpoint& ep1, const Net::Endpoint& ep2)
+bool IP::operator!= (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
 {
 	return !(ep1 == ep2);
 }

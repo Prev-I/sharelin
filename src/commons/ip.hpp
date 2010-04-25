@@ -16,13 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef NETADDR_HPP
-#define NETADDR_HPP 
+#ifndef IP_HPP
+#define IP_HPP 
 
 #include <string>
 #include "types.hpp"
 
-namespace Net
+namespace IP
 {
 
 namespace Protocol
@@ -30,10 +30,10 @@ namespace Protocol
 	enum Type {ANY, TCP, UDP};
 }
 
-struct IpAddress
+struct Address
 {
-	IpAddress(): value(0) {} 
-	IpAddress(uint32 v): value(v) {};
+	Address(): value(0) {} 
+	Address(uint32 v): value(v) {};
 	bool Empty() const { return value; }
 	void Clear() { value = 0; }
 
@@ -48,20 +48,20 @@ struct IpAddress
 struct Endpoint
 {
 	Endpoint(): port(0) {}
-	Endpoint(IpAddress ii, uint16 pp): ip(ii), port(pp) {}
+	Endpoint(Address ii, uint16 pp): ip(ii), port(pp) {}
 
 	bool FromString(const std::string& s);
 	std::string ToString() const;
 
-	IpAddress ip;
+	Address ip;
 	uint16 port;
 };	
 	
-bool operator< (const IpAddress& ip1, const IpAddress& ip2);
+bool operator< (const Address& ip1, const Address& ip2);
 bool operator< (const Endpoint& ep1, const Endpoint& ep2);
 
-bool operator== (const IpAddress& ip1, const IpAddress& ip2);
-bool operator!= (const IpAddress& ip1, const IpAddress& ip2);
+bool operator== (const Address& ip1, const Address& ip2);
+bool operator!= (const Address& ip1, const Address& ip2);
 
 bool operator== (const Endpoint& ep1, const Endpoint& ep2);
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2);

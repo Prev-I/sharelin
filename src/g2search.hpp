@@ -28,7 +28,7 @@
 #include <map>
 #include <vector>
 #include "misc/idgen.hpp"
-#include "net.hpp"
+#include "ip.hpp"
 #include "misc/period.hpp"
 
 class G2Searcher;
@@ -65,12 +65,12 @@ public:
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
-	void OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto);
-	void OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto);
+	void OnQKA(const G2::Packet& qka, IP::Endpoint endpoint, IP::Protocol::Type proto);
+	void OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol::Type proto);
 
 private:
 	typedef std::list<SearcherPtr> PendingSearchers;
-	typedef std::map<Net::IpAddress, HubWithKey> QueryHubsContainer;
+	typedef std::map<IP::Address, HubWithKey> QueryHubsContainer;
 
 	void SearchRound();
 	void GatherRound();

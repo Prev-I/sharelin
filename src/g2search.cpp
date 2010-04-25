@@ -43,7 +43,7 @@ void G2Search::Start()
 	app_.pNet->AddHandler(G2::PacketType::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
 }
 
-void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protocol::Type proto)
+void G2Search::OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol::Type proto)
 {
 	GUID guid;
 	qh2.payload.read(guid.bytes, 16, 1);
@@ -53,7 +53,7 @@ void G2Search::OnQH2(const G2::Packet& qh2, Net::Endpoint endpoint, Net::Protoco
 		i->second->OnHit(qh2, endpoint);
 }
 
-void G2Search::OnQKA(const G2::Packet& qka, Net::Endpoint endpoint, Net::Protocol::Type proto)
+void G2Search::OnQKA(const G2::Packet& qka, IP::Endpoint endpoint, IP::Protocol::Type proto)
 {
 	HubWithKey hub;
 	hub.endpoint = endpoint;
@@ -95,10 +95,10 @@ void G2Search::RequestMoreKeys()
 	const std::size_t max = 50;
 	if(keyGather_.CountHubs() < max)
 	{
-		std::list <Net::Endpoint> eps;
+		std::list <IP::Endpoint> eps;
 		app_.pHubCache->Dump(std::back_inserter(eps), 
 				boost::bind(&HubInfo::endpoint, _1));
-		for(std::list <Net::Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
+		for(std::list <IP::Endpoint>::iterator i = eps.begin(); i != eps.end(); ++i)
 			keyGather_.Add(*i);
 	}
 
@@ -143,7 +143,7 @@ void G2Search::SearchRound()
 			//std::cout << "SEARCHING: " << hub.endpoint.ToString() << std::endl;
 			G2::Packet packet;
 			pSearcher->BuildQuery(packet, hub.returnEndpoint, hub.key);
-			app_.pNet->Send(packet, hub.endpoint, Net::Protocol::UDP);
+			app_.pNet->Send(packet, hub.endpoint, IP::Protocol::UDP);
 		}
 		else 
 		{
@@ -165,8 +165,8 @@ void G2Search::GatherRound()
 			while(queryHubs_.find(keyGather_.Front().ip) != queryHubs_.end())
 				keyGather_.PopFront();
 
-			Net::Endpoint endpoint = keyGather_.Front();
-			Net::Endpoint returnEndpoint;
+			IP::Endpoint endpoint = keyGather_.Front();
+			IP::Endpoint returnEndpoint;
 			G2::Packet qkr(G2::PacketType::QKR);
 			if(app_.pNet->IsDirect())
 			{
@@ -175,7 +175,7 @@ void G2Search::GatherRound()
 				i->payload.write_pod(returnEndpoint.ip.value);
 				i->payload.write_pod(returnEndpoint.port);
 				//std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
-				app_.pNet->Send(qkr, endpoint, Net::Protocol::UDP);
+				app_.pNet->Send(qkr, endpoint, IP::Protocol::UDP);
 			}
 			else
 			{
@@ -185,7 +185,7 @@ void G2Search::GatherRound()
 				G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);
 				i->payload.write_pod(endpoint.ip.value);
 				i->payload.write_pod(endpoint.port);
-				net_.Send(qkr, returnEndpoint, Net::Protocol::TCP);
+				net_.Send(qkr, returnEndpoint, IP::Protocol::TCP);
 				*/
 			}
 			keyGather_.Requested(endpoint, returnEndpoint);
