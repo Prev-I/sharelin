@@ -22,11 +22,13 @@
 #include <set>
 #include <assert.h>
 #include <boost/lexical_cast.hpp>
+#include "filesystem.hpp"
+#include "application.hpp"
 #include <algorithm>
 
 using boost::lexical_cast;
+using FileSystem::ScanDirectory;
 
-extern Settings settings;
 extern Verbose verb;
 
 typedef DownloadManager::DownloadPtr DownloadPtr;
@@ -55,18 +57,16 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 
 void DownloadManager::Start()
 {
-	/*
-	typedef std::set<std::string> StringSet;
-	StringSet files;
-
 	verb.bas << "Loading downloads" << verb.flush;
-	
-	FindFiles(settings.general.incomplete_folder, 
-			std::inserter(files, files.begin()), false);
-	
-	for(StringSet::iterator i = files.begin(); i != files.end(); i++) 
+	typedef std::vector<std::string> FileNames;
+	FileNames files;
+	ScanDirectory(app_.pSettings->general.incomplete,
+			std::back_inserter(files), false);
+
+	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
 		SFInfoPtr pInfo;
+/*
 		try
 		{
 			pInfo = shareman_.FindByPath(*i);
@@ -75,9 +75,8 @@ void DownloadManager::Start()
 		{
 			assert(!"fixme DownloadMan::start. Partial file not found in shareman");
 		}
-		
-		DownloadPtr pDownload = DownloadPtr(new Download(*this, pInfo));
-		pDownload->SetID(idgen_.Get());
+*/		
+		DownloadPtr pDownload = DownloadPtr(new Download(app_, pInfo));
 		downloads_.push_back(pDownload);
 	
 	}	
@@ -85,7 +84,6 @@ void DownloadManager::Start()
 	UpdateQueue();
 
 	verb.bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << verb.flush;
-	*/
 }
 
 void DownloadManager::UpdateQueue()

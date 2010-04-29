@@ -22,24 +22,23 @@
 #include "sharedfileinfo.hpp"
 #include "types.hpp"
 
-class DownloadManager;
-class G2Search;
-class ShareManager;
-class FileManager;
+class Application;
 
 class Download
 {
 public:
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
-	Download(DownloadManager& dlman, SFInfoPtr pInfo);
+	Download(Application& app, SFInfoPtr pInfo);
 
-	ID GetID() const { return id_; }
+	//ID GetID() const { return id_; }
 	StatusType Status() const { return status_; }
 	byte Priority() const { return priority_; }
 private:
-	ID id_;
+	Application& app_;
+	//ID id_;
 	StatusType status_;
 	byte priority_;
+	SFInfoPtr pFileInfo_;
 };
 
 

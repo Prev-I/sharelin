@@ -24,6 +24,7 @@
 #include <vector>
 #include <map>
 #include "download.hpp"
+#include "misc/idgen.hpp"
 
 class Application;
 class DownloadRequest;
@@ -71,6 +72,7 @@ private:
 
 	Application& app_;
 	DownloadsContainer downloads_;
+	Misc::IDGenerator idgen_;
 };
 #endif //DOWNLOADMANAGER_HPP
 

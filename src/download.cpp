@@ -17,5 +17,14 @@
 */
 
 #include "download.hpp"
+#include "application.hpp"
+
+Download::Download(Application& app, SFInfoPtr pInfo):
+	app_(app),
+	status_
+	pFileInfo_(pInfo)
+{
+
+}
 
 	
