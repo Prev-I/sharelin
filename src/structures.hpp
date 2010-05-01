@@ -26,10 +26,14 @@
 #include <set>
 #include <vector>
 #include "hashes.hpp"
+#include <boost/shared_ptr.hpp>
 
 namespace G2 {
 	class Packet;
 }
+
+class FileMap;
+typedef boost::shared_ptr<FileMap> FileMapPtr;
 
 void ExtractUrn(const G2::Packet& urn, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 

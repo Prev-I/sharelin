@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -18,11 +18,12 @@
 
 #include "download.hpp"
 #include "application.hpp"
+#include "filemap.hpp"
 
-Download::Download(Application& app, SFInfoPtr pInfo):
+Download::Download(Application& app, SFInfoPtr pInfo, FileMapPtr pFileMap):
 	app_(app),
-	status_
-	pFileInfo_(pInfo)
+	pFileInfo_(pInfo),
+	pFileMap_(pFileMap)
 {
 
 }

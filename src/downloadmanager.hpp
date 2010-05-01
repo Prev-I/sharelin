@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 
 #include "types.hpp"
 #include <boost/shared_ptr.hpp>
-#include <vector>
 #include <map>
 #include "download.hpp"
 #include "misc/idgen.hpp"
@@ -63,10 +62,10 @@ public:
 	void DumpIDs(T begin)
 	{
 		for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
-			*begin++ = (*i)->GetID();
+			*begin++ = i->first;
 	}
 private:
-	typedef std::vector<DownloadPtr> DownloadsContainer;
+	typedef std::map<ID, DownloadPtr> DownloadsContainer;
 
 	void UpdateQueue();
 

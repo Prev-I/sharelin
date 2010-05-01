@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -76,8 +76,9 @@ void DownloadManager::Start()
 			assert(!"fixme DownloadMan::start. Partial file not found in shareman");
 		}
 */		
-		DownloadPtr pDownload = DownloadPtr(new Download(app_, pInfo));
-		downloads_.push_back(pDownload);
+		//DownloadPtr pDownload = DownloadPtr(new Download(app_, pInfo));
+		assert(!"TODO download init");
+		//downloads_[idgen_.Get()] = pDownload;
 	
 	}	
 

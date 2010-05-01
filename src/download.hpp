@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -21,6 +21,7 @@
 
 #include "sharedfileinfo.hpp"
 #include "types.hpp"
+#include "structures.hpp"
 
 class Application;
 
@@ -28,17 +29,16 @@ class Download
 {
 public:
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
-	Download(Application& app, SFInfoPtr pInfo);
+	Download(Application& app, SFInfoPtr pInfo, FileMapPtr pFileMap);
 
-	//ID GetID() const { return id_; }
 	StatusType Status() const { return status_; }
 	byte Priority() const { return priority_; }
 private:
 	Application& app_;
-	//ID id_;
 	StatusType status_;
-	byte priority_;
 	SFInfoPtr pFileInfo_;
+	byte priority_;
+	FileMapPtr pFileMap_;
 };
 
 
