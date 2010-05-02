@@ -70,7 +70,7 @@ void DownloadManager::Start()
 
 		try
 		{
-//			pInfo = app_.pShareMan->FindByPath(*i);
+			pInfo = app_.pShareMan->FindByPath(*i);
 		}
 		catch (ShareManager::NotFound& )
 		{

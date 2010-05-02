@@ -47,8 +47,8 @@ public:
 	ShareManager(Application& app);
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
-	void Attach(SFInfoPtr, Subscriber* p);
-	void Detach(SFInfoPtr, Subscriber* p);
+	void Attach(SFInfoPtr pInfo, Subscriber* pSubscriber);
+	void Detach(SFInfoPtr pInfo, Subscriber* pSubscriber);
 	SFInfoPtr FindByPath(const std::string& path);
 
 private:

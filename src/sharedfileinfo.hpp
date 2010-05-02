@@ -29,7 +29,7 @@ struct SharedFileInfo
 {
 	SharedFileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
 	
-	std::string name;
+	std::string path;
 	Hashes::SHA1 sha1;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;

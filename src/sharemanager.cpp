@@ -49,7 +49,14 @@ void ShareManager::Attach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber
 
 SFInfoPtr ShareManager::FindByPath(const std::string& path)
 {
+	PtrsContainer::iterator i;
 
+	for(i = ptrs_.begin(); i != ptrs_.end(); ++i)
+		if((*i)->path == path) break;
+
+	if(i == ptrs_.end()) throw NotFound();
+
+	return *i;
 }
 
 void ShareManager::Detach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
@@ -107,8 +114,8 @@ bool ShareManager::Load()
 
 			try
 			{
-				if(iequals(first, "name"))
-					p->name = second;
+				if(iequals(first, "path"))
+					p->path = second;
 				else if(iequals(first, "sha1"))
 					p->sha1.FromString(second);
 				else if(iequals(first, "ttr"))
@@ -136,7 +143,7 @@ bool ShareManager::Load()
 			}
 		}
 
-		if(p->name.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
+		if(p->path.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
 			continue;
 		
 		ptrs_.push_back(p);
@@ -156,7 +163,7 @@ bool ShareManager::Save()
 	{
 		SFInfoPtr p = *i;
 		f << "[file]" << std::endl;
-		f << "name: " << p->name << std::endl;
+		f << "path: " << p->path << std::endl;
 		f << "sha1: " << p->sha1.ToString() << std::endl;
 		f << "ttr: " << p->ttr.ToString() << std::endl;
 		f << "md5: " << p->md5.ToString() << std::endl;
