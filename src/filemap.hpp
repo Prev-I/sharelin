@@ -23,6 +23,7 @@
 #include <set>
 #include <assert.h>
 #include <queue>
+#include <stdexcept>
 
 
 struct FileRange
@@ -83,7 +84,38 @@ public:
 	bool Complete();
 	bool Validatable();
 	bool NeedSources();
+	template <typename InIter>
+	void FromBytes(InIter begin, InIter end)
+	{
+		file_offset_t offset = 0;
+		while(begin != end)
+		{
+			FilePart part;
+			begin = BytesToVal(begin, end, part.first_byte);
+			begin = BytesToVal(begin, end, part.last_byte);
+			begin = BytesToVal(begin, end, part.status);
+			if(part.first_byte != offset || part.last_byte < part.first_byte) 
+				throw std::runtime_error("Bytes range hole");
+			offset = part.last_byte + 1;
+			parts_.insert(part);
+		}
+	}
+
 private:
+	template <typename InIter, typename ValueType>
+	InIter BytesToVal(InIter begin, InIter end, ValueType& val)
+	{
+		std::size_t i = 0;
+		val = 0;
+		for(i = 0; i < sizeof(val) && begin != end; ++i, ++begin)
+			val |= ValueType(*begin) << 8 * i;
+
+		if(i < sizeof(val))
+			throw std::runtime_error("Bytes range error");
+
+		return begin;
+	}
+
 	typedef std::queue<FilePart> PartsQueue;
 	void ClearActiveCache();
 	void SetRange(uint64 first, uint64 last, FilePart::StatusType st);

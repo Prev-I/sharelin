@@ -24,6 +24,11 @@
 #include "hashes.hpp"
 #include "sharemanager.hpp"
 #include "verbose.hpp"
+#include <sstream>
+#include <fstream>
+#include "settings.hpp"
+#include "conv/conv.hpp"
+#include <vector>
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -87,6 +92,32 @@ void Download::Open(const std::string& path)
 
 void Download::LoadParams()
 {
+	std::ifstream f((app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path)).c_str());
+
+	std::string line;
+	while(std::getline(f, line))
+	{
+		std::stringstream ss(line);
+		std::string first;
+		if( !(ss >> first) ) continue;
+
+		if(boost::iequals(first, "priority"))
+			ss >> priority_;
+		else if(boost::iequals(first, "status"))
+		{
+			std::string second;
+			ss >> second;
+			if(boost::equals(second, "paused")) status_ = PAUSED;
+			else status_ = TRANSFER;
+		}
+		else if(boost::iequals(first, "map"))
+		{
+			std::string second;
+			ss >> second;
+			std::vector <char> bytes;
+			Conv::Base32::Decode(second.begin(), second.end(), std::back_inserter(bytes));
+		}
+	}
 }
 
 
