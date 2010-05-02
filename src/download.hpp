@@ -22,18 +22,30 @@
 #include "sharedfileinfo.hpp"
 #include "types.hpp"
 #include "structures.hpp"
+#include <string>
+#include <stdexcept>
 
 class Application;
 
 class Download
 {
 public:
+	class Impossible: public std::runtime_error
+	{
+	public:
+		Impossible(): std::runtime_error("Can't create download") {}
+	};
+
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
-	Download(Application& app, SFInfoPtr pInfo, FileMapPtr pFileMap);
+	Download(Application& app);
 
 	StatusType Status() const { return status_; }
 	byte Priority() const { return priority_; }
+	SFInfoPtr GetSFInfo() const { return pFileInfo_; }
+	void Open(const std::string& path);
 private:
+	void LoadParams();
+
 	Application& app_;
 	StatusType status_;
 	SFInfoPtr pFileInfo_;

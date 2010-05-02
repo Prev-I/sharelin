@@ -67,22 +67,16 @@ void DownloadManager::Start()
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
-		SFInfoPtr pInfo;
-		FileMapPtr pFileMap;
-
-		try
+		DownloadPtr pDownload = DownloadPtr(new Download(app_));
+		try { pDownload->Open(*i); }
+		catch (Download::Impossible& )
 		{
-			pInfo = app_.pShareMan->FindByPath(*i);
+			verb.bas << "Can't create download for file: " << *i << verb.flush;
+			continue;
 		}
-		catch (ShareManager::NotFound& )
-		{
-			assert(!"fixme DownloadMan::start. Partial file not found in shareman");
-		}
-		
-		DownloadPtr pDownload = DownloadPtr(new Download(app_, pInfo, pFileMap));
-		assert(!"TODO download init");
-		downloads_[idgen_.Get()] = pDownload;
-	
+		ID id = idgen_.Get();
+		pDownload->GetSFInfo()->partial = id;
+		downloads_[id] = pDownload;
 	}	
 
 	UpdateQueue();

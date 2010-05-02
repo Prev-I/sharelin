@@ -19,13 +19,75 @@
 #include "download.hpp"
 #include "application.hpp"
 #include "filemap.hpp"
+#include <boost/algorithm/string.hpp>
+#include "filesystem.hpp"
+#include "hashes.hpp"
+#include "sharemanager.hpp"
+#include "verbose.hpp"
 
-Download::Download(Application& app, SFInfoPtr pInfo, FileMapPtr pFileMap):
-	app_(app),
-	pFileInfo_(pInfo),
-	pFileMap_(pFileMap)
+using FileSystem::FileName;
+using FileSystem::FileSize;
+
+Download::Download(Application& app):
+	app_(app)
 {
-
 }
+
+void Download::Open(const std::string& path)
+{
+	const std::string fileName = FileName(path);
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+
+	try
+	{
+		if(boost::starts_with(fileName, "sha1_"))
+			sha1.FromString(fileName.substr(5));
+		if(boost::starts_with(fileName, "ttr_"))
+			ttr.FromString(fileName.substr(4));
+		if(boost::starts_with(fileName, "md5_"))
+			md5.FromString(fileName.substr(4));
+		if(boost::starts_with(fileName, "ed2k_"))
+			ed2k.FromString(fileName.substr(5));
+	}
+	catch (HashConversionError&)
+	{
+		throw Impossible();
+	}
+
+	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
+
+	const int64 fileSize = FileSize(path);
+
+	try { pFileInfo_ = app_.pShareMan->FindByPath(path); }
+	catch (ShareManager::NotFound& )
+	{
+		verb.bas << "No shared info for " << path << " creating" << verb.flush;
+		SharedFileInfo info;
+		info.path = path;
+		info.size = fileSize;
+		try { pFileInfo_ = app_.pShareMan->Add(info); }
+		catch (ShareManager::AlreadyExist& )
+		{
+			assert(!"Should not be here");
+		}
+	}
+	
+	if(pFileInfo_->size != fileSize)
+	{
+		verb.fix << "File size mismatch: " << path << " " << fileSize << " " << pFileInfo_->size << " Aborting download" << verb.flush;
+		app_.pShareMan->Remove(pFileInfo_);
+		throw Impossible();
+	}
+
+	LoadParams();
+}
+
+void Download::LoadParams()
+{
+}
+
 
 	

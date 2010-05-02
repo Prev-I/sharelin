@@ -47,6 +47,29 @@ void ShareManager::Attach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber
 	subscribers_[pInfo].insert(pSubscriber);
 }
 
+SFInfoPtr ShareManager::Add(const SharedFileInfo& info)
+{
+	SFInfoPtr p;
+	try { FindByPath(info.path); }
+	catch (NotFound& )
+	{
+		p = SFInfoPtr(new SharedFileInfo(info));
+		ptrs_.insert(p);
+		return p;
+	}
+
+	throw AlreadyExist();
+
+	return p; //suppress warning
+}
+
+void ShareManager::Remove(SFInfoPtr p)
+{
+	ptrs_.erase(p);
+	Notify(p, FILE_REMOVED);
+	subscribers_.erase(p);
+}
+
 SFInfoPtr ShareManager::FindByPath(const std::string& path)
 {
 	PtrsContainer::iterator i;
@@ -146,7 +169,7 @@ bool ShareManager::Load()
 		if(p->path.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
 			continue;
 		
-		ptrs_.push_back(p);
+		ptrs_.insert(p);
 	}
 	f.close();
 	return true;

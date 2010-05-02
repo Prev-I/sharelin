@@ -31,7 +31,7 @@ class Application;
 class ShareManager
 {
 public:
-	enum {FILE_INVALID};
+	enum {FILE_INVALID, FILE_REMOVED};
 	class Subscriber
 	{
 	public:
@@ -44,15 +44,23 @@ public:
 		NotFound(): std::runtime_error("Object not found") {}
 	};
 
+	class AlreadyExist: public std::runtime_error
+	{
+	public:
+		AlreadyExist(): std::runtime_error("Object is already shared") {}
+	};
+
 	ShareManager(Application& app);
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
 	void Attach(SFInfoPtr pInfo, Subscriber* pSubscriber);
 	void Detach(SFInfoPtr pInfo, Subscriber* pSubscriber);
 	SFInfoPtr FindByPath(const std::string& path);
+	SFInfoPtr Add(const SharedFileInfo& info);
+	void Remove(SFInfoPtr p);
 
 private:
-	typedef std::list <SFInfoPtr> PtrsContainer;
+	typedef std::set <SFInfoPtr> PtrsContainer;
 	typedef std::set <Subscriber*> SubscribersPtrs;
 	typedef std::map <SFInfoPtr, SubscribersPtrs> SubscribersContainer; 
 	
