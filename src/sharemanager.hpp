@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -24,6 +24,7 @@
 #include <stdexcept>
 #include "types.hpp"
 #include "sharedfileinfo.hpp"
+#include <list>
 
 class Application;
 
@@ -45,23 +46,23 @@ public:
 
 	ShareManager(Application& app);
 	void Start();
-	SFInfoPtr GetInfo(ID id);
-	void Attach(ID id, Subscriber* p);
-	void Detach(ID id, Subscriber* p);
+	//SFInfoPtr GetInfo(ID id);
+	void Attach(SFInfoPtr, Subscriber* p);
+	void Detach(SFInfoPtr, Subscriber* p);
 	SFInfoPtr FindByPath(const std::string& path);
 
 private:
-	typedef std::map <ID, SFInfoPtr> SharedFiles;
+	typedef std::list <SFInfoPtr> PtrsContainer;
 	typedef std::set <Subscriber*> SubscribersPtrs;
-	typedef std::map <ID, SubscribersPtrs> SubscribersContainer; 
+	typedef std::map <SFInfoPtr, SubscribersPtrs> SubscribersContainer; 
 	
 	bool Load();
 	bool Save();
-	void Notify(ID id, int event);
+	void Notify(SFInfoPtr p, int event);
 
 	Application& app_;
 
-	SharedFiles files_;
+	PtrsContainer ptrs_;
 	SubscribersContainer subscribers_;
 };
 

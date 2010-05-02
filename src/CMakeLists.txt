@@ -30,7 +30,7 @@
 			hashes
 			tigertree
 			sharedfileinfo
-			sharedcache
+			sharecache
 			sharemanager
 			queryhashtable
 			hasher

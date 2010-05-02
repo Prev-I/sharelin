@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2010 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -42,25 +42,30 @@ void ShareManager::Start()
 {
 }
 
-void ShareManager::Attach(ID id, ShareManager::Subscriber* p)
+void ShareManager::Attach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
 {
-	subscribers_[id].insert(p);
+	subscribers_[pInfo].insert(pSubscriber);
 }
 
-void ShareManager::Detach(ID id, ShareManager::Subscriber* p)
+SFInfoPtr ShareManager::FindByPath(const std::string& path)
 {
-	SubscribersContainer::iterator i = subscribers_.find(id);
+
+}
+
+void ShareManager::Detach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
+{
+	SubscribersContainer::iterator i = subscribers_.find(pInfo);
 	if(i != subscribers_.end())
 	{
-		i->second.erase(p);
+		i->second.erase(pSubscriber);
 		if(i->second.empty())
 			subscribers_.erase(i);
 	}
 }
 
-void ShareManager::Notify(ID id, int event)
+void ShareManager::Notify(SFInfoPtr p, int event)
 {
-	SubscribersContainer::iterator i = subscribers_.find(id);
+	SubscribersContainer::iterator i = subscribers_.find(p);
 	if(i != subscribers_.end())
 	{
 		std::vector<Subscriber*> ptrs(i->second.begin(), i->second.end());
@@ -68,13 +73,14 @@ void ShareManager::Notify(ID id, int event)
 	}
 }
 
+/*
 SFInfoPtr ShareManager::GetInfo(ID id)
 {
 	SharedFiles::iterator i = files_.find(id);
 
 	if(i != files_.end()) return i->second;
 	else throw NotFound();	
-}
+}*/
 
 bool ShareManager::Load()
 {
@@ -133,7 +139,7 @@ bool ShareManager::Load()
 		if(p->name.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
 			continue;
 		
-		files_[Misc::GenID()] = p;
+		ptrs_.push_back(p);
 	}
 	f.close();
 	return true;
@@ -146,9 +152,9 @@ bool ShareManager::Save()
 	std::ofstream f(fname.c_str());
 	if(!f) return false;
 
-	for(SharedFiles::iterator i = files_.begin(); i != files_.end(); ++i)
+	for(PtrsContainer::iterator i = ptrs_.begin(); i != ptrs_.end(); ++i)
 	{
-		SFInfoPtr p = i->second;
+		SFInfoPtr p = *i;
 		f << "[file]" << std::endl;
 		f << "name: " << p->name << std::endl;
 		f << "sha1: " << p->sha1.ToString() << std::endl;
