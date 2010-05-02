@@ -45,6 +45,8 @@ public:
 	void Open(const std::string& path);
 private:
 	void LoadParams();
+	void SaveParams();
+	std::string InfPath();
 
 	Application& app_;
 	StatusType status_;

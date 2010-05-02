@@ -77,7 +77,6 @@ public:
 	bool AllowEmptyPart(uint64 offset, uint64 length);
 	bool GetForValidation(uint64& offset, uint64& length);
 	PartList Get(FilePart::StatusType status = 0xFF);
-	void Set(const PartList& ps);
 	uint64 BytesInParts(FilePart::StatusType s);
 	FilePart::StatusType Status();
 	void Print();
@@ -88,6 +87,10 @@ public:
 	void FromBytes(InIter begin, InIter end)
 	{
 		file_offset_t offset = 0;
+
+		parts_.clear();
+		ClearActiveCache();
+
 		while(begin != end)
 		{
 			FilePart part;
@@ -99,7 +102,23 @@ public:
 			offset = part.last_byte + 1;
 			parts_.insert(part);
 		}
+		UpdateFlags();
 	}
+
+	template <typename OutIter>
+	void ToBytes(OutIter out) const
+	{
+		for(PartList::const_iterator i = parts_.begin(); i != parts_.end(); ++i)
+		{
+			out = ValToBytes(out, i->first_byte); 
+			out = ValToBytes(out, i->last_byte); 
+			out = ValToBytes(out, i->status); 
+		}
+
+	}
+
+	std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
+
 
 private:
 	template <typename InIter, typename ValueType>
@@ -108,13 +127,22 @@ private:
 		std::size_t i = 0;
 		val = 0;
 		for(i = 0; i < sizeof(val) && begin != end; ++i, ++begin)
-			val |= ValueType(*begin) << 8 * i;
+			val |= ValueType(*begin) << (8 * i);
 
 		if(i < sizeof(val))
 			throw std::runtime_error("Bytes range error");
 
 		return begin;
 	}
+
+	template <typename OutIter, typename ValueType>
+	OutIter ValToBytes(OutIter out, ValueType val) const
+	{
+		for(std::size_t i = sizeof(val) - 1; i >= 0; --i, ++out)
+			*out = char((val >> (i * 8)) & 0xff);
+		return out;
+	}
+
 
 	typedef std::queue<FilePart> PartsQueue;
 	void ClearActiveCache();

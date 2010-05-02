@@ -64,7 +64,7 @@ void Download::Open(const std::string& path)
 
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
 
-	const int64 fileSize = FileSize(path);
+	const file_offset_t fileSize = FileSize(path);
 
 	try { pFileInfo_ = app_.pShareMan->FindByPath(path); }
 	catch (ShareManager::NotFound& )
@@ -87,12 +87,20 @@ void Download::Open(const std::string& path)
 		throw Impossible();
 	}
 
+	pFileMap_ = FileMapPtr(new FileMap);
+	if(fileSize > 0)
+		pFileMap_->Init(fileSize);
 	LoadParams();
+}
+
+std::string Download::InfPath()
+{
+	return app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path);
 }
 
 void Download::LoadParams()
 {
-	std::ifstream f((app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path)).c_str());
+	std::ifstream f(InfPath().c_str());
 
 	std::string line;
 	while(std::getline(f, line))
@@ -118,6 +126,36 @@ void Download::LoadParams()
 			Conv::Base32::Decode(second.begin(), second.end(), std::back_inserter(bytes));
 		}
 	}
+}
+
+void Download::SaveParams()
+{
+	std::ofstream f(InfPath().c_str());
+
+	if(!f.good())
+	{
+		verb.bas << "Can't open file for writing: " << InfPath() << verb.flush;
+		return;
+	}
+
+	f << "priority " << priority_ << std::endl;
+	
+	f << "status ";
+	switch (status_)
+	{
+		case PAUSED: f << "paused"; break;
+		default: f << "transfer";
+	}
+	f << std::endl;
+
+	std::vector <char> bytes;
+	bytes.reserve(pFileMap_->BytesSize());
+	pFileMap_->ToBytes(std::back_inserter(bytes));
+	std::string encodedBytes;
+	Conv::Base32::Encode(bytes.begin(), bytes.end(), std::back_inserter(encodedBytes));
+	f << "map " << encodedBytes << std::endl;
+
+	f.close();
 }
 
 

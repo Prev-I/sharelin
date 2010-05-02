@@ -126,12 +126,6 @@ FileMap::PartList FileMap::Get(FilePart::StatusType status)
 	return ps;
 }
 
-void FileMap::Set(const FileMap::PartList& ps)
-{
-	parts_ = ps;
-	UpdateFlags();
-}
-
 void FileMap::UpdateFlags()
 {
 	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)

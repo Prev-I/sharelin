@@ -35,7 +35,7 @@ struct SharedFileInfo
 	Hashes::ED2K ed2k;
 	Hashes::TTR ttr;
 	Hashes::BP bp;
-	int64 size;
+	file_offset_t size;
 	time_t hashed;
 	uint hits;
 	uint requests;
