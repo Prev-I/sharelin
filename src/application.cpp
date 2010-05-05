@@ -33,6 +33,7 @@
 #include "filesystem.hpp"
 #include <boost/bind.hpp>
 #include "hubcache.hpp"
+#include "asynctaskserver.hpp"
 
 void PrepareFolder(const std::string& path);
 
@@ -45,7 +46,8 @@ Application::Application(ba::io_service& ioref):
 	pWebUI(new WebUIServer(*this)),
 	pFileMan(new FileManager),
 	pShareMan(new ShareManager(*this)),
-	pHubCache(new HubCache)
+	pHubCache(new HubCache),
+	pTaskServer(new AsyncTaskServer)
 {
 }
 
@@ -80,6 +82,7 @@ void Application::OnTimer()
 	pSearch->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
+	pTaskServer->OnTimer();
 }
 
 void Application::Shutdown()

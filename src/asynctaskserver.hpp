@@ -16,35 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef HASHER_HPP
-#define HASHER_HPP
+#ifndef ASYNCTASKSERVER_HPP
+#define ASYNCTASKSERVER_HPP
 
-#include <io.hpp>
-#include <boost/shared_ptr.hpp>
+#include <queue>
 #include <boost/function.hpp>
-#include "hashes.hpp"
-#include "types.hpp"
+#include "asynctask.hpp"
 
-class Hasher
+class AsyncTaskServer
 {
+	typedef boost::function1<void, AsyncTask::Ptr> CompletionHandler;
 public:
-	enum Result {HASHED_OK, NOT_FOUND, BAD_RANGE, UNKNOWN};
-	enum Priority {NOW, NORMAL};
-	typedef boost::function5<void, const Hashes::SHA1&, 
-		const Hashes::MD5&, const Hashes::TTR&, const Hashes::ED2K&, Result> CompletionHandler;
-
-public:
-	Hasher(ba::io_service& io): io_(io) {}
-
-	void Add(const std::string& fileName, int64 offset, int64 length, 
-			Hashes::Mask::Type hashMask, Priority prior, CompletionHandler handler);
+	enum { HIGH, NORMAL, LOW };
+	void Add(AsyncTask::Ptr, int priority, CompletionHandler handler);
+	void OnTimer();
 
 private:
+	struct Task
+	{
+		AsyncTask::Ptr pTask;
+		CompletionHandler handler;
+		int priority;
+	};
+	friend bool operator< (const Task&, const Task&);
+	typedef std::priority_queue <Task> TasksQueue;
 
-	CompletionHandler handler_;
-	ba::io_service& io_;
-
+	TasksQueue queue_;
 };
 
-#endif //HASHER_HPP
+bool operator< (const AsyncTaskServer::Task& t1, const AsyncTaskServer::Task& t2);
+
+#endif //ASYNCTASKSERVHER_HPP
 

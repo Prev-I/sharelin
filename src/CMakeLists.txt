@@ -25,6 +25,9 @@
 			g2search
 			g2searcher
 			media
+			asynctaskserver
+			asynctask
+			asynchash
 			keykeeper
 			keygather
 			hashes
@@ -33,7 +36,6 @@
 			sharecache
 			sharemanager
 			queryhashtable
-			hasher
 			asyncfile
 			sharedfile
 			filemanager
