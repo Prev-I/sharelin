@@ -53,4 +53,28 @@ struct GUID
 	char bytes[size];
 };
 
+class Range
+{
+public:
+	Range(): offset_(0), length_(0) {}
+	Range(uint64 off, uint64 len): offset_(off), length_(len) {} 
+	void Set(uint64 off, uint64 len)
+	{
+		offset_ = off;
+		length_ = len;
+	}
+
+	uint64 Offset() const { return offset_; }
+	uint64 Length() const { return length_; }
+	uint64 FirstByte() const { return offset_; }
+	uint64 LastByte() const { return offset_ + length_ - 1; }
+
+private:
+	uint64 offset_;
+	uint64 length_;
+};
+
+bool operator< (const Range& r1, const Range& r2);
+
+
 #endif //TYPES_HPP
