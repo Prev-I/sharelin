@@ -19,13 +19,27 @@
 #ifndef ASYNCTASKSERVER_HPP
 #define ASYNCTASKSERVER_HPP
 
-#include <queue>
-#include <boost/function.hpp>
+#include <list>
 #include "asynctask.hpp"
+#include <boost/function.hpp>
 
 class AsyncTaskServer
 {
-	typedef boost::function1<void, AsyncTask::Ptr> CompletionHandler;
+	struct Job
+	{
+		Job(AsyncTaskServer& serv, AsyncTask::Ptr p): 
+			server(serv), pTask(p) {} 
+
+		AsyncTaskServer& server;
+		AsyncTask::Ptr pTask;
+		void operator()()
+		{
+			pTask->Run();
+			server->JobCompleted();
+		}
+	};
+
+	typedef boost::function1<void, ID> CompletionHandler;
 public:
 	enum { HIGH, NORMAL, LOW };
 	void Add(AsyncTask::Ptr, int priority, CompletionHandler handler);

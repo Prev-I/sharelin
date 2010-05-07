@@ -82,7 +82,7 @@ void Application::OnTimer()
 	pSearch->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
-	pTaskServer->OnTimer();
+	//pTaskServer->OnTimer();
 }
 
 void Application::Shutdown()

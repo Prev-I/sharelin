@@ -24,17 +24,14 @@
 class AsyncTask
 {
 public:
-	AsyncTask(): completed_(false), valid_(true) {}
 	typedef boost::shared_ptr <AsyncTask> Ptr;
-	bool Valid() const { return valid_; }
-	void Cancel() { valid_ = false; }
+	AsyncTask(): stop_(false) {}
 	virtual void Do() = 0;
-	bool Completed() const { return completed_; }
-	void SetCompleted() { completed_ = true; }
+	bool Stopped() { return stop_; }
+	void Stop() { stop = true; }
 
 private:
-	bool completed_;
-	bool valid_;
+	bool stop_;
 };
 
 #endif //ASYNCTASK_HPP
