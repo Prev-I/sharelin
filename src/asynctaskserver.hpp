@@ -19,43 +19,62 @@
 #ifndef ASYNCTASKSERVER_HPP
 #define ASYNCTASKSERVER_HPP
 
-#include <list>
+#include <queue>
 #include "asynctask.hpp"
 #include <boost/function.hpp>
+#include <boost/shared_ptr.hpp>
+#include <boost/thread.hpp>
+
+class Application;
 
 class AsyncTaskServer
 {
+	typedef boost::function1<void, AsyncTask::Ptr> CompletionHandler;
+
+public:
+	enum { HIGH, NORMAL, LOW };
+	AsyncTaskServer(Application& app): app_(app), active_(false) {} 
+	void Add(AsyncTask::Ptr, int priority, CompletionHandler handler);
+
+private:
 	struct Job
 	{
-		Job(AsyncTaskServer& serv, AsyncTask::Ptr p): 
-			server(serv), pTask(p) {} 
+		Job(AsyncTask::Ptr p, AsyncTaskServer& serv): 
+			pTask(p), server(serv) {} 
 
-		AsyncTaskServer& server;
-		AsyncTask::Ptr pTask;
 		void operator()()
 		{
 			pTask->Run();
-			server->JobCompleted();
+			server.OnCompleted();
 		}
+
+		AsyncTask::Ptr pTask;
+		AsyncTaskServer& server;
 	};
 
-	typedef boost::function1<void, ID> CompletionHandler;
-public:
-	enum { HIGH, NORMAL, LOW };
-	void Add(AsyncTask::Ptr, int priority, CompletionHandler handler);
-	void OnTimer();
-
-private:
 	struct Task
 	{
+		Task(AsyncTask::Ptr pt, int prior, CompletionHandler hnd):
+			pTask(pt), priority(prior), handler(hnd) {}
+		Task() {} 
 		AsyncTask::Ptr pTask;
-		CompletionHandler handler;
 		int priority;
+		CompletionHandler handler;
 	};
+
 	friend bool operator< (const Task&, const Task&);
 	typedef std::priority_queue <Task> TasksQueue;
+	typedef boost::shared_ptr<boost::thread> ThreadPtr;
 
+	void OnCompleted();
+	void JobDone();
+	void OnTask();
+
+	Application& app_;
 	TasksQueue queue_;
+	bool active_;
+	Task currentTask_;
+	ThreadPtr pThread_;
 };
 
 bool operator< (const AsyncTaskServer::Task& t1, const AsyncTaskServer::Task& t2);

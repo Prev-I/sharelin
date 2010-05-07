@@ -59,6 +59,6 @@
 
 
 	add_executable (sharelin ${SHARELIN_SRC})
-	target_link_libraries (sharelin ui conv commons misc g2packet hash xml ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
+	target_link_libraries (sharelin ui conv commons misc g2packet hash xml ${Boost_THREAD_LIBRARY} ${Boost_IOSTREAMS_LIBRARY} ${Boost_FILESYSTEM_LIBRARY} ${Boost_SYSTEM_LIBRARY} ${ZLIB_LIBRARIES})
 
 

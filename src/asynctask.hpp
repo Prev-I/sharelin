@@ -25,13 +25,14 @@ class AsyncTask
 {
 public:
 	typedef boost::shared_ptr <AsyncTask> Ptr;
-	AsyncTask(): stop_(false) {}
-	virtual void Do() = 0;
-	bool Stopped() { return stop_; }
-	void Stop() { stop = true; }
+	AsyncTask(): cancelled_(false) {}
+	bool Cancelled() { return cancelled_; }
+	void Cancel() { cancelled_ = true; }
+	virtual void Run() = 0;
+	virtual ~AsyncTask() {} 
 
 private:
-	bool stop_;
+	bool cancelled_;
 };
 
 #endif //ASYNCTASK_HPP
