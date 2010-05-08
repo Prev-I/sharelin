@@ -17,7 +17,6 @@
 */
 
 #include "filemanager.hpp"
-#include <stdexcept>
 
 SharedFile FileManager::Open(const std::string& path, AsyncFile::Mode mode)
 {
@@ -34,7 +33,7 @@ SharedFile FileManager::Open(const std::string& path, AsyncFile::Mode mode)
 			try {
 				p->Open(path, mode);
 			}
-			catch (std::runtime_error& err)
+			catch (AsyncFile::Error&)
 			{
 				p->Open(path, oldMode);
 				throw;

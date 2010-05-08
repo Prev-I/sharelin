@@ -21,7 +21,7 @@
 
 #include "types.hpp"
 #include <boost/shared_ptr.hpp>
-#include <map>
+#include <vector>
 #include "download.hpp"
 #include "misc/idgen.hpp"
 
@@ -62,10 +62,10 @@ public:
 	void DumpIDs(T begin)
 	{
 		for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
-			*begin++ = i->first;
+			*begin++ = (*i)->GetSFInfo()->partial;
 	}
 private:
-	typedef std::map<ID, DownloadPtr> DownloadsContainer;
+	typedef std::vector<DownloadPtr> DownloadsContainer;
 
 	void UpdateQueue();
 

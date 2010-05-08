@@ -29,6 +29,8 @@
 #include "settings.hpp"
 #include "conv/conv.hpp"
 #include <vector>
+#include "asynctaskserver.hpp"
+#include "downloader.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -156,6 +158,28 @@ void Download::SaveParams()
 	f << "map " << encodedBytes << std::endl;
 
 	f.close();
+}
+
+void Download::Resume()
+{
+}
+
+void Download::SetQueued()
+{
+	assert(Status() == TRANSFER);
+	CloseDownloaders();
+	CancelTasks();
+}
+
+void Download::CloseDownloaders()
+{
+}
+
+void Download::CancelTasks()
+{
+	for(HashTasksContainer::iterator i = hashTasks_.begin(); i != hashTasks_.end(); ++i)
+		(*i)->Cancel();
+	hashTasks_.clear();
 }
 
 

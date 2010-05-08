@@ -76,7 +76,7 @@ void DownloadManager::Start()
 		}
 		ID id = idgen_.Get();
 		pDownload->GetSFInfo()->partial = id;
-		downloads_[id] = pDownload;
+		downloads_.push_back(pDownload);
 	}	
 
 	UpdateQueue();
@@ -86,27 +86,26 @@ void DownloadManager::Start()
 
 void DownloadManager::UpdateQueue()
 {
-/*
-	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 
-	uint activeCount = settings.net.maxFiles;
-	for(size_t i = 0; i < downloads_.size(); ++i)
+	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
+	uint active = app_.pSettings->net.maxFiles;
+
+	std::size_t i = 0;
+	for(i = 0; i < downloads_.size() && active; ++i)
 	{
-		Download::StatusType st = dlqueue_[i]->Status();
-		if(activeCount > 0 && st == Download::QUEUED)
-		{
-			dlqueue_[i]->Resume();
-			--activeCount;
-		}
-		else if (st == Download::TRANSFER)
-		{
-			if(activeCount > 0)
-				--activeCount;
-			else
-				downloads_[i]->SetQueued();
-		}
-	}	
-	*/
+		DownloadPtr p = downloads_[i];
+		if(p->Status() == Download::QUEUED)
+			p->Resume();
+		if(p->Status() == Download::TRANSFER)
+			--active;
+	}
+
+	for(; i < downloads_.size(); ++i)
+	{
+		DownloadPtr p = downloads_[i];
+		if(p->Status() == Download::TRANSFER)
+			p->SetQueued();
+	}
 }
 
 

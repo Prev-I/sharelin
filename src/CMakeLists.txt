@@ -44,6 +44,7 @@
 			uicommons
 			downloadmanager
 			download
+			downloader
 			discovery
 			g2net
 			g2node

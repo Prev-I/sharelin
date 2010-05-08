@@ -22,10 +22,11 @@
 #include "sharedfileinfo.hpp"
 #include "types.hpp"
 #include "structures.hpp"
-#include <string>
 #include <stdexcept>
+#include "asynctask.hpp"
 
 class Application;
+class AsyncHash;
 
 class Download
 {
@@ -43,9 +44,16 @@ public:
 	byte Priority() const { return priority_; }
 	SFInfoPtr GetSFInfo() const { return pFileInfo_; }
 	void Open(const std::string& path);
+	void Resume();
+	void SetQueued();
+
 private:
+	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
+
 	void LoadParams();
 	void SaveParams();
+	void CloseDownloaders();
+	void CancelTasks();
 	std::string InfPath();
 
 	Application& app_;
@@ -53,6 +61,7 @@ private:
 	SFInfoPtr pFileInfo_;
 	byte priority_;
 	FileMapPtr pFileMap_;
+	HashTasksContainer hashTasks_;
 };
 
 
