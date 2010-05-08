@@ -3,6 +3,7 @@
 			hash
 			sha1
 			ttr
+			md5
 			sboxes
 			tiger
 	    )

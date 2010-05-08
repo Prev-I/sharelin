@@ -40,7 +40,7 @@ void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 		case READONLY: flags = O_RDONLY; break;
 		case READWRITE: flags = O_RDWR | O_CREAT; break;
 		default:
-			 throw std::runtime_error("AsyncFile: mode error");
+			 throw Error("AsyncFile: mode error");
 	}
 
 	fd_ = open(fileName.c_str(), flags);
@@ -54,12 +54,14 @@ void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
-	pread(fd_, static_cast <void*> (buffer), length, offset);
+	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
+		throw Error("pread != length");
 }
 
 void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
 {
-	pwrite(fd_, static_cast <const void*> (buffer), length, offset);
+	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
+		throw Error("pwrite != length");
 }
 
 void AsyncFile::Close()

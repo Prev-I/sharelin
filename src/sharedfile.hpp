@@ -21,15 +21,16 @@
 
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
+#include "asyncfile.hpp"
 
 class FileManager;
-class AsyncFile;
 
 typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
 class SharedFile
 {
 public:
+	typedef AsyncFile::Error Error;
 	SharedFile(FileManager& manager, AsyncFilePtr pFile);
 	~SharedFile();
 	void Read(int64 offset, char* buffer, int64 length);

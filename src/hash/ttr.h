@@ -42,7 +42,16 @@ typedef struct tt_context {
 
 typedef unsigned short word16;
 
+#ifdef __cplusplus
+extern "C" {
+#endif
+
 void tt_init(TT_CONTEXT *ctx);
 void tt_update(TT_CONTEXT *ctx, const unsigned char *buffer, word32 len);
 void tt_digest(TT_CONTEXT *ctx, unsigned char *hash);
 void tt_copy(TT_CONTEXT *dest, TT_CONTEXT *src);
+
+#ifdef __cplusplus
+}
+#endif
+

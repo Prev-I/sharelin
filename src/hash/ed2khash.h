@@ -10,10 +10,6 @@ typedef struct {
     unsigned char	buffer[64];
 } md4_ctx_t;
 
-void md4_init(md4_ctx_t *);
-void md4_update(md4_ctx_t *, unsigned char *, unsigned int);
-void md4_finish(md4_ctx_t *, md4_t);
-
 typedef struct  {
 	u_int32_t cur_size;
 	md4_ctx_t cur_ctx;
@@ -23,8 +19,20 @@ typedef struct  {
 	
 } ed2k_ctx_t;
 
+#ifdef __cplusplus
+extern "C" {
+#endif 
+
+void md4_init(md4_ctx_t *);
+void md4_update(md4_ctx_t *, unsigned char *, unsigned int);
+void md4_finish(md4_ctx_t *, md4_t);
+
 void ed2k_init(ed2k_ctx_t* p_ctx);
 void ed2k_update(ed2k_ctx_t* p_ctx, unsigned char* p_data, unsigned int len);
 void ed2k_finish(ed2k_ctx_t* p_ctx, md4_t);
+
+#ifdef __cplusplus
+}
+#endif 
 
 #endif //ED2KHASH_H

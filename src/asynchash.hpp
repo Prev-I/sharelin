@@ -29,9 +29,7 @@ class AsyncHash: public AsyncTask
 public:
 	enum StatusType {GOOD, FILE_ERROR};
 	AsyncHash(SharedFile file, Hashes::Mask::Type mask, Range range);
-	void Run()
-	{
-	}
+	virtual void Run();
 	Hashes::SHA1 GetSHA1() const { return sha1_; }
 	Hashes::TTR GetTTR() const { return ttr_; }
 	Hashes::MD5 GetMD5() const { return md5_; }

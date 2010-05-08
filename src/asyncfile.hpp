@@ -21,10 +21,16 @@
 
 #include "types.hpp"
 #include <string>
+#include <stdexcept>
 
 class AsyncFile
 {
 public:
+	class Error: public std::runtime_error
+	{
+	public:
+		Error(const std::string& err): std::runtime_error(err) {}
+	};
 
 	enum Mode {CLOSED = 0, READONLY = 0x01, READWRITE = 0x03};
 
