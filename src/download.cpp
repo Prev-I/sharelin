@@ -95,6 +95,20 @@ void Download::Open(const std::string& path)
 	LoadParams();
 }
 
+void Download::OnTimer()
+{
+	std::vector<DownloaderPtr> ptrs;
+	std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
+	//TODO bind
+	for(uint i = 0; i < ptrs.size(); ++i)
+		ptrs[i]->OnTimer();
+}
+
+void Download::Detach(DownloaderPtr p)
+{
+	downloaders_.erase(p);
+}
+
 std::string Download::InfPath()
 {
 	return app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path);

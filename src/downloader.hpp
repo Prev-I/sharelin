@@ -19,16 +19,41 @@
 #ifndef DOWNLOADER_HPP
 #define DOWNLOADER_HPP
 
-#include <boost/shared_from_this.hpp>
+#include <boost/enable_shared_from_this.hpp>
 #include "types.hpp"
+#include "ip.hpp"
+#include "io.hpp"
+#include "sharedfile.hpp"
+#include <vector>
 
 class Download;
 
-class Downloader: public boost::shared_from_this<Downloader>
+class Downloader: public boost::enable_shared_from_this<Downloader>
 {
+	enum StatusType {CONNECT};
 public:
+	Downloader(Download& dl, ba::io_service& io, IP::Endpoint endpoint, SharedFile file);	
+	void OnTimer();
+	StatusType Status() const { return status_; }
 	
-protected:
+private:
+	typedef std::vector<char> BytesContainer;
+	enum {CONNECT_EXPIRED = 10};
+
+	void OnConnected(const bs::error_code& err);
+	void DetachMe();
+	void GetTask();
+
+	Download& download_;
+	ba::io_service& io_;
+	ba::ip::tcp::socket socket_;
+	IP::Endpoint endpoint_;
+	ba::streambuf response_;
+	ba::streambuf request_;
+	SharedFile file_;
+	BytesContainer buffer_;
+	std::time_t timestamp_;
+	StatusType status_;
 };
 
 #endif //DOWNLOADER_HPP

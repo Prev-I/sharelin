@@ -24,12 +24,16 @@
 #include "structures.hpp"
 #include <stdexcept>
 #include "asynctask.hpp"
+#include <boost/shared_ptr.hpp>
+#include <set>
 
 class Application;
 class AsyncHash;
+class Downloader;
 
 class Download
 {
+	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
 	class Impossible: public std::runtime_error
 	{
@@ -46,9 +50,12 @@ public:
 	void Open(const std::string& path);
 	void Resume();
 	void SetQueued();
+	void OnTimer();
+	void Detach(DownloaderPtr);
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
+	typedef std::set<DownloaderPtr> DownloadersContainer;
 
 	void LoadParams();
 	void SaveParams();
@@ -62,6 +69,7 @@ private:
 	byte priority_;
 	FileMapPtr pFileMap_;
 	HashTasksContainer hashTasks_;
+	DownloadersContainer downloaders_;
 };
 
 

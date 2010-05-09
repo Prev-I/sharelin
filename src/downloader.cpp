@@ -17,4 +17,49 @@
 */
 
 #include "downloader.hpp"
+#include <boost/bind.hpp>
+#include "verbose.hpp"
+//#include "misc.hpp"
+//#include "identity.hpp"
+#include <boost/algorithm/string.hpp>
+//#include <stdexcept>
+#include "identity.hpp"
+#include "time.hpp"
+#include <assert.h>
+#include "download.hpp"
+
+Downloader::Downloader(Download& dl, ba::io_service& io, IP::Endpoint endpoint, SharedFile file):
+	download_(dl),
+	io_(io),
+	socket_(io),
+	endpoint_(endpoint),
+	file_(file)
+{
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.ip.Reversed()), endpoint.port);
+	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
+	status_ = CONNECT;
+	timestamp_ = Time::Now();
+}
+
+void Downloader::OnTimer()
+{
+	if(status_ == CONNECT && Time::Since(timestamp_) > CONNECT_EXPIRED) 
+		DetachMe();
+}
+
+void Downloader::OnConnected(const bs::error_code& err)
+{
+	timestamp_ = Time::Now();
+	GetTask();
+}
+
+void Downloader::DetachMe()
+{
+	socket_.close();
+	download_.Detach(shared_from_this());
+}
+
+void Downloader::GetTask()
+{
+}
 
