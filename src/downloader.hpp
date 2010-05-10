@@ -25,18 +25,21 @@
 #include "io.hpp"
 #include "sharedfile.hpp"
 #include <vector>
+#include <ostream>
 
+class Application;
 class Download;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
 	enum StatusType {CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
-	Downloader(Download& dl, ba::io_service& io, IP::Endpoint endpoint, SharedFile file);	
+	Downloader(Application& app, Download& dl, const std::string& uri, IP::Endpoint endpoint, SharedFile file);	
 	void OnTimer();
 	void FetchFile();
 	void FetchTiger();
 	bool HasTiger();
+	void OnFileReply(const bs::error_code&);
 	StatusType Status() const { return status_; }
 	
 private:
@@ -45,10 +48,12 @@ private:
 	enum {CONNECT_EXPIRED = 10};
 
 	void OnConnected(const bs::error_code& err);
+	void ComposeCommonHeaders(std::ostream&);
 	void DetachMe();
 
+	Application& app_;
 	Download& download_;
-	ba::io_service& io_;
+	std::string fileUri_;
 	ba::ip::tcp::socket socket_;
 	IP::Endpoint endpoint_;
 	ba::streambuf response_;
@@ -59,6 +64,7 @@ private:
 	StatusType status_;
 	RangesContainer ranges_;
 	Range fileRange_;
+	std::string tigerUri_;
 };
 
 #endif //DOWNLOADER_HPP

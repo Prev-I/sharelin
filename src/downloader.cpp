@@ -27,11 +27,14 @@
 #include "time.hpp"
 #include <assert.h>
 #include "download.hpp"
+#include "application.hpp"
+#include "settings.hpp"
 
-Downloader::Downloader(Download& dl, ba::io_service& io, IP::Endpoint endpoint, SharedFile file):
+Downloader::Downloader(Application& app, Download& dl, const std::string& uri, IP::Endpoint endpoint, SharedFile file):
+	app_(app),
 	download_(dl),
-	io_(io),
-	socket_(io),
+	fileUri_(uri),
+	socket_(app.io),
 	endpoint_(endpoint),
 	file_(file)
 {
@@ -66,18 +69,33 @@ void Downloader::FetchFile()
 
 	if(download_.GetFileMap()->GetEmptyPart(fileRange_, maxLength, ranges_.begin(), ranges_.end()))
 	{
-//		req += "GET " + file_uri_ + " HTTP/1.1\r\n";
-//		std::string srg = "Range: bytes=" + ToString(offset_) + "-";
-//		if(length_) srg += ToString(offset_ + length_ - 1);
-//		req += srg + "\r\n";
-//		task_ = FILE;
+		std::ostream r(&request_);
+		r << "GET " << fileUri_ << " HTTP/1.1" << "\r\n";
+		r << "Range: bytes=" << fileRange_.FirstByte() << "-";
+		if(fileRange_.Length()) r << fileRange_.LastByte();
+		r << "\r\n";
+		ComposeCommonHeaders(r);
+		r << "\r\n";
+		ba::async_write(socket_, request_, boost::bind(&Downloader::OnFileReply, this, ba::placeholders::error));
 	}
 	else
 	{
-//		Terminate(NOWORK);
-//		return;
+		DetachMe();
 	}
+}
 
+void Downloader::OnFileReply(const bs::error_code& err)
+{
+}
+
+void Downloader::ComposeCommonHeaders(std::ostream& ostr)
+{
+	ostr << "Host: " << endpoint_.ToString() << "\r\n";
+	ostr << "Connection: Keep-Alive" << "\r\n";
+	ostr << "X-Features: g2/1.0" << "\r\n";
+	ostr << "X-Queue: 0.1" << "\r\n";
+	ostr << "User-Agent: " << Ident::fullname << "\r\n";
+	ostr << "X-Nick: " << app_.pSettings->general.userName << "\r\n";
 }
 
 void Downloader::FetchTiger()
