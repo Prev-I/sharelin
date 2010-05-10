@@ -26,6 +26,7 @@
 #include "asynctask.hpp"
 #include <boost/shared_ptr.hpp>
 #include <set>
+#include "filemap.hpp"
 
 class Application;
 class AsyncHash;
@@ -35,6 +36,7 @@ class Download
 {
 	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
+	typedef boost::shared_ptr<FileMap> FileMapPtr;
 	class Impossible: public std::runtime_error
 	{
 	public:
@@ -52,6 +54,8 @@ public:
 	void SetQueued();
 	void OnTimer();
 	void Detach(DownloaderPtr);
+	void OnIdle(DownloaderPtr);
+	FileMapPtr GetFileMap() { return pFileMap_; }
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
@@ -67,9 +71,9 @@ private:
 	StatusType status_;
 	SFInfoPtr pFileInfo_;
 	byte priority_;
-	FileMapPtr pFileMap_;
 	HashTasksContainer hashTasks_;
 	DownloadersContainer downloaders_;
+	FileMapPtr pFileMap_;
 };
 
 

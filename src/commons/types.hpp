@@ -58,6 +58,8 @@ class Range
 public:
 	Range(): offset_(0), length_(0) {}
 	Range(uint64 off, uint64 len): offset_(off), length_(len) {} 
+	void Reset() { Set(0, 0); }
+	bool Empty() { return ! (offset_ || length_); }
 	void Set(uint64 off, uint64 len)
 	{
 		offset_ = off;

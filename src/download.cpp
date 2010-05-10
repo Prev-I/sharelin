@@ -36,7 +36,8 @@ using FileSystem::FileName;
 using FileSystem::FileSize;
 
 Download::Download(Application& app):
-	app_(app)
+	app_(app),
+	pFileMap_(new FileMap())
 {
 }
 
@@ -108,6 +109,16 @@ void Download::Detach(DownloaderPtr p)
 {
 	downloaders_.erase(p);
 }
+
+void Download::OnIdle(Download::DownloaderPtr p)
+{
+	const bool needTiger = pFileInfo_->tigtree.Empty();
+	if(needTiger && (p->HasTiger() || downloaders_.find(p) == downloaders_.begin()))
+		p->FetchTiger();
+	else
+		p->FetchFile();
+}
+
 
 std::string Download::InfPath()
 {

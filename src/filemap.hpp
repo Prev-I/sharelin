@@ -32,6 +32,7 @@ struct FileRange
 	uint64 last_byte;
 	FileRange(): first_byte(0), last_byte(0) {}
 	FileRange(uint64 fb, uint64 lb): first_byte(fb), last_byte(lb) {}
+	FileRange(const Range& r): first_byte(r.FirstByte()), last_byte(r.LastByte()) {}
 };
 
 struct FilePart: FileRange
@@ -83,6 +84,21 @@ public:
 	bool Complete();
 	bool Validatable();
 	bool NeedSources();
+
+	//temporary adapter
+	template <typename T>
+	bool GetEmptyPart(Range& range, file_offset_t maxLength, T avBegin, T avEnd)
+	{
+		FileRangeList lst;
+		for(T i = avBegin; i != avEnd; ++i)
+			lst.push_back(FileRange(range));
+		file_offset_t offset;
+		file_offset_t length;
+		bool result = GetEmptyPart(offset, length, maxLength, lst);
+		range.Set(offset, length);
+		return result;
+	}
+
 	template <typename InIter>
 	void FromBytes(InIter begin, InIter end)
 	{

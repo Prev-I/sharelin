@@ -24,6 +24,7 @@
 #include "types.hpp"
 #include <boost/shared_ptr.hpp>
 #include <stdexcept>
+#include "tigertree.hpp"
 
 struct SharedFileInfo
 {
@@ -41,6 +42,7 @@ struct SharedFileInfo
 	uint requests;
 	ID id;
 	ID partial;
+	Hashes::TigerTree tigtree;
 };
 
 typedef boost::shared_ptr<SharedFileInfo> SFInfoPtr;

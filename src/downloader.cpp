@@ -50,7 +50,7 @@ void Downloader::OnTimer()
 void Downloader::OnConnected(const bs::error_code& err)
 {
 	timestamp_ = Time::Now();
-	GetTask();
+	download_.OnIdle(shared_from_this());
 }
 
 void Downloader::DetachMe()
@@ -59,7 +59,33 @@ void Downloader::DetachMe()
 	download_.Detach(shared_from_this());
 }
 
-void Downloader::GetTask()
+void Downloader::FetchFile()
 {
+	status_ = FETCH_FILE;
+	const file_offset_t maxLength = 256 * 1024; //TODO make it better
+
+	if(download_.GetFileMap()->GetEmptyPart(fileRange_, maxLength, ranges_.begin(), ranges_.end()))
+	{
+//		req += "GET " + file_uri_ + " HTTP/1.1\r\n";
+//		std::string srg = "Range: bytes=" + ToString(offset_) + "-";
+//		if(length_) srg += ToString(offset_ + length_ - 1);
+//		req += srg + "\r\n";
+//		task_ = FILE;
+	}
+	else
+	{
+//		Terminate(NOWORK);
+//		return;
+	}
+
+}
+
+void Downloader::FetchTiger()
+{
+}
+
+bool Downloader::HasTiger()
+{
+	return true;
 }
 

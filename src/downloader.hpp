@@ -30,19 +30,22 @@ class Download;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
-	enum StatusType {CONNECT};
+	enum StatusType {CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
 	Downloader(Download& dl, ba::io_service& io, IP::Endpoint endpoint, SharedFile file);	
 	void OnTimer();
+	void FetchFile();
+	void FetchTiger();
+	bool HasTiger();
 	StatusType Status() const { return status_; }
 	
 private:
 	typedef std::vector<char> BytesContainer;
+	typedef std::vector<Range> RangesContainer;
 	enum {CONNECT_EXPIRED = 10};
 
 	void OnConnected(const bs::error_code& err);
 	void DetachMe();
-	void GetTask();
 
 	Download& download_;
 	ba::io_service& io_;
@@ -54,6 +57,8 @@ private:
 	BytesContainer buffer_;
 	std::time_t timestamp_;
 	StatusType status_;
+	RangesContainer ranges_;
+	Range fileRange_;
 };
 
 #endif //DOWNLOADER_HPP
