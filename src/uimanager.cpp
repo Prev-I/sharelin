@@ -61,6 +61,12 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 	UI::Template page(Tpl("page"));
 	switch(cmd.Cmd())
 	{
+		case UI::Tag::kill:
+		{
+			app_.Shutdown();
+			return;
+		}
+
 		case UI::Tag::home: 
 		{
 			DoHome(content);

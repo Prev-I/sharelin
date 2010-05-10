@@ -105,7 +105,7 @@ void Download::OnTimer()
 		ptrs[i]->OnTimer();
 }
 
-void Download::Detach(DownloaderPtr p)
+void Download::Detach(DownloaderPtr p, int reason)
 {
 	downloaders_.erase(p);
 }

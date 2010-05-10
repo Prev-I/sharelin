@@ -53,7 +53,7 @@ public:
 	void Resume();
 	void SetQueued();
 	void OnTimer();
-	void Detach(DownloaderPtr);
+	void Detach(DownloaderPtr, int);
 	void OnIdle(DownloaderPtr);
 	FileMapPtr GetFileMap() { return pFileMap_; }
 

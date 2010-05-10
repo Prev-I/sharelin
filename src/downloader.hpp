@@ -26,6 +26,7 @@
 #include "sharedfile.hpp"
 #include <vector>
 #include <ostream>
+#include "structures.hpp"
 
 class Application;
 class Download;
@@ -34,7 +35,8 @@ class Downloader: public boost::enable_shared_from_this<Downloader>
 {
 	enum StatusType {CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
-	Downloader(Application& app, Download& dl, const std::string& uri, IP::Endpoint endpoint, SharedFile file);	
+	enum DetachReason {ERROR, NOPARTS, TIMEOUT};
+	Downloader(Application& app, Download& dl, SourceHostPtr pHost, SharedFile file);	
 	void OnTimer();
 	void FetchFile();
 	void FetchTiger();
@@ -46,16 +48,19 @@ private:
 	typedef std::vector<char> BytesContainer;
 	typedef std::vector<Range> RangesContainer;
 	enum {CONNECT_EXPIRED = 10};
+	enum {BUFFER_SIZE = 100 * 1024};
 
-	void OnConnected(const bs::error_code& err);
+	void OnConnected(const bs::error_code&);
+	void OnHeadersSent(const bs::error_code&);
+	void OnHeadersReceived(const bs::error_code&);
+	bool HandleResponse();
 	void ComposeCommonHeaders(std::ostream&);
-	void DetachMe();
+	void DetachMe(DetachReason);
 
 	Application& app_;
 	Download& download_;
-	std::string fileUri_;
+	SourceHostPtr pHost_;
 	ba::ip::tcp::socket socket_;
-	IP::Endpoint endpoint_;
 	ba::streambuf response_;
 	ba::streambuf request_;
 	SharedFile file_;

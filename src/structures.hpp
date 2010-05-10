@@ -127,6 +127,7 @@ struct SourceHost
 };
 
 typedef std::vector<SourceHost> SourceHostsContainer;
+typedef boost::shared_ptr<SourceHost> SourceHostPtr;
 
 struct DownloadRequest
 {

@@ -65,6 +65,11 @@ public:
 		offset_ = off;
 		length_ = len;
 	}
+	void SetFL(uint64 first, uint64 last)
+	{
+		offset_ = first;
+		length_ = last - first + 1;
+	}
 
 	uint64 Offset() const { return offset_; }
 	uint64 Length() const { return length_; }

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -41,7 +41,7 @@ namespace UI
 		const Type sources = StaticName::Encoder<'s', 'o', 'u', 'r', 'c', 'e', 's'>::result;
 		const Type size = StaticName::Encoder<'s', 'i', 'z', 'e'>::result;
 		const Type sres = StaticName::Encoder<'s', 'r', 'e', 's'>::result;
-
+		const Type kill = StaticName::Encoder<'k', 'i', 'l', 'l'>::result;
 	}
 }
 
