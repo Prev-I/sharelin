@@ -21,10 +21,8 @@
 
 #include <boost/shared_ptr.hpp>
 #include "structures.hpp"
-#include <queue>
+#include <list>
 #include <stdexcept>
-#include "keygather.hpp"
-#include "keykeeper.hpp"
 #include <map>
 #include <vector>
 #include "misc/idgen.hpp"
@@ -41,7 +39,7 @@ class G2Search
 {
 public:
 	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
-	typedef std::map<GUID, SearcherPtr> SearchersType;
+	typedef std::map<GUID, SearcherPtr> SearchersContainer;
 
 	class Error: public std::runtime_error
 	{
@@ -52,14 +50,14 @@ public:
 	template <typename T>
 	void DumpSearchers(T p)
 	{
-		for(SearchersType::iterator i = searchers_.begin();
+		for(SearchersContainer::iterator i = searchers_.begin();
 				i != searchers_.end(); ++i)
 			*p++ = i->second;
 	}
 
 	G2Search(Application& app);
 	void Start();
-	SearcherPtr Create(const SearchCriteria& criteria, uint8 rate, bool assignID);
+	SearcherPtr Create(const SearchCriteria& criteria, uint rate = BASE_RATE*BASE_RATE);
 	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
@@ -67,26 +65,31 @@ public:
 	void OnTimer();
 	void OnQKA(const G2::Packet& qka, IP::Endpoint endpoint, IP::Protocol::Type proto);
 	void OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol::Type proto);
+	static std::time_t BaseRate() { return BASE_RATE; }
 
 private:
-	typedef std::list<SearcherPtr> PendingSearchers;
 	typedef std::map<IP::Address, HubWithKey> QueryHubsContainer;
+	enum {BASE_RATE = 60 * 30};
+	enum {SEARCHES_PER_ROUND = 3};
+	enum {HUB_REST_TIME = 10};
+	enum {QKEY_DURATION = 60 * 60 * 6};
 
-	void SearchRound();
-	void GatherRound();
-	void RequestMoreKeys();
-	void RotateSearches();
-	SearchersType::iterator Find(GUID guid);
+
+	SearchersContainer::iterator Find(GUID guid);
+	QueryHubsContainer::iterator RandomHub();
+	SearcherPtr SelectSearcher();
+	void DoSearch();
+	void DoGatherKeys();
+	void NeedMoreHubs() { requestKeys_ = 15; }
 
 	Application& app_;
 
-	QueryHubsContainer queryHubs_;
-	SearchersType searchers_;
-	PendingSearchers pending_;
-	KeyGather keyGather_;
+	QueryHubsContainer hubs_;
+	SearchersContainer searchers_;
 	Misc::IDGenerator idgen_;
 	int requestKeys_;
-	Time::Period periodRounds_;
+	Time::Period periodSearch_;
+	Time::Period periodQueryKeys_;
 };
 
 #endif //G2SEARCH_HPP

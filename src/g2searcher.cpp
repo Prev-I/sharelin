@@ -20,15 +20,16 @@
 #include "g2packet.hpp"
 #include "structures.hpp"
 
-G2Searcher::G2Searcher(const SearchCriteria& criteria, uint8 rate, GUID guid, ID id):
+G2Searcher::G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
 	guid_(guid),
-	id_(id)
+	id_(id),
+	timestamp_(0)
 {
 }
 
-void G2Searcher::SetRate(uint8 rate)
+void G2Searcher::SetRate(uint rate)
 {
 	rate_ = rate;
 }
@@ -109,10 +110,12 @@ bool G2Searcher::Searched(IP::Address ip)
 	return i != searchedHubs_.end() && Time::Since(i->second) < 60 * 60;
 }
 
-void G2Searcher::AddSearched(IP::Address ip)
+bool G2Searcher::AddSearched(IP::Address ip)
 {
-	assert(!Searched(ip));
-	searchedHubs_[ip] = Time::Now();
+	const bool success = !Searched(ip);
+	if(success)
+		searchedHubs_[ip] = Time::Now();
+	return success;
 }
 
 void G2Searcher::BuildQuery(G2::Packet& q2)
@@ -140,30 +143,9 @@ void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
 	i->payload.write_pod(qkey);
 }
 
-void G2Searcher::AddQHub(HubWithKey hub)
-{
-	if(!Searched(hub.endpoint.ip))
-		queryHubs_.push_back(hub);
-}
-
-bool G2Searcher::GetQHub(HubWithKey& hub)
-{
-	while(!queryHubs_.empty() && Searched(queryHubs_.front().endpoint.ip))
-		queryHubs_.pop_front();
-
-	if(!queryHubs_.empty())
-	{
-		hub = queryHubs_.front();
-		queryHubs_.pop_front();
-	}
-
-	return !queryHubs_.empty();
-}
-
 void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 {
 	if(rate_ == 0) return;
-	if(searchedNodes_.find(fromEndpoint) != searchedNodes_.end()) return;
 
 	std::vector <QueryHit> hits;
 	std::vector <IP::Endpoint> hubs;
@@ -202,10 +184,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 
 	}
 
-	if(searchedNodes_.find(senderEndpoint) != searchedNodes_.end())
-		return;
-
-	searchedNodes_.insert(senderEndpoint);
+	//searchedNodes_.insert(senderEndpoint);
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{

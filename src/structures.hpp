@@ -46,12 +46,12 @@ struct HubInfo
 
 struct HubWithKey
 {
-	HubWithKey(): key(0), timestamp(0), query(0) {}
+	HubWithKey(): key(0), searchedTime(0), keyTime(0) {}
 	IP::Endpoint endpoint;
 	IP::Endpoint returnEndpoint;
 	uint32 key;
-	std::time_t timestamp;
-	std::time_t query;
+	std::time_t searchedTime;
+	std::time_t keyTime;
 };
 
 bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);

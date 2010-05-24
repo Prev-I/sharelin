@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -46,6 +46,12 @@ class Minutes: public Duration
 {
 public:
 	Minutes (unsigned int dur): Duration(dur * 1000 * 60) {}
+};
+
+class Hours: public Duration
+{
+public:
+	Hours (unsigned int dur): Duration(dur* 1000 * 60 * 60) {}
 };
 
 } //namespace Time

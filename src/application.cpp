@@ -70,6 +70,7 @@ int Application::Run()
 	pDownloadMan->Start();
 	pWebUI->Start();
 	pShareMan->Start();
+	pSearch->Start();
 	
 	verb.bas << "Running io" << verb.flush;
 	io.run();

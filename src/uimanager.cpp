@@ -93,7 +93,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 					while(s >> ext)
 						criteria.extensions.insert(ext);
 				}
-				app_.pSearch->Create(criteria, 3, true);
+				app_.pSearch->Create(criteria);
 			}
 			else if(cmd.HasValue(UI::Tag::show))
 			{

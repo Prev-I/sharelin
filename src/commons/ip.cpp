@@ -89,7 +89,7 @@ bool IP::operator< (const IP::Address& ip1, const IP::Address& ip2)
 
 bool IP::operator< (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
 {
-	return ep1.ip.value == ep2.ip.value ? ep1.port < ep2.port : ep1.ip.value < ep2.ip.value;
+	return ep1.ip.value < ep2.ip.value;
 }
 
 bool IP::operator== (const IP::Address& ip1, const IP::Address& ip2)
@@ -104,7 +104,7 @@ bool IP::operator!= (const IP::Address& ip1, const IP::Address& ip2)
 
 bool IP::operator== (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
 {
-	return ep1.ip == ep2.ip && ep1.port == ep2.port;
+	return ep1.ip == ep2.ip;
 }
 
 bool IP::operator!= (const IP::Endpoint& ep1, const IP::Endpoint& ep2)

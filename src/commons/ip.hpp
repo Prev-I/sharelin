@@ -34,7 +34,7 @@ struct Address
 {
 	Address(): value(0) {} 
 	Address(uint32 v): value(v) {};
-	bool Empty() const { return value; }
+	bool Empty() const { return value == 0; }
 	void Clear() { value = 0; }
 
 	bool FromString(const std::string& s);
@@ -48,8 +48,10 @@ struct Address
 struct Endpoint
 {
 	Endpoint(): port(0) {}
+	Endpoint(Address ii): ip(ii), port(0) {}
 	Endpoint(Address ii, uint16 pp): ip(ii), port(pp) {}
 
+	bool Empty() const { return ip.Empty(); }
 	bool FromString(const std::string& s);
 	std::string ToString() const;
 

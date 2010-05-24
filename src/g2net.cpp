@@ -220,6 +220,8 @@ void G2Net::OnHub(IP::Endpoint endpoint)
 
 bool G2Net::IsDirect()
 {
+	if(selfInfo_.endpoint.Empty()) return false;
+
 	return app_.pSettings->net.directAble == Settings::YES || 
 		(app_.pSettings->net.directAble == Settings::AUTO && extcount_);
 }

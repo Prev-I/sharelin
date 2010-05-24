@@ -28,8 +28,6 @@
 			asynctaskserver
 			asynctask
 			asynchash
-			keykeeper
-			keygather
 			hashes
 			tigertree
 			sharedfileinfo

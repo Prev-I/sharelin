@@ -25,6 +25,7 @@
 #include "structures.hpp"
 #include "ip.hpp"
 #include "misc/period.hpp"
+#include <stdexcept>
 
 class HubCache 
 {
@@ -40,10 +41,19 @@ class HubCache
 	> HubSet;
 
 public:
+	class NotFound: public std::runtime_error
+	{
+	public:
+		NotFound(): std::runtime_error("Hub not found") {}
+	};
+
 	HubCache();
 	void Add(IP::Endpoint ep, uint32 ts) ;
 	void Add(const HubInfo& info);
 	void Remove(IP::Endpoint ep);
+	void Remove(IP::Address ip);
+	IP::Endpoint RandomEndpoint() const;
+	HubInfo Find(IP::Address ip) const;
 	bool Save();
 	bool Start(const std::string& fname);
 	std::size_t Size() const;

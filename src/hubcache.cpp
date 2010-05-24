@@ -102,6 +102,30 @@ void HubCache::Add(const HubInfo& info)
 
 void HubCache::Remove(IP::Endpoint endpoint)
 {
-	cache_.get<key_endpoint>().erase(endpoint);
+	Remove(endpoint.ip);
+}
+
+void HubCache::Remove(IP::Address ip)
+{
+	cache_.get<key_endpoint>().erase(IP::Endpoint(ip));
+}
+
+IP::Endpoint HubCache::RandomEndpoint() const
+{
+	if(cache_.empty()) throw NotFound();
+
+	std::size_t n = rand() % cache_.size();
+	HubSet::const_iterator i; 
+	for(i = cache_.begin(); i != cache_.end() && n; ++i, --n);
+
+	return i->endpoint;
+}
+
+HubInfo HubCache::Find(IP::Address ip) const
+{
+	HubSet::index_const_iterator<key_endpoint>::type i;
+	i = cache_.get<key_endpoint>().find(ip);
+	if(i == cache_.get<key_endpoint>().end()) throw NotFound();
+	return *i;
 }
 

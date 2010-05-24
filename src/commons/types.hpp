@@ -82,6 +82,9 @@ private:
 };
 
 bool operator< (const Range& r1, const Range& r2);
+bool operator< (const GUID&, const GUID&);
+bool operator== (const GUID&, const GUID&);
+bool operator!= (const GUID&, const GUID&);
 
 
 #endif //TYPES_HPP

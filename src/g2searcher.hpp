@@ -35,18 +35,18 @@ namespace G2 { class Packet; }
 class G2Searcher
 {
 public:
-	G2Searcher(const SearchCriteria& criteria, uint8 rate, GUID guid, ID id);
+	G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id);
 	void OnHit(const G2::Packet& pk, IP::Endpoint fromEndpoint);
 	bool Searched(IP::Address ip);
-	void AddSearched(IP::Address ip);
+	bool AddSearched(IP::Address ip);
 	void BuildQuery(G2::Packet& packet, IP::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
-	void AddQHub(HubWithKey hub);
-	bool GetQHub(HubWithKey& hub);
-	void SetRate(uint8 rate);
+	void SetRate(uint rate);
+	std::time_t SearchedTime() const { return timestamp_; }
+	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
 	SearchCriteria GetCriteria();
 	ID GetID();
-	uint8 Rate() { return rate_; }
+	uint Rate() { return rate_; }
 	std::size_t CountResults() { return results_.size(); }
 
 	template <typename OutIter>
@@ -58,18 +58,15 @@ public:
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<IP::Address, std::time_t> HubsContainer;
-	typedef std::set<IP::Endpoint> NodesContainer;
-	typedef std::list <HubWithKey> QueryHubsContainer;
 
 
 private:
 	SearchCriteria criteria_;
-	uint8 rate_;
+	uint rate_;
 	GUID guid_;
 	ID id_;
+	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
-	NodesContainer searchedNodes_;
-	QueryHubsContainer queryHubs_;
 	ResultsContainer results_;
 };
 
