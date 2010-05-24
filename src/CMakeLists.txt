@@ -5,6 +5,7 @@
 	add_subdirectory (conv)
 	add_subdirectory (hash)
 	add_subdirectory (xml)
+	add_subdirectory (decl)
 
 	link_directories (commons)
 	link_directories (misc)
@@ -14,6 +15,7 @@
 	link_directories (conv)
 	link_directories (hash)
 	link_directories (xml)
+
 
 
 	set (SHARELIN_SRC

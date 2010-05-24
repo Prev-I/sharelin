@@ -44,7 +44,8 @@ public:
 	void SetRate(uint rate);
 	std::time_t SearchedTime() const { return timestamp_; }
 	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
-	SearchCriteria GetCriteria();
+	SearchCriteria GetCriteria() const;
+	SearchResult GetResult(ID) const;
 	ID GetID();
 	uint Rate() { return rate_; }
 	std::size_t CountResults() { return results_.size(); }

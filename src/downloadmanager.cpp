@@ -27,13 +27,12 @@
 #include <algorithm>
 #include "sharemanager.hpp"
 #include "filemap.hpp"
+#include "download.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
 
 extern Verbose verb;
-
-typedef DownloadManager::DownloadPtr DownloadPtr;
 
 DownloadManager::DownloadManager(Application& app):
 	app_(app)
@@ -69,7 +68,7 @@ void DownloadManager::Start()
 	{
 		DownloadPtr pDownload = DownloadPtr(new Download(app_));
 		try { pDownload->Open(*i); }
-		catch (Download::Impossible& )
+		catch (DownloadCreateError& )
 		{
 			verb.bas << "Can't create download for file: " << *i << verb.flush;
 			continue;

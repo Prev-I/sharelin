@@ -20,10 +20,9 @@
 #define DOWNLOADMANAGER_HPP
 
 #include "types.hpp"
-#include <boost/shared_ptr.hpp>
 #include <vector>
-#include "download.hpp"
 #include "misc/idgen.hpp"
+#include "decl/download.hpp"
 
 class Application;
 class DownloadRequest;
@@ -31,10 +30,8 @@ class DownloadRequest;
 class DownloadManager
 {
 public:
-	typedef boost::shared_ptr <Download> DownloadPtr;
-
 	DownloadManager(Application& app);
-	ID Create(const DownloadRequest& request);
+	DownloadPtr Create(const DownloadRequest& request);
 	void Cancel(ID id);
 	void OnTimer();
 	void Start();
@@ -58,12 +55,13 @@ public:
 	void OnSettingsUpdated();
 	*/
 
-	template <typename T>
+/*	template <typename T>
 	void DumpIDs(T begin)
 	{
 		for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 			*begin++ = (*i)->GetSFInfo()->partial;
 	}
+	*/
 private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
 

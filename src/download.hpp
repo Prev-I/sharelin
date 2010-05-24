@@ -27,6 +27,7 @@
 #include <boost/shared_ptr.hpp>
 #include <set>
 #include "filemap.hpp"
+#include <map>
 
 class Application;
 class AsyncHash;
@@ -37,11 +38,6 @@ class Download
 	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
 	typedef boost::shared_ptr<FileMap> FileMapPtr;
-	class Impossible: public std::runtime_error
-	{
-	public:
-		Impossible(): std::runtime_error("Can't create download") {}
-	};
 
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
 	Download(Application& app);
@@ -56,10 +52,12 @@ public:
 	void Detach(DownloaderPtr, int);
 	void OnIdle(DownloaderPtr);
 	FileMapPtr GetFileMap() { return pFileMap_; }
+	void AddSource(const SourceHost& host);
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
 	typedef std::set<DownloaderPtr> DownloadersContainer;
+	typedef std::map<GUID, SourceHostEx> SourcesContainer;
 
 	void LoadParams();
 	void SaveParams();
@@ -74,6 +72,7 @@ private:
 	HashTasksContainer hashTasks_;
 	DownloadersContainer downloaders_;
 	FileMapPtr pFileMap_;
+	SourcesContainer sources_;
 };
 
 

@@ -34,10 +34,22 @@ void G2Searcher::SetRate(uint rate)
 	rate_ = rate;
 }
 
-SearchCriteria G2Searcher::GetCriteria()
+SearchCriteria G2Searcher::GetCriteria() const
 {
 	return criteria_;
 }
+
+SearchResult G2Searcher::GetResult(ID id) const
+{
+	std::size_t i = 0;
+	for(i = 0; i < results_.size(); ++i)
+		if(results_[i].id == id)
+			break;
+
+	if(i == results_.size()) throw std::runtime_error("Bad id");
+
+	return results_[i];
+}	
 
 ID G2Searcher::GetID()
 {
@@ -46,8 +58,8 @@ ID G2Searcher::GetID()
 
 bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
 {
-	const int64 min = criteria.min;
-	const int64 max = criteria.max;
+	const file_offset_t min = criteria.min;
+	const file_offset_t max = criteria.max;
 
 	if(hit.sha1.Empty() && hit.ttr.Empty() && 
 		hit.md5.Empty() && hit.ed2k.Empty()) 
@@ -190,9 +202,9 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 	{
 		SearchResult sr;
 		sr.id = results_.size();
-		sr.senderGuid = senderGuid;
-		sr.senderEndpoint = senderEndpoint;
-		sr.hubs = hubs;
+		sr.source.guid = senderGuid;
+		sr.source.endpoint = senderEndpoint;
+		sr.source.hubs = hubs;
 		sr.hit = hits[i];
 		results_.push_back(sr);
 	}

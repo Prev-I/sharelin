@@ -129,8 +129,6 @@ G2Search::SearcherPtr G2Search::SelectSearcher()
 
 void G2Search::DoSearch()
 {
-	verb.bas << "Dosearch: keys:" << hubs_.size() << verb.flush;
-
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
 

@@ -33,15 +33,17 @@ namespace UI
 
 class UIManager
 {
-	public:
+public:
 	UIManager(Application& app, const std::string& templateRoot);
 	void Do(const UI::Command& cmd, std::string& result);
 
-	private:
+private:
 	std::string Tpl(const std::string& tpl) const;
 	void DoHome(UI::Template& content);
 	void DoSearch(UI::Template& content);
 	void DoSearchResults(ID id, UI::Template& content);
+	void OnSRCH(const UI::Command&, UI::Template&);
+	void OnDL(const UI::Command&, UI::Template&);
 	Application& app_;
 	std::string root_;
 };	

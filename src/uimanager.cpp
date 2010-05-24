@@ -30,9 +30,10 @@
 #include "settings.hpp"
 #include "application.hpp"
 #include "g2net.hpp"
+#include "downloadmanager.hpp"
+#include "download.hpp"
 
-const uint64 INFINIT = 0xFFFFFFFFFFFFLL;
-
+//const uint64 INFINITY = 0xFFFFFFFFFFFFLL;
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
 UIManager::UIManager(Application& app, const std::string& templateRoot):
@@ -41,10 +42,48 @@ UIManager::UIManager(Application& app, const std::string& templateRoot):
 {
 }
 
+void UIManager::OnSRCH(const UI::Command& cmd, UI::Template& content)
+{
+	if(cmd.HasValue(UI::Tag::dn))
+	{
+		SearchCriteria criteria;
+
+		criteria.dn = cmd.Get(UI::Tag::dn);
+		if(cmd.HasValue(UI::Tag::min))
+			criteria.min = cmd.Get<uint64>(UI::Tag::min);
+		if(cmd.HasValue(UI::Tag::max))
+			criteria.max = cmd.Get<uint64>(UI::Tag::max);
+		if(cmd.HasValue(UI::Tag::media))
+			criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
+		if(cmd.HasValue(UI::Tag::ext))
+		{
+			std::stringstream s(cmd.Get(UI::Tag::ext));
+			std::string ext;
+			while(s >> ext)
+				criteria.extensions.insert(ext);
+		}
+		app_.pSearch->Create(criteria);
+	}
+	else if(cmd.HasValue(UI::Tag::show))
+	{
+		DoSearchResults(cmd.Get<ID>(UI::Tag::show), content);
+	}
+	else if(cmd.HasValue(UI::Tag::stop))
+	{
+		try
+		{
+			SearcherPtr p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::stop));
+			p->SetRate(0);
+		}
+		catch(G2Search::Error&)
+		{
+		}
+	}
+	DoSearch(content);
+}
+
 void UIManager::Do(const UI::Command& cmd, std::string& result)
 {
-	typedef boost::shared_ptr<G2Searcher> G2SearcherPtr;
-
 	if(cmd.HasValue(UI::Tag::sort) && cmd.HasValue(UI::Tag::sortby))
  	{
 		const UI::Tag::Type keySort = StaticName::FromString(cmd.Get(UI::Tag::sort));
@@ -58,7 +97,7 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 	}
 
 	UI::Template content;
-	UI::Template page(Tpl("page"));
+	UI::Template page;
 	switch(cmd.Cmd())
 	{
 		case UI::Tag::kill:
@@ -69,55 +108,88 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 
 		case UI::Tag::home: 
 		{
+			page.Load(Tpl("page"));
 			DoHome(content);
 			page.Put("pgname", "home");
 			break;
 		}
-		case UI::Tag::srch:
-		{
-			if(cmd.HasValue(UI::Tag::dn))
-			{
-				SearchCriteria criteria;
-
-				criteria.dn = cmd.Get(UI::Tag::dn);
-				if(cmd.HasValue(UI::Tag::min))
-					criteria.min = cmd.Get<uint64>(UI::Tag::min);
-				if(cmd.HasValue(UI::Tag::max))
-					criteria.max = cmd.Get<uint64>(UI::Tag::max);
-				if(cmd.HasValue(UI::Tag::media))
-					criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
-				if(cmd.HasValue(UI::Tag::ext))
-				{
-					std::stringstream s(cmd.Get(UI::Tag::ext));
-					std::string ext;
-					while(s >> ext)
-						criteria.extensions.insert(ext);
-				}
-				app_.pSearch->Create(criteria);
-			}
-			else if(cmd.HasValue(UI::Tag::show))
-			{
-				DoSearchResults(cmd.Get<ID>(UI::Tag::show), content);
-			}
-			else if(cmd.HasValue(UI::Tag::stop))
-			{
-				try
-				{
-					G2SearcherPtr p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::stop));
-					p->SetRate(0);
-				}
-				catch(G2Search::Error&)
-				{
-				}
-			}
-			DoSearch(content);
+		case UI::Tag::srch: 
+		{	
+			page.Load(Tpl("page"));
+			OnSRCH(cmd, content); 
 			page.Put("pgname", "search");
+			break;
+		}
+		case UI::Tag::dl:
+		{
+			page.Load(Tpl("status"));
+			OnDL(cmd, content);
 			break;
 		}
 	}
 			
 	page.Put("content", content);
 	page.Format(result);
+}
+
+void UIManager::OnDL(const UI::Command& cmd, UI::Template& content)
+{
+	if(cmd.HasValue(UI::Tag::srch) && cmd.HasValue(UI::Tag::id))
+	{
+		SearcherPtr p;
+		ID id;
+		try
+		{
+			p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::srch));
+			id = cmd.Get<ID>(UI::Tag::id);
+		}
+		catch(G2Search::Error&)
+		{
+			content.PutLine("Bad search");
+			return;
+		}
+
+		SearchResult r;
+		try { r = p->GetResult(id); }
+		catch (std::runtime_error&)
+		{
+			content.PutLine("Bad result");
+			return;
+		}
+
+		DownloadRequest req;
+		req.sha1 = r.hit.sha1;
+		req.ttr = r.hit.ttr;
+		req.md5 = r.hit.md5;
+		req.ed2k = r.hit.ed2k;
+		req.size = r.hit.size;
+		req.name = r.hit.dn;
+
+		DownloadPtr pDownload;
+		try { pDownload = app_.pDownloadMan->Create(req); }
+		catch (DownloadCreateError&)
+		{
+			content.PutLine("Can't create download");
+			return; 
+		}
+
+		std::vector<SearchResult> results;
+		p->DumpResults(std::back_inserter(results));
+		for(std::size_t i = 0; i < results.size(); ++i)
+		{
+			const QueryHit& tmp = results[i].hit;
+			if(
+				(!tmp.sha1.Empty() && tmp.sha1 == req.sha1) || 
+				(!tmp.ttr.Empty() && tmp.ttr == req.ttr) || 
+				(!tmp.md5.Empty() && tmp.md5 == req.md5) || 
+				(!tmp.ed2k.Empty() && tmp.ed2k == req.ed2k)
+			  )
+			{
+				pDownload->AddSource(results[i].source);
+			}
+		}
+
+	}
 }
 
 void UIManager::DoHome(UI::Template& content)
@@ -152,7 +224,6 @@ void UIManager::DoHome(UI::Template& content)
 
 void UIManager::DoSearch(UI::Template& content)
 {
-	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 	typedef std::list<SearcherPtr> SearchersType;
 
 	SearchersType searchers;

@@ -42,10 +42,9 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 		if(boost::istarts_with(line, "#include ")) 
 			LoadChain(root + "/" + boost::trim_copy(line.substr(line.find(' '))), depth + 1);
 		else 
-			lines_.push_back(line);
+			PutLine(line);
 	}
 }
-
 
 bool UI::Template::Load(const std::string& fname)
 {
@@ -56,6 +55,7 @@ bool UI::Template::Load(const std::string& fname)
 	catch(Error& err)
 	{
 		std::cout << "FIXME: template: " << err.what() << std::endl;
+		lines_.push_back("Failed to load template: " + fname);
 		return false;
 	}
 	return true;
@@ -261,7 +261,6 @@ void UI::Template::Format(std::string& out) const
 
 UI::Template::Template(const std::string& fname)
 {
-	if(!Load(fname))
-		lines_.push_back("Failed to load template: " + fname);
+	Load(fname);
 }
 

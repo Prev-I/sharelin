@@ -31,6 +31,7 @@
 #include <vector>
 #include "asynctaskserver.hpp"
 #include "downloader.hpp"
+#include "decl/download.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -62,7 +63,7 @@ void Download::Open(const std::string& path)
 	}
 	catch (HashConversionError&)
 	{
-		throw Impossible();
+		throw DownloadCreateError("temp file name");
 	}
 
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
@@ -87,7 +88,7 @@ void Download::Open(const std::string& path)
 	{
 		verb.fix << "File size mismatch: " << path << " " << fileSize << " " << pFileInfo_->size << " Aborting download" << verb.flush;
 		app_.pShareMan->Remove(pFileInfo_);
-		throw Impossible();
+		throw DownloadCreateError("file size mismatch");
 	}
 
 	pFileMap_ = FileMapPtr(new FileMap);
@@ -205,6 +206,13 @@ void Download::CancelTasks()
 	for(HashTasksContainer::iterator i = hashTasks_.begin(); i != hashTasks_.end(); ++i)
 		(*i)->Cancel();
 	hashTasks_.clear();
+}
+
+void Download::AddSource(const SourceHost& source)
+{
+	if(sources_.find(source.guid) != sources_.end()) return;
+
+	sources_[source.guid] = SourceHostEx(source);
 }
 
 
