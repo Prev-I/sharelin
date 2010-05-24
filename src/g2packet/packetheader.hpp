@@ -49,7 +49,13 @@ namespace G2
 
 	inline char LenLength(int len)
 	{
-		return ((len & 0x000000ff)>0) + ((len & 0x0000ff00)>0) + ((len & 0x00ff0000)>0);
+		char lenlen = 0;
+		while(len)
+		{
+			len >>= 8;
+			++lenlen;
+		}
+		return lenlen;
 	}
 
 	inline char NameLength(G2::PacketType::Type t)
