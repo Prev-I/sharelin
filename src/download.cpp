@@ -160,12 +160,8 @@ void Download::LoadParams()
 		}
 		else if(boost::iequals(first, "map"))
 		{
-			std::string second;
-			ss >> second;
-			std::vector <char> bytes;
-			Conv::Base32::Decode(second.begin(), second.end(), std::back_inserter(bytes));
 			FileMap fmap;
-			try { fmap.FromBytes(bytes.begin(), bytes.end()); }
+			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
 				verb.bas << "Filemap load error from " << InfPath() << verb.flush;
@@ -209,12 +205,20 @@ void Download::SaveParams()
 	}
 	f << std::endl;
 
-	std::vector <char> bytes;
-	bytes.reserve(pFileMap_->BytesSize());
-	pFileMap_->ToBytes(std::back_inserter(bytes));
-	std::string encodedBytes;
-	Conv::Base32::Encode(bytes.begin(), bytes.end(), std::back_inserter(encodedBytes));
-	f << "map " << encodedBytes << std::endl;
+	if(pFileMap_)
+	{
+		f << "map ";
+		pFileMap_->ToStream(f);
+		f << std::endl;
+		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;
+		std::stringstream s;
+		pFileMap_->ToStream(s);
+		FileMap fmap;
+		fmap.FromStream(s);
+		std::stringstream ss;
+		fmap.ToStream(ss);
+		assert(s.str() == ss.str());
+	}
 
 	f.close();
 }

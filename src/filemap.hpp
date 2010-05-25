@@ -24,6 +24,8 @@
 #include <assert.h>
 #include <queue>
 #include <stdexcept>
+#include <istream>
+#include <ostream>
 
 struct FileRange
 {
@@ -99,75 +101,13 @@ public:
 		return result;
 	}
 
-	template <typename InIter>
-	void FromBytes(InIter begin, InIter end)
-	{
-		file_offset_t offset = 0;
-
-		parts_.clear();
-		ClearActiveCache();
-
-		while(begin != end)
-		{
-			FilePart part;
-			begin = BytesToVal(begin, end, part.first_byte);
-			begin = BytesToVal(begin, end, part.last_byte);
-			begin = BytesToVal(begin, end, part.status);
-			if(part.first_byte != offset || part.last_byte < part.first_byte) 
-				throw std::runtime_error("Bytes range hole");
-			offset = part.last_byte + 1;
-			parts_.insert(part);
-		}
-		UpdateFlags();
-	}
-
-	template <typename OutIter>
-	void ToBytes(OutIter out) const
-	{
-		for(PartList::const_iterator i = parts_.begin(); i != parts_.end(); ++i)
-		{
-			out = ValToBytes(out, i->first_byte); 
-			out = ValToBytes(out, i->last_byte); 
-			out = ValToBytes(out, i->status); 
-		}
-
-	}
-
-	std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
+	void FromStream(std::istream& s);
+	void ToStream(std::ostream& s);
+	//std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
 	file_offset_t FileSize() const;
 
 
 private:
-	template <typename InIter, typename ValueType>
-	InIter BytesToVal(InIter begin, InIter end, ValueType& val)
-	{
-		std::size_t i = 0;
-		val = 0;
-		for(i = 0; i < sizeof(val) && begin != end; ++i, ++begin)
-			val |= ValueType(*begin) << (8 * i);
-
-		if(i < sizeof(val))
-			throw std::runtime_error("Bytes range error");
-
-		return begin;
-	}
-
-	template <typename OutIter, typename ValueType>
-	OutIter ValToBytes(OutIter out, ValueType val) const
-	{
-		assert(sizeof(val) > 0);
-		std::size_t i = sizeof(val);
-		do
-		{
-			--i;
-			*out = char((val >> (i * 8)) & 0xff);
-			++out;
-		}
-		while(i);
-		return out;
-	}
-
-
 	typedef std::queue<FilePart> PartsQueue;
 	void ClearActiveCache();
 	void SetRange(uint64 first, uint64 last, FilePart::StatusType st);

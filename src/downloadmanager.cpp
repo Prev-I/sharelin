@@ -100,7 +100,6 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw DownloadCreateError("Can't create file " + info.path);
 	file.close();
 
-	std::cout << "Here" << std::endl;
 	try { app_.pShareMan->Add(info); }
 	catch (ShareManager::AlreadyExist& )
 	{

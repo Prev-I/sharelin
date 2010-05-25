@@ -408,3 +408,30 @@ void FileMap::SetRange(uint64 first, uint64 last, FilePart::StatusType st)
 	status_ = FilePart::NONE;
 }
 
+void FileMap::FromStream(std::istream& s)
+{
+	file_offset_t offset = 0;
+	FilePart part;
+
+	parts_.clear();
+	ClearActiveCache();
+
+	uint status;
+	while(s >> part.first_byte >> part.last_byte >> status)
+	{
+		part.status = status;
+		if(part.first_byte != offset || part.last_byte < part.first_byte) 
+			throw std::runtime_error("Bytes range hole");
+		offset = part.last_byte + 1;
+		parts_.insert(part);
+	}
+
+	UpdateFlags();
+}
+
+void FileMap::ToStream(std::ostream& s)
+{
+	for(PartList::const_iterator i = parts_.begin(); i != parts_.end(); ++i)
+		s << i->first_byte << " " << i->last_byte << " " << uint(i->status);
+}
+
