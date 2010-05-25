@@ -57,8 +57,8 @@ public:
 	{ 
 		for(std::size_t i = 0; i < hash_size; ++i)
 			if(hash_[i])
-				return true;
-		return false;
+				return false;
+		return true;
 	}
 
 	void Clear() 
