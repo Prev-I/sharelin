@@ -53,6 +53,26 @@ FilePart::StatusType FileMap::Status()
 	return status_;
 }
 
+bool Intersects(file_offset_t offset1, file_offset_t length1, file_offset_t offset2, file_offset_t lengtht2)
+{
+	return !( offset1 + length1 <= offset2 || offset1 >= offset2 + length2 );
+}
+
+FilePart::StatusType FileMap::Status(Range r)
+{
+	FilePart::StatusType s = NONE;
+	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	{
+		if(Intersects(r.Offset(), r.Length(), i->Offset(), i->Length()))
+			s |= i->status;
+		if(Validatable(*i))
+			s_ |= FilePart::VALIDATABLE;
+	}
+
+	return s;
+}
+
+
 bool operator< (const FileRange& r1, const FileRange& r2)
 {
 	return r1.first_byte < r2.first_byte;

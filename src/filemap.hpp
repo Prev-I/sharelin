@@ -46,6 +46,7 @@ struct FilePart: FileRange
 	{
 		return last_byte - first_byte + 1;
 	}
+	uint64 Offset() const { return first_byte; }
 
 	enum {
 		NONE = 0, 
@@ -82,6 +83,7 @@ public:
 	PartList Get(FilePart::StatusType status = 0xFF);
 	uint64 BytesInParts(FilePart::StatusType s);
 	FilePart::StatusType Status();
+	FilePart::StatusType Status(Range r);
 	void Print();
 	bool Complete();
 	bool Validatable();
