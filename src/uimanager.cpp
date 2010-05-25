@@ -167,11 +167,12 @@ void UIManager::OnDL(const UI::Command& cmd, UI::Template& content)
 
 		DownloadPtr pDownload;
 		try { pDownload = app_.pDownloadMan->Create(req); }
-		catch (DownloadCreateError&)
+		catch (DownloadCreateError& err)
 		{
-			content.PutLine("Can't create download");
+			content.PutLine("Can't create download. Reason: " + std::string(err.what()));
 			return; 
 		}
+		
 
 		std::vector<SearchResult> results;
 		p->DumpResults(std::back_inserter(results));

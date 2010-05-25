@@ -25,7 +25,6 @@
 #include <queue>
 #include <stdexcept>
 
-
 struct FileRange
 {
 	uint64 first_byte;
@@ -68,7 +67,8 @@ public:
 	typedef std::set <FilePart> PartList;
 	
 	FileMap();
-	void Init(uint64 size);
+	FileMap(file_offset_t size) { Init(size); }
+	void Init(file_offset_t size);
 	void SetVerificationSize(uint64 sz);
 	
 	void SetValid(uint64 offset, uint64 length, bool valid);
@@ -134,6 +134,7 @@ public:
 	}
 
 	std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
+	file_offset_t FileSize() const;
 
 
 private:
@@ -154,8 +155,15 @@ private:
 	template <typename OutIter, typename ValueType>
 	OutIter ValToBytes(OutIter out, ValueType val) const
 	{
-		for(std::size_t i = sizeof(val) - 1; i >= 0; --i, ++out)
+		assert(sizeof(val) > 0);
+		std::size_t i = sizeof(val);
+		do
+		{
+			--i;
 			*out = char((val >> (i * 8)) & 0xff);
+			++out;
+		}
+		while(i);
 		return out;
 	}
 

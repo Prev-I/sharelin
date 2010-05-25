@@ -39,6 +39,12 @@ boost::intmax_t FileSystem::FileSize(const std::string& path)
 	return fs::file_size(p);
 }
 
+bool FileSystem::IsRegularFile(const std::string& path)
+{
+	fs::path p(path);
+	return fs::is_regular(p);
+}
+
 std::string FileSystem::Extension(const std::string& path)
 {
 	fs::path p(path);

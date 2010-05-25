@@ -53,6 +53,8 @@ public:
 	void OnIdle(DownloaderPtr);
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	void AddSource(const SourceHost& host);
+	void OnFileSize(file_offset_t size);
+	void SaveParams();
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
@@ -60,7 +62,6 @@ private:
 	typedef std::map<GUID, SourceHostEx> SourcesContainer;
 
 	void LoadParams();
-	void SaveParams();
 	void CloseDownloaders();
 	void CancelTasks();
 	std::string InfPath();
@@ -68,7 +69,7 @@ private:
 	Application& app_;
 	StatusType status_;
 	SFInfoPtr pFileInfo_;
-	byte priority_;
+	uint priority_;
 	HashTasksContainer hashTasks_;
 	DownloadersContainer downloaders_;
 	FileMapPtr pFileMap_;

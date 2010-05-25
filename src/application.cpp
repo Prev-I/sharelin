@@ -64,6 +64,7 @@ int Application::Run()
 
 	PrepareFolder(pSettings->general.complete);
 	PrepareFolder(pSettings->general.incomplete);
+	PrepareFolder(pSettings->general.incomplete + "/inf");
 
 	pHubCache->Start(pSettings->general.appHome + "/hubs.dat");
 	pNet->Start();

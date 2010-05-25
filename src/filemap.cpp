@@ -29,6 +29,11 @@ bool FileMap::Complete()
 	return parts_.size() == 1 && (parts_.begin()->status == FilePart::FULL || parts_.begin()->status == FilePart::VALID);
 }
 
+file_offset_t FileMap::FileSize() const
+{
+	return parts_.empty() ? 0 : parts_.rbegin()->last_byte + 1;
+}
+
 bool FileMap::Validatable()
 {
 	return validatable_;

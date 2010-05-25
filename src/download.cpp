@@ -37,8 +37,7 @@ using FileSystem::FileName;
 using FileSystem::FileSize;
 
 Download::Download(Application& app):
-	app_(app),
-	pFileMap_(new FileMap())
+	app_(app)
 {
 }
 
@@ -84,17 +83,30 @@ void Download::Open(const std::string& path)
 		}
 	}
 	
-	if(pFileInfo_->size != fileSize)
-	{
-		verb.fix << "File size mismatch: " << path << " " << fileSize << " " << pFileInfo_->size << " Aborting download" << verb.flush;
-		app_.pShareMan->Remove(pFileInfo_);
-		throw DownloadCreateError("file size mismatch");
-	}
+	OnFileSize(pFileInfo_->size);
 
-	pFileMap_ = FileMapPtr(new FileMap);
-	if(fileSize > 0)
-		pFileMap_->Init(fileSize);
 	LoadParams();
+}
+
+void Download::OnFileSize(file_offset_t size)
+{
+	if(!pFileMap_)
+	{
+		AsyncFile file;
+		try 
+		{ 
+			char empty = 0;
+			file.Open(pFileInfo_->path, AsyncFile::READWRITE); 
+			file.Write(&empty, 1, size - 1);
+		}
+		catch(AsyncFile::Error&)
+		{
+			verb.bas << "Can't resize file: " << pFileInfo_->path << " to " << size << " bytes" << verb.flush;
+			status_ = ERROR;
+			return;
+		}
+		pFileMap_ = FileMapPtr(new FileMap(size));
+	}
 }
 
 void Download::OnTimer()
@@ -123,7 +135,7 @@ void Download::OnIdle(Download::DownloaderPtr p)
 
 std::string Download::InfPath()
 {
-	return app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path);
+	return app_.pSettings->general.incomplete + "/inf/" + FileName(pFileInfo_->path) + ".inf";
 }
 
 void Download::LoadParams()
@@ -152,6 +164,27 @@ void Download::LoadParams()
 			ss >> second;
 			std::vector <char> bytes;
 			Conv::Base32::Decode(second.begin(), second.end(), std::back_inserter(bytes));
+			FileMap fmap;
+			try { fmap.FromBytes(bytes.begin(), bytes.end()); }
+			catch (std::runtime_error&)
+			{
+				verb.bas << "Filemap load error from " << InfPath() << verb.flush;
+				continue;
+			}
+
+			if(!pFileMap_)
+			{
+				verb.bas << "Loaded file map. File is not ready. Fixing." << verb.flush;
+				OnFileSize(fmap.FileSize());
+			}
+
+			if(fmap.FileSize() != pFileMap_->FileSize())
+			{
+				verb.bas << "Size of loaded file map differs from file size. File will be redownloaded." << verb.flush;
+				continue;
+			}
+
+			*pFileMap_ = fmap;
 		}
 	}
 }

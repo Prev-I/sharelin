@@ -31,6 +31,7 @@
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
+using FileSystem::IsRegularFile;
 
 extern Verbose verb;
 
@@ -56,6 +57,64 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 	return false;
 }
 
+DownloadPtr DownloadManager::Create(const DownloadRequest& req)
+{
+	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
+	{
+		SFInfoPtr pInfo = (*i)->GetSFInfo();
+		if(
+			(!req.sha1.Empty() && req.sha1 == pInfo->sha1) ||
+			(!req.ttr.Empty() && req.ttr == pInfo->ttr) ||
+			(!req.md5.Empty() && req.md5 == pInfo->md5) ||
+			(!req.ed2k.Empty() && req.ed2k == pInfo->ed2k) 
+		  )
+		{
+			throw DownloadCreateError("Alredy downloaded");
+		}
+	}
+
+	if(req.sha1.Empty() && req.ttr.Empty() && req.md5.Empty() && req.ed2k.Empty())
+		assert(!"Can't be so");
+
+	std::string name;
+	if(!req.sha1.Empty()) name = "sha1_" + req.sha1.ToString();
+	else if(!req.ttr.Empty()) name = "ttr_" + req.ttr.ToString();
+	else if(!req.md5.Empty()) name = "md5_" + req.md5.ToString();
+	else if(!req.ed2k.Empty()) name = "ed2k_" + req.ed2k.ToString();
+	else throw DownloadCreateError("No hash");
+
+	SharedFileInfo info;
+	info.partial = idgen_.Get();
+	info.name = req.name.empty() ? name : req.name;
+	info.path = app_.pSettings->general.incomplete + "/" + name;
+	info.size = req.size;
+	info.sha1 = req.sha1;
+	info.ttr = req.ttr;
+	info.md5 = req.md5;
+	info.ed2k = req.ed2k;
+	std::cout << req.md5.ToString() << std::endl;
+
+	std::fstream file;
+	file.open(info.path.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);
+	if(!file.good())
+		throw DownloadCreateError("Can't create file " + info.path);
+	file.close();
+
+	std::cout << "Here" << std::endl;
+	try { app_.pShareMan->Add(info); }
+	catch (ShareManager::AlreadyExist& )
+	{
+		throw DownloadCreateError("Can't create file info" + info.path);
+	}
+
+	DownloadPtr pDownload(new Download(app_));
+	pDownload->Open(info.path);
+	downloads_.push_back(pDownload);
+	pDownload->SaveParams();
+
+	return pDownload;
+}
+
 void DownloadManager::Start()
 {
 	verb.bas << "Loading downloads" << verb.flush;
@@ -66,7 +125,8 @@ void DownloadManager::Start()
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
-		DownloadPtr pDownload = DownloadPtr(new Download(app_));
+		if(!IsRegularFile(*i)) continue;
+		DownloadPtr pDownload(new Download(app_));
 		try { pDownload->Open(*i); }
 		catch (DownloadCreateError& )
 		{
