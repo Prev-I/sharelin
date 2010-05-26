@@ -1,5 +1,5 @@
 	set (G2PACKET_SRC
-			g2packet
+			packet
 			packetscontainer
 			packettype
 			payload

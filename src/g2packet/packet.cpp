@@ -17,7 +17,7 @@
 */
 
 #include "assert.h"
-#include "g2packet.hpp"
+#include "packet.hpp"
 #include <iostream>
 #include <stdexcept>
 #include "debug.hpp"

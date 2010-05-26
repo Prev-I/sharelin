@@ -23,12 +23,12 @@
 #include <list>
 #include <map>
 #include <stdexcept>
-#include "packettype.hpp"
 #include <boost/type_traits/is_pod.hpp>
+#include <assert.h>
+#include "packettype.hpp"
 #include "payload.hpp"
 #include "packetscontainer.hpp"
 #include "packetheader.hpp"
-#include <assert.h>
 
 namespace G2
 {
