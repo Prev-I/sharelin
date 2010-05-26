@@ -27,6 +27,7 @@
 #include <vector>
 #include "hashes.hpp"
 #include <boost/shared_ptr.hpp>
+#include "guid.hpp"
 
 namespace G2 {
 	class Packet;

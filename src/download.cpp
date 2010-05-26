@@ -37,7 +37,8 @@ using FileSystem::FileName;
 using FileSystem::FileSize;
 
 Download::Download(Application& app):
-	app_(app)
+	app_(app),
+	pFileMap_(new FileIntegrity::FileMap)
 {
 }
 
@@ -90,7 +91,7 @@ void Download::Open(const std::string& path)
 
 void Download::OnFileSize(file_offset_t size)
 {
-	if(!pFileMap_)
+	if(pFileMap_->Empty())
 	{
 		AsyncFile file;
 		try 
@@ -105,7 +106,7 @@ void Download::OnFileSize(file_offset_t size)
 			status_ = ERROR;
 			return;
 		}
-		pFileMap_ = FileMapPtr(new FileMap(size));
+		pFileMap_->Init(size);
 	}
 }
 
@@ -160,7 +161,7 @@ void Download::LoadParams()
 		}
 		else if(boost::iequals(first, "map"))
 		{
-			FileMap fmap;
+			FileIntegrity::FileMap fmap;
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
@@ -205,7 +206,7 @@ void Download::SaveParams()
 	}
 	f << std::endl;
 
-	if(pFileMap_)
+	if(!pFileMap_->Empty())
 	{
 		f << "map ";
 		pFileMap_->ToStream(f);
@@ -213,7 +214,7 @@ void Download::SaveParams()
 		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;
 		std::stringstream s;
 		pFileMap_->ToStream(s);
-		FileMap fmap;
+		FileIntegrity::FileMap fmap;
 		fmap.FromStream(s);
 		std::stringstream ss;
 		fmap.ToStream(ss);

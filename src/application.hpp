@@ -19,7 +19,7 @@
 #ifndef APPLICATION_HPP
 #define APPLICATION_HPP
 
-#include "commons/ioforward.hpp"
+#include "ioforward.hpp"
 #include <boost/scoped_ptr.hpp>
 
 class G2Net;

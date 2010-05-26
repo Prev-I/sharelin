@@ -20,7 +20,6 @@
 #include "settings.hpp"
 #include "verbose.hpp"
 #include <stdexcept>
-#include "misc.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "env.hpp"

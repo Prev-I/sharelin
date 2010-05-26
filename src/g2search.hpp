@@ -25,9 +25,9 @@
 #include <stdexcept>
 #include <map>
 #include <vector>
-#include "misc/idgen.hpp"
+#include "idgen.hpp"
 #include "ip.hpp"
-#include "misc/period.hpp"
+#include "period.hpp"
 
 class G2Searcher;
 class G2Net;

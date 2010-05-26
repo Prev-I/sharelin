@@ -18,7 +18,6 @@
 
 #include "transceiver.hpp"
 #include "g2packet.hpp"
-#include "misc.hpp"
 #include <iostream>
 #include "g2net.hpp"
 #include "verbose.hpp"

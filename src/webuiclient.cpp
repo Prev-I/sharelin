@@ -21,12 +21,12 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 #include "settings.hpp"
-#include <ui/command.hpp>
+#include "ui/command.hpp"
 #include "verbose.hpp"
 #include "uimanager.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
-#include "misc/time.hpp"
+#include "time.hpp"
 #include "asyncfile.hpp"
 #include "application.hpp"
 

@@ -64,6 +64,7 @@ void Downloader::DetachMe(DetachReason reason)
 
 void Downloader::FetchFile()
 {
+	/*
 	status_ = FETCH_FILE;
 	const file_offset_t maxLength = 256 * 1024; //TODO make it better
 
@@ -82,6 +83,7 @@ void Downloader::FetchFile()
 	{
 		DetachMe(NOPARTS);
 	}
+	*/
 }
 
 void Downloader::OnHeadersSent(const bs::error_code& err)

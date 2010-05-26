@@ -21,7 +21,7 @@
 
 #include "types.hpp"
 #include <vector>
-#include "misc/idgen.hpp"
+#include "idgen.hpp"
 #include "decl/download.hpp"
 
 class Application;

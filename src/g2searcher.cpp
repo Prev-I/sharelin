@@ -133,7 +133,7 @@ bool G2Searcher::AddSearched(IP::Address ip)
 void G2Searcher::BuildQuery(G2::Packet& q2)
 {
 	q2.type = G2::PacketType::Q2;
-	q2.payload.write(guid_.bytes, guid_.bytes + GUID::size);
+	q2.payload.write(guid_.Get(), guid_.Get() + GUID::Size());
 	if(criteria_.min || criteria_.max)
 	{
 		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
@@ -168,7 +168,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 		switch (i->type)
 		{
 			case G2::PacketType::GU: 
-				i->payload.read(senderGuid.bytes, 16); 
+				i->payload.read(senderGuid.Bytes(), 16); 
 				break;
 
 			case G2::PacketType::NA:

@@ -27,6 +27,7 @@
 #include <vector>
 #include <ostream>
 #include "structures.hpp"
+#include "filerange.hpp"
 
 class Application;
 class Download;
@@ -46,7 +47,7 @@ public:
 	
 private:
 	typedef std::vector<char> BytesContainer;
-	typedef std::vector<Range> RangesContainer;
+	typedef std::vector<FileRange> RangesContainer;
 	enum {CONNECT_EXPIRED = 10};
 	enum {BUFFER_SIZE = 100 * 1024};
 
@@ -68,7 +69,7 @@ private:
 	std::time_t timestamp_;
 	StatusType status_;
 	RangesContainer ranges_;
-	Range fileRange_;
+	FileRange fileRange_;
 	std::string tigerUri_;
 };
 

@@ -24,7 +24,6 @@
 #include <fstream>
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
-#include "misc/idgen.hpp"
 #include "application.hpp"
 
 using boost::lexical_cast;

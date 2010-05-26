@@ -23,13 +23,11 @@
 #include "settings.hpp"
 #include "g2node.hpp"
 #include "debug.hpp"
-#include "misc.hpp"
 #include "g2packet.hpp"
 #include "identity.hpp"
 #include "transceiver.hpp"
 #include <boost/bind/apply.hpp>
 #include <iostream>
-#include "misc.hpp"
 #include "application.hpp"
 #include "hubcache.hpp"
 

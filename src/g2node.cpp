@@ -18,7 +18,6 @@
 
 #include "g2node.hpp"
 #include "verbose.hpp"
-#include "misc.hpp"
 #include "g2net.hpp"
 #include "identity.hpp"
 #include <boost/algorithm/string.hpp>
@@ -28,7 +27,7 @@
 #include "identity.hpp"
 #include "staticname.hpp"
 #include <iostream>
-#include "packetheader.hpp"
+#include "g2packet/packetheader.hpp"
 #include "time.hpp"
 #include <assert.h>
 #include "application.hpp"
@@ -286,7 +285,7 @@ void G2Node::HandlePacket()
 				switch(i->type) 
 				{
 					case G2::PacketType::GU:
-						i->payload.read(myInfo_.guid.bytes, 16);
+						i->payload.read(myInfo_.guid.Bytes(), 16);
 						break;
 						//TODO other packets
 				}
@@ -317,7 +316,7 @@ void G2Node::UpdateLNI()
 	i->payload.write_pod<uint32>(self.endpoint.ip.value);
 	i->payload.write_pod<uint16>(self.endpoint.port);
 
-	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.bytes, 16));
+	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.Get(), 16));
 
 	lni.packets.add(G2::Packet(G2::PacketType::V, (char*)&Ident::vid, 4));
 

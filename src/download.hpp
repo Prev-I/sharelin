@@ -26,9 +26,9 @@
 #include "asynctask.hpp"
 #include <boost/shared_ptr.hpp>
 #include <set>
-#include "filemap.hpp"
 #include <map>
 
+namespace FileIntegrity { class FileMap; }
 class Application;
 class AsyncHash;
 class Downloader;
@@ -37,7 +37,7 @@ class Download
 {
 	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
-	typedef boost::shared_ptr<FileMap> FileMapPtr;
+	typedef boost::shared_ptr<FileIntegrity::FileMap> FileMapPtr;
 
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
 	Download(Application& app);

@@ -46,7 +46,7 @@ void G2Search::Start()
 void G2Search::OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol::Type proto)
 {
 	GUID guid;
-	qh2.payload.read(guid.bytes, 16, 1);
+	qh2.payload.read(guid.Bytes(), 16, 1);
 
 	SearchersContainer::iterator i = searchers_.find(guid);
 	if(i != searchers_.end())

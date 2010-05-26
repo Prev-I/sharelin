@@ -22,7 +22,7 @@
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
 
-AsyncHash::AsyncHash(SharedFile file, Hashes::Mask::Type mask, Range range):
+AsyncHash::AsyncHash(SharedFile file, Hashes::Mask::Type mask, FileRange range):
 	file_(file),
 	mask_(mask),
 	range_(range)

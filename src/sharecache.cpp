@@ -26,14 +26,9 @@
 #include "verbose.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
-#include "misc/string.hpp"
 #include "boost/algorithm/string.hpp"
 
-using String::ExtractKeywords;
-using String::ToString;
-
 extern Verbose verb;
-extern Settings settings;
 
 namespace Share
 {

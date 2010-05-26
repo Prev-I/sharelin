@@ -1,5 +1,4 @@
-	add_subdirectory (commons)
-	add_subdirectory (misc)
+	add_subdirectory (common)
 	add_subdirectory (g2packet)
 	add_subdirectory (ui)
 	add_subdirectory (conv)
@@ -7,8 +6,7 @@
 	add_subdirectory (xml)
 	add_subdirectory (decl)
 
-	link_directories (commons)
-	link_directories (misc)
+	link_directories (common)
 	link_directories (g2packet)
 	link_directories ( ${Boost_LIBRARY_DIRS} )
 	link_directories (ui)
@@ -19,6 +17,7 @@
 
 
 	set (SHARELIN_SRC
+			g2packet
 			hubcache
 			settings
 			trinternals
@@ -63,8 +62,7 @@
 	target_link_libraries ( sharelin 
 			ui 
 			conv 
-			commons 
-			misc 
+			common 
 			g2packet 
 			hash 
 			xml 

@@ -22,7 +22,6 @@
 #include "g2net.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
-#include "misc.hpp"
 #include <fstream>
 #include "verbose.hpp"
 #include "url.hpp"

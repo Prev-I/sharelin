@@ -19,72 +19,41 @@
 #include "filemap.hpp"
 #include <iostream>
 
-void FileMap::SetVerificationSize(uint64 sz)
-{
-	versize_ = sz;
-}
+namespace FileIntegrity {
 
-bool FileMap::Complete()
+RangeStatus FileMap::Status() const
 {
-	return parts_.size() == 1 && (parts_.begin()->status == FilePart::FULL || parts_.begin()->status == FilePart::VALID);
-}
-
-file_offset_t FileMap::FileSize() const
-{
-	return parts_.empty() ? 0 : parts_.rbegin()->last_byte + 1;
-}
-
-bool FileMap::Validatable()
-{
-	return validatable_;
-}
-
-FilePart::StatusType FileMap::Status()
-{
-	if(status_ == FilePart::NONE)
+	if(status_ == NONE)
 	{
-		for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-		{
-			status_ |= i->status;
-			if(Validatable(*i))
-				status_ |= FilePart::VALIDATABLE;
-		}
+		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+			status_ |= i->Status();
 	}
 	return status_;
 }
 
-bool Intersects(file_offset_t offset1, file_offset_t length1, file_offset_t offset2, file_offset_t lengtht2)
+RangeStatus FileMap::Status(FileRange r) const
 {
-	return !( offset1 + length1 <= offset2 || offset1 >= offset2 + length2 );
-}
-
-FilePart::StatusType FileMap::Status(Range r)
-{
-	FilePart::StatusType s = NONE;
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-	{
-		if(Intersects(r.Offset(), r.Length(), i->Offset(), i->Length()))
-			s |= i->status;
-		if(Validatable(*i))
-			s_ |= FilePart::VALIDATABLE;
-	}
+	RangeStatus s = NONE;
+	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+		if(r.Intersects(*i))
+			s |= i->Status();
 
 	return s;
 }
 
-
-bool operator< (const FileRange& r1, const FileRange& r2)
+bool FileMap::IsRangeEmpty(FileRange r) const
 {
-	return r1.first_byte < r2.first_byte;
+	const RangeStatus s = Status(r);
+	return s == EMPTY || s == INVALID || s == (EMPTY | INVALID);
 }
 
 FileMap::FileMap()
 {
 	versize_ = 0;
-	status_ = FilePart::NONE;
-	validatable_ = false;
+	status_ = NONE;
 }
 
+/*
 bool FileMap::Validatable(const FilePart& part)
 {
 	uint64 firstByte = part.first_byte;
@@ -98,221 +67,78 @@ bool FileMap::Validatable(const FilePart& part)
 	else
 		return false;
 }
+*/
 
-bool FileMap::GetForValidation(uint64& offset, uint64& length)
+FileRange FileMap::GetForValidation()
 {
-	if(versize_ == 0)
-		return false;
+	FileRange range;
+	if(versize_ == 0) return FileRange();
+	if(ranges_.empty()) return FileRange();
 	
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-		if(i->status == FilePart::FULL && i->Length() >= versize_)
+	for(RangesContainer::iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+		if(i->Status() == FULL && i->Length() >= versize_)
 		{	
-			offset = i->first_byte - i->first_byte % versize_;
-			length = versize_;
-			if(offset < i->first_byte) 
-				offset += versize_;
-			if(offset + versize_ - 1 <= i->last_byte) 
-				return true;
+			range.Offset(i->First() - i->First() % versize_);
+			range.Length(versize_);
+			if(range.Offset() < i->Offset()) 
+				range.Offset(range.Offset() + versize_);
+			if(range.Offset() + versize_ - 1 <= i->Last()) 
+				return range;
 			//if(result)
 				//std::cout << "give: " << offset << "-" << offset + length - 1 << std::endl;
 			//else
 				//std::cout << "nothing";
 		}
-	FilePart last_part = *parts_.rbegin();
-	if(last_part.status == FilePart::FULL && last_part.Length() < versize_)
-	{
-		offset = last_part.first_byte;
-		length = last_part.Length();
-		return true;
-	}
+	FileRangeEx lastRange = *ranges_.rbegin();
+	if(lastRange.Status() == FULL && lastRange.Length() < versize_)
+		return FileRange(lastRange);
+
 	//std::cout << "nothing";
-	validatable_ = false;
-	return false;
+	return FileRange();
 }
 
-uint64 FileMap::BytesInParts(FilePart::StatusType s)
+file_offset_t FileMap::CountBytes(RangeStatus s) const
 {
-	uint64 count = 0;
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-		if(i->status & s)
+	file_offset_t count = 0;
+	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+		if(i->Status() & s)
 			count += i->Length();
 	return count;
 }
 
-FileMap::PartList FileMap::Get(FilePart::StatusType status)
+void FileMap::Print() const
 {
-	PartList ps;
-	//ps.reserve(parts_.size());
-	
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-		if(i->status & status)
-			ps.insert(*i);
-	
-	return ps;
-}
-
-void FileMap::UpdateFlags()
-{
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-		UpdateFlags(*i);
-}
-
-void FileMap::UpdateFlags(const FilePart& part)
-{
-	if(part.status == FilePart::INVALID || part.status == FilePart::EMPTY)
-		needSources_ = true;
-	else if(part.status == FilePart::FULL)
-		validatable_ = Validatable(part);
-}	
-
-void FileMap::SetValid(uint64 offset, uint64 length, bool valid)
-{
-	SetRange(offset, offset + length - 1, valid ? FilePart::VALID : FilePart::INVALID);
-	UpdateFlags();
-}
-
-FilePart::StatusType FileMap::RangeInfo(uint64 fb, uint64 lb)
-{
-	FilePart::StatusType st = 0;
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		if(fb >= i->first_byte && fb <= i->last_byte || lb >= i->first_byte && lb <= i->last_byte || fb <= i->first_byte && lb >= i->last_byte)
+		std::cout << "   " << i->First() << "-" << i->Last() << ":";
+		switch(i->Status())
 		{
-			st |= i->status;
-//			std::cout << offset << "-" << rb << " overlaps " << i->first_byte << "-" << i->last_byte << std::endl;
-//			assert(!"Can't be so"); 
-		}
-	}
-	return st;
-}
-
-void FileMap::SetPresent(uint64 offset, uint64 length, bool present)
-{
-	if(!present)
-	{
-		assert(RangeInfo(offset, offset + length - 1) == FilePart::ACTIVE);
-		activeCache_.push(FilePart(offset, offset + length - 1, FilePart::ACTIVE));
-	}
-	else 
-		SetRange(offset, offset + length - 1, present ? FilePart::FULL : FilePart::EMPTY);
-}
-
-void FileMap::ClearActiveCache()
-{
-	while(!activeCache_.empty())
-	{
-		const FilePart pr = activeCache_.front();
-		SetRange(pr.first_byte, pr.last_byte, FilePart::EMPTY);
-		activeCache_.pop();
-	}
-}
-
-void FileMap::Print()
-{
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-	{
-		std::cout << "   " << i->first_byte << "-" << i->last_byte << ":";
-		switch(i->status)
-		{
-			case FilePart::NONE: std::cout << "N"; break;
-			case FilePart::VALID: std::cout << "V"; break;
-			case FilePart::INVALID: std::cout << "I"; break;
-			case FilePart::ACTIVE: std::cout << "A"; break;
-			case FilePart::EMPTY: std::cout << "E"; break;
-			case FilePart::FULL: std::cout << "F"; break;
+			case NONE: std::cout << "N"; break;
+			case VALID: std::cout << "V"; break;
+			case INVALID: std::cout << "I"; break;
+			case ACTIVE: std::cout << "A"; break;
+			case EMPTY: std::cout << "E"; break;
+			case FULL: std::cout << "F"; break;
 		}
 	}
 	std::cout << std::endl;
 }
 
-bool FileMap::AllowEmptyPart(uint64 offset, uint64 length)
-{
-	ClearActiveCache();
-	//std::cout << "AllowEmptyPart: " << offset << "-" << offset + length - 1 << std::endl;
-	//Show(parts_);
-	FileRange range(offset, offset + length - 1);
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-	{
-		if((i->status == FilePart::EMPTY || i -> status == FilePart::INVALID) 
-				  && range.first_byte >= i->first_byte
-				  && range.last_byte <= i->last_byte)
-		{
-			//std::cout << "ok" << std::endl;
-			//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
-			//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-			SetRange(range.first_byte, range.last_byte, FilePart::ACTIVE);
-			return true;
-		}  
-	}
-	//std::cout << "nothing" << std::endl;
-	return false;
-	
-}
-
-bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, const FileRangeList& ranges)
-{
-	if(ranges.empty())
-		return GetEmptyPart(offset, length, max_length);
-	
-	ClearActiveCache();
-	//std::cout << "GetEmptyPart(ranges): ";
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
-	{
-		if(i->status == FilePart::EMPTY || i->status == FilePart::INVALID)
-		{
-			for(FileRangeList::const_iterator irange = ranges.begin(); irange != ranges.end(); ++irange)
-			{
-				if( (irange->first_byte < i->first_byte && irange->last_byte >= i->first_byte)
-								|| (irange->first_byte <= i->last_byte && irange->last_byte > i->last_byte)
-								|| (irange->first_byte >= i->first_byte && irange->last_byte <= i->last_byte) )
-				{
-					//std::cout << "FileMap: ir: " << irange->first_byte << "-" << irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
-					offset = std::max(irange->first_byte, i->first_byte);
-					assert(std::min(irange->last_byte, i->last_byte) >= offset);
-					length = std::min(irange->last_byte, i->last_byte) - offset + 1;
-					length = std::min(max_length, length);
-					length = std::min(max_length - offset % max_length, length);
-					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
-					//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
-					//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-					SetRange(offset, offset + length - 1, FilePart::ACTIVE);
-					return true;
-				}
-			}
-		}
-	}
-	//std::cout << "nothing" << std::endl;
-	return false;
-}
-
-bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
+FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 {
 	//std::cout << "GetEmptyPart: " << std::endl;
 	//Show(parts_);
 	assert(max_length);
+	FileRange range;
 	
-	if(!activeCache_.empty())
-	{
-		FilePart pr = activeCache_.front();
-		if(pr.Length() <= max_length)
-		{
-			offset = pr.first_byte;
-			length = pr.Length();	
-			activeCache_.pop();
-			return true;
-		}
-		else
-			ClearActiveCache();	
-	}
-
-	std::vector<FilePart> empty_parts;
+	std::vector<FileRangeEx> empty_parts;
 	//empty_parts.reserve(parts_.size());
 	
-	for(PartList::iterator i = parts_.begin(); i != parts_.end(); ++i)
+	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		if(i->status == FilePart::EMPTY || i->status == FilePart::INVALID) 
+		if(i->Status() == EMPTY || i->Status() == INVALID) 
 		{
-			if(versize_ && (i->first_byte % versize_ || (i->last_byte + 1) % versize_))
+			if(versize_ && (i->First() % versize_ || (i->Last() + 1) % versize_))
 			{
 				empty_parts.clear();
 				empty_parts.push_back(*i);
@@ -325,133 +151,114 @@ bool FileMap::GetEmptyPart(uint64& offset, uint64& length, uint64 max_length)
 	
 	if(empty_parts.empty()) 
 	{
-		//std::cout << "no empty parts" << std::endl;
-		needSources_ = false;
-		return false;
+		std::cout << "no empty parts" << std::endl;
+		return FileRange();
 	}
 	
-	FilePart part = empty_parts[rand() % empty_parts.size()];
+	FileRange r(empty_parts[rand() % empty_parts.size()]);
 	
 	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
-	if(versize_ && part.first_byte & versize_)
+	if(versize_ && r.First() & versize_)
+		range = r;
+	else if(versize_ && (r.Last() + 1) % versize_)
 	{
-		offset = part.first_byte;
-		length = part.Length();
+		range.Offset(std::max(r.First(), r.Last() - r.Last() & versize_));
+		range.Length(r.Last() - range.Offset() + 1);
 	}
-	else if(versize_ && (part.last_byte + 1) % versize_)
+	else if(versize_ && r.Length() > versize_)
 	{
-		offset = std::max(part.first_byte, part.last_byte - part.last_byte % versize_);
-		length = part.last_byte - offset + 1;
-	}
-	else if(versize_ && part.Length() > versize_)
-	{
-		offset = part.first_byte + versize_ * (rand() % (part.Length() / versize_));
-		length = part.last_byte - offset + 1;	
+		range.Offset(r.First() + versize_ * (rand() % (r.Length() / versize_)));
+		range.Length(r.Last() - range.Offset() + 1);	
 	}
 	else
-	{
-		offset = part.first_byte;
-		length = part.Length();
-	}
+		range = r;
 	
-	length = std::min(length, max_length);
-	length = std::min(max_length - offset % max_length, length);
+	range.Length(std::min(range.Length(), max_length));
+	range.Length(std::min(max_length - range.Offset() & max_length, range.Length()));
+	return range;
 	//std::cout << "  giving: " << offset << "-" << offset + length - 1 << std::endl;
 	//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
 	//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-	SetRange(offset, offset + length - 1, FilePart::ACTIVE);
+	//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
 	
-	return true;
+	//return true;
 }
 
-void FileMap::Init(uint64 size)
+void FileMap::Init(file_offset_t size)
 {
-	parts_.insert(FilePart(0, size - 1, FilePart::EMPTY));
-	validatable_ = false;
-	needSources_ = true;
+	ranges_.insert(FileRangeEx(FileRange(0, size), EMPTY));
 }
 
-bool FileMap::NeedSources()
+FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
 {
-	return needSources_;
-}
-
-FileMap::PartList::iterator FileMap::FindRange(uint64 offset)
-{
-	FilePart p;
-	p.first_byte = offset;
-	PartList::iterator i = std::lower_bound(parts_.begin(), parts_.end(), p);  
-	if(i == parts_.end() || i->first_byte > offset)
+	FileRangeEx p;
+	p.Offset(offset);
+	RangesContainer::iterator i = std::lower_bound(ranges_.begin(), ranges_.end(), p);  
+	if(i == ranges_.end() || i->Offset() > offset)
 		--i;
 	return i;
 }
 
-void FileMap::SetRange(uint64 first, uint64 last, FilePart::StatusType st)
+void FileMap::ModifyRange(FileRange range, RangeStatus st)
 {
-	PartList::iterator it_first = FindRange(first);
-	PartList::iterator it_last = FindRange(last);	
-	FilePart first_part = *it_first;
-	FilePart last_part = *it_last;
+	RangesContainer::iterator it_first = FindRange(range.First());
+	RangesContainer::iterator it_last = FindRange(range.Last());	
+	FileRangeEx first_part = *it_first;
+	FileRangeEx last_part = *it_last;
 
-	parts_.erase(it_first, ++it_last);
+	ranges_.erase(it_first, ++it_last);
 	
-	if(first > first_part.first_byte)
-		parts_.insert(FilePart(first_part.first_byte, first - 1, first_part.status));
-	if(last < last_part.last_byte)
-		parts_.insert(FilePart(last + 1, last_part.last_byte, last_part.status));
+	if(range.Offset() > first_part.Offset())
+		ranges_.insert(FileRangeEx(first_part.Offset(), range.Offset() - first_part.Offset(), first_part.Status()));
+	if(range.Last() < last_part.Last())
+		ranges_.insert(FileRangeEx(range.Last() + 1, last_part.Last()- range.Last(), last_part.Status()));
 	
-	it_first = parts_.insert(FilePart(first, last, st)).first; 
+	it_first = ranges_.insert(FileRangeEx(range, st)).first; 
 
-	if(it_first != parts_.begin())
+	if(it_first != ranges_.begin())
 		--it_first;
 
-	size_t affected_ranges = 3;
-	for(PartList::iterator i = it_first; affected_ranges && i != parts_.end(); --affected_ranges)
+	std::size_t affected_ranges = 3;
+	for(RangesContainer::iterator i = it_first; affected_ranges && i != ranges_.end(); --affected_ranges)
 	{
-		UpdateFlags(*i);
-
-		PartList::iterator next = i;
+		RangesContainer::iterator next = i;
 		++next;
-		if(next != parts_.end() && i->last_byte == next->first_byte - 1 && i->status == next->status)
+		if(next != ranges_.end() && i->Last() == next->First() - 1 && i->Status() == next->Status())
 		{
-			FilePart part = *i;
-			part.last_byte = next->last_byte;
-			parts_.erase(i, ++next);
-			std::pair<PartList::iterator, bool> result = parts_.insert(part);
+			FileRangeEx part = *i;
+			part.Last(next->Last());
+			ranges_.erase(i, ++next);
+			std::pair<RangesContainer::iterator, bool> result = ranges_.insert(part);
 			assert(result.second);
 			i = result.first;
 		}
 		else
 			++i;
 	}
-
-	status_ = FilePart::NONE;
 }
 
 void FileMap::FromStream(std::istream& s)
 {
+	ranges_.clear();
+
 	file_offset_t offset = 0;
-	FilePart part;
-
-	parts_.clear();
-	ClearActiveCache();
-
+	file_offset_t first, last;
 	uint status;
-	while(s >> part.first_byte >> part.last_byte >> status)
+
+	while(s >> first >> last >> status)
 	{
-		part.status = status;
-		if(part.first_byte != offset || part.last_byte < part.first_byte) 
+		if(first != offset || last < first) 
 			throw std::runtime_error("Bytes range hole");
-		offset = part.last_byte + 1;
-		parts_.insert(part);
+		ranges_.insert(FileRangeEx(first, last - first + 1, status));
+		offset = last + 1;
 	}
-
-	UpdateFlags();
 }
 
-void FileMap::ToStream(std::ostream& s)
+void FileMap::ToStream(std::ostream& s) const
 {
-	for(PartList::const_iterator i = parts_.begin(); i != parts_.end(); ++i)
-		s << i->first_byte << " " << i->last_byte << " " << uint(i->status);
+	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+		s << i->First() << " " << i->Last() << " " << uint(i->Status());
 }
+
+} //namespace FileIntegrity
 

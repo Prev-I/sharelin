@@ -23,12 +23,13 @@
 #include "hashes.hpp"
 #include "types.hpp"
 #include "sharedfile.hpp"
+#include "filerange.hpp"
 
 class AsyncHash: public AsyncTask
 {
 public:
 	enum StatusType {GOOD, FILE_ERROR};
-	AsyncHash(SharedFile file, Hashes::Mask::Type mask, Range range);
+	AsyncHash(SharedFile file, Hashes::Mask::Type mask, FileRange range);
 	virtual void Run();
 	Hashes::SHA1 GetSHA1() const { return sha1_; }
 	Hashes::TTR GetTTR() const { return ttr_; }
@@ -40,7 +41,7 @@ public:
 private:
 	SharedFile file_;
 	Hashes::Mask::Type mask_;
-	Range range_;
+	FileRange range_;
 	Hashes::SHA1 sha1_;
 	Hashes::TTR ttr_;
 	Hashes::MD5 md5_;

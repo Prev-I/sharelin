@@ -20,7 +20,6 @@
 #include "hubcache.hpp"
 #include <stdexcept>
 #include <string>
-#include "misc.hpp"
 #include <sstream>
 #include "verbose.hpp"
 

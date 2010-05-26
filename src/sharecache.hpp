@@ -29,7 +29,7 @@
 #include <map>
 #include <vector>
 #include "types.hpp"
-#include "misc/idgen.hpp"
+#include "idgen.hpp"
 
 //using boost::multi_index_container;
 //using namespace boost::multi_index;

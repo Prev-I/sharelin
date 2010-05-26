@@ -24,7 +24,7 @@
 #include "types.hpp"
 #include "structures.hpp"
 #include "ip.hpp"
-#include "misc/period.hpp"
+#include "period.hpp"
 #include <stdexcept>
 
 class HubCache 

@@ -26,108 +26,118 @@
 #include <stdexcept>
 #include <istream>
 #include <ostream>
+#include "filerange.hpp"
 
-struct FileRange
-{
-	uint64 first_byte;
-	uint64 last_byte;
-	FileRange(): first_byte(0), last_byte(0) {}
-	FileRange(uint64 fb, uint64 lb): first_byte(fb), last_byte(lb) {}
-	FileRange(const Range& r): first_byte(r.FirstByte()), last_byte(r.LastByte()) {}
+namespace FileIntegrity {
+
+typedef unsigned char RangeStatus;
+
+enum {
+	NONE = 0, 
+	VALID = 1, 
+	INVALID = 1 << 1, 
+	ACTIVE = 1 << 2, 
+	EMPTY = 1 << 3,
+	FULL = 1 << 4,
+	VALIDATABLE = 1 << 5
 };
 
-struct FilePart: FileRange
+class FileRangeEx: public FileRange
 {
-	typedef unsigned char StatusType;
+public:
+	FileRangeEx(const FileRange& r, RangeStatus s = NONE): FileRange(r), status_(s) {}
+	FileRangeEx(file_offset_t offset, file_offset_t length, RangeStatus s = NONE): FileRange(offset, length), status_(s) {}
+	FileRangeEx(): status_(NONE) {}
+	RangeStatus Status() const { return status_; };
+	void Status(RangeStatus s) { status_ = s; }
 
-	FilePart(uint64 fb, uint64 lb, StatusType st): FileRange(fb, lb), status(st) {} 
-	FilePart(): status(EMPTY) {}
-	uint64 Length() const
-	{
-		return last_byte - first_byte + 1;
-	}
-	uint64 Offset() const { return first_byte; }
-
-	enum {
-		NONE = 0, 
-		VALID = 1, 
-		INVALID = 1 << 1, 
-		ACTIVE = 1 << 2, 
-		EMPTY = 1 << 3,
-		FULL = 1 << 4,
-		VALIDATABLE = 1 << 5
-	};
-
-	StatusType status;
+protected:
+	RangeStatus status_;
 };
-
-
-typedef std::vector<FileRange> FileRangeList;
 
 class FileMap
 {
 public:
-	typedef std::set <FilePart> PartList;
-	
 	FileMap();
 	FileMap(file_offset_t size) { Init(size); }
 	void Init(file_offset_t size);
-	void SetVerificationSize(uint64 sz);
+	void SetVerificationSize(file_offset_t size) { versize_ = size; }
 	
-	void SetValid(uint64 offset, uint64 length, bool valid);
-	void SetPresent(uint64 offset, uint64 length, bool present);
-	bool GetEmptyPart(uint64& offset, uint64& length, uint64 max_length);
-	bool GetEmptyPart(uint64& offset, uint64& length, uint64 max_length, const FileRangeList& ranges);
-	bool AllowEmptyPart(uint64 offset, uint64 length);
-	bool GetForValidation(uint64& offset, uint64& length);
-	PartList Get(FilePart::StatusType status = 0xFF);
-	uint64 BytesInParts(FilePart::StatusType s);
-	FilePart::StatusType Status();
-	FilePart::StatusType Status(Range r);
-	void Print();
-	bool Complete();
-	bool Validatable();
-	bool NeedSources();
+	void SetValid(FileRange r) { ModifyRange(r, VALID); }
+	void SetFull(FileRange r) { ModifyRange(r, FULL); }
+	void SetInvalid(FileRange r) { ModifyRange(r, INVALID); }
+	void SetActive(FileRange r) { ModifyRange(r, ACTIVE); }
+	void SetEmpty(FileRange r) { ModifyRange(r, EMPTY); }
 
-	//temporary adapter
-	template <typename T>
-	bool GetEmptyPart(Range& range, file_offset_t maxLength, T avBegin, T avEnd)
+	bool IsRangeEmpty(FileRange) const;
+	bool Empty() const { return ranges_.empty(); }
+	FileRange GetEmptyRange(file_offset_t max = 128 * 1024) const;
+	FileRange GetForValidation();
+
+	template <typename AvailIter>
+	FileRange GetEmptyRange(AvailIter avBegin, AvailIter avEnd, file_offset_t max = 128 * 1024) const
 	{
-		FileRangeList lst;
-		for(T i = avBegin; i != avEnd; ++i)
-			lst.push_back(FileRange(range));
-		file_offset_t offset;
-		file_offset_t length;
-		bool result = GetEmptyPart(offset, length, maxLength, lst);
-		range.Set(offset, length);
-		return result;
+		if(avBegin == avEnd) return GetEmptyRange(max);
+		
+		FileRange range;
+
+		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+		{
+			if(i->Status() != EMPTY && i->Status() != INVALID) continue;
+
+			for(AvailIter avit = avBegin; avit != avEnd; ++avit)
+			{
+				if(avit->Intersects(*i)) 
+				{
+					//std::cout << "FileMap: ir: " << irange->first_byte << "-" << irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
+					range.Offset(std::max(avit->Offset(), i->Offset()));
+					assert(std::min(avit->First(), i->First()) >= range.Offset());
+					range.Last(std::min(avit->Last(), i->Last));
+					range.Length(std::min(max, range.Length()));
+					range.Length(std::min(max - range.Offset() % max, range.Length()));
+					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
+					//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
+					//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
+					//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
+					return range;
+				}
+			}
+		}
+		return FileRange();
 	}
 
+	template <typename Iter>
+	void Dump(Iter iout, RangeStatus s = 0xFF) const
+	{
+		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+			if(i->Status() & s)
+				*iout++ = *i;
+	}
+
+	RangeStatus Status() const;
+	RangeStatus Status(FileRange r) const;
+
+	file_offset_t CountBytes(RangeStatus s = 0xFF) const;
+	void Print() const;
+
 	void FromStream(std::istream& s);
-	void ToStream(std::ostream& s);
+	void ToStream(std::ostream& s) const;
 	//std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
-	file_offset_t FileSize() const;
+	file_offset_t FileSize() const { return ranges_.empty() ? 0 : ranges_.rbegin()->Last() + 1; }
 
 
 private:
-	typedef std::queue<FilePart> PartsQueue;
-	void ClearActiveCache();
-	void SetRange(uint64 first, uint64 last, FilePart::StatusType st);
-	FilePart::StatusType RangeInfo(uint64 fb, uint64 lb);
-	PartList::iterator FindRange(uint64 offset);
-	bool Validatable(const FilePart& part);
-	void UpdateFlags();
-	void UpdateFlags(const FilePart& part);
+	typedef std::set <FileRangeEx> RangesContainer;
 
-	PartsQueue activeCache_;
-	PartList parts_;
-	uint64 versize_;
-	FilePart::StatusType status_;	
-	bool validatable_;
-	bool needSources_;
+	void ModifyRange(FileRange r, RangeStatus s);
+
+	mutable RangeStatus status_;
+	RangesContainer::iterator FindRange(file_offset_t offset);
+	RangesContainer ranges_;
+	file_offset_t versize_;
 };
 
-bool operator< (const FileRange& r1, const FileRange& r2);
+} //namespace FileIntegrity
 
 #endif //FILEMAP_HPP
 
