@@ -123,7 +123,10 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		case UI::Tag::dl:
 		{
 			page.Load(Tpl("status"));
-			OnDL(cmd, content);
+			if(cmd.HasValue(UI::Tag::srch) && cmd.HasValue(UI::Tag::id))
+				CreateDownload(cmd, content);
+			else 
+				ShowDownloads(cmd, content);
 			break;
 		}
 	}
@@ -132,65 +135,154 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 	page.Format(result);
 }
 
-void UIManager::OnDL(const UI::Command& cmd, UI::Template& content)
+void UIManager::ShowDownloads(const UI::Command& cmd, UI::Template& content)
 {
-	if(cmd.HasValue(UI::Tag::srch) && cmd.HasValue(UI::Tag::id))
+	content.Load(Tpl("downloads"));
+	//Template tpl_dlr("downloaders.tpl");
+
+	std::vector<DownloadPtr> dls;
+	app_.pDownloadMan->Dump(std::back_inserter(dls));
+
+	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::dl];
+	//UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
+	/*
+	
+	ui::IDList ids = ui::GetOrderedDownloadsIDs(prefSort.Get(wui::activeDownloads));
+	tpl.Add("total_downloads", ids.size());
+	tpl.Add("expanded", settings.webui.expanded_downloads);
+	for(uint i = 0; i < ids.size(); i++) 
 	{
-		SearcherPtr p;
-		ID id;
-		try
-		{
-			p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::srch));
-			id = cmd.Get<ID>(UI::Tag::id);
-		}
-		catch(G2Search::Error&)
-		{
-			content.PutLine("Bad search");
-			return;
-		}
-
-		SearchResult r;
-		try { r = p->GetResult(id); }
-		catch (std::runtime_error&)
-		{
-			content.PutLine("Bad result");
-			return;
-		}
-
-		DownloadRequest req;
-		req.sha1 = r.hit.sha1;
-		req.ttr = r.hit.ttr;
-		req.md5 = r.hit.md5;
-		req.ed2k = r.hit.ed2k;
-		req.size = r.hit.size;
-		req.name = r.hit.dn;
-
-		DownloadPtr pDownload;
-		try { pDownload = app_.pDownloadMan->Create(req); }
-		catch (DownloadCreateError& err)
-		{
-			content.PutLine("Can't create download. Reason: " + std::string(err.what()));
-			return; 
-		}
+		DownloadInfo inf;
+		if(!download_manager.GetDownloadInfo(ids[i], inf))
+			continue;
 		
-
-		std::vector<SearchResult> results;
-		p->DumpResults(std::back_inserter(results));
-		for(std::size_t i = 0; i < results.size(); ++i)
+		tpl.Add("download_name", AdaptString(inf.file_name));
+		tpl.Add("download_size", ui::HumanReadable(inf.file_size));
+		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
+		tpl.Add("sources", inf.total_sources);
+		tpl.Add("active_sources", inf.downloaders.size());
+		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
+		tpl.Add("download_id", ids[i]);
+		tpl.Add("priority", int(inf.priority));
+		tpl.Add("dl_paused", inf.status == Download::PAUSED);
+		tpl.Add("expanded_download", prefGeneral.Get(wui::showDownloaders));
+		switch(inf.status)
 		{
-			const QueryHit& tmp = results[i].hit;
-			if(
-				(!tmp.sha1.Empty() && tmp.sha1 == req.sha1) || 
-				(!tmp.ttr.Empty() && tmp.ttr == req.ttr) || 
-				(!tmp.md5.Empty() && tmp.md5 == req.md5) || 
-				(!tmp.ed2k.Empty() && tmp.ed2k == req.ed2k)
-			  )
-			{
-				pDownload->AddSource(results[i].source);
+			case Download::TRANSFER: tpl.Add("status", "transfer"); break;
+			case Download::HASH: tpl.Add("status", "hash"); break;
+			case Download::MOVE: tpl.Add("status", "move"); break;
+			case Download::DONE: tpl.Add("status", "done"); break;
+			case Download::PAUSED: tpl.Add("status", "paused"); break;
+			case Download::QUEUED: tpl.Add("status", "queued"); break;
+			case Download::STOPPED: tpl.Add("status", "stopped"); break;
+			case Download::ERROR: tpl.Add("status", "error"); break;
+			case Download::CANCELED: tpl.Add("status", "canceled"); break;
+		} 
+		
+		tpl_dlr.ClearValues();
+		if(ToLower(prefGeneral.Get(wui::showDownloaders)) == "yes") {
+			std::vector<DownloaderInfo>::iterator idlr;
+			for(idlr = inf.downloaders.begin(); idlr != inf.downloaders.end(); idlr++) {
+				tpl_dlr.Add("address", AddrToStr(idlr->address));
+				tpl_dlr.Add("pushed", idlr->pushed);
+			
+				switch (idlr->status) {
+					case Downloader::INIT: tpl_dlr.Add("status", "init"); break;
+					case Downloader::IDLE: tpl_dlr.Add("status", "idle"); break;
+					case Downloader::CONNECT: tpl_dlr.Add("status", "connect"); break;
+					case Downloader::TRANSFER: tpl_dlr.Add("status", idlr->task == Downloader::FILE ? "file" : "tiger"); break;
+					case Downloader::REPLY: tpl_dlr.Add("status", "reply"); break;
+					case Downloader::QUEUED: tpl_dlr.Add("status", "queued"); break;
+					case Downloader::CLOSED: tpl_dlr.Add("status", "closed"); break;
+				};
+				
+				tpl_dlr.Add("left", ui::RankedNumber(idlr->offset, "&nbsp;"));
+				tpl_dlr.Add("right", ui::RankedNumber(idlr->offset + idlr->length - 1, "&nbsp;"));
+				tpl_dlr.Add("length", ui::RankedNumber(idlr->length, "&nbsp;"));
+				tpl_dlr.Add("total", ui::HumanReadable(idlr->received_total));
+				tpl_dlr.Add("qnum", idlr->queue_pos);
+				tpl_dlr.Add("qsize", idlr->queue_total);
+				tpl_dlr.Add("rate", ui::HumanReadable(idlr->avr_in));
 			}
+			tpl.Add("downloaders", tpl_dlr);
 		}
+		else tpl.Add("downloaders", "");
 
 	}
+	
+	Statistics::DownloadedFilesType recently = statisticsManager.GetStatistics().recentlyDownloaded;
+	for(Statistics::DownloadedFilesType::iterator i = recently.begin(); i != recently.end(); i++) 
+	{
+		tpl.Add("recently_name", i->first);
+		tpl.Add("recently_type", FileType(i->first));
+		
+		int fd = open((settings.general.complete_folder + "/" + i->first).c_str(), O_RDONLY);
+		if(fd >= 0) {
+			tpl.Add("recently_size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
+			close(fd);
+		} else tpl.Add("recently_size", "");
+	}
+
+	return tpl.Get();
+	*/
+}
+
+void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
+{
+	SearcherPtr p;
+	ID id;
+	try
+	{
+		p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::srch));
+	id = cmd.Get<ID>(UI::Tag::id);
+	}
+	catch(G2Search::Error&)
+	{
+		content.PutLine("Bad search");
+		return;
+	}
+
+	SearchResult r;
+	try { r = p->GetResult(id); }
+	catch (std::runtime_error&)
+	{
+		content.PutLine("Bad result");
+		return;
+	}
+
+	DownloadRequest req;
+	req.sha1 = r.hit.sha1;
+	req.ttr = r.hit.ttr;
+	req.md5 = r.hit.md5;
+	req.ed2k = r.hit.ed2k;
+	req.size = r.hit.size;
+	req.name = r.hit.dn;
+
+	DownloadPtr pDownload;
+	try { pDownload = app_.pDownloadMan->Create(req); }
+	catch (DownloadCreateError& err)
+	{
+		content.PutLine("Can't create download. Reason: " + std::string(err.what()));
+		return; 
+	}
+	
+
+	std::vector<SearchResult> results;
+	p->DumpResults(std::back_inserter(results));
+	for(std::size_t i = 0; i < results.size(); ++i)
+	{
+		const QueryHit& tmp = results[i].hit;
+		if(
+			(!tmp.sha1.Empty() && tmp.sha1 == req.sha1) || 
+			(!tmp.ttr.Empty() && tmp.ttr == req.ttr) || 
+			(!tmp.md5.Empty() && tmp.md5 == req.md5) || 
+			(!tmp.ed2k.Empty() && tmp.ed2k == req.ed2k)
+		  )
+		{
+			pDownload->AddSource(results[i].source);
+		}
+	}
+
 }
 
 void UIManager::DoHome(UI::Template& content)

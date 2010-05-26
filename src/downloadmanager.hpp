@@ -36,6 +36,12 @@ public:
 	void OnTimer();
 	void Start();
 
+	template <typename T>
+	void Dump(T out)
+	{
+		std::copy(downloads_.begin(), downloads_.end(), out);
+	}
+
 	/*
 	bool GetDownloadInfo(ID id, DownloadInfo& info);
 	uint CreateDownload(DownloadRequest rq);

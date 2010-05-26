@@ -43,7 +43,8 @@ private:
 	void DoSearch(UI::Template& content);
 	void DoSearchResults(ID id, UI::Template& content);
 	void OnSRCH(const UI::Command&, UI::Template&);
-	void OnDL(const UI::Command&, UI::Template&);
+	void CreateDownload(const UI::Command&, UI::Template&);
+	void ShowDownloads(const UI::Command&, UI::Template&);
 	Application& app_;
 	std::string root_;
 };	
