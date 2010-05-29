@@ -31,7 +31,7 @@
 	<b>Neighbors</b>
 	<div style = "margin-left:15;">
 	<table cellspacing = 0 cellpadding = 3 border = 0>
-#fancy dark
+#fancycolor #fafafa #dfdfdf
 #foreach
 	<tr bgcolor = "$FANCY">
 	<td>$num</td>

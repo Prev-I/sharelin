@@ -27,10 +27,10 @@
 		
 		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
-#fancy dark	
+#fancycolor #fafafa #dfdfdf	
 #foreach
 	<tr bgcolor = "$FANCY">
-		<td><img src="/webui/default/img/ext-$type.png"></td>
+		<td><img src="/img/ext-$type.png"></td>
 		<td>$name</td>
 		<td width=10></td>
 		

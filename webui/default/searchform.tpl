@@ -35,8 +35,8 @@
 				<option value="any">any</option>
 				<option value="video">video</option>
 				<option value="audio">audio</option>
-				<option value="picture">image</option>
-				<option value="document">document</option>
+				<option value="pic">image</option>
+				<option value="doc">document</option>
 				<option value="store">archive/image</option>
 				<option value="virus">program</option>
 			</select>
@@ -47,7 +47,7 @@
 			File types 
 		</td>
 		<td>
-			<INPUT type="text" class="texta" name="extensions" value="" size = "20" maxlength="100">
+			<INPUT type="text" class="texta" name="ext" value="" size = "20" maxlength="100">
 			Example: &quot;gif jpeg mp3&quot;
 		</td>
 	</tr>

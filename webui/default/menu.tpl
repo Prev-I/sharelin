@@ -2,9 +2,9 @@
 <tr>
 	<td align = center valign = bottom>
 		<a href = "/home">
-			<img src = "/webui/default/img/overview.png" border = 0>
+			<img src = "img/overview.png" border = 0>
 
-#if $hl = home 
+#if $pgname = home 
 	<p class ="hl"><b>Home</b></p>
 #else
 	<p class = "nohl"><b>Home</b></p>
@@ -17,8 +17,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/dl">
-			<img src = "/webui/default/img/download.png" border = 0>
-#if $hl = downloads
+			<img src = "img/download.png" border = 0>
+#if $pgname = downloads
 	<p class ="hl"><b>Downloads</b></p>
 #else
 	<p class = "nohl"><b>Downloads</b></p>
@@ -30,8 +30,8 @@
 	
 	<td align = center valign = bottom>
 		<a href = "/upl">
-			<img src = "/webui/default/img/upload.png" border = 0>
-#if $hl = uploads 
+			<img src = "img/upload.png" border = 0>
+#if $pgname = uploads 
 	<p class ="hl"><b>Uploads</b></p>
 #else
 	<p class = "nohl"><b>Uploads</b></p>
@@ -43,8 +43,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/srch">
-			<img src = "/webui/default/img/search.png" border = 0>
-#if $hl = search
+			<img src = "img/search.png" border = 0>
+#if $pgname = search
 	<p class ="hl"><b>Search</b></p>
 #else
 	<p class = "nohl"><b>Search</b></p>
@@ -56,8 +56,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/incoming">
-			<img src = "/webui/default/img/folder.png" border = 0>
-#if $hl = incoming
+			<img src = "img/folder.png" border = 0>
+#if $pgname = incoming
 	<p class ="hl"><b>Incoming</b></p>
 #else
 	<p class = "nohl"><b>Incoming</b></p>
@@ -69,8 +69,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/settings">
-			<img src = "/webui/default/img/settings.png" border = 0>
-#if $hl = settings
+			<img src = "img/settings.png" border = 0>
+#if $pgname = settings
 	<p class ="hl"><b>Settings</b></p>
 #else
 	<p class = "nohl"><b>Settings</b></p>
@@ -82,8 +82,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/log">
-		<img src = "/webui/default/img/log.png" border = 0>
-#if $hl = log
+		<img src = "img/log.png" border = 0>
+#if $pgname = log
 	<p class ="hl"><b>View log</b></p>
 #else
 	<p class = "nohl"><b>View log</b></p>
@@ -95,8 +95,8 @@
 		
 	<td align = center valign = bottom>
 		<a href = "/share">
-		<img src = "/webui/default/img/share.png" border = 0>
-#if $hl = share
+		<img src = "img/share.png" border = 0>
+#if $pgname = share
 	<p class ="hl"><b>Share</b></p>
 #else
 	<p class = "nohl"><b>Share</b></p>

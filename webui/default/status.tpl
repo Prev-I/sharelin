@@ -9,6 +9,6 @@ body {
 		</style>
 	</head>
 	<body>
-		<div align = center>$text</div>
+		<div align = center>$content</div>
 	</body>
 </html> 

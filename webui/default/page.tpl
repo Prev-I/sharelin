@@ -58,13 +58,17 @@ table {font-size:12px;}
 }
 		</style>
 	</head>
-	<body $body>
+	<body
+#if $pgname = search
+	onload = "document.search.dn.focus();"
+#endif
+	>
 	<table cellspacing = 0 cellpadding = 0 width = 100%>
 		<tr><td>
 		#include menu.tpl
 		</td></tr>
 		<tr><td><br>
-		<iframe name = "status" frameborder = 0 width=100% height=30 align="center"> </iframe>		
+		<iframe name = "status" frameborder = 0 width=100% height=50 align="center"> </iframe>		
 		<br></td></tr>
 		<tr><td>
 		<table cellspacing=0 cellpadding=0 width=80% align=center border = 0>

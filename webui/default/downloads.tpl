@@ -9,7 +9,7 @@
 	#endif
 	<form method=POST action="/dl">	
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
-	#fancy dark
+	#fancycolor #fafafa #dfdfdf
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
 		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
@@ -31,19 +31,19 @@
 
 	</tr>
 
-	#foreach
+#foreach
 		#if $expanded_download=yes
-			#fancy dark
+			#fancycolor #fafafa #dfdfdf
 		#endif
 		<tr bgcolor = "$FANCY">
 			<td valign = middle>
 			<nobr>
 				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
-				<a href="/dl?del=$download_id"><img border = 0 title="Remove download" src=/webui/default/img/delete16.png></a>&nbsp;&nbsp;
+				<a href="/dl?del=$download_id"><img border = 0 title="Remove download" src=img/delete16.png></a>&nbsp;&nbsp;
 				#if $dl_paused
-					<a href="/dl?resume=$download_id"><img border = 0 title="Resume download" src=/webui/default/img/resume16.png></a>
+					<a href="/dl?resume=$download_id"><img border = 0 title="Resume download" src=img/resume16.png></a>
 				#else
-					<a href="/dl?stop=$download_id"><img border = 0 title="Pause download" src=/webui/default/img/stop16.png></a>
+					<a href="/dl?stop=$download_id"><img border = 0 title="Pause download" src=img/stop16.png></a>
 				#endif
 			</nobr>
 			</td>
@@ -123,7 +123,7 @@
 				<td colspan=11>$downloaders</td>
 			</tr>
 		#endif
-	#endfor
+#endfor
 	</table>
 	<br><br>
 	<select name="selected" class="texta" onchange='this.form.submit()'>
@@ -143,11 +143,11 @@
 #endif
 
 <h2 align=center>Recently downloaded</h2>
-#fancy dark
+#fancycolor #fafafa #dfdfdf
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach
 	<tr bgcolor = $FANCY>
-		<td valign = middle> <img src="/webui/default/img/ext-$recently_type.png"></td>
+		<td valign = middle> <img src="img/ext-$recently_type.png"></td>
 		<td align = left valign = middle>
 			<a href = "/incoming/$recently_name">$recently_name</a>
 			<br>
