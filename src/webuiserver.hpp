@@ -24,7 +24,6 @@
 #include <set>
 
 class WebUIClient;
-class UIPort;
 class Application;
 
 typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
@@ -41,7 +40,6 @@ private:
 
 	Application& app_;
 	std::set<WebUIClientPtr> clients_;
-
 	ba::ip::tcp::acceptor acceptor_;
 };
 

@@ -32,8 +32,8 @@
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "download.hpp"
+#include "ui/sortprefs.hpp"
 
-//const uint64 INFINITY = 0xFFFFFFFFFFFFLL;
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
 UIManager::UIManager(Application& app, const std::string& templateRoot):
@@ -82,19 +82,20 @@ void UIManager::OnSRCH(const UI::Command& cmd, UI::Template& content)
 	DoSearch(content);
 }
 
-void UIManager::Do(const UI::Command& cmd, std::string& result)
+void UIManager::UpdateSort(const UI::Command& cmd)
 {
 	if(cmd.HasValue(UI::Tag::sort) && cmd.HasValue(UI::Tag::sortby))
- 	{
-		const UI::Tag::Type keySort = StaticName::FromString(cmd.Get(UI::Tag::sort));
-		const UI::Tag::Type keySortby = StaticName::FromString(cmd.Get(UI::Tag::sortby));
+	{
+		const uint64 id = cmd.Get<uint64>(UI::Tag::sort);
+		const uint64 sortby = cmd.Get<uint64>(UI::Tag::sortby);
+		app_.pSettings->webui.sortPrefs.Update(id, sortby);
 
-		Settings::SortOption sopt = app_.pSettings->webui.sortOptions[keySort];
-		if(sopt.sortby == keySortby)
-			sopt.forward = !sopt.forward;
-		sopt.sortby = keySortby;
-		app_.pSettings->webui.sortOptions[keySort] = sopt;
 	}
+}
+
+void UIManager::Do(const UI::Command& cmd, std::string& result)
+{
+	UpdateSort(cmd);
 
 	UI::Template content;
 	UI::Template page;
@@ -376,8 +377,7 @@ void UIManager::DoSearchResults(ID id, UI::Template& content)
 				criteria.extensions.end()));
 
 	UI::SRGroupContainer groups;
-	Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::sres];
-	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
+	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(UI::Tag::sres));
 
 	UI::Template tpl_group(Tpl("resultsgroup"));
 

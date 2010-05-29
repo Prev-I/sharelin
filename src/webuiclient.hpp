@@ -7,7 +7,6 @@
 #include "fileuploader.hpp"
 
 class WebUIServer;
-class UIPort;
 class Application;
 
 class WebUIClient: public boost::enable_shared_from_this<WebUIClient>

@@ -31,6 +31,7 @@
 #include <boost/bind.hpp>
 #include <algorithm>
 #include "ui/tag.hpp"
+#include "ui/sortprefs.hpp"
 
 namespace UI {
 
@@ -143,7 +144,7 @@ SearchResultGroup::RankedNames MakeRankedNames(InputIterator resItersBegin, Inpu
 
 template <typename InputIterator>
 void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd, 
-		SRGroupContainer& orderedGroups, UI::Tag::Type sortby, bool sortForward)
+		SRGroupContainer& orderedGroups, SortOption sopt)
 {
 	orderedGroups.clear();
 
@@ -168,7 +169,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 		orderedGroups.push_back(gr);
 	}
 
-	switch(sortby)
+	switch(sopt.SortBy())
 	{
 	case UI::Tag::sources:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
@@ -186,7 +187,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 				boost::bind(&SearchResultGroup::alpha, _2)));
 	}
 
-	if(!sortForward)
+	if(!sopt.Forward())
 		std::reverse(orderedGroups.begin(), orderedGroups.end());
 }
 	/*

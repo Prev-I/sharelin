@@ -3,6 +3,7 @@
 			tag
 			template
 			fancycolor
+			sortprefs
 	    )
 	add_library (ui STATIC ${UI_SRC})
 

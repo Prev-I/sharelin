@@ -45,6 +45,7 @@ private:
 	void OnSRCH(const UI::Command&, UI::Template&);
 	void CreateDownload(const UI::Command&, UI::Template&);
 	void ShowDownloads(const UI::Command&, UI::Template&);
+	void UpdateSort(const UI::Command&);
 	Application& app_;
 	std::string root_;
 };	
