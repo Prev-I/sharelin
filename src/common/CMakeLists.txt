@@ -15,6 +15,7 @@
 			url
 			increment
 			idgen
+			foreach
 	    )
 	add_library (common STATIC ${COMMON_SRC})
 
