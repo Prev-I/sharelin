@@ -257,12 +257,15 @@ uint Download::AvrRate() const
 
 void Download::Resume()
 {
+	assert(status_ = QUEUED);
 	try{ file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); }
 	catch (std::exception& e)
 	{
 		verb.bas << "File open error: " << e.what() << verb.flush;
 		status_ = ERROR;
+		return;
 	}
+	status_ = TRANSFER;
 }
 
 void Download::SetQueued()
