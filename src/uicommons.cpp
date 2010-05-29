@@ -69,6 +69,11 @@ std::string AdaptString(std::string s)
  	return s;
 }
 
+uint Progress(uint64 n, uint64 total)
+{
+	return total == 0 ? 0 : 100 * n / total;
+}
+
 std::string FileType(const std::string& name)
 {
  	std::string::size_type pos = name.find_last_of(".");
@@ -251,10 +256,6 @@ int64 ui::GetSizeValue(const char* str)
 	return val;
 }
 
-uint ui::Progress(uint64 n, uint64 total)
-{
-	return total == 0 ? 0 : 100 * n / total;
-}
 
 ID ui::DownloadWithLink(const std::string& link)
 {

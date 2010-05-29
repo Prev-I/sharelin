@@ -67,6 +67,8 @@ struct TempRankName_to_RankName
 std::string HumanReadable(int64 x);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
+uint Progress(uint64 n, uint64 total);
+
 typedef std::vector<SearchResultGroup> SRGroupContainer;
 
 bool operator< (const TempRankName& r1, const TempRankName& r2);
@@ -159,6 +161,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 
 	if(!sopt.Forward())
 		std::reverse(orderedGroups.begin(), orderedGroups.end());
+
 }
 	/*
 	struct SharedFileStats
@@ -185,7 +188,6 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 
 	std::string RankedNumber(int64 x, const std::string& separator);
 	int64 GetSizeValue(const char* str);
-	uint Progress(uint64 n, uint64 total);
 	ID DownloadWithSearch(ID sid, ID rid);
 	ID DownloadWithLink(const std::string& link);
 	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);

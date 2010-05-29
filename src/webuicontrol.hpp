@@ -47,6 +47,7 @@ private:
 	void CntShowAllDownloads();
 	void CntCreateDownload();
 	void CntShowSearches();
+	void CntShowDownload();
 
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);

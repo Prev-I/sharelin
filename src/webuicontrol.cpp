@@ -34,6 +34,8 @@
 #include "downloadmanager.hpp"
 #include "download.hpp"
 #include "ui/sortprefs.hpp"
+#include "filemap.hpp"
+#include "foreach.hpp"
 
 using boost::lexical_cast;
 
@@ -73,7 +75,7 @@ std::string WebuiControl::Tpl(const std::string& fname)
 void WebuiControl::Page(const std::string& fname, std::string name)
 {
 	page_.Load(Tpl(fname));
-	if(!name.empty()) page_.Put("pgname", name);
+	page_.Put("pgname", name);
 }
 
 void WebuiControl::Content(const std::string& fname)
@@ -192,6 +194,7 @@ void WebuiControl::Do()
 			else if(command_.HasValue(UI::Tag::info))
 			{
 				Page("page");
+				CntShowDownload();
 			}
 			else 
 			{
@@ -207,6 +210,66 @@ void WebuiControl::Do()
 			break;
 		}
 	}
+}
+
+void WebuiControl::CntShowDownload()
+{
+	Content("dlinfo");
+	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::info));
+	SFInfoPtr pinf = pdl->GetFileInfo();
+	
+	Put("id", pinf->partial);
+	Put("name", pinf->name);
+	Put("path", pinf->path);
+	Put("size", pinf->size);
+	Put("hrsize", UI::HumanReadable(pinf->size));
+	Put("progress", "n/a");
+	Put("downloaders", "n/a");
+	Put("rate", UI::HumanReadable(pdl->AvrRate()));
+	Put("sha1", pinf->sha1.Empty() ? "n/a" : pinf->sha1.ToString());
+	Put("ttr", pinf->ttr.Empty() ? "n/a" : pinf->ttr.ToString());
+	Put("md5", pinf->md5.Empty() ? "n/a" : pinf->md5.ToString());
+	Put("ed2k", pinf->ed2k.Empty() ? "n/a" : pinf->ed2k.ToString());
+	Put("bp", (pinf->sha1.Empty() || pinf->ttr.Empty()) ? "n/a" : pinf->sha1.ToString() + "." + pinf->ttr.ToString());;
+	Put("tiger_min", "n/a");
+	
+
+	using FileIntegrity::FileRangeEx;
+
+	std::vector<FileRangeEx> ranges;
+	pdl->GetFileMap()->Dump(std::back_inserter(ranges));
+	foreach(FileRangeEx r, ranges)
+	{
+		uint percent = 100 * double(double(r.Length()) / pinf->size);
+		Put("chunk_size", percent);
+		switch(r.Status())
+		{
+			case FileIntegrity::EMPTY: Put("chunk_status", "empty"); break;
+			case FileIntegrity::FULL: Put("chunk_status", "full"); break;
+			case FileIntegrity::VALID: Put("chunk_status", "valid"); break;
+			case FileIntegrity::INVALID: Put("chunk_status", "invalid"); break;
+			case FileIntegrity::ACTIVE: Put("chunk_status", "active"); break;
+			default: Put("chunk_status", "mixed");
+		}
+	}
+
+	std::map<FileIntegrity::RangeStatus, std::pair<uint, file_offset_t> > table;
+	foreach(FileRangeEx r, ranges)
+	{
+		table[r.Status()].first++;
+		table[r.Status()].second += r.Length();
+	}
+
+	Put("parts_empty", table[FileIntegrity::EMPTY].first);
+	Put("parts_empty_p", UI::Progress(table[FileIntegrity::EMPTY].second, pinf->size));
+	Put("parts_full", table[FileIntegrity::FULL].first);
+	Put("parts_full_p", UI::Progress(table[FileIntegrity::FULL].second, pinf->size));
+	Put("parts_valid", table[FileIntegrity::VALID].first);
+	Put("parts_valid_p", UI::Progress(table[FileIntegrity::VALID].second, pinf->size));
+	Put("parts_invalid", table[FileIntegrity::INVALID].first);
+	Put("parts_invalid_p", UI::Progress(table[FileIntegrity::INVALID].second, pinf->size));
+	Put("parts_active", table[FileIntegrity::ACTIVE].first);
+	Put("parts_active_p", UI::Progress(table[FileIntegrity::ACTIVE].second, pinf->size));
 }
 
 void WebuiControl::CntShowAllDownloads()
@@ -264,11 +327,11 @@ void WebuiControl::CntShowAllDownloads()
 			continue;
 		
 		tpl.Add("download_name", AdaptString(inf.file_name));
-		tpl.Add("download_size", ui::HumanReadable(inf.file_size));
+		tpl.Add("download_size", ui::HumanReadable(pinf->size));
 		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
 		tpl.Add("sources", inf.total_sources);
 		tpl.Add("active_sources", inf.downloaders.size());
-		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FP_FULL | FP_VALID), inf.file_size)));
+		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(FileIntegrity::FULL | FileIntegrity::VALID), pinf->size)));
 		tpl.Add("download_id", ids[i]);
 		tpl.Add("priority", int(inf.priority));
 		tpl.Add("dl_paused", inf.status == Download::PAUSED);
