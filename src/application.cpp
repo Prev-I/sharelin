@@ -33,6 +33,7 @@
 #include <boost/bind.hpp>
 #include "hubcache.hpp"
 #include "asynctaskserver.hpp"
+#include "trafmanager.hpp"
 
 void PrepareFolder(const std::string& path);
 
@@ -46,7 +47,8 @@ Application::Application(ba::io_service& ioref):
 	pFileMan(new FileManager),
 	pShareMan(new ShareManager(*this)),
 	pHubCache(new HubCache),
-	pTaskServer(new AsyncTaskServer(*this))
+	pTaskServer(new AsyncTaskServer(*this)),
+	pTrafMan(new TrafManager)
 {
 }
 
@@ -65,6 +67,8 @@ int Application::Run()
 	PrepareFolder(pSettings->general.incomplete);
 	PrepareFolder(pSettings->general.incomplete + "/inf");
 
+	pTrafMan->MaxIn(pSettings->net.maxBwIn);
+	pTrafMan->MaxOut(pSettings->net.maxBwOut);
 	pShareMan->Start();
 	pHubCache->Start(pSettings->general.appHome + "/hubs.dat");
 	pNet->Start();
@@ -83,6 +87,7 @@ void Application::OnTimer()
 	pSearch->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
+	pTrafMan->OnTimer();
 	//pTaskServer->OnTimer();
 }
 

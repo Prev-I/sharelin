@@ -31,6 +31,7 @@ class ShareManager;
 class Settings;
 class HubCache;
 class AsyncTaskServer;
+class TrafManager;
 
 class Application
 {
@@ -52,6 +53,7 @@ public:
 	boost::scoped_ptr <ShareManager> pShareMan;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <AsyncTaskServer> pTaskServer;
+	boost::scoped_ptr <TrafManager> pTrafMan;
 
 private:
 	void Stop();

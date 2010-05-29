@@ -17,6 +17,7 @@
 
 
 	set (SHARELIN_SRC
+			trafmanager
 			g2packet
 			hubcache
 			settings
