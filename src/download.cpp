@@ -32,13 +32,17 @@
 #include "asynctaskserver.hpp"
 #include "downloader.hpp"
 #include "decl/download.hpp"
+#include "foreach.hpp"
+#include "filemanager.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
 
 Download::Download(Application& app):
 	app_(app),
-	pFileMap_(new FileIntegrity::FileMap)
+	pFileMap_(new FileIntegrity::FileMap),
+	status_(QUEUED),
+	priority_(NORMAL)
 {
 }
 
@@ -75,8 +79,13 @@ void Download::Open(const std::string& path)
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
 		SharedFileInfo info;
+		info.name = FileSystem::FileName(path);
 		info.path = path;
 		info.size = fileSize;
+		info.sha1 = sha1;
+		info.ttr = ttr;
+		info.md5 = md5;
+		info.ed2k = ed2k;
 		try { pFileInfo_ = app_.pShareMan->Add(info); }
 		catch (ShareManager::AlreadyExist& )
 		{
@@ -89,6 +98,19 @@ void Download::Open(const std::string& path)
 	LoadParams();
 }
 
+void Download::Cancel()
+{
+	if(status_ == TRANSFER || status_ == PAUSED || status_ == QUEUED || status_ == STOPPED || status_ == ERROR)
+	{
+		CloseDownloaders();
+		CancelTasks();
+		FileSystem::Unlink(InfPath());
+		FileSystem::Unlink(pFileInfo_->path);
+		app_.pShareMan->Remove(pFileInfo_);
+		status_ = CANCELED;
+	}
+}
+
 void Download::OnFileSize(file_offset_t size)
 {
 	if(pFileMap_->Empty())
@@ -97,7 +119,7 @@ void Download::OnFileSize(file_offset_t size)
 		try 
 		{ 
 			char empty = 0;
-			file.Open(pFileInfo_->path, AsyncFile::READWRITE); 
+			file.Open(pFileInfo_->path, fio::rw); 
 			file.Write(&empty, 1, size - 1);
 		}
 		catch(AsyncFile::Error&)
@@ -224,8 +246,23 @@ void Download::SaveParams()
 	f.close();
 }
 
+uint Download::AvrRate() const
+{
+	uint rate = 0;
+	foreach(DownloaderPtr p, downloaders_)
+		rate += p->AvrRate();
+
+	return rate;
+}
+
 void Download::Resume()
 {
+	try{ file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); }
+	catch (std::exception& e)
+	{
+		verb.bas << "File open error: " << e.what() << verb.flush;
+		status_ = ERROR;
+	}
 }
 
 void Download::SetQueued()

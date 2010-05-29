@@ -16,6 +16,7 @@
 			increment
 			idgen
 			foreach
+			fio
 	    )
 	add_library (common STATIC ${COMMON_SRC})
 

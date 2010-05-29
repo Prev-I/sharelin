@@ -18,7 +18,7 @@
 
 #include "filemanager.hpp"
 
-SharedFile FileManager::Open(const std::string& path, AsyncFile::Mode mode)
+SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
 {
 	AsyncFilePtr p;
 
@@ -28,7 +28,7 @@ SharedFile FileManager::Open(const std::string& path, AsyncFile::Mode mode)
 		p = i->second;
 		if((mode & i->second->GetMode()) != mode)
 		{
-			AsyncFile::Mode oldMode = p->GetMode();
+			fio::Mode oldMode = p->GetMode();
 			p->Close();
 			try {
 				p->Open(path, mode);
@@ -47,7 +47,7 @@ SharedFile FileManager::Open(const std::string& path, AsyncFile::Mode mode)
 		pointers_[path] = p;
 	}
 
-	return SharedFile(*this, p);
+	return SharedFile(this, p);
 }
 
 void FileManager::Close(AsyncFilePtr& pFile)

@@ -38,6 +38,7 @@ public:
 	void Do(const UI::Command& cmd, std::string& result);
 
 private:
+	void DoCommand(const UI::Command& cmd, std::string& result);
 	std::string Tpl(const std::string& tpl) const;
 	void DoHome(UI::Template& content);
 	void DoSearch(UI::Template& content);

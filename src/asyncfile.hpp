@@ -22,6 +22,7 @@
 #include "types.hpp"
 #include <string>
 #include <stdexcept>
+#include "fio.hpp"
 
 class AsyncFile
 {
@@ -32,21 +33,19 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	enum Mode {CLOSED = 0, READONLY = 0x01, READWRITE = 0x03};
-
-	AsyncFile(): mode_(CLOSED) {}
-	void Open(const std::string& fileName, Mode mode);
+	AsyncFile(): mode_(fio::none) {}
+	void Open(const std::string& fileName, fio::Mode mode);
 	void Close();
 	void Read(char* buffer, int64 length, int64 offset);
 	void Write(const char* buffer, int64 length, int64 offset);
 	bool Opened() const;
-	Mode GetMode() const { return mode_; }
+	fio::Mode GetMode() const { return mode_; }
 	std::string PathName() const { return name_; }
 
 private:
 	int fd_;
 	std::string name_;
-	Mode mode_;
+	fio::Mode mode_;
 };
 
 #endif //ASYNCFILE_HPP

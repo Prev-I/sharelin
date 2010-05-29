@@ -28,6 +28,7 @@
 #include "sharemanager.hpp"
 #include "filemap.hpp"
 #include "download.hpp"
+#include "foreach.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
@@ -61,7 +62,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		SFInfoPtr pInfo = (*i)->GetSFInfo();
+		SFInfoPtr pInfo = (*i)->GetFileInfo();
 		if(
 			(!req.sha1.Empty() && req.sha1 == pInfo->sha1) ||
 			(!req.ttr.Empty() && req.ttr == pInfo->ttr) ||
@@ -110,8 +111,18 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	pDownload->Open(info.path);
 	downloads_.push_back(pDownload);
 	pDownload->SaveParams();
+	Update();
 
 	return pDownload;
+}
+
+DownloadPtr DownloadManager::Get(ID id)
+{
+	DownloadPtr p;
+	foreach(DownloadPtr p, downloads_)
+		if(p->GetFileInfo()->partial == id) return p;
+
+	throw std::runtime_error("Bad ID");
 }
 
 void DownloadManager::Start()
@@ -133,17 +144,24 @@ void DownloadManager::Start()
 			continue;
 		}
 		ID id = idgen_.Get();
-		pDownload->GetSFInfo()->partial = id;
+		pDownload->GetFileInfo()->partial = id;
 		downloads_.push_back(pDownload);
 	}	
 
-	UpdateQueue();
+	Update();
 
 	verb.bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << verb.flush;
 }
 
-void DownloadManager::UpdateQueue()
+void DownloadManager::Update()
 {
+
+	for(uint i = 0; i < downloads_.size(); )
+	{
+		if(downloads_[i]->Status() == Download::CANCELED)
+			downloads_.erase(downloads_.begin() + i);
+		else ++i;
+	}
 
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 	uint active = app_.pSettings->net.maxFiles;
@@ -166,4 +184,7 @@ void DownloadManager::UpdateQueue()
 	}
 }
 
+void DownloadManager::Shutdown()
+{
+}
 

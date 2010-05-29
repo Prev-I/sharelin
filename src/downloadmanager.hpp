@@ -32,9 +32,12 @@ class DownloadManager
 public:
 	DownloadManager(Application& app);
 	DownloadPtr Create(const DownloadRequest& request);
-	void Cancel(ID id);
 	void OnTimer();
 	void Start();
+	void Shutdown();
+	void Update();
+
+	DownloadPtr Get(ID);
 
 	template <typename T>
 	void Dump(T out)
@@ -71,7 +74,6 @@ public:
 private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
 
-	void UpdateQueue();
 
 	Application& app_;
 	DownloadsContainer downloads_;

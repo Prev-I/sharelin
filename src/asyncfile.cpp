@@ -26,7 +26,7 @@
 #include <iostream>
 #include <assert.h>
 
-void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
+void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
 
@@ -37,8 +37,9 @@ void AsyncFile::Open(const std::string& fileName, AsyncFile::Mode mode)
 
 	switch (mode)
 	{
-		case READONLY: flags = O_RDONLY; break;
-		case READWRITE: flags = O_RDWR | O_CREAT; break;
+		case fio::read: flags = O_RDONLY; break;
+		case fio::write: flags = O_WRONLY | O_CREAT; break;
+		case fio::rw: flags = O_RDWR | O_CREAT; break;
 		default:
 			 throw Error("AsyncFile: mode error");
 	}
@@ -69,12 +70,12 @@ void AsyncFile::Close()
 	if(Opened())
 	{
 		close(fd_);
-		mode_ = CLOSED;
+		mode_ = fio::none;
 	}
 }
 
 bool AsyncFile::Opened() const
 {
-	return mode_ != CLOSED;
+	return mode_ != fio::none;
 }
 

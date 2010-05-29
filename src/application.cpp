@@ -65,11 +65,11 @@ int Application::Run()
 	PrepareFolder(pSettings->general.incomplete);
 	PrepareFolder(pSettings->general.incomplete + "/inf");
 
+	pShareMan->Start();
 	pHubCache->Start(pSettings->general.appHome + "/hubs.dat");
 	pNet->Start();
 	pDownloadMan->Start();
 	pWebUI->Start();
-	pShareMan->Start();
 	pSearch->Start();
 	
 	verb.bas << "Running io" << verb.flush;
@@ -91,22 +91,15 @@ void Application::Shutdown()
 	io.post(boost::bind(&Application::Stop, this));
 }
 
+Application::~Application()
+{
+}
+
 void Application::Stop()
 {
 	io.stop();
-}
-
-Application::~Application()
-{
-	/*
-	delete pNet;
-	delete pDownloadMan;
-	delete pSearch;
-	delete pWebUI;
-	delete pFileMan;
-	delete pShareMan;
-	delete pSettings;
-	*/
+	pDownloadMan->Shutdown();
+	pShareMan->Shutdown();
 }
 
 void PrepareFolder(const std::string& path)

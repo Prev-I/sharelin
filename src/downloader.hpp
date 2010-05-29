@@ -44,6 +44,7 @@ public:
 	bool HasTiger();
 	void OnFileReply(const bs::error_code&);
 	StatusType Status() const { return status_; }
+	uint AvrRate() const { return avrRate_; }
 	
 private:
 	typedef std::vector<char> BytesContainer;
@@ -71,6 +72,7 @@ private:
 	RangesContainer ranges_;
 	FileRange fileRange_;
 	std::string tigerUri_;
+	uint avrRate_;
 };
 
 #endif //DOWNLOADER_HPP

@@ -46,6 +46,17 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 	}
 }
 
+void UI::Template::Print() const
+{
+	for(Values::const_iterator i = values_.begin(); i != values_.end(); ++i)
+	{
+		std::cout << i->first << " (" << i->second.size() << ") : ";
+		for(unsigned int ii = 0; ii < i->second.size(); ++ii)
+			std::cout << i->second[ii] << " ";
+		std::cout << std::endl;
+	}
+}
+
 bool UI::Template::Load(const std::string& fname)
 {
 	try

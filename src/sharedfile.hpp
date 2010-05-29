@@ -31,15 +31,17 @@ class SharedFile
 {
 public:
 	typedef AsyncFile::Error Error;
-	SharedFile(FileManager& manager, AsyncFilePtr pFile);
+	SharedFile(): pManager_(0) {}
+	SharedFile(FileManager*, AsyncFilePtr pFile);
 	~SharedFile();
 	void Read(int64 offset, char* buffer, int64 length);
 	void Write(int64 offset, const char* buffer, int64 length);	
 	void Close();
+	bool IsClosed() const { return !pFile_; }
 
 
 private:
-	FileManager& manager_;
+	FileManager* pManager_;
 	AsyncFilePtr pFile_;
 };
 

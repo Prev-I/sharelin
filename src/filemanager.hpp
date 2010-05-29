@@ -22,12 +22,12 @@
 #include <map>
 #include <string>
 #include "sharedfile.hpp"
-#include "asyncfile.hpp"
+#include "fio.hpp"
 
 class FileManager
 {
 public:
-	SharedFile Open(const std::string& path, AsyncFile::Mode mode);
+	SharedFile Open(const std::string& path, fio::Mode mode);
 	void Close(AsyncFilePtr& pFile);
 
 private:

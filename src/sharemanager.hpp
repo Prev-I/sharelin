@@ -58,6 +58,7 @@ public:
 	SFInfoPtr FindByPath(const std::string& path);
 	SFInfoPtr Add(const SharedFileInfo& info);
 	void Remove(SFInfoPtr p);
+	void Shutdown();
 
 private:
 	typedef std::set <SFInfoPtr> PtrsContainer;

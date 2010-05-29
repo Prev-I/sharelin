@@ -35,36 +35,6 @@
 
 namespace UI {
 
-/*
-template <class C> class Preferences
-{
-public:
-	C Get(const std::string& key) const
-	{
- 		C result;
-		typename std::map<std::string, C>::const_iterator i = prefs_.find(boost::to_lower_copy(key));
- 		if(i != prefs_.end())
-			result = i->second;
- 		return result;
- 	}
-
-	void Set(const std::string& key, const C& val)
-	{
-		prefs_[boost::to_lower_copy(key)] = val;
-	}
-
-private:
-	std::map<std::string, C> prefs_;
-};
-
-struct SortOption
-{
-	SortOption(): forward(false) {}
-	SortOption(const std::string& sb, bool f): sortby(sb), forward(f) {}
-	std::string sortby;
-	bool forward;
-};
-*/
 struct SearchResultGroup
 {
 	typedef std::pair<std::string, ID> NameIdPair;

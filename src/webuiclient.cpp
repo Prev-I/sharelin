@@ -175,7 +175,7 @@ void WebUIClient::FileHeaderSent(const bs::error_code& err)
 	if(!err)
 	{
 		AsyncFilePtr pFile = AsyncFilePtr(new AsyncFile);
-		pFile->Open(object_, AsyncFile::READONLY);
+		pFile->Open(object_, fio::read);
 		if(pFile->Opened())
 		{
 			uploader_.Init(pFile, fileOffset_, fileLength_);

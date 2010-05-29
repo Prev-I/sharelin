@@ -18,26 +18,33 @@
 
 #include "sharedfile.hpp"
 #include "filemanager.hpp"
+#include <assert.h>
 
-SharedFile::SharedFile(FileManager& manager, AsyncFilePtr pFile):
-	manager_(manager), pFile_(pFile)
+SharedFile::SharedFile(FileManager* pMan, AsyncFilePtr pFile):
+	pManager_(pMan), pFile_(pFile)
 {
+	assert(pMan);
 }
 
 void SharedFile::Read(int64 offset, char* buffer, int64 length)
 {
+	if(IsClosed()) throw Error("File is closed");
 	pFile_->Read(buffer, length, offset);	
 }
 
 void SharedFile::Write(int64 offset, const char* buffer, int64 length)
 {
+	if(IsClosed()) throw Error("File is closed");
 	pFile_->Write(buffer, length, offset);
 }
 
 void SharedFile::Close()
 {
-	if(pFile_)
-		manager_.Close(pFile_);
+	if(!IsClosed())
+	{
+		assert(pManager_);
+		pManager_->Close(pFile_);
+	}
 }
 
 SharedFile::~SharedFile()

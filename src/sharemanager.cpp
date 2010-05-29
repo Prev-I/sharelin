@@ -39,6 +39,16 @@ ShareManager::ShareManager(Application& app):
 
 void ShareManager::Start()
 {
+	verb.bas << "Starting share manager" << verb.flush;
+	Load();
+	verb.bas << "We have " << ptrs_.size() << " file(s) in share." << verb.flush;
+	if(ptrs_.empty())
+		verb.bas << "We should share something to support the G2 network." << verb.flush; 
+}
+
+void ShareManager::Shutdown()
+{
+	Save();
 }
 
 void ShareManager::Attach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
@@ -138,6 +148,8 @@ bool ShareManager::Load()
 			{
 				if(iequals(first, "path"))
 					p->path = second;
+				else if(iequals(first, "name"))
+					p->name = second;
 				else if(iequals(first, "sha1"))
 					p->sha1.FromString(second);
 				else if(iequals(first, "ttr"))
@@ -186,6 +198,7 @@ bool ShareManager::Save()
 		SFInfoPtr p = *i;
 		f << "[file]" << std::endl;
 		f << "path: " << p->path << std::endl;
+		f << "name: " << p->name << std::endl;
 		f << "sha1: " << p->sha1.ToString() << std::endl;
 		f << "ttr: " << p->ttr.ToString() << std::endl;
 		f << "md5: " << p->md5.ToString() << std::endl;

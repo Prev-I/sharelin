@@ -27,6 +27,7 @@
 #include <boost/shared_ptr.hpp>
 #include <set>
 #include <map>
+#include "sharedfile.hpp"
 
 namespace FileIntegrity { class FileMap; }
 class Application;
@@ -40,21 +41,26 @@ public:
 	typedef boost::shared_ptr<FileIntegrity::FileMap> FileMapPtr;
 
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
-	Download(Application& app);
+	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
+	Download(Application& app);
 	StatusType Status() const { return status_; }
-	byte Priority() const { return priority_; }
-	SFInfoPtr GetSFInfo() const { return pFileInfo_; }
+	uint Priority() const { return priority_; }
+	SFInfoPtr GetFileInfo() const { return pFileInfo_; }
 	void Open(const std::string& path);
 	void Resume();
 	void SetQueued();
 	void OnTimer();
 	void Detach(DownloaderPtr, int);
 	void OnIdle(DownloaderPtr);
+	void Cancel();
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	void AddSource(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
+	uint AvrRate() const;
+	uint CountSources() const { return sources_.size(); }
+	uint CountDownloaders() const { return downloaders_.size(); }
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
@@ -67,13 +73,14 @@ private:
 	std::string InfPath();
 
 	Application& app_;
-	StatusType status_;
 	SFInfoPtr pFileInfo_;
+	FileMapPtr pFileMap_;
+	StatusType status_;
 	uint priority_;
 	HashTasksContainer hashTasks_;
 	DownloadersContainer downloaders_;
-	FileMapPtr pFileMap_;
 	SourcesContainer sources_;
+	SharedFile file_;
 };
 
 

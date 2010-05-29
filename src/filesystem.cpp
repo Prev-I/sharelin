@@ -33,6 +33,13 @@ void FileSystem::Rename(const std::string& path1, const std::string& path2)
 	fs::rename(p1, p2);
 }
 
+void FileSystem::Unlink(const std::string& path)
+{
+	fs::path p(path);
+	fs::remove_all(p);
+}
+
+
 boost::intmax_t FileSystem::FileSize(const std::string& path)
 {
 	fs::path p(path);

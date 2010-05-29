@@ -23,6 +23,7 @@
 #include <identity.hpp>
 #include "g2node.hpp"
 #include <boost/shared_ptr.hpp>
+#include <boost/lexical_cast.hpp>
 #include <iostream>
 #include "media.hpp"
 #include "g2search.hpp"
@@ -33,6 +34,8 @@
 #include "downloadmanager.hpp"
 #include "download.hpp"
 #include "ui/sortprefs.hpp"
+
+using boost::lexical_cast;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
@@ -93,7 +96,7 @@ void UIManager::UpdateSort(const UI::Command& cmd)
 	}
 }
 
-void UIManager::Do(const UI::Command& cmd, std::string& result)
+void UIManager::DoCommand(const UI::Command& cmd, std::string& result)
 {
 	UpdateSort(cmd);
 
@@ -123,17 +126,42 @@ void UIManager::Do(const UI::Command& cmd, std::string& result)
 		}
 		case UI::Tag::dl:
 		{
-			page.Load(Tpl("status"));
 			if(cmd.HasValue(UI::Tag::srch) && cmd.HasValue(UI::Tag::id))
+			{
+				page.Load(Tpl("status"));
 				CreateDownload(cmd, content);
+			}
 			else 
+			{
+				if(cmd.HasValue(UI::Tag::del))
+				{
+					app_.pDownloadMan->Get(cmd.Get<ID>(UI::Tag::del))->Cancel();
+					app_.pDownloadMan->Update();
+				}
+
+				page.Load(Tpl("page"));
+				page.Put("pgname", "downloads");
 				ShowDownloads(cmd, content);
+			}
 			break;
 		}
 	}
 			
 	page.Put("content", content);
 	page.Format(result);
+}
+
+void UIManager::Do(const UI::Command& cmd, std::string& result)
+{
+	try { DoCommand(cmd, result); }
+	catch(std::exception& e)
+	{
+		result.clear();
+		UI::Template page(Tpl("status"));
+		page.Put("content", "Error occured: " + std::string(e.what()));
+		page.Format(result);
+	}
+
 }
 
 void UIManager::ShowDownloads(const UI::Command& cmd, UI::Template& content)
@@ -144,13 +172,48 @@ void UIManager::ShowDownloads(const UI::Command& cmd, UI::Template& content)
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));
 
+	app_.pSettings->webui.expandDownloads = false;
+	content.Put("expanded_download", app_.pSettings->webui.expandDownloads);
+
+	content.Put("total_downloads", dls.size());
+	for(uint i = 0; i < dls.size(); ++i)
+	{
+		DownloadPtr p = dls[i];
+		SFInfoPtr pinf = p->GetFileInfo();
+		content.Put("expanded_download", app_.pSettings->webui.expandDownloads);
+
+		content.Put("download_name", UI::AdaptString(pinf->name));
+		content.Put("download_size", UI::HumanReadable(pinf->size));
+		content.Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
+		content.Put("sources", p->CountSources());
+		content.Put("active_sources", p->CountDownloaders());
+		content.Put("progress", "n/a");
+		content.Put("download_id", pinf->partial);
+		content.Put("priority", int(p->Priority()));
+		content.Put("dl_paused", p->Status() == Download::PAUSED);
+
+		content.Put("downloaders", "");
+		switch(p->Status())
+		{
+			case Download::TRANSFER: content.Put("status", "transfer"); break; 
+			case Download::HASH: content.Put("status", "hash"); break; 
+			case Download::MOVE: content.Put("status", "move"); break; 
+			case Download::DONE: content.Put("status", "done"); break; 
+			case Download::PAUSED: content.Put("status", "paused"); break; 
+			case Download::QUEUED: content.Put("status", "queued"); break; 
+			case Download::STOPPED: content.Put("status", "stopped"); break; 
+			case Download::ERROR: content.Put("status", "error"); break; 
+			case Download::CANCELED: content.Put("status", "canceled"); break; 
+			default: assert(!"can't be here");
+		}
+		
+	}
+
+
 	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::dl];
 	//UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
 	/*
 	
-	ui::IDList ids = ui::GetOrderedDownloadsIDs(prefSort.Get(wui::activeDownloads));
-	tpl.Add("total_downloads", ids.size());
-	tpl.Add("expanded", settings.webui.expanded_downloads);
 	for(uint i = 0; i < ids.size(); i++) 
 	{
 		DownloadInfo inf;

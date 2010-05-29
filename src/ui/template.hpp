@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009 Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -38,6 +38,7 @@ namespace UI
 		bool Load(const std::string& fname);
 		void Format(std::string& out) const;
 		void ClearValues();
+		void Print() const;
 
 		template <typename T>
 		void Put(const std::string& key, const T& value)

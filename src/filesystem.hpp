@@ -33,6 +33,7 @@ namespace FileSystem
 	void Rename(const std::string& path1, const std::string& path2);
 	void CreateDirectory(const std::string& path);
 	bool IsRegularFile(const std::string& path);
+	void Unlink(const std::string& path);
 
 	template <typename OutIter>
 	void ScanDirectory(const std::string& strPath, OutIter out, bool walkDirs = false)
