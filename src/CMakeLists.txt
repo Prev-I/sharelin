@@ -53,7 +53,7 @@
 			transceiver
 			webuiserver
 			webuiclient
-			uimanager
+			webuicontrol
 			application
 	    )
 

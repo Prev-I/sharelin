@@ -23,7 +23,7 @@
 #include "settings.hpp"
 #include "ui/command.hpp"
 #include "verbose.hpp"
-#include "uimanager.hpp"
+#include "webuicontrol.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "time.hpp"
@@ -215,9 +215,8 @@ void WebUIClient::HandleCommand()
 
 	const std::string root = app_.pSettings->general.appHome + "/webui/default";
 
-	UIManager ui(app_, root);
 	std::string result;
-	ui.Do(cmd, result);
+	WebuiControl cnt(app_, cmd, result);
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));

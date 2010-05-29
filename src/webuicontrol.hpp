@@ -16,49 +16,49 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef UIMANAGER_HPP
-#define UIMANAGER_HPP
+#ifndef WEBUICONTROL_HPP
+#define WEBUICONTROL_HPP
 
 #include <string>
 #include "types.hpp"
 #include "uicommons.hpp"
+#include "ui/template.hpp"
 
 class Application;
 
 namespace UI
 {
 	class Command;
-	class Template;
 }
 
-class UIManager
+class WebuiControl 
 {
 public:
-	UIManager(Application& app, const std::string& templateRoot);
-	void Do(const UI::Command& cmd, std::string& result);
+	WebuiControl(Application& app, const UI::Command& cmd, std::string& result);
 
 private:
-	void DoCommand(const UI::Command& cmd, std::string& result);
-	std::string Tpl(const std::string& tpl) const;
-	void DoHome(UI::Template& content);
-	void DoSearch(UI::Template& content);
-	void DoSearchResults(ID id, UI::Template& content);
-	void OnSRCH(const UI::Command&, UI::Template&);
-	void CreateDownload(const UI::Command&, UI::Template&);
-	void ShowDownload(const UI::Command&, UI::Template&);
-	void ShowDownloads(const UI::Command&, UI::Template&);
-	void UpdateSort(const UI::Command&);
-	void Page(const std::string& pg) { page_.Load(Tpl(pg)); }
+	void Do();
+	std::string Tpl(const std::string& tpl);
+
+	//controls
+	void CntHome();
+	void CntCreateSearch();
+	void CntSearchResults();
+	void CntShowAllDownloads();
+	void CntCreateDownload();
+	void CntShowSearches();
+
+	void Page(const std::string&, std::string name = "");
+	void Content(const std::string& cnt);
 
 	template <typename T>
 	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
 
 	Application& app_;
-	std::string root_;
+	const UI::Command& command_;
 	UI::Template page_;
 	UI::Template content_;
-	const UI::Command& command_;
 };	
 
-#endif //UIMANAGER_HPP
+#endif //WEBUICONTROL_HPP
 

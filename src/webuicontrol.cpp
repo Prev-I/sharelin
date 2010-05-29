@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "uimanager.hpp"
+#include "webuicontrol.hpp"
 #include "ui/command.hpp"
 #include "ui/template.hpp"
 #include "uicommons.hpp"
@@ -39,70 +39,122 @@ using boost::lexical_cast;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
-UIManager::UIManager(Application& app, const std::string& templateRoot):
+WebuiControl::WebuiControl(Application& app, const UI::Command& command_, std::string& result):
 	app_(app),
-	root_(templateRoot)
+	command_(command_)
 {
+	try 
+	{ 
+		if(command_.HasValue(UI::Tag::sort) && command_.HasValue(UI::Tag::sortby))
+		{
+			const uint64 id = command_.Get<uint64>(UI::Tag::sort);
+			const uint64 sortby = command_.Get<uint64>(UI::Tag::sortby);
+			app_.pSettings->webui.sortPrefs.Update(id, sortby);
+
+		}
+
+		Do(); 
+	}
+	catch(std::exception& e)
+	{
+		result = "Error occured: " + std::string(e.what());
+		return;
+	}
+
+	page_.Put("content", content_);
+	page_.Format(result);
 }
 
-void UIManager::OnSRCH(const UI::Command& cmd, UI::Template& content)
+std::string WebuiControl::Tpl(const std::string& fname) 
 {
-	if(cmd.HasValue(UI::Tag::dn))
-	{
-		SearchCriteria criteria;
-
-		criteria.dn = cmd.Get(UI::Tag::dn);
-		if(cmd.HasValue(UI::Tag::min))
-			criteria.min = cmd.Get<uint64>(UI::Tag::min);
-		if(cmd.HasValue(UI::Tag::max))
-			criteria.max = cmd.Get<uint64>(UI::Tag::max);
-		if(cmd.HasValue(UI::Tag::media))
-			criteria.mediaType = Media::FromString(cmd.Get(UI::Tag::media));
-		if(cmd.HasValue(UI::Tag::ext))
-		{
-			std::stringstream s(cmd.Get(UI::Tag::ext));
-			std::string ext;
-			while(s >> ext)
-				criteria.extensions.insert(ext);
-		}
-		app_.pSearch->Create(criteria);
-	}
-	else if(cmd.HasValue(UI::Tag::show))
-	{
-		DoSearchResults(cmd.Get<ID>(UI::Tag::show), content);
-	}
-	else if(cmd.HasValue(UI::Tag::stop))
-	{
-		try
-		{
-			SearcherPtr p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::stop));
-			p->SetRate(0);
-		}
-		catch(G2Search::Error&)
-		{
-		}
-	}
-	DoSearch(content);
+	return app_.pSettings->general.appHome + "/webui/default/" + fname + ".tpl";
 }
 
-void UIManager::UpdateSort(const UI::Command& cmd)
+void WebuiControl::Page(const std::string& fname, std::string name)
 {
-	if(cmd.HasValue(UI::Tag::sort) && cmd.HasValue(UI::Tag::sortby))
-	{
-		const uint64 id = cmd.Get<uint64>(UI::Tag::sort);
-		const uint64 sortby = cmd.Get<uint64>(UI::Tag::sortby);
-		app_.pSettings->webui.sortPrefs.Update(id, sortby);
-
-	}
+	page_.Load(Tpl(fname));
+	if(!name.empty()) page_.Put("pgname", name);
 }
 
-void UIManager::DoCommand(const UI::Command& cmd, std::string& result)
+void WebuiControl::Content(const std::string& fname)
 {
-	UpdateSort(cmd);
+	content_.Load(Tpl(fname));
+}
 
-	UI::Template content;
-	UI::Template page;
-	switch(cmd.Cmd())
+void WebuiControl::CntCreateSearch()
+{
+	SearchCriteria criteria;
+
+	criteria.dn = command_.Get(UI::Tag::dn);
+	if(command_.HasValue(UI::Tag::min))
+		criteria.min = command_.Get<uint64>(UI::Tag::min);
+	if(command_.HasValue(UI::Tag::max))
+		criteria.max = command_.Get<uint64>(UI::Tag::max);
+	if(command_.HasValue(UI::Tag::media))
+		criteria.mediaType = Media::FromString(command_.Get(UI::Tag::media));
+	if(command_.HasValue(UI::Tag::ext))
+	{
+		std::stringstream s(command_.Get(UI::Tag::ext));
+		std::string ext;
+		while(s >> ext)
+			criteria.extensions.insert(ext);
+	}
+	app_.pSearch->Create(criteria);
+}
+
+void WebuiControl::CntSearchResults()
+{
+	SearcherPtr pSearcher;
+	Content("results");
+	ID id = command_.Get<ID>(UI::Tag::show);
+	pSearcher = app_.pSearch->Get(id);
+
+	typedef std::vector<SearchResult> ResultsContainer;
+	ResultsContainer results;
+	pSearcher->DumpResults(std::back_inserter(results));
+
+	SearchCriteria criteria = pSearcher->GetCriteria();
+	Put("endless", criteria.endless);
+	Put("dn", criteria.dn);
+	Put("id", id);
+
+	if(criteria.min)
+		Put("min", UI::HumanReadable(criteria.min));
+	if(criteria.max)
+		Put("max", UI::HumanReadable(criteria.max));
+	Put("extensions", UI::FormatExtensions(criteria.extensions.begin(), 
+				criteria.extensions.end()));
+
+	UI::SRGroupContainer groups;
+	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(UI::Tag::sres));
+
+	UI::Template tpl_group(Tpl("resultsgroup"));
+
+ 	for(UI::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+ 	{
+ 		tpl_group.ClearValues();
+		size_t showNames = 2;
+		std::string fileType;
+ 		for(UI::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
+ 		{
+ 			tpl_group.Put("name", UI::AdaptString(iName->first));
+ 			tpl_group.Put("rid", iName->second);
+ 			tpl_group.Put("sid", id);
+ 			if(fileType.empty())
+				fileType = UI::FileType(iName->first);
+ 
+ 		}
+ 
+ 		Put("name", tpl_group);
+ 		Put("size", UI::HumanReadable(i->fileSize));
+ 		Put("type", fileType);
+		Put("sources", i->sources);
+ 	}
+}
+
+void WebuiControl::Do()
+{
+	switch(command_.Cmd())
 	{
 		case UI::Tag::kill:
 		{
@@ -112,108 +164,94 @@ void UIManager::DoCommand(const UI::Command& cmd, std::string& result)
 
 		case UI::Tag::home: 
 		{
-			page.Load(Tpl("page"));
-			DoHome(content);
-			page.Put("pgname", "home");
+			Page("page", "home");
+			CntHome();
+
 			break;
 		}
 		case UI::Tag::srch: 
 		{	
-			page.Load(Tpl("page"));
-			OnSRCH(cmd, content); 
-			page.Put("pgname", "search");
+			Page("page", "search");
+			if(command_.HasValue(UI::Tag::dn)) 
+				CntCreateSearch();
+			else if(command_.HasValue(UI::Tag::show))
+				CntSearchResults();
+			else if(command_.HasValue(UI::Tag::stop))
+				app_.pSearch->Get(command_.Get<ID>(UI::Tag::stop))->SetRate(0); 
+			CntShowSearches();
+
 			break;
 		}
 		case UI::Tag::dl:
 		{
-			if(cmd.HasValue(UI::Tag::srch) && cmd.HasValue(UI::Tag::id))
+			if(command_.HasValue(UI::Tag::srch) && command_.HasValue(UI::Tag::id))
 			{
-				page.Load(Tpl("status"));
-				CreateDownload(cmd, content);
+				Page("status");
+				CntCreateDownload();
 			}
-			else if(cmd.HasValue(UI::Tag::info))
+			else if(command_.HasValue(UI::Tag::info))
 			{
-				page.Load(Tpl("page"));
-				ShowDownload(cmd, content);
+				Page("page");
 			}
 			else 
 			{
-				if(cmd.HasValue(UI::Tag::del))
+				if(command_.HasValue(UI::Tag::del))
 				{
-					app_.pDownloadMan->Get(cmd.Get<ID>(UI::Tag::del))->Cancel();
+					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::del))->Cancel();
 					app_.pDownloadMan->Update();
 				}
 
-				page.Load(Tpl("page"));
-				page.Put("pgname", "downloads");
-				ShowDownloads(cmd, content);
+				Page("page", "downloads");
+				CntShowAllDownloads();
 			}
 			break;
 		}
 	}
-			
-	page.Put("content", content);
-	page.Format(result);
 }
 
-void UIManager::Do(const UI::Command& cmd, std::string& result)
+void WebuiControl::CntShowAllDownloads()
 {
-	try { DoCommand(cmd, result); }
-	catch(std::exception& e)
-	{
-		result.clear();
-		UI::Template page(Tpl("status"));
-		page.Put("content", "Error occured: " + std::string(e.what()));
-		page.Format(result);
-	}
-
-}
-
-void UIManager::ShowDownloads(const UI::Command& cmd, UI::Template& content)
-{
-	content.Load(Tpl("downloads"));
+	Content("downloads");
 	//Template tpl_dlr("downloaders.tpl");
 
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));
 
 	app_.pSettings->webui.expandDownloads = false;
-	content.Put("expanded_download", app_.pSettings->webui.expandDownloads);
+	Put("expanded_download", app_.pSettings->webui.expandDownloads);
 
-	content.Put("total_downloads", dls.size());
+	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
 		SFInfoPtr pinf = p->GetFileInfo();
-		content.Put("expanded_download", app_.pSettings->webui.expandDownloads);
+		Put("expanded_download", app_.pSettings->webui.expandDownloads);
 
-		content.Put("download_name", UI::AdaptString(pinf->name));
-		content.Put("download_size", UI::HumanReadable(pinf->size));
-		content.Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
-		content.Put("sources", p->CountSources());
-		content.Put("active_sources", p->CountDownloaders());
-		content.Put("progress", "n/a");
-		content.Put("download_id", pinf->partial);
-		content.Put("priority", int(p->Priority()));
-		content.Put("dl_paused", p->Status() == Download::PAUSED);
+		Put("download_name", UI::AdaptString(pinf->name));
+		Put("download_size", UI::HumanReadable(pinf->size));
+		Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
+		Put("sources", p->CountSources());
+		Put("active_sources", p->CountDownloaders());
+		Put("progress", "n/a");
+		Put("download_id", pinf->partial);
+		Put("priority", int(p->Priority()));
+		Put("dl_paused", p->Status() == Download::PAUSED);
 
-		content.Put("downloaders", "");
+		Put("downloaders", "");
 		switch(p->Status())
 		{
-			case Download::TRANSFER: content.Put("status", "transfer"); break; 
-			case Download::HASH: content.Put("status", "hash"); break; 
-			case Download::MOVE: content.Put("status", "move"); break; 
-			case Download::DONE: content.Put("status", "done"); break; 
-			case Download::PAUSED: content.Put("status", "paused"); break; 
-			case Download::QUEUED: content.Put("status", "queued"); break; 
-			case Download::STOPPED: content.Put("status", "stopped"); break; 
-			case Download::ERROR: content.Put("status", "error"); break; 
-			case Download::CANCELED: content.Put("status", "canceled"); break; 
+			case Download::TRANSFER: Put("status", "transfer"); break; 
+			case Download::HASH: Put("status", "hash"); break; 
+			case Download::MOVE: Put("status", "move"); break; 
+			case Download::DONE: Put("status", "done"); break; 
+			case Download::PAUSED: Put("status", "paused"); break; 
+			case Download::QUEUED: Put("status", "queued"); break; 
+			case Download::STOPPED: Put("status", "stopped"); break; 
+			case Download::ERROR: Put("status", "error"); break; 
+			case Download::CANCELED: Put("status", "canceled"); break; 
 			default: assert(!"can't be here");
 		}
-		
 	}
-
 
 	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::dl];
 	//UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
@@ -296,18 +334,20 @@ void UIManager::ShowDownloads(const UI::Command& cmd, UI::Template& content)
 	*/
 }
 
-void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
+void WebuiControl::CntCreateDownload()
 {
+	Content("text");
+	
 	SearcherPtr p;
 	ID id;
 	try
 	{
-		p = app_.pSearch->Get(cmd.Get<ID>(UI::Tag::srch));
-	id = cmd.Get<ID>(UI::Tag::id);
+		p = app_.pSearch->Get(command_.Get<ID>(UI::Tag::srch));
+		id = command_.Get<ID>(UI::Tag::id);
 	}
 	catch(G2Search::Error&)
 	{
-		content.PutLine("Bad search");
+		Put("text", "Bad search");
 		return;
 	}
 
@@ -315,7 +355,7 @@ void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
 	try { r = p->GetResult(id); }
 	catch (std::runtime_error&)
 	{
-		content.PutLine("Bad result");
+		Put("text", "Bad result");
 		return;
 	}
 
@@ -331,7 +371,7 @@ void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
 	try { pDownload = app_.pDownloadMan->Create(req); }
 	catch (DownloadCreateError& err)
 	{
-		content.PutLine("Can't create download. Reason: " + std::string(err.what()));
+		Put("text", "Can't create download. Reason: " + std::string(err.what()));
 		return; 
 	}
 	
@@ -351,23 +391,20 @@ void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
 			pDownload->AddSource(results[i].source);
 		}
 	}
+
+	Put("text", "Download created");
 }
 
-void UIManager::ShowDownload(const UI::Command& cmd, UI::Template& content)
+void WebuiControl::CntHome()
 {
+	Content("home");
 
-
-}
-
-void UIManager::DoHome(UI::Template& content)
-{
-	content.Load(Tpl("home"));
-	content.Put("full_name", Ident::fullname);
-	content.Put("total_downloads", "Not implemented");
-	content.Put("total_uploads", "Not implemented");
-	content.Put("total_searches", "Not implemented");
-	content.Put("hr_avr_bw_in", "Not implemented");
-	content.Put("hr_avr_bw_out", "Not implemented");
+	Put("full_name", Ident::fullname);
+	Put("total_downloads", "Not implemented");
+	Put("total_uploads", "Not implemented");
+	Put("total_searches", "Not implemented");
+	Put("hr_avr_bw_in", "Not implemented");
+	Put("hr_avr_bw_out", "Not implemented");
 
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef std::vector < G2NodePtr > NodesType;
@@ -375,138 +412,43 @@ void UIManager::DoHome(UI::Template& content)
 	app_.pNet->DumpNodes(std::back_inserter(nodes));
 	for(std::size_t i = 0; i < nodes.size(); ++i)
 	{
-		content.Put("num", i + 1);
-		content.Put("address", nodes[i]->Info().endpoint.ToString());
+		Put("num", i + 1);
+		Put("address", nodes[i]->Info().endpoint.ToString());
 		switch(nodes[i]->Status())
 		{
-			case G2Node::CONNECT: content.Put("status", "connecting"); break;
-			case G2Node::G2: content.Put("status", "connected"); break;
-			case G2Node::HANDSHAKE: content.Put("status", "handshaking"); break;
-			case G2Node::CLOSE: content.Put("status", "disconnecting"); break;
-			default: content.Put("status", "unknown"); break;
-
+			case G2Node::CONNECT: Put("status", "connecting"); break;
+			case G2Node::G2: Put("status", "connected"); break;
+			case G2Node::HANDSHAKE: Put("status", "handshaking"); break;
+			case G2Node::CLOSE: Put("status", "disconnecting"); break;
+			default: Put("status", "unknown"); break;
 		}
 	}
 }
 
-void UIManager::DoSearch(UI::Template& content)
+void WebuiControl::CntShowSearches()
 {
-	typedef std::list<SearcherPtr> SearchersType;
+	Content("searches");
 
+	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
 	app_.pSearch->DumpSearchers(std::back_inserter(searchers));
-	content.Load(Tpl("searches"));
-	content.Put("total_searches", searchers.size());
+	Put("total_searches", searchers.size());
 
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
 	{
 		SearcherPtr p = *i;
 		SearchCriteria crit = p->GetCriteria();
-		content.Put("id", p->GetID());
+		Put("id", p->GetID());
 		std::stringstream s;
 		s << crit.dn;
 		if(crit.min) 
 			s << ", Min: " << crit.min;
 		if(crit.max && crit.max != INFINITY) 
 			s << ", Max: " << crit.max;
-		content.Put("criteria", s.str());
-		content.Put("extensions", "not implemented");
-		content.Put("hits", p->CountResults());
-		content.Put("active", "1");
-		content.Put("endless", "1");
+		Put("criteria", s.str());
+		Put("extensions", "not implemented");
+		Put("hits", p->CountResults());
+		Put("active", "1");
+		Put("endless", "1");
 	}
-}
-
-void UIManager::DoSearchResults(ID id, UI::Template& content)
-{
-	SearcherPtr pSearcher;
-	content.Load(Tpl("results"));
-	try
-	{
-		pSearcher = app_.pSearch->Get(id);
-	}
-	catch (G2Search::Error& err)
-	{
-		content.PutLine("Bad id");
-		return;
-	}
-
-	content.PutLine("good id");
-
-	typedef std::vector<SearchResult> ResultsContainer;
-	ResultsContainer results;
-	pSearcher->DumpResults(std::back_inserter(results));
-
-	SearchCriteria criteria = pSearcher->GetCriteria();
-	content.Put("endless", criteria.endless);
-	content.Put("dn", criteria.dn);
-	content.Put("id", id);
-
-	if(criteria.min)
-		content.Put("min", UI::HumanReadable(criteria.min));
-	if(criteria.max)
-		content.Put("max", UI::HumanReadable(criteria.max));
-	content.Put("extensions", UI::FormatExtensions(criteria.extensions.begin(), 
-				criteria.extensions.end()));
-
-	UI::SRGroupContainer groups;
-	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(UI::Tag::sres));
-
-	UI::Template tpl_group(Tpl("resultsgroup"));
-
- 	for(UI::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
- 	{
- 		tpl_group.ClearValues();
-		size_t showNames = 2;
-		std::string fileType;
- 		for(UI::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
- 		{
- 			tpl_group.Put("name", UI::AdaptString(iName->first));
- 			tpl_group.Put("rid", iName->second);
- 			tpl_group.Put("sid", id);
- 			if(fileType.empty())
-				fileType = UI::FileType(iName->first);
- 
- 		}
- 
- 		content.Put("name", tpl_group);
- 		content.Put("size", UI::HumanReadable(i->fileSize));
- 		content.Put("type", fileType);
-		content.Put("sources", i->sources);
- 	}
-/*
-
-  853 	if(!ui::GetOrderedSRGroups(id, groups, prefSort.Get(wui::searchResults)))
-  854 		return "Bad search ID (something wrong)";
-  855 
-  856 	Template tpl_group("resultsgroup.tpl");
-  857 
-  858 	for(ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
-  859 	{
-    860 		tpl_group.ClearValues();
-    861 		size_t showNames = 2;
-    862 		std::string fileType;
-    863 		for(ui::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
-    864 		{
-      865 			tpl_group.Add("name", AdaptString(iName->first));
-      866 			tpl_group.Add("rid", iName->second);
-      867 			tpl_group.Add("sid", id);
-      868 			if(fileType.empty())
-      869 				fileType = FileType(iName->first);
-      870 
-      871 		}
-    872 
-    873 		tpl.Add("name", tpl_group);
-    874 		tpl.Add("size", ui::HumanReadable(i->fileSize));
-    875 		tpl.Add("type", fileType);
-    876 		tpl.Add("sources", i->sources);
-    877 	}
-  878 
-  879 	return tpl.Get();
-  */
-}
-
-std::string UIManager::Tpl(const std::string& tpl) const
-{
-	return root_ + "/" + tpl + ".tpl";
 }
