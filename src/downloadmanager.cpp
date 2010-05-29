@@ -29,6 +29,7 @@
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
+#include "trafmanager.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
@@ -56,6 +57,13 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 		return p1->Priority() > p2->Priority();
 
 	return false;
+}
+
+void DownloadManager::OnTimer()
+{
+	DownloadsContainer::iterator i = downloads_.begin();
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app_.pTrafMan->LeftIn())
+		(*i)->OnTimer();
 }
 
 DownloadPtr DownloadManager::Create(const DownloadRequest& req)

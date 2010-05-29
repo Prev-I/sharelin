@@ -88,6 +88,7 @@ void Application::OnTimer()
 	pHubCache->OnTimer();
 	pNet->OnTimer();
 	pTrafMan->OnTimer();
+	pDownloadMan->OnTimer();
 	//pTaskServer->OnTimer();
 }
 

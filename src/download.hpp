@@ -27,6 +27,7 @@
 #include <boost/shared_ptr.hpp>
 #include <set>
 #include <map>
+#include "period.hpp"
 #include "sharedfile.hpp"
 
 namespace FileIntegrity { class FileMap; }
@@ -65,11 +66,12 @@ public:
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<GUID, SourceHostEx> SourcesContainer;
+	typedef std::map<GUID, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void CloseDownloaders();
 	void CancelTasks();
+	void ConnectSources();
 	std::string InfPath();
 
 	Application& app_;
@@ -81,6 +83,7 @@ private:
 	DownloadersContainer downloaders_;
 	SourcesContainer sources_;
 	SharedFile file_;
+	Time::Period periodSources_;
 };
 
 

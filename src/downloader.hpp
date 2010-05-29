@@ -28,23 +28,28 @@
 #include <ostream>
 #include "structures.hpp"
 #include "filerange.hpp"
+#include <string>
 
-class Application;
 class Download;
+class TrafManager;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
 	enum StatusType {CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
 	enum DetachReason {ERROR, NOPARTS, TIMEOUT};
-	Downloader(Application& app, Download& dl, SourceHostPtr pHost, SharedFile file);	
+	Downloader(ba::io_service&, TrafManager&, Download& dl, SourceHostEx::Ptr pHost);	
+	~Downloader();
 	void OnTimer();
 	void FetchFile();
 	void FetchTiger();
 	bool HasTiger();
+	void SetMyNick(const std::string& s) { mynick_ = s; }
 	void OnFileReply(const bs::error_code&);
 	StatusType Status() const { return status_; }
 	uint AvrRate() const { return avrRate_; }
+
+	static uint Count() { return instanceCount_; }
 	
 private:
 	typedef std::vector<char> BytesContainer;
@@ -59,10 +64,10 @@ private:
 	void ComposeCommonHeaders(std::ostream&);
 	void DetachMe(DetachReason);
 
-	Application& app_;
-	Download& download_;
-	SourceHostPtr pHost_;
 	ba::ip::tcp::socket socket_;
+	TrafManager& traf_;
+	Download& download_;
+	SourceHostEx::Ptr pHost_;
 	ba::streambuf response_;
 	ba::streambuf request_;
 	SharedFile file_;
@@ -73,6 +78,9 @@ private:
 	FileRange fileRange_;
 	std::string tigerUri_;
 	uint avrRate_;
+	std::string mynick_;
+	
+	static uint instanceCount_;
 };
 
 #endif //DOWNLOADER_HPP

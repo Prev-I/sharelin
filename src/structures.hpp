@@ -111,8 +111,11 @@ struct SourceHost
 
 struct SourceHostEx: public SourceHost
 {
+	typedef boost::shared_ptr<SourceHostEx> Ptr;
+
 	SourceHostEx(): tryAfter(0), failures(0), connections(0), maxConnections(1) {}
 	SourceHostEx(const SourceHost& src): SourceHost(src), tryAfter(0), failures(0), connections(0), maxConnections(1) {}
+
 	std::time_t tryAfter;
 	uint failures;
 	uint connections;

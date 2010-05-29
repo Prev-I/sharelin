@@ -53,6 +53,9 @@ public:
 		return use;
 	}
 
+	uint LeftIn() const { return maxin_ - curin_; }
+	uint LeftOut() const { return maxout_ - curout_; }
+
 private:
 	uint maxin_;
 	uint maxout_;

@@ -32,10 +32,10 @@ class DownloadManager
 public:
 	DownloadManager(Application& app);
 	DownloadPtr Create(const DownloadRequest& request);
-	void OnTimer();
 	void Start();
 	void Shutdown();
 	void Update();
+	void OnTimer();
 
 	DownloadPtr Get(ID);
 

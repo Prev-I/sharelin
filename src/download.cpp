@@ -34,6 +34,7 @@
 #include "decl/download.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
+#include "trafmanager.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -42,7 +43,8 @@ Download::Download(Application& app):
 	app_(app),
 	pFileMap_(new FileIntegrity::FileMap),
 	status_(QUEUED),
-	priority_(NORMAL)
+	priority_(NORMAL),
+	periodSources_(Time::Seconds(5))
 {
 }
 
@@ -132,13 +134,35 @@ void Download::OnFileSize(file_offset_t size)
 	}
 }
 
+void Download::ConnectSources()
+{
+	if(!periodSources_.Set()) return;
+	
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	{
+		if(Downloader::Count() >= app_.pSettings->net.maxDownloads) return;
+		if(app_.pTrafMan->LeftIn() == 0) return;
+
+		GUID guid = i->first;
+		SourceHostEx::Ptr p = i->second;
+		if(p->failures > 0 && rand() % 100 == 0) p->failures--;
+
+		if(Time::Now() <= p->tryAfter) continue;
+		if(p->failures > 5) continue;
+		if(p->connections >= p->maxConnections) continue;
+
+		downloaders_.insert(DownloaderPtr(new Downloader(app_.io, *app_.pTrafMan, *this, p)));
+	}
+}
+
 void Download::OnTimer()
 {
 	std::vector<DownloaderPtr> ptrs;
+	ptrs.reserve(downloaders_.size());
 	std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
-	//TODO bind
-	for(uint i = 0; i < ptrs.size(); ++i)
-		ptrs[i]->OnTimer();
+	foreach(DownloaderPtr p, ptrs) p->OnTimer();
+
+	ConnectSources();
 }
 
 void Download::Detach(DownloaderPtr p, int reason)
@@ -290,7 +314,7 @@ void Download::AddSource(const SourceHost& source)
 {
 	if(sources_.find(source.guid) != sources_.end()) return;
 
-	sources_[source.guid] = SourceHostEx(source);
+	sources_[source.guid] = SourceHostEx::Ptr(new SourceHostEx(source));
 }
 
 

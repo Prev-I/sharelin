@@ -27,21 +27,28 @@
 #include "time.hpp"
 #include <assert.h>
 #include "download.hpp"
-#include "application.hpp"
-#include "settings.hpp"
+#include "io.hpp"
+#include "trafmanager.hpp"
 
-Downloader::Downloader(Application& app, Download& dl, SourceHostPtr pHost, SharedFile file):
-	app_(app),
+uint Downloader::instanceCount_ = 0;
+
+Downloader::Downloader(ba::io_service& io, TrafManager& traf, Download& dl, SourceHostEx::Ptr pHost):
+	socket_(io),
+	traf_(traf),
 	download_(dl),
 	pHost_(pHost),
-	socket_(app.io),
-	response_(BUFFER_SIZE),
-	file_(file)
+	response_(BUFFER_SIZE)
 {
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.ip.Reversed()), pHost_->endpoint.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
 	status_ = CONNECT;
 	timestamp_ = Time::Now();
+	++instanceCount_;
+}
+
+Downloader::~Downloader()
+{
+	--instanceCount_;
 }
 
 void Downloader::OnTimer()
@@ -300,7 +307,7 @@ void Downloader::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "User-Agent: " << Ident::fullname << "\r\n";
-	ostr << "X-Nick: " << app_.pSettings->general.userName << "\r\n";
+	ostr << "X-Nick: " << mynick_ << "\r\n";
 }
 
 void Downloader::FetchTiger()
