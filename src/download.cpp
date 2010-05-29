@@ -35,6 +35,8 @@
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "trafmanager.hpp"
+#include "g2searcher.hpp"
+#include "g2search.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -136,6 +138,7 @@ void Download::OnFileSize(file_offset_t size)
 
 void Download::ConnectSources()
 {
+	return; 
 	if(!periodSources_.Set()) return;
 	
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
@@ -143,7 +146,6 @@ void Download::ConnectSources()
 		if(Downloader::Count() >= app_.pSettings->net.maxDownloads) return;
 		if(app_.pTrafMan->LeftIn() == 0) return;
 
-		GUID guid = i->first;
 		SourceHostEx::Ptr p = i->second;
 		if(p->failures > 0 && rand() % 100 == 0) p->failures--;
 
@@ -157,12 +159,22 @@ void Download::ConnectSources()
 
 void Download::OnTimer()
 {
-	std::vector<DownloaderPtr> ptrs;
-	ptrs.reserve(downloaders_.size());
-	std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
-	foreach(DownloaderPtr p, ptrs) p->OnTimer();
+	if(status_ == TRANSFER)
+	{
+		std::vector<DownloaderPtr> ptrs;
+		ptrs.reserve(downloaders_.size());
+		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
+		foreach(DownloaderPtr p, ptrs) p->OnTimer();
 
-	ConnectSources();
+		ConnectSources();
+
+		assert(pSearcher_);
+		std::vector<SearchResult> results;
+		pSearcher_->DumpResults(std::back_inserter(results));
+		pSearcher_->ClearResults();
+		foreach(const SearchResult& r, results)
+			AddSource(r.host);
+	}
 }
 
 void Download::Detach(DownloaderPtr p, int reason)
@@ -203,7 +215,7 @@ void Download::LoadParams()
 			std::string second;
 			ss >> second;
 			if(boost::equals(second, "paused")) status_ = PAUSED;
-			else status_ = TRANSFER;
+			else status_ = QUEUED;
 		}
 		else if(boost::iequals(first, "map"))
 		{
@@ -282,10 +294,21 @@ uint Download::AvrRate() const
 void Download::Resume()
 {
 	assert(status_ = QUEUED);
-	try{ file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); }
+	try
+	{ 
+		file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); 
+
+		SearchCriteria crt;
+		crt.sha1 = pFileInfo_->sha1;
+		crt.ttr = pFileInfo_->ttr;
+		crt.md5 = pFileInfo_->md5;
+		crt.ed2k = pFileInfo_->ed2k;
+
+		pSearcher_ = app_.pSearch->Create(crt, G2Search::AUTO);
+	}
 	catch (std::exception& e)
 	{
-		verb.bas << "File open error: " << e.what() << verb.flush;
+		verb.bas << "Download resume error: " << e.what() << verb.flush;
 		status_ = ERROR;
 		return;
 	}
@@ -295,6 +318,7 @@ void Download::Resume()
 void Download::SetQueued()
 {
 	assert(Status() == TRANSFER);
+	app_.pSearch->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
 }
@@ -312,9 +336,9 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
-	if(sources_.find(source.guid) != sources_.end()) return;
+	if(sources_.find(source.endpoint) != sources_.end()) return;
 
-	sources_[source.guid] = SourceHostEx::Ptr(new SourceHostEx(source));
+	sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
 }
 
 

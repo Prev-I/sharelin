@@ -40,6 +40,7 @@ class G2Search
 public:
 	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 	typedef std::map<GUID, SearcherPtr> SearchersContainer;
+	enum Type {USER, AUTO};
 
 	class Error: public std::runtime_error
 	{
@@ -57,7 +58,7 @@ public:
 
 	G2Search(Application& app);
 	void Start();
-	SearcherPtr Create(const SearchCriteria& criteria, uint rate = BASE_RATE*BASE_RATE);
+	SearcherPtr Create(const SearchCriteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
 	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);

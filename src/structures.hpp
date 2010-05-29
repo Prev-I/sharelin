@@ -127,7 +127,7 @@ struct SourceHostEx: public SourceHost
 struct SearchResult
 {
 	QueryHit hit;
-	SourceHost source;
+	SourceHost host;
 	uint id;
 };
 

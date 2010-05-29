@@ -34,6 +34,7 @@ namespace FileIntegrity { class FileMap; }
 class Application;
 class AsyncHash;
 class Downloader;
+class G2Searcher;
 
 class Download
 {
@@ -66,7 +67,7 @@ public:
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<GUID, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<IP::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void CloseDownloaders();
@@ -84,6 +85,7 @@ private:
 	SourcesContainer sources_;
 	SharedFile file_;
 	Time::Period periodSources_;
+	boost::shared_ptr<G2Searcher> pSearcher_;
 };
 
 

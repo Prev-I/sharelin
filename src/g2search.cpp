@@ -48,6 +48,7 @@ void G2Search::OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol:
 	GUID guid;
 	qh2.payload.read(guid.Bytes(), 16, 1);
 
+	std::cout << "QH2" << std::endl;
 	SearchersContainer::iterator i = searchers_.find(guid);
 	if(i != searchers_.end())
 		i->second->OnHit(qh2, endpoint);
@@ -148,6 +149,7 @@ void G2Search::DoSearch()
 			hub.searchedTime = Time::Now();
 			G2::Packet packet;
 			p->BuildQuery(packet, hub.returnEndpoint, hub.key);
+			std::cout << "Sending" << std::endl;
 			app_.pNet->Send(packet, hub.endpoint, IP::Protocol::UDP);
 			p->SetRate(p->Rate() / 2 + 1);
 		}
@@ -206,12 +208,12 @@ void G2Search::OnTimer()
 	if(periodQueryKeys_.Set()) DoGatherKeys();
 }
 
-G2Search::SearcherPtr G2Search::Create(const SearchCriteria& criteria, uint rate)
+G2Search::SearcherPtr G2Search::Create(const SearchCriteria& criteria, G2Search::Type t, uint rate)
 {
 	GUID guid;
 	guid.Generate();
 
-	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, idgen_.Get()));
+	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, t == G2Search::USER ? idgen_.Get() : 0));
 	searchers_[guid] = p;
 	return p;
 }

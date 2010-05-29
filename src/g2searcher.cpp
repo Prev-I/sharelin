@@ -20,6 +20,15 @@
 #include "g2packet.hpp"
 #include "structures.hpp"
 
+template <typename T> 
+void InsertHash(G2::Packet& q2, const T& hash, const std::string& prefix)
+{
+	G2::PacketIterator i = q2.packets.add(G2::PacketType::URN);
+	i->payload.write(prefix.begin(), prefix.end());
+	i->payload.write_pod(char(0));
+	i->payload.write(hash.begin(), hash.end());
+}
+
 G2Searcher::G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
@@ -144,6 +153,21 @@ void G2Searcher::BuildQuery(G2::Packet& q2)
 	if(!criteria_.dn.empty())
 		q2.packets.add(G2::Packet(G2::PacketType::DN, G2::Payload(criteria_.dn.begin(), criteria_.dn.end())));
 
+	if(!criteria_.sha1.Empty() && !criteria_.ttr.Empty())
+		InsertHash(q2, Hashes::BP(criteria_.sha1, criteria_.ttr), "bp");
+	else
+	{
+		if(!criteria_.sha1.Empty())
+   			InsertHash(q2, criteria_.sha1, "sha1");
+		if(!criteria_.ttr.Empty())
+   			InsertHash(q2, criteria_.ttr, "ttr");
+	}
+
+	if(!criteria_.md5.Empty())
+		InsertHash(q2, criteria_.md5, "md5");
+
+	if(!criteria_.ed2k.Empty())
+		InsertHash(q2, criteria_.ed2k, "ed2k");
 }
 
 void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
@@ -153,6 +177,7 @@ void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
 	i->payload.write_pod(endpoint.ip.value);
 	i->payload.write_pod(endpoint.port);
 	i->payload.write_pod(qkey);
+	q2.Print();
 }
 
 void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
@@ -169,6 +194,8 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 		{
 			case G2::PacketType::GU: 
 				i->payload.read(senderGuid.Bytes(), 16); 
+				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
+					return;
 				break;
 
 			case G2::PacketType::NA:
@@ -197,14 +224,15 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 	}
 
 	//searchedNodes_.insert(senderEndpoint);
+	searchedGuids_.insert(senderGuid);
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
 		SearchResult sr;
 		sr.id = results_.size();
-		sr.source.guid = senderGuid;
-		sr.source.endpoint = senderEndpoint;
-		sr.source.hubs = hubs;
+		sr.host.guid = senderGuid;
+		sr.host.endpoint = senderEndpoint;
+		sr.host.hubs = hubs;
 		sr.hit = hits[i];
 		results_.push_back(sr);
 	}

@@ -29,6 +29,7 @@
 #include "time.hpp"
 #include <set>
 #include <list>
+#include "guid.hpp"
 
 namespace G2 { class Packet; }
 	
@@ -56,6 +57,8 @@ public:
 		std::copy(results_.begin(), results_.end(), i);
 	}
 
+	void ClearResults() { results_.clear(); }
+
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	typedef std::map<IP::Address, std::time_t> HubsContainer;
@@ -69,6 +72,7 @@ private:
 	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;
+	std::set<GUID> searchedGuids_;
 };
 
 #endif //G2SEARCHER_HPP

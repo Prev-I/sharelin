@@ -101,7 +101,7 @@ void WebuiControl::CntCreateSearch()
 		while(s >> ext)
 			criteria.extensions.insert(ext);
 	}
-	app_.pSearch->Create(criteria);
+	app_.pSearch->Create(criteria, G2Search::USER);
 }
 
 void WebuiControl::CntSearchResults()
@@ -451,7 +451,7 @@ void WebuiControl::CntCreateDownload()
 			(!tmp.ed2k.Empty() && tmp.ed2k == req.ed2k)
 		  )
 		{
-			pDownload->AddSource(results[i].source);
+			pDownload->AddSource(results[i].host);
 		}
 	}
 
@@ -500,6 +500,8 @@ void WebuiControl::CntShowSearches()
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
 	{
 		SearcherPtr p = *i;
+		if(p->GetID() == INVALID_ID) continue;
+
 		SearchCriteria crit = p->GetCriteria();
 		Put("id", p->GetID());
 		std::stringstream s;
