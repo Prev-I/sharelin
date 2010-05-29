@@ -131,6 +131,11 @@ void UIManager::DoCommand(const UI::Command& cmd, std::string& result)
 				page.Load(Tpl("status"));
 				CreateDownload(cmd, content);
 			}
+			else if(cmd.HasValue(UI::Tag::info))
+			{
+				page.Load(Tpl("page"));
+				ShowDownload(cmd, content);
+			}
 			else 
 			{
 				if(cmd.HasValue(UI::Tag::del))
@@ -346,6 +351,11 @@ void UIManager::CreateDownload(const UI::Command& cmd, UI::Template& content)
 			pDownload->AddSource(results[i].source);
 		}
 	}
+}
+
+void UIManager::ShowDownload(const UI::Command& cmd, UI::Template& content)
+{
+
 
 }
 

@@ -45,6 +45,7 @@ namespace UI
 		const Type dl = StaticName::Encoder<'d', 'l'>::result;
 		const Type id = StaticName::Encoder<'i', 'd'>::result;
 		const Type del = StaticName::Encoder<'d', 'e', 'l'>::result;
+		const Type info = StaticName::Encoder<'i', 'n', 'f', 'o'>::result;
 	}
 }
 

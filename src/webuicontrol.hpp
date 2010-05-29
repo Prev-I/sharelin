@@ -45,10 +45,19 @@ private:
 	void DoSearchResults(ID id, UI::Template& content);
 	void OnSRCH(const UI::Command&, UI::Template&);
 	void CreateDownload(const UI::Command&, UI::Template&);
+	void ShowDownload(const UI::Command&, UI::Template&);
 	void ShowDownloads(const UI::Command&, UI::Template&);
 	void UpdateSort(const UI::Command&);
+	void Page(const std::string& pg) { page_.Load(Tpl(pg)); }
+
+	template <typename T>
+	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
+
 	Application& app_;
 	std::string root_;
+	UI::Template page_;
+	UI::Template content_;
+	const UI::Command& command_;
 };	
 
 #endif //UIMANAGER_HPP
