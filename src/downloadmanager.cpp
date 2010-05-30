@@ -63,7 +63,10 @@ void DownloadManager::OnTimer()
 {
 	DownloadsContainer::iterator i = downloads_.begin();
 	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app_.pTrafMan->LeftIn())
+	{
 		(*i)->OnTimer();
+		++i;
+	}
 }
 
 DownloadPtr DownloadManager::Create(const DownloadRequest& req)

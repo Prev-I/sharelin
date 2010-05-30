@@ -85,6 +85,7 @@ private:
 	SharedFile file_;
 	Time::Period periodSources_;
 	boost::shared_ptr<G2Searcher> pSearcher_;
+	std::string uri_;
 };
 
 

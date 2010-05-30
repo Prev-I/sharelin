@@ -34,8 +34,8 @@ public:
 		if(Time::Now() != last_)
 		{
 			last_ = Time::Now();
-			curin_ = maxin_;
-			curout_ = maxout_;
+			curin_ = 0;
+			curout_ = 0;
 		}
 	}
 

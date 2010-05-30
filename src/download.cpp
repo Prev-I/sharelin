@@ -62,17 +62,23 @@ void Download::Open(const std::string& path)
 	{
 		if(boost::starts_with(fileName, "sha1_"))
 			sha1.FromString(fileName.substr(5));
-		if(boost::starts_with(fileName, "ttr_"))
+		else if(boost::starts_with(fileName, "ttr_"))
 			ttr.FromString(fileName.substr(4));
-		if(boost::starts_with(fileName, "md5_"))
+		else if(boost::starts_with(fileName, "md5_"))
 			md5.FromString(fileName.substr(4));
-		if(boost::starts_with(fileName, "ed2k_"))
+		else if(boost::starts_with(fileName, "ed2k_"))
 			ed2k.FromString(fileName.substr(5));
+		else throw DownloadCreateError("temp file name");
 	}
 	catch (HashConversionError&)
 	{
 		throw DownloadCreateError("temp file name");
 	}
+
+	uri_ = fileName;
+	assert(uri_.find('_') != std::string::npos);
+	uri_[uri_.find('_')] = ':';
+
 
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
 
@@ -151,8 +157,10 @@ void Download::ConnectSources()
 		if(Time::Now() <= p->tryAfter) continue;
 		if(p->failures > 5) continue;
 		if(p->connections >= p->maxConnections) continue;
+		assert(!uri_.empty());
+		if(p->uri.empty()) p->uri = uri_;
 
-		//downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, p)));
+		downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, p)));
 	}
 }
 
@@ -294,6 +302,7 @@ uint Download::AvrRate() const
 void Download::Resume()
 {
 	assert(status_ = QUEUED);
+
 	try
 	{ 
 		file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); 

@@ -34,13 +34,12 @@
 
 uint Downloader::instanceCount_ = 0;
 
-Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost, const std::string& uri):
+Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 	app_(app),
 	socket_(app.io),
 	download_(dl),
 	pHost_(pHost),
-	response_(BUFFER_SIZE),
-	uri_(uri)
+	response_(BUFFER_SIZE)
 {
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.ip.Reversed()), pHost_->endpoint.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
@@ -357,7 +356,7 @@ void Downloader::DoRequest()
 			return;
 		}
 		
-		r << "GET " << uri_ << " HTTP/1.1" << "\r\n";
+		r << "GET " << pHost_->uri << " HTTP/1.1" << "\r\n";
 		r << "Range: bytes=" << pFile_->GetRange().First() << "-" << pFile_->GetRange().Last() << "\r\n";
 	}
 	else assert(!"unexpected status");

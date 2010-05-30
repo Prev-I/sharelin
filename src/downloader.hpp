@@ -39,7 +39,7 @@ class Downloader: public boost::enable_shared_from_this<Downloader>
 	enum StatusType {IDLE, CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
 	enum DetachReason {ERROR, NOPARTS, TIMEOUT};
-	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost, const std::string&);	
+	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
 	~Downloader();
 	void OnTimer();
 	void FetchFile();
@@ -81,7 +81,6 @@ private:
 	std::string tigerUri_;
 	uint avrRate_;
 	std::string mynick_;
-	std::string uri_;
 	
 	static uint instanceCount_;
 };
