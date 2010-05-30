@@ -89,9 +89,9 @@ void WebuiControl::CntCreateSearch()
 
 	criteria.dn = command_.Get(UI::Tag::dn);
 	if(command_.HasValue(UI::Tag::min))
-		criteria.min = command_.Get<uint64>(UI::Tag::min);
+		criteria.min = UI::GetSizeValue(command_.Get(UI::Tag::min));
 	if(command_.HasValue(UI::Tag::max))
-		criteria.max = command_.Get<uint64>(UI::Tag::max);
+		criteria.max = UI::GetSizeValue(command_.Get(UI::Tag::max));
 	if(command_.HasValue(UI::Tag::media))
 		criteria.mediaType = Media::FromString(command_.Get(UI::Tag::media));
 	if(command_.HasValue(UI::Tag::ext))
@@ -507,9 +507,9 @@ void WebuiControl::CntShowSearches()
 		std::stringstream s;
 		s << crit.dn;
 		if(crit.min) 
-			s << ", Min: " << crit.min;
-		if(crit.max && crit.max != INFINITY) 
-			s << ", Max: " << crit.max;
+			s << ", Min: " << UI::HumanReadable(crit.min);
+		if(crit.max) 
+			s << ", Max: " << UI::HumanReadable(crit.max);
 		Put("criteria", s.str());
 		Put("extensions", "not implemented");
 		Put("hits", p->CountResults());

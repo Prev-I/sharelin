@@ -19,6 +19,8 @@
 #include "uicommons.hpp"
 #include <sstream>
 #include "hashes.hpp"
+#include <boost/lexical_cast.hpp>
+#include <cctype>
 
 namespace UI {
 
@@ -37,6 +39,26 @@ std::string HumanReadable(int64 x)
 bool operator< (const TempRankName& r1, const TempRankName& r2)
 {
 	return r1.counter > r2.counter;
+}
+
+uint64 GetSizeValue(const std::string& s) 
+{
+	std::size_t i = 0;
+	while(i < s.size() && std::isdigit(s[i])) ++i;
+
+	uint64 val = boost::lexical_cast<uint64>(s.substr(0, i));
+
+	while(i < s.size() && s[i] == ' ') ++i;
+	if(i == s.size()) return val;
+	assert(i < s.size());
+
+	if(s[i] == 'k' || s[i] == 'K') return val * 1024;
+	if(s[i] == 'm' || s[i] == 'M') return val * 1024 * 1024;
+	if(s[i] == 'g' || s[i] == 'G') return val * 1024 * 1024 * 1024;
+
+	throw std::runtime_error("Bad size suffix");
+
+	return val;
 }
 
 std::string AdaptString(std::string s)
@@ -245,16 +267,6 @@ std::string ui::RankedNumber(int64 x, const std::string& separator)
 }
 
 
-int64 ui::GetSizeValue(const char* str) 
-{
-	int64 val;
-	if(sscanf(str, "%llu", &val) != 1) return -1;
-	
-	if(strstr(str, "kb")) return val * 1024;
-	else if(strstr(str, "mb")) return val * 1024 * 1024;
-	
-	return val;
-}
 
 
 ID ui::DownloadWithLink(const std::string& link)

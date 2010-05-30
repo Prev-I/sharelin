@@ -68,6 +68,7 @@ std::string HumanReadable(int64 x);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);
+uint64 GetSizeValue(const std::string& s);
 
 typedef std::vector<SearchResultGroup> SRGroupContainer;
 
@@ -159,7 +160,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 				boost::bind(&SearchResultGroup::alpha, _2)));
 	}
 
-	if(!sopt.Forward())
+	if(sopt.Forward())
 		std::reverse(orderedGroups.begin(), orderedGroups.end());
 
 }
@@ -187,7 +188,6 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 	SFStatsContainer GetOrderedSFStatistics(const SortOptions& sopt);
 
 	std::string RankedNumber(int64 x, const std::string& separator);
-	int64 GetSizeValue(const char* str);
 	ID DownloadWithSearch(ID sid, ID rid);
 	ID DownloadWithLink(const std::string& link);
 	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);

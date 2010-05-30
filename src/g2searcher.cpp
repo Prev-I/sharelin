@@ -19,6 +19,7 @@
 #include "g2searcher.hpp"
 #include "g2packet.hpp"
 #include "structures.hpp"
+#include <limits>
 
 template <typename T> 
 void InsertHash(G2::Packet& q2, const T& hash, const std::string& prefix)
@@ -74,8 +75,8 @@ bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
 		hit.md5.Empty() && hit.ed2k.Empty()) 
 		return false;
 				
-	if((min || max) && (hit.size < min || hit.size > max)) 
-		return false;
+	if(min && hit.size < min) return false;
+	if(max && hit.size > max) return false;
 				
 	if( !(criteria.sha1.Empty() && criteria.ttr.Empty() && 
 		criteria.md5.Empty() && criteria.ed2k.Empty()) )
@@ -147,7 +148,7 @@ void G2Searcher::BuildQuery(G2::Packet& q2)
 	{
 		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
 		i->payload.write_pod(criteria_.min);
-		i->payload.write_pod(criteria_.max);
+		i->payload.write_pod(criteria_.max == 0 ? std::numeric_limits<uint64>::max() : criteria_.max);
 	}
 
 	if(!criteria_.dn.empty())
@@ -177,12 +178,12 @@ void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
 	i->payload.write_pod(endpoint.ip.value);
 	i->payload.write_pod(endpoint.port);
 	i->payload.write_pod(qkey);
-	q2.Print();
 }
 
 void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 {
 	if(rate_ == 0) return;
+	if(results_.size() > 2000) return;
 
 	std::vector <QueryHit> hits;
 	std::vector <IP::Endpoint> hubs;
