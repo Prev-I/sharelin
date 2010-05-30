@@ -29,8 +29,8 @@
 #include <map>
 #include "period.hpp"
 #include "sharedfile.hpp"
+#include "filemapptr.hpp"
 
-namespace FileIntegrity { class FileMap; }
 class Application;
 class AsyncHash;
 class Downloader;
@@ -40,7 +40,6 @@ class Download
 {
 	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
-	typedef boost::shared_ptr<FileIntegrity::FileMap> FileMapPtr;
 
 	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
@@ -53,7 +52,7 @@ public:
 	void Resume();
 	void SetQueued();
 	void OnTimer();
-	void Detach(DownloaderPtr, int);
+	void Detach(DownloaderPtr);
 	void OnIdle(DownloaderPtr);
 	void Cancel();
 	FileMapPtr GetFileMap() { return pFileMap_; }

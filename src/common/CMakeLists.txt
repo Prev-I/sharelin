@@ -17,6 +17,7 @@
 			idgen
 			foreach
 			fio
+			filemapptr
 	    )
 	add_library (common STATIC ${COMMON_SRC})
 

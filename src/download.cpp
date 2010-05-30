@@ -18,7 +18,6 @@
 
 #include "download.hpp"
 #include "application.hpp"
-#include "filemap.hpp"
 #include <boost/algorithm/string.hpp>
 #include "filesystem.hpp"
 #include "hashes.hpp"
@@ -37,13 +36,14 @@
 #include "trafmanager.hpp"
 #include "g2searcher.hpp"
 #include "g2search.hpp"
+#include "filemap.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
 
 Download::Download(Application& app):
 	app_(app),
-	pFileMap_(new FileIntegrity::FileMap),
+	pFileMap_(new FileMap),
 	status_(QUEUED),
 	priority_(NORMAL),
 	periodSources_(Time::Seconds(5))
@@ -138,7 +138,6 @@ void Download::OnFileSize(file_offset_t size)
 
 void Download::ConnectSources()
 {
-	return; 
 	if(!periodSources_.Set()) return;
 	
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
@@ -153,7 +152,7 @@ void Download::ConnectSources()
 		if(p->failures > 5) continue;
 		if(p->connections >= p->maxConnections) continue;
 
-		downloaders_.insert(DownloaderPtr(new Downloader(app_.io, *app_.pTrafMan, *this, p)));
+		//downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, p)));
 	}
 }
 
@@ -177,7 +176,7 @@ void Download::OnTimer()
 	}
 }
 
-void Download::Detach(DownloaderPtr p, int reason)
+void Download::Detach(DownloaderPtr p)
 {
 	downloaders_.erase(p);
 }
@@ -185,7 +184,8 @@ void Download::Detach(DownloaderPtr p, int reason)
 void Download::OnIdle(Download::DownloaderPtr p)
 {
 	const bool needTiger = pFileInfo_->tigtree.Empty();
-	if(needTiger && (p->HasTiger() || downloaders_.find(p) == downloaders_.begin()))
+	//if(needTiger && (p->HasTiger() || p == *downloaders_.begin()))
+	if(needTiger && p->HasTiger())
 		p->FetchTiger();
 	else
 		p->FetchFile();
@@ -219,7 +219,7 @@ void Download::LoadParams()
 		}
 		else if(boost::iequals(first, "map"))
 		{
-			FileIntegrity::FileMap fmap;
+			FileMap fmap;
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
@@ -272,7 +272,7 @@ void Download::SaveParams()
 		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;
 		std::stringstream s;
 		pFileMap_->ToStream(s);
-		FileIntegrity::FileMap fmap;
+		FileMap fmap;
 		fmap.FromStream(s);
 		std::stringstream ss;
 		fmap.ToStream(ss);

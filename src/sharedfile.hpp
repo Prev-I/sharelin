@@ -34,8 +34,8 @@ public:
 	SharedFile(): pManager_(0) {}
 	SharedFile(FileManager*, AsyncFilePtr pFile);
 	~SharedFile();
-	void Read(int64 offset, char* buffer, int64 length);
-	void Write(int64 offset, const char* buffer, int64 length);	
+	void Read(char* buffer, int64 length, file_offset_t offset);
+	void Write(const char* buffer, int64 length, file_offset_t);	
 	void Close();
 	bool IsClosed() const { return !pFile_; }
 

@@ -29,15 +29,18 @@
 #include "download.hpp"
 #include "io.hpp"
 #include "trafmanager.hpp"
+#include "application.hpp"
+#include "settings.hpp"
 
 uint Downloader::instanceCount_ = 0;
 
-Downloader::Downloader(ba::io_service& io, TrafManager& traf, Download& dl, SourceHostEx::Ptr pHost):
-	socket_(io),
-	traf_(traf),
+Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost, const std::string& uri):
+	app_(app),
+	socket_(app.io),
 	download_(dl),
 	pHost_(pHost),
-	response_(BUFFER_SIZE)
+	response_(BUFFER_SIZE),
+	uri_(uri)
 {
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.ip.Reversed()), pHost_->endpoint.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
@@ -54,19 +57,23 @@ Downloader::~Downloader()
 void Downloader::OnTimer()
 {
 	if(status_ == CONNECT && Time::Since(timestamp_) > CONNECT_EXPIRED) 
-		DetachMe(TIMEOUT);
+	{
+		pHost_->failures++;
+		DetachMe();
+	}
 }
 
 void Downloader::OnConnected(const bs::error_code& err)
 {
 	timestamp_ = Time::Now();
+	status_ = IDLE;
 	download_.OnIdle(shared_from_this());
 }
 
-void Downloader::DetachMe(DetachReason reason)
+void Downloader::DetachMe()
 {
 	socket_.close();
-	download_.Detach(shared_from_this(), reason);
+	download_.Detach(shared_from_this());
 }
 
 void Downloader::FetchFile()
@@ -101,7 +108,8 @@ void Downloader::OnHeadersSent(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		verb.dev << "Downloader::OnHeadersSent error " << err.message() << verb.flush;
-		DetachMe(ERROR);
+		pHost_->failures++;
+		DetachMe();
 	}
 }
 
@@ -307,15 +315,64 @@ void Downloader::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "User-Agent: " << Ident::fullname << "\r\n";
+	ostr << "Listen-IP: " << app_.pSettings->net.listenIp.value << ":" << app_.pSettings->net.listenPort << "\r\n";
 	ostr << "X-Nick: " << mynick_ << "\r\n";
 }
 
 void Downloader::FetchTiger()
 {
+	status_ = FETCH_TIGER;
+	DoRequest();
+}
+
+void Downloader::DoRequest()
+{
+	/*const time_t transferTime = time(0) - transfer_start_;
+	uint64 maxLength = std::max(DEFAULT_LENGTH, length_);
+	if(transferTime < 48)
+		maxLength *= 2;
+	if(transferTime > 2 * 48 && maxLength > DEFAULT_LENGTH)
+		maxLength /= 2;
+	*/
+
+	//offset_ = length_ = received_ = 0;
+	//buffer_.Clear();
+	//traf_manager.Register(this, SocketType::DOWNLOAD);
+
+	std::ostream r(&request_);
+	if(status_ == FETCH_TIGER)
+	{
+		assert(HasTiger());
+		r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
+		r << "Accept: application/tigertree-breadthfirst" << "\r\n";
+		r << "Range: bytes=0-" << "\r\n";
+	}
+	else if(status_ == FETCH_FILE)
+	{
+		try { pFile_->Init(ranges_.begin(), ranges_.end()); }
+		catch (std::exception&)
+		{
+			verb.bas << "Downloader " << pHost_->endpoint.ToString() << " has no work. Disconnecting.";
+			DetachMe();
+			return;
+		}
+		
+		r << "GET " << uri_ << " HTTP/1.1" << "\r\n";
+		r << "Range: bytes=" << pFile_->GetRange().First() << "-" << pFile_->GetRange().Last() << "\r\n";
+	}
+	else assert(!"unexpected status");
+
+	ComposeCommonHeaders(r);
+
+	r << "\r\n";
+
+	
+	//SendString(req);
+	//ModifyPollFlags(POLLIN);
 }
 
 bool Downloader::HasTiger()
 {
-	return true;
+	return !tigerUri_.empty();
 }
 

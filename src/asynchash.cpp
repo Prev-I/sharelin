@@ -55,7 +55,7 @@ void AsyncHash::Run()
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.Length() - i);
 
-		try { file_.Read(range_.Offset() + i, buf, n); }
+		try { file_.Read(buf, n, range_.Offset() + i); }
 		catch (SharedFile::Error&)
 		{
 			status_ = FILE_ERROR;

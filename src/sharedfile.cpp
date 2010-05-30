@@ -26,13 +26,13 @@ SharedFile::SharedFile(FileManager* pMan, AsyncFilePtr pFile):
 	assert(pMan);
 }
 
-void SharedFile::Read(int64 offset, char* buffer, int64 length)
+void SharedFile::Read(char* buffer, int64 length, file_offset_t offset)
 {
 	if(IsClosed()) throw Error("File is closed");
 	pFile_->Read(buffer, length, offset);	
 }
 
-void SharedFile::Write(int64 offset, const char* buffer, int64 length)
+void SharedFile::Write(const char* buffer, int64 length, file_offset_t offset)
 {
 	if(IsClosed()) throw Error("File is closed");
 	pFile_->Write(buffer, length, offset);

@@ -27,18 +27,19 @@
 #include <vector>
 #include <ostream>
 #include "structures.hpp"
-#include "filerange.hpp"
 #include <string>
+#include "dlbuffer.hpp"
 
 class Download;
 class TrafManager;
+class Application;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
-	enum StatusType {CONNECT, FETCH_TIGER, FETCH_FILE};
+	enum StatusType {IDLE, CONNECT, FETCH_TIGER, FETCH_FILE};
 public:
 	enum DetachReason {ERROR, NOPARTS, TIMEOUT};
-	Downloader(ba::io_service&, TrafManager&, Download& dl, SourceHostEx::Ptr pHost);	
+	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost, const std::string&);	
 	~Downloader();
 	void OnTimer();
 	void FetchFile();
@@ -62,10 +63,11 @@ private:
 	void OnHeadersReceived(const bs::error_code&);
 	bool HandleResponse();
 	void ComposeCommonHeaders(std::ostream&);
-	void DetachMe(DetachReason);
+	void DoRequest();
+	void DetachMe();
 
+	Application& app_;
 	ba::ip::tcp::socket socket_;
-	TrafManager& traf_;
 	Download& download_;
 	SourceHostEx::Ptr pHost_;
 	ba::streambuf response_;
@@ -75,10 +77,11 @@ private:
 	std::time_t timestamp_;
 	StatusType status_;
 	RangesContainer ranges_;
-	FileRange fileRange_;
+	DLBuffer::Ptr pFile_;
 	std::string tigerUri_;
 	uint avrRate_;
 	std::string mynick_;
+	std::string uri_;
 	
 	static uint instanceCount_;
 };

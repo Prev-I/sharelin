@@ -19,6 +19,7 @@
 	set (SHARELIN_SRC
 			trafmanager
 			g2packet
+			dlbuffer
 			hubcache
 			settings
 			trinternals

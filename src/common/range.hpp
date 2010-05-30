@@ -27,7 +27,7 @@ public:
 	Range(): offset_(T()), length_(T()) {}
 	Range(T off, T len): offset_(off), length_(len) {} 
 	void Reset() { Set(T(), T()); }
-	bool Empty() { return offset_ == T() && length_ = T(); }
+	bool Empty() const { return offset_ == T() && length_ == T(); }
 	void Set(T off, T len)
 	{
 		offset_ = off;
