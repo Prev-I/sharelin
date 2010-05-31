@@ -156,11 +156,11 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 	FileRange r(empty_parts[rand() % empty_parts.size()]);
 	
 	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
-	if(versize_ && r.First() & versize_)
+	if(versize_ && r.First() % versize_)
 		range = r;
 	else if(versize_ && (r.Last() + 1) % versize_)
 	{
-		range.Offset(std::max(r.First(), r.Last() - r.Last() & versize_));
+		range.Offset(std::max(r.First(), r.Last() - r.Last() % versize_));
 		range.Length(r.Last() - range.Offset() + 1);
 	}
 	else if(versize_ && r.Length() > versize_)
@@ -171,10 +171,12 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 	else
 		range = r;
 	
+	//std::cout << "FOUND RANGE: " << range.First() << "-" << range.Last() << std::endl;
 	range.Length(std::min(range.Length(), max_length));
-	range.Length(std::min(max_length - range.Offset() & max_length, range.Length()));
+	//std::cout << "NOW RANGE: " << range.First() << "-" << range.Last() << std::endl;
+	range.Length(std::min(max_length - range.Offset() % max_length, range.Length()));
+	//std::cout << "  giving: " << range.First() << "-" << range.Last() << std::endl;
 	return range;
-	//std::cout << "  giving: " << offset << "-" << offset + length - 1 << std::endl;
 	//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
 	//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
 	//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
@@ -200,6 +202,13 @@ FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
 void FileMap::ModifyRange(FileRange range, Integrity::Type st)
 {
 	if(range.Empty()) return;
+
+	if(st & Integrity::EMPTY) assert(Status(range) == Integrity::ACTIVE);
+	if(st & Integrity::FULL) assert(Status(range) == Integrity::ACTIVE);
+	if(st & Integrity::VALID) assert(Status(range) == Integrity::FULL);
+	if(st & Integrity::INVALID) assert(Status(range) == Integrity::FULL);
+	if(st & Integrity::ACTIVE) 
+		assert(Status(range) == Integrity::EMPTY || Status(range) == Integrity::INVALID || Status(range) == (Integrity::EMPTY | Integrity::INVALID));
 
 	RangesContainer::iterator it_first = FindRange(range.First());
 	RangesContainer::iterator it_last = FindRange(range.Last());	

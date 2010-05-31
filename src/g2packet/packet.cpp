@@ -20,7 +20,6 @@
 #include "packet.hpp"
 #include <iostream>
 #include <stdexcept>
-#include "debug.hpp"
 #include <stdio.h>
 
 void Print(const char* s, int len)

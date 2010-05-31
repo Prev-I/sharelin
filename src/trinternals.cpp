@@ -21,7 +21,6 @@
 #include "g2packet.hpp"
 #include <assert.h>
 #include <iostream>
-#include "debug.hpp"
 
 void Udp::DepartureCache::Acknowlege(PacketID id, uint8 number)
 {

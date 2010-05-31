@@ -62,6 +62,7 @@ public:
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
 	uint CountDownloaders() const { return downloaders_.size(); }
+	std::string DefaultURN() const;
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;
@@ -85,7 +86,6 @@ private:
 	SharedFile file_;
 	Time::Period periodSources_;
 	boost::shared_ptr<G2Searcher> pSearcher_;
-	std::string uri_;
 };
 
 

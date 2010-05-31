@@ -70,6 +70,20 @@ bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
 
 } //namespace Net
 
+template< typename Elem, typename Traits>
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const IP::Address& addr )
+{
+	os << addr.ToString();
+	return os;
+}
+
+template< typename Elem, typename Traits>
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const IP::Endpoint& ep )
+{
+	os << ep.ToString();
+	return os;
+}
+
 #endif //NETADDR_HPP
 
 

@@ -23,12 +23,13 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "io.hpp"
-#include "sharedfile.hpp"
 #include <vector>
 #include <ostream>
 #include "structures.hpp"
 #include <string>
-#include "dlbuffer.hpp"
+#include "filemapptr.hpp"
+#include "sharedfile.hpp"
+#include "filerange.hpp"
 
 class Download;
 class TrafManager;
@@ -36,35 +37,36 @@ class Application;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
-	enum StatusType {IDLE, CONNECT, FETCH_TIGER, FETCH_FILE};
+	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
+	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT};
 public:
-	enum DetachReason {ERROR, NOPARTS, TIMEOUT};
 	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
 	~Downloader();
 	void OnTimer();
-	void FetchFile();
+	void FetchFile(std::string, SharedFile, FileMapPtr);
 	void FetchTiger();
-	bool HasTiger();
-	void SetMyNick(const std::string& s) { mynick_ = s; }
+	bool HasTiger() const { return !tigerUri_.empty(); }
 	void OnFileReply(const bs::error_code&);
 	StatusType Status() const { return status_; }
-	uint AvrRate() const { return avrRate_; }
+	uint AvrRate() const;
 
 	static uint Count() { return instanceCount_; }
 	
 private:
 	typedef std::vector<char> BytesContainer;
-	typedef std::vector<FileRange> RangesContainer;
+	typedef FileRange DataRange;
 	enum {CONNECT_EXPIRED = 10};
-	enum {BUFFER_SIZE = 100 * 1024};
+	enum {BUFFER_SIZE = 10*1024};
 
 	void OnConnected(const bs::error_code&);
 	void OnHeadersSent(const bs::error_code&);
 	void OnHeadersReceived(const bs::error_code&);
-	bool HandleResponse();
+	void HandleResponse();
 	void ComposeCommonHeaders(std::ostream&);
-	void DoRequest();
 	void DetachMe();
+	void Transfer();
+	void OnData();
+	void OnTransfer(const bs::error_code&);
 
 	Application& app_;
 	ba::ip::tcp::socket socket_;
@@ -73,14 +75,18 @@ private:
 	ba::streambuf response_;
 	ba::streambuf request_;
 	SharedFile file_;
+	FileMapPtr pFileMap_;
 	BytesContainer buffer_;
 	std::time_t timestamp_;
 	StatusType status_;
-	RangesContainer ranges_;
-	DLBuffer::Ptr pFile_;
+	TaskType task_;
+	std::vector<DataRange> ranges_;
+	std::vector<char> tigerBuffer_;
+	DataRange myRange_;
 	std::string tigerUri_;
-	uint avrRate_;
-	std::string mynick_;
+	bool active_;
+	std::time_t transferStart_;
+	file_offset_t offset_;
 	
 	static uint instanceCount_;
 };

@@ -22,7 +22,6 @@
 #include "discovery.hpp"
 #include "settings.hpp"
 #include "g2node.hpp"
-#include "debug.hpp"
 #include "g2packet.hpp"
 #include "identity.hpp"
 #include "transceiver.hpp"

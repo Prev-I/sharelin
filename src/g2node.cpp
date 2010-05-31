@@ -22,7 +22,6 @@
 #include "identity.hpp"
 #include <boost/algorithm/string.hpp>
 #include "g2packet.hpp"
-#include "debug.hpp"
 #include <stdexcept>
 #include "identity.hpp"
 #include "staticname.hpp"

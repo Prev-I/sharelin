@@ -27,7 +27,7 @@ public:
 	Range(): offset_(T()), length_(T()) {}
 	Range(T off, T len): offset_(off), length_(len) {} 
 	void Reset() { Set(T(), T()); }
-	bool Empty() const { return offset_ == T() && length_ == T(); }
+	bool Empty() const { return length_ == T(); }
 	void Set(T off, T len)
 	{
 		offset_ = off;
@@ -72,6 +72,18 @@ template <typename T>
 bool operator< (const Range<T>& r1, const Range<T>& r2)
 {
 	return r1.Offset() < r2.Offset();
+}
+
+template <typename T>
+bool operator== (const Range<T>& r1, const Range<T>& r2)
+{
+	return r1.Offset() == r2.Offset() && r1.Length() == r2.Length();
+}
+
+template <typename T>
+bool operator!= (const Range<T>& r1, const Range<T>& r2)
+{
+	return !(r1.Offset() == r2.Offset());
 }
 
 #endif //RANGE_HPP

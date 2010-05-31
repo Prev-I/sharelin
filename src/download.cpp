@@ -75,11 +75,6 @@ void Download::Open(const std::string& path)
 		throw DownloadCreateError("temp file name");
 	}
 
-	uri_ = fileName;
-	assert(uri_.find('_') != std::string::npos);
-	uri_[uri_.find('_')] = ':';
-
-
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
 
 	const file_offset_t fileSize = FileSize(path);
@@ -112,6 +107,7 @@ void Download::Cancel()
 {
 	if(status_ == TRANSFER || status_ == PAUSED || status_ == QUEUED || status_ == STOPPED || status_ == ERROR)
 	{
+		app_.pSearch->Detach(pSearcher_);
 		CloseDownloaders();
 		CancelTasks();
 		FileSystem::Unlink(InfPath());
@@ -145,8 +141,11 @@ void Download::OnFileSize(file_offset_t size)
 void Download::ConnectSources()
 {
 	if(!periodSources_.Set()) return;
+	if( !(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) ) return;
+	//verb.bas << "Connecting more sources to get " << pFileInfo_->name << verb.flush;
 	
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	uint count = 7;
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end() && count; ++i)
 	{
 		if(Downloader::Count() >= app_.pSettings->net.maxDownloads) return;
 		if(app_.pTrafMan->LeftIn() == 0) return;
@@ -157,15 +156,17 @@ void Download::ConnectSources()
 		if(Time::Now() <= p->tryAfter) continue;
 		if(p->failures > 5) continue;
 		if(p->connections >= p->maxConnections) continue;
-		assert(!uri_.empty());
-		if(p->uri.empty()) p->uri = uri_;
 
+	//	verb.bas << "Creating downloader " << p->endpoint << verb.flush;
+		--count;
+		//p->endpoint.FromString("192.168.1.1:4500");
 		downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, p)));
 	}
 }
 
 void Download::OnTimer()
 {
+	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
 	{
 		std::vector<DownloaderPtr> ptrs;
@@ -193,12 +194,25 @@ void Download::OnIdle(Download::DownloaderPtr p)
 {
 	const bool needTiger = pFileInfo_->tigtree.Empty();
 	//if(needTiger && (p->HasTiger() || p == *downloaders_.begin()))
-	if(needTiger && p->HasTiger())
-		p->FetchTiger();
-	else
-		p->FetchFile();
+//	if(needTiger && p->HasTiger())
+//		p->FetchTiger();
+//	else
+	assert(downloaders_.find(p) != downloaders_.end());
+		p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
 }
 
+std::string Download::DefaultURN() const
+{
+	if(!pFileInfo_->sha1.Empty())
+		return "sha1:" + pFileInfo_->sha1.ToString();
+	if(!pFileInfo_->ttr.Empty())
+		return "ttr:" + pFileInfo_->ttr.ToString();
+	if(!pFileInfo_->md5.Empty())
+		return "md5:" + pFileInfo_->md5.ToString();
+	if(!pFileInfo_->ed2k.Empty())
+		return "ed2k:" + pFileInfo_->ed2k.ToString();
+	return std::string();
+}
 
 std::string Download::InfPath()
 {

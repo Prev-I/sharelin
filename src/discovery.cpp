@@ -25,7 +25,6 @@
 #include <fstream>
 #include "verbose.hpp"
 #include "url.hpp"
-#include "debug.hpp"
 #include <vector>
 #include "time.hpp"
 #include "ip.hpp"

@@ -6,7 +6,8 @@
 
 namespace Debug {
 
-template <typename T> void PrintHex(T begin, T end)
+template <typename T> 
+void PrintHex(T begin, T end)
 {
 	for(T i = begin; i != end; ++i)
 	{
@@ -15,6 +16,15 @@ template <typename T> void PrintHex(T begin, T end)
 	}
 	std::cout << std::dec;
 	std::cout << std::endl;
+}
+
+template <typename T>
+void PrintStream(T& s)
+{
+	std::istream is(&s);
+	std::streampos pos = is.tellg();
+	while(is) std::cout << char(is.get());
+	is.seekg(pos);
 }
 
 } //namespace Debug

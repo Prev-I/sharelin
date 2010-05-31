@@ -293,7 +293,7 @@ void WebuiControl::CntShowAllDownloads()
 		Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
 		Put("sources", p->CountSources());
 		Put("active_sources", p->CountDownloaders());
-		Put("progress", "n/a");
+		Put("progress", UI::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));
 		Put("download_id", pinf->partial);
 		Put("priority", int(p->Priority()));
 		Put("dl_paused", p->Status() == Download::PAUSED);
