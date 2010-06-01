@@ -24,6 +24,7 @@
 #include <vector>
 #include <string>
 #include "types.hpp"
+#include "hashes.hpp"
 	
 namespace Hashes {
 
@@ -38,24 +39,24 @@ public:
 	TigerNode& operator=(const TigerNode& tn);
 	TigerNode(const TigerNode& tn);
 
-	byte hash[TIGER_HASH_SIZE];
+	char hash[TIGER_HASH_SIZE];
 };
 
-typedef std::vector<unsigned char> ByteVector; //temporary
+typedef std::vector<char> ByteVector; //temporary
 
 class TigerTree {
 public:
 	TigerTree();
 	TigerTree(const TigerTree& tt);
 	TigerTree& operator=(const TigerTree& tt);
-	uint64 MinimalRange() const;
-	void Init(uint64 sz, uint h);
-	const byte* Root() const;
+	file_offset_t MinimalRange() const;
+	void Init(file_offset_t sz, uint h);
+	Hashes::TTR Root() const;
 	bool Validate();
 	void Clear();
-	bool FromBytes(const ByteVector& v, uint64 size);
+	bool FromBytes(const ByteVector& v, file_offset_t size);
 	void ToBytes(ByteVector& v);
-	bool IsValidRange(int64 offset, int64 length, uint64* p_hash);
+	bool IsValidRange(file_offset_t offset, file_offset_t length, file_offset_t* p_hash);
 	bool Empty() const;
 	void CopyFrom(const TigerTree& tt);
 	~TigerTree();
@@ -63,7 +64,7 @@ public:
 private:
 	std::vector <TigerNode*> tree_;
 	uint totalBlocks_;
-	uint64 blockSize_;
+	file_offset_t blockSize_;
 };
 
 } //namespace Hashes

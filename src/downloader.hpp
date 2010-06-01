@@ -46,9 +46,9 @@ public:
 	void FetchFile(std::string, SharedFile, FileMapPtr);
 	void FetchTiger();
 	bool HasTiger() const { return !tigerUri_.empty(); }
-	void OnFileReply(const bs::error_code&);
 	StatusType Status() const { return status_; }
 	uint AvrRate() const;
+	void Close();
 
 	static uint Count() { return instanceCount_; }
 	
@@ -66,6 +66,7 @@ private:
 	void DetachMe();
 	void Transfer();
 	void OnData();
+	void TaskComplete();
 	void OnTransfer(const bs::error_code&);
 
 	Application& app_;

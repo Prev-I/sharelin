@@ -43,7 +43,7 @@ struct SharedFileInfo
 	uint requests;
 	ID id;
 	ID partial;
-	Hashes::TigerTree tigtree;
+	Hashes::TigerTree tigerTree; 
 };
 
 typedef boost::shared_ptr<SharedFileInfo> SFInfoPtr;

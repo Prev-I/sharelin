@@ -30,6 +30,8 @@
 #include "period.hpp"
 #include "sharedfile.hpp"
 #include "filemapptr.hpp"
+#include "filemap.hpp"
+#include "tigertree.hpp"
 
 class Application;
 class AsyncHash;
@@ -63,6 +65,9 @@ public:
 	uint CountSources() const { return sources_.size(); }
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
+	void OnFileChanged();
+	void Validate();
+	void OnTiger(const Hashes::TigerTree& t);
 
 private:
 	typedef std::set<AsyncTask::Ptr> HashTasksContainer;

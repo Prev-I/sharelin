@@ -22,7 +22,6 @@
 #include <vector>
 #include <set>
 #include <assert.h>
-#include <queue>
 #include <stdexcept>
 #include <istream>
 #include <ostream>

@@ -34,10 +34,10 @@ void AsyncTaskServer::Add(AsyncTask::Ptr pTask, int priority, AsyncTaskServer::C
 
 void AsyncTaskServer::OnTask()
 {
+	if(active_) return;
 	while(!queue_.empty() && queue_.top().pTask->Cancelled())
 		queue_.pop();
-
-	if(active_ || queue_.empty()) return;
+	if(queue_.empty()) return;
 
 	assert(!pThread_);
 	assert(!queue_.empty());
@@ -58,7 +58,9 @@ void AsyncTaskServer::JobDone()
 	try { pThread_->join(); }
 	catch (...) {}
 
-	AsyncTask::Ptr pTask;
+	pThread_.reset();
+
+	AsyncTask::Ptr pTask = currentTask_.pTask;
 	if(!pTask->Cancelled())
 		currentTask_.handler(pTask);
 	active_ = false;

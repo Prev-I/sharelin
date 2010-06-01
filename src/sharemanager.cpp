@@ -25,12 +25,12 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 #include "application.hpp"
+#include "conv/conv.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::iequals;
 using boost::trim_copy;
-
 
 ShareManager::ShareManager(Application& app):
 	app_(app)
@@ -136,6 +136,7 @@ bool ShareManager::Load()
 		
 		SFInfoPtr p(new SharedFileInfo);
 
+		std::string strTiger;
 		while(std::getline(f, line) && !boost::iequals(line, "[/file]"))
 		{
 			++lineNum;
@@ -158,14 +159,16 @@ bool ShareManager::Load()
 					p->md5.FromString(second);
 				else if(iequals(first, "ed2k"))
 					p->ed2k.FromString(second);
-				else if(iequals(first, "size"))
-					p->size = lexical_cast<int64>(second);
-				else if(iequals(first, "hashed"))
-					p->hashed = lexical_cast<std::time_t>(second);
 				else if(iequals(first, "hits"))
 					p->hits = lexical_cast<uint>(second);
+				else if(iequals(first, "size"))
+					p->size = lexical_cast<int64>(second);
 				else if(iequals(first, "requests"))
 					p->requests = lexical_cast<uint>(second);
+				else if(iequals(first, "hashed"))
+					p->hashed = lexical_cast<std::time_t>(second);
+				else if(iequals(first, "tigertree"))
+					strTiger = second;
 			}
 			catch(HashConversionError&)
 			{
@@ -180,6 +183,13 @@ bool ShareManager::Load()
 		if(p->path.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
 			continue;
 		
+		if(p->size > 0 && !strTiger.empty())
+		{
+			std::vector<char> v;
+			Conv::Base32::Decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
+			p->tigerTree.FromBytes(v, p->size);
+		}
+
 		ptrs_.insert(p);
 	}
 	f.close();
@@ -207,6 +217,11 @@ bool ShareManager::Save()
 		f << "hashed: " << p->hashed << std::endl;
 		f << "hits: " << p->hits << std::endl;
 		f << "requests: " << p->requests << std::endl;
+		std::vector <char> v; 
+		p->tigerTree.ToBytes(v);
+		std::string s;
+		Conv::Base32::Encode(v.begin(), v.end(), std::back_inserter(s));
+		f << "tigertree: " << s << std::endl;
 		f << "[/file]" << std::endl;
 	}
 	f.close();

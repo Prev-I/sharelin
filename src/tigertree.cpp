@@ -26,11 +26,13 @@
 #include <sys/stat.h>
 #include "hashes.hpp"
 #include <stdio.h>
+#include "stdexcept"
 
-void Tiger(const byte* buf, std::size_t len, byte* hash)
+void Tiger(const char* buf, std::size_t len, char* hash)
 {
 	::tiger((word64*)buf, len, (word64*)hash);
 }
+
 namespace Hashes {
 
 const uint BLOCK_SIZE = 1024; //1024;
@@ -38,13 +40,13 @@ const uint TIGER_SIZE = 24;
 const int INVALID_NODE = 0;
 
 
-/*void TigerTree::Hasher::Init(uint64 fileSize, uint depth)
+/*void TigerTree::Hasher::Init(file_offset_t fileSize, uint depth)
 {
 	offset = 0;
 	tree_.Init(fileSize, depth);
 }
 
-void TigerTree::Hasher::Update(const byte* buf, size_t len)
+void TigerTree::Hasher::Update(const char* buf, size_t len)
 {
 	size_t i = 0;
 	while(i < len)
@@ -62,21 +64,12 @@ void TigerTree::Hasher::Update(const byte* buf, size_t len)
 }
 */
 
-void ShowHex(const byte* buf, int len, bool new_line)
-{
-	for(int i = 0; i < len; i++){
-		printf("%02X ", buf[i]);
-	} 
-	
-	if(new_line) std::cout << std::endl;
-}
-
-uint64 TigerTree::MinimalRange() const
+file_offset_t TigerTree::MinimalRange() const
 {
 	return blockSize_;
 }
 
-bool TigerTree::IsValidRange(int64 offset, int64 length, uint64* p_hash)
+bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, file_offset_t* p_hash)
 {
 	int64 parent = (tree_.size() / 2 + offset / blockSize_);
 	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
@@ -86,10 +79,10 @@ bool TigerTree::IsValidRange(int64 offset, int64 length, uint64* p_hash)
 	}
 	assert(tree_[parent]);
 	
-	return 0 == memcmp((byte*)p_hash, (byte*)tree_[parent]->hash, 24);
+	return 0 == memcmp((char*)p_hash, (char*)tree_[parent]->hash, 24);
 }
 
-void TigerTree::Init(uint64 fileSize, uint maxDepth)
+void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
 {
 	totalBlocks_ = (fileSize % TIGER_BLOCK_SIZE) ? fileSize / TIGER_BLOCK_SIZE + 1 : fileSize / TIGER_BLOCK_SIZE;
 	
@@ -185,7 +178,7 @@ void TigerTree::ToBytes(ByteVector& v)
 {
 	for(size_t i = 0; i < tree_.size(); i++)
 		if(tree_[i]) 
-			std::copy((byte*)tree_[i]->hash, (byte*)tree_[i]->hash + TIGER_SIZE, std::back_inserter(v));
+			std::copy((char*)tree_[i]->hash, (char*)tree_[i]->hash + TIGER_SIZE, std::back_inserter(v));
 }
 
 TigerTree::~TigerTree()
@@ -199,14 +192,14 @@ bool TigerTree::Empty() const
 	return tree_.empty();
 }
 
-bool TigerTree::FromBytes(const ByteVector& v, uint64 size)
+bool TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
 {
 	if(v.size() % TIGER_SIZE)
 		return false;
 	
 	uint height = 1;
 	uint nodes = 1;
-	uint64 pwr = 1;
+	file_offset_t pwr = 1;
 	while(nodes < v.size() / TIGER_SIZE) {
 		height ++;
 		pwr *= 2;
@@ -217,7 +210,7 @@ bool TigerTree::FromBytes(const ByteVector& v, uint64 size)
 	uint offset = 0, nd = 0;
 	while(offset + TIGER_SIZE <= v.size() && nd < nodes) {
 		if(tree_[nd]) {
-			memcpy((byte*)tree_[nd]->hash, &v[offset], TIGER_SIZE);
+			memcpy((char*)tree_[nd]->hash, &v[offset], TIGER_SIZE);
 			offset += TIGER_SIZE;
 		}
 		++nd;
@@ -248,12 +241,12 @@ bool TigerTree::Validate()
 		{
 			assert(left < tree_.size() && right < tree_.size());
 			assert(tree_[left] && tree_[right]);
-			byte tmp[1 + 2 * TIGER_HASH_SIZE];
+			char tmp[1 + 2 * TIGER_HASH_SIZE];
 			tmp[0] = 0x01;
 			std::copy(tree_[left]->hash, tree_[left]->hash + TIGER_HASH_SIZE, tmp + 1);
 			std::copy(tree_[right]->hash, tree_[right]->hash + TIGER_HASH_SIZE, tmp + 1 + TIGER_HASH_SIZE);
 
-			byte hash[TIGER_HASH_SIZE];
+			char hash[TIGER_HASH_SIZE];
 			Tiger(tmp, 1 + 2 * TIGER_HASH_SIZE, hash);
 			valid = memcmp(tree_[parent]->hash, hash, TIGER_HASH_SIZE) == 0;
 		}
@@ -274,10 +267,11 @@ void TigerTree::Clear()
 	tree_.clear();
 }
 
-const byte* TigerTree::Root() const
+Hashes::TTR TigerTree::Root() const
 {
-	assert(!Empty());
-	return (byte*)tree_[0]->hash;
+	if(Empty()) throw std::logic_error("Tree is empty");
+
+	return Hashes::TTR(tree_[0]->hash);
 }
 
 } //namespace Hashes
@@ -291,7 +285,7 @@ const byte* TigerTree::Root() const
 	lseek(f, 0, SEEK_SET);
 	tt.Create(sz, 4);
 	int n;
-	byte buf[BLOCK_SIZE];
+	char buf[BLOCK_SIZE];
 	int count = 0;
 	//while(n = read(f, buf, BLOCK_SIZE)) {
 	//	tt.AddBlock(buf, n, count);
@@ -299,7 +293,7 @@ const byte* TigerTree::Root() const
 //	}
 	std::cout << "R: ";
 //	PrintHex(tt.Root(), TIGER_SIZE, true);
-//	uint64 x;
+//	file_offset_t x;
 //	TigerTree tt;
 //	do {
 //		std::cin >> x;

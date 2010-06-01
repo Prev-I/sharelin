@@ -164,6 +164,36 @@ void Download::ConnectSources()
 	}
 }
 
+void Download::Validate()
+{
+	std::cout << "MIN: " << pFileInfo_->tigerTree.MinimalRange() << std::endl;
+	if(!pFileInfo_->tigerTree.Empty())
+	{
+		FileRange r = pFileMap_->GetForValidation();
+		if(!r.Empty())
+			std::cout << "WANT TO VALIDATE " << r.First() << "-" << r.Last() << std::endl;
+	}
+}
+
+void Download::OnTiger(const Hashes::TigerTree& t)
+{
+	if(pFileInfo_->ttr.Empty())
+		pFileInfo_->ttr = t.Root();
+	else
+	{
+		if(pFileInfo_->ttr == t.Root())
+		{
+			verb.bas << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << verb.flush;
+			pFileInfo_->tigerTree = t;
+			pFileMap_->SetVerificationSize(t.MinimalRange());
+		}
+
+		else
+			verb.bas << "Discarding tiger tree." << verb.flush;
+			
+	}
+}
+
 void Download::OnTimer()
 {
 	//std::cout << Downloader::Count() << std::endl;
@@ -192,13 +222,20 @@ void Download::Detach(DownloaderPtr p)
 
 void Download::OnIdle(Download::DownloaderPtr p)
 {
-	const bool needTiger = pFileInfo_->tigtree.Empty();
+	//const bool needTiger = pFileInfo_->tigtree.Empty();
 	//if(needTiger && (p->HasTiger() || p == *downloaders_.begin()))
 //	if(needTiger && p->HasTiger())
 //		p->FetchTiger();
 //	else
-	assert(downloaders_.find(p) != downloaders_.end());
+	if(p->HasTiger() && pFileInfo_->tigerTree.Empty())
+		p->FetchTiger();
+	else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
 		p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
+	else
+	{
+		p->Close();
+		downloaders_.erase(p);
+	}
 }
 
 std::string Download::DefaultURN() const
