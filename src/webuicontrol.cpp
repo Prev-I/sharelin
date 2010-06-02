@@ -187,6 +187,9 @@ void WebuiControl::Do()
 		}
 		case UI::Tag::dl:
 		{
+			if(command_.HasValue(UI::Tag::expand))
+				app_.pSettings->webui.showDownloaders = command_.Get(UI::Tag::expand) == "yes";
+
 			if(command_.HasValue(UI::Tag::srch) && command_.HasValue(UI::Tag::id))
 			{
 				Page("status");
@@ -200,10 +203,7 @@ void WebuiControl::Do()
 			else 
 			{
 				if(command_.HasValue(UI::Tag::del))
-				{
 					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::del))->Cancel();
-					app_.pDownloadMan->Update();
-				}
 
 				Page("page", "downloads");
 				CntShowAllDownloads();
@@ -274,7 +274,7 @@ void WebuiControl::CntShowDownload()
 void WebuiControl::CntShowAllDownloads()
 {
 	Content("downloads");
-	UI::Template tplDlrs("downloaders.tpl");
+	UI::Template tplDlrs(Tpl("downloaders"));
 
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));

@@ -216,6 +216,7 @@ void Downloader::OnTransfer(const bs::error_code& err)
 
 void Downloader::Close()
 {
+	socket_.shutdown(ba::ip::tcp::socket::shutdown_receive);
 	socket_.close();
 }
 

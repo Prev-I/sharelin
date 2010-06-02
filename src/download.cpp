@@ -108,6 +108,7 @@ void Download::Open(const std::string& path)
 void Download::Cancel()
 {
 	Stop();
+	return;
 	FileSystem::Unlink(InfPath());
 	FileSystem::Unlink(pFileInfo_->path);
 	app_.pShareMan->Remove(pFileInfo_);
@@ -495,6 +496,7 @@ void Download::Stop()
 	CloseDownloaders();
 	CancelTasks();
 	status_ = STOP;
+	std::cout << "Stopped" << std::endl;
 }
 
 void Download::CloseDownloaders()
