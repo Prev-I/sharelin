@@ -21,15 +21,11 @@
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
+#include <iostream>
 
-AsyncHash::AsyncHash(SharedFile file, Hashes::Mask::Type mask, FileRange range):
-	file_(file),
-	mask_(mask),
-	range_(range)
-{
-}
+namespace async_hash {
 
-void AsyncHash::Run()
+void Task::Run()
 {
  	SHA1Context 	ctx_sha1;
  	md5_state_t 	ctx_md5;
@@ -58,7 +54,7 @@ void AsyncHash::Run()
 		try { file_.Read(buf, n, range_.Offset() + i); }
 		catch (SharedFile::Error&)
 		{
-			status_ = FILE_ERROR;
+			result_.status = FILE_ERROR;
 			return;
 		}
 
@@ -78,17 +74,18 @@ void AsyncHash::Run()
 	assert(Hashes::ED2K::Size() <= BUF_SIZE);
 
 	SHA1Result(&ctx_sha1, (uint8_t*)buf);
-	if(doSHA1) sha1_.Assign(buf);
+	if(doSHA1) result_.sha1.Assign(buf);
  
 	md5_finish(&ctx_md5, (md5_byte_t*)buf);
- 	if(doMD5) md5_.Assign(buf);
+ 	if(doMD5) result_.md5.Assign(buf);
  
 	tt_digest(&ctx_ttr, (byte*)buf);
-	if(doTTR) ttr_.Assign(buf);
+	if(doTTR) result_.ttr.Assign(buf);
  
  	ed2k_finish(&ctx_ed2k, (byte*)buf);
-	if(doED2K) ed2k_.Assign(buf);
+	if(doED2K) result_.ed2k.Assign(buf);
 
-	status_ = GOOD;
+	result_.status = GOOD;
 }
 
+} //namespace async_hash

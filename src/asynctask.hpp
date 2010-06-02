@@ -21,19 +21,39 @@
 
 #include <boost/shared_ptr.hpp>
 
-class AsyncTask
+namespace async_task {
+
+enum { HIGH, NORMAL, LOW };
+
+class Task
 {
 public:
-	typedef boost::shared_ptr <AsyncTask> Ptr;
-	AsyncTask(): cancelled_(false) {}
+	typedef boost::shared_ptr <Task> Ptr;
+	Task(): cancelled_(false) {}
 	bool Cancelled() { return cancelled_; }
 	void Cancel() { cancelled_ = true; }
 	virtual void Run() = 0;
-	virtual ~AsyncTask() {} 
+	virtual void Complete() = 0;
+	virtual ~Task() {} 
 
 private:
 	bool cancelled_;
 };
+
+class Handle
+{
+public:
+	friend class Server;
+	Handle() {}
+	Handle(Task::Ptr p): pTask(p) {}
+	void Reset() { pTask.reset(); }
+	bool Valid() const { return pTask; }
+	operator bool() { return Valid(); }
+private:
+	Task::Ptr pTask;
+};
+
+} // namespace async_task
 
 #endif //ASYNCTASK_HPP
 

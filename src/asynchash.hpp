@@ -24,31 +24,41 @@
 #include "types.hpp"
 #include "sharedfile.hpp"
 #include "filerange.hpp"
+#include <boost/function.hpp>
+#include "io.hpp"
 
-class AsyncHash: public AsyncTask
+namespace async_hash {
+
+enum StatusType {GOOD, FILE_ERROR};
+
+struct Result
+{
+	Hashes::SHA1 sha1;
+	Hashes::TTR ttr;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+	StatusType status;
+};
+
+class Task: public async_task::Task
 {
 public:
-	enum StatusType {GOOD, FILE_ERROR};
-	AsyncHash(SharedFile file, Hashes::Mask::Type mask, FileRange range);
-	virtual void Run();
-	Hashes::SHA1 GetSHA1() const { return sha1_; }
-	Hashes::TTR GetTTR() const { return ttr_; }
-	Hashes::MD5 GetMD5() const { return md5_; }
-	Hashes::ED2K GetED2K() const { return ed2k_; }
-	StatusType Status() const { return status_; }
-	bool Good() const { return status_ == GOOD; }
+	typedef boost::function< void(Result) > Handler;
+	Task(SharedFile f, Hashes::Mask::Type m, FileRange r, Handler h):
+		file_(f), mask_(m), range_(r), handler_ (h) {}
+protected:
+	void Run();
+	void Complete() { handler_(result_); }
 
-private:
 	SharedFile file_;
 	Hashes::Mask::Type mask_;
 	FileRange range_;
-	Hashes::SHA1 sha1_;
-	Hashes::TTR ttr_;
-	Hashes::MD5 md5_;
-	Hashes::ED2K ed2k_;
-	StatusType status_;
+	Handler handler_;
+	Result result_;
+
 };
 
+} //namespace async_hash
 
 #endif //ASYNCHASH_HPP
 

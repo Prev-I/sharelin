@@ -37,6 +37,7 @@
 #include "g2searcher.hpp"
 #include "g2search.hpp"
 #include "filemap.hpp"
+#include "asynchash.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -166,13 +167,35 @@ void Download::ConnectSources()
 
 void Download::Validate()
 {
+	if(hasher_) return;
 	std::cout << "MIN: " << pFileInfo_->tigerTree.MinimalRange() << std::endl;
 	if(!pFileInfo_->tigerTree.Empty())
 	{
 		FileRange r = pFileMap_->GetForValidation();
 		if(!r.Empty())
+		{
+			app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::TTR, r, boost::bind(&Download::OnPartHashed, this, _1)));
+	/*		app_.pTaskServer->Add(boost::bind(async_hash::Run, async_hash::Task(
+							app_.io,
+							file_, 
+							Hashes::Mask::TTR, 
+							r,
+							boost::bind(&Download::OnPartHashed, this, _1)
+							)));
+			//pHasher_ = AsyncHash::Ptr(new AsyncHash(file_, Hashes::Mask::TTR, r));
+	//		app_.pTaskServer->Add(pHasher_, boost::bind(&Download::OnPartHashed, this, _1));
+			
+	*/
 			std::cout << "WANT TO VALIDATE " << r.First() << "-" << r.Last() << std::endl;
+		}
 	}
+}
+
+void Download::OnPartHashed(const async_hash::Result& result)
+{
+	//std::cout << p->
+	std::cout << "result: " << result.ttr.ToString() << std::endl;
+	assert(!"cool =)");
 }
 
 void Download::OnTiger(const Hashes::TigerTree& t)
@@ -389,9 +412,8 @@ void Download::CloseDownloaders()
 
 void Download::CancelTasks()
 {
-	for(HashTasksContainer::iterator i = hashTasks_.begin(); i != hashTasks_.end(); ++i)
-		(*i)->Cancel();
-	hashTasks_.clear();
+	if(hasher_) app_.pTaskServer->Cancel(hasher_);
+	hasher_.Reset();
 }
 
 void Download::AddSource(const SourceHost& source)

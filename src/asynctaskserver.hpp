@@ -24,60 +24,61 @@
 #include <boost/function.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/thread.hpp>
+#include <boost/asio.hpp>
 
-class Application;
+namespace async_task {
 
-class AsyncTaskServer
+class Server
 {
-	typedef boost::function1<void, AsyncTask::Ptr> CompletionHandler;
-
 public:
-	enum { HIGH, NORMAL, LOW };
-	AsyncTaskServer(Application& app): app_(app), active_(false) {} 
-	void Add(AsyncTask::Ptr, int priority, CompletionHandler handler);
+
+	Server(boost::asio::io_service& io): io_(io), active_(false) {} 
+	template <typename T>
+	Handle Add(const T& task, int priority = NORMAL)
+	{
+		Task::Ptr p = Task::Ptr(new T(task));
+		jobs_.push(Job(p, priority, this));
+		RunJob();
+		return Handle(p);
+	}
+	void Cancel(Handle h) { if(h.pTask) h.pTask->Cancel(); }
 
 private:
 	struct Job
 	{
-		Job(AsyncTask::Ptr p, AsyncTaskServer& serv): 
-			pTask(p), server(serv) {} 
+		Job(): pServer(0) {}
+		Job(Task::Ptr p, int pri, Server* pServ): 
+			pTask(p), priority(pri), pServer(pServ) {} 
 
+		void Reset() { pTask.reset(); }
 		void operator()()
 		{
 			pTask->Run();
-			server.OnCompleted();
+			pServer->JobDone(pTask);
 		}
 
-		AsyncTask::Ptr pTask;
-		AsyncTaskServer& server;
-	};
-
-	struct Task
-	{
-		Task(AsyncTask::Ptr pt, int prior, CompletionHandler hnd):
-			pTask(pt), priority(prior), handler(hnd) {}
-		Task() {} 
-		AsyncTask::Ptr pTask;
+		Task::Ptr pTask;
 		int priority;
-		CompletionHandler handler;
+		Server* pServer;
 	};
 
-	friend bool operator< (const Task&, const Task&);
-	typedef std::priority_queue <Task> TasksQueue;
+	friend bool operator< (const Job&, const Job&);
 	typedef boost::shared_ptr<boost::thread> ThreadPtr;
+	void RunJob();
+	void JobDone(Task::Ptr);
+	void Complete(Task::Ptr);
 
-	void OnCompleted();
-	void JobDone();
-	void OnTask();
-
-	Application& app_;
-	TasksQueue queue_;
+	boost::asio::io_service& io_;
 	bool active_;
-	Task currentTask_;
+	std::priority_queue <Job> jobs_;
 	ThreadPtr pThread_;
+	
 };
 
-bool operator< (const AsyncTaskServer::Task& t1, const AsyncTaskServer::Task& t2);
+bool operator< (const Server::Job& t1, const Server::Job& t2);
+
+} //namespace async_task
+
 
 #endif //ASYNCTASKSERVHER_HPP
 

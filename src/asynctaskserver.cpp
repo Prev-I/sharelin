@@ -20,53 +20,50 @@
 #include <assert.h>
 #include "application.hpp"
 #include "io.hpp"
+#include <iostream>
 
-bool operator< (const AsyncTaskServer::Task& t1, const AsyncTaskServer::Task& t2)
+
+namespace async_task {
+
+bool operator< (const Server::Job& job1, const Server::Job& job2)
 {
-	return t1.priority < t2.priority;
+	return job1.priority < job2.priority;
 }
 
-void AsyncTaskServer::Add(AsyncTask::Ptr pTask, int priority, AsyncTaskServer::CompletionHandler handler)
-{
-	queue_.push(Task(pTask, priority, handler));
-	OnTask();
-}
-
-void AsyncTaskServer::OnTask()
+void Server::RunJob()
 {
 	if(active_) return;
-	while(!queue_.empty() && queue_.top().pTask->Cancelled())
-		queue_.pop();
-	if(queue_.empty()) return;
+	while(!jobs_.empty() && jobs_.top().pTask->Cancelled())
+		jobs_.pop();
+	if(jobs_.empty()) return;
 
+	std::cout << "ONTASK" << std::endl;
 	assert(!pThread_);
-	assert(!queue_.empty());
-	currentTask_ = queue_.top();
-	queue_.pop();
+	assert(!jobs_.empty());
 
-	pThread_ = ThreadPtr(new boost::thread(Job(currentTask_.pTask, *this)));
-	active_ = true;
+	std::cout << "RUNNING THREAD" << std::endl;
+	pThread_ = ThreadPtr(new boost::thread(jobs_.top()));
+	jobs_.pop();
 }
 
-void AsyncTaskServer::OnCompleted()
+void Server::JobDone(Task::Ptr p)
 {
-	app_.io.post(boost::bind(&AsyncTaskServer::JobDone, this));
+	std::cout << "POSTING DONE" << std::endl;
+	io_.post(boost::bind(&Server::Complete, this, p));
 }
 
-void AsyncTaskServer::JobDone()
+void Server::Complete(Task::Ptr p)
 {
 	try { pThread_->join(); }
 	catch (...) {}
+	std::cout << "JOB IS DONE" << std::endl;
 
 	pThread_.reset();
 
-	AsyncTask::Ptr pTask = currentTask_.pTask;
-	if(!pTask->Cancelled())
-		currentTask_.handler(pTask);
+	if(!p->Cancelled()) p->Complete();
 	active_ = false;
-	if(!queue_.empty())
-		OnTask();
-
+	if(!jobs_.empty()) RunJob();
 }
 
+} //namespace async_task
 

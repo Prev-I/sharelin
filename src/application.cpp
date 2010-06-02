@@ -47,7 +47,7 @@ Application::Application(ba::io_service& ioref):
 	pFileMan(new FileManager),
 	pShareMan(new ShareManager(*this)),
 	pHubCache(new HubCache),
-	pTaskServer(new AsyncTaskServer(*this)),
+	pTaskServer(new async_task::Server(io)),
 	pTrafMan(new TrafManager)
 {
 }

@@ -30,7 +30,7 @@ class FileManager;
 class ShareManager;
 class Settings;
 class HubCache;
-class AsyncTaskServer;
+namespace async_task { class Server; }
 class TrafManager;
 
 class Application
@@ -52,7 +52,7 @@ public:
 	boost::scoped_ptr <FileManager> pFileMan;
 	boost::scoped_ptr <ShareManager> pShareMan;
 	boost::scoped_ptr <HubCache> pHubCache;
-	boost::scoped_ptr <AsyncTaskServer> pTaskServer;
+	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pTrafMan;
 
 private:
