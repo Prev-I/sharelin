@@ -64,6 +64,23 @@ void TigerTree::Hasher::Update(const char* buf, size_t len)
 }
 */
 
+Hashes::TTR TigerTree::Get(FileRange r) const
+{
+	if(Empty()) throw std::logic_error("Tree is empty");
+
+	int64 parent = (tree_.size() / 2 + r.Offset() / blockSize_);
+	int64 len = r.Length() / blockSize_ + (r.Length() % blockSize_ ? 1 : 0);
+	while(len > 1) {
+		parent /= 2;
+		len = len % 2 ? len / 2 + 1 : len / 2;
+	}
+	assert(tree_[parent]);
+	
+
+	return Hashes::TTR(tree_[parent]->hash);
+	
+}
+
 file_offset_t TigerTree::MinimalRange() const
 {
 	return blockSize_;

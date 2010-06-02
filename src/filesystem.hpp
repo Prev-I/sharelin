@@ -34,6 +34,7 @@ namespace FileSystem
 	void CreateDirectory(const std::string& path);
 	bool IsRegularFile(const std::string& path);
 	void Unlink(const std::string& path);
+	void CopyFile(const std::string& from, const std::string& to);
 
 	template <typename OutIter>
 	void ScanDirectory(const std::string& strPath, OutIter out, bool walkDirs = false)

@@ -39,6 +39,12 @@ void FileSystem::Unlink(const std::string& path)
 	fs::remove_all(p);
 }
 
+void FileSystem::CopyFile(const std::string& from, const std::string& to)
+{
+	fs::path pfrom(from);
+	fs::path pto(to);
+	fs::copy_file(pfrom, pto);
+}
 
 boost::intmax_t FileSystem::FileSize(const std::string& path)
 {

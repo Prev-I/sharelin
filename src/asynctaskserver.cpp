@@ -40,6 +40,7 @@ void Server::RunJob()
 	std::cout << "ONTASK" << std::endl;
 	assert(!pThread_);
 	assert(!jobs_.empty());
+	active_ = true;
 
 	std::cout << "RUNNING THREAD" << std::endl;
 	pThread_ = ThreadPtr(new boost::thread(jobs_.top()));

@@ -25,7 +25,6 @@
 #include "sharedfile.hpp"
 #include "filerange.hpp"
 #include <boost/function.hpp>
-#include "io.hpp"
 
 namespace async_hash {
 
@@ -37,6 +36,7 @@ struct Result
 	Hashes::TTR ttr;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
+	FileRange range;
 	StatusType status;
 };
 
@@ -45,7 +45,10 @@ class Task: public async_task::Task
 public:
 	typedef boost::function< void(Result) > Handler;
 	Task(SharedFile f, Hashes::Mask::Type m, FileRange r, Handler h):
-		file_(f), mask_(m), range_(r), handler_ (h) {}
+		file_(f), mask_(m), range_(r), handler_ (h) 
+	{
+		result_.range = r;
+	}
 protected:
 	void Run();
 	void Complete() { handler_(result_); }

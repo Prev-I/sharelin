@@ -147,7 +147,7 @@ void Downloader::TaskComplete()
 	if(task_ == FETCH_FILE)
 	{
 		pFileMap_->SetFull(myRange_);
-		download_.Validate();
+		download_.FileUpdated();
 	}
 	else if(task_ == FETCH_TIGER)
 	{

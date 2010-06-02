@@ -21,7 +21,6 @@
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
-#include <iostream>
 
 namespace async_hash {
 

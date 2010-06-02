@@ -32,6 +32,7 @@ namespace Mask
 	const Type MD5 = 1 << 1;
 	const Type TTR = 1 << 2;
 	const Type ED2K = 1 << 3;
+	const Type ANY = 0xFF;
 }
 
 const std::size_t SHA1_SIZE = 20;

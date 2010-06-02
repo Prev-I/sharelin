@@ -33,6 +33,7 @@
 #include "filemap.hpp"
 #include "tigertree.hpp"
 #include "asynchash.hpp"
+#include "asynccopy.hpp"
 
 class Application;
 class AsyncHash;
@@ -66,8 +67,7 @@ public:
 	uint CountSources() const { return sources_.size(); }
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
-	void OnFileChanged();
-	void Validate();
+	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
 
 private:
@@ -75,10 +75,12 @@ private:
 	typedef std::map<IP::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
+	void FileComplete();
 	void CloseDownloaders();
 	void CancelTasks();
 	void ConnectSources();
-	void OnPartHashed(const async_hash::Result&);
+	void Hashed(const async_hash::Result&);
+	void Copied(const async_copy::Result&);
 	std::string InfPath();
 
 	Application& app_;
@@ -91,8 +93,7 @@ private:
 	SharedFile file_;
 	Time::Period periodSources_;
 	boost::shared_ptr<G2Searcher> pSearcher_;
-	async_task::Handle hasher_;
-	//AsyncHash::Ptr pHasher_;
+	async_task::Handle task_;
 };
 
 

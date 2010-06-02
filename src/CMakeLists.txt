@@ -31,6 +31,7 @@
 			asynctaskserver
 			asynctask
 			asynchash
+			asynccopy
 			hashes
 			tigertree
 			sharedfileinfo

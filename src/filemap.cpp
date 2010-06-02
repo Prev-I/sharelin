@@ -244,6 +244,7 @@ void FileMap::ModifyRange(FileRange range, Integrity::Type st)
 		else
 			++i;
 	}
+	status_ = Integrity::NONE;
 }
 
 void FileMap::FromStream(std::istream& s)

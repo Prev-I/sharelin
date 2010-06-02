@@ -53,6 +53,11 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 	}
 }
 
+void AsyncFile::Sync()
+{
+	fsync(fd_);
+}
+
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)

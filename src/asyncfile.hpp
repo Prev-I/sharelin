@@ -41,6 +41,7 @@ public:
 	bool Opened() const;
 	fio::Mode GetMode() const { return mode_; }
 	std::string PathName() const { return name_; }
+	void Sync();
 
 private:
 	int fd_;

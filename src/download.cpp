@@ -141,11 +141,12 @@ void Download::OnFileSize(file_offset_t size)
 
 void Download::ConnectSources()
 {
-	if(!periodSources_.Set()) return;
+	if( status_ != TRANSFER ) return;
+	if( !periodSources_.Set() ) return;
 	if( !(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) ) return;
 	//verb.bas << "Connecting more sources to get " << pFileInfo_->name << verb.flush;
 	
-	uint count = 7;
+	uint count = 5;
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end() && count; ++i)
 	{
 		if(Downloader::Count() >= app_.pSettings->net.maxDownloads) return;
@@ -165,37 +166,107 @@ void Download::ConnectSources()
 	}
 }
 
-void Download::Validate()
+void Download::FileUpdated()
 {
-	if(hasher_) return;
-	std::cout << "MIN: " << pFileInfo_->tigerTree.MinimalRange() << std::endl;
-	if(!pFileInfo_->tigerTree.Empty())
+	if(task_) return;
+
+	const Integrity::Type s = pFileMap_->Status();
+
+	std::cout << int(s) << std::endl;
+	if(s == Integrity::VALID || s == Integrity::INVALID)
 	{
-		FileRange r = pFileMap_->GetForValidation();
-		if(!r.Empty())
+		assert(!task_);
+		CloseDownloaders();
+		FileComplete();
+	}
+	else if(s == Integrity::FULL)
+	{
+		CloseDownloaders();
+		status_ = HASH;
+		task_ = app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::ANY, FileRange(0, pFileInfo_->size),
+					boost::bind(&Download::Hashed, this, _1)));
+	}
+	else if(s & Integrity::FULL)
+	{
+		if(!pFileInfo_->tigerTree.Empty())
 		{
-			app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::TTR, r, boost::bind(&Download::OnPartHashed, this, _1)));
-	/*		app_.pTaskServer->Add(boost::bind(async_hash::Run, async_hash::Task(
-							app_.io,
-							file_, 
-							Hashes::Mask::TTR, 
-							r,
-							boost::bind(&Download::OnPartHashed, this, _1)
-							)));
-			//pHasher_ = AsyncHash::Ptr(new AsyncHash(file_, Hashes::Mask::TTR, r));
-	//		app_.pTaskServer->Add(pHasher_, boost::bind(&Download::OnPartHashed, this, _1));
-			
-	*/
-			std::cout << "WANT TO VALIDATE " << r.First() << "-" << r.Last() << std::endl;
+			FileRange r = pFileMap_->GetForValidation();
+			if( !r.Empty() )
+				task_ = app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
 		}
 	}
 }
 
-void Download::OnPartHashed(const async_hash::Result& result)
+void Download::FileComplete()
 {
-	//std::cout << p->
-	std::cout << "result: " << result.ttr.ToString() << std::endl;
-	assert(!"cool =)");
+	std::string name = pFileInfo_->name;
+	if(name.empty()) name = DefaultURN();
+	if(pFileMap_->Status() == Integrity::INVALID)
+	{
+		verb.bas << "File " << name << " has been downloaded, but may be corrupted. Moving." << verb.flush;
+		name = "CORRUPTED_" + name;
+	}
+	else
+	{
+		assert(pFileMap_->Status() == Integrity::VALID);
+		verb.bas << "File " << name << " has been successfully downloaded. Moving." << verb.flush;
+	}
+
+	status_ = MOVE;
+	file_.Sync();
+	task_ = app_.pTaskServer->Add(async_copy::Task(pFileInfo_->path, app_.pSettings->general.complete + "/" + name, 
+				boost::bind(&Download::Copied, this, _1)));
+}
+
+void Download::Copied(const async_copy::Result& result)
+{
+	assert(0);
+}
+
+void Download::Hashed(const async_hash::Result& result)
+{
+	task_.Reset();
+	FileRange r = result.range;
+
+	if(result.status == async_hash::FILE_ERROR)
+	{
+		verb.bas << "ERROR during part hash " << r.First() << "-" << r.Last() << verb.flush;
+		return;
+	}
+
+	assert(result.status == async_hash::GOOD);
+
+	bool match = false;
+	if(r.Length() == pFileInfo_->size)
+	{
+		assert(r.Offset() == 0);
+
+		match |= !result.sha1.Empty() && result.sha1 == pFileInfo_->sha1; 
+		match |= !result.ttr.Empty() && result.ttr == pFileInfo_->ttr; 
+		match |= !result.md5.Empty() && result.md5 == pFileInfo_->md5; 
+		match |= !result.ed2k.Empty() && result.ed2k == pFileInfo_->ed2k; 
+
+	}
+	else
+	{
+		assert(!result.ttr.Empty());
+		match = result.ttr == pFileInfo_->tigerTree.Get(r);
+	}
+
+	if(match)
+	{
+	//	verb.bas << "Setting range VALID: " << r.First() << "-" << r.Last() << verb.flush;
+		pFileMap_->SetValid(r);
+	}
+	else
+	{
+		verb.bas << "INVALIDATING range range: " << r.First() << "-" << r.Last() << verb.flush;
+	//	verb.bas << result.ttr.ToString() << verb.flush;
+	//	verb.bas << pFileInfo_->tigerTree.Get(r).ToString() << verb.flush;
+		pFileMap_->SetInvalid(r);
+	}
+
+	FileUpdated();
 }
 
 void Download::OnTiger(const Hashes::TigerTree& t)
@@ -243,13 +314,9 @@ void Download::Detach(DownloaderPtr p)
 	downloaders_.erase(p);
 }
 
+
 void Download::OnIdle(Download::DownloaderPtr p)
 {
-	//const bool needTiger = pFileInfo_->tigtree.Empty();
-	//if(needTiger && (p->HasTiger() || p == *downloaders_.begin()))
-//	if(needTiger && p->HasTiger())
-//		p->FetchTiger();
-//	else
 	if(p->HasTiger() && pFileInfo_->tigerTree.Empty())
 		p->FetchTiger();
 	else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
@@ -408,12 +475,15 @@ void Download::SetQueued()
 
 void Download::CloseDownloaders()
 {
+	foreach(DownloaderPtr p, downloaders_)
+		p->Close();
+	downloaders_.clear();
 }
 
 void Download::CancelTasks()
 {
-	if(hasher_) app_.pTaskServer->Cancel(hasher_);
-	hasher_.Reset();
+	if(task_) app_.pTaskServer->Cancel(task_);
+	task_.Reset();
 }
 
 void Download::AddSource(const SourceHost& source)
