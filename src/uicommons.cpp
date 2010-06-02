@@ -22,6 +22,8 @@
 #include <boost/lexical_cast.hpp>
 #include <cctype>
 
+using boost::lexical_cast;
+
 namespace UI {
 
 //typedef std::vector<srch::ResultList::iterator> ResultIterators;
@@ -59,6 +61,19 @@ uint64 GetSizeValue(const std::string& s)
 	throw std::runtime_error("Bad size suffix");
 
 	return val;
+}
+
+std::string RankedNumber(uint64 x, const std::string& separator)
+{
+	std::string s = lexical_cast<std::string>(x);
+	std::string ss;
+	for(int i = s.size() - 1, j = 1; i >= 0; --i, ++j) 
+	{
+		ss.insert(0, 1, s[i]);
+		if(j % 3 == 0 && i > 0)
+			ss = separator + ss;
+	}
+	return ss;	
 }
 
 std::string AdaptString(std::string s)
@@ -254,17 +269,6 @@ ui::IDList ui::GetOrderedDownloadsIDs(const SortOptions& sopt)
 
 
 
-std::string ui::RankedNumber(int64 x, const std::string& separator)
-{
-	std::string s = ToString(x);
-	std::string ss;
-	for(int i = s.size() - 1, j = 1; i >= 0; --i, ++j) {
-		ss.insert(0, 1, s[i]);
-		if(j % 3 == 0 && i > 0)
-			ss = separator + ss;
-	}
-	return ss;	
-}
 
 
 

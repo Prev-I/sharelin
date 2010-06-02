@@ -37,9 +37,10 @@ class Application;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
-	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
-	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT};
 public:
+	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
+	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE};
+
 	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
 	~Downloader();
 	void OnTimer();
@@ -47,12 +48,29 @@ public:
 	void FetchTiger();
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	StatusType Status() const { return status_; }
+	TaskType Task() const { return task_; }
 	uint AvrRate() const;
 	void Close();
+	bool Pushed() const { return pushed_; }
+	uint QueuePos() const { return queue_.pos; }
+       	uint QueueTotal() const { return queue_.total; }	
+	SourceHostEx::Ptr HostInfo() const { return pHost_; }
+	FileRange GetRange() const { return myRange_; }
+	file_offset_t Received() const { return received_; }
 
 	static uint Count() { return instanceCount_; }
 	
 private:
+	struct Queue
+	{
+		Queue(): pollMin(0), pollMax(0), pos(0), total(0) {}
+		std::time_t pollMin;
+		std::time_t pollMax;
+		std::string name;
+		uint pos;
+		uint total;
+	};
+
 	typedef std::vector<char> BytesContainer;
 	typedef FileRange DataRange;
 	enum {CONNECT_EXPIRED = 10};
@@ -88,6 +106,9 @@ private:
 	bool active_;
 	std::time_t transferStart_;
 	file_offset_t offset_;
+	Queue queue_;
+	bool pushed_;
+	file_offset_t received_;
 	
 	static uint instanceCount_;
 };

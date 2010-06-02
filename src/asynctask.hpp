@@ -20,10 +20,17 @@
 #define ASYNCTASK_HPP
 
 #include <boost/shared_ptr.hpp>
+#include <string>
 
 namespace async_task {
 
 enum { HIGH, NORMAL, LOW };
+
+struct Result
+{
+	unsigned int status;
+	std::string message;
+};
 
 class Task
 {

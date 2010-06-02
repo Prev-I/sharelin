@@ -69,6 +69,7 @@ std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);
 uint64 GetSizeValue(const std::string& s);
+std::string RankedNumber(uint64 x, const std::string& separator);
 
 typedef std::vector<SearchResultGroup> SRGroupContainer;
 
@@ -187,7 +188,6 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 
 	SFStatsContainer GetOrderedSFStatistics(const SortOptions& sopt);
 
-	std::string RankedNumber(int64 x, const std::string& separator);
 	ID DownloadWithSearch(ID sid, ID rid);
 	ID DownloadWithLink(const std::string& link);
 	IDList GetOrderedDownloadsIDs(const SortOptions& sopt);

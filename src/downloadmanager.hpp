@@ -36,6 +36,7 @@ public:
 	void Shutdown();
 	void Update();
 	void OnTimer();
+	void Detach(DownloadPtr);
 
 	DownloadPtr Get(ID);
 

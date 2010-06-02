@@ -27,12 +27,12 @@
 
 namespace async_copy {
 
-enum StatusType {GOOD, FILE_ERROR};
+enum {GOOD, FILE_ERROR};
 
-struct Result
+struct Result: public async_task::Result
 {
-	StatusType status;
-	std::string message;
+	std::string from;
+	std::string to;
 };
 
 class Task: public async_task::Task
@@ -40,7 +40,12 @@ class Task: public async_task::Task
 public:
 	typedef boost::function< void(Result) > Handler;
 	Task(const std::string& from, const std::string& to, Handler h):
-		from_(from), to_(to), handler_ (h) {}
+		from_(from), to_(to), handler_ (h) 
+	{
+		result_.from = from;
+		result_.to = to;
+	}
+
 protected:
 	void Run();
 	void Complete() { handler_(result_); }

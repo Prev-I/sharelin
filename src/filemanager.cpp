@@ -18,6 +18,21 @@
 
 #include "filemanager.hpp"
 
+void FileManager::Transfer(const std::string& from, const std::string& to)
+{
+	Pointers::iterator i = pointers_.find(from);	
+	if(i == pointers_.end()) return;
+	AsyncFilePtr p = i->second;
+	fio::Mode mode = p->GetMode();
+	p->Close();
+	try { p->Open(to, mode); }
+	catch( std::exception& e )
+	{
+		p->Open(from, mode);
+		throw;
+	}
+}
+
 SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
 {
 	AsyncFilePtr p;

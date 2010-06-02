@@ -104,6 +104,7 @@ struct Settings
 		uint16 port;
 		bool expandDownloads;
 		UI::SortPrefs<500> sortPrefs;
+		bool showDownloaders;
 	} webui;
 
 	Settings();

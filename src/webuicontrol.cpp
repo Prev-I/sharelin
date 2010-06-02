@@ -36,6 +36,7 @@
 #include "ui/sortprefs.hpp"
 #include "filemap.hpp"
 #include "foreach.hpp"
+#include "downloader.hpp"
 
 using boost::lexical_cast;
 
@@ -273,7 +274,7 @@ void WebuiControl::CntShowDownload()
 void WebuiControl::CntShowAllDownloads()
 {
 	Content("downloads");
-	//Template tpl_dlr("downloaders.tpl");
+	UI::Template tplDlrs("downloaders.tpl");
 
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));
@@ -296,7 +297,7 @@ void WebuiControl::CntShowAllDownloads()
 		Put("progress", UI::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));
 		Put("download_id", pinf->partial);
 		Put("priority", int(p->Priority()));
-		Put("dl_paused", p->Status() == Download::PAUSED);
+		Put("dl_paused", p->Status() == Download::PAUSE);
 
 		Put("downloaders", "");
 		switch(p->Status())
@@ -304,14 +305,49 @@ void WebuiControl::CntShowAllDownloads()
 			case Download::TRANSFER: Put("status", "transfer"); break; 
 			case Download::HASH: Put("status", "hash"); break; 
 			case Download::MOVE: Put("status", "move"); break; 
-			case Download::DONE: Put("status", "done"); break; 
-			case Download::PAUSED: Put("status", "paused"); break; 
-			case Download::QUEUED: Put("status", "queued"); break; 
-			case Download::STOPPED: Put("status", "stopped"); break; 
+			case Download::PAUSE: Put("status", "paused"); break; 
+			case Download::STOP: Put("status", "queued"); break; 
 			case Download::ERROR: Put("status", "error"); break; 
-			case Download::CANCELED: Put("status", "canceled"); break; 
 			default: assert(!"can't be here");
 		}
+
+		if( !app_.pSettings->webui.showDownloaders ) 
+		{
+			Put("downloaders", "");
+			continue;
+		}
+
+		tplDlrs.ClearValues();
+		typedef boost::shared_ptr <Downloader> DownloaderPtr;
+		std::vector< DownloaderPtr > downloaders;
+		p->Dump(std::back_inserter(downloaders));
+
+		foreach(DownloaderPtr pDlr, downloaders)
+		{
+			UI::Template& t = tplDlrs;
+			t.Put("address", pDlr->HostInfo()->endpoint.ToString());
+			t.Put("pushed", pDlr->Pushed());
+			
+			switch (pDlr->Status()) 
+			{
+				case Downloader::IDLE: t.Put("status", "idle"); break;
+				case Downloader::ERROR: t.Put("status", "error"); break;
+				case Downloader::CONNECT: t.Put("status", "connect"); break;
+				case Downloader::TRANSFER: t.Put("status", pDlr->Task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
+				case Downloader::CHAT: t.Put("status", "talking"); break;
+				case Downloader::QUEUE: t.Put("status", "queued"); break;
+			};
+				
+			t.Put("left", UI::RankedNumber(pDlr->GetRange().First(), "&nbsp;"));
+			t.Put("right", UI::RankedNumber(pDlr->GetRange().Last(), "&nbsp;"));
+			t.Put("length", UI::RankedNumber(pDlr->GetRange().Length(), "&nbsp;"));
+			t.Put("total", UI::HumanReadable(pDlr->Received()));
+			t.Put("qnum", pDlr->QueuePos());
+			t.Put("qsize", pDlr->QueueTotal());;
+			t.Put("rate", UI::HumanReadable(pDlr->AvrRate()));
+		}
+
+		Put("downloaders", tplDlrs);
 	}
 
 	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::dl];

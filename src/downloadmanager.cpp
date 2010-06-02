@@ -42,18 +42,28 @@ DownloadManager::DownloadManager(Application& app):
 {
 }
 
+void DownloadManager::Detach(DownloadPtr p)
+{
+	for(uint i = 0; i < downloads_.size(); ++i)
+		if(downloads_[i] == p)
+		{
+			downloads_.erase(downloads_.begin() + i);
+			break;
+		}
+}
+
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 {
 	const Download::StatusType s1 = p1->Status();
 	const Download::StatusType s2 = p2->Status();
 
-	if(s1 == Download::DONE || s1 == Download::ERROR || s1 == Download::CANCELED || s1 == Download::MOVE || s1 == Download::HASH)
+	if(s1 == s1 == Download::ERROR || s1 == Download::MOVE || s1 == Download::HASH)
 		return true;
 
-	if(s1 == Download::TRANSFER && (s2 == Download::TRANSFER || s2 == Download::QUEUED) && p1->Priority() >= p2->Priority())
+	if(s1 == Download::TRANSFER && (s2 == Download::TRANSFER || s2 == Download::STOP) && p1->Priority() >= p2->Priority())
 		return true;
 
-	if((s1 == Download::TRANSFER || s1 == Download::QUEUED) && (s2 == Download::TRANSFER || s2 == Download::QUEUED))
+	if((s1 == Download::TRANSFER || s1 == Download::STOP) && (s2 == Download::TRANSFER || s2 == Download::STOP))
 		return p1->Priority() > p2->Priority();
 
 	return false;
@@ -166,14 +176,6 @@ void DownloadManager::Start()
 
 void DownloadManager::Update()
 {
-
-	for(uint i = 0; i < downloads_.size(); )
-	{
-		if(downloads_[i]->Status() == Download::CANCELED)
-			downloads_.erase(downloads_.begin() + i);
-		else ++i;
-	}
-
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 	uint active = app_.pSettings->net.maxFiles;
 
@@ -181,7 +183,7 @@ void DownloadManager::Update()
 	for(i = 0; i < downloads_.size() && active; ++i)
 	{
 		DownloadPtr p = downloads_[i];
-		if(p->Status() == Download::QUEUED)
+		if(p->Status() == Download::STOP)
 			p->Resume();
 		if(p->Status() == Download::TRANSFER)
 			--active;
@@ -191,11 +193,13 @@ void DownloadManager::Update()
 	{
 		DownloadPtr p = downloads_[i];
 		if(p->Status() == Download::TRANSFER)
-			p->SetQueued();
+			p->Stop();
 	}
 }
 
 void DownloadManager::Shutdown()
 {
+	foreach(DownloadPtr p, downloads_) p->Stop();
+	downloads_.clear();
 }
 

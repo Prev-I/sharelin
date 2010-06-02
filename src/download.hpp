@@ -34,18 +34,19 @@
 #include "tigertree.hpp"
 #include "asynchash.hpp"
 #include "asynccopy.hpp"
+#include <boost/enable_shared_from_this.hpp>
 
 class Application;
 class AsyncHash;
 class Downloader;
 class G2Searcher;
 
-class Download
+class Download: public boost::enable_shared_from_this<Download>
 {
 	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
 
-	enum StatusType {TRANSFER, HASH, MOVE, DONE, PAUSED, QUEUED, STOPPED, ERROR, CANCELED};
+	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
 	Download(Application& app);
@@ -54,7 +55,7 @@ public:
 	SFInfoPtr GetFileInfo() const { return pFileInfo_; }
 	void Open(const std::string& path);
 	void Resume();
-	void SetQueued();
+	void Stop();
 	void OnTimer();
 	void Detach(DownloaderPtr);
 	void OnIdle(DownloaderPtr);
@@ -69,6 +70,7 @@ public:
 	std::string DefaultURN() const;
 	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
+	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
@@ -81,6 +83,7 @@ private:
 	void ConnectSources();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
+	void DetachMe();
 	std::string InfPath();
 
 	Application& app_;

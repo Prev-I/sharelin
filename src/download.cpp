@@ -38,6 +38,7 @@
 #include "g2search.hpp"
 #include "filemap.hpp"
 #include "asynchash.hpp"
+#include "downloadmanager.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -45,7 +46,7 @@ using FileSystem::FileSize;
 Download::Download(Application& app):
 	app_(app),
 	pFileMap_(new FileMap),
-	status_(QUEUED),
+	status_(STOP),
 	priority_(NORMAL),
 	periodSources_(Time::Seconds(5))
 {
@@ -106,16 +107,11 @@ void Download::Open(const std::string& path)
 
 void Download::Cancel()
 {
-	if(status_ == TRANSFER || status_ == PAUSED || status_ == QUEUED || status_ == STOPPED || status_ == ERROR)
-	{
-		app_.pSearch->Detach(pSearcher_);
-		CloseDownloaders();
-		CancelTasks();
-		FileSystem::Unlink(InfPath());
-		FileSystem::Unlink(pFileInfo_->path);
-		app_.pShareMan->Remove(pFileInfo_);
-		status_ = CANCELED;
-	}
+	Stop();
+	FileSystem::Unlink(InfPath());
+	FileSystem::Unlink(pFileInfo_->path);
+	app_.pShareMan->Remove(pFileInfo_);
+	DetachMe();
 }
 
 void Download::OnFileSize(file_offset_t size)
@@ -172,7 +168,6 @@ void Download::FileUpdated()
 
 	const Integrity::Type s = pFileMap_->Status();
 
-	std::cout << int(s) << std::endl;
 	if(s == Integrity::VALID || s == Integrity::INVALID)
 	{
 		assert(!task_);
@@ -183,7 +178,8 @@ void Download::FileUpdated()
 	{
 		CloseDownloaders();
 		status_ = HASH;
-		task_ = app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::ANY, FileRange(0, pFileInfo_->size),
+		file_.Sync();
+		task_ = app_.pTaskServer->Add(async_hash::Task(pFileInfo_->path, Hashes::Mask::ANY, FileRange(0, pFileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
 	else if(s & Integrity::FULL)
@@ -192,9 +188,19 @@ void Download::FileUpdated()
 		{
 			FileRange r = pFileMap_->GetForValidation();
 			if( !r.Empty() )
-				task_ = app_.pTaskServer->Add(async_hash::Task(file_, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+			{
+				file_.Sync();
+				task_ = app_.pTaskServer->Add(async_hash::Task(pFileInfo_->path, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+			}
 		}
 	}
+}
+
+void Download::DetachMe()
+{
+	if(task_) app_.pTaskServer->Cancel(task_);
+	CloseDownloaders();
+	app_.pDownloadMan->Detach(shared_from_this());
 }
 
 void Download::FileComplete()
@@ -220,7 +226,26 @@ void Download::FileComplete()
 
 void Download::Copied(const async_copy::Result& result)
 {
-	assert(0);
+	if(result.status == async_copy::FILE_ERROR)
+	{
+		verb.bas << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << verb.flush;
+		status_ = ERROR;
+	}
+	else
+	{
+		Stop();
+		try { app_.pFileMan->Transfer(result.from, result.to); }
+		catch ( std::exception& e )
+		{
+			verb.bas << "File moving error. Transfer problem: " << e.what() << verb.flush;
+			DetachMe();
+		}
+		verb.bas << "File " << result.to << " is ready to use" << verb.flush;
+		pFileInfo_->path = result.to;
+		FileSystem::Unlink(InfPath());
+		FileSystem::Unlink(pFileInfo_->path);
+		DetachMe();
+	}
 }
 
 void Download::Hashed(const async_hash::Result& result)
@@ -363,8 +388,8 @@ void Download::LoadParams()
 		{
 			std::string second;
 			ss >> second;
-			if(boost::equals(second, "paused")) status_ = PAUSED;
-			else status_ = QUEUED;
+			if(boost::equals(second, "paused")) status_ = PAUSE;
+			else status_ = STOP;
 		}
 		else if(boost::iequals(first, "map"))
 		{
@@ -408,7 +433,7 @@ void Download::SaveParams()
 	f << "status ";
 	switch (status_)
 	{
-		case PAUSED: f << "paused"; break;
+		case PAUSE: f << "paused"; break;
 		default: f << "transfer";
 	}
 	f << std::endl;
@@ -442,8 +467,7 @@ uint Download::AvrRate() const
 
 void Download::Resume()
 {
-	assert(status_ = QUEUED);
-
+	assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
 		file_ = app_.pFileMan->Open(pFileInfo_->path, fio::rw); 
@@ -465,12 +489,12 @@ void Download::Resume()
 	status_ = TRANSFER;
 }
 
-void Download::SetQueued()
+void Download::Stop()
 {
-	assert(Status() == TRANSFER);
 	app_.pSearch->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
+	status_ = STOP;
 }
 
 void Download::CloseDownloaders()

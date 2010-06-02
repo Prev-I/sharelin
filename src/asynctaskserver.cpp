@@ -37,19 +37,16 @@ void Server::RunJob()
 		jobs_.pop();
 	if(jobs_.empty()) return;
 
-	std::cout << "ONTASK" << std::endl;
 	assert(!pThread_);
 	assert(!jobs_.empty());
 	active_ = true;
 
-	std::cout << "RUNNING THREAD" << std::endl;
 	pThread_ = ThreadPtr(new boost::thread(jobs_.top()));
 	jobs_.pop();
 }
 
 void Server::JobDone(Task::Ptr p)
 {
-	std::cout << "POSTING DONE" << std::endl;
 	io_.post(boost::bind(&Server::Complete, this, p));
 }
 
@@ -57,7 +54,6 @@ void Server::Complete(Task::Ptr p)
 {
 	try { pThread_->join(); }
 	catch (...) {}
-	std::cout << "JOB IS DONE" << std::endl;
 
 	pThread_.reset();
 

@@ -22,30 +22,29 @@
 #include "asynctask.hpp"
 #include "hashes.hpp"
 #include "types.hpp"
-#include "sharedfile.hpp"
 #include "filerange.hpp"
 #include <boost/function.hpp>
+#include <string>
 
 namespace async_hash {
 
-enum StatusType {GOOD, FILE_ERROR};
+enum {GOOD, FILE_ERROR};
 
-struct Result
+struct Result: public async_task::Result
 {
 	Hashes::SHA1 sha1;
 	Hashes::TTR ttr;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
 	FileRange range;
-	StatusType status;
 };
 
 class Task: public async_task::Task
 {
 public:
 	typedef boost::function< void(Result) > Handler;
-	Task(SharedFile f, Hashes::Mask::Type m, FileRange r, Handler h):
-		file_(f), mask_(m), range_(r), handler_ (h) 
+	Task(const std::string& path, Hashes::Mask::Type m, FileRange r, Handler h):
+		path_(path), mask_(m), range_(r), handler_ (h) 
 	{
 		result_.range = r;
 	}
@@ -53,7 +52,7 @@ protected:
 	void Run();
 	void Complete() { handler_(result_); }
 
-	SharedFile file_;
+	std::string path_;
 	Hashes::Mask::Type mask_;
 	FileRange range_;
 	Handler handler_;

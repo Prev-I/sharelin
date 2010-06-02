@@ -21,11 +21,21 @@
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
+#include "asyncfile.hpp"
 
 namespace async_hash {
 
 void Task::Run()
 {
+	AsyncFile f;
+	try{ f.Open(path_, fio::read); }
+	catch( std::exception& e )
+	{
+		result_.message = e.what();
+		result_.status = FILE_ERROR;
+		return;
+	}
+			
  	SHA1Context 	ctx_sha1;
  	md5_state_t 	ctx_md5;
  	TT_CONTEXT 	ctx_ttr;
@@ -50,9 +60,10 @@ void Task::Run()
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.Length() - i);
 
-		try { file_.Read(buf, n, range_.Offset() + i); }
-		catch (SharedFile::Error&)
+		try { f.Read(buf, n, range_.Offset() + i); }
+		catch (std::exception& e)
 		{
+			result_.message = e.what();
 			result_.status = FILE_ERROR;
 			return;
 		}
@@ -65,7 +76,7 @@ void Task::Run()
 		i += n;
 	}
 
-	file_.Close();
+	f.Close();
 
 	assert(Hashes::SHA1::Size() <= BUF_SIZE);
 	assert(Hashes::TTR::Size() <= BUF_SIZE);

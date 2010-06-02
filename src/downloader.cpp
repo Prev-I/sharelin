@@ -48,7 +48,9 @@ Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 	socket_(app.io),
 	download_(dl),
 	pHost_(pHost),
-	response_(BUFFER_SIZE)
+	response_(BUFFER_SIZE),
+	pushed_(false),
+	received_(0)
 {
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.ip.Reversed()), pHost_->endpoint.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
@@ -65,7 +67,7 @@ Downloader::~Downloader()
 
 	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.Empty())
 	{
-		std::cout << "Cancelling range: " << myRange_.First() << "-" << myRange_.Last() << std::endl;
+		//std::cout << "Cancelling range: " << myRange_.First() << "-" << myRange_.Last() << std::endl;
 		pFileMap_->SetEmpty(myRange_);
 	}
 	pHost_->connections--;
@@ -167,6 +169,8 @@ void Downloader::TaskComplete()
 void Downloader::OnData()
 {
 	timestamp_ = Time::Now();
+	received_ += buffer_.size();
+
 	if(task_ == FETCH_FILE)
 		file_.Write(&buffer_[0], buffer_.size(), myRange_.Offset() + offset_);
 	else if(task_ == FETCH_TIGER)
@@ -504,7 +508,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	}
 	else
 	{
-		verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
+		//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
 		pFileMap_->SetActive(myRange_);
 		std::ostream r(&request_);
 		r << "GET " << uri << " HTTP/1.1" << "\r\n";
