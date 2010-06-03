@@ -35,6 +35,7 @@
 			hashes
 			tigertree
 			sharedfileinfo
+			downloaderptr
 			sharecache
 			sharemanager
 			queryhashtable

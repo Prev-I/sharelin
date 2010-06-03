@@ -44,27 +44,29 @@ public:
 	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
 	Downloader(Application&, Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
 	~Downloader();
-	void OnTimer();
-	void FetchFile(std::string, SharedFile, FileMapPtr);
-	void FetchTiger();
-	bool HasTiger() const { return !tigerUri_.empty(); }
-	StatusType Status() const { return status_; }
-	TaskType Task() const { return task_; }
+
 	uint AvrRate() const;
-	void Close();
 	bool Pushed() const { return pushed_; }
+	TaskType Task() const { return task_; }
 	uint QueuePos() const { return queue_.pos; }
-       	uint QueueTotal() const { return queue_.total; }	
-	SourceHostEx::Ptr HostInfo() const { return pHost_; }
+	StatusType Status() const { return status_; }
 	FileRange GetRange() const { return myRange_; }
+       	uint QueueTotal() const { return queue_.total; }	
+	bool HasTiger() const { return !tigerUri_.empty(); }
 	file_offset_t Received() const { return received_; }
+	SourceHostEx::Ptr HostInfo() const { return pHost_; }
+
+	void Close();
+	void OnTimer();
+	void FetchTiger();
+	void FetchFile(std::string, SharedFile, FileMapPtr);
 
 	static uint Count() { return instanceCount_; }
 	
 private:
 	struct Queue
 	{
-		Queue(): pollMin(0), pollMax(0), pos(0), total(0) {}
+		Queue(): pollMin(0), pollMax(0), pos(0), total(0), timestamp(0) {}
 		std::time_t pollMin;
 		std::time_t pollMax;
 		std::string name;
@@ -78,19 +80,19 @@ private:
 	enum {CONNECT_EXPIRED = 10};
 	enum {BUFFER_SIZE = 10*1024};
 
-	void OnConnected(const bs::error_code&);
-	void OnHeadersSent(const bs::error_code&);
-	void OnHeadersReceived(const bs::error_code&);
-	void HandleResponse();
-	void ComposeCommonHeaders(std::ostream&);
+	void Push();
+	void OnData();
 	void DetachMe();
 	void Transfer();
-	void OnData();
-	void TaskComplete();
-	void OnTransfer(const bs::error_code&);
-	void Push();
 	void CancelTask();
+	void TaskComplete();
+	void HandleResponse();
 	void UpdateQueue(const std::string&);
+	void OnTransfer(const bs::error_code&);
+	void OnConnected(const bs::error_code&);
+	void ComposeCommonHeaders(std::ostream&);
+	void OnHeadersSent(const bs::error_code&);
+	void OnHeadersReceived(const bs::error_code&);
 
 	Application& app_;
 	TcpSocketPtr pSocket_;

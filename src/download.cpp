@@ -377,7 +377,7 @@ void Download::Detach(DownloaderPtr p)
 }
 
 
-void Download::OnIdle(Download::DownloaderPtr p)
+void Download::OnIdle(DownloaderPtr p)
 {
 	if(p->HasTiger() && pFileInfo_->tigerTree.Empty())
 		p->FetchTiger();

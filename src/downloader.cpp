@@ -19,23 +19,17 @@
 #include "downloader.hpp"
 #include <boost/bind.hpp>
 #include "verbose.hpp"
-//#include "misc.hpp"
-//#include "identity.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
-//#include <stdexcept>
 #include "identity.hpp"
 #include "time.hpp"
 #include <assert.h>
 #include "download.hpp"
-#include "io.hpp"
 #include "application.hpp"
 #include "settings.hpp"
 #include "filemap.hpp"
-#include "debug.hpp"
 #include "g2net.hpp"
 #include "tigertree.hpp"
-#include "g2packet.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -83,18 +77,17 @@ Downloader::~Downloader()
 	--instanceCount_;
 	CancelTask();
 	pHost_->connections--;
-	assert(!pSocket_->is_open());
 }
 
 void Downloader::CancelTask()
 {
 	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.Empty())
 	{
-		//std::cout << "Cancelling range: " << myRange_.First() << "-" << myRange_.Last() << std::endl;
 		pFileMap_->SetEmpty(myRange_);
 		myRange_.Reset();
 	}
 }
+
 void Downloader::Push()
 {
 	const GUID guid = pHost_->guid;
@@ -104,36 +97,23 @@ void Downloader::Push()
 
 void Downloader::OnTimer()
 {
-	if(status_ == CONNECT && Time::Since(timestamp_) > CONNECT_EXPIRED) 
+	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && Time::Since(timestamp_) > 10 ) 
 	{
-		status_ = ERROR;
-		Push();
-//		verb.bas << "Downloader connection timeout: " << pHost_->endpoint << verb.flush;
-		DetachMe();
-	}
-	else if(status_ == TRANSFER)
-	{
-		if(Time::Since(timestamp_) > 10)
+		if(status_ == CONNECT)
 		{
-			verb.bas << "Download host doesn't respond " << pHost_->endpoint << verb.flush;
-			DetachMe();
-			return;
+			verb.adv << "Download connection timeout: " << pHost_->endpoint;
+			Push();
 		}
+		else verb.adv << "Download connection stalled: " << pHost_->endpoint;
 
-		if(Time::Since(transferStart_) > 3 && AvrRate() < 128 && myRange_.Length() - offset_ > 1024)
-		{
-			verb.bas << "Download host is too slow " << pHost_->endpoint << verb.flush;
-			DetachMe();
-			return;
-		}
-		
-		if(!active_) Transfer();
-	}
-	else if(status_ == CHAT && Time::Since(timestamp_) > 10)
-	{
-		verb.bas << "Download host doesn't respond " << pHost_->endpoint << verb.flush;
+		Close();
 		DetachMe();
 		return;
+	}
+
+	if( status_ == TRANSFER )
+	{
+		if(!active) Transfer();
 	}
 	else if( status_ == QUEUE )
 	{
@@ -143,7 +123,6 @@ void Downloader::OnTimer()
 			download_.OnIdle( shared_from_this() );
 		}
 	}
-
 }
 
 void Downloader::OnConnected(const bs::error_code& err)
@@ -157,14 +136,13 @@ void Downloader::OnConnected(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		//verb.bas << "Error connecting to " << pHost_->endpoint << verb.flush;
+		verb.adv << "Error connecting to " << pHost_->endpoint << " " << err.message() << verb.flush;
 		DetachMe();
 	}
 }
 
 void Downloader::DetachMe()
 {
-	pSocket_->close();
 	if(status_ == ERROR) pHost_->failures++;
 	pHost_->tryAfter = Time::Now() + 5 * 60;
 	download_.Detach(shared_from_this());
@@ -177,8 +155,8 @@ void Downloader::Transfer()
 		active_ = true;
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
 		buffer_.resize(app_.trafDownload.Use(want));
-		//if(task_ == FETCH_TIGER) std::cout << "SIZE: " << buffer_.size() << " " << myRange_.Length() << std::endl;
-		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
+		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), 
+				boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}
 	else active_ = false;
 }

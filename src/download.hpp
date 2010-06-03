@@ -37,17 +37,14 @@
 #include "io.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
+#include "downloaderptr.hpp"
 
 class Application;
-class AsyncHash;
-class Downloader;
 class G2Searcher;
 
 class Download: public boost::enable_shared_from_this<Download>
 {
-	typedef boost::shared_ptr<Downloader> DownloaderPtr;
 public:
-
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
@@ -55,6 +52,13 @@ public:
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
 	SFInfoPtr GetFileInfo() const { return pFileInfo_; }
+	FileMapPtr GetFileMap() { return pFileMap_; }
+	uint AvrRate() const;
+	uint CountSources() const { return sources_.size(); }
+	uint CountDownloaders() const { return downloaders_.size(); }
+	std::string DefaultURN() const;
+
+	bool HandleGIV(TcpSocketPtr, GUID, ip::Endpoint);
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();
@@ -62,19 +66,14 @@ public:
 	void Detach(DownloaderPtr);
 	void OnIdle(DownloaderPtr);
 	void Cancel();
-	FileMapPtr GetFileMap() { return pFileMap_; }
 	void AddSource(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
-	uint AvrRate() const;
-	uint CountSources() const { return sources_.size(); }
-	uint CountDownloaders() const { return downloaders_.size(); }
-	std::string DefaultURN() const;
 	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
-	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
 	void Push(GUID guid, ip::Endpoint hub);
-	bool HandleGIV(TcpSocketPtr, GUID, ip::Endpoint);
+
+	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
@@ -96,12 +95,12 @@ private:
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;
-	DownloadersContainer downloaders_;
-	SourcesContainer sources_;
 	SharedFile file_;
 	Time::Period periodSources_;
 	boost::shared_ptr<G2Searcher> pSearcher_;
 	async_task::Handle task_;
+	SourcesContainer sources_;
+	DownloadersContainer downloaders_;
 };
 
 
