@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,20 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DECL_DOWNLOAD_HPP
-#define DECL_DOWNLOAD_HPP
+#ifndef DOWNLOADPTR_HPP
+#define DOWNLOADPTR_HPP
 
 #include <boost/shared_ptr.hpp>
-#include <stdexcept>
 
 class Download;
-typedef boost::shared_ptr<Download> DownloadPtr;
 
-class DownloadCreateError: public std::runtime_error
-{
-public:
-	DownloadCreateError(const std::string& msg): std::runtime_error(msg) {}
-};
+typedef boost::shared_ptr< Download > DownloadPtr;
 
-#endif //DECL_DOWNLOAD_HPP
+#endif //DOWNLOADPTR_HPP
 

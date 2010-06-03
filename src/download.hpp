@@ -22,7 +22,6 @@
 #include "sharedfileinfo.hpp"
 #include "types.hpp"
 #include "structures.hpp"
-#include <stdexcept>
 #include "asynctask.hpp"
 #include <boost/shared_ptr.hpp>
 #include <set>

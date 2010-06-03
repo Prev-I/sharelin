@@ -4,7 +4,6 @@
 	add_subdirectory (conv)
 	add_subdirectory (hash)
 	add_subdirectory (xml)
-	add_subdirectory (decl)
 
 	link_directories (common)
 	link_directories (g2packet)
@@ -23,6 +22,7 @@
 			hubcache
 			settings
 			trinternals
+			downloadptr
 			verbose
 			filesystem
 			g2search

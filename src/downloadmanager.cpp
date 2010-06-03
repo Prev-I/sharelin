@@ -29,28 +29,13 @@
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
+#include <stdexcept>
 
 using boost::lexical_cast;
 using file_system::ScanDirectory;
 using file_system::IsRegularFile;
 
 extern Verbose verb;
-
-DownloadManager::DownloadManager(Application& app):
-	app_(app)
-{
-}
-
-void DownloadManager::Detach(DownloadPtr p)
-{
-	for(uint i = 0; i < downloads_.size(); ++i)
-		if(downloads_[i] == p)
-		{
-			downloads_.erase(downloads_.begin() + i);
-			break;
-		}
-	Update();
-}
 
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 {
@@ -67,6 +52,22 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 		return p1->Priority() > p2->Priority();
 
 	return false;
+}
+
+DownloadManager::DownloadManager(Application& app):
+	app_(app)
+{
+}
+
+void DownloadManager::Detach(DownloadPtr p)
+{
+	for(uint i = 0; i < downloads_.size(); ++i)
+		if(downloads_[i] == p)
+		{
+			downloads_.erase(downloads_.begin() + i);
+			break;
+		}
+	Update();
 }
 
 void DownloadManager::OnTimer()
@@ -91,7 +92,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 			(!req.ed2k.Empty() && req.ed2k == pInfo->ed2k) 
 		  )
 		{
-			throw DownloadCreateError("Alredy downloaded");
+			throw std::runtime_error("Alredy downloaded");
 		}
 	}
 
@@ -103,7 +104,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	else if(!req.ttr.Empty()) name = "ttr_" + req.ttr.ToString();
 	else if(!req.md5.Empty()) name = "md5_" + req.md5.ToString();
 	else if(!req.ed2k.Empty()) name = "ed2k_" + req.ed2k.ToString();
-	else throw DownloadCreateError("No hash");
+	else throw std::runtime_error("No hash");
 
 	SharedFileInfo info;
 	info.partial = idgen_.Get();
@@ -119,13 +120,13 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	std::fstream file;
 	file.open(info.path.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);
 	if(!file.good())
-		throw DownloadCreateError("Can't create file " + info.path);
+		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
 	try { app_.pShareMan->Add(info); }
 	catch (ShareManager::AlreadyExist& )
 	{
-		throw DownloadCreateError("Can't create file info" + info.path);
+		throw std::runtime_error("Can't create file info" + info.path);
 	}
 
 	DownloadPtr pDownload(new Download(app_));
@@ -159,9 +160,9 @@ void DownloadManager::Start()
 		if(!IsRegularFile(*i)) continue;
 		DownloadPtr pDownload(new Download(app_));
 		try { pDownload->Open(*i); }
-		catch (DownloadCreateError& )
+		catch (std::runtime_error& e)
 		{
-			verb.bas << "Can't create download for file: " << *i << verb.flush;
+			verb.bas << "Can't create download for file: " << *i << " Error: " << e.what() << verb.flush;
 			continue;
 		}
 		ID id = idgen_.Get();

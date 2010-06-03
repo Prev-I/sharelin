@@ -466,7 +466,7 @@ void WebuiControl::CntCreateDownload()
 
 	DownloadPtr pDownload;
 	try { pDownload = app_.pDownloadMan->Create(req); }
-	catch (DownloadCreateError& err)
+	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
 		return; 

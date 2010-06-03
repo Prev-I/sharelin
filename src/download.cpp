@@ -30,7 +30,6 @@
 #include <vector>
 #include "asynctaskserver.hpp"
 #include "downloader.hpp"
-#include "decl/download.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "g2searcher.hpp"
@@ -39,6 +38,7 @@
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
 #include "g2net.hpp"
+#include <stdexcept>
 
 using file_system::FileName;
 using file_system::FileSize;
@@ -72,11 +72,11 @@ void Download::Open(const std::string& path)
 			md5.FromString(fileName.substr(4));
 		else if(boost::starts_with(fileName, "ed2k_"))
 			ed2k.FromString(fileName.substr(5));
-		else throw DownloadCreateError("temp file name");
+		else throw std::runtime_error("temp file name");
 	}
 	catch (HashConversionError&)
 	{
-		throw DownloadCreateError("temp file name");
+		throw std::runtime_error("temp file name");
 	}
 
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
