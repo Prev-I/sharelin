@@ -86,6 +86,7 @@ private:
 	void OnData();
 	void TaskComplete();
 	void OnTransfer(const bs::error_code&);
+	void Push();
 
 	Application& app_;
 	ba::ip::tcp::socket socket_;

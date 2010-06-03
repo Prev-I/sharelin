@@ -49,6 +49,8 @@ namespace G2
 		const Type URN = 	StaticName::Encoder<'U', 'R', 'N'>::result;
 		const Type SZ = 	StaticName::Encoder<'S', 'Z'>::result;
 		const Type NH = 	StaticName::Encoder<'N', 'H'>::result;
+		const Type TO = 	StaticName::Encoder<'T', 'O'>::result;
+		const Type PUSH = 	StaticName::Encoder<'P', 'U', 'S', 'H'>::result;
 	}
 }
 

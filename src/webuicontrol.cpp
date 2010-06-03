@@ -188,7 +188,9 @@ void WebuiControl::Do()
 		case UI::Tag::dl:
 		{
 			if(command_.HasValue(UI::Tag::expand))
-				app_.pSettings->webui.showDownloaders = command_.Get(UI::Tag::expand) == "yes";
+			{
+				app_.pSettings->webui.expandDownloads = command_.Get(UI::Tag::expand) == "yes";
+			}
 
 			if(command_.HasValue(UI::Tag::srch) && command_.HasValue(UI::Tag::id))
 			{
@@ -279,15 +281,14 @@ void WebuiControl::CntShowAllDownloads()
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));
 
-	app_.pSettings->webui.expandDownloads = false;
-	Put("expanded_download", app_.pSettings->webui.expandDownloads);
+	Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
 
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
 		SFInfoPtr pinf = p->GetFileInfo();
-		Put("expanded_download", app_.pSettings->webui.expandDownloads);
+		Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
 
 		Put("download_name", UI::AdaptString(pinf->name));
 		Put("download_size", UI::HumanReadable(pinf->size));
@@ -299,7 +300,6 @@ void WebuiControl::CntShowAllDownloads()
 		Put("priority", int(p->Priority()));
 		Put("dl_paused", p->Status() == Download::PAUSE);
 
-		Put("downloaders", "");
 		switch(p->Status())
 		{
 			case Download::TRANSFER: Put("status", "transfer"); break; 
@@ -311,7 +311,7 @@ void WebuiControl::CntShowAllDownloads()
 			default: assert(!"can't be here");
 		}
 
-		if( !app_.pSettings->webui.showDownloaders ) 
+		if( !app_.pSettings->webui.expandDownloads ) 
 		{
 			Put("downloaders", "");
 			continue;

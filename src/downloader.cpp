@@ -36,6 +36,7 @@
 #include "debug.hpp"
 #include "g2net.hpp"
 #include "tigertree.hpp"
+#include "g2packet.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -71,6 +72,22 @@ Downloader::~Downloader()
 		pFileMap_->SetEmpty(myRange_);
 	}
 	pHost_->connections--;
+	assert(!socket_.is_open());
+}
+
+void Downloader::Push()
+{
+	const GUID guid = pHost_->guid;
+	if(!guid.Empty() && !pHost_->hubs.empty() && app_.pNet->IsDirect())
+	{
+		IP::Endpoint self = app_.pNet->SelfInfo().endpoint;
+		G2::Packet push(G2::PacketType::PUSH);
+		push.payload.write_pod(self.ip.value);
+		push.payload.write_pod(self.port);
+		G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
+		i->payload.write(guid.Get(), guid.Get() + 16);
+		app_.pNet->Send(push, pHost_->hubs[rand() % pHost_->hubs.size()], IP::Protocol::UDP);
+	}
 }
 
 void Downloader::OnTimer()
@@ -78,6 +95,7 @@ void Downloader::OnTimer()
 	if(status_ == CONNECT && Time::Since(timestamp_) > CONNECT_EXPIRED) 
 	{
 		status_ = ERROR;
+		Push();
 //		verb.bas << "Downloader connection timeout: " << pHost_->endpoint << verb.flush;
 		DetachMe();
 	}
@@ -118,7 +136,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		verb.bas << "Error connecting to " << pHost_->endpoint << verb.flush;
+		//verb.bas << "Error connecting to " << pHost_->endpoint << verb.flush;
 		DetachMe();
 	}
 }
@@ -138,8 +156,8 @@ void Downloader::Transfer()
 		active_ = true;
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
 		buffer_.resize(app_.pTrafMan->UseIn(want));
-		if(task_ == FETCH_TIGER) std::cout << "SIZE: " << buffer_.size() << " " << myRange_.Length() << std::endl;
-		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this, ba::placeholders::error));
+		//if(task_ == FETCH_TIGER) std::cout << "SIZE: " << buffer_.size() << " " << myRange_.Length() << std::endl;
+		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}
 	else active_ = false;
 }
@@ -178,7 +196,7 @@ void Downloader::OnData()
 	else assert(0);
 
 	offset_ += buffer_.size();
-	if(task_ == FETCH_TIGER) std::cout << offset_ << "/" << myRange_.Length() << std::endl;
+	//if(task_ == FETCH_TIGER) std::cout << offset_ << "/" << myRange_.Length() << std::endl;
 	if(offset_ == myRange_.Length())
 		TaskComplete();
 	else 
@@ -203,6 +221,7 @@ void Downloader::OnTransfer(const bs::error_code& err)
 {
 	if(!err)
 	{
+		//assert(socket_.is_open());
 		active_ = false;
 		OnData();
 	}
@@ -254,8 +273,8 @@ void Downloader::HandleResponse()
 	{
 		std::string value = boost::trim_copy(header.substr(header.find(':') + 1));
 
-		if(task_ == FETCH_TIGER)
-			std::cout << header << " " << header.size() << std::endl;
+		//if(task_ == FETCH_TIGER)
+		//	std::cout << header << " " << header.size() << std::endl;
 		//std::cout << header << " " << value << std::endl;
 
 		if(istarts_with(header, "X-Available-Ranges:"))
@@ -333,8 +352,8 @@ void Downloader::HandleResponse()
 						" instead of " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
 					throw std::range_error("Forced ranges are not allowed");
 				}
-				std::cout << "Getting range " << myRange_.First() << "-" << myRange_.Last() << 
-					" from " << pHost_->endpoint << std::endl;
+				//std::cout << "Getting range " << myRange_.First() << "-" << myRange_.Last() << 
+				//	" from " << pHost_->endpoint << std::endl;
 			}
 			else
 			{

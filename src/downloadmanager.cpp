@@ -50,6 +50,7 @@ void DownloadManager::Detach(DownloadPtr p)
 			downloads_.erase(downloads_.begin() + i);
 			break;
 		}
+	Update();
 }
 
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)

@@ -108,7 +108,6 @@ void Download::Open(const std::string& path)
 void Download::Cancel()
 {
 	Stop();
-	return;
 	FileSystem::Unlink(InfPath());
 	FileSystem::Unlink(pFileInfo_->path);
 	app_.pShareMan->Remove(pFileInfo_);
