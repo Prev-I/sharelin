@@ -46,7 +46,7 @@ uint Downloader::instanceCount_ = 0;
 
 Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 	app_(app),
-	socket_(app.io),
+	pSocket_(new ba::ip::tcp::socket(app.io)),
 	download_(dl),
 	pHost_(pHost),
 	response_(BUFFER_SIZE),
@@ -57,15 +57,15 @@ Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 	++instanceCount_;
 
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.Reversed()), pHost_->endpoint.port);
-	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
+	pSocket_->async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
 	timestamp_ = Time::Now();
 	pHost_->connections++;
 
 }
-/*
-Downloader::Downloader(Application& app, Download& dl, ba::ip::tcp::socket& skt, SourceHostEx::Ptr pHost):
+
+Downloader::Downloader(Application& app, Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHost):
 	app_(app),
-	socket_(app.io),
+	pSocket_(pSocket),
 	download_(dl),
 	pHost_(pHost),
 	response_(BUFFER_SIZE),
@@ -77,23 +77,25 @@ Downloader::Downloader(Application& app, Download& dl, ba::ip::tcp::socket& skt,
 
 	timestamp_ = Time::Now();
 	pHost_->connections++;
-	dl.OnIdle(shared_from_this());
 }
-*/
 
 Downloader::~Downloader()
 {
 	--instanceCount_;
+	CancelTask();
+	pHost_->connections--;
+	assert(!pSocket_->is_open());
+}
 
+void Downloader::CancelTask()
+{
 	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.Empty())
 	{
 		//std::cout << "Cancelling range: " << myRange_.First() << "-" << myRange_.Last() << std::endl;
 		pFileMap_->SetEmpty(myRange_);
+		myRange_.Reset();
 	}
-	pHost_->connections--;
-	assert(!socket_.is_open());
 }
-
 void Downloader::Push()
 {
 	const GUID guid = pHost_->guid;
@@ -110,7 +112,7 @@ void Downloader::OnTimer()
 //		verb.bas << "Downloader connection timeout: " << pHost_->endpoint << verb.flush;
 		DetachMe();
 	}
-	else if (status_ == TRANSFER)
+	else if(status_ == TRANSFER)
 	{
 		if(Time::Since(timestamp_) > 10)
 		{
@@ -128,12 +130,21 @@ void Downloader::OnTimer()
 		
 		if(!active_) Transfer();
 	}
-	else if (status_ == CHAT && Time::Since(timestamp_) > 10)
+	else if(status_ == CHAT && Time::Since(timestamp_) > 10)
 	{
 		verb.bas << "Download host doesn't respond " << pHost_->endpoint << verb.flush;
 		DetachMe();
 		return;
 	}
+	else if( status_ == QUEUE )
+	{
+		if(Time::Since(queue_.timestamp) > queue_.pollMin + 3)
+		{
+			status_ = IDLE;
+			download_.OnIdle( shared_from_this() );
+		}
+	}
+
 }
 
 void Downloader::OnConnected(const bs::error_code& err)
@@ -154,7 +165,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 
 void Downloader::DetachMe()
 {
-	socket_.close();
+	pSocket_->close();
 	if(status_ == ERROR) pHost_->failures++;
 	pHost_->tryAfter = Time::Now() + 5 * 60;
 	download_.Detach(shared_from_this());
@@ -168,7 +179,7 @@ void Downloader::Transfer()
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
 		buffer_.resize(app_.pTrafMan->UseIn(want));
 		//if(task_ == FETCH_TIGER) std::cout << "SIZE: " << buffer_.size() << " " << myRange_.Length() << std::endl;
-		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
+		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}
 	else active_ = false;
 }
@@ -246,8 +257,8 @@ void Downloader::OnTransfer(const bs::error_code& err)
 
 void Downloader::Close()
 {
-	socket_.shutdown(ba::ip::tcp::socket::shutdown_receive);
-	socket_.close();
+	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_receive);
+	pSocket_->close();
 }
 
 void Downloader::OnHeadersSent(const bs::error_code& err)
@@ -255,7 +266,7 @@ void Downloader::OnHeadersSent(const bs::error_code& err)
 	if(!err) 
 	{
 		timestamp_ = Time::Now();
-		ba::async_read_until(socket_, response_, "\r\n\r\n", 
+		ba::async_read_until(*pSocket_, response_, "\r\n\r\n", 
 				boost::bind(&Downloader::OnHeadersReceived, this, ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
@@ -338,7 +349,9 @@ void Downloader::HandleResponse()
 			contentLength = lexical_cast<file_offset_t>(value);
 		else if(istarts_with(header, "X-Queue:"))
 		{
-	//		std::cout << "HANDLE ME: " << header << " " << value << std::endl;
+			CancelTask();
+			status_ = QUEUE;
+			UpdateQueue(value);
 		}
 		else if(istarts_with(header, "Content-Range:"))
 		{
@@ -390,6 +403,14 @@ void Downloader::HandleResponse()
 			}
 			else Transfer();
 
+			break;
+		}
+		case 503:
+ 		{
+ 			verb.bas << "Host " << pHost_->endpoint << " busy to upload.";
+			if(status_ == QUEUE) verb.bas << " Waiting in queue " << queue_.pos << " of " << queue_.total;
+			verb.bas << verb.flush;
+			if(status_ != QUEUE) throw std::runtime_error("Refused");
 			break;
 		}
 		default: throw std::runtime_error("Refused");
@@ -478,6 +499,21 @@ void Downloader::HandleResponse()
  */ 
 }
 
+void Downloader::UpdateQueue(const std::string& info)
+{
+	queue_.timestamp = Time::Now();
+	std::vector< std::string > v;
+	boost::split(v, info, boost::is_any_of(","));
+	for(uint i = 0; i < v.size(); ++i)
+	{
+		if(v[i].empty()) continue;
+		std::sscanf(v[i].c_str(), "position=%d", &queue_.pos);
+		std::sscanf(v[i].c_str(), "length=%d", &queue_.total);
+		std::sscanf(v[i].c_str(), "pollMin=%d", &queue_.pollMin);
+		std::sscanf(v[i].c_str(), "pollMax=%d", &queue_.pollMax);
+	}
+}
+
 void Downloader::OnHeadersReceived(const bs::error_code& err)
 {
 	if(!err)
@@ -513,7 +549,7 @@ void Downloader::FetchTiger()
 	task_ = FETCH_TIGER;
 	tigerBuffer_.clear();
 	assert(HasTiger());
-
+	timestamp_ = Time::Now();
 	verb.bas << "Requesting tiger tree from " << pHost_->endpoint << verb.flush;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
@@ -521,7 +557,7 @@ void Downloader::FetchTiger()
 	r << "Range: bytes=0-" << "\r\n";
 	ComposeCommonHeaders(r);
 	r << "\r\n";
-	ba::async_write(socket_, request_, boost::bind(&Downloader::OnHeadersSent, this, ba::placeholders::error));
+	ba::async_write(*pSocket_, request_, boost::bind(&Downloader::OnHeadersSent, this, ba::placeholders::error));
 	status_ = CHAT;
 }
 
@@ -531,6 +567,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	file_ = file;
 	pFileMap_ = p;
 	myRange_ = pFileMap_->GetEmptyRange(ranges_.begin(), ranges_.end());
+	timestamp_ = Time::Now();
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())
 	{
@@ -547,7 +584,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 		ComposeCommonHeaders(r);
 		r << "\r\n";
 
-		ba::async_write(socket_, request_, boost::bind(&Downloader::OnHeadersSent, this, ba::placeholders::error));
+		ba::async_write(*pSocket_, request_, boost::bind(&Downloader::OnHeadersSent, this, ba::placeholders::error));
 		status_ = CHAT;
 	}
 }

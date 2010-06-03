@@ -75,7 +75,7 @@ public:
 	void OnTiger(const Hashes::TigerTree& t);
 	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
 	void Push(GUID guid, ip::Endpoint hub);
-	bool HandleGIV(ba::ip::tcp::socket&, GUID, ip::Endpoint);
+	bool HandleGIV(TcpSocketPtr, GUID, ip::Endpoint);
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;

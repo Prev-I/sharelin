@@ -28,7 +28,7 @@
 
 Gatekeeper::Gatekeeper(Application& app):
 	app_(app),
-	socket_(app.io),
+	pSocket_(new ba::ip::tcp::socket(app.io)),
 	timer_(app.io),
 	buffer_(8 * 1024)
 {
@@ -38,18 +38,18 @@ void Gatekeeper::Start()
 {
 	timer_.expires_from_now(boost::posix_time::seconds(5));
 	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
-	ba::ip::tcp::endpoint ep = socket_.remote_endpoint();
+	ba::ip::tcp::endpoint ep = pSocket_->remote_endpoint();
 	endpoint_.address.value = ep.address().to_v4().to_ulong();
 	endpoint_.address.Reverse();
 	endpoint_.port = ep.port();
 	ReadSome();
 
-	 verb.bas << "Accepted incomming connection from " << endpoint_ << " " << socket_.remote_endpoint() << verb.flush;
+	 verb.bas << "Accepted incomming connection from " << endpoint_ << verb.flush;
 }
 
 void Gatekeeper::ReadSome()
 {
-	ba::async_read(socket_, buffer_, ba::transfer_at_least(1), boost::bind(&Gatekeeper::OnData, this, ba::placeholders::error));
+	ba::async_read(*pSocket_, buffer_, ba::transfer_at_least(1), boost::bind(&Gatekeeper::OnData, this, ba::placeholders::error));
 }
 
 void Gatekeeper::Timeout(const bs::error_code& err)
@@ -83,7 +83,7 @@ bool Gatekeeper::Translate()
 		std::vector< DownloadPtr > v;
 		app_.pDownloadMan->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
-			if(v[i]->HandleGIV(socket_, guid, endpoint_)) break;
+			if(v[i]->HandleGIV(pSocket_, guid, endpoint_)) break;
 	}
 	return true;
 }
@@ -100,7 +100,7 @@ void Gatekeeper::OnData(const bs::error_code& err)
 		}
 		catch( std::exception& e ) 
 		{
-			socket_.close();
+			pSocket_->close();
 			DetachMe();
 		}
 

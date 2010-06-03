@@ -42,7 +42,7 @@ public:
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE};
 
 	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
-//	Downloader(Application&, Download& dl, ba::ip::tcp::socket&, SourceHostEx::Ptr pHost);	
+	Downloader(Application&, Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
 	~Downloader();
 	void OnTimer();
 	void FetchFile(std::string, SharedFile, FileMapPtr);
@@ -70,6 +70,7 @@ private:
 		std::string name;
 		uint pos;
 		uint total;
+		std::time_t timestamp;
 	};
 
 	typedef std::vector<char> BytesContainer;
@@ -88,9 +89,11 @@ private:
 	void TaskComplete();
 	void OnTransfer(const bs::error_code&);
 	void Push();
+	void CancelTask();
+	void UpdateQueue(const std::string&);
 
 	Application& app_;
-	ba::ip::tcp::socket socket_;
+	TcpSocketPtr pSocket_;
 	Download& download_;
 	SourceHostEx::Ptr pHost_;
 	ba::streambuf response_;

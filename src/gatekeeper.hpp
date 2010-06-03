@@ -31,9 +31,9 @@ class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
 public:
 	typedef boost::shared_ptr< Gatekeeper > Ptr;
 	Gatekeeper(Application& app);
-	ba::ip::tcp::socket& Socket() { return socket_; }
+	ba::ip::tcp::socket& Socket() { return *pSocket_; }
 	void Start();
-	void Close() { timer_.cancel(); socket_.close(); }
+	void Close() { timer_.cancel(); pSocket_->close(); }
 
 private:
 	void ReadSome();
@@ -42,7 +42,7 @@ private:
 	void DetachMe();
 	bool Translate();
 	Application& app_;
-	ba::ip::tcp::socket socket_;
+	TcpSocketPtr pSocket_;
 	ba::deadline_timer timer_;
 	ba::streambuf buffer_;
 	std::string request_;

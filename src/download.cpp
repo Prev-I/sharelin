@@ -118,7 +118,6 @@ void Download::Cancel()
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
 	if(!app_.pNet->IsDirect()) return;
-		return;
 	verb.bas << "Pushing via " << hub << verb.flush;
 	ip::Endpoint self = app_.pNet->SelfInfo().endpoint;
 	G2::Packet push(G2::PacketType::PUSH);
@@ -129,16 +128,17 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	app_.pNet->Send(push, hub, ip::protocol::UDP);
 }
 
-bool Download::HandleGIV(ba::ip::tcp::socket& skt, GUID guid, ip::Endpoint ep)
+bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
 {
 	if(sources_.find(guid) != sources_.end())
 	{
-		std::cout << "ACCEPTING GIV: " << ep << std::endl;
 		SourceHostEx::Ptr pHost = sources_[guid];
-//		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
-//			downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, skt, pHost)));
-
-		
+		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
+		{
+			DownloaderPtr p(new Downloader(app_, *this, pSocket, pHost));
+			downloaders_.insert(p);
+			OnIdle(p);
+		}
 		return true;
 	}
 	return false;
@@ -193,7 +193,8 @@ void Download::ConnectSources()
 	//	verb.bas << "Creating downloader " << p->endpoint << verb.flush;
 		--count;
 		//p->endpoint.FromString("192.168.1.1:4500");
-		downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, p)));
+		DownloaderPtr pDownloader(new Downloader(app_, *this, p));
+		downloaders_.insert(pDownloader);
 	}
 }
 
@@ -276,9 +277,9 @@ void Download::Copied(const async_copy::Result& result)
 			DetachMe();
 		}
 		verb.bas << "File " << result.to << " is ready to use" << verb.flush;
-		pFileInfo_->path = result.to;
 		FileSystem::Unlink(InfPath());
 		FileSystem::Unlink(pFileInfo_->path);
+		pFileInfo_->path = result.to;
 		DetachMe();
 	}
 }
@@ -383,6 +384,7 @@ void Download::OnIdle(Download::DownloaderPtr p)
 		p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
 	else
 	{
+		std::cout << "DESTROY" << std::endl;
 		p->Close();
 		downloaders_.erase(p);
 	}
