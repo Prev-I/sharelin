@@ -33,7 +33,6 @@
 #include <boost/bind.hpp>
 #include "hubcache.hpp"
 #include "asynctaskserver.hpp"
-#include "trafmanager.hpp"
 
 void PrepareFolder(const std::string& path);
 
@@ -47,8 +46,7 @@ Application::Application(ba::io_service& ioref):
 	pFileMan(new FileManager),
 	pShareMan(new ShareManager(*this)),
 	pHubCache(new HubCache),
-	pTaskServer(new async_task::Server(io)),
-	pTrafMan(new TrafManager)
+	pTaskServer(new async_task::Server(io))
 {
 }
 
@@ -63,12 +61,13 @@ int Application::Run()
 
 	pSettings->Start();
 
+	trafDownload.Max(pSettings->net.maxBwIn * 0.95);
+	trafUpload.Max(pSettings->net.maxBwOut * 0.95);
+
 	PrepareFolder(pSettings->general.complete);
 	PrepareFolder(pSettings->general.incomplete);
 	PrepareFolder(pSettings->general.incomplete + "/inf");
 
-	pTrafMan->MaxIn(pSettings->net.maxBwIn);
-	pTrafMan->MaxOut(pSettings->net.maxBwOut);
 	pShareMan->Start();
 	pHubCache->Start(pSettings->general.appHome + "/hubs.dat");
 	pNet->Start();
@@ -82,14 +81,14 @@ int Application::Run()
 	return 0;
 }
 
-void Application::OnTimer()
+void Application::OnTimer(std::time_t now)
 {
 	pSearch->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
-	pTrafMan->OnTimer();
 	pDownloadMan->OnTimer();
-	//pTaskServer->OnTimer();
+	trafDownload.OnTimer(now);
+	trafUpload.OnTimer(now);
 }
 
 void Application::Shutdown()
@@ -110,10 +109,10 @@ void Application::Stop()
 
 void PrepareFolder(const std::string& path)
 {
-	if(!FileSystem::Exists(path))
+	if(!file_system::Exists(path))
 	{
 		verb.bas << "Folder " << path << " doesn't exist. Creating." << verb.flush;
-		FileSystem::CreateDirectory(path);
+		file_system::CreateDirectory(path);
 	}
 }
 

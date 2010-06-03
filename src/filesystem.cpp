@@ -17,62 +17,76 @@
 */
 
 #include "filesystem.hpp"
-#include "boost/filesystem.hpp"
+#include <boost/filesystem.hpp>
+#include <boost/lexical_cast.hpp>
 
-namespace fs = boost::filesystem;
-bool FileSystem::Exists(const std::string& path)
+namespace bfs = boost::filesystem;
+using boost::lexical_cast;
+
+namespace file_system {
+
+std::string MakeAvailableName(const std::string& base)
 {
-	fs::path p(path);
-	return fs::exists(p);
+	std::string name = base;
+	for(int i = 1; i < 10000 && Exists(name); ++i)
+		name = base + lexical_cast<std::string>(i);
+	return name;
 }
 
-void FileSystem::Rename(const std::string& path1, const std::string& path2)
+bool Exists(const std::string& path)
 {
-	fs::path p1(path1);
-	fs::path p2(path2);
-	fs::rename(p1, p2);
+	bfs::path p(path);
+	return bfs::exists(p);
 }
 
-void FileSystem::Unlink(const std::string& path)
+void Rename(const std::string& path1, const std::string& path2)
 {
-	fs::path p(path);
-	fs::remove_all(p);
+	bfs::path p1(path1);
+	bfs::path p2(path2);
+	bfs::rename(p1, p2);
 }
 
-void FileSystem::CopyFile(const std::string& from, const std::string& to)
+void Unlink(const std::string& path)
 {
-	fs::path pfrom(from);
-	fs::path pto(to);
-	fs::copy_file(pfrom, pto);
+	bfs::path p(path);
+	bfs::remove_all(p);
 }
 
-boost::intmax_t FileSystem::FileSize(const std::string& path)
+void CopyFile(const std::string& from, const std::string& to)
 {
-	fs::path p(path);
-	return fs::file_size(p);
+	bfs::path pfrom(from);
+	bfs::path pto(to);
+	bfs::copy_file(pfrom, pto);
 }
 
-bool FileSystem::IsRegularFile(const std::string& path)
+boost::intmax_t FileSize(const std::string& path)
 {
-	fs::path p(path);
-	return fs::is_regular(p);
+	bfs::path p(path);
+	return bfs::file_size(p);
 }
 
-std::string FileSystem::Extension(const std::string& path)
+bool IsRegularFile(const std::string& path)
 {
-	fs::path p(path);
+	bfs::path p(path);
+	return bfs::is_regular(p);
+}
+
+std::string Extension(const std::string& path)
+{
+	bfs::path p(path);
 	return p.extension();
 }
 
-std::string FileSystem::FileName(const std::string& path)
+std::string FileName(const std::string& path)
 {
-	fs::path p(path);
+	bfs::path p(path);
 	return p.filename();
 }
 
-void FileSystem::CreateDirectory(const std::string& path)
+void CreateDirectory(const std::string& path)
 {
-	fs::path p(path);
-	fs::create_directory(p);
+	bfs::path p(path);
+	bfs::create_directory(p);
 }
 
+} //namespace file_system

@@ -16,53 +16,40 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TRAFMANAGER_HPP
-#define TRAFMANAGER_HPP
+#ifndef TRAFLIMIT_HPP
+#define TRAFLIMIT_HPP
 
-#include "time.hpp"
-#include <algorithm>
-
-class TrafManager
+class TrafLimit
 {
 public:
-	TrafManager(uint in = 0, uint out = 0): 
-		maxin_(in), maxout_(out), curin_(0), curout_(0), last_(0) {}
-	void MaxIn(uint in) { maxin_ = in; }
-	void MaxOut(uint out) { maxout_ = out; }
-	void OnTimer()
+	typedef unsigned int uint;
+	TrafLimit(uint max = 0): max_(max), used_(0), timestamp_(0) {}
+	void Max(uint max) { max_ = max; }
+	uint Max() const { return max_; }
+	uint Amount() const { return max_ - used_; }
+
+	void OnTimer(uint now)
 	{
-		if(Time::Now() != last_)
+		if(now != timestamp_)
 		{
-			last_ = Time::Now();
-			curin_ = 0;
-			curout_ = 0;
+			timestamp_ = now;
+			used_ = 0;
 		}
 	}
 
-	uint UseIn(uint n)
+	uint Use(uint use)
 	{
-		uint use = std::min(n, maxin_ - curin_);
-		curin_ += use;
+		use = use < Amount() ? use : Amount();
+		used_ += use;
 		return use;
 	}
 
-	uint UseOut(uint n)
-	{
-		uint use = std::min(n, maxout_ - curout_);
-		curout_ += use;
-		return use;
-	}
 
-	uint LeftIn() const { return maxin_ - curin_; }
-	uint LeftOut() const { return maxout_ - curout_; }
-
-private:
-	uint maxin_;
-	uint maxout_;
-	uint curin_;
-	uint curout_;
-	std::time_t last_;
+protected:
+	uint max_;
+	uint used_;
+	uint timestamp_;
 };
 
-#endif //TRAFMANAGER_HPP
+#endif //TRAFLIMIT_HPP
 

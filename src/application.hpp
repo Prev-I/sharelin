@@ -21,6 +21,8 @@
 
 #include "ioforward.hpp"
 #include <boost/scoped_ptr.hpp>
+#include "traflimit.hpp"
+#include <ctime>
 
 class G2Net;
 class DownloadManager;
@@ -39,7 +41,7 @@ public:
 	Application(ba::io_service& ioref);
 	int Run();
 	void Shutdown();
-	void OnTimer();
+	void OnTimer(std::time_t);
 	~Application();
 
 	ba::io_service& io;
@@ -53,7 +55,9 @@ public:
 	boost::scoped_ptr <ShareManager> pShareMan;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
-	boost::scoped_ptr <TrafManager> pTrafMan;
+
+	TrafLimit trafDownload;
+	TrafLimit trafUpload;
 
 private:
 	void Stop();

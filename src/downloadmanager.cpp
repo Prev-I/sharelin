@@ -29,11 +29,10 @@
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
-#include "trafmanager.hpp"
 
 using boost::lexical_cast;
-using FileSystem::ScanDirectory;
-using FileSystem::IsRegularFile;
+using file_system::ScanDirectory;
+using file_system::IsRegularFile;
 
 extern Verbose verb;
 
@@ -73,7 +72,7 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 void DownloadManager::OnTimer()
 {
 	DownloadsContainer::iterator i = downloads_.begin();
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app_.pTrafMan->LeftIn())
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app_.trafDownload.Amount())
 	{
 		(*i)->OnTimer();
 		++i;

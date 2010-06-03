@@ -22,6 +22,7 @@
 #include "application.hpp"
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
+#include "time.hpp"
 
 Verbose verb;
 sigset_t signalset;
@@ -33,7 +34,7 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 {
 	if(!err)
 	{
-		pApp->OnTimer();
+		pApp->OnTimer(Time::Now());
 		pTimer->expires_from_now(boost::posix_time::milliseconds(100));
 		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
 	}

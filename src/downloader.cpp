@@ -29,7 +29,6 @@
 #include <assert.h>
 #include "download.hpp"
 #include "io.hpp"
-#include "trafmanager.hpp"
 #include "application.hpp"
 #include "settings.hpp"
 #include "filemap.hpp"
@@ -173,11 +172,11 @@ void Downloader::DetachMe()
 
 void Downloader::Transfer()
 {
-	if(app_.pTrafMan->LeftIn())
+	if(app_.trafDownload.Amount())
 	{
 		active_ = true;
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
-		buffer_.resize(app_.pTrafMan->UseIn(want));
+		buffer_.resize(app_.trafDownload.Use(want));
 		//if(task_ == FETCH_TIGER) std::cout << "SIZE: " << buffer_.size() << " " << myRange_.Length() << std::endl;
 		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}

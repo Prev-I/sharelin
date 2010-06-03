@@ -33,7 +33,6 @@
 #include "decl/download.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
-#include "trafmanager.hpp"
 #include "g2searcher.hpp"
 #include "g2search.hpp"
 #include "filemap.hpp"
@@ -41,8 +40,10 @@
 #include "downloadmanager.hpp"
 #include "g2net.hpp"
 
-using FileSystem::FileName;
-using FileSystem::FileSize;
+using file_system::FileName;
+using file_system::FileSize;
+using file_system::MakeAvailableName;
+using file_system::Unlink;
 
 Download::Download(Application& app):
 	app_(app),
@@ -87,7 +88,7 @@ void Download::Open(const std::string& path)
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
 		SharedFileInfo info;
-		info.name = FileSystem::FileName(path);
+		info.name = FileName(path);
 		info.path = path;
 		info.size = fileSize;
 		info.sha1 = sha1;
@@ -109,8 +110,8 @@ void Download::Open(const std::string& path)
 void Download::Cancel()
 {
 	Stop();
-	FileSystem::Unlink(InfPath());
-	FileSystem::Unlink(pFileInfo_->path);
+	Unlink(InfPath());
+	Unlink(pFileInfo_->path);
 	app_.pShareMan->Remove(pFileInfo_);
 	DetachMe();
 }
@@ -170,7 +171,7 @@ bool Download::AllowDownloader()
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
 		Downloader::Count() <= app_.pSettings->net.maxDownloads &&
-		app_.pTrafMan->LeftIn() > 1024;
+		app_.trafDownload.Amount() > 1024;
 
 }
 
@@ -256,8 +257,8 @@ void Download::FileComplete()
 
 	status_ = MOVE;
 	file_.Sync();
-	task_ = app_.pTaskServer->Add(async_copy::Task(pFileInfo_->path, app_.pSettings->general.complete + "/" + name, 
-				boost::bind(&Download::Copied, this, _1)));
+	std::string newName = MakeAvailableName(app_.pSettings->general.complete + "/" + name);
+	task_ = app_.pTaskServer->Add(async_copy::Task(pFileInfo_->path, newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
@@ -277,8 +278,8 @@ void Download::Copied(const async_copy::Result& result)
 			DetachMe();
 		}
 		verb.bas << "File " << result.to << " is ready to use" << verb.flush;
-		FileSystem::Unlink(InfPath());
-		FileSystem::Unlink(pFileInfo_->path);
+		Unlink(InfPath());
+		Unlink(pFileInfo_->path);
 		pFileInfo_->path = result.to;
 		DetachMe();
 	}

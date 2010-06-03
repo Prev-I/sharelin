@@ -17,7 +17,7 @@
 
 
 	set (SHARELIN_SRC
-			trafmanager
+			traflimit
 			g2packet
 			dlbuffer
 			hubcache

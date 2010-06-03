@@ -137,10 +137,10 @@ void WebUIClient::ServeFile()
 		r << "404 Not Found\r\n";
 	else
 	{
-		if(FileSystem::Exists(object_))
+		if(file_system::Exists(object_))
 		{
 			r << "HTTP/1.1 200 OK\r\n";
-			const std::string ext = FileSystem::Extension(object_);
+			const std::string ext = file_system::Extension(object_);
 			if(boost::iequals(ext, ".png"))
 				r << "Content-Type: image/png\r\n";
 			else if(boost::iequals(ext, ".css"))
@@ -148,7 +148,7 @@ void WebUIClient::ServeFile()
 			else
 				r << "Content-Type: application/octet-stream\r\n";
 			
-			fileLength_ = fileLength_ > 0 ? fileLength_ : FileSystem::FileSize(object_);
+			fileLength_ = fileLength_ > 0 ? fileLength_ : file_system::FileSize(object_);
 			r << "Content-Length: " << fileLength_ << "\r\n";
 			good = true;
 		}

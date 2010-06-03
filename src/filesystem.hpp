@@ -24,7 +24,7 @@
 #include <boost/filesystem.hpp>
 #include <assert.h>
 
-namespace FileSystem
+namespace file_system
 {
 	bool Exists(const std::string& path);
 	boost::intmax_t FileSize(const std::string& path);
@@ -35,6 +35,7 @@ namespace FileSystem
 	bool IsRegularFile(const std::string& path);
 	void Unlink(const std::string& path);
 	void CopyFile(const std::string& from, const std::string& to);
+	std::string MakeAvailableName(const std::string& base);
 
 	template <typename OutIter>
 	void ScanDirectory(const std::string& strPath, OutIter out, bool walkDirs = false)
