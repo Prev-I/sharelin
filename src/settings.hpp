@@ -54,7 +54,7 @@ namespace Option
 
 struct Settings
 {
-	typedef std::map<IP::Address, IP::Address> IpRanges;
+	typedef std::map<ip::Address, ip::Address> IpRanges;
 	typedef std::vector<std::string> SharedFolders;
 
 	enum {YES, NO, AUTO};
@@ -75,7 +75,7 @@ struct Settings
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		IP::Address listenIp;
+		ip::Address listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;

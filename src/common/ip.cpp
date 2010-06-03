@@ -21,7 +21,9 @@
 #include <sstream>
 #include <iostream>
 
-bool IP::Address::FromString(const std::string& sip)
+namespace ip {
+
+bool Address::FromString(const std::string& sip)
 {
 	std::string tmpStr(sip);
 
@@ -42,24 +44,24 @@ bool IP::Address::FromString(const std::string& sip)
 	return false;
 }
 
-std::string IP::Address::ToString() const
+std::string Address::ToString() const
 {
         std::stringstream s;
 	s << (value & 0x000000FF) << "." << ((value & 0x0000FF00) >> 8) << "." << ((value & 0x00FF0000) >> 16) << "." << (value >> 24);
         return s.str();
 }
 
-uint32 IP::Address::Reversed() const
+uint32 Address::Reversed() const
 {
 	return ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-void IP::Address::Reverse()
+void Address::Reverse()
 {
 	value = ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-bool IP::Endpoint::FromString(const std::string& ep)
+bool Endpoint::FromString(const std::string& ep)
 {
 	std::string tmpStr(ep);
 	std::string::size_type i = tmpStr.find(':');
@@ -69,46 +71,47 @@ bool IP::Endpoint::FromString(const std::string& ep)
                 std::stringstream s(tmpStr);       
                 std::string strIp;
                 if(s >> strIp >> port)
-			return ip.FromString(strIp);
-        }
+			return address.FromString(strIp); 
+	}
 
         return false; 
 }
 
-std::string IP::Endpoint::ToString() const
+std::string Endpoint::ToString() const
 {
 	std::stringstream s;
-        s << ip.ToString() << ":" << port;
+        s << address.ToString() << ":" << port;
 	return s.str();
 }
 
-bool IP::operator< (const IP::Address& ip1, const IP::Address& ip2)
+bool operator< (const Address& ip1, const Address& ip2)
 {
 	return ip1.value < ip2.value;
 }
 
-bool IP::operator< (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
+bool operator< (const Endpoint& ep1, const Endpoint& ep2)
 {
-	return ep1.ip.value < ep2.ip.value;
+	return ep1.address.value < ep2.address.value;
 }
 
-bool IP::operator== (const IP::Address& ip1, const IP::Address& ip2)
+bool operator== (const Address& ip1, const Address& ip2)
 {
 	return ip1.value == ip2.value;
 }
 
-bool IP::operator!= (const IP::Address& ip1, const IP::Address& ip2)
+bool operator!= (const Address& ip1, const Address& ip2)
 {
 	return !(ip1 == ip2);
 }
 
-bool IP::operator== (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
+bool operator== (const Endpoint& ep1, const Endpoint& ep2)
 {
-	return ep1.ip == ep2.ip;
+	return ep1.address == ep2.address;
 }
 
-bool IP::operator!= (const IP::Endpoint& ep1, const IP::Endpoint& ep2)
+bool operator!= (const Endpoint& ep1, const Endpoint& ep2)
 {
 	return !(ep1 == ep2);
 }
 
+} //namespace ip

@@ -28,6 +28,7 @@
 #include "period.hpp"
 #include "io.hpp"
 #include "structures.hpp"
+#include "gatekeeper.hpp"
 
 class Discovery;
 class NetClient;
@@ -40,7 +41,7 @@ class G2Net
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
-	typedef boost::function3<void, const G2::Packet&, IP::Endpoint, IP::Protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	class Error: public std::runtime_error
@@ -51,15 +52,16 @@ public:
 
 	G2Net(Application& app);
 	void Start();
-	void OnHub(IP::Endpoint endpoint);
-	void Detach(IP::Endpoint ep);
-	void OnMyIp(IP::Address ip);
-	void OnPacket(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
+	void OnHub(ip::Endpoint endpoint);
+	void Detach(ip::Endpoint ep);
+	void OnMyIp(ip::Address addr);
+	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
-	IP::Endpoint RandomHub() const;
-	void DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
-	void Send(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto);
+	ip::Endpoint RandomHub() const;
+	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
+	void Detach(Gatekeeper::Ptr);
 
 	template <typename PacketHandler>
 	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
@@ -81,11 +83,11 @@ public:
 	~G2Net();
 
 private:
-	typedef std::map<IP::Endpoint, G2NodePtr> AddressedNodes;
+	typedef std::map<ip::Endpoint, G2NodePtr> AddressedNodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType::Type, HandlersContainer> Handlers;
 
-	void OnAccept(NetClientPtr pClient, const bs::error_code& error);
+	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();
 
 	Application& app_;
@@ -101,6 +103,7 @@ private:
 	Time::Period periodConnType_;
 	Time::Period periodNodesTimer_;
 	DiscoveryPtr pDiscovery_;
+	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
 
 #endif //G2NET_HPP

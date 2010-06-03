@@ -37,10 +37,10 @@ class G2Searcher
 {
 public:
 	G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id);
-	void OnHit(const G2::Packet& pk, IP::Endpoint fromEndpoint);
-	bool Searched(IP::Address ip);
-	bool AddSearched(IP::Address ip);
-	void BuildQuery(G2::Packet& packet, IP::Endpoint endpoint, uint32 qkey);
+	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
+	bool Searched(ip::Address);
+	bool AddSearched(ip::Address);
+	void BuildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
 	void SetRate(uint rate);
 	std::time_t SearchedTime() const { return timestamp_; }
@@ -61,7 +61,7 @@ public:
 
 
 	typedef std::vector<SearchResult> ResultsContainer;
-	typedef std::map<IP::Address, std::time_t> HubsContainer;
+	typedef std::map<ip::Address, std::time_t> HubsContainer;
 
 
 private:

@@ -22,7 +22,7 @@
 
 GUID& GUID::operator=(const GUID& g)
 {
-	if(&g != this) Assign(g);
+	if(&g != this) CopyFrom(g);
 
 	return *this;
 }
@@ -38,19 +38,13 @@ GUID::GUID(const char* p)
 	Assign(p);
 }
 
-void GUID::Assign(const char* p)
-{
-	for(int i = 0; i < 16; ++i)
-		bytes[i] = *(p + i);
-}
-
 void GUID::Generate()
 {
 	for(int i = 0; i < 16; ++i)
 		bytes[i] = std::rand() & 0xFF;
 }
 
-void GUID::Assign(const GUID& g)
+void GUID::CopyFrom(const GUID& g)
 {
 	for(int i = 0; i < 16; ++i)
 		bytes[i] = g.bytes[i];

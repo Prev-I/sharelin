@@ -22,10 +22,10 @@
 #include <string>
 #include "types.hpp"
 
-namespace IP
+namespace ip
 {
 
-namespace Protocol
+namespace protocol
 {
 	enum Type {ANY, TCP, UDP};
 }
@@ -48,14 +48,14 @@ struct Address
 struct Endpoint
 {
 	Endpoint(): port(0) {}
-	Endpoint(Address ii): ip(ii), port(0) {}
-	Endpoint(Address ii, uint16 pp): ip(ii), port(pp) {}
+	Endpoint(Address addr): address(addr), port(0) {}
+	Endpoint(Address addr, uint16 pp): address(addr), port(pp) {}
 
-	bool Empty() const { return ip.Empty(); }
+	bool Empty() const { return address.Empty(); }
 	bool FromString(const std::string& s);
 	std::string ToString() const;
 
-	Address ip;
+	Address address;
 	uint16 port;
 };	
 	
@@ -68,17 +68,17 @@ bool operator!= (const Address& ip1, const Address& ip2);
 bool operator== (const Endpoint& ep1, const Endpoint& ep2);
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
 
-} //namespace Net
+} //namespace ip 
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const IP::Address& addr )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Address& addr )
 {
 	os << addr.ToString();
 	return os;
 }
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const IP::Endpoint& ep )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Endpoint& ep )
 {
 	os << ep.ToString();
 	return os;

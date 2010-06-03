@@ -22,19 +22,29 @@
 class GUID
 {
 public:
+	typedef char* iterator;
+	typedef const char* const_iterator;
 	GUID() { Clear(); }
-	GUID(const GUID& g) { Assign(g); }
+	GUID(const GUID& g) { CopyFrom(g); }
 	GUID(const char*);
 	GUID& operator= (const GUID&);
 	void Generate();
-	void Assign(const GUID& g);
-	void Assign(const char*);
+	void CopyFrom(const GUID& g);
 	bool Empty() const;
 	void Clear();
 	const char* Get() const { return bytes; }
 	char* Bytes() { return bytes; }
 	static unsigned int Size() { return 16; }
+	iterator begin() { return bytes; }
+	iterator end() { return bytes + 16; };
+	const_iterator begin() const { return bytes; }
+	const_iterator end() const { return bytes + 16; };
 
+	template <typename T> 
+	void Assign(T from) {
+		for(int i = 0; i < 16; ++i) 
+			bytes[i] = *from++;
+	}
 private:
 	char bytes[16];
 };

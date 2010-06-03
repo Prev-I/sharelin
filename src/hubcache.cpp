@@ -67,7 +67,7 @@ bool HubCache::Start(const std::string& fname)
 		std::string strEndpoint;
 		uint32 ts = 0;
 		s >> strEndpoint >> ts;	
-		IP::Endpoint ep;
+		ip::Endpoint ep;
 		if(ep.FromString(strEndpoint))
 			Add(ep, ts);
 	}
@@ -78,7 +78,7 @@ bool HubCache::Start(const std::string& fname)
 	return true;
 }
 
-void HubCache::Add(IP::Endpoint ep, uint32 ts)
+void HubCache::Add(ip::Endpoint ep, uint32 ts)
 {
 	HubInfo hi;
 	hi.endpoint = ep;
@@ -99,17 +99,17 @@ void HubCache::Add(const HubInfo& info)
 		cache_.get<key_timestamp>().erase(cache_.get<key_timestamp>().rbegin()->timestamp);
 }
 
-void HubCache::Remove(IP::Endpoint endpoint)
+void HubCache::Remove(ip::Endpoint endpoint)
 {
-	Remove(endpoint.ip);
+	Remove(endpoint.address);
 }
 
-void HubCache::Remove(IP::Address ip)
+void HubCache::Remove(ip::Address addr)
 {
-	cache_.get<key_endpoint>().erase(IP::Endpoint(ip));
+	cache_.get<key_endpoint>().erase(ip::Endpoint(addr));
 }
 
-IP::Endpoint HubCache::RandomEndpoint() const
+ip::Endpoint HubCache::RandomEndpoint() const
 {
 	if(cache_.empty()) throw NotFound();
 
@@ -120,10 +120,10 @@ IP::Endpoint HubCache::RandomEndpoint() const
 	return i->endpoint;
 }
 
-HubInfo HubCache::Find(IP::Address ip) const
+HubInfo HubCache::Find(ip::Address addr) const
 {
 	HubSet::index_const_iterator<key_endpoint>::type i;
-	i = cache_.get<key_endpoint>().find(ip);
+	i = cache_.get<key_endpoint>().find(addr);
 	if(i == cache_.get<key_endpoint>().end()) throw NotFound();
 	return *i;
 }

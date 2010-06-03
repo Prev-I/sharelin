@@ -126,17 +126,18 @@ void TranslateHit(const G2::Packet& h, QueryHit& hit)
 	}
 }
 
-bool G2Searcher::Searched(IP::Address ip)
+bool G2Searcher::Searched(ip::Address addr)
 {
-	HubsContainer::const_iterator i = searchedHubs_.find(ip);
+	HubsContainer::const_iterator i = searchedHubs_.find(addr);
 	return i != searchedHubs_.end() && Time::Since(i->second) < 60 * 60;
 }
 
-bool G2Searcher::AddSearched(IP::Address ip)
+bool G2Searcher::AddSearched(ip::Address addr)
 {
-	const bool success = !Searched(ip);
-	if(success)
-		searchedHubs_[ip] = Time::Now();
+	const bool success = !Searched(addr);
+
+	if(success) searchedHubs_[addr] = Time::Now();
+
 	return success;
 }
 
@@ -171,23 +172,23 @@ void G2Searcher::BuildQuery(G2::Packet& q2)
 		InsertHash(q2, criteria_.ed2k, "ed2k");
 }
 
-void G2Searcher::BuildQuery(G2::Packet& q2, IP::Endpoint endpoint, uint32 qkey)
+void G2Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
 	BuildQuery(q2);
 	G2::PacketIterator i = q2.packets.add(G2::PacketType::UDP);
-	i->payload.write_pod(endpoint.ip.value);
+	i->payload.write_pod(endpoint.address.value);
 	i->payload.write_pod(endpoint.port);
 	i->payload.write_pod(qkey);
 }
 
-void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
+void G2Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 	if(rate_ == 0) return;
 	if(results_.size() > 2000) return;
 
 	std::vector <QueryHit> hits;
-	std::vector <IP::Endpoint> hubs;
-	IP::Endpoint senderEndpoint = fromEndpoint;
+	std::vector <ip::Endpoint> hubs;
+	ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
 	for(G2::PacketsContainer::const_iterator i = qh2.packets.begin(); i != qh2.packets.end(); ++i)
 	{
@@ -201,7 +202,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 
 			case G2::PacketType::NA:
 				senderEndpoint = 
-					IP::Endpoint(i->payload.read_pod<uint32>(), 
+					ip::Endpoint(i->payload.read_pod<uint32>(), 
 						i->payload.read_pod<uint16>(4));
 				break;
 
@@ -217,7 +218,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, IP::Endpoint fromEndpoint)
 			}
 
 			case G2::PacketType::NH: 
-				hubs.push_back(IP::Endpoint(i->payload.read_pod<uint32>(), 
+				hubs.push_back(ip::Endpoint(i->payload.read_pod<uint32>(), 
 							i->payload.read_pod<uint16>(4))); 
 				break;
 		}

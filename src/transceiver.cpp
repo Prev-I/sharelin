@@ -46,8 +46,8 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 {
 //	std::cout << "TRANSCEIVER: got something" << std::endl;
 	Udp::Header header;
-	IP::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
-	endpoint.ip.Reverse();
+	ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
+	endpoint.address.Reverse();
 
 	if(!err && bytesReceived >= Udp::HEADER_SIZE && header.Unpack(receiveBuffer_))
 	{
@@ -70,7 +70,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			G2::Packet pk;
 			if(arrival_.Get(pk, endpoint))
 			{
-				g2net_.OnPacket(pk, endpoint, IP::Protocol::UDP);
+				g2net_.OnPacket(pk, endpoint, ip::protocol::UDP);
 			}
 
 		}
@@ -82,7 +82,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 }
 
-void Transceiver::Send(const G2::Packet& packet, IP::Endpoint endpoint)
+void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }
@@ -99,12 +99,12 @@ void Transceiver::Dispatch()
 {
 	assert(!sending_);
 
-	IP::Endpoint endpoint;
+	ip::Endpoint endpoint;
 	const std::size_t size = departure_.Get(sendBuffer_, endpoint);
 	if(size > 0)
 	{
 		sending_ = true;
-		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.ip.Reversed()), endpoint.port), 
+		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port), 
 				boost::bind(&Transceiver::OnSent, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	}
 }

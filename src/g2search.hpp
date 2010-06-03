@@ -64,12 +64,12 @@ public:
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
-	void OnQKA(const G2::Packet& qka, IP::Endpoint endpoint, IP::Protocol::Type proto);
-	void OnQH2(const G2::Packet& qh2, IP::Endpoint endpoint, IP::Protocol::Type proto);
+	void OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 
 private:
-	typedef std::map<IP::Address, HubWithKey> QueryHubsContainer;
+	typedef std::map<ip::Address, HubWithKey> QueryHubsContainer;
 	enum {BASE_RATE = 60 * 30};
 	enum {SEARCHES_PER_ROUND = 3};
 	enum {HUB_REST_TIME = 10};

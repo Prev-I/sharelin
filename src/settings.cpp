@@ -187,7 +187,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 				std::string strIp2 = strIp1;
 				char ipDelim;
 				srange >> ipDelim >> strIp2;
-				IP::Address ip1, ip2;
+				ip::Address ip1, ip2;
 				if(ip1.FromString(strIp1) && ip2.FromString(strIp2))
 					general.remoteIpRanges[ip1] = ip2;
 			}

@@ -39,6 +39,7 @@
 #include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
+#include "g2net.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -114,6 +115,35 @@ void Download::Cancel()
 	DetachMe();
 }
 
+void Download::Push(GUID guid, ip::Endpoint hub)
+{
+	if(!app_.pNet->IsDirect()) return;
+		return;
+	verb.bas << "Pushing via " << hub << verb.flush;
+	ip::Endpoint self = app_.pNet->SelfInfo().endpoint;
+	G2::Packet push(G2::PacketType::PUSH);
+	push.payload.write_pod(self.address.value);
+	push.payload.write_pod(self.port);
+	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
+	i->payload.write(guid.Get(), guid.Get() + 16);
+	app_.pNet->Send(push, hub, ip::protocol::UDP);
+}
+
+bool Download::HandleGIV(ba::ip::tcp::socket& skt, GUID guid, ip::Endpoint ep)
+{
+	if(sources_.find(guid) != sources_.end())
+	{
+		std::cout << "ACCEPTING GIV: " << ep << std::endl;
+		SourceHostEx::Ptr pHost = sources_[guid];
+//		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
+//			downloaders_.insert(DownloaderPtr(new Downloader(app_, *this, skt, pHost)));
+
+		
+		return true;
+	}
+	return false;
+}
+
 void Download::OnFileSize(file_offset_t size)
 {
 	if(pFileMap_->Empty())
@@ -135,19 +165,24 @@ void Download::OnFileSize(file_offset_t size)
 	}
 }
 
+bool Download::AllowDownloader()
+{
+	return status_ == TRANSFER && 
+		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
+		Downloader::Count() <= app_.pSettings->net.maxDownloads &&
+		app_.pTrafMan->LeftIn() > 1024;
+
+}
+
 void Download::ConnectSources()
 {
-	if( status_ != TRANSFER ) return;
 	if( !periodSources_.Set() ) return;
-	if( !(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) ) return;
+	
 	//verb.bas << "Connecting more sources to get " << pFileInfo_->name << verb.flush;
 	
 	uint count = 5;
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end() && count; ++i)
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end() && AllowDownloader() && count; ++i)
 	{
-		if(Downloader::Count() >= app_.pSettings->net.maxDownloads) return;
-		if(app_.pTrafMan->LeftIn() == 0) return;
-
 		SourceHostEx::Ptr p = i->second;
 		if(p->failures > 0 && rand() % 100 == 0) p->failures--;
 
@@ -513,9 +548,9 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
-	if(sources_.find(source.endpoint) != sources_.end()) return;
+	if(sources_.find(source.guid) != sources_.end()) return;
 
-	sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
+	sources_[source.guid] = SourceHostEx::Ptr(new SourceHostEx(source));
 }
 
 

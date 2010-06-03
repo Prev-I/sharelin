@@ -42,14 +42,14 @@ struct HubInfo
 {
 	HubInfo(): timestamp(0) {};
 	uint32 timestamp;
-	IP::Endpoint endpoint;
+	ip::Endpoint endpoint;
 };
 
 struct HubWithKey
 {
 	HubWithKey(): key(0), searchedTime(0), keyTime(0) {}
-	IP::Endpoint endpoint;
-	IP::Endpoint returnEndpoint;
+	ip::Endpoint endpoint;
+	ip::Endpoint returnEndpoint;
 	uint32 key;
 	std::time_t searchedTime;
 	std::time_t keyTime;
@@ -59,7 +59,7 @@ bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);
 
 struct NodeInfo
 {
-	IP::Endpoint endpoint;
+	ip::Endpoint endpoint;
 	GUID guid;
 	uint32 vendor;
 };
@@ -101,9 +101,9 @@ struct QueryHit
 	
 struct SourceHost
 {
-	typedef std::vector<IP::Endpoint> HubsContainer;
+	typedef std::vector<ip::Endpoint> HubsContainer;
 
-	IP::Endpoint endpoint;
+	ip::Endpoint endpoint;
 	std::string uri;
 	GUID guid;
 	HubsContainer hubs;

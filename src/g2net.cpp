@@ -17,7 +17,7 @@
 */
 
 #include "g2net.hpp"
-#include "netclient.hpp"
+#include "gatekeeper.hpp"
 #include "verbose.hpp"
 #include "discovery.hpp"
 #include "settings.hpp"
@@ -38,11 +38,6 @@ G2Net::G2Net(Application& app):
 	periodConnType_(Time::Seconds(60)),
 	periodNodesTimer_(Time::Seconds(5))
 {
-//	NetClientPtr pNewClient(new NetClient(pApp_->io(), *this));	
-
-//	acceptor_.async_accept(pNewClient->Socket(), 
-//			boost::bind(&G2Net::OnAccept, this, pNewClient, 
-//				ba::placeholders::error));
 
 }
 
@@ -51,12 +46,17 @@ void G2Net::Start()
 	const uint port = app_.pSettings->net.listenPort;
 
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+	acceptor_.listen();
+
+	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper(app_));
+	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 
 	selfInfo_.endpoint.port = port;
 	selfInfo_.guid.Generate();
 	selfInfo_.vendor = Ident::vid;
 
 	pTransceiver_->Start(port);
+	verb.bas << "Accepting connections on port: " << port << verb.flush;
 }
 
 G2Net::~G2Net()
@@ -65,7 +65,12 @@ G2Net::~G2Net()
 	pTransceiver_ = 0;
 }
 
-IP::Endpoint G2Net::RandomHub() const
+void G2Net::Detach(Gatekeeper::Ptr p)
+{
+	gatekeepers_.erase(p);
+}
+
+ip::Endpoint G2Net::RandomHub() const
 {
 	if(hubs_.empty())
 		throw Error("No hubs");
@@ -93,7 +98,7 @@ void G2Net::OnTimer()
 		verb.bas << "Pinging neighbors" << verb.flush;
 		G2::Packet pi(G2::PacketType::PI);
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
-		i->payload.write_pod(selfInfo_.endpoint.ip.value);
+		i->payload.write_pod(selfInfo_.endpoint.address.value);
 		i->payload.write_pod(app_.pSettings->net.listenPort);
 		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
 		Dispatch(pi);
@@ -119,9 +124,9 @@ void G2Net::Dispatch(const G2::Packet& packet)
 		i->second->Send(packet);
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto)
+void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	//std::cout << "GOT " << (proto == IP::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
+	//std::cout << "GOT " << (proto == ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(packet.type);
 	if(i != handlers_.end())
@@ -129,14 +134,14 @@ void G2Net::OnPacket(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Ty
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::Protocol::Type proto)
+void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	switch(packet.type)
 	{
 		case G2::PacketType::PO:
 		{
 			if(packet.packets.contains(G2::PacketType::RELAY) && 
-					proto == IP::Protocol::UDP && extcount_ < 100) 
+					proto == ip::protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
 					verb.bas << "Yoopy! I'm not firewalled." << verb.flush;
@@ -152,9 +157,9 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, IP::Endpoint ep, IP::
 	}
 }
 
-void G2Net::Send(const G2::Packet& packet, IP::Endpoint endpoint, IP::Protocol::Type proto)
+void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	if(proto == IP::Protocol::UDP)
+	if(proto == ip::protocol::UDP)
 		pTransceiver_->Send(packet, endpoint);
 	else if(hubs_.find(endpoint) != hubs_.end())
 		hubs_[endpoint]->Send(packet);
@@ -167,7 +172,7 @@ void G2Net::ConnectMoreHubs()
 	uint needConnectors = needHubs * amplifier;
 	needConnectors = needConnectors > connectors_.size() ? 
 		needConnectors - connectors_.size() : 0;
-	typedef std::vector<IP::Endpoint> EndpointsContainer;
+	typedef std::vector<ip::Endpoint> EndpointsContainer;
 	EndpointsContainer endpoints;
 
 	app_.pHubCache->Dump(std::back_inserter(endpoints), 
@@ -176,7 +181,7 @@ void G2Net::ConnectMoreHubs()
 
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
-		const IP::Endpoint ep = endpoints[i];
+		const ip::Endpoint ep = endpoints[i];
 		if(hubs_.find(ep) == hubs_.end() && 
 				connectors_.find(ep) == connectors_.end())
 		{
@@ -187,7 +192,7 @@ void G2Net::ConnectMoreHubs()
 	}
 }
 
-void G2Net::Detach(IP::Endpoint ep)
+void G2Net::Detach(ip::Endpoint ep)
 {
 	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
 	app_.pHubCache->Remove(ep);
@@ -197,7 +202,7 @@ void G2Net::Detach(IP::Endpoint ep)
 	//io_.post(boost::bind(&G2Net::ActualDetach, this, endpoint));
 }
 
-void G2Net::OnHub(IP::Endpoint endpoint)
+void G2Net::OnHub(ip::Endpoint endpoint)
 {
 	verb.bas << "Connected to G2 hub " << endpoint.ToString() << verb.flush;
 	assert(hubs_.find(endpoint) == hubs_.end());
@@ -223,14 +228,12 @@ bool G2Net::IsDirect()
 		(app_.pSettings->net.directAble == Settings::AUTO && extcount_);
 }
 
-void G2Net::OnAccept(NetClientPtr pClient, const bs::error_code& error)
+void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 {
-	verb.bas << "OnAccept()" << verb.flush;
-	NetClientPtr pNewClient(new NetClient(app_.io, *this));	
-
-	acceptor_.async_accept(pNewClient->Socket(), 
-			boost::bind(&G2Net::OnAccept, this, pNewClient, 
-				ba::placeholders::error));
+	gatekeepers_.insert(p);
+	p->Start();
+	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper(app_));
+	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 }
 
 NodeInfo G2Net::SelfInfo()
@@ -238,9 +241,9 @@ NodeInfo G2Net::SelfInfo()
 	return selfInfo_;
 }
 
-void G2Net::OnMyIp(IP::Address ip)
+void G2Net::OnMyIp(ip::Address addr)
 {
-	if(selfInfo_.endpoint.ip != ip)
-		verb.bas << "Resolved self IP: " << ip.ToString() << verb.flush;
-	selfInfo_.endpoint.ip = ip;
+	if(selfInfo_.endpoint.address != addr)
+		verb.bas << "Resolved self IP: " << addr.ToString() << verb.flush;
+	selfInfo_.endpoint.address = addr;
 }

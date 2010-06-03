@@ -42,6 +42,7 @@ public:
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE};
 
 	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
+//	Downloader(Application&, Download& dl, ba::ip::tcp::socket&, SourceHostEx::Ptr pHost);	
 	~Downloader();
 	void OnTimer();
 	void FetchFile(std::string, SharedFile, FileMapPtr);
@@ -98,8 +99,6 @@ private:
 	FileMapPtr pFileMap_;
 	BytesContainer buffer_;
 	std::time_t timestamp_;
-	StatusType status_;
-	TaskType task_;
 	std::vector<DataRange> ranges_;
 	std::vector<char> tigerBuffer_;
 	DataRange myRange_;
@@ -110,6 +109,8 @@ private:
 	Queue queue_;
 	bool pushed_;
 	file_offset_t received_;
+	StatusType status_;
+	TaskType task_;
 	
 	static uint instanceCount_;
 };

@@ -31,58 +31,55 @@
 
 class Application;
 
-namespace G2
-{
-	class Packet;
-}
+namespace G2 { class Packet; }
 
 class G2Node
 {
-	public:
-		enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
-		G2Node(Application& app, IP::Endpoint e);
-		~G2Node();
-		NodeInfo Info();
-		void Close();
-		void Send(const G2::Packet& pk);
-		StatusType Status() const { return status_; }
-		void OnTimer();
+public:
+	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
+	G2Node(Application& app, ip::Endpoint e);
+	~G2Node();
+	NodeInfo Info();
+	void Close();
+	void Send(const G2::Packet& pk);
+	StatusType Status() const { return status_; }
+	void OnTimer();
 
-	private:
-		void OnConnected(const bs::error_code& err);
-		void OnGreetingSent(const bs::error_code& err);
-		void OnGreetingResponse(const bs::error_code& err);
-		void OnG2Connected(const bs::error_code& err);
-		void UpdateLNI();
-		void DetachMe();
-		void OnControlByte(const bs::error_code& err);
-		void OnPacketHeader(const bs::error_code& err);
-		void OnPayload(const bs::error_code& err);
-		void HandlePacket();
-		void ReadPacket();
-		void ExtractHubs(const std::string& strHubs);
-		void OnPacketSent(const bs::error_code& err);
-		void SendPackets();
+private:
+	void OnConnected(const bs::error_code& err);
+	void OnGreetingSent(const bs::error_code& err);
+	void OnGreetingResponse(const bs::error_code& err);
+	void OnG2Connected(const bs::error_code& err);
+	void UpdateLNI();
+	void DetachMe();
+	void OnControlByte(const bs::error_code& err);
+	void OnPacketHeader(const bs::error_code& err);
+	void OnPayload(const bs::error_code& err);
+	void HandlePacket();
+	void ReadPacket();
+	void ExtractHubs(const std::string& strHubs);
+	void OnPacketSent(const bs::error_code& err);
+	void SendPackets();
 
-		enum {BUFFER_SIZE = 100 * 1024};
-		enum {LNI_EXPIRE = 120};
-		enum {CONNECT_EXPIRE = 5};
+	enum {BUFFER_SIZE = 100 * 1024};
+	enum {LNI_EXPIRE = 120};
+	enum {CONNECT_EXPIRE = 5};
 
-		Application& app_;
+	Application& app_;
 
-		ba::ip::tcp::socket socket_;
-		bool g2mode_;
-		ba::streambuf response_;
-		ba::streambuf request_;
-		std::vector<char> g2buffer_;
-		std::vector<char> rawPacket_;
-		std::time_t lniTime_;
-		std::time_t startTime_;
-		Time::Period periodLNI_;
-		NodeInfo myInfo_;
-		std::queue<G2::Packet> dispatchQueue_;
-		std::vector<byte> packetBuf_;
-		StatusType status_;
+	ba::ip::tcp::socket socket_;
+	bool g2mode_;
+	ba::streambuf response_;
+	ba::streambuf request_;
+	std::vector<char> g2buffer_;
+	std::vector<char> rawPacket_;
+	std::time_t lniTime_;
+	std::time_t startTime_;
+	Time::Period periodLNI_;
+	NodeInfo myInfo_;
+	std::queue<G2::Packet> dispatchQueue_;
+	std::vector<byte> packetBuf_;
+	StatusType status_;
 };
 
 #endif //G2NODE_HPP

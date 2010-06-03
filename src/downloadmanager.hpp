@@ -23,6 +23,7 @@
 #include <vector>
 #include "idgen.hpp"
 #include "decl/download.hpp"
+#include "io.hpp"
 
 class Application;
 class DownloadRequest;

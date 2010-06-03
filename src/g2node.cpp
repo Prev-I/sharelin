@@ -33,7 +33,7 @@
 #include "hubcache.hpp"
 #include <boost/bind.hpp>
 
-G2Node::G2Node(Application& app, IP::Endpoint e):
+G2Node::G2Node(Application& app, ip::Endpoint e):
 	app_(app),
 	socket_(app_.io), 
 	g2mode_(false),
@@ -43,8 +43,8 @@ G2Node::G2Node(Application& app, IP::Endpoint e):
 {
 	myInfo_.endpoint = e;
 	verb.dev << "Connecting to " << e.ToString() << verb.flush;
-	ba::ip::address_v4 ip(e.ip.value);
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.ip.Reversed()), e.port);
+	ba::ip::address_v4 ip(e.address.value);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.address.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	status_ = CONNECT;
 	startTime_ = Time::Now();
@@ -57,10 +57,10 @@ void G2Node::OnConnected(const bs::error_code& err)
 		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		IP::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
-		if(!myaddr.ip.Empty())
-			r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint.ToString() << "\r\n";
-		r << "Remote-IP: " << myInfo_.endpoint.ip.ToString() << "\r\n";
+		ip::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
+		if(!myaddr.address.Empty())
+			r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint << "\r\n";
+		r << "Remote-IP: " << myInfo_.endpoint.address.ToString() << "\r\n";
 		r << "User-Agent: " << Ident::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
@@ -135,9 +135,9 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				{
 					std::string strIp;
 					s >> strIp;
-					IP::Address ip;
-					if(ip.FromString(strIp))
-						app_.pNet->OnMyIp(ip);
+					ip::Address addr;
+					if(addr.FromString(strIp))
+						app_.pNet->OnMyIp(addr);
 				}
 				else if(boost::iequals(header, "X-Try-Hubs:"))
 				{
@@ -175,7 +175,7 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		std::stringstream s(hubs[i]);
 		std::string sHub;
 		s >> sHub;
-		IP::Endpoint ep;
+		ip::Endpoint ep;
 		if(ep.FromString(sHub))
 			app_.pHubCache->Add(ep, time(0)); //TODO fix timespamping
 	}
@@ -292,7 +292,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 		else
-			app_.pNet->OnPacket(pk, myInfo_.endpoint, IP::Protocol::TCP);
+			app_.pNet->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
 	}
 	catch(G2::Packet::Error& e)
 	{
@@ -312,7 +312,7 @@ void G2Node::UpdateLNI()
 	G2::Packet lni(G2::PacketType::LNI);
 
 	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
-	i->payload.write_pod<uint32>(self.endpoint.ip.value);
+	i->payload.write_pod<uint32>(self.endpoint.address.value);
 	i->payload.write_pod<uint16>(self.endpoint.port);
 
 	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.Get(), 16));
@@ -328,7 +328,7 @@ void G2Node::OnTimer()
 	{
 		if(Time::Since(lniTime_) > LNI_EXPIRE)
 		{
-	       		verb.adv << "Host " << myInfo_.endpoint.ip.ToString() << " doesn't update LNI. Dropping." << verb.flush;
+	       		verb.adv << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << verb.flush;
 	       		DetachMe();
 		}
 		else if(periodLNI_.Set())

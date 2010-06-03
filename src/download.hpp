@@ -35,6 +35,9 @@
 #include "asynchash.hpp"
 #include "asynccopy.hpp"
 #include <boost/enable_shared_from_this.hpp>
+#include "io.hpp"
+#include "ip.hpp"
+#include "guid.hpp"
 
 class Application;
 class AsyncHash;
@@ -71,10 +74,12 @@ public:
 	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
 	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
+	void Push(GUID guid, ip::Endpoint hub);
+	bool HandleGIV(ba::ip::tcp::socket&, GUID, ip::Endpoint);
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<IP::Endpoint, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<GUID, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void FileComplete();
@@ -84,6 +89,7 @@ private:
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
+	bool AllowDownloader();
 	std::string InfPath();
 
 	Application& app_;

@@ -51,16 +51,35 @@ Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 	pHost_(pHost),
 	response_(BUFFER_SIZE),
 	pushed_(false),
-	received_(0)
+	received_(0),
+	status_(CONNECT)
 {
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.ip.Reversed()), pHost_->endpoint.port);
-	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
-	status_ = CONNECT;
-	timestamp_ = Time::Now();
 	++instanceCount_;
-	buffer_.resize(BUFFER_SIZE);
+
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.Reversed()), pHost_->endpoint.port);
+	socket_.async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
+	timestamp_ = Time::Now();
 	pHost_->connections++;
+
 }
+/*
+Downloader::Downloader(Application& app, Download& dl, ba::ip::tcp::socket& skt, SourceHostEx::Ptr pHost):
+	app_(app),
+	socket_(app.io),
+	download_(dl),
+	pHost_(pHost),
+	response_(BUFFER_SIZE),
+	pushed_(true),
+	received_(0),
+	status_(CONNECT)
+{
+	++instanceCount_;
+
+	timestamp_ = Time::Now();
+	pHost_->connections++;
+	dl.OnIdle(shared_from_this());
+}
+*/
 
 Downloader::~Downloader()
 {
@@ -79,15 +98,7 @@ void Downloader::Push()
 {
 	const GUID guid = pHost_->guid;
 	if(!guid.Empty() && !pHost_->hubs.empty() && app_.pNet->IsDirect())
-	{
-		IP::Endpoint self = app_.pNet->SelfInfo().endpoint;
-		G2::Packet push(G2::PacketType::PUSH);
-		push.payload.write_pod(self.ip.value);
-		push.payload.write_pod(self.port);
-		G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
-		i->payload.write(guid.Get(), guid.Get() + 16);
-		app_.pNet->Send(push, pHost_->hubs[rand() % pHost_->hubs.size()], IP::Protocol::UDP);
-	}
+		download_.Push(guid, pHost_->hubs[rand() % pHost_->hubs.size()]);
 }
 
 void Downloader::OnTimer()

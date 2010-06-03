@@ -51,7 +51,7 @@
 			g2net
 			g2node
 			main
-			netclient
+			gatekeeper
 			fileuploader
 			transceiver
 			webuiserver

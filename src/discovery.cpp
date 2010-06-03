@@ -165,7 +165,7 @@ void Discovery::OnFile(const bs::error_code& err)
 
 void Discovery::OnFileReceived()
 {
-	typedef std::map<IP::Endpoint, uint> Endpoints;
+	typedef std::map<ip::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 	Endpoints hubs;
 	WebCaches webcaches;
@@ -201,7 +201,7 @@ void Discovery::OnFileReceived()
 				if(s >> address)
 				{
 					s >> seen;
-					IP::Endpoint ep;
+					ip::Endpoint ep;
 					if(ep.FromString(address))
 						hubs[ep] = Time::Since(seen);
 				}
