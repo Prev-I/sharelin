@@ -25,7 +25,6 @@
 			dlbuffer
 			hubcache
 			settings
-			trinternals
 			downloadptr
 			verbose
 			filesystem
