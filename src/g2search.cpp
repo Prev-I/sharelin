@@ -111,7 +111,7 @@ void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol:
 
 inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<G2Searcher> p)
 {
-	//if(p->CountResults() > 2000) return 0;
+	if(p->CountResults() > 2000) return 0;
 	return p->Rate() * (now - p->SearchedTime());
 }
 
@@ -202,8 +202,6 @@ void G2Search::DoGatherKeys()
 		w.Pod(returnEndpoint.port);
 		w.Close(g2::RNA);
 		w.Close(g2::QKR);
-		std::cout << "BUILT QKR: " << std::endl;
-		g2::Print(qkr);
 		app_.pNet->Send(qkr, endpoint, ip::protocol::UDP);
 
 

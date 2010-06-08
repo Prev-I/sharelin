@@ -281,7 +281,6 @@ void fun(const G2::Packet& pk)
 void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 //	fun(qh2);
-	return;
 	if(rate_ == 0) return;
 
 	std::vector <QueryHit> hits;
