@@ -20,8 +20,9 @@
 #define TRANSCEIVER_HPP
 #include "types.hpp"
 #include "io.hpp"
-#include "trinternals.hpp"
 #include "traflimit.hpp"
+#include "departurecache.hpp"
+#include "arrivalcache.hpp"
 #include "g2packet.hpp"
 
 class Application;
@@ -43,14 +44,14 @@ private:
 	enum {BUFFER_SIZE = 1024};
 	char receiveBuffer_[BUFFER_SIZE];
 
-	char sendBuffer_[Udp::MTU];
+	char sendBuffer_[udp::MTU];
 
 	Application& app_;
 	ba::ip::udp::socket socket_;
 	ba::deadline_timer timer_;
 
-	Udp::DepartureCache departure_;
-	Udp::ArrivalCache arrival_;
+	DepartureCache departure_;
+	ArrivalCache arrival_;
 	bool sending_;
 	ba::ip::udp::endpoint sender_;
 	bool throttle_;

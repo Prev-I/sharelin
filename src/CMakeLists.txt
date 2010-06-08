@@ -18,6 +18,9 @@
 
 	set (SHARELIN_SRC
 			traflimit
+			udp
+			arrivalcache
+			departurecache
 			g2packet
 			dlbuffer
 			hubcache
