@@ -125,18 +125,29 @@ void Download::Cancel()
 
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
-	assert(0);
-	/*
 	if(!app_.pNet->IsDirect()) return;
 	verb.bas << "Pushing via " << hub << verb.flush;
 	ip::Endpoint self = app_.pNet->SelfInfo().endpoint;
-	G2::Packet push(G2::PacketType::PUSH);
-	push.payload.write_pod(self.address.value);
+	g2::Packet push;
+	g2::Writer w(push);
+
+	w.Begin(g2::PUSH);
+
+	w.Begin(g2::TO);
+	w.Write(guid.Get(), 16);
+	w.Close(g2::TO);
+
+	w.Pod(self.address.value);
+	w.Pod(self.port);
+
+	w.Close(g2::PUSH);
+
+	/*push.payload.write_pod(self.address.value);
 	push.payload.write_pod(self.port);
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
-	app_.pNet->Send(push, hub, ip::protocol::UDP);
 	*/
+	app_.pNet->Send(push, hub, ip::protocol::UDP);
 }
 
 bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
