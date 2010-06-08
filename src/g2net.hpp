@@ -41,7 +41,7 @@ class G2Net
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
-	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	class Error: public std::runtime_error
@@ -55,16 +55,16 @@ public:
 	void OnHub(ip::Endpoint endpoint);
 	void Detach(ip::Endpoint ep);
 	void OnMyIp(ip::Address addr);
-	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void Dispatch(const G2::Packet& packet);
+	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Dispatch(const g2::Packet& packet);
 	ip::Endpoint RandomHub() const;
-	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Detach(Gatekeeper::Ptr);
 
 	template <typename PacketHandler>
-	void AddHandler(G2::PacketType::Type packetType, PacketHandler handler)
+	void AddHandler(g2::PacketType packetType, PacketHandler handler)
 	{
 		handlers_[packetType].push_back(handler);
 	}
@@ -85,7 +85,7 @@ public:
 private:
 	typedef std::map<ip::Endpoint, G2NodePtr> AddressedNodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
-	typedef std::map<G2::PacketType::Type, HandlersContainer> Handlers;
+	typedef std::map<g2::PacketType, HandlersContainer> Handlers;
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();

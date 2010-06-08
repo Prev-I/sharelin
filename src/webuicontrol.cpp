@@ -206,6 +206,11 @@ void WebuiControl::Do()
 			{
 				if(command_.HasValue(UI::Tag::del))
 					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::del))->Cancel();
+				if(command_.HasValue(UI::Tag::stop))
+					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::stop))->Pause();
+				if(command_.HasValue(UI::Tag::resume))
+					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::resume))->Resume();
+				app_.pDownloadMan->Update();
 
 				Page("page", "downloads");
 				CntShowAllDownloads();
@@ -234,7 +239,7 @@ void WebuiControl::CntShowDownload()
 	Put("md5", pinf->md5.Empty() ? "n/a" : pinf->md5.ToString());
 	Put("ed2k", pinf->ed2k.Empty() ? "n/a" : pinf->ed2k.ToString());
 	Put("bp", (pinf->sha1.Empty() || pinf->ttr.Empty()) ? "n/a" : pinf->sha1.ToString() + "." + pinf->ttr.ToString());;
-	Put("tiger_min", "n/a");
+	Put("tiger_min", pinf->tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(pinf->tigerTree.MinimalRange()));
 	
 
 	std::vector<FileRangeEx> ranges;

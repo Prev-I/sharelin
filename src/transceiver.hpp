@@ -21,40 +21,40 @@
 #include "types.hpp"
 #include "io.hpp"
 #include "trinternals.hpp"
+#include "traflimit.hpp"
+#include "g2packet.hpp"
 
-class G2Net;
-namespace g2
-{
-	class Packet;
-}
+class Application;
 
 class Transceiver
 {
 public:
-	Transceiver(ba::io_service& io, G2Net& net);
+	Transceiver(Application& app);
 	void Start(uint16 port);
-	void Send(const G2::Packet& packet, ip::Endpoint endpoint);
+	void Send(const g2::Packet& packet, ip::Endpoint endpoint);
 
 private:
 	void OnTimer();
 	void Dispatch();
 	void OnReceived(const bs::error_code& err, std::size_t bytesReceived);
 	void OnSent(const bs::error_code& err, std::size_t bytesSent);
+	void StartReceive();
 
 	enum {BUFFER_SIZE = 1024};
 	char receiveBuffer_[BUFFER_SIZE];
 
 	char sendBuffer_[Udp::MTU];
 
-	ba::io_service& io_;
+	Application& app_;
 	ba::ip::udp::socket socket_;
 	ba::deadline_timer timer_;
-	G2Net& g2net_;
 
 	Udp::DepartureCache departure_;
 	Udp::ArrivalCache arrival_;
 	bool sending_;
 	ba::ip::udp::endpoint sender_;
+	bool throttle_;
+	TrafLimit traffin_;
 };
 
 #endif //TRANSCEIVER_HPP

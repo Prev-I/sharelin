@@ -29,7 +29,7 @@ std::string MakeAvailableName(const std::string& base)
 {
 	std::string name = base;
 	for(int i = 1; i < 10000 && Exists(name); ++i)
-		name = base + lexical_cast<std::string>(i);
+		name = base + "_" + lexical_cast<std::string>(i);
 	return name;
 }
 

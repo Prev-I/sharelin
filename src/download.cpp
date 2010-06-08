@@ -50,7 +50,8 @@ Download::Download(Application& app):
 	pFileMap_(new FileMap),
 	status_(STOP),
 	priority_(NORMAL),
-	periodSources_(Time::Seconds(5))
+	periodSources_(Time::Seconds(5)),
+	periodSave_(Time::Minutes(5))
 {
 }
 
@@ -107,6 +108,12 @@ void Download::Open(const std::string& path)
 	LoadParams();
 }
 
+void Download::Pause()
+{
+	Stop();
+	status_ = PAUSE;
+}
+
 void Download::Cancel()
 {
 	Stop();
@@ -118,6 +125,8 @@ void Download::Cancel()
 
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
+	assert(0);
+	/*
 	if(!app_.pNet->IsDirect()) return;
 	verb.bas << "Pushing via " << hub << verb.flush;
 	ip::Endpoint self = app_.pNet->SelfInfo().endpoint;
@@ -127,6 +136,7 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	app_.pNet->Send(push, hub, ip::protocol::UDP);
+	*/
 }
 
 bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
@@ -198,6 +208,7 @@ void Download::ConnectSources()
 		downloaders_.insert(pDownloader);
 	}
 }
+
 
 void Download::FileUpdated()
 {
@@ -335,19 +346,17 @@ void Download::OnTiger(const Hashes::TigerTree& t)
 {
 	if(pFileInfo_->ttr.Empty())
 		pFileInfo_->ttr = t.Root();
-	else
-	{
-		if(pFileInfo_->ttr == t.Root())
-		{
-			verb.bas << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << verb.flush;
-			pFileInfo_->tigerTree = t;
-			pFileMap_->SetVerificationSize(t.MinimalRange());
-		}
 
-		else
-			verb.bas << "Discarding tiger tree." << verb.flush;
-			
+	if(pFileInfo_->ttr == t.Root())
+	{
+		verb.bas << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << verb.flush;
+		pFileInfo_->tigerTree = t;
+		pFileMap_->SetVerificationSize(t.MinimalRange());
 	}
+
+	else
+		verb.bas << "Discarding tiger tree." << verb.flush;
+		
 }
 
 void Download::OnTimer()
@@ -379,16 +388,22 @@ void Download::Detach(DownloaderPtr p)
 
 void Download::OnIdle(DownloaderPtr p)
 {
-	if(p->HasTiger() && pFileInfo_->tigerTree.Empty())
-		p->FetchTiger();
-	else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
-		p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
-	else
+	if(status_ == TRANSFER && p->Task() == Downloader::FETCH_FILE)
+		FileUpdated();
+
+	if(status_ == TRANSFER)
 	{
-		std::cout << "DESTROY" << std::endl;
-		p->Close();
-		downloaders_.erase(p);
+		if(p->HasTiger() && pFileInfo_->tigerTree.Empty())
+			p->FetchTiger();
+		else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
+			p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
+		else 
+		{
+			p->Close();
+			downloaders_.erase(p);
+		}
 	}
+	else assert(downloaders_.empty());
 }
 
 std::string Download::DefaultURN() const
@@ -452,6 +467,9 @@ void Download::LoadParams()
 			}
 
 			*pFileMap_ = fmap;
+
+			if(!pFileInfo_->tigerTree.Empty())
+				pFileMap_->SetVerificationSize(pFileInfo_->tigerTree.MinimalRange());
 		}
 	}
 }
@@ -532,6 +550,7 @@ void Download::Stop()
 	app_.pSearch->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
+	SaveParams();
 	status_ = STOP;
 	std::cout << "Stopped" << std::endl;
 }

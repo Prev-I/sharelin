@@ -62,6 +62,7 @@ public:
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();
+	void Pause();
 	void OnTimer();
 	void Detach(DownloaderPtr);
 	void OnIdle(DownloaderPtr);
@@ -97,6 +98,7 @@ private:
 	uint priority_;
 	SharedFile file_;
 	Time::Period periodSources_;
+	Time::Period periodSave_;
 	boost::shared_ptr<G2Searcher> pSearcher_;
 	async_task::Handle task_;
 	SourcesContainer sources_;

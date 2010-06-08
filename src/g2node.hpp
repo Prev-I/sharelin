@@ -28,10 +28,9 @@
 #include "structures.hpp"
 #include "ip.hpp"
 #include "period.hpp"
+#include "g2packet.hpp"
 
 class Application;
-
-namespace G2 { class Packet; }
 
 class G2Node
 {
@@ -41,7 +40,7 @@ public:
 	~G2Node();
 	NodeInfo Info();
 	void Close();
-	void Send(const G2::Packet& pk);
+	void Send(const g2::Packet& pk);
 	StatusType Status() const { return status_; }
 	void OnTimer();
 
@@ -77,7 +76,7 @@ private:
 	std::time_t startTime_;
 	Time::Period periodLNI_;
 	NodeInfo myInfo_;
-	std::queue<G2::Packet> dispatchQueue_;
+	std::queue<g2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;
 	StatusType status_;
 };

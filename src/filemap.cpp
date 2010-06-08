@@ -257,6 +257,7 @@ void FileMap::FromStream(std::istream& s)
 
 	while(s >> first >> last >> status)
 	{
+		//std::cout << "L: " << first << " " << last << " " << offset << std::endl;
 		if(first != offset || last < first) 
 			throw std::runtime_error("Bytes range hole");
 		ranges_.insert(FileRangeEx(first, last - first + 1, status));
@@ -267,6 +268,9 @@ void FileMap::FromStream(std::istream& s)
 void FileMap::ToStream(std::ostream& s) const
 {
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-		s << i->First() << " " << i->Last() << " " << uint(i->Status());
+	{
+		//std::cout << "S: " << i->First() << " " << i->Last() << std::endl;
+		s << i->First() << " " << i->Last() << " " << uint(i->Status()) << " ";
+	}
 }
 

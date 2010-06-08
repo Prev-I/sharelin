@@ -1,9 +1,12 @@
 	set (G2PACKET_SRC
+
+			util
 			packet
-			packetscontainer
 			packettype
-			payload
-			packetheader
+			reader
+			writer
+			pool
+			header
 	    )
 	add_library (g2packet STATIC ${G2PACKET_SRC})
 

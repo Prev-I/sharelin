@@ -22,20 +22,22 @@
 #include "g2net.hpp"
 #include "verbose.hpp"
 #include <boost/bind.hpp>
+#include "application.hpp"
+#include "settings.hpp"
+#include "time.hpp"
 
-extern Verbose verb;
-
-Transceiver::Transceiver(ba::io_service& io, G2Net& net):
-	io_(io),
-	socket_(io, ba::ip::udp::v4()),
-	timer_(io, boost::posix_time::seconds(1)),
-	g2net_(net), 
-	sending_(false)
+Transceiver::Transceiver(Application& app):
+	app_(app), 
+	socket_(app.io, ba::ip::udp::v4()),
+	timer_(app.io, boost::posix_time::seconds(1)),
+	sending_(false),
+	throttle_(false)
 {
 }
 
 void Transceiver::Start(uint16 port)
 {
+	traffin_.Max(app_.pSettings->net.maxBwIn * 0.05);
 	socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
@@ -49,7 +51,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
 	endpoint.address.Reverse();
 
-	if(!err && bytesReceived >= Udp::HEADER_SIZE && header.Unpack(receiveBuffer_))
+	if(!err && bytesReceived >= Udp::HEADER_SIZE && header.Unpack(receiveBuffer_, bytesReceived))
 	{
 		if(bytesReceived == Udp::HEADER_SIZE || header.totalParts == 0)
 			departure_.Acknowlege(header.id, header.partNumber);
@@ -65,24 +67,35 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 				departure_.Put(ackHeader, endpoint);
 			}
 
-			arrival_.Put(receiveBuffer_, receiveBuffer_ + bytesReceived, endpoint);
-
-			G2::Packet pk;
-			if(arrival_.Get(pk, endpoint))
+			try
 			{
-				g2net_.OnPacket(pk, endpoint, ip::protocol::UDP);
+				g2::Packet pk;
+				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
+					app_.pNet->OnPacket(pk, endpoint, ip::protocol::UDP);
 			}
+			catch(std::exception& e) {}
 
 		}
 	}
 	else
 		verb.fix << "G2Transceiver::OnReceived error" << verb.flush;
 
-	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
-			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+	if(traffin_.Amount()) traffin_.Use(bytesReceived);
+	else app_.trafDownload.Use(bytesReceived);
+
+	StartReceive();
 }
 
-void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
+void Transceiver::StartReceive()
+{
+	throttle_ = false;
+	if(traffin_.Amount() || app_.trafDownload.Amount())
+		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
+			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+	else throttle_ = true;
+}
+
+void Transceiver::Send(const g2::Packet& packet, ip::Endpoint endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }
@@ -90,6 +103,11 @@ void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
 void Transceiver::OnTimer()
 {
 	if(!sending_) Dispatch();
+	if(throttle_) StartReceive();
+
+	arrival_.PurgeOld();
+
+	traffin_.OnTimer(Time::Now());
 
 	timer_.expires_from_now(boost::posix_time::seconds(1));
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));

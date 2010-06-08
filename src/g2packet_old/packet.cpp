@@ -68,8 +68,11 @@ int G2::Packet::Set(const char* buf, std::size_t len)
 	payload.clear();
 	
 	if(offset < posEnd) 
+	{
+		payload.reserve(posEnd - offset);
 		payload.write(buf + offset, buf + posEnd);
 		//std::copy(buf + offset, buf + posEnd, std::back_inserter(data_));
+	}
 	
 	return hd.headerSize + hd.dataSize;
 }

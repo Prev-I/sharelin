@@ -5,6 +5,7 @@
 	add_subdirectory (hash)
 	add_subdirectory (xml)
 
+
 	link_directories (common)
 	link_directories (g2packet)
 	link_directories ( ${Boost_LIBRARY_DIRS} )

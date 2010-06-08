@@ -21,6 +21,8 @@
 #include "g2packet.hpp"
 #include <assert.h>
 #include <iostream>
+#include "foreach.hpp"
+#include "time.hpp"
 
 void Udp::DepartureCache::Acknowlege(PacketID id, uint8 number)
 {
@@ -39,10 +41,10 @@ void Udp::DepartureCache::Put(Udp::Header header, ip::Endpoint endpoint)
 	cache_.push_back(Packet(header, endpoint));
 }
 
-void Udp::DepartureCache::Put(const G2::Packet& packet, ip::Endpoint endpoint, bool acknowledge)
+void Udp::DepartureCache::Put(const g2::Packet& packet, ip::Endpoint endpoint, bool acknowledge)
 {
 	Buffer buf;
-	packet.Pack(buf);
+	buf.assign(packet.Bytes(), packet.Bytes() + packet.Size());
 	//std::cout << "Departure: " << StaticName::ToString(packet.type) << std::endl;
 
 	Header hd;
@@ -78,7 +80,62 @@ void Udp::DepartureCache::Put(const G2::Packet& packet, ip::Endpoint endpoint, b
 	}
 }
 
-bool Udp::ArrivalCache::Get(G2::Packet& pk, ip::Endpoint& endpoint)
+bool Udp::ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g2::Packet& pk)
+{
+	Header header;
+	if(!header.Unpack(buffer, length)) 
+		return false;
+
+	buffer += 8;
+	length -= 8;
+
+	if(header.partNumber == 0)
+	{
+		std::cout << "FIXME: partNumber = 0" << std::endl;
+		return false;
+	}
+
+	Cache::iterator itPacket = cache_.find(header.id);
+
+	if(itPacket == cache_.end())
+	{
+		itPacket = cache_.insert(std::make_pair(header.id, Packet(endpoint, header))).first; 
+		for(uint i = 0; i < itPacket->second.parts.size(); ++i)
+		{
+			itPacket->second.parts[i] = pool_.Get();
+			assert( itPacket->second.parts[i]);
+		}
+	}
+
+	Packet& packet = itPacket->second;
+	if(header.totalParts != packet.parts.size())
+	{
+		return false;
+	}
+
+	if(packet.parts.at(header.partNumber - 1)->empty() && length > 0)
+	{
+		packet.parts.at(header.partNumber - 1)->assign(buffer, length);
+		packet.validParts++;
+
+		if(packet.validParts == packet.parts.size())
+		{
+			bool good = OnCompleted(packet, pk);
+			ErasePacket(itPacket);
+			return good;
+		}
+	}
+	/*
+	else if(!i->second.parts[header.partNumber - 1].empty())
+	{
+		//std::cout << "CHUNK is avaliable" << std::endl;
+	}
+	*/
+	return false;
+}
+
+/*
+bool Udp::ArrivalCache::Get(g2::Packet& pk, ip::Endpoint& endpoint)
 {
 	bool empty = completed_.empty();
 
@@ -91,34 +148,44 @@ bool Udp::ArrivalCache::Get(G2::Packet& pk, ip::Endpoint& endpoint)
 
 	return !empty;
 }
+*/
 	
-void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
+bool Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
 {
-	Buffer buf;
-	//std::cout << "ONCOMPLETED" << std::endl;
-	//Debug::PrintHex(pk.parts.begin()->begin(), pk.parts.begin()->end());
+	std::size_t size = 0;
+	foreach(ByteVector* p, pk.parts) size += p->size();
 
-	for(PartsContainer::const_iterator i = pk.parts.begin(); i != pk.parts.end(); ++i)
-		buf.insert(buf.end(), i->begin(), i->end());
+	zbuf_.clear();
+	foreach(ByteVector* p, pk.parts) zbuf_.append(p->data(), p->size());
 
-	//Debug::PrintHex(buf.begin(), buf.end());
 	if(pk.header.deflate)
 	{
 		try
 		{
-			buf.uncompress();
+			g2::Packet::Buffer* p = g2pk.GetBuffer();
+			p->resize(size * 10);
+			uint actualSize = ZLib::Uncompress(zbuf_.data(), zbuf_.size(), p->data(), p->size());
+			p->resize(actualSize);
 		}
 		catch(ZLib::Error& e)
 		{
-	//		std::cerr << "UDP packet uncompress error: " << e.what() << std::endl;
-			return;
+//			std::cerr << "UDP packet uncompress error: " << e.what() << std::endl;
+			return false;
 		}
 	}
+	else g2pk.GetBuffer()->assign(zbuf_.data(), zbuf_.size());
 
+	return true;
+/*
 	G2::Packet g2pk;
 	try
 	{
 		g2pk.Assign(buf);	
+		std::cout << "TESTING" << std::endl;
+		g2::Packet pk1;
+		pk1.Assign(&buf[0], buf.size());
+		g2::Print(pk1);
+		std::cout << "TESTING END" << std::endl;
 	}
 	catch(G2::Packet::Error&)
 	{
@@ -127,6 +194,31 @@ void Udp::ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk)
 	}
 
 	completed_.push(std::make_pair(g2pk, pk.endpoint));
+	*/
+}
+
+void Udp::ArrivalCache::PurgeOld()
+{
+	std::time_t now = Time::Now();
+
+	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
+	{
+		if(now - i->second.created > 10)
+		{
+			Cache::iterator next = i;
+			++next;
+			ErasePacket(i);
+			i = next;
+		}
+		else ++i;
+	}
+}
+
+void Udp::ArrivalCache::ErasePacket(Udp::ArrivalCache::Cache::iterator itPacket)
+{
+	for(uint i = 0; i < itPacket->second.parts.size(); ++i)
+		pool_.Release(itPacket->second.parts[i]);
+	cache_.erase(itPacket);
 }
 
 

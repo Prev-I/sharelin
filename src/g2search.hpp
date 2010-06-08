@@ -28,12 +28,11 @@
 #include "idgen.hpp"
 #include "ip.hpp"
 #include "period.hpp"
+#include "g2packet.hpp"
 
 class G2Searcher;
 class G2Net;
 class Application;
-
-namespace G2 { class Packet; }
 
 class G2Search
 {
@@ -64,8 +63,8 @@ public:
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
-	void OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 
 private:

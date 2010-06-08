@@ -33,7 +33,7 @@
 G2Net::G2Net(Application& app):
 	app_(app),
 	acceptor_(app_.io, ba::ip::tcp::v4()), 
-	pTransceiver_(new Transceiver(app_.io, *this)),
+	pTransceiver_(new Transceiver(app_)),
 	extcount_(0),
 	periodConnType_(Time::Seconds(60)),
 	periodNodesTimer_(Time::Seconds(5))
@@ -96,12 +96,27 @@ void G2Net::OnTimer()
 	if(periodConnType_.Set())
 	{
 		verb.bas << "Pinging neighbors" << verb.flush;
+		g2::Packet pi;
+		g2::Writer w(pi);
+
+		w.Begin(g2::PI);
+		w.Begin(g2::UDP);
+		w.Pod(selfInfo_.endpoint.address.value);
+		w.Pod(app_.pSettings->net.listenPort);
+		w.Close(g2::UDP);
+		w.Close(g2::PI);
+		if(extcount_ > 0) --extcount_;
+
+		Dispatch(pi);
+
+		/*
 		G2::Packet pi(G2::PacketType::PI);
 		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
 		i->payload.write_pod(selfInfo_.endpoint.address.value);
 		i->payload.write_pod(app_.pSettings->net.listenPort);
 		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
 		Dispatch(pi);
+		*/
 	}
 
 	if(periodNodesTimer_.Set())
@@ -118,30 +133,31 @@ void G2Net::OnTimer()
 	}
 }
 
-void G2Net::Dispatch(const G2::Packet& packet)
+void G2Net::Dispatch(const g2::Packet& packet)
 {
 	for(AddressedNodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		i->second->Send(packet);
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	//std::cout << "GOT " << (proto == ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
-	Handlers::iterator i = handlers_.find(packet.type);
+	g2::Reader r(packet);
+	Handlers::iterator i = handlers_.find(r.Type());
 	if(i != handlers_.end())
 		std::for_each(i->second.begin(), i->second.end(), 
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	switch(packet.type)
+	g2::Reader r(packet);
+	switch(r.Type())
 	{
-		case G2::PacketType::PO:
+		case g2::PO:
 		{
-			if(packet.packets.contains(G2::PacketType::RELAY) && 
-					proto == ip::protocol::UDP && extcount_ < 100) 
+			if(r.Contains(g2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
 					verb.bas << "Yoopy! I'm not firewalled." << verb.flush;
@@ -149,7 +165,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 			}
 			break;
 		}
-		case G2::PacketType::QKA:
+		case g2::QKA:
 		{
 			//if(proto == IP::Protocol::UDP)
 			//assert(!"qka");
@@ -157,7 +173,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 	}
 }
 
-void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::UDP)
 		pTransceiver_->Send(packet, endpoint);

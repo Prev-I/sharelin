@@ -22,12 +22,13 @@
 #include <limits>
 
 template <typename T> 
-void InsertHash(G2::Packet& q2, const T& hash, const std::string& prefix)
+void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
 {
-	G2::PacketIterator i = q2.packets.add(G2::PacketType::URN);
-	i->payload.write(prefix.begin(), prefix.end());
-	i->payload.write_pod(char(0));
-	i->payload.write(hash.begin(), hash.end());
+	w.Begin(g2::URN);
+	w.Write(prefix.c_str(), prefix.size());
+	w.Pod(char(0));
+	w.Write(hash.Bytes(), hash.Size());
+	w.Close(g2::URN);
 }
 
 G2Searcher::G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id):
@@ -93,8 +94,34 @@ bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
 	return true;
 }
 
-void TranslateHit(const G2::Packet& h, QueryHit& hit)
+void TranslateHit(g2::Reader r, QueryHit& hit)
 {
+	while(r.Next())
+	{
+		switch(r.Type())
+		{
+		case g2::URN:
+			ExtractUrn(r.Follow(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+			break;
+		case g2::DN:
+		{
+			int offset = 0;
+			if(!r.Contains(g2::SZ)) 
+			{
+				hit.size = r.Pod<uint32>();
+				offset = 4;
+			}
+			hit.dn.resize(r.BytesLeft() - offset);
+			r.Read(&hit.dn[0], hit.dn.size(), offset);
+			break;
+		}
+		case g2::SZ:
+			hit.size = r.BytesLeft() == 8 ? r.Pod<int64>() : r.Pod<int32>();
+			break;
+		}
+	}
+
+	/*
 	assert(h.type == G2::PacketType::H);
 
 	for(G2::PacketsContainer::const_iterator i = h.packets.begin(); i != h.packets.end(); ++i)
@@ -124,6 +151,7 @@ void TranslateHit(const G2::Packet& h, QueryHit& hit)
 			//TODO other children
 		}
 	}
+	*/
 }
 
 bool G2Searcher::Searched(ip::Address addr)
@@ -141,8 +169,10 @@ bool G2Searcher::AddSearched(ip::Address addr)
 	return success;
 }
 
-void G2Searcher::BuildQuery(G2::Packet& q2)
-{
+//void G2Searcher::BuildQuery(g2::Packet& q2)
+//{
+
+	/*
 	q2.type = G2::PacketType::Q2;
 	q2.payload.write(guid_.Get(), guid_.Get() + GUID::Size());
 	if(criteria_.min || criteria_.max)
@@ -170,26 +200,126 @@ void G2Searcher::BuildQuery(G2::Packet& q2)
 
 	if(!criteria_.ed2k.Empty())
 		InsertHash(q2, criteria_.ed2k, "ed2k");
-}
+		*/
+//}
 
-void G2Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
+void G2Searcher::BuildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
+	g2::Writer w(q2);
+
+	w.Begin(g2::Q2);
+
+	if(!endpoint.Empty())
+	{
+		w.Begin(g2::UDP);
+		w.Pod(endpoint.address.value);
+		w.Pod(endpoint.port);
+		w.Pod(qkey);
+		w.Close(g2::UDP);
+	}
+
+	if(criteria_.min || criteria_.max)
+	{
+		w.Begin(g2::SZR);
+		w.Pod(criteria_.min);
+		w.Pod(criteria_.max == 0 ? std::numeric_limits<uint64>::max() : criteria_.max);
+		w.Close(g2::SZR);
+	}
+
+	if(!criteria_.dn.empty())
+	{
+		w.Begin(g2::DN);
+		w.Write(&criteria_.dn[0], criteria_.dn.size());
+		w.Close(g2::DN);
+	}
+
+	if(!criteria_.sha1.Empty() && !criteria_.ttr.Empty())
+		InsertHash(w, Hashes::BP(criteria_.sha1, criteria_.ttr), "bp");
+	else
+	{
+		if(!criteria_.sha1.Empty())
+   			InsertHash(w, criteria_.sha1, "sha1");
+		if(!criteria_.ttr.Empty())
+   			InsertHash(w, criteria_.ttr, "ttr");
+	}
+
+	if(!criteria_.md5.Empty())
+		InsertHash(w, criteria_.md5, "md5");
+
+	if(!criteria_.ed2k.Empty())
+		InsertHash(w, criteria_.ed2k, "ed2k");
+
+	w.Write(guid_.Get(), GUID::Size());
+	w.Close(g2::Q2);
+
+	/*
 	BuildQuery(q2);
 	G2::PacketIterator i = q2.packets.add(G2::PacketType::UDP);
 	i->payload.write_pod(endpoint.address.value);
 	i->payload.write_pod(endpoint.port);
 	i->payload.write_pod(qkey);
+	*/
 }
 
-void G2Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
+/*
+void fun(const G2::Packet& pk)
 {
+	for(int j = 0; j < 1000; ++j)
+	{
+		std::cout << j << std::endl;
+		for(int i = 0; i < 1000; ++i)
+		{
+			std::vector<char> pack;
+			pk.Pack(pack);
+	//		G2::Packet pk2;
+	//		pk2.Assign(&pack[0], pack.size());
+		}
+	}
+}
+*/
+
+void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
+{
+//	fun(qh2);
+	return;
 	if(rate_ == 0) return;
-	if(results_.size() > 2000) return;
 
 	std::vector <QueryHit> hits;
 	std::vector <ip::Endpoint> hubs;
 	ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
+	g2::Reader r(qh2);
+	while(r.Next())
+	{
+		switch(r.Type())
+		{
+			case g2::GU:
+			{
+				r.Read(senderGuid.Bytes(), 16);
+				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
+					return;
+				break;
+			}
+			case g2::NA:
+				senderEndpoint = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4));
+				break;
+			case g2::H:
+			{
+				QueryHit hit;
+				TranslateHit(r.Follow(), hit);
+				if(ValidateHit(hit, criteria_))
+					hits.push_back(hit);				
+				break;
+			}
+
+			case g2::NH:
+				hubs.push_back(ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)));
+				break;
+
+
+		}
+	}
+		/*
 	for(G2::PacketsContainer::const_iterator i = qh2.packets.begin(); i != qh2.packets.end(); ++i)
 	{
 		switch (i->type)
@@ -224,6 +354,7 @@ void G2Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 		}
 
 	}
+	*/
 
 	//searchedNodes_.insert(senderEndpoint);
 	searchedGuids_.insert(senderGuid);

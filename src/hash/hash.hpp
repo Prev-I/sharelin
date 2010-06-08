@@ -67,6 +67,7 @@ public:
 	}
 
 	static std::size_t Size() { return hash_size; }
+	const char* Bytes() const { return hash_; }
 	
 	template <typename T>
 	void Assign(T iBegin)

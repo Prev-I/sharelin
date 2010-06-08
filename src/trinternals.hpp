@@ -27,6 +27,9 @@
 #include <string>
 #include "ip.hpp"
 #include <iostream>
+#include <map>
+#include "bytepool.hpp"
+
 
 namespace Udp
 {
@@ -68,23 +71,23 @@ struct Header
 		return i;
 	}
 
-	template <typename T> T Unpack(T i)
+	inline bool Unpack(const char* p, uint length)
 	{
-		if(*i++ != 'G') throw PacketError("GND failed");
-		if(*i++ != 'N') throw PacketError("GND failed");
-		if(*i++ != 'D') throw PacketError("GND failed");
+		if(length < 8) return false;
+		if(p[0] != 'G' || p[1] != 'N' || p[2] != 'D') return false;
 
-		deflate = *i & 0x1;
-		acknowledge = *i & 0x2;
-		++i;
+		p += 3;
 
-		id = *i++ << 8;
-		id += *i++;
+		deflate = *p & 0x1;
+		acknowledge = *p & 0x2;
+		++p;
 
-		partNumber = *i++;
-		totalParts = *i++;
+		id = *p++ << 8;
+		id += *p++;
 
-		return i;
+		partNumber = *p++;
+		totalParts = *p;
+		return true;
 	}
 
 	bool deflate;
@@ -98,7 +101,7 @@ class DepartureCache
 {
 public:
 	void Acknowlege(PacketID id, uint8 number);
-	void Put(const G2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
+	void Put(const g2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
 	void Put(Header header, ip::Endpoint ep);
 
 	template <typename T>
@@ -151,65 +154,13 @@ private:
 class ArrivalCache
 {
 public:
-	template <typename T> 
-	void Put(T iBegin, T iEnd, ip::Endpoint endpoint)
-	{
-		//std::cout << "ARRIVAL" << std::endl;
-		//Debug::PrintHex(iBegin, iEnd);
-		Header header;
+	bool Put(const char* buf, uint length, ip::Endpoint, g2::Packet& pk);
+	void PurgeOld();
 
-		try
-		{
-			iBegin = header.Unpack(iBegin);
-		}
-		catch (std::runtime_error&)
-		{
-			std::cout << "ARRIVAL: CANT UNPACK HEADER" << std::endl;
-			return;
-		}
-
-		if(header.partNumber == 0)
-		{
-			std::cout << "FIXME: partNumber = 0" << std::endl;
-			return;
-		}
-
-		//Debug::PrintHex(iBegin, iEnd);
-		Cache::iterator i = cache_.find(header.id);
-
-		if(i == cache_.end())
-			i = cache_.insert(std::make_pair(header.id, Packet(endpoint, header))).first; 
-
-		if(header.totalParts != i->second.parts.size())
-		{
-			//std::cout << "ARRIVAL: PARTS MISMATCH" << std::endl;
-			return;
-		}
-
-		if(i->second.parts.at(header.partNumber - 1).empty() && iBegin != iEnd)
-		{
-		//	std::cout << "ARRIVAL: ADDING PART" << std::endl;
-			i->second.parts.at(header.partNumber - 1).assign(iBegin, iEnd);
-			i->second.validParts++;
-		//	std::cout << i->second.validParts << " " << i->second.parts.size() << std::endl;
-		//	std::cout << int(header.partNumber - 1) << std::endl;
-			if(i->second.validParts == i->second.parts.size())
-			{
-				OnCompleted(i->second);
-				cache_.erase(i);
-			}
-		}
-		else if(!i->second.parts[header.partNumber - 1].empty())
-		{
-			//std::cout << "CHUNK is avaliable" << std::endl;
-		}
-
-	}
-
-	bool Get(G2::Packet& pk, ip::Endpoint& endpoint);
+//	bool Get(g2::Packet& pk, ip::Endpoint& endpoint);
 
 private:
-	typedef std::vector <Payload> PartsContainer;
+	typedef std::vector <ByteVector*> PartsContainer;
 	struct Packet
 	{
 		Packet(ip::Endpoint e, Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
@@ -221,13 +172,16 @@ private:
 		ip::Endpoint endpoint;
 	};
 
-	void OnCompleted(const Packet& pk);
-
 	typedef std::map<PacketID, Packet> Cache;
-	typedef std::pair<G2::Packet, ip::Endpoint> AddressedPacket;
+	typedef std::pair<g2::Packet, ip::Endpoint> AddressedPacket;
+
+	bool OnCompleted(const Packet& pk, g2::Packet& g2pk);
+	void ErasePacket(Cache::iterator);
+
 
 	Cache cache_;
-	std::queue <AddressedPacket> completed_;
+	BytePool pool_;
+	ByteVector zbuf_;
 };
 
 } //udp

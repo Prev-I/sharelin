@@ -19,6 +19,40 @@
 #include "zlib.hpp"
 #include <zlib.h>
 
+unsigned int ZLib::CompressBound(unsigned int value)
+{
+	return compressBound(value);
+}
+
+unsigned int ZLib::Compress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
+{
+	uLong srcSize = fromSize;
+	uLong dstSize = toSize;
+	if(Z_OK == compress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize))
+		return dstSize;
+	else
+		throw ZLib::Error("Compress error");
+	return 0;
+	
+}
+
+unsigned int ZLib::Uncompress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
+{
+	uLong srcSize = fromSize;
+	uLong dstSize = toSize;
+	int result = uncompress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize);
+	switch(result)
+	{
+		case Z_OK: return dstSize; break;
+		case Z_MEM_ERROR: throw ZLib::Error("Z_MEM_ERROR");
+		case Z_BUF_ERROR: throw ZLib::Error("Z_BUF_ERROR");
+		case Z_DATA_ERROR: throw ZLib::Error("Z_DATA_ERROR");
+	}
+
+	return 0;
+	
+}
+
 void ZLib::Compress(const ZLib::ByteVector& src, ZLib::ByteVector& dst)
 {
 	if(src.empty()) return;

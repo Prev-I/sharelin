@@ -23,6 +23,8 @@
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include "time.hpp"
+#include "g2packet.hpp"
+#include "debug.hpp"
 
 Verbose verb;
 sigset_t signalset;
@@ -40,8 +42,40 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 	}
 }
 
+
+/*
+void Test()
+{
+	g2::Packet lni;
+	g2::Writer w(lni);
+
+	w.Begin(g2::LNI);
+
+	w.Begin(g2::NA);
+	w.Pod(5);
+	w.Pod(6);
+	w.Close(g2::NA);
+
+	w.Begin(g2::GU);
+	w.Pod(7);
+	w.Close(g2::GU);
+	w.Begin(g2::V);
+	w.Pod(8);
+	w.Close(g2::V);
+	w.Close(g2::LNI);
+
+
+	Debug::PrintHex(lni.Bytes(), lni.Bytes() + lni.Size());
+	std::cout << std::endl;
+	g2::Print(lni);
+}
+*/
+
+
 int main(int argc, char *argv[])
 {
+//	Test();
+//	return 0;
 	std::srand(time(0));
 	verb.SetLevel(1);
 	bool daemon = false;

@@ -33,7 +33,10 @@ namespace ZLib
 
 	void Compress(const ByteVector& src, ByteVector& dst);
 	void Uncompress(const ByteVector& src, ByteVector& dst, unsigned int maxSize = 0);
+	unsigned int Compress(const char* from, unsigned int fromSize, char* to, unsigned int toSize);
+	unsigned int Uncompress(const char* from, unsigned int fromSize, char* to, unsigned int toSize);
 
+	unsigned int CompressBound(unsigned int);
 	template <typename SrcIterator, typename DstIterator>
 	void Compress(SrcIterator begin, SrcIterator end, DstIterator dest)
 	{

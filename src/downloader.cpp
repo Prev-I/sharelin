@@ -113,7 +113,7 @@ void Downloader::OnTimer()
 
 	if( status_ == TRANSFER )
 	{
-		if(!active) Transfer();
+		if(!active_) Transfer();
 	}
 	else if( status_ == QUEUE )
 	{
@@ -166,7 +166,6 @@ void Downloader::TaskComplete()
 	if(task_ == FETCH_FILE)
 	{
 		pFileMap_->SetFull(myRange_);
-		download_.FileUpdated();
 	}
 	else if(task_ == FETCH_TIGER)
 	{
