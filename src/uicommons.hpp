@@ -33,7 +33,7 @@
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
 
-namespace UI {
+namespace ui {
 
 struct SearchResultGroup
 {
@@ -145,12 +145,12 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 
 	switch(sopt.SortBy())
 	{
-	case UI::Tag::sources:
+	case tags::sources:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 	       		boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), 
 				boost::bind(&SearchResultGroup::sources, _2)));
 		break;
-	case UI::Tag::size:
+	case tags::size:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 			boost::bind(std::less<uint64>(), boost::bind(&SearchResultGroup::fileSize, _1), 
 				boost::bind(&SearchResultGroup::fileSize, _2)));
@@ -195,7 +195,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 	std::string FormatExtensions(const srch::Criteria::FileExtensionsType& extensions);
 	//Statistics::UploadedFilesType GetOrderedUploadedFiles(const SortOptions& sopt);
 	*/
-}; //namespace UI
+}; //namespace ui
 
 
 #endif //UICOMMONS_HPP

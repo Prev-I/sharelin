@@ -26,7 +26,7 @@
 
 class Application;
 
-namespace UI
+namespace ui
 {
 	class Command;
 }
@@ -34,7 +34,7 @@ namespace UI
 class WebuiControl 
 {
 public:
-	WebuiControl(Application& app, const UI::Command& cmd, std::string& result);
+	WebuiControl(Application& app, const ui::Command& cmd, std::string& result);
 
 private:
 	void Do();
@@ -56,9 +56,9 @@ private:
 	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
 
 	Application& app_;
-	const UI::Command& command_;
-	UI::Template page_;
-	UI::Template content_;
+	const ui::Command& command_;
+	ui::Template page_;
+	ui::Template content_;
 };	
 
 #endif //WEBUICONTROL_HPP

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009 Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -18,16 +18,19 @@
 
 #include "fancycolor.hpp"
 
-std::string UI::FancyColor::Get()
+namespace ui {
+
+std::string FancyColor::Get()
 {
 	flag = !flag;
 	return flag ? color1 : color2; //"#FAFAFA" : "#DFDFDF";
 }
 
-void UI::FancyColor::Reset(const std::string& c1, const std::string& c2)
+void FancyColor::Reset(const std::string& c1, const std::string& c2)
 {
 	flag = true;
 	color1 = c1;
 	color2 = c2;
 }
 
+} //namespace ui

@@ -103,7 +103,7 @@ struct Settings
 		std::string style;
 		uint16 port;
 		bool expandDownloads;
-		UI::SortPrefs<500> sortPrefs;
+		ui::SortPrefs<500> sortPrefs;
 	} webui;
 
 	Settings();

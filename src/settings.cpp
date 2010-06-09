@@ -55,7 +55,7 @@ Settings::Settings()
 	net.qkeyPeriod = 		60 * 60;
 
 	webui.port =		0; //off if 0
-	webui.sortPrefs.Update(UI::Tag::sres, UI::Tag::sources);
+	webui.sortPrefs.Update(ui::tags::sres, ui::tags::sources);
 
 	telnet.port =		0; //off if 0
 

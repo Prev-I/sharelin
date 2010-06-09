@@ -122,7 +122,7 @@ void WebUIClient::OnRequest()
 			HandleCommand();
 
 	}
-	catch(UI::Command::Error& err)
+	catch(ui::Command::Error& err)
 	{
 		verb.bas << "WebUI: " << err.what() << verb.flush;
 	}
@@ -192,7 +192,6 @@ void WebUIClient::FileHeaderSent(const bs::error_code& err)
 
 void WebUIClient::HandleCommand()
 {
-	using namespace UI;
 	if(content_.size() > 0)
 	{
 		object_.push_back('&');
@@ -203,9 +202,9 @@ void WebUIClient::HandleCommand()
 		object_.erase(0, 1);
 
 	if(object_.empty()) 
-		object_ = StaticName::ToString(Tag::home);
+		object_ = StaticName::ToString(ui::tags::home);
 
-	UI::Command cmd;
+	ui::Command cmd;
 	
 	std::string::size_type cmdSepPos = object_.find('?');
 	if(cmdSepPos != std::string::npos)

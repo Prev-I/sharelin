@@ -22,9 +22,9 @@
 #include <staticname.hpp>
 #include <types.hpp>
 
-namespace UI
+namespace ui 
 {
-	namespace Tag
+	namespace tags
 	{
 		typedef uint64 Type;
 		const Type home = StaticName::Encoder<'h', 'o', 'm', 'e'>::result;

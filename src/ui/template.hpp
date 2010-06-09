@@ -28,61 +28,61 @@
 #include "fancycolor.hpp"
 #include <ostream>
 	
-namespace UI
+namespace ui {
+
+class Template 
 {
-	class Template 
+public:
+	Template() {};
+	Template(const std::string& fname);
+	bool Load(const std::string& fname);
+	void Format(std::string& out) const;
+	void ClearValues();
+	void Print() const;
+
+	template <typename T>
+	void Put(const std::string& key, const T& value)
 	{
-	public:
-		Template() {};
-		Template(const std::string& fname);
-		bool Load(const std::string& fname);
-		void Format(std::string& out) const;
-		void ClearValues();
-		void Print() const;
+		std::stringstream tmp;
+		tmp << value;
+		values_[key].push_back(tmp.str());
+	}
 
-		template <typename T>
-		void Put(const std::string& key, const T& value)
-		{
-			std::stringstream tmp;
-			tmp << value;
-			values_[key].push_back(tmp.str());
-		}
-
-		void PutLine(const std::string& s) { lines_.push_back(s); }
-		
-	private:
-		class Error: public std::runtime_error
-		{
-			public:
-			Error(const std::string& err): std::runtime_error(err) {}	
-			Error(const std::string& key, const std::string& err): std::runtime_error(key + ": " + err) {}
-		};
-		
-		struct Variables
-		{
-			Variables(): arrayIndex(0) {}
-			unsigned int arrayIndex;
-			FancyColor color;
-		};
-
-		enum {MAX_DEPTH = 5};
-		enum {MAX_SIZE = 100 * 1024};
+	void PutLine(const std::string& s) { lines_.push_back(s); }
 	
-		void LoadChain(const std::string& name, int depth = 0);
-		std::string OnLine(const std::string& str, Variables& vars) const;
-		bool Evaluate(std::string expr, Variables& vars) const;
-		std::string GetValue(const std::string& key, Variables& vars) const;
-
-		typedef std::vector <std::string> Array;
-		typedef std::map <std::string, Array> Values;
-		std::vector<std::string> lines_;
-		Values values_;
+private:
+	class Error: public std::runtime_error
+	{
+		public:
+		Error(const std::string& err): std::runtime_error(err) {}	
+		Error(const std::string& key, const std::string& err): std::runtime_error(key + ": " + err) {}
+	};
+	
+	struct Variables
+	{
+		Variables(): arrayIndex(0) {}
+		unsigned int arrayIndex;
+		FancyColor color;
 	};
 
-}
+	enum {MAX_DEPTH = 5};
+	enum {MAX_SIZE = 100 * 1024};
+
+	void LoadChain(const std::string& name, int depth = 0);
+	std::string OnLine(const std::string& str, Variables& vars) const;
+	bool Evaluate(std::string expr, Variables& vars) const;
+	std::string GetValue(const std::string& key, Variables& vars) const;
+
+	typedef std::vector <std::string> Array;
+	typedef std::map <std::string, Array> Values;
+	std::vector<std::string> lines_;
+	Values values_;
+};
+
+} //namespace ui
 
 template <typename Elem, typename Traits > 
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const UI::Template& tpl)
+std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const ui::Template& tpl)
 {
 	std::string result;
 	tpl.Format(result);

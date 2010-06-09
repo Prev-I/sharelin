@@ -24,7 +24,7 @@
 
 using boost::lexical_cast;
 
-namespace UI {
+namespace ui {
 
 //typedef std::vector<srch::ResultList::iterator> ResultIterators;
 
@@ -145,7 +145,7 @@ std::string FileType(const std::string& name)
  		return "unknown";
 }
 
-} //namespace UI
+} //namespace ui 
 
 /*
 #include "sharemanager.h"

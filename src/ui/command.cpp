@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -18,6 +18,8 @@
 
 #include "command.hpp" 
 #include <boost/algorithm/string.hpp>
+
+namespace ui {
 
 inline std::string ReadStringItem(const char*& p, char sep) 
 {
@@ -56,7 +58,7 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-void UI::Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
+void Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
 {
 	if(sCmd.empty() || sCmd.size() > 8)
 		throw Error(sCmd);
@@ -90,7 +92,7 @@ void UI::Command::FromString(const std::string& sCmd, const std::string& sParams
 	}
 }
 
-void UI::Command::FromString(const std::string& s, char sep)
+void Command::FromString(const std::string& s, char sep)
 {
 	if(s.empty()) throw Error(s);
 
@@ -105,17 +107,17 @@ void UI::Command::FromString(const std::string& s, char sep)
 	}
 }
 
-bool UI::Command::HasValue(UI::Tag::Type tag) const
+bool Command::HasValue(tags::Type tag) const
 {
 	return HasTag(tag) && !parameters_.find(tag)->second.empty();
 }
 
-bool UI::Command::HasTag(UI::Tag::Type tag) const
+bool Command::HasTag(tags::Type tag) const
 {
 	return parameters_.find(tag) != parameters_.end();
 }
 
-std::string UI::Command::Get(UI::Tag::Type tag) const
+std::string Command::Get(tags::Type tag) const
 {
 	ParamsContainer::const_iterator i = parameters_.find(tag);
 	if(i == parameters_.end())
@@ -124,3 +126,4 @@ std::string UI::Command::Get(UI::Tag::Type tag) const
 	return i->second;
 }
 
+} //namespace ui

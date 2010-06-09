@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,50 +25,50 @@
 #include <map>
 #include "tag.hpp"
 
-namespace UI
+namespace ui {
+
+class Command
 {
-	class Command
+	private:
+	typedef std::map <tags::Type, std::string> ParamsContainer;
+	ParamsContainer parameters_;
+	tags::Type command_;
+
+	public:
+	class Error: public std::runtime_error
 	{
-		private:
-		typedef std::map <Tag::Type, std::string> ParamsContainer;
-		ParamsContainer parameters_;
-		Tag::Type command_;
-
 		public:
-		class Error: public std::runtime_error
-		{
-			public:
-			Error(const std::string& s): std::runtime_error("Command error: " + s) {}
-			Error(Tag::Type tag): std::runtime_error(StaticName::ToString(tag)) {}
-		};
-
-		void FromString(const std::string& s, char sep = ' ');	
-		void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
-		bool HasTag(Tag::Type tag) const;
-		bool HasValue(Tag::Type tag) const;
-
-		Tag::Type Cmd() const { return command_; } 
-		std::string Get(Tag::Type tag) const;
-
-		template <class T>
-		T Get(Tag::Type tag) const
-		{
-			ParamsContainer::const_iterator i = parameters_.find(tag);
-
-			if(i == parameters_.end()) 
-				throw Error(tag);
-
-			std::stringstream s(i->second);
-
-			T result;
-			if(!(s >> result)) 
-				throw Error(tag);
-
-			return result;
-		}
+		Error(const std::string& s): std::runtime_error("Command error: " + s) {}
+		Error(tags::Type tag): std::runtime_error(StaticName::ToString(tag)) {}
 	};
-}
 
+	void FromString(const std::string& s, char sep = ' ');	
+	void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
+	bool HasTag(tags::Type tag) const;
+	bool HasValue(tags::Type tag) const;
+
+	tags::Type Cmd() const { return command_; } 
+	std::string Get(tags::Type tag) const;
+
+	template <class T>
+	T Get(tags::Type tag) const
+	{
+		ParamsContainer::const_iterator i = parameters_.find(tag);
+
+		if(i == parameters_.end()) 
+			throw Error(tag);
+
+		std::stringstream s(i->second);
+
+		T result;
+		if(!(s >> result)) 
+			throw Error(tag);
+
+		return result;
+	}
+};
+
+} //namespace ui
 
 #endif //COMMAND_HPP
 

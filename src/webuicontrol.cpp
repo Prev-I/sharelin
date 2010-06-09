@@ -42,16 +42,16 @@ using boost::lexical_cast;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
-WebuiControl::WebuiControl(Application& app, const UI::Command& command_, std::string& result):
+WebuiControl::WebuiControl(Application& app, const ui::Command& command_, std::string& result):
 	app_(app),
 	command_(command_)
 {
 	try 
 	{ 
-		if(command_.HasValue(UI::Tag::sort) && command_.HasValue(UI::Tag::sortby))
+		if(command_.HasValue(ui::tags::sort) && command_.HasValue(ui::tags::sortby))
 		{
-			const uint64 id = command_.Get<uint64>(UI::Tag::sort);
-			const uint64 sortby = command_.Get<uint64>(UI::Tag::sortby);
+			const uint64 id = command_.Get<uint64>(ui::tags::sort);
+			const uint64 sortby = command_.Get<uint64>(ui::tags::sortby);
 			app_.pSettings->webui.sortPrefs.Update(id, sortby);
 
 		}
@@ -88,16 +88,16 @@ void WebuiControl::CntCreateSearch()
 {
 	SearchCriteria criteria;
 
-	criteria.dn = command_.Get(UI::Tag::dn);
-	if(command_.HasValue(UI::Tag::min))
-		criteria.min = UI::GetSizeValue(command_.Get(UI::Tag::min));
-	if(command_.HasValue(UI::Tag::max))
-		criteria.max = UI::GetSizeValue(command_.Get(UI::Tag::max));
-	if(command_.HasValue(UI::Tag::media))
-		criteria.mediaType = Media::FromString(command_.Get(UI::Tag::media));
-	if(command_.HasValue(UI::Tag::ext))
+	criteria.dn = command_.Get(ui::tags::dn);
+	if(command_.HasValue(ui::tags::min))
+		criteria.min = ui::GetSizeValue(command_.Get(ui::tags::min));
+	if(command_.HasValue(ui::tags::max))
+		criteria.max = ui::GetSizeValue(command_.Get(ui::tags::max));
+	if(command_.HasValue(ui::tags::media))
+		criteria.mediaType = Media::FromString(command_.Get(ui::tags::media));
+	if(command_.HasValue(ui::tags::ext))
 	{
-		std::stringstream s(command_.Get(UI::Tag::ext));
+		std::stringstream s(command_.Get(ui::tags::ext));
 		std::string ext;
 		while(s >> ext)
 			criteria.extensions.insert(ext);
@@ -109,7 +109,7 @@ void WebuiControl::CntSearchResults()
 {
 	SearcherPtr pSearcher;
 	Content("results");
-	ID id = command_.Get<ID>(UI::Tag::show);
+	ID id = command_.Get<ID>(ui::tags::show);
 	pSearcher = app_.pSearch->Get(id);
 
 	typedef std::vector<SearchResult> ResultsContainer;
@@ -122,34 +122,34 @@ void WebuiControl::CntSearchResults()
 	Put("id", id);
 
 	if(criteria.min)
-		Put("min", UI::HumanReadable(criteria.min));
+		Put("min", ui::HumanReadable(criteria.min));
 	if(criteria.max)
-		Put("max", UI::HumanReadable(criteria.max));
-	Put("extensions", UI::FormatExtensions(criteria.extensions.begin(), 
+		Put("max", ui::HumanReadable(criteria.max));
+	Put("extensions", ui::FormatExtensions(criteria.extensions.begin(), 
 				criteria.extensions.end()));
 
-	UI::SRGroupContainer groups;
-	UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(UI::Tag::sres));
+	ui::SRGroupContainer groups;
+	ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(ui::tags::sres));
 
-	UI::Template tpl_group(Tpl("resultsgroup"));
+	ui::Template tpl_group(Tpl("resultsgroup"));
 
- 	for(UI::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
+ 	for(ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
  	{
  		tpl_group.ClearValues();
 		size_t showNames = 2;
 		std::string fileType;
- 		for(UI::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
+ 		for(ui::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
  		{
- 			tpl_group.Put("name", UI::AdaptString(iName->first));
+ 			tpl_group.Put("name", ui::AdaptString(iName->first));
  			tpl_group.Put("rid", iName->second);
  			tpl_group.Put("sid", id);
  			if(fileType.empty())
-				fileType = UI::FileType(iName->first);
+				fileType = ui::FileType(iName->first);
  
  		}
  
  		Put("name", tpl_group);
- 		Put("size", UI::HumanReadable(i->fileSize));
+ 		Put("size", ui::HumanReadable(i->fileSize));
  		Put("type", fileType);
 		Put("sources", i->sources);
  	}
@@ -159,57 +159,57 @@ void WebuiControl::Do()
 {
 	switch(command_.Cmd())
 	{
-		case UI::Tag::kill:
+		case ui::tags::kill:
 		{
 			app_.Shutdown();
 			return;
 		}
 
-		case UI::Tag::home: 
+		case ui::tags::home: 
 		{
 			Page("page", "home");
 			CntHome();
 
 			break;
 		}
-		case UI::Tag::srch: 
+		case ui::tags::srch: 
 		{	
 			Page("page", "search");
-			if(command_.HasValue(UI::Tag::dn)) 
+			if(command_.HasValue(ui::tags::dn)) 
 				CntCreateSearch();
-			else if(command_.HasValue(UI::Tag::show))
+			else if(command_.HasValue(ui::tags::show))
 				CntSearchResults();
-			else if(command_.HasValue(UI::Tag::stop))
-				app_.pSearch->Get(command_.Get<ID>(UI::Tag::stop))->SetRate(0); 
+			else if(command_.HasValue(ui::tags::stop))
+				app_.pSearch->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
 			CntShowSearches();
 
 			break;
 		}
-		case UI::Tag::dl:
+		case ui::tags::dl:
 		{
-			if(command_.HasValue(UI::Tag::expand))
+			if(command_.HasValue(ui::tags::expand))
 			{
-				app_.pSettings->webui.expandDownloads = command_.Get(UI::Tag::expand) == "yes";
+				app_.pSettings->webui.expandDownloads = command_.Get(ui::tags::expand) == "yes";
 			}
 
-			if(command_.HasValue(UI::Tag::srch) && command_.HasValue(UI::Tag::id))
+			if(command_.HasValue(ui::tags::srch) && command_.HasValue(ui::tags::id))
 			{
 				Page("status");
 				CntCreateDownload();
 			}
-			else if(command_.HasValue(UI::Tag::info))
+			else if(command_.HasValue(ui::tags::info))
 			{
 				Page("page");
 				CntShowDownload();
 			}
 			else 
 			{
-				if(command_.HasValue(UI::Tag::del))
-					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::del))->Cancel();
-				if(command_.HasValue(UI::Tag::stop))
-					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::stop))->Pause();
-				if(command_.HasValue(UI::Tag::resume))
-					app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::resume))->Resume();
+				if(command_.HasValue(ui::tags::del))
+					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::del))->Cancel();
+				if(command_.HasValue(ui::tags::stop))
+					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::stop))->Pause();
+				if(command_.HasValue(ui::tags::resume))
+					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::resume))->Resume();
 				app_.pDownloadMan->Update();
 
 				Page("page", "downloads");
@@ -223,17 +223,17 @@ void WebuiControl::Do()
 void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
-	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(UI::Tag::info));
+	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::info));
 	SFInfoPtr pinf = pdl->GetFileInfo();
 	
 	Put("id", pinf->partial);
 	Put("name", pinf->name);
 	Put("path", pinf->path);
 	Put("size", pinf->size);
-	Put("hrsize", UI::HumanReadable(pinf->size));
+	Put("hrsize", ui::HumanReadable(pinf->size));
 	Put("progress", "n/a");
 	Put("downloaders", "n/a");
-	Put("rate", UI::HumanReadable(pdl->AvrRate()));
+	Put("rate", ui::HumanReadable(pdl->AvrRate()));
 	Put("sha1", pinf->sha1.Empty() ? "n/a" : pinf->sha1.ToString());
 	Put("ttr", pinf->ttr.Empty() ? "n/a" : pinf->ttr.ToString());
 	Put("md5", pinf->md5.Empty() ? "n/a" : pinf->md5.ToString());
@@ -267,21 +267,21 @@ void WebuiControl::CntShowDownload()
 	}
 
 	Put("parts_empty", table[Integrity::EMPTY].first);
-	Put("parts_empty_p", UI::Progress(table[Integrity::EMPTY].second, pinf->size));
+	Put("parts_empty_p", ui::Progress(table[Integrity::EMPTY].second, pinf->size));
 	Put("parts_full", table[Integrity::FULL].first);
-	Put("parts_full_p", UI::Progress(table[Integrity::FULL].second, pinf->size));
+	Put("parts_full_p", ui::Progress(table[Integrity::FULL].second, pinf->size));
 	Put("parts_valid", table[Integrity::VALID].first);
-	Put("parts_valid_p", UI::Progress(table[Integrity::VALID].second, pinf->size));
+	Put("parts_valid_p", ui::Progress(table[Integrity::VALID].second, pinf->size));
 	Put("parts_invalid", table[Integrity::INVALID].first);
-	Put("parts_invalid_p", UI::Progress(table[Integrity::INVALID].second, pinf->size));
+	Put("parts_invalid_p", ui::Progress(table[Integrity::INVALID].second, pinf->size));
 	Put("parts_active", table[Integrity::ACTIVE].first);
-	Put("parts_active_p", UI::Progress(table[Integrity::ACTIVE].second, pinf->size));
+	Put("parts_active_p", ui::Progress(table[Integrity::ACTIVE].second, pinf->size));
 }
 
 void WebuiControl::CntShowAllDownloads()
 {
 	Content("downloads");
-	UI::Template tplDlrs(Tpl("downloaders"));
+	ui::Template tplDlrs(Tpl("downloaders"));
 
 	std::vector<DownloadPtr> dls;
 	app_.pDownloadMan->Dump(std::back_inserter(dls));
@@ -295,12 +295,12 @@ void WebuiControl::CntShowAllDownloads()
 		SFInfoPtr pinf = p->GetFileInfo();
 		Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
 
-		Put("download_name", UI::AdaptString(pinf->name));
-		Put("download_size", UI::HumanReadable(pinf->size));
+		Put("download_name", ui::AdaptString(pinf->name));
+		Put("download_size", ui::HumanReadable(pinf->size));
 		Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
 		Put("sources", p->CountSources());
 		Put("active_sources", p->CountDownloaders());
-		Put("progress", UI::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));
+		Put("progress", ui::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));
 		Put("download_id", pinf->partial);
 		Put("priority", int(p->Priority()));
 		Put("dl_paused", p->Status() == Download::PAUSE);
@@ -329,7 +329,7 @@ void WebuiControl::CntShowAllDownloads()
 
 		foreach(DownloaderPtr pDlr, downloaders)
 		{
-			UI::Template& t = tplDlrs;
+			ui::Template& t = tplDlrs;
 			t.Put("address", pDlr->HostInfo()->endpoint.ToString());
 			t.Put("pushed", pDlr->Pushed());
 			
@@ -343,20 +343,20 @@ void WebuiControl::CntShowAllDownloads()
 				case Downloader::QUEUE: t.Put("status", "queued"); break;
 			};
 				
-			t.Put("left", UI::RankedNumber(pDlr->GetRange().First(), "&nbsp;"));
-			t.Put("right", UI::RankedNumber(pDlr->GetRange().Last(), "&nbsp;"));
-			t.Put("length", UI::RankedNumber(pDlr->GetRange().Length(), "&nbsp;"));
-			t.Put("total", UI::HumanReadable(pDlr->Received()));
+			t.Put("left", ui::RankedNumber(pDlr->GetRange().First(), "&nbsp;"));
+			t.Put("right", ui::RankedNumber(pDlr->GetRange().Last(), "&nbsp;"));
+			t.Put("length", ui::RankedNumber(pDlr->GetRange().Length(), "&nbsp;"));
+			t.Put("total", ui::HumanReadable(pDlr->Received()));
 			t.Put("qnum", pDlr->QueuePos());
 			t.Put("qsize", pDlr->QueueTotal());;
-			t.Put("rate", UI::HumanReadable(pDlr->AvrRate()));
+			t.Put("rate", ui::HumanReadable(pDlr->AvrRate()));
 		}
 
 		Put("downloaders", tplDlrs);
 	}
 
-	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[UI::Tag::dl];
-	//UI::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
+	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[ui::tags::dl];
+	//ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
 	/*
 	
 	for(uint i = 0; i < ids.size(); i++) 
@@ -444,8 +444,8 @@ void WebuiControl::CntCreateDownload()
 	ID id;
 	try
 	{
-		p = app_.pSearch->Get(command_.Get<ID>(UI::Tag::srch));
-		id = command_.Get<ID>(UI::Tag::id);
+		p = app_.pSearch->Get(command_.Get<ID>(ui::tags::srch));
+		id = command_.Get<ID>(ui::tags::id);
 	}
 	catch(G2Search::Error&)
 	{
@@ -546,9 +546,9 @@ void WebuiControl::CntShowSearches()
 		std::stringstream s;
 		s << crit.dn;
 		if(crit.min) 
-			s << ", Min: " << UI::HumanReadable(crit.min);
+			s << ", Min: " << ui::HumanReadable(crit.min);
 		if(crit.max) 
-			s << ", Max: " << UI::HumanReadable(crit.max);
+			s << ", Max: " << ui::HumanReadable(crit.max);
 		Put("criteria", s.str());
 		Put("extensions", "not implemented");
 		Put("hits", p->CountResults());

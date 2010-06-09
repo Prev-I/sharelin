@@ -49,21 +49,21 @@ Discovery::Discovery(Application& app):
 
 	address_ = goodCaches[rand() % goodCaches.size()];
 			
-	URL url;
-	if(url.FromString(address_))
+	url::Locator locator;
+	if(locator.FromString(address_))
 	{
-		if(url.port == 0) url.port = 80;
+		if(locator.port == 0) locator.port = 80;
 
-		url.query = "net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + std::string(Ident::version);
+		locator.query = "net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + std::string(Ident::version);
 		std::ostream s(&request_);
-		s << "GET " << url.FormatQuery() << " HTTP/1.0\r\n";
-		s << "Host: " << url.host << "\r\n";
+		s << "GET " << locator.FormatQuery() << " HTTP/1.0\r\n";
+		s << "Host: " << locator.host << "\r\n";
 		s << "User-Agent: " << Ident::fullname << "\r\n";
 		s << "Conection: close\r\n";
 		s << "\r\n";
 
-		verb.bas << "Discovery started for: " << url.Format() << verb.flush;
-		ba::ip::tcp::resolver::query query(url.host, boost::lexical_cast<std::string>(url.port));
+		verb.bas << "Discovery started for: " << locator.Format() << verb.flush;
+		ba::ip::tcp::resolver::query query(locator.host, boost::lexical_cast<std::string>(locator.port));
 		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
 	}
 	else
@@ -301,8 +301,8 @@ void Discovery::Load()
 
 void Discovery::AddCache(const std::string& address)
 {
-	URL url;
-	if(url.FromString(address))
+	url::Locator locator;
+	if(locator.FromString(address))
 	{
 		GWebCache gwc;
 		gwc.address = address;

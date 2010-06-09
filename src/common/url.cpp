@@ -1,12 +1,32 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #include "url.hpp"
 #include <sstream>
 #include <stdlib.h>
 #include <string.h>
 
-namespace {
+namespace url {
+
 unsigned char HexToByte(char c)
 {
-	switch(c){
+	switch(c)
+	{
 		case '0': return 0;
 		case '1': return 1;
 		case '2': return 2;
@@ -26,9 +46,8 @@ unsigned char HexToByte(char c)
 	}
 	return 0xff;
 }
-}
 
-std::string URL::Format() const
+std::string Locator::Format() const
 {
 	std::stringstream out;
 	if(!proto.empty()) out << proto << "://";
@@ -40,7 +59,7 @@ std::string URL::Format() const
 	return out.str();
 }
 
-std::string URL::FormatQuery() const
+std::string Locator::FormatQuery() const
 {
 	std::stringstream out;
 	out << "/";
@@ -49,7 +68,7 @@ std::string URL::FormatQuery() const
 	return out.str();
 }
 
-bool URL::FromString(std::string str)
+bool Locator::FromString(std::string str)
 {
 	Clear();
 	
@@ -89,12 +108,12 @@ bool URL::FromString(std::string str)
 	if(sep != npos)
 		query = tmp.substr(sep + 1);
 	
-	uri = DecodeURL(uri);
-	query = DecodeURL(query);
+	uri = Decode(uri);
+	query = Decode(query);
 	return true;
 }
 
-void URL::Clear()
+void Locator::Clear()
 {
 	proto.clear();
 	port = 0;
@@ -103,7 +122,7 @@ void URL::Clear()
 	uri.clear();
 }
 
-std::string EncodeURL(const std::string& str)
+std::string Encode(const std::string& str)
 {
 	std::stringstream out;
 	const std::string digits = "0123456789ABCDEF";
@@ -117,7 +136,7 @@ std::string EncodeURL(const std::string& str)
 	return out.str();
 }
 
-std::string DecodeURL(const std::string& str)
+std::string Decode(const std::string& str)
 {
 	std::stringstream in(str);
 	std::stringstream out;
@@ -136,3 +155,4 @@ std::string DecodeURL(const std::string& str)
 	return out.str();
 }
 
+} //namespace url

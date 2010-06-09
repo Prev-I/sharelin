@@ -22,7 +22,14 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 
-void UI::Template::LoadChain(const std::string& fname, int depth)
+namespace ui {
+
+Template::Template(const std::string& fname)
+{
+	Load(fname);
+}
+
+void Template::LoadChain(const std::string& fname, int depth)
 {
 	std::string root;
 	if(fname.find('/') != std::string::npos)
@@ -46,7 +53,7 @@ void UI::Template::LoadChain(const std::string& fname, int depth)
 	}
 }
 
-void UI::Template::Print() const
+void Template::Print() const
 {
 	for(Values::const_iterator i = values_.begin(); i != values_.end(); ++i)
 	{
@@ -57,7 +64,7 @@ void UI::Template::Print() const
 	}
 }
 
-bool UI::Template::Load(const std::string& fname)
+bool Template::Load(const std::string& fname)
 {
 	try
 	{
@@ -72,12 +79,12 @@ bool UI::Template::Load(const std::string& fname)
 	return true;
 }
 
-void UI::Template::ClearValues()
+void Template::ClearValues()
 {
 	values_.clear();
 }
 
-std::string UI::Template::OnLine(const std::string& str, Variables& vars) const
+std::string Template::OnLine(const std::string& str, Variables& vars) const
 {
 
 	std::string out;
@@ -114,7 +121,7 @@ std::string UI::Template::OnLine(const std::string& str, Variables& vars) const
 	return out;
 }
 
-std::string UI::Template::GetValue(const std::string& key, Variables& vars) const
+std::string Template::GetValue(const std::string& key, Variables& vars) const
 {
 	Values::const_iterator i = values_.find(key);
 	if(i == values_.end() || vars.arrayIndex >= i->second.size())
@@ -123,7 +130,7 @@ std::string UI::Template::GetValue(const std::string& key, Variables& vars) cons
 	return i->second[vars.arrayIndex];
 }
 
-bool UI::Template::Evaluate(std::string expr, Variables& vars) const
+bool Template::Evaluate(std::string expr, Variables& vars) const
 {
 	//Forms:
 	//#var
@@ -183,7 +190,7 @@ bool UI::Template::Evaluate(std::string expr, Variables& vars) const
 	return false;
 }
 
-void UI::Template::Format(std::string& out) const
+void Template::Format(std::string& out) const
 {
 	const int NO_FOR = -1;
 
@@ -270,8 +277,5 @@ void UI::Template::Format(std::string& out) const
 	}
 }	
 
-UI::Template::Template(const std::string& fname)
-{
-	Load(fname);
-}
 
+} //namespace ui

@@ -21,7 +21,7 @@
 
 #include "types.hpp"
 
-namespace UI {
+namespace ui {
 
 typedef uint64 SortID;
 
@@ -62,7 +62,7 @@ private:
 	Container options_;
 };
 
-} //namespace UI
+} //namespace ui
 
 #endif //SORTPREFS_HPP
 
