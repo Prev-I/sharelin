@@ -124,7 +124,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	file.close();
 
 	try { app_.pShareMan->Add(info); }
-	catch (ShareManager::AlreadyExist& )
+	catch (share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);
 	}

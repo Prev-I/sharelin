@@ -29,10 +29,10 @@ class DownloadManager;
 class G2Search;
 class WebUIServer;
 class FileManager;
-class ShareManager;
 class Settings;
 class HubCache;
 namespace async_task { class Server; }
+namespace share { class Manager; }
 class TrafManager;
 
 class Application
@@ -52,7 +52,7 @@ public:
 	boost::scoped_ptr <G2Search> pSearch;
 	boost::scoped_ptr <WebUIServer> pWebUI;
 	boost::scoped_ptr <FileManager> pFileMan;
-	boost::scoped_ptr <ShareManager> pShareMan;
+	boost::scoped_ptr <share::Manager> pShareMan;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 

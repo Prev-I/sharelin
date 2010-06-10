@@ -32,12 +32,14 @@ using boost::bad_lexical_cast;
 using boost::iequals;
 using boost::trim_copy;
 
-ShareManager::ShareManager(Application& app):
+namespace share {
+
+Manager::Manager(Application& app):
 	app_(app)
 {
 }
 
-void ShareManager::Start()
+void Manager::Start()
 {
 	verb.bas << "Starting share manager" << verb.flush;
 	Load();
@@ -46,17 +48,17 @@ void ShareManager::Start()
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
 }
 
-void ShareManager::Shutdown()
+void Manager::Shutdown()
 {
 	Save();
 }
 
-void ShareManager::Attach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
+void Manager::Attach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	subscribers_[pInfo].insert(pSubscriber);
 }
 
-SFInfoPtr ShareManager::Add(const SharedFileInfo& info)
+SFInfoPtr Manager::Add(const SharedFileInfo& info)
 {
 	SFInfoPtr p;
 	try { FindByPath(info.path); }
@@ -67,19 +69,19 @@ SFInfoPtr ShareManager::Add(const SharedFileInfo& info)
 		return p;
 	}
 
-	throw AlreadyExist();
+	throw AlreadyShared();
 
 	return p; //suppress warning
 }
 
-void ShareManager::Remove(SFInfoPtr p)
+void Manager::Remove(SFInfoPtr p)
 {
 	ptrs_.erase(p);
 	Notify(p, FILE_REMOVED);
 	subscribers_.erase(p);
 }
 
-SFInfoPtr ShareManager::FindByPath(const std::string& path)
+SFInfoPtr Manager::FindByPath(const std::string& path)
 {
 	PtrsContainer::iterator i;
 
@@ -91,7 +93,7 @@ SFInfoPtr ShareManager::FindByPath(const std::string& path)
 	return *i;
 }
 
-void ShareManager::Detach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber)
+void Manager::Detach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	SubscribersContainer::iterator i = subscribers_.find(pInfo);
 	if(i != subscribers_.end())
@@ -102,18 +104,18 @@ void ShareManager::Detach(SFInfoPtr pInfo, ShareManager::Subscriber* pSubscriber
 	}
 }
 
-void ShareManager::Notify(SFInfoPtr p, int event)
+void Manager::Notify(SFInfoPtr p, int event)
 {
 	SubscribersContainer::iterator i = subscribers_.find(p);
 	if(i != subscribers_.end())
 	{
-		std::vector<Subscriber*> ptrs(i->second.begin(), i->second.end());
-		std::for_each(ptrs.begin(), ptrs.end(), boost::bind(&Subscriber::OnEvent, _1, event));
+		std::vector<EventsSubscriber*> ptrs(i->second.begin(), i->second.end());
+		std::for_each(ptrs.begin(), ptrs.end(), boost::bind(&EventsSubscriber::OnEvent, _1, event));
 	}
 }
 
 /*
-SFInfoPtr ShareManager::GetInfo(ID id)
+SFInfoPtr Manager::GetInfo(ID id)
 {
 	SharedFiles::iterator i = files_.find(id);
 
@@ -121,7 +123,7 @@ SFInfoPtr ShareManager::GetInfo(ID id)
 	else throw NotFound();	
 }*/
 
-bool ShareManager::Load()
+bool Manager::Load()
 {
 	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
 
@@ -196,7 +198,7 @@ bool ShareManager::Load()
 	return true;
 }
 
-bool ShareManager::Save()
+bool Manager::Save()
 {
 	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
 
@@ -229,3 +231,4 @@ bool ShareManager::Save()
 }
 
 
+} //namespace share

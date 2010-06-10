@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,36 +25,21 @@
 #include "types.hpp"
 #include "sharedfileinfo.hpp"
 #include <list>
+#include "share.hpp"
 
 class Application;
 
-class ShareManager
+namespace share {
+
+class Manager
 {
 public:
-	enum {FILE_INVALID, FILE_REMOVED};
-	class Subscriber
-	{
-	public:
-		virtual void OnEvent(int event) = 0;
-	};
 
-	class NotFound: public std::runtime_error
-	{
-	public:
-		NotFound(): std::runtime_error("Object not found") {}
-	};
-
-	class AlreadyExist: public std::runtime_error
-	{
-	public:
-		AlreadyExist(): std::runtime_error("Object is already shared") {}
-	};
-
-	ShareManager(Application& app);
+	Manager(Application& app);
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
-	void Attach(SFInfoPtr pInfo, Subscriber* pSubscriber);
-	void Detach(SFInfoPtr pInfo, Subscriber* pSubscriber);
+	void Attach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber);
+	void Detach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber);
 	SFInfoPtr FindByPath(const std::string& path);
 	SFInfoPtr Add(const SharedFileInfo& info);
 	void Remove(SFInfoPtr p);
@@ -62,7 +47,7 @@ public:
 
 private:
 	typedef std::set <SFInfoPtr> PtrsContainer;
-	typedef std::set <Subscriber*> SubscribersPtrs;
+	typedef std::set <EventsSubscriber*> SubscribersPtrs;
 	typedef std::map <SFInfoPtr, SubscribersPtrs> SubscribersContainer; 
 	
 	bool Load();
@@ -75,5 +60,6 @@ private:
 	SubscribersContainer subscribers_;
 };
 
+} //namespace share
 #endif //SHAREMANAGER_HPP
 

@@ -44,7 +44,7 @@ Application::Application(ba::io_service& ioref):
 	pSearch(new G2Search(*this)),
 	pWebUI(new WebUIServer(*this)),
 	pFileMan(new FileManager),
-	pShareMan(new ShareManager(*this)),
+	pShareMan(new share::Manager(*this)),
 	pHubCache(new HubCache),
 	pTaskServer(new async_task::Server(io))
 {

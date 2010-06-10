@@ -85,7 +85,7 @@ void Download::Open(const std::string& path)
 	const file_offset_t fileSize = FileSize(path);
 
 	try { pFileInfo_ = app_.pShareMan->FindByPath(path); }
-	catch (ShareManager::NotFound& )
+	catch (share::NotFound& )
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
 		SharedFileInfo info;
@@ -97,7 +97,7 @@ void Download::Open(const std::string& path)
 		info.md5 = md5;
 		info.ed2k = ed2k;
 		try { pFileInfo_ = app_.pShareMan->Add(info); }
-		catch (ShareManager::AlreadyExist& )
+		catch (share::AlreadyShared& )
 		{
 			assert(!"Should not be here");
 		}
