@@ -19,6 +19,13 @@
 #ifndef SHARE_HPP
 #define SHARE_HPP
 
+#include "hashes.hpp"
+#include <string>
+#include "types.hpp"
+#include <boost/shared_ptr.hpp>
+#include <stdexcept>
+#include "tigertree.hpp"
+
 namespace share {
 
 enum {FILE_INVALID, FILE_REMOVED};
@@ -40,6 +47,28 @@ class AlreadyShared: public std::runtime_error
 public:
 	AlreadyShared(): std::runtime_error("Object is already shared") {}
 };
+
+struct FileInfo
+{
+	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	
+	std::string name;
+	std::string path;
+	Hashes::SHA1 sha1;
+	Hashes::MD5 md5;
+	Hashes::ED2K ed2k;
+	Hashes::TTR ttr;
+	Hashes::BP bp;
+	file_offset_t size;
+	time_t hashed;
+	uint hits;
+	uint requests;
+	ID id;
+	ID partial;
+	Hashes::TigerTree tigerTree; 
+};
+
+typedef boost::shared_ptr<SharedFileInfo> FileInfoPtr;
 
 } //namespace share
 
