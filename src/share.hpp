@@ -68,7 +68,7 @@ struct FileInfo
 	Hashes::TigerTree tigerTree; 
 };
 
-typedef boost::shared_ptr<SharedFileInfo> FileInfoPtr;
+typedef boost::shared_ptr<FileInfo> FileInfoPtr;
 
 } //namespace share
 

@@ -88,7 +88,7 @@ void Download::Open(const std::string& path)
 	catch (share::NotFound& )
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
-		SharedFileInfo info;
+		share::FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
 		info.size = fileSize;

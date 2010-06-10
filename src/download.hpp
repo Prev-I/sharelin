@@ -19,7 +19,7 @@
 #ifndef DOWNLOAD_HPP
 #define DOWNLOAD_HPP
 
-#include "sharedfileinfo.hpp"
+#include "share.hpp"
 #include "types.hpp"
 #include "structures.hpp"
 #include "asynctask.hpp"
@@ -51,7 +51,7 @@ public:
 	Download(Application& app);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
-	SFInfoPtr GetFileInfo() const { return pFileInfo_; }
+	share::FileInfoPtr GetFileInfo() const { return pFileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -92,7 +92,7 @@ private:
 	std::string InfPath();
 
 	Application& app_;
-	SFInfoPtr pFileInfo_;
+	share::FileInfoPtr pFileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;

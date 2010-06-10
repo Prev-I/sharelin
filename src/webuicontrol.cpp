@@ -39,6 +39,7 @@
 #include "foreach.hpp"
 #include "downloader.hpp"
 #include "url.hpp"
+#include "share.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -306,7 +307,7 @@ void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
 	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::info));
-	SFInfoPtr pinf = pdl->GetFileInfo();
+	share::FileInfoPtr pinf = pdl->GetFileInfo();
 	
 	Put("id", pinf->partial);
 	Put("name", pinf->name);
@@ -374,7 +375,7 @@ void WebuiControl::CntShowAllDownloads()
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
-		SFInfoPtr pinf = p->GetFileInfo();
+		share::FileInfoPtr pinf = p->GetFileInfo();
 		Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
 
 		Put("download_name", ui::AdaptString(pinf->name));

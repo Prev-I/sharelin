@@ -23,7 +23,6 @@
 #include <set>
 #include <stdexcept>
 #include "types.hpp"
-#include "sharedfileinfo.hpp"
 #include <list>
 #include "share.hpp"
 
@@ -38,21 +37,21 @@ public:
 	Manager(Application& app);
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
-	void Attach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber);
-	void Detach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber);
-	SFInfoPtr FindByPath(const std::string& path);
-	SFInfoPtr Add(const SharedFileInfo& info);
-	void Remove(SFInfoPtr p);
+	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
+	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
+	FileInfoPtr FindByPath(const std::string& path);
+	FileInfoPtr Add(const FileInfo& info);
+	void Remove(FileInfoPtr p);
 	void Shutdown();
 
 private:
-	typedef std::set <SFInfoPtr> PtrsContainer;
+	typedef std::set <FileInfoPtr> PtrsContainer;
 	typedef std::set <EventsSubscriber*> SubscribersPtrs;
-	typedef std::map <SFInfoPtr, SubscribersPtrs> SubscribersContainer; 
+	typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
 	
 	bool Load();
 	bool Save();
-	void Notify(SFInfoPtr p, int event);
+	void Notify(FileInfoPtr p, int event);
 
 	Application& app_;
 

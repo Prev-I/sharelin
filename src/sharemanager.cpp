@@ -53,18 +53,18 @@ void Manager::Shutdown()
 	Save();
 }
 
-void Manager::Attach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber)
+void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	subscribers_[pInfo].insert(pSubscriber);
 }
 
-SFInfoPtr Manager::Add(const SharedFileInfo& info)
+FileInfoPtr Manager::Add(const FileInfo& info)
 {
-	SFInfoPtr p;
+	FileInfoPtr p;
 	try { FindByPath(info.path); }
 	catch (NotFound& )
 	{
-		p = SFInfoPtr(new SharedFileInfo(info));
+		p = FileInfoPtr(new FileInfo(info));
 		ptrs_.insert(p);
 		return p;
 	}
@@ -74,14 +74,14 @@ SFInfoPtr Manager::Add(const SharedFileInfo& info)
 	return p; //suppress warning
 }
 
-void Manager::Remove(SFInfoPtr p)
+void Manager::Remove(FileInfoPtr p)
 {
 	ptrs_.erase(p);
 	Notify(p, FILE_REMOVED);
 	subscribers_.erase(p);
 }
 
-SFInfoPtr Manager::FindByPath(const std::string& path)
+FileInfoPtr Manager::FindByPath(const std::string& path)
 {
 	PtrsContainer::iterator i;
 
@@ -93,7 +93,7 @@ SFInfoPtr Manager::FindByPath(const std::string& path)
 	return *i;
 }
 
-void Manager::Detach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber)
+void Manager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	SubscribersContainer::iterator i = subscribers_.find(pInfo);
 	if(i != subscribers_.end())
@@ -104,7 +104,7 @@ void Manager::Detach(SFInfoPtr pInfo, EventsSubscriber* pSubscriber)
 	}
 }
 
-void Manager::Notify(SFInfoPtr p, int event)
+void Manager::Notify(FileInfoPtr p, int event)
 {
 	SubscribersContainer::iterator i = subscribers_.find(p);
 	if(i != subscribers_.end())
@@ -115,7 +115,7 @@ void Manager::Notify(SFInfoPtr p, int event)
 }
 
 /*
-SFInfoPtr Manager::GetInfo(ID id)
+FileInfoPtr Manager::GetInfo(ID id)
 {
 	SharedFiles::iterator i = files_.find(id);
 
@@ -136,7 +136,7 @@ bool Manager::Load()
 	{
 		while(std::getline(f, line) && !boost::iequals(line, "[file]")) ++lineNum;
 		
-		SFInfoPtr p(new SharedFileInfo);
+		FileInfoPtr p(new FileInfo);
 
 		std::string strTiger;
 		while(std::getline(f, line) && !boost::iequals(line, "[/file]"))
@@ -207,7 +207,7 @@ bool Manager::Save()
 
 	for(PtrsContainer::iterator i = ptrs_.begin(); i != ptrs_.end(); ++i)
 	{
-		SFInfoPtr p = *i;
+		FileInfoPtr p = *i;
 		f << "[file]" << std::endl;
 		f << "path: " << p->path << std::endl;
 		f << "name: " << p->name << std::endl;
