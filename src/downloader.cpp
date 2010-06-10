@@ -544,6 +544,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	pFileMap_ = p;
 	myRange_ = pFileMap_->GetEmptyRange(ranges_.begin(), ranges_.end());
 	timestamp_ = Time::Now();
+//	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())
 	{

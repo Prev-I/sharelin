@@ -24,6 +24,7 @@
 #include "g2node.hpp"
 #include <boost/shared_ptr.hpp>
 #include <boost/lexical_cast.hpp>
+#include <boost/algorithm/string.hpp>
 #include <iostream>
 #include "media.hpp"
 #include "g2search.hpp"
@@ -37,8 +38,10 @@
 #include "filemap.hpp"
 #include "foreach.hpp"
 #include "downloader.hpp"
+#include "url.hpp"
 
 using boost::lexical_cast;
+using boost::starts_with;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
@@ -192,6 +195,12 @@ void WebuiControl::Do()
 				app_.pSettings->webui.expandDownloads = command_.Get(ui::tags::expand) == "yes";
 			}
 
+			if(command_.HasValue(ui::tags::link))
+			{
+				Page("status");
+				CntCreateDownloadFromLink();
+			}
+
 			if(command_.HasValue(ui::tags::srch) && command_.HasValue(ui::tags::id))
 			{
 				Page("status");
@@ -218,6 +227,79 @@ void WebuiControl::Do()
 			break;
 		}
 	}
+}
+
+void WebuiControl::CntCreateDownloadFromLink()
+{
+	const std::string link = url::Decode(command_.Get(ui::tags::link));
+	if(starts_with(link, "ed2k://")) CntCreateDownloadFromEd2k(link);
+	else if(starts_with(link, "magnet:?")) CntCreateDownloadFromMagnet(link);
+	else content_.PutLine("link is not supported");
+}
+
+void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
+{
+	std::stringstream s(link.substr(8));
+	std::string line;
+	DownloadRequest req;
+	while(std::getline(s, line, '&'))
+	{
+		line = url::Decode(line);
+		std::cout << line << std::endl;
+		if(starts_with(line, "xt=urn:ed2k:")) req.ed2k.FromString(line.substr(12));
+		else if(starts_with(line, "xt=urn:ed2khash:")) req.ed2k.FromString(line.substr(16));
+		else if(starts_with(line, "xt=urn:bitprint:"))
+		{
+			Hashes::BP bp;
+			bp.FromString(line.substr(16)); 
+			bp.Split(req.sha1, req.ttr);
+		}
+		else if(starts_with(line, "xt=urn:sha1:")) req.sha1.FromString(line.substr(12));
+		else if(starts_with(line, "xt=urn:md5:")) req.md5.FromString(line.substr(11));
+		else if(starts_with(line, "xl=")) req.size = lexical_cast<file_offset_t>(line.substr(3));
+		else if(starts_with(line, "dn=")) req.name = line.substr(3);
+	}
+
+	if(req.sha1.Empty() && req.ed2k.Empty() && req.ttr.Empty() && req.md5.Empty()) throw std::runtime_error("Link has no hash");
+
+	DownloadPtr pDownload;
+	try { pDownload = app_.pDownloadMan->Create(req); }
+	catch (std::exception& err)
+	{
+		Put("text", "Can't create download. Reason: " + std::string(err.what()));
+		return; 
+	}
+	
+	Put("text", "Download created");
+}
+
+
+void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
+{
+	std::stringstream s(link);
+	
+	std::string part;
+	while(std::getline(s, part, '|') && part != "file");
+
+	DownloadRequest req;
+
+	if(!(std::getline(s, req.name, '|'))) throw std::runtime_error("Can't parse file name");
+
+	std::getline(s, part, '|'); 
+	req.size = lexical_cast<file_offset_t>(part);
+
+	std::getline(s, part, '|');
+	req.ed2k.FromString(part);
+
+	DownloadPtr pDownload;
+	try { pDownload = app_.pDownloadMan->Create(req); }
+	catch (std::exception& err)
+	{
+		Put("text", "Can't create download. Reason: " + std::string(err.what()));
+		return; 
+	}
+	
+	Put("text", "Download created");
 }
 
 void WebuiControl::CntShowDownload()

@@ -421,12 +421,12 @@ std::string Download::DefaultURN() const
 {
 	if(!pFileInfo_->sha1.Empty())
 		return "sha1:" + pFileInfo_->sha1.ToString();
+	if(!pFileInfo_->ed2k.Empty())
+		return "ed2k:" + pFileInfo_->ed2k.ToString();
 	if(!pFileInfo_->ttr.Empty())
 		return "ttr:" + pFileInfo_->ttr.ToString();
 	if(!pFileInfo_->md5.Empty())
 		return "md5:" + pFileInfo_->md5.ToString();
-	if(!pFileInfo_->ed2k.Empty())
-		return "ed2k:" + pFileInfo_->ed2k.ToString();
 	return std::string();
 }
 

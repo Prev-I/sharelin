@@ -48,6 +48,9 @@ private:
 	void CntCreateDownload();
 	void CntShowSearches();
 	void CntShowDownload();
+	void CntCreateDownloadFromLink();
+	void CntCreateDownloadFromEd2k(const std::string&);
+	void CntCreateDownloadFromMagnet(const std::string&);
 
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);
