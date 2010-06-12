@@ -29,6 +29,7 @@
 #include "period.hpp"
 #include "asynctask.hpp"
 #include "sharesync.hpp"
+#include "asynchash.hpp"
 
 class Application;
 
@@ -47,6 +48,7 @@ public:
 	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
 	FileInfoPtr Add(const FileInfo& info);
 	void Remove(FileInfoPtr p);
+	void Remove(const std::string& path);
 	void Shutdown();
 	void OnTimer(std::time_t now);
 
@@ -70,6 +72,8 @@ private:
 	void Notify(FileInfoPtr p, int event);
 	void SyncPaths();
 	void OnPathsSynced(const sync::Result& result);
+	void HashSomething();
+	void OnHashed(const async_hash::Result&);
 
 	Application& app_;
 

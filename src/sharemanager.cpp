@@ -29,6 +29,7 @@
 #include "foreach.hpp"
 #include "sharecache.hpp"
 #include "asynctaskserver.hpp"
+#include "filesystem.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -58,23 +59,57 @@ void Manager::Start()
 void Manager::SyncPaths()
 {
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
+
 	foreach(const std::string& path, app_.pSettings->share.folders)
-	{
-		std::cout << "SCANNING: " << path << std::endl;
 		t.Scan(path);
-	}
+
 	foreach(FileInfoPtr p, ptrs_)
 		if(p->partial == 0) t.Validate(p->path);
+
 	app_.pTaskServer->Add(t);
 }
 
 void Manager::OnPathsSynced(const sync::Result& result)
 {
-	std::cout << "Found following files: " << std::endl;
-	foreach(const std::string& s, result.found)
-		std::cout << s << std::endl;
+	verb.bas << "Shared folders scan results: " << verb.flush;
+	verb.bas << "New: " << result.created.size() << verb.flush;
+	verb.bas << "Removed: " << result.removed.size() << verb.flush;
+
+	foreach(const std::string& s, result.removed)
+		Remove(s);
+
+	foreach(const std::string& s, result.created)
+	{
+		if(file_system::IsRegularFile(s))
+		{
+			FileInfo info;
+			info.path = s;
+			Add(info);
+		}
+	}
 }
 
+void Manager::HashSomething()
+{
+	if( task_.Valid() ) return;
+
+	const std::time_t now = std::time(0);
+	foreach(FileInfoPtr p, ptrs_)
+	{
+		if(now - p->hashed > HASH_VALID_TIME)
+		{
+			FileRange range(0, file_system::FileSize(p->path));
+			task_ = app_.pTaskServer->Add(async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
+			break;
+		}
+	}
+}
+
+void Manager::OnHashed(const async_hash::Result&)
+{
+	task_.Reset();
+	assert(0);
+}
 
 void Manager::OnTimer(std::time_t now)
 {
@@ -130,6 +165,13 @@ void Manager::Remove(FileInfoPtr p)
 	Notify(p, FILE_REMOVED);
 	subscribers_.erase(p);
 }
+
+void Manager::Remove(const std::string& path)
+{
+	try { Remove(Find<tags::path>(path)); } 
+	catch(...) {}
+}
+
 
 /*FileInfoPtr Manager::FindByPath(const std::string& path)
 {
