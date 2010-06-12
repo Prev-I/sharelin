@@ -25,10 +25,14 @@
 #include "types.hpp"
 #include <list>
 #include "share.hpp"
+#include "sharecache.hpp"
+#include "period.hpp"
 
 class Application;
 
 namespace share {
+
+class Cache;
 
 class Manager
 {
@@ -39,16 +43,26 @@ public:
 	//SFInfoPtr GetInfo(ID id);
 	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
 	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
-	FileInfoPtr FindByPath(const std::string& path);
 	FileInfoPtr Add(const FileInfo& info);
 	void Remove(FileInfoPtr p);
 	void Shutdown();
+	void OnTimer(std::time_t now);
+
+	template <typename Tag, typename Key>
+	FileInfoPtr Find(Key key)
+	{
+		FileInfoPtr p = cache_.Find<Tag>(key);
+		ptrs_.erase(p);
+		inuse_.insert(p);
+		return p;
+	}
+
 
 private:
 	typedef std::set <FileInfoPtr> PtrsContainer;
 	typedef std::set <EventsSubscriber*> SubscribersPtrs;
 	typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
-	
+
 	bool Load();
 	bool Save();
 	void Notify(FileInfoPtr p, int event);
@@ -56,7 +70,10 @@ private:
 	Application& app_;
 
 	PtrsContainer ptrs_;
+	PtrsContainer inuse_;
 	SubscribersContainer subscribers_;
+	Cache cache_;
+	Time::Period periodUpdate_;
 };
 
 } //namespace share

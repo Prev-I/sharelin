@@ -26,6 +26,7 @@
 #include <boost/algorithm/string.hpp>
 #include "application.hpp"
 #include "conv/conv.hpp"
+#include "sharecache.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -35,7 +36,8 @@ using boost::trim_copy;
 namespace share {
 
 Manager::Manager(Application& app):
-	app_(app)
+	app_(app),
+	periodUpdate_(Time::Minutes(1))
 {
 }
 
@@ -46,6 +48,26 @@ void Manager::Start()
 	verb.bas << "We have " << ptrs_.size() << " file(s) in share." << verb.flush;
 	if(ptrs_.empty())
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
+}
+
+void Manager::OnTimer(std::time_t now)
+{
+	if(periodUpdate_.Set())
+	{
+		for(PtrsContainer::iterator i = inuse_.begin(); i != inuse_.end();)
+		{
+			cache_.Update(*i);
+			if(i->unique())
+			{
+				ptrs_.insert(*i);
+				PtrsContainer::iterator next = i;
+				++next;
+				inuse_.erase(i);
+				i = next;
+			}
+			else ++i;
+		}
+	}
 }
 
 void Manager::Shutdown()
@@ -61,11 +83,12 @@ void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 FileInfoPtr Manager::Add(const FileInfo& info)
 {
 	FileInfoPtr p;
-	try { FindByPath(info.path); }
+	try { Find<tags::path>(info.path); }
 	catch (NotFound& )
 	{
 		p = FileInfoPtr(new FileInfo(info));
 		ptrs_.insert(p);
+		cache_.Update(p);
 		return p;
 	}
 
@@ -77,12 +100,14 @@ FileInfoPtr Manager::Add(const FileInfo& info)
 void Manager::Remove(FileInfoPtr p)
 {
 	ptrs_.erase(p);
+	cache_.Remove(p);
 	Notify(p, FILE_REMOVED);
 	subscribers_.erase(p);
 }
 
-FileInfoPtr Manager::FindByPath(const std::string& path)
+/*FileInfoPtr Manager::FindByPath(const std::string& path)
 {
+	//return Find<tags::path>(path);
 	PtrsContainer::iterator i;
 
 	for(i = ptrs_.begin(); i != ptrs_.end(); ++i)
@@ -92,6 +117,7 @@ FileInfoPtr Manager::FindByPath(const std::string& path)
 
 	return *i;
 }
+*/
 
 void Manager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {

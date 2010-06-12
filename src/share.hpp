@@ -28,6 +28,20 @@
 
 namespace share {
 
+namespace tags 
+{
+	struct name{};
+	struct path{};
+	struct hashed{};
+	struct sha1{};
+	struct md5{};
+	struct ed2k{};
+	struct ttr{};
+	struct bp{};
+	struct id{};
+	struct ptr{};
+}
+
 enum {FILE_INVALID, FILE_REMOVED};
 
 class EventsSubscriber

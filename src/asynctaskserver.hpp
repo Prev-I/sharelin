@@ -21,6 +21,7 @@
 
 #include <queue>
 #include "asynctask.hpp"
+#include "asyncfunction.hpp"
 #include <boost/function.hpp>
 #include <boost/shared_ptr.hpp>
 #include <boost/thread.hpp>
@@ -41,6 +42,12 @@ public:
 		RunJob();
 		return Handle(p);
 	}
+
+	Handle Add(async_function::Worker w, async_function::Handler h, int priority = NORMAL)
+	{
+		return Add(async_function::Task(w, h), priority);
+	}
+
 	void Cancel(Handle h) { if(h.pTask) h.pTask->Cancel(); }
 
 private:

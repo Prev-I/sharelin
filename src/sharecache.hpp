@@ -30,14 +30,74 @@
 #include <vector>
 #include "types.hpp"
 #include "idgen.hpp"
+#include "share.hpp"
+#include <boost/weak_ptr.hpp>
 
-//using boost::multi_index_container;
-//using namespace boost::multi_index;
+namespace share {
 
-/*
-namespace Share
+using boost::multi_index_container;
+using namespace boost::multi_index;
+
+class Cache
 {
+public:
+	typedef boost::weak_ptr<FileInfo> WeakFileInfoPtr;
+	struct CachedInfo
+	{
+		CachedInfo(FileInfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
+			ed2k(p->ed2k), md5(p->md5), id(p->id), pInfo(p) {}
 
+		bool Compare(const FileInfo& f) const
+		{
+			return path == f.path && sha1 == f.sha1 && ttr == f.ttr &&
+			       ed2k == f.ed2k && md5 == f.md5 && id == f.id;
+		}	
+
+		std::string path;
+		Hashes::SHA1 sha1;
+		Hashes::TTR ttr;
+		Hashes::ED2K ed2k;
+		Hashes::MD5 md5;
+		ID id;
+		WeakFileInfoPtr pInfo;
+	};
+
+	typedef multi_index_container<
+		CachedInfo, indexed_by<
+			ordered_unique< tag<tags::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
+			ordered_unique< tag<tags::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
+			ordered_unique< tag<tags::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, WeakFileInfoPtr, pInfo)>,
+			ordered_non_unique< tag<tags::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
+			ordered_non_unique< tag<tags::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
+			ordered_non_unique< tag<tags::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
+			ordered_non_unique< tag<tags::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
+		> 
+	> InfoContainer;
+	void Update(WeakFileInfoPtr);
+	void Remove(WeakFileInfoPtr);
+
+	template <typename Tag, typename Key>
+	FileInfoPtr Find(Key key)
+	{
+		return 	GetIterator<Tag>(key)->pInfo.lock();
+	}
+
+private:
+
+	template <typename Tag, typename Key> 
+	typename InfoContainer::index_iterator<Tag>::type GetIterator(Key key)
+	{
+		typename InfoContainer::index_iterator<Tag>::type i = cache_.get<Tag>().find(key);
+		if(i != cache_.get<Tag>().end())
+			return i;
+		throw share::NotFound();
+	}
+
+	InfoContainer cache_;
+};
+
+}
+/*
 
 class QueryHashTable;
 
@@ -53,25 +113,6 @@ namespace Tag
 	struct id{};
 }
 
-typedef multi_index_container<
-	FileInfo, indexed_by<
-		ordered_unique<
-			tag<Tag::name>, BOOST_MULTI_INDEX_MEMBER(FileInfo, std::string, name)>,
-		ordered_unique<
-			tag<Tag::id>, BOOST_MULTI_INDEX_MEMBER(FileInfo, ID, id)>,
-		ordered_non_unique<
-			tag<Tag::hashed>, BOOST_MULTI_INDEX_MEMBER(FileInfo, time_t, hashed)>,
-		ordered_non_unique<
-			tag<Tag::sha1>, BOOST_MULTI_INDEX_MEMBER(FileInfo, Hashes::SHA1, sha1)>,
-		ordered_non_unique<
-			tag<Tag::md5>, BOOST_MULTI_INDEX_MEMBER(FileInfo, Hashes::MD5, md5)>,
-		ordered_non_unique<
-			tag<Tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(FileInfo, Hashes::ED2K, ed2k)>,
-		ordered_non_unique<
-			tag<Tag::ttr>, BOOST_MULTI_INDEX_MEMBER(FileInfo, Hashes::TTR, ttr)>,
-		ordered_non_unique<
-			tag<Tag::bp>, BOOST_MULTI_INDEX_MEMBER(FileInfo, Hashes::BP, bp)> >
-> FilesSet;
 
 typedef FilesSet::index_iterator<Tag::id>::type CachedIterator;
 

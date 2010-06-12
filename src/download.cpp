@@ -84,7 +84,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	try { pFileInfo_ = app_.pShareMan->FindByPath(path); }
+	try { pFileInfo_ = app_.pShareMan->Find<share::tags::path>(path); }
 	catch (share::NotFound& )
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
