@@ -166,7 +166,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 		for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
 		{
 			trim(*i);
-			trim_left_if(*i, is_any_of("/"));
+			trim_right_if(*i, is_any_of("/"));
 		}
 	}
 	else if(iequals(name, Option::remoteRanges))

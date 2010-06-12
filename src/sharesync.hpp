@@ -40,11 +40,8 @@ class Task: public async_task::Task
 {
 public:
 	typedef boost::function< void(Result) > Handler;
-	
-	template <typename T> 
-	Task(Handler h):
-		handler_ (h) 
-	{ }
+
+	Task(Handler h): handler_ (h) {}
 	void Scan(const std::string& s) { scan_.insert(s); }
 	void Validate(const std::string& s) { validate_.insert(s); }
 

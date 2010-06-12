@@ -28,6 +28,7 @@ enum { HIGH, NORMAL, LOW };
 
 struct Result
 {
+	Result(): status(0) {}
 	unsigned int status;
 	std::string message;
 };

@@ -27,6 +27,8 @@
 #include "share.hpp"
 #include "sharecache.hpp"
 #include "period.hpp"
+#include "asynctask.hpp"
+#include "sharesync.hpp"
 
 class Application;
 
@@ -66,6 +68,8 @@ private:
 	bool Load();
 	bool Save();
 	void Notify(FileInfoPtr p, int event);
+	void SyncPaths();
+	void OnPathsSynced(const sync::Result& result);
 
 	Application& app_;
 
@@ -73,7 +77,10 @@ private:
 	PtrsContainer inuse_;
 	SubscribersContainer subscribers_;
 	Cache cache_;
-	Time::Period periodUpdate_;
+	Time::Period periodWatchPointers_;
+	Time::Period periodSyncShare_;
+	async_task::Handle task_;
+	std::time_t timePathsSynced_;
 };
 
 } //namespace share

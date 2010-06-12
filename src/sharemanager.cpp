@@ -26,7 +26,9 @@
 #include <boost/algorithm/string.hpp>
 #include "application.hpp"
 #include "conv/conv.hpp"
+#include "foreach.hpp"
 #include "sharecache.hpp"
+#include "asynctaskserver.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -37,7 +39,9 @@ namespace share {
 
 Manager::Manager(Application& app):
 	app_(app),
-	periodUpdate_(Time::Minutes(1))
+	periodWatchPointers_(Time::Minutes(1)),
+	periodSyncShare_(Time::Minutes(60)),
+	timePathsSynced_(0)
 {
 }
 
@@ -48,11 +52,33 @@ void Manager::Start()
 	verb.bas << "We have " << ptrs_.size() << " file(s) in share." << verb.flush;
 	if(ptrs_.empty())
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
+	SyncPaths();
 }
+
+void Manager::SyncPaths()
+{
+	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
+	foreach(const std::string& path, app_.pSettings->share.folders)
+	{
+		std::cout << "SCANNING: " << path << std::endl;
+		t.Scan(path);
+	}
+	foreach(FileInfoPtr p, ptrs_)
+		if(p->partial == 0) t.Validate(p->path);
+	app_.pTaskServer->Add(t);
+}
+
+void Manager::OnPathsSynced(const sync::Result& result)
+{
+	std::cout << "Found following files: " << std::endl;
+	foreach(const std::string& s, result.found)
+		std::cout << s << std::endl;
+}
+
 
 void Manager::OnTimer(std::time_t now)
 {
-	if(periodUpdate_.Set())
+	if(periodWatchPointers_.Set())
 	{
 		for(PtrsContainer::iterator i = inuse_.begin(); i != inuse_.end();)
 		{
