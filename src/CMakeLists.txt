@@ -32,7 +32,7 @@ set (SHARELIN_SRC
 		asynctask
 		asynchash
 		asynccopy
-		asyncfunction
+		sharesync
 		share
 		downloaderptr
 		sharecache
