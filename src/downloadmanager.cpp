@@ -84,12 +84,12 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		share::FileInfoPtr pInfo = (*i)->GetFileInfo();
+		share::ManagedInfo inf = (*i)->GetFileInfo();
 		if(
-			(!req.sha1.Empty() && req.sha1 == pInfo->sha1) ||
-			(!req.ttr.Empty() && req.ttr == pInfo->ttr) ||
-			(!req.md5.Empty() && req.md5 == pInfo->md5) ||
-			(!req.ed2k.Empty() && req.ed2k == pInfo->ed2k) 
+			(!req.sha1.Empty() && req.sha1 == inf.Sha1()) ||
+			(!req.ttr.Empty() && req.ttr == inf.Ttr()) ||
+			(!req.md5.Empty() && req.md5 == inf.Md5()) ||
+			(!req.ed2k.Empty() && req.ed2k == inf.Ed2k()) 
 		  )
 		{
 			throw std::runtime_error("Alredy downloaded");
@@ -129,7 +129,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file info" + info.path);
 	}
 
-	DownloadPtr pDownload(new Download(app_));
+	DownloadPtr pDownload(new Download(app_, info.partial));
 	pDownload->Open(info.path);
 	downloads_.push_back(pDownload);
 	pDownload->SaveParams();
@@ -142,7 +142,7 @@ DownloadPtr DownloadManager::Get(ID id)
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
-		if(p->GetFileInfo()->partial == id) return p;
+		if(p->GetFileInfo().Partial() == id) return p;
 
 	throw std::runtime_error("Bad ID");
 }
@@ -158,15 +158,15 @@ void DownloadManager::Start()
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
 		if(!IsRegularFile(*i)) continue;
-		DownloadPtr pDownload(new Download(app_));
+		ID id = idgen_.Get();
+		DownloadPtr pDownload(new Download(app_, id));
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{
 			verb.bas << "Can't create download for file: " << *i << " Error: " << e.what() << verb.flush;
 			continue;
 		}
-		ID id = idgen_.Get();
-		pDownload->GetFileInfo()->partial = id;
+		pDownload->GetFileInfo().Partial(id);
 		downloads_.push_back(pDownload);
 	}	
 

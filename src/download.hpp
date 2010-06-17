@@ -38,6 +38,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "downloaderptr.hpp"
+#include "managedinfo.hpp"
 
 class Application;
 class G2Searcher;
@@ -48,10 +49,11 @@ public:
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
-	Download(Application& app);
+	Download(Application& app, ID);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
-	share::FileInfoPtr GetFileInfo() const { return pFileInfo_; }
+	ID GetId() const { return id_; }
+	share::ManagedInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -92,7 +94,8 @@ private:
 	std::string InfPath();
 
 	Application& app_;
-	share::FileInfoPtr pFileInfo_;
+	ID id_;
+	share::ManagedInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;

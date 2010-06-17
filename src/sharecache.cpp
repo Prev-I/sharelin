@@ -33,36 +33,21 @@ extern Verbose verb;
 namespace share {
 
 const time_t PERIOD_HASH = 7 * 24 * 60 * 60; //1 week
-/*
+
 void Cache::Add(FileInfoPtr p)
 {
-	files_.insert(p);
-	for(Files::iterator i = files_.begin(); i != files_.end(); ++i)
-		std::cout << (*i)->name << std::endl;
-}
-*/
-
-void Cache::Remove(WeakFileInfoPtr p)
-{
-	InfoContainer::index_iterator<tags::ptr>::type i = GetIterator<tags::ptr>(p);
-	cache_.get<tags::ptr>().erase(i);
+	if( !cache_.insert(p).second ) 
+		throw AlreadyShared();
 }
 
-void Cache::Update(WeakFileInfoPtr p)
+void Cache::Remove(FileInfoPtr p)
 {
-	bool dirty = false;
-	try
-	{
-		InfoContainer::index_iterator<tags::ptr>::type i = GetIterator<tags::ptr>(p);
-		dirty = i->Compare(*p.lock());
-	}
-	catch (NotFound&) { dirty = true; }
+	cache_.get<tags::ptr>().erase(p);
+}
 
-	if(dirty)
-	{
-		try { Remove(p); } catch (NotFound&) {}
-		cache_.insert(CachedInfo(p.lock()));
-	}
+void Cache::Update(FileInfoPtr p)
+{
+	cache_.get<tags::ptr>().replace(GetIterator<tags::ptr>(p), CachedInfo(p));
 }
 
 

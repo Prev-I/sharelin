@@ -307,29 +307,29 @@ void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
 	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::info));
-	share::FileInfoPtr pinf = pdl->GetFileInfo();
+	share::FileInfo inf = pdl->GetFileInfo().Info();
 	
-	Put("id", pinf->partial);
-	Put("name", pinf->name);
-	Put("path", pinf->path);
-	Put("size", pinf->size);
-	Put("hrsize", ui::HumanReadable(pinf->size));
+	Put("id", inf.partial);
+	Put("name", inf.name);
+	Put("path", inf.path);
+	Put("size", inf.size);
+	Put("hrsize", ui::HumanReadable(inf.size));
 	Put("progress", "n/a");
 	Put("downloaders", "n/a");
 	Put("rate", ui::HumanReadable(pdl->AvrRate()));
-	Put("sha1", pinf->sha1.Empty() ? "n/a" : pinf->sha1.ToString());
-	Put("ttr", pinf->ttr.Empty() ? "n/a" : pinf->ttr.ToString());
-	Put("md5", pinf->md5.Empty() ? "n/a" : pinf->md5.ToString());
-	Put("ed2k", pinf->ed2k.Empty() ? "n/a" : pinf->ed2k.ToString());
-	Put("bp", (pinf->sha1.Empty() || pinf->ttr.Empty()) ? "n/a" : pinf->sha1.ToString() + "." + pinf->ttr.ToString());;
-	Put("tiger_min", pinf->tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(pinf->tigerTree.MinimalRange()));
+	Put("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.ToString());
+	Put("ttr", inf.ttr.Empty() ? "n/a" : inf.ttr.ToString());
+	Put("md5", inf.md5.Empty() ? "n/a" : inf.md5.ToString());
+	Put("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.ToString());
+	Put("bp", (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.ToString() + "." + inf.ttr.ToString());
+	Put("tiger_min", inf.tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.MinimalRange()));
 	
 
 	std::vector<FileRangeEx> ranges;
 	pdl->GetFileMap()->Dump(std::back_inserter(ranges));
 	foreach(FileRangeEx r, ranges)
 	{
-		uint percent = 100 * double(double(r.Length()) / pinf->size);
+		uint percent = 100 * double(double(r.Length()) / inf.size);
 		Put("chunk_size", percent);
 		switch(r.Status())
 		{
@@ -350,15 +350,15 @@ void WebuiControl::CntShowDownload()
 	}
 
 	Put("parts_empty", table[Integrity::EMPTY].first);
-	Put("parts_empty_p", ui::Progress(table[Integrity::EMPTY].second, pinf->size));
+	Put("parts_empty_p", ui::Progress(table[Integrity::EMPTY].second, inf.size));
 	Put("parts_full", table[Integrity::FULL].first);
-	Put("parts_full_p", ui::Progress(table[Integrity::FULL].second, pinf->size));
+	Put("parts_full_p", ui::Progress(table[Integrity::FULL].second, inf.size));
 	Put("parts_valid", table[Integrity::VALID].first);
-	Put("parts_valid_p", ui::Progress(table[Integrity::VALID].second, pinf->size));
+	Put("parts_valid_p", ui::Progress(table[Integrity::VALID].second, inf.size));
 	Put("parts_invalid", table[Integrity::INVALID].first);
-	Put("parts_invalid_p", ui::Progress(table[Integrity::INVALID].second, pinf->size));
+	Put("parts_invalid_p", ui::Progress(table[Integrity::INVALID].second, inf.size));
 	Put("parts_active", table[Integrity::ACTIVE].first);
-	Put("parts_active_p", ui::Progress(table[Integrity::ACTIVE].second, pinf->size));
+	Put("parts_active_p", ui::Progress(table[Integrity::ACTIVE].second, inf.size));
 }
 
 void WebuiControl::CntShowAllDownloads()
@@ -375,16 +375,16 @@ void WebuiControl::CntShowAllDownloads()
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
-		share::FileInfoPtr pinf = p->GetFileInfo();
+		share::FileInfo inf = p->GetFileInfo().Info();
 		Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
 
-		Put("download_name", ui::AdaptString(pinf->name));
-		Put("download_size", ui::HumanReadable(pinf->size));
+		Put("download_name", ui::AdaptString(inf.name));
+		Put("download_size", ui::HumanReadable(inf.size));
 		Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
 		Put("sources", p->CountSources());
 		Put("active_sources", p->CountDownloaders());
 		Put("progress", ui::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));
-		Put("download_id", pinf->partial);
+		Put("download_id", inf.partial);
 		Put("priority", int(p->Priority()));
 		Put("dl_paused", p->Status() == Download::PAUSE);
 

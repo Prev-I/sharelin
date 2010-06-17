@@ -37,6 +37,7 @@ set (SHARELIN_SRC
 		downloaderptr
 		sharecache
 		sharemanager
+		managedinfo
 		queryhashtable
 		asyncfile
 		sharedfile

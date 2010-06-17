@@ -37,6 +37,7 @@ struct Result: public async_task::Result
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
 	FileRange range;
+	std::string path;
 };
 
 class Task: public async_task::Task
@@ -47,6 +48,7 @@ public:
 		path_(path), mask_(m), range_(r), handler_ (h) 
 	{
 		result_.range = r;
+		result_.path = path;
 	}
 protected:
 	void Run();

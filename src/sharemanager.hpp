@@ -30,6 +30,8 @@
 #include "asynctask.hpp"
 #include "sharesync.hpp"
 #include "asynchash.hpp"
+#include "idgen.hpp"
+#include "managedinfo.hpp"
 
 class Application;
 
@@ -44,47 +46,53 @@ public:
 	Manager(Application& app);
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
-	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
-	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
-	FileInfoPtr Add(const FileInfo& info);
-	void Remove(FileInfoPtr p);
+//	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
+//	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
+	ManagedInfo Add(const FileInfo& info);
+	ManagedInfo Add(const std::string& path);
+	void Update(FileInfoPtr);
+	void Recache(FileInfoPtr);
+	void Remove(ID);
 	void Remove(const std::string& path);
 	void Shutdown();
 	void OnTimer(std::time_t now);
 
 	template <typename Tag, typename Key>
-	FileInfoPtr Find(Key key)
+	ManagedInfo Get(Key key)
 	{
-		FileInfoPtr p = cache_.Find<Tag>(key);
-		ptrs_.erase(p);
-		inuse_.insert(p);
-		return p;
+		return ManagedInfo(cache_.Get<Tag>(key), this);
 	}
 
 
 private:
-	typedef std::set <FileInfoPtr> PtrsContainer;
-	typedef std::set <EventsSubscriber*> SubscribersPtrs;
-	typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
+	//typedef std::set <EventsSubscriber*> SubscribersPtrs;
+	//typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
 
 	bool Load();
 	bool Save();
-	void Notify(FileInfoPtr p, int event);
+	//void Notify(FileInfoPtr p, int event);
 	void SyncPaths();
 	void OnPathsSynced(const sync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
+	template <typename T>
+	bool ValidateHashUpdate(const T& h1, const T& h2)
+	{
+		if(h1 != h2)
+		{
+			if(h1.Empty()) return true;
+			else throw NotPermited("Hash is already set");
+		}
+		return false;
+	}
 
 	Application& app_;
 
-	PtrsContainer ptrs_;
-	PtrsContainer inuse_;
-	SubscribersContainer subscribers_;
+	//SubscribersContainer subscribers_;
 	Cache cache_;
-	Time::Period periodWatchPointers_;
-	Time::Period periodSyncShare_;
+	Time::Period periodSync_;
 	async_task::Handle task_;
-	std::time_t timePathsSynced_;
+	Misc::IDGenerator idgen_;
 };
 
 } //namespace share

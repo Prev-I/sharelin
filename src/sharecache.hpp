@@ -41,7 +41,6 @@ using namespace boost::multi_index;
 class Cache
 {
 public:
-	typedef boost::weak_ptr<FileInfo> WeakFileInfoPtr;
 	struct CachedInfo
 	{
 		CachedInfo(FileInfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
@@ -59,36 +58,49 @@ public:
 		Hashes::ED2K ed2k;
 		Hashes::MD5 md5;
 		ID id;
-		WeakFileInfoPtr pInfo;
+		FileInfoPtr pInfo;
 	};
 
 	typedef multi_index_container<
 		CachedInfo, indexed_by<
 			ordered_unique< tag<tags::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
 			ordered_unique< tag<tags::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
-			ordered_unique< tag<tags::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, WeakFileInfoPtr, pInfo)>,
+			ordered_unique< tag<tags::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, FileInfoPtr, pInfo)>,
 			ordered_non_unique< tag<tags::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
 			ordered_non_unique< tag<tags::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
 			ordered_non_unique< tag<tags::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
 			ordered_non_unique< tag<tags::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
 		> 
 	> InfoContainer;
-	void Update(WeakFileInfoPtr);
-	void Remove(WeakFileInfoPtr);
 
-	template <typename Tag, typename Key>
-	FileInfoPtr Find(Key key)
+	typedef InfoContainer::iterator iterator;
+
+	void Add(FileInfoPtr);
+	void Update(FileInfoPtr);
+	void Remove(FileInfoPtr);
+	bool Empty() const { return cache_.empty(); }
+	std::size_t Size() const { return cache_.size(); }
+	iterator begin() const { return cache_.begin(); }
+	iterator end() const { return cache_.end(); }
+
+
+	template <typename tag, typename Key>
+	FileInfoPtr Get(Key key) { return GetIterator<tag>(key)->pInfo; }
+
+	template <typename T>
+	void Dump(T out) const
 	{
-		return 	GetIterator<Tag>(key)->pInfo.lock();
+		for(InfoContainer::iterator i = cache_.begin(); i != cache_.end(); ++i)
+			*out++ = i->pInfo;
 	}
 
 private:
 
-	template <typename Tag, typename Key> 
-	typename InfoContainer::index_iterator<Tag>::type GetIterator(Key key)
+	template <typename tag, typename Key> 
+	typename InfoContainer::index_iterator<tag>::type GetIterator(Key key)
 	{
-		typename InfoContainer::index_iterator<Tag>::type i = cache_.get<Tag>().find(key);
-		if(i != cache_.get<Tag>().end())
+		typename InfoContainer::index_iterator<tag>::type i = cache_.get<tag>().find(key);
+		if(i != cache_.get<tag>().end()) 
 			return i;
 		throw share::NotFound();
 	}

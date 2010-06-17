@@ -170,7 +170,7 @@ void Downloader::TaskComplete()
 	else if(task_ == FETCH_TIGER)
 	{
 		Hashes::TigerTree t;
-		if(t.FromBytes(tigerBuffer_, download_.GetFileInfo()->size))
+		if(t.FromBytes(tigerBuffer_, download_.GetFileInfo().Size()))
 			download_.OnTiger(t);
 		else
 			verb.bas << "Can't compose tiger tree" << verb.flush;

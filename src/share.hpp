@@ -63,6 +63,12 @@ public:
 	AlreadyShared(): std::runtime_error("Object is already shared") {}
 };
 
+class NotPermited: public std::runtime_error
+{
+public:
+	NotPermited(const std::string& msg): std::runtime_error(msg) {}
+};
+
 struct FileInfo
 {
 	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}

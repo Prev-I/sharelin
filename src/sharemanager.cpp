@@ -40,9 +40,7 @@ namespace share {
 
 Manager::Manager(Application& app):
 	app_(app),
-	periodWatchPointers_(Time::Minutes(1)),
-	periodSyncShare_(Time::Minutes(60)),
-	timePathsSynced_(0)
+	periodSync_(Time::Minutes(60))
 {
 }
 
@@ -50,8 +48,8 @@ void Manager::Start()
 {
 	verb.bas << "Starting share manager" << verb.flush;
 	Load();
-	verb.bas << "We have " << ptrs_.size() << " file(s) in share." << verb.flush;
-	if(ptrs_.empty())
+	verb.bas << "We have " << cache_.Size() << " file(s) in share." << verb.flush;
+	if(cache_.Empty())
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
 	SyncPaths();
 }
@@ -63,7 +61,9 @@ void Manager::SyncPaths()
 	foreach(const std::string& path, app_.pSettings->share.folders)
 		t.Scan(path);
 
-	foreach(FileInfoPtr p, ptrs_)
+	std::vector<FileInfoPtr> ptrs;
+	cache_.Dump(std::back_inserter(ptrs));
+	foreach(FileInfoPtr p, ptrs)
 		if(p->partial == 0) t.Validate(p->path);
 
 	app_.pTaskServer->Add(t);
@@ -74,6 +74,7 @@ void Manager::OnPathsSynced(const sync::Result& result)
 	verb.bas << "Shared folders scan results: " << verb.flush;
 	verb.bas << "New: " << result.created.size() << verb.flush;
 	verb.bas << "Removed: " << result.removed.size() << verb.flush;
+	verb.bas << "Total: " << result.found.size() << verb.flush;
 
 	foreach(const std::string& s, result.removed)
 		Remove(s);
@@ -87,6 +88,9 @@ void Manager::OnPathsSynced(const sync::Result& result)
 			Add(info);
 		}
 	}
+	Save();
+
+	HashSomething();
 }
 
 void Manager::HashSomething()
@@ -94,10 +98,15 @@ void Manager::HashSomething()
 	if( task_.Valid() ) return;
 
 	const std::time_t now = std::time(0);
-	foreach(FileInfoPtr p, ptrs_)
+	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
+		FileInfoPtr p = i->pInfo;
+		if(boost::starts_with(p->path, app_.pSettings->general.incomplete))
+			continue;
+
 		if(now - p->hashed > HASH_VALID_TIME)
 		{
+			verb.bas << "Hashing file: " << p->path << verb.flush;
 			FileRange range(0, file_system::FileSize(p->path));
 			task_ = app_.pTaskServer->Add(async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
 			break;
@@ -105,14 +114,25 @@ void Manager::HashSomething()
 	}
 }
 
-void Manager::OnHashed(const async_hash::Result&)
+void Manager::OnHashed(const async_hash::Result& result)
 {
 	task_.Reset();
-	assert(0);
+
+	verb.bas << "File " << result.path << " hashed." << verb.flush;
+	try
+	{
+		FileInfoPtr p = cache_.Get<tags::path>(result.path);
+		p->hashed = std::time(0);
+	}
+	catch (std::exception&) {}
+	HashSomething();
 }
 
 void Manager::OnTimer(std::time_t now)
 {
+	if(!task_.Valid() && periodSync_.Set())
+		SyncPaths();
+	/*
 	if(periodWatchPointers_.Set())
 	{
 		for(PtrsContainer::iterator i = inuse_.begin(); i != inuse_.end();)
@@ -129,49 +149,55 @@ void Manager::OnTimer(std::time_t now)
 			else ++i;
 		}
 	}
+	*/
 }
 
 void Manager::Shutdown()
 {
 	Save();
 }
-
+/*
 void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	subscribers_[pInfo].insert(pSubscriber);
 }
+*/
 
-FileInfoPtr Manager::Add(const FileInfo& info)
+ManagedInfo Manager::Add(const FileInfo& info)
 {
-	FileInfoPtr p;
-	try { Find<tags::path>(info.path); }
-	catch (NotFound& )
-	{
-		p = FileInfoPtr(new FileInfo(info));
-		ptrs_.insert(p);
-		cache_.Update(p);
-		return p;
-	}
-
-	throw AlreadyShared();
-
-	return p; //suppress warning
+	FileInfoPtr p(new FileInfo(info));
+	p->id = idgen_.Get();
+	cache_.Add(p);
+	return ManagedInfo(p, this);
 }
 
-void Manager::Remove(FileInfoPtr p)
+ManagedInfo Manager::Add(const std::string& path)
 {
-	ptrs_.erase(p);
-	cache_.Remove(p);
-	Notify(p, FILE_REMOVED);
-	subscribers_.erase(p);
+	FileInfo inf;
+	inf.path = path;
+	return Add(inf);
+}
+
+void Manager::Remove(ID id)
+{
+	cache_.Remove(cache_.Get<tags::id>(id));
+	//Notify(p, FILE_REMOVED);
+	//subscribers_.erase(p);
 }
 
 void Manager::Remove(const std::string& path)
 {
-	try { Remove(Find<tags::path>(path)); } 
-	catch(...) {}
+	cache_.Remove(cache_.Get<tags::path>(path));
 }
 
+void Manager::Update(FileInfoPtr p)
+{
+}
+
+void Manager::Recache(FileInfoPtr p)
+{
+	cache_.Update(p);
+}
 
 /*FileInfoPtr Manager::FindByPath(const std::string& path)
 {
@@ -187,6 +213,7 @@ void Manager::Remove(const std::string& path)
 }
 */
 
+/*
 void Manager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	SubscribersContainer::iterator i = subscribers_.find(pInfo);
@@ -207,6 +234,7 @@ void Manager::Notify(FileInfoPtr p, int event)
 		std::for_each(ptrs.begin(), ptrs.end(), boost::bind(&EventsSubscriber::OnEvent, _1, event));
 	}
 }
+*/
 
 /*
 FileInfoPtr Manager::GetInfo(ID id)
@@ -265,20 +293,17 @@ bool Manager::Load()
 					p->hashed = lexical_cast<std::time_t>(second);
 				else if(iequals(first, "tigertree"))
 					strTiger = second;
+				else 
+					verb.bas << "Unknown field: " << first << verb.flush;
 			}
-			catch(HashConversionError&)
+			catch(std::exception& err)
 			{
-				verb.adv << "share.dat:" << lineNum << " Bad hash value: " << line << verb.flush;
-			}
-			catch(bad_lexical_cast&)
-			{
-				verb.adv << "share.dat:" << lineNum << " Bad value: " << line << verb.flush;
+				verb.bas << "share.dat: " << lineNum << ": " << err.what() << verb.flush;
 			}
 		}
 
-		if(p->path.empty() || p->sha1.Empty() && p->ttr.Empty() && p->md5.Empty() && p->ed2k.Empty())
-			continue;
-		
+		if(p->path.empty()) continue;
+
 		if(p->size > 0 && !strTiger.empty())
 		{
 			std::vector<char> v;
@@ -286,9 +311,11 @@ bool Manager::Load()
 			p->tigerTree.FromBytes(v, p->size);
 		}
 
-		ptrs_.insert(p);
+		p->id = idgen_.Get();
+		cache_.Add(p);
 	}
 	f.close();
+
 	return true;
 }
 
@@ -296,12 +323,15 @@ bool Manager::Save()
 {
 	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
 
+	std::vector<FileInfoPtr> ptrs;
+	cache_.Dump(std::back_inserter(ptrs));
+
 	std::ofstream f(fname.c_str());
 	if(!f) return false;
 
-	for(PtrsContainer::iterator i = ptrs_.begin(); i != ptrs_.end(); ++i)
+	for(uint i = 0; i < ptrs.size(); ++i)
 	{
-		FileInfoPtr p = *i;
+		FileInfoPtr p = ptrs[i];
 		f << "[file]" << std::endl;
 		f << "path: " << p->path << std::endl;
 		f << "name: " << p->name << std::endl;
@@ -323,6 +353,5 @@ bool Manager::Save()
 	f.close();
 	return true;
 }
-
 
 } //namespace share
