@@ -40,7 +40,8 @@ namespace share {
 
 Manager::Manager(Application& app):
 	app_(app),
-	periodSync_(Time::Minutes(60))
+	periodSync_(Time::Minutes(60)),
+	qhtTime_(0)
 {
 }
 
@@ -51,11 +52,12 @@ void Manager::Start()
 	verb.bas << "We have " << cache_.Size() << " file(s) in share." << verb.flush;
 	if(cache_.Empty())
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
-	SyncPaths();
+	Sync();
 }
 
-void Manager::SyncPaths()
+void Manager::Sync()
 {
+	hashTable_.Reset();
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, app_.pSettings->share.folders)
@@ -122,16 +124,35 @@ void Manager::OnHashed(const async_hash::Result& result)
 	try
 	{
 		FileInfoPtr p = cache_.Get<tags::path>(result.path);
+
+		p->sha1 = result.sha1;
+		p->ttr = result.ttr;
+		p->ed2k = result.ed2k;
+		p->md5 = result.md5;
 		p->hashed = std::time(0);
+
+		cache_.Update(p);
+		UpdateQHT(p);
+
 	}
 	catch (std::exception&) {}
 	HashSomething();
 }
 
+void Manager::UpdateQHT(FileInfoPtr p)
+{
+	hashTable_.AddExact("urn:sha1:" + p->sha1.ToString()); 
+	hashTable_.AddExact("urn:ttr:" + p->ttr.ToString()); 
+	hashTable_.AddExact("urn:tree:tiger/:" + p->ttr.ToString()); 
+	hashTable_.AddExact("urn:ed2k:" + p->ed2k.ToString()); 
+	hashTable_.AddExact("urn:md5:" + p->md5.ToString()); 
+	qhtTime_ = std::time(0);
+}
+
 void Manager::OnTimer(std::time_t now)
 {
 	if(!task_.Valid() && periodSync_.Set())
-		SyncPaths();
+		Sync();
 	/*
 	if(periodWatchPointers_.Set())
 	{
@@ -313,6 +334,7 @@ bool Manager::Load()
 
 		p->id = idgen_.Get();
 		cache_.Add(p);
+	//	UpdateQHT(p);
 	}
 	f.close();
 

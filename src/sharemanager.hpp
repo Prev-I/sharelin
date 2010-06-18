@@ -32,6 +32,7 @@
 #include "asynchash.hpp"
 #include "idgen.hpp"
 #include "managedinfo.hpp"
+#include "queryhashtable.hpp"
 
 class Application;
 
@@ -56,6 +57,7 @@ public:
 	void Remove(const std::string& path);
 	void Shutdown();
 	void OnTimer(std::time_t now);
+	std::time_t QhtTime() const { return qhtTime_; }
 
 	template <typename Tag, typename Key>
 	ManagedInfo Get(Key key)
@@ -71,10 +73,12 @@ private:
 	bool Load();
 	bool Save();
 	//void Notify(FileInfoPtr p, int event);
-	void SyncPaths();
+	void Sync();
 	void OnPathsSynced(const sync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
+	void UpdateQHT(FileInfoPtr);
+
 	template <typename T>
 	bool ValidateHashUpdate(const T& h1, const T& h2)
 	{
@@ -93,6 +97,8 @@ private:
 	Time::Period periodSync_;
 	async_task::Handle task_;
 	Misc::IDGenerator idgen_;
+	QueryHashTable hashTable_;
+	std::time_t qhtTime_;
 };
 
 } //namespace share

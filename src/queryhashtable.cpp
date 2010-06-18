@@ -27,7 +27,7 @@ http://shareaza.sourceforge.com
 sav.
 **************************************************************/
 
-namespace Share {
+namespace share {
 
 int QueryHashTable::HashBits() const
 {
@@ -142,4 +142,4 @@ void QueryHashTable::AddString(const std::string& s)
 	}
 }
 
-} //namespace Share
+} //namespace share
