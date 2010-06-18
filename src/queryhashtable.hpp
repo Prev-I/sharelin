@@ -39,9 +39,9 @@ public:
 	void AddWord(const std::string& wrd);
 	void AddExact(const std::string& s);
 	void AddString(const std::string& s);
-	int HashBits() const ;
-	const char* GetHashPtr() const;
-	int Size() const;
+	uint HashBits() const ;
+	const char* Bytes() const;
+	uint Size() const;
 	uint32 SizeInBits() const;
 //	void DirtyWorkaround();
 

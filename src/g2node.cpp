@@ -31,6 +31,9 @@
 #include "application.hpp"
 #include "hubcache.hpp"
 #include <boost/bind.hpp>
+#include "sharemanager.hpp"
+#include "queryhashtable.hpp"
+#include "zlib.hpp"
 
 G2Node::G2Node(Application& app, ip::Endpoint e):
 	app_(app),
@@ -38,7 +41,9 @@ G2Node::G2Node(Application& app, ip::Endpoint e):
 	g2mode_(false),
 	response_(BUFFER_SIZE),
 	lniTime_(0),
-	periodLNI_(Time::Minutes(1))
+	periodLNI_(Time::Minutes(1)),
+	periodQHT_(Time::Minutes(5)),
+	qhtTime_(0)
 {
 	myInfo_.endpoint = e;
 	verb.dev << "Connecting to " << e.ToString() << verb.flush;
@@ -191,6 +196,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		lniTime_ = std::time(0);
 		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
 		app_.pNet->OnHub(myInfo_.endpoint);
+		UpdateQHT();
 		ReadPacket();
 	}
 	else if(err != ba::error::operation_aborted) 
@@ -358,6 +364,79 @@ void G2Node::UpdateLNI()
 	Send(lni);
 }
 
+void G2Node::ResetQHT()
+{
+	const share::QueryHashTable& qht = app_.pShareMan->Qht();
+
+	g2::Packet pk;
+	g2::Writer w(pk);
+
+	w.Begin(g2::QHT);
+	w.Pod(char(0));
+	w.Pod(qht.SizeInBits());
+	w.Pod(char(1));
+	w.Close(g2::QHT);
+	Send(pk);
+}
+
+void G2Node::SendQHT()
+{
+	const share::QueryHashTable& qht = app_.pShareMan->Qht();
+	const uint packetSize = 1024;
+	std::vector<char> inverted( qht.Size() );
+	for(uint i = 0; i < qht.Size(); ++i)
+		inverted.at(i) = 0XFF - *(qht.Bytes() + i);
+
+	std::vector<char> compressed( ZLib::CompressBound( qht.Size() ) );
+	uint compressedSize;
+	try { compressedSize = ZLib::Compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
+	catch (std::exception& err)
+	{
+		verb.bas << "QHT compression error: " << err.what() << verb.flush;
+		return;
+	}
+
+	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
+
+	assert(compressedSize / packetSize + 1 < 256);
+
+	uint offset = 0;
+
+	for( uint8 i = 0; i < total; ++i)
+	{
+		g2::Packet pk;
+		g2::Writer w(pk);
+
+		w.Begin(g2::QHT);
+		w.Pod(char(1)); //command
+		w.Pod(char(i + 1)); //fragment number
+		w.Pod(char(total));
+		w.Pod(char(1)); //compressed
+		w.Pod(char(1)); //g2
+
+		const uint len = std::min(packetSize, compressedSize - offset);
+		w.Write( &compressed[offset], len );
+		offset += len;
+
+		w.Close(g2::QHT);
+		Send(pk);
+	}
+	std::cout << "QHT SENT" << std::endl;
+}
+
+void G2Node::UpdateQHT()
+{
+	std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
+	std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
+	if(qhtTime_ == app_.pShareMan->QhtTime()) return;
+	qhtTime_ = std::time(0);
+
+	ResetQHT();
+	SendQHT();
+
+}
+
+
 void G2Node::OnTimer()
 {
 	if(g2mode_)
@@ -369,6 +448,8 @@ void G2Node::OnTimer()
 		}
 		else if(periodLNI_.Set())
 			UpdateLNI();
+		else if(periodQHT_.Set())
+			UpdateQHT();
 	}
 	else if(Time::Since(startTime_) > CONNECT_EXPIRE)
 		DetachMe();

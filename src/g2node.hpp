@@ -59,6 +59,9 @@ private:
 	void ExtractHubs(const std::string& strHubs);
 	void OnPacketSent(const bs::error_code& err);
 	void SendPackets();
+	void UpdateQHT();
+	void ResetQHT();
+	void SendQHT();
 
 	enum {BUFFER_SIZE = 100 * 1024};
 	enum {LNI_EXPIRE = 120};
@@ -79,6 +82,8 @@ private:
 	std::queue<g2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;
 	StatusType status_;
+	Time::Period periodQHT_;
+	std::time_t qhtTime_;
 };
 
 #endif //G2NODE_HPP

@@ -57,7 +57,7 @@ void Manager::Start()
 
 void Manager::Sync()
 {
-	hashTable_.Reset();
+	qht_.Reset();
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, app_.pSettings->share.folders)
@@ -141,11 +141,11 @@ void Manager::OnHashed(const async_hash::Result& result)
 
 void Manager::UpdateQHT(FileInfoPtr p)
 {
-	hashTable_.AddExact("urn:sha1:" + p->sha1.ToString()); 
-	hashTable_.AddExact("urn:ttr:" + p->ttr.ToString()); 
-	hashTable_.AddExact("urn:tree:tiger/:" + p->ttr.ToString()); 
-	hashTable_.AddExact("urn:ed2k:" + p->ed2k.ToString()); 
-	hashTable_.AddExact("urn:md5:" + p->md5.ToString()); 
+	qht_.AddExact("urn:sha1:" + p->sha1.ToString()); 
+	qht_.AddExact("urn:ttr:" + p->ttr.ToString()); 
+	qht_.AddExact("urn:tree:tiger/:" + p->ttr.ToString()); 
+	qht_.AddExact("urn:ed2k:" + p->ed2k.ToString()); 
+	qht_.AddExact("urn:md5:" + p->md5.ToString()); 
 	qhtTime_ = std::time(0);
 }
 
@@ -334,7 +334,7 @@ bool Manager::Load()
 
 		p->id = idgen_.Get();
 		cache_.Add(p);
-	//	UpdateQHT(p);
+		UpdateQHT(p);
 	}
 	f.close();
 

@@ -58,6 +58,7 @@ public:
 	void Shutdown();
 	void OnTimer(std::time_t now);
 	std::time_t QhtTime() const { return qhtTime_; }
+	const QueryHashTable& Qht() const { return qht_; }
 
 	template <typename Tag, typename Key>
 	ManagedInfo Get(Key key)
@@ -97,7 +98,7 @@ private:
 	Time::Period periodSync_;
 	async_task::Handle task_;
 	Misc::IDGenerator idgen_;
-	QueryHashTable hashTable_;
+	QueryHashTable qht_;
 	std::time_t qhtTime_;
 };
 

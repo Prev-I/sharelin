@@ -29,12 +29,12 @@ sav.
 
 namespace share {
 
-int QueryHashTable::HashBits() const
+uint QueryHashTable::HashBits() const
 {
 	return hash_bits;
 }
 
-const char* QueryHashTable::GetHashPtr() const
+const char* QueryHashTable::Bytes() const
 {
 	return p_hashtable;
 }
@@ -48,7 +48,7 @@ QueryHashTable::QueryHashTable()
 	Reset();
 }
 
-int QueryHashTable::Size() const
+uint QueryHashTable::Size() const
 {
 	assert(SizeInBits() / 8 <= table_size);
 	return SizeInBits() / 8;
