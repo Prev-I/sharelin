@@ -85,7 +85,7 @@ public:
 
 
 	template <typename tag, typename Key>
-	FileInfoPtr Get(Key key) { return GetIterator<tag>(key)->pInfo; }
+	FileInfoPtr Get(Key key) const { return GetIterator<tag>(key)->pInfo; }
 
 	template <typename T>
 	void Dump(T out) const
@@ -97,7 +97,7 @@ public:
 private:
 
 	template <typename tag, typename Key> 
-	typename InfoContainer::index_iterator<tag>::type GetIterator(Key key)
+	typename InfoContainer::index_iterator<tag>::type GetIterator(Key key) const
 	{
 		typename InfoContainer::index_iterator<tag>::type i = cache_.get<tag>().find(key);
 		if(i != cache_.get<tag>().end()) 

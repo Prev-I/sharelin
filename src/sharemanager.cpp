@@ -55,9 +55,37 @@ void Manager::Start()
 	Sync();
 }
 
+ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
+{
+	if( !sha1.Empty() )
+	{
+		try { return Get<tags::sha1>(sha1); } 
+		catch(NotFound&) {}
+	}
+
+	if( !ttr.Empty() )
+	{
+		try { return Get<tags::ttr>(ttr); } 
+		catch(NotFound&) {}
+	}
+	
+	if( !ed2k.Empty() )
+	{
+		try { return Get<tags::ed2k>(ed2k); } 
+		catch(NotFound&) {}
+	}
+
+	if( !md5.Empty() )
+	{
+		try { return Get<tags::md5>(md5); } 
+		catch(NotFound&) {}
+	}
+
+	throw NotFound();
+}
+
 void Manager::Sync()
 {
-	qht_.Reset();
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, app_.pSettings->share.folders)
@@ -100,6 +128,7 @@ void Manager::HashSomething()
 	if( task_.Valid() ) return;
 
 	const std::time_t now = std::time(0);
+	bool found = false;
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
 		FileInfoPtr p = i->pInfo;
@@ -108,11 +137,19 @@ void Manager::HashSomething()
 
 		if(now - p->hashed > HASH_VALID_TIME)
 		{
+			found = true;
 			verb.bas << "Hashing file: " << p->path << verb.flush;
 			FileRange range(0, file_system::FileSize(p->path));
 			task_ = app_.pTaskServer->Add(async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
 			break;
 		}
+	}
+
+	if(!found)
+	{
+		qht_.Reset();
+		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
+			UpdateQHT(i->pInfo);
 	}
 }
 
@@ -130,6 +167,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->ed2k = result.ed2k;
 		p->md5 = result.md5;
 		p->hashed = std::time(0);
+		p->size = result.range.Length();
 
 		cache_.Update(p);
 		UpdateQHT(p);

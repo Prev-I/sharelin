@@ -58,7 +58,6 @@ public:
 	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const g2::Packet& packet);
 	ip::Endpoint RandomHub() const;
-	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Detach(Gatekeeper::Ptr);
@@ -87,6 +86,8 @@ private:
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<g2::PacketType, HandlersContainer> Handlers;
 
+	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacketQ2(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();
 

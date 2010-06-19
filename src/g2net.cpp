@@ -29,6 +29,16 @@
 #include <iostream>
 #include "application.hpp"
 #include "hubcache.hpp"
+#include "sharemanager.hpp"
+
+void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
+{
+	w.Begin( g2::URN );
+	w.Write( prefix );
+	w.Write( char(0) );
+	w.Write( p, size );
+	w.Close( g2::URN );
+}
 
 G2Net::G2Net(Application& app):
 	app_(app),
@@ -141,9 +151,9 @@ void G2Net::Dispatch(const g2::Packet& packet)
 
 void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	//std::cout << "GOT " << (proto == ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(packet.type) << std::endl;
-	DefaultPacketHandler(packet, ep, proto);
 	g2::Reader r(packet);
+	std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
+	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(r.Type());
 	if(i != handlers_.end())
 		std::for_each(i->second.begin(), i->second.end(), 
@@ -169,8 +179,128 @@ void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::
 		{
 			//if(proto == IP::Protocol::UDP)
 			//assert(!"qka");
+			break;
+		}
+		case g2::Q2:
+		{
+			OnPacketQ2(packet, ep, proto);
+			break;
+		}
+
+	}
+}
+
+void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+{
+	std::cout << "QOT Q2!!!" << std::endl;
+	
+	SearchCriteria criteria;
+	ip::Endpoint returnEndpoint;
+	GUID guid;
+
+	g2::Reader r(packet);
+	bool searchUrn = false;
+
+	while( r.Next() )
+	{
+		switch ( r.Type() )
+		{
+			case g2::UDP: returnEndpoint = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
+			case g2::URN:
+			{
+				searchUrn = true;
+				ExtractUrn(r, criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
+				break;
+			}
 		}
 	}
+
+	r.Read(guid.Bytes(), 16);
+
+	std::vector< share::ManagedInfo > results;
+	if( searchUrn )
+	{
+		try { results.push_back( app_.pShareMan->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); }
+		catch (share::NotFound&) {}
+		std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
+	}
+
+	if( results.empty() ) return;
+	
+	g2::Packet qh;
+	g2::Writer w(qh);
+
+	w.Begin( g2::QH2 );
+		w.Begin( g2::NA );
+			w.Pod( selfInfo_.endpoint.address.value );
+			w.Pod( selfInfo_.endpoint.port );
+		w.Close( g2::NA );
+
+		w.Begin( g2::GU );
+			w.Write( selfInfo_.guid.Bytes(), 16 );
+		w.Close( g2::GU );
+
+		w.Begin( g2::UPRO );
+			w.Begin( g2::NICK );
+				w.Write( app_.pSettings->general.userName );
+			w.Close( g2::NICK );
+		w.Close( g2::UPRO );	
+
+		for(uint i = 0; i < results.size(); ++i)
+		{
+			const share::ManagedInfo& inf = results[i];
+
+			w.Begin(g2::H);
+			if( !inf.Sha1().Emtpy() && !inf.Ttr().Empty() )
+			{
+				Hashes::BP bp( inf.Sha1(), inf.Ttr() );
+				AddUrn( "bp", bp.Bytes(), Hashes::BP::Size() );
+			}
+			else if( !inf.Sha1().Empty() )
+				AddUrn( "sha1", inf.Sha1().Bytes(), Hashes::SHA1::Size() );
+			else if( !inf.Ttr().Empty() )
+				AddUrn( "ttr", inf.Ttr().Bytes(), Hashes::TTR::Size() );
+
+			if( !inf.Ed2k().Empty() )
+				AddUrn( "ed2k", inf.Ed2k().Bytes(), Hashes::ED2K::Size() );
+			if( !inf.Md5().Empty() )
+				AddUrn( "md5", inf.Md5().Bytes(), Hashes::MD5::Size() );
+
+			w.Begin( g2::URL );
+			w.Close( g2::URL );
+
+			w.Begin( g2::SZ );
+				w.Pod( inf.Size() );
+			w.Close( g2::SZ );
+
+			w.Begin( g2::DN );
+				w.Write( inf.Name() );
+			w.End( g2::DN );
+		}
+				
+		w.Pod( char(0) );
+		w.Write( guid.Bytes(), 16 );
+	w.Close( g2::QH2 );
+/*
+			case G2_PACKET_DN: dname = i->ReadString(); break;
+			case G2_PACKET_SZR: {
+				const int len = i->PayloadSize() == 8 ? 4 : 8;
+				i->Read((byte*)&size_min, len);
+				i->Read((byte*)&size_max, len, len);
+			}
+		//TODO only if we have it
+		child_h->AddPacket(G2_PACKET_URL);
+		
+		child = child_h->AddPacket(G2_PACKET_SZ);
+		child->Write64(hit.size);
+		
+		child = child_h->AddPacket(G2_PACKET_DN);
+		child->WriteString(RelativeName(hit.name));
+	}
+	if(return_address.Empty()) p_sender->Send(qh);
+	else net_manager.UdpSend(qh, return_address);
+}
+*/
 }
 
 void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)

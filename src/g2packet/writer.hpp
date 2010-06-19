@@ -21,6 +21,7 @@
 
 #include <stack>
 #include "packet.hpp"
+#include <string>
 
 namespace g2 {
 
@@ -45,6 +46,7 @@ public:
 	void Begin(PacketType type);
 	void Close(PacketType type);
 	void Write(const char* buffer, uint length);
+	void Write(const std::string&);
 
 	template <typename T>
 	void Pod(const T& val)

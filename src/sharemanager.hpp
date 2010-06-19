@@ -66,6 +66,8 @@ public:
 		return ManagedInfo(cache_.Get<Tag>(key), this);
 	}
 
+	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
+
 
 private:
 	//typedef std::set <EventsSubscriber*> SubscribersPtrs;
@@ -99,6 +101,7 @@ private:
 	async_task::Handle task_;
 	Misc::IDGenerator idgen_;
 	QueryHashTable qht_;
+	QueryHashTable activeQht_;
 	std::time_t qhtTime_;
 };
 

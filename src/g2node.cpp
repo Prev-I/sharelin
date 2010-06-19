@@ -102,6 +102,8 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	g2::Packet& pk = dispatchQueue_.front();
+	g2::Reader r(pk);
+	std::cout << "Sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
@@ -384,8 +386,14 @@ void G2Node::SendQHT()
 	const share::QueryHashTable& qht = app_.pShareMan->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
+	uint count = 0;
 	for(uint i = 0; i < qht.Size(); ++i)
-		inverted.at(i) = 0XFF - *(qht.Bytes() + i);
+	{
+		if(*(qht.Bytes() + i))
+			++count;
+		inverted.at(i) = 0xFF - *(qht.Bytes() + i);
+	}
+	std::cout << count << "/" << qht.Size() << std::endl;
 
 	std::vector<char> compressed( ZLib::CompressBound( qht.Size() ) );
 	uint compressedSize;
@@ -395,6 +403,7 @@ void G2Node::SendQHT()
 		verb.bas << "QHT compression error: " << err.what() << verb.flush;
 		return;
 	}
+	std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
 
 	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
 

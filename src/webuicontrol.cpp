@@ -121,7 +121,7 @@ void WebuiControl::CntSearchResults()
 	pSearcher->DumpResults(std::back_inserter(results));
 
 	SearchCriteria criteria = pSearcher->GetCriteria();
-	Put("endless", criteria.endless);
+	//Put("endless", criteria.endless);
 	Put("dn", criteria.dn);
 	Put("id", id);
 
