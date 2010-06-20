@@ -1,0 +1,66 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#include "uploadmanager.hpp"
+#include "application.hpp"
+#include "foreach.hpp"
+#include "settings.hpp"
+
+UploadManager::UploadManager( Application& app ):
+	app_(app)
+{
+}
+
+void UploadManager::OnTimer( std::time_t now )
+{
+	std::vector< Uploader::Ptr > v = uploaders_;
+	foreach( Uploader::Ptr p, v )
+		p->OnTimer( now );
+}
+
+void UploadManager::Detach( Uploader::Ptr p )
+{
+	for( uint i = 0; i < uploaders_.size(); ++i )
+		if( uploaders_[i] == p )
+		{
+			uploaders_.erase( uploaders_.begin() + i );
+			break;
+		}
+}
+
+void UploadManager::Accept( TcpSocketPtr pSock, ip::Endpoint addr )
+{
+	uint count = 0;
+	foreach( Uploader::Ptr p, uploaders_ )
+		if( addr == p->GetEndpoint() ) ++count;
+
+	if( count >= app_.pSettings->net.uploadsPerHost ) return;
+	if( IndexToQueue( uploaders_.size() ) > app_.pSettings->net.queueSize ) return;
+
+	Uploader::Ptr p( new Uploader( app_, pSock, addr ) );
+	uploaders_.push_back( p );
+	p->SetQueuePos( IndexToQueue( uploaders_.size() - 1 ) ); 
+}
+
+uint UploadManager::IndexToQueue( uint index ) const
+{
+	const uint max = app_.pSettings->net.maxUploads;
+
+	return index >= max ? index - max + 1 : 0;
+}
+

@@ -31,6 +31,8 @@ class WebUIServer;
 class FileManager;
 class Settings;
 class HubCache;
+class UploadManager;
+
 namespace async_task { class Server; }
 namespace share { class Manager; }
 class TrafManager;
@@ -49,6 +51,7 @@ public:
 	boost::scoped_ptr <Settings> pSettings;
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadMan;
+	boost::scoped_ptr <UploadManager> pUploadMan;
 	boost::scoped_ptr <G2Search> pSearch;
 	boost::scoped_ptr <WebUIServer> pWebUI;
 	boost::scoped_ptr <FileManager> pFileMan;

@@ -33,6 +33,7 @@
 #include <boost/bind.hpp>
 #include "hubcache.hpp"
 #include "asynctaskserver.hpp"
+#include "uploadmanager.hpp"
 
 void PrepareFolder(const std::string& path);
 
@@ -41,6 +42,7 @@ Application::Application(ba::io_service& ioref):
 	pSettings(new Settings),
 	pNet(new G2Net(*this)),
 	pDownloadMan(new DownloadManager(*this)),
+	pUploadMan(new UploadManager(*this)),
 	pSearch(new G2Search(*this)),
 	pWebUI(new WebUIServer(*this)),
 	pFileMan(new FileManager),
@@ -89,6 +91,8 @@ void Application::OnTimer(std::time_t now)
 	pDownloadMan->OnTimer();
 	trafDownload.OnTimer(now);
 	trafUpload.OnTimer(now);
+	pShareMan->OnTimer( now );
+	pUploadMan->OnTimer( now );
 }
 
 void Application::Shutdown()

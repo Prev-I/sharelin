@@ -35,7 +35,7 @@ void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
 	w.Begin( g2::URN );
 	w.Write( prefix );
-	w.Write( char(0) );
+	w.Pod( char(0) );
 	w.Write( p, size );
 	w.Close( g2::URN );
 }
@@ -152,7 +152,7 @@ void G2Net::Dispatch(const g2::Packet& packet)
 void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	g2::Reader r(packet);
-	std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
+	//std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(r.Type());
 	if(i != handlers_.end())
@@ -192,7 +192,7 @@ void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::
 
 void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	std::cout << "QOT Q2!!!" << std::endl;
+//	std::cout << "QOT Q2!!!" << std::endl;
 	
 	SearchCriteria criteria;
 	ip::Endpoint returnEndpoint;
@@ -220,9 +220,13 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 	std::vector< share::ManagedInfo > results;
 	if( searchUrn )
 	{
-		try { results.push_back( app_.pShareMan->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); }
+		std::cout << "." << std::flush;
+		try 
+		{ 
+			results.push_back( app_.pShareMan->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
+			std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
+		}
 		catch (share::NotFound&) {}
-		std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
 	}
 
 	if( results.empty() ) return;
@@ -234,6 +238,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		w.Begin( g2::NA );
 			w.Pod( selfInfo_.endpoint.address.value );
 			w.Pod( selfInfo_.endpoint.port );
+			std::cout << selfInfo_.endpoint << std::endl;
 		w.Close( g2::NA );
 
 		w.Begin( g2::GU );
@@ -250,21 +255,21 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		{
 			const share::ManagedInfo& inf = results[i];
 
-			w.Begin(g2::H);
-			if( !inf.Sha1().Emtpy() && !inf.Ttr().Empty() )
+			w.Begin( g2::H );
+			if( !inf.Sha1().Empty() && !inf.Ttr().Empty() )
 			{
 				Hashes::BP bp( inf.Sha1(), inf.Ttr() );
-				AddUrn( "bp", bp.Bytes(), Hashes::BP::Size() );
+				AddUrn( w, "bp", bp.Bytes(), Hashes::BP::Size() );
 			}
 			else if( !inf.Sha1().Empty() )
-				AddUrn( "sha1", inf.Sha1().Bytes(), Hashes::SHA1::Size() );
+				AddUrn( w, "sha1", inf.Sha1().Bytes(), Hashes::SHA1::Size() );
 			else if( !inf.Ttr().Empty() )
-				AddUrn( "ttr", inf.Ttr().Bytes(), Hashes::TTR::Size() );
+				AddUrn( w, "ttr", inf.Ttr().Bytes(), Hashes::TTR::Size() );
 
 			if( !inf.Ed2k().Empty() )
-				AddUrn( "ed2k", inf.Ed2k().Bytes(), Hashes::ED2K::Size() );
+				AddUrn( w, "ed2k", inf.Ed2k().Bytes(), Hashes::ED2K::Size() );
 			if( !inf.Md5().Empty() )
-				AddUrn( "md5", inf.Md5().Bytes(), Hashes::MD5::Size() );
+				AddUrn( w, "md5", inf.Md5().Bytes(), Hashes::MD5::Size() );
 
 			w.Begin( g2::URL );
 			w.Close( g2::URL );
@@ -275,12 +280,18 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 			w.Begin( g2::DN );
 				w.Write( inf.Name() );
-			w.End( g2::DN );
+			w.Close( g2::DN );
+
+			w.Close( g2::H );
 		}
 				
 		w.Pod( char(0) );
 		w.Write( guid.Bytes(), 16 );
 	w.Close( g2::QH2 );
+
+	std::cout << "SENT RESULTS: " << results.size() << std::endl;
+	if( returnEndpoint.Empty() ) Send( qh, ep, ip::protocol::TCP );
+	else Send( qh, returnEndpoint, ip::protocol::UDP );
 /*
 			case G2_PACKET_DN: dname = i->ReadString(); break;
 			case G2_PACKET_SZR: {
@@ -308,7 +319,9 @@ void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::
 	if(proto == ip::protocol::UDP)
 		pTransceiver_->Send(packet, endpoint);
 	else if(hubs_.find(endpoint) != hubs_.end())
+	{
 		hubs_[endpoint]->Send(packet);
+	}
 }
 
 void G2Net::ConnectMoreHubs()
@@ -325,13 +338,19 @@ void G2Net::ConnectMoreHubs()
 			boost::bind(&HubInfo::endpoint, _1), 
 			app_.pSettings->net.maxHubs * amplifier);
 
+	endpoints.clear();
+	ip::Endpoint test;
+	test.FromString("192.168.1.4:6346");
+	endpoints.push_back(test);
+		
+
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
 		const ip::Endpoint ep = endpoints[i];
 		if(hubs_.find(ep) == hubs_.end() && 
 				connectors_.find(ep) == connectors_.end())
 		{
-			verb.adv << "Connecting to node " << ep.ToString() << verb.flush;
+			verb.bas << "Connecting to node " << ep.ToString() << verb.flush;
 			connectors_[ep] = G2NodePtr(new G2Node(app_, ep));
 			--needConnectors;
 		}

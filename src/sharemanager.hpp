@@ -103,6 +103,7 @@ private:
 	QueryHashTable qht_;
 	QueryHashTable activeQht_;
 	std::time_t qhtTime_;
+	Time::Period periodSave_;
 };
 
 } //namespace share

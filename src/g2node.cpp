@@ -103,7 +103,7 @@ void G2Node::SendPackets()
 	assert(packetBuf_.empty());
 	g2::Packet& pk = dispatchQueue_.front();
 	g2::Reader r(pk);
-	std::cout << "Sending " << StaticName::ToString(r.Type()) << std::endl;
+//	std::cout << "Sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
 	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
@@ -163,9 +163,17 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				r << "\r\n";
 				ba::async_write(socket_, request_, boost::bind(&G2Node::OnG2Connected, this, ba::placeholders::error));
 			}
-			else DetachMe();
+			else 
+			{
+				Close();
+				DetachMe();
+			}
 		}
-		else DetachMe();
+		else 
+		{
+			Close();
+			DetachMe();
+		}
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
@@ -393,7 +401,7 @@ void G2Node::SendQHT()
 			++count;
 		inverted.at(i) = 0xFF - *(qht.Bytes() + i);
 	}
-	std::cout << count << "/" << qht.Size() << std::endl;
+	//std::cout << count << "/" << qht.Size() << std::endl;
 
 	std::vector<char> compressed( ZLib::CompressBound( qht.Size() ) );
 	uint compressedSize;
@@ -403,7 +411,7 @@ void G2Node::SendQHT()
 		verb.bas << "QHT compression error: " << err.what() << verb.flush;
 		return;
 	}
-	std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
+	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
 
 	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
 
@@ -430,13 +438,12 @@ void G2Node::SendQHT()
 		w.Close(g2::QHT);
 		Send(pk);
 	}
-	std::cout << "QHT SENT" << std::endl;
 }
 
 void G2Node::UpdateQHT()
 {
-	std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
-	std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
+	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
+	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
 	if(qhtTime_ == app_.pShareMan->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
@@ -453,6 +460,7 @@ void G2Node::OnTimer()
 		if(Time::Since(lniTime_) > LNI_EXPIRE)
 		{
 	       		verb.adv << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << verb.flush;
+			Close();
 	       		DetachMe();
 		}
 		else if(periodLNI_.Set())
@@ -461,7 +469,10 @@ void G2Node::OnTimer()
 			UpdateQHT();
 	}
 	else if(Time::Since(startTime_) > CONNECT_EXPIRE)
+	{
+		Close();
 		DetachMe();
+	}
 }
 
 NodeInfo G2Node::Info()
@@ -478,9 +489,10 @@ void G2Node::Close()
 	
 void G2Node::DetachMe()
 {
+	//boost::shared_ptr< G2Node > me = shared_from_this();
 	g2mode_ = false;
 	status_ = CLOSE;
-	socket_.close();
+	//socket_.close();
 	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
 	app_.pNet->Detach(myInfo_.endpoint);
 }

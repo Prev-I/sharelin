@@ -46,8 +46,10 @@ set (SHARELIN_SRC
 		structures
 		uicommons
 		downloadmanager
+		uploadmanager
 		download
 		downloader
+		uploader
 		discovery
 		g2net
 		g2node

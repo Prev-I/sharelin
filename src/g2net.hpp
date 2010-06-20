@@ -82,7 +82,7 @@ public:
 	~G2Net();
 
 private:
-	typedef std::map<ip::Endpoint, G2NodePtr> AddressedNodes;
+	typedef std::map< ip::Endpoint, G2NodePtr > AddressedNodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<g2::PacketType, HandlersContainer> Handlers;
 

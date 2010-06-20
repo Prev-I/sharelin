@@ -224,7 +224,7 @@ void G2Search::DoGatherKeys()
 	}
 	else
 	{
-		std::cout << "FIREWALLED SEARCH not supported" << std::endl;
+	//	std::cout << "FIREWALLED SEARCH not supported" << std::endl;
 		return;
 		/*returnEndpoint = net_.RandomHub(); //throws Error
 		G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);

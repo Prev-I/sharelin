@@ -41,7 +41,8 @@ namespace share {
 Manager::Manager(Application& app):
 	app_(app),
 	periodSync_(Time::Minutes(60)),
-	qhtTime_(0)
+	qhtTime_(0),
+	periodSave_(Time::Minutes(10))
 {
 }
 
@@ -191,6 +192,9 @@ void Manager::OnTimer(std::time_t now)
 {
 	if(!task_.Valid() && periodSync_.Set())
 		Sync();
+
+	if( periodSave_.Set() )
+		Save();
 	/*
 	if(periodWatchPointers_.Set())
 	{
