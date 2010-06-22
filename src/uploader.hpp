@@ -29,6 +29,7 @@
 #include "filemap.hpp"
 #include "sharedfile.hpp"
 #include <vector>
+#include "managedinfo.hpp"
 
 class Application;
 
@@ -36,6 +37,7 @@ class Uploader: public boost::enable_shared_from_this< Uploader >
 {
 public:
 	typedef boost::shared_ptr< Uploader > Ptr;
+	enum StatusType{ IDLE, TRANSFER, CLOSE };
 
 	Uploader(Application&, TcpSocketPtr, ip::Endpoint);
 	ip::Endpoint GetEndpoint() const { return endpoint_; }
@@ -44,25 +46,22 @@ public:
 	void Close();
 
 private:
-	enum ErrorType { 
-		BAD_REQUEST = 400,
-		NOT_FOUND = 404
-	};
+	enum MethodType { GET, HEAD };
 
-	class Error: public std::runtime_error
+	class BadRequest: public std::runtime_error
 	{
 		public:
-			Error( ErrorType err, const std::string& msg ):
-				err_( err ), std::runtime_error( msg ) { }
-			ErrorType GetError() const { return err_; }
-
-		private: 
-			ErrorType err_;
+			BadRequest(const std::string& msg ): std::runtime_error( msg ) { }
 	}; 
 
 	void DetachMe();
 	void OnRequest( const bs::error_code& );
 	void HandleRequest();
+	void TranslateRequest();
+	void OnResponseSent( const bs::error_code& );
+	void ComposeCommonHeaders( std::ostream& );
+	void Transfer();
+	void OnTransfer( const bs::error_code& );
 
 	Application& app_;
 	TcpSocketPtr pSock_;
@@ -79,6 +78,11 @@ private:
 	ba::streambuf request_;
 	ba::streambuf response_;
 	std::vector< char > buffer_;
+	MethodType method_;
+	StatusType status_;
+	std::string urn_;
+	share::ManagedInfo fileInfo_;
+	std::string userName_;
 };
 
 #endif //UPLOADER_HPP

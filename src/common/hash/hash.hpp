@@ -38,15 +38,9 @@ public:
 	Hash() { Clear(); }
 
 	template <typename InputIterator>
-	Hash(InputIterator iBegin) 
-	{ 
-		Assign(iBegin); 
-	}
-
-	Hash(const Hash<HashType, hash_size, Converter>& h) 
-	{
-		Assign(h.begin());
-	}
+	Hash(InputIterator iBegin) { Assign(iBegin); }
+	Hash(const Hash<HashType, hash_size, Converter>& h) { Assign(h.begin()); }
+	Hash( const std::string& s ) { FromString( s ); }
 
 	iterator begin() { return hash_; }
 	const_iterator begin() const { return hash_; }

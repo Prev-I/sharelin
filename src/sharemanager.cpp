@@ -35,6 +35,7 @@ using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::iequals;
 using boost::trim_copy;
+using boost::istarts_with;
 
 namespace share {
 
@@ -83,6 +84,32 @@ ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& tt
 	}
 
 	throw NotFound();
+}
+
+ManagedInfo Manager::GetByUrn( const std::string& urn )
+{
+	try
+	{
+		const std::size_t pos = urn.find_last_of( ':' );
+		if( pos == std::string::npos ) throw NotFound();
+
+		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
+			return Get< tags::sha1 >( Hashes::SHA1( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
+			return Get< tags::ttr >( Hashes::TTR( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
+			return Get< tags::ed2k >( Hashes::ED2K( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
+			return Get< tags::md5 >( Hashes::MD5( urn.substr( pos + 1 ) ) );
+
+		throw NotFound();
+	}
+	catch( std::exception& ) { throw NotFound(); }
+	
+	return ManagedInfo();
 }
 
 void Manager::Sync()

@@ -22,6 +22,17 @@
 #include "uploadmanager.hpp"
 #include <boost/bind.hpp>
 #include <stdexcept>
+#include <boost/algorithm/string.hpp>
+#include "sharemanager.hpp"
+#include "filemanager.hpp"
+#include "identity.hpp"
+#include "g2net.hpp"
+#include "settings.hpp"
+
+using boost::istarts_with;
+using boost::starts_with;
+using boost::trim_copy;
+using boost::iequals;
 
 Uploader::Uploader( Application& app, TcpSocketPtr p, ip::Endpoint ep ):
 	app_( app ),
@@ -31,7 +42,8 @@ Uploader::Uploader( Application& app, TcpSocketPtr p, ip::Endpoint ep ):
 	offset_( 0 ),
 	bwlimit_( false ),
 	keepAlive_( false ),
-	request_( 16 * 1024 )
+	request_( 16 * 1024 ),
+	status_( IDLE )
 {
 	timestamp_ = time(0);
 	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
@@ -73,31 +85,31 @@ void Uploader::TranslateRequest()
 	if( starts_with( line, "urn:" ) ) urn_ = line.substr( line.find( '?' ) );
 	else throw std::runtime_error( "Urn not found" );
 
-	fileInfo_ = app_.pShareMan->FindByUrn( urn_ ); 
+	fileInfo_ = app_.pShareMan->GetByUrn( urn_ ); 
 
 	range_.Reset();
 
-	while( getline( s, line ) && line != '\r' )
+	while( std::getline( s, line ) && line != "\r" )
 	{
 		std::string value = boost::trim_copy( line.substr( line.find( ':' ) + 1 ) );
 	
 		if( istarts_with( line, "Connection:" ) ) 
 			keepAlive_ = iequals( value, "keep-alive" );
-		else if( istarts_with( "X-Nick:" ) ) 
+		else if( istarts_with( line, "X-Nick:" ) ) 
 			userName_ = value;
-		else if( istarts_with( "Range:" ) )
+		else if( istarts_with( line, "Range:" ) )
 		{
 			file_offset_t first = 0;
 			file_offset_t last = 0;
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
-			if( result == 0 ) throw RequestError( BAD_RANGE, "Can't parse range" );
-			if( result == 1 ) range_.SetFL( first, inf.Size() - first );
-			if( result == 2 ) range_.SetFL( first, last );
+			if( result == 0 ) throw BadRequest( "Can't parse range" );
+			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - first );
+			if( result == 2 ) range_.SetBoundary( first, last );
 		}
 	}
 
-	if( range_.Empty() ) throw RequestError( BAD_REQUEST, "Range is empty" );
+	if( range_.Empty() ) throw std::range_error( "Range is empty" );
 	if( range_.Last() >= fileInfo_.Size() ) 
 		throw std::range_error( "Range is too large" );
 		
@@ -110,36 +122,36 @@ void Uploader::HandleRequest()
 	try
 	{ 
 		TranslateRequest(); 
-		if( fileInfo_.partial ) 
+		if( fileInfo_.Partial() ) 
 			throw BadRequest( "Partial uploads not implemented" );
-		file_ = app_.pFileMan->Open( fileInfo_.Path() );
+		file_ = app_.pFileMan->Open( fileInfo_.Path(), fio::read );
 	}
 	catch( BadRequest& e )
 	{
 		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
 		r << "HTTP/1.1 400 Bad request\r\n\r\n";
-		status_ = CLOSING;
+		status_ = CLOSE;
 	}
 	catch( share::NotFound& e )
 	{
 		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
 		r << "HTTP/1.1 404 Not found\r\n\r\n";
-		status_ = CLOSING;
+		status_ = CLOSE;
 	}
 	catch( std::range_error& e )
 	{
 		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
 		r << "HTTP/1.1 416 Bad range\r\n\r\n";
-		status_ = CLOSING;
+		status_ = CLOSE;
 	}
 	catch( std::runtime_error& e )
 	{
 		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
 		r << "HTTP/1.1 500 Internal server error\r\n\r\n";
-		status_ = CLOSING;
+		status_ = CLOSE;
 	}
 
-	if( status_ == CLOSING )
+	if( status_ == CLOSE )
 	{
 		ba::async_write( *pSock_, response_, boost::bind( &Uploader::OnResponseSent, this, ba::placeholders::error ) );
 		return;
@@ -156,8 +168,56 @@ void Uploader::HandleRequest()
 
 	if( partial )
 		r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
-	r << "Content-Length: " << (method == GET ? range_.Length() : 0) << "\r\n"); 
+	r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
 	r << "\r\n";
+
+	ba::async_write( *pSock_, response_, boost::bind( &Uploader::OnResponseSent, this, ba::placeholders::error ) );
+}
+
+void Uploader::OnResponseSent( const bs::error_code& err )
+{
+	if( !err && status_ != CLOSE )
+	{
+		assert( status_ == TRANSFER );
+		Transfer();
+	}
+	else if( err != ba::error::operation_aborted )
+	{
+		if( status_ != CLOSE )
+			verb.bas << "Error in uploader " << endpoint_ << " " << err.message() << verb.flush;
+		DetachMe();
+	}
+}
+
+void Uploader::Transfer()
+{
+	if( app_.trafUpload.Amount() )
+	{
+		bwlimit_ = false;
+		const file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
+		buffer_.resize( want );
+		file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ );
+		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &Uploader::OnTransfer, this, ba::placeholders::error ) );
+		offset_ += buffer_.size();
+	}
+	else bwlimit_ = true;
+}
+
+void Uploader::OnTransfer( const bs::error_code& err )
+{
+	if( !err )
+	{
+		if( offset_ == range_.Length() ) status_ = IDLE;
+		else
+		{
+			assert( offset_ < range_.Length() );
+			Transfer();
+		}
+	}
+	else if( err != ba::error::operation_aborted )
+	{
+		verb.bas << "Error in uploader " << endpoint_ << " " << err.message() << verb.flush;
+	}
 }
 
 void Uploader::ComposeCommonHeaders(std::ostream& r)
@@ -179,12 +239,12 @@ void Uploader::OnTimer( std::time_t now )
 		verb.bas << "Uploader " << endpoint_ << " stalled. Disconnecting" << verb.flush;
 		Close();
 		DetachMe();
+		return;
 	}
-}
 
-void Uploader::DetachMe(const bs::error_code& err)
-{
-	DetachMe();
+	if( bwlimit_ ) Transfer();
+
+
 }
 
 void Uploader::DetachMe()
