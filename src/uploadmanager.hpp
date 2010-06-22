@@ -26,6 +26,7 @@
 #include <vector>
 
 class Application;
+class Gatekeeper;
 
 class UploadManager
 {
@@ -34,6 +35,7 @@ public:
 	void OnTimer(std::time_t);
 	void Accept(TcpSocketPtr, ip::Endpoint);
 	void Detach(Uploader::Ptr);
+	void Accept(const Gatekeeper*);
 
 private:
 	uint IndexToQueue( uint ) const;

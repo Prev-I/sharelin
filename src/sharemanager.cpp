@@ -88,6 +88,7 @@ ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& tt
 
 ManagedInfo Manager::GetByUrn( const std::string& urn )
 {
+	std::cout << "URN: " << urn << std::endl;
 	try
 	{
 		const std::size_t pos = urn.find_last_of( ':' );

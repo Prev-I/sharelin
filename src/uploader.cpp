@@ -28,6 +28,7 @@
 #include "identity.hpp"
 #include "g2net.hpp"
 #include "settings.hpp"
+#include "gatekeeper.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -49,16 +50,32 @@ Uploader::Uploader( Application& app, TcpSocketPtr p, ip::Endpoint ep ):
 	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 }
 
+Uploader::Uploader(Application& app, const Gatekeeper* pGatekeeper):
+	app_(app),
+	pSock_(pGatekeeper->GetSocketPtr()),
+	endpoint_(pGatekeeper->Address()),
+	totalSent_(0),
+	offset_(0),
+	bwlimit_(false),
+	keepAlive_(false),
+	request_(16 * 1024),
+	status_(IDLE)
+{
+	timestamp_ = time(0);
+	std::ostreambuf_iterator<char> out(&request_);
+	pGatekeeper->CopyRequest(out);
+	HandleRequest();
+//	std::istreambuf_iterator<char> i(&(pGatekeeper->GetBuffer()));
+	//request_ << pGatekeeper->GetBuffer();
+//	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+}
+
 void Uploader::OnRequest( const bs::error_code& err )
 {
 	if( !err )
 	{
-		try { HandleRequest(); }
-		catch( std::exception& e )
-		{
-			verb.bas << "Error in uploader " << endpoint_ << " Msg: " << e.what() << verb.flush;
-			DetachMe();
-		}
+		timestamp_ = time( 0 );
+		HandleRequest();
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -74,18 +91,21 @@ void Uploader::TranslateRequest()
 
 	s >> line; //method
 
+	std::cout << "line1: " << line << std::endl;
 	if( line == "GET" ) method_ = GET;
 	else if( line == "HEAD" ) method_ = HEAD;
-	else throw std::runtime_error( "Unknown method" );
+	else throw BadRequest( "Unknown method" );
 
 	s >> line; //object
+	std::cout << "line2: " << line << std::endl;
 	if( !starts_with( line, "/uri-res/N2R?" ) ) 
-		throw std::runtime_error( "Requested uri type is not supported" );
+		throw BadRequest( "Requested uri type is not supported" );
 
-	if( starts_with( line, "urn:" ) ) urn_ = line.substr( line.find( '?' ) );
-	else throw std::runtime_error( "Urn not found" );
+
+	urn_ = line.substr(line.find('?') + 1);
 
 	fileInfo_ = app_.pShareMan->GetByUrn( urn_ ); 
+	std::cout << "Requested: " << fileInfo_.Path() << std::endl;
 
 	range_.Reset();
 
@@ -104,14 +124,16 @@ void Uploader::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw BadRequest( "Can't parse range" );
-			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - first );
+			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - first - 1);
 			if( result == 2 ) range_.SetBoundary( first, last );
 		}
 	}
 
 	if( range_.Empty() ) throw std::range_error( "Range is empty" );
+//	std::cout << range_.Last() << " " << fileInfo_.Size() << std::endl;
 	if( range_.Last() >= fileInfo_.Size() ) 
 		throw std::range_error( "Range is too large" );
+	std::cout << "Range: " << range_.First() << "-" << range_.Last() << std::endl;
 		
 }
 
@@ -144,7 +166,7 @@ void Uploader::HandleRequest()
 		r << "HTTP/1.1 416 Bad range\r\n\r\n";
 		status_ = CLOSE;
 	}
-	catch( std::runtime_error& e )
+	catch( std::exception& e )
 	{
 		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
 		r << "HTTP/1.1 500 Internal server error\r\n\r\n";
@@ -170,6 +192,8 @@ void Uploader::HandleRequest()
 		r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
 	r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
 	r << "\r\n";
+
+	status_ = TRANSFER;
 
 	ba::async_write( *pSock_, response_, boost::bind( &Uploader::OnResponseSent, this, ba::placeholders::error ) );
 }
