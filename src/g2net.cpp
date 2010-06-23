@@ -289,7 +289,6 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		w.Write( guid.Bytes(), 16 );
 	w.Close( g2::QH2 );
 
-	std::cout << "SENT RESULTS: " << results.size() << std::endl;
 	if( returnEndpoint.Empty() ) Send( qh, ep, ip::protocol::TCP );
 	else Send( qh, returnEndpoint, ip::protocol::UDP );
 /*
@@ -338,11 +337,13 @@ void G2Net::ConnectMoreHubs()
 			boost::bind(&HubInfo::endpoint, _1), 
 			app_.pSettings->net.maxHubs * amplifier);
 
+	/*
+	   //Testing
 	endpoints.clear();
 	ip::Endpoint test;
 	test.FromString("192.168.1.4:6346");
 	endpoints.push_back(test);
-		
+	*/
 
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{

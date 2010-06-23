@@ -54,7 +54,6 @@ void Manager::Start()
 	verb.bas << "We have " << cache_.Size() << " file(s) in share." << verb.flush;
 	if(cache_.Empty())
 		verb.bas << "We should share something to support the G2 network." << verb.flush; 
-	Sync();
 }
 
 ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
@@ -115,10 +114,16 @@ ManagedInfo Manager::GetByUrn( const std::string& urn )
 
 void Manager::Sync()
 {
+	verb.bas << "Scanning shared folders" << verb.flush;
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, app_.pSettings->share.folders)
-		t.Scan(path);
+	{
+		if(file_system::Exists(path))
+			t.Scan(path);
+		else
+			verb.bas << "Shared path doesn't exist: " << path << verb.flush;
+	}
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));
@@ -130,13 +135,19 @@ void Manager::Sync()
 
 void Manager::OnPathsSynced(const sync::Result& result)
 {
-	verb.bas << "Shared folders scan results: " << verb.flush;
-	verb.bas << "New: " << result.created.size() << verb.flush;
-	verb.bas << "Removed: " << result.removed.size() << verb.flush;
-	verb.bas << "Total: " << result.found.size() << verb.flush;
+	verb.bas << "Shared folders scanned. Applying changes." << verb.flush;
+
+	uint removedCounter = 0;
+	uint createdCounter = 0;
 
 	foreach(const std::string& s, result.removed)
-		Remove(s);
+	{
+		if(file_system::IsRegularFile(s))
+		{
+			Remove(s);
+			++removedCounter;
+		}
+	}
 
 	foreach(const std::string& s, result.created)
 	{
@@ -145,8 +156,14 @@ void Manager::OnPathsSynced(const sync::Result& result)
 			FileInfo info;
 			info.path = s;
 			Add(info);
+			++createdCounter;
 		}
 	}
+
+	verb.bas << "New: " << createdCounter << verb.flush;
+	verb.bas << "Removed: " << removedCounter << verb.flush;
+	verb.bas << "Total: " << cache_.Size() << verb.flush;
+
 	Save();
 
 	HashSomething();

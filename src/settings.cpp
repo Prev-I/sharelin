@@ -161,6 +161,13 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::webuiStyle)) webui.style = value;
 	else if(iequals(name, Option::share))
 	{
+		/*
+		std::stringstream ss(value);
+		std::string path;
+		while(std::getline(ss, path, ';'))
+		{
+		*/
+
 		share.folders.clear();
 		split(share.folders, value, is_any_of(";"));
 		for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
@@ -223,7 +230,8 @@ void Settings::Start()
 		if(line.empty() || line[0] == '#') continue;
 		else if((s >> name >> delim) && delim == '=')
 		{
-			s >> value;
+			std::getline(s, value);
+			trim(value);
 			try
 			{
 				Set(name, value); 

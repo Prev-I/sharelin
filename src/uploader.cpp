@@ -91,23 +91,23 @@ void Uploader::TranslateRequest()
 
 	s >> line; //method
 
-	std::cout << "line1: " << line << std::endl;
 	if( line == "GET" ) method_ = GET;
 	else if( line == "HEAD" ) method_ = HEAD;
 	else throw BadRequest( "Unknown method" );
 
 	s >> line; //object
-	std::cout << "line2: " << line << std::endl;
 	if( !starts_with( line, "/uri-res/N2R?" ) ) 
 		throw BadRequest( "Requested uri type is not supported" );
 
-
+	std::string last = urn_;
 	urn_ = line.substr(line.find('?') + 1);
 
 	fileInfo_ = app_.pShareMan->GetByUrn( urn_ ); 
-	std::cout << "Requested: " << fileInfo_.Path() << std::endl;
 
-	range_.Reset();
+	if(last != urn_)
+	{
+		verb.bas << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << verb.flush;
+	}
 
 	while( std::getline( s, line ) && line != "\r" )
 	{
@@ -124,7 +124,7 @@ void Uploader::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw BadRequest( "Can't parse range" );
-			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - first - 1);
+			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - 1);
 			if( result == 2 ) range_.SetBoundary( first, last );
 		}
 	}
@@ -133,12 +133,13 @@ void Uploader::TranslateRequest()
 //	std::cout << range_.Last() << " " << fileInfo_.Size() << std::endl;
 	if( range_.Last() >= fileInfo_.Size() ) 
 		throw std::range_error( "Range is too large" );
-	std::cout << "Range: " << range_.First() << "-" << range_.Last() << std::endl;
-		
 }
 
 void Uploader::HandleRequest()
 {
+	range_.Reset();
+	offset_ = 0;
+
 	std::ostream r( &response_ );
 
 	try
@@ -203,6 +204,7 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	if( !err && status_ != CLOSE )
 	{
 		assert( status_ == TRANSFER );
+		verb.bas << "Sending range " << range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << verb.flush;
 		Transfer();
 	}
 	else if( err != ba::error::operation_aborted )
@@ -215,10 +217,12 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 
 void Uploader::Transfer()
 {
+	timestamp_ = time(0);
 	if( app_.trafUpload.Amount() )
 	{
 		bwlimit_ = false;
-		const file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
+		file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
+		want = app_.trafUpload.Use(want);
 		buffer_.resize( want );
 		file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ );
 		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &Uploader::OnTransfer, this, ba::placeholders::error ) );
@@ -231,7 +235,18 @@ void Uploader::OnTransfer( const bs::error_code& err )
 {
 	if( !err )
 	{
-		if( offset_ == range_.Length() ) status_ = IDLE;
+		if( offset_ == range_.Length() ) 
+		{
+			status_ = IDLE;
+			if(!keepAlive_) 
+			{
+				verb.bas << "Upload request completed for " << endpoint_ << verb.flush;
+				DetachMe();
+				return;
+			}
+
+			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+		}
 		else
 		{
 			assert( offset_ < range_.Length() );
