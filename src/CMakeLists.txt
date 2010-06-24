@@ -48,7 +48,6 @@ set (SHARELIN_SRC
 		sharedfile
 		filemanager
 		filemap
-		structures
 		uicommons
 		downloadmanager
 		uploadmanager
