@@ -28,7 +28,7 @@
 #include <iostream>
 #include "media.hpp"
 #include "searchmanager.hpp"
-#include "g2searcher.hpp"
+#include "searcher.hpp"
 #include "settings.hpp"
 #include "system.hpp"
 #include "g2net.hpp"
@@ -41,11 +41,12 @@
 #include "url.hpp"
 #include "sharedefs.hpp"
 #include "searchdefs.hpp"
+#include "downloadrequest.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
 
-typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
 WebuiControl::WebuiControl(const ui::Command& command, std::string& result):
 	command_(command)

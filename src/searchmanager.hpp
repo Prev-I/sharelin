@@ -30,16 +30,16 @@
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
 
-class G2Searcher;
 
 namespace Search {
 
+class Searcher;
 class Criteria;
 
 class Manager
 {
 public:
-	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
+	typedef boost::shared_ptr<Searcher> SearcherPtr;
 	typedef std::map<GUID, SearcherPtr> SearchersContainer;
 	enum Type {USER, AUTO};
 

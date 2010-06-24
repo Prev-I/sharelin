@@ -40,7 +40,7 @@
 #include "managedinfo.hpp"
 #include "searchdefs.hpp"
 
-class G2Searcher;
+namespace Search { class Searcher; }
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -100,7 +100,7 @@ private:
 	SharedFile file_;
 	Time::Period periodSources_;
 	Time::Period periodSave_;
-	boost::shared_ptr<G2Searcher> pSearcher_;
+	boost::shared_ptr<Search::Searcher> pSearcher_;
 	async_task::Handle task_;
 	SourcesContainer sources_;
 	DownloadersContainer downloaders_;

@@ -19,7 +19,7 @@
 #include "searchmanager.hpp"
 #include "g2net.hpp"
 #include "hubcache.hpp"
-#include "g2searcher.hpp"
+#include "searcher.hpp"
 #include "verbose.hpp"
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
@@ -110,7 +110,7 @@ void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	//	i->second->AddQHub(hub);
 }
 
-inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<G2Searcher> p)
+inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Searcher> p)
 {
 	if(p->CountResults() > 2000) return 0;
 	return p->Rate() * (now - p->SearchedTime());
@@ -248,7 +248,7 @@ Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, 
 	GUID guid;
 	guid.Generate();
 
-	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.Get() : 0));
+	SearcherPtr p = SearcherPtr(new Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.Get() : 0));
 	searchers_[guid] = p;
 	return p;
 }

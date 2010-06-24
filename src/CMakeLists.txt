@@ -22,12 +22,13 @@ set (SHARELIN_SRC
 		g2packet
 		dlbuffer
 		hubcache
+		downloadrequest
 		settings
 		downloadptr
 		verbose
 		filesystem
 		searchmanager
-		g2searcher
+		searcher	
 		media
 		searchdefs
 		sourcehost

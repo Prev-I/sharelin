@@ -31,6 +31,7 @@
 #include <stdexcept>
 #include "system.hpp"
 #include "traflimit.hpp"
+#include "downloadrequest.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;

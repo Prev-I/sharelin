@@ -16,11 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2searcher.hpp"
+#include "searcher.hpp"
 #include "g2packet.hpp"
 #include <limits>
 #include "system.hpp"
 #include "structures.hpp"
+
+namespace Search {
 
 template <typename T> 
 void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
@@ -32,7 +34,7 @@ void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(g2::URN);
 }
 
-G2Searcher::G2Searcher(const Search::Criteria& criteria, uint rate, GUID guid, ID id):
+Searcher::Searcher(const Criteria& criteria, uint rate, GUID guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
 	guid_(guid),
@@ -41,17 +43,17 @@ G2Searcher::G2Searcher(const Search::Criteria& criteria, uint rate, GUID guid, I
 {
 }
 
-void G2Searcher::SetRate(uint rate)
+void Searcher::SetRate(uint rate)
 {
 	rate_ = rate;
 }
 
-Search::Criteria G2Searcher::GetCriteria() const
+Criteria Searcher::GetCriteria() const
 {
 	return criteria_;
 }
 
-Search::Result G2Searcher::GetResult(ID id) const
+Result Searcher::GetResult(ID id) const
 {
 	std::size_t i = 0;
 	for(i = 0; i < results_.size(); ++i)
@@ -63,12 +65,12 @@ Search::Result G2Searcher::GetResult(ID id) const
 	return results_[i];
 }	
 
-ID G2Searcher::GetID()
+ID Searcher::GetID()
 {
 	return id_;
 }
 
-bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
+bool ValidateHit(const Hit& hit, const Criteria& criteria)
 {
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
@@ -95,7 +97,7 @@ bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
 	return true;
 }
 
-void TranslateHit(g2::Reader r, Search::Hit& hit)
+void TranslateHit(g2::Reader r, Hit& hit)
 {
 	while(r.Next())
 	{
@@ -155,13 +157,13 @@ void TranslateHit(g2::Reader r, Search::Hit& hit)
 	*/
 }
 
-bool G2Searcher::Searched(ip::Address addr)
+bool Searcher::Searched(ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
 	return i != searchedHubs_.end() && System::Now() - i->second < 60 * 60;
 }
 
-bool G2Searcher::AddSearched(ip::Address addr)
+bool Searcher::AddSearched(ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
@@ -170,7 +172,7 @@ bool G2Searcher::AddSearched(ip::Address addr)
 	return success;
 }
 
-//void G2Searcher::BuildQuery(g2::Packet& q2)
+//void Searcher::BuildQuery(g2::Packet& q2)
 //{
 
 	/*
@@ -204,7 +206,7 @@ bool G2Searcher::AddSearched(ip::Address addr)
 		*/
 //}
 
-void G2Searcher::BuildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
+void Searcher::BuildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
 	g2::Writer w(q2);
 
@@ -279,12 +281,12 @@ void fun(const G2::Packet& pk)
 }
 */
 
-void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
+void Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 //	fun(qh2);
 	if(rate_ == 0) return;
 
-	std::vector <Search::Hit> hits;
+	std::vector <Hit> hits;
 	std::vector <ip::Endpoint> hubs;
 	ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
@@ -305,7 +307,7 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 				break;
 			case g2::H:
 			{
-				Search::Hit hit;
+				Hit hit;
 				TranslateHit(r.Follow(), hit);
 				if(ValidateHit(hit, criteria_))
 					hits.push_back(hit);				
@@ -361,7 +363,7 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
-		Search::Result sr;
+		Result sr;
 		sr.id = results_.size();
 		sr.host.guid = senderGuid;
 		sr.host.endpoint = senderEndpoint;
@@ -371,3 +373,4 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 	}
 }
 
+} //namespace Search

@@ -31,7 +31,7 @@
 #include "downloader.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
-#include "g2searcher.hpp"
+#include "searcher.hpp"
 #include "searchmanager.hpp"
 #include "filemap.hpp"
 #include "asynchash.hpp"

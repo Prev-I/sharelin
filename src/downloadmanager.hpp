@@ -24,7 +24,6 @@
 #include "idgen.hpp"
 #include "io.hpp"
 #include "downloadptr.hpp"
-#include "structures.hpp"
 
 class DownloadRequest;
 
