@@ -209,7 +209,7 @@ void Download::ConnectSources()
 		SourceHostEx::Ptr p = i->second;
 		if(p->failures > 0 && rand() % 100 == 0) p->failures--;
 
-		if(Time::Now() <= p->tryAfter) continue;
+		if(System::Now() <= p->tryAfter) continue;
 		if(p->failures > 5) continue;
 		if(p->connections >= p->maxConnections) continue;
 

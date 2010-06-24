@@ -24,7 +24,6 @@
 #include <boost/bind.hpp>
 #include "system.hpp"
 #include "settings.hpp"
-#include "time.hpp"
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
@@ -106,7 +105,7 @@ void Transceiver::OnTimer()
 
 	arrival_.PurgeOld();
 
-	traffin_.OnTimer(Time::Now());
+	traffin_.OnTimer(System::Now());
 
 	timer_.expires_from_now(boost::posix_time::seconds(1));
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));

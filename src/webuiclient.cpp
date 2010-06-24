@@ -26,7 +26,6 @@
 #include "webuicontrol.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
-#include "time.hpp"
 #include "asyncfile.hpp"
 #include "system.hpp"
 
@@ -65,7 +64,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 				if(boost::iequals(field, "Connection:"))
 				{
 					boost::to_lower(line);
-					keepAlive_ = line.find("keep-alive") != std::string::npos ? Time::Now() : 0;
+					keepAlive_ = line.find("keep-alive") != std::string::npos ? System::Now() : 0;
 				}
 				if(boost::iequals(field, "content-length:"))
 				{
@@ -158,7 +157,7 @@ void WebUIClient::ServeFile()
 	if(keepAlive_) 
 	{
 		r << "Keep-Alive: " << ALIVE_TIME << "\r\n";
-		keepAlive_ = Time::Now() + ALIVE_TIME;
+		keepAlive_ = System::Now() + ALIVE_TIME;
 	}
 
 	r << "\r\n";
@@ -226,7 +225,7 @@ void WebUIClient::HandleCommand()
 	if(keepAlive_) 
 	{
 		r << "Keep-Alive: 60\r\n";
-		keepAlive_ = Time::Now() + ALIVE_TIME;
+		keepAlive_ = System::Now() + ALIVE_TIME;
 	}
 	r << "\r\n";
 
@@ -249,7 +248,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 
 void WebUIClient::TransferComplete(const bs::error_code& err)
 {
-	if(!err && keepAlive_ >= Time::Now())
+	if(!err && keepAlive_ >= System::Now())
 	{
 		ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));
 	}

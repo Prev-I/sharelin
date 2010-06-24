@@ -20,7 +20,6 @@
 #include "g2net.hpp"
 #include "hubcache.hpp"
 #include "g2searcher.hpp"
-#include "time.hpp"
 #include "verbose.hpp"
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
@@ -60,7 +59,7 @@ void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol:
 	if(requestKeys_ == 0) return;
 
 	HubWithKey hub;
-	hub.keyTime = Time::Now();
+	hub.keyTime = System::Now();
 	hub.endpoint = endpoint;
 	hub.returnEndpoint = System::GetG2Network()->SelfInfo().endpoint;
 
@@ -127,7 +126,7 @@ G2Search::SearcherPtr G2Search::SelectSearcher()
 {
 	if(searchers_.empty()) return SearcherPtr();
 
-	const std::time_t now = Time::Now();
+	const std::time_t now = System::Now();
 	SearchersContainer::iterator imax = searchers_.begin();
 
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
@@ -150,7 +149,7 @@ void G2Search::DoSearch()
 		QueryHubsContainer::iterator iHub = RandomHub();
 		HubWithKey& hub = iHub->second;
 
-		if(Time::Since(hub.searchedTime) < HUB_REST_TIME) 
+		if(System::Now() - hub.searchedTime < HUB_REST_TIME) 
 		{
 			NeedMoreHubs();
 			continue;
@@ -158,16 +157,16 @@ void G2Search::DoSearch()
 
 		if(p->AddSearched(hub.endpoint.address))
 		{
-			hub.searchedTime = Time::Now();
+			hub.searchedTime = System::Now();
 			g2::Packet packet;
 			p->BuildQuery(packet, hub.returnEndpoint, hub.key);
 			System::GetG2Network()->Send(packet, hub.endpoint, ip::protocol::UDP);
 			p->SetRate(p->Rate() / 2 + 1);
 		}
 		else NeedMoreHubs();
-		p->SetSearchedTime(Time::Now());
+		p->SetSearchedTime(System::Now());
 
-		if(Time::Since(hub.keyTime) > QKEY_DURATION)
+		if(System::Now() - hub.keyTime > QKEY_DURATION)
 		{
 			hubs_.erase(iHub);
 		}

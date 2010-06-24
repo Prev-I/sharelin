@@ -35,6 +35,7 @@
 #include "asynctaskserver.hpp"
 #include "uploadmanager.hpp"
 #include "traflimit.hpp"
+#include <stdexcept>
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -93,8 +94,9 @@ int SystemImpl::Run()
 	return 0;
 }
 
-void SystemImpl::OnTimer(std::time_t now)
+void SystemImpl::OnTimer(std::time_t n)
 {
+	now = n;
 	pSearch->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
@@ -133,5 +135,13 @@ namespace System
 	UploadManager* GetUploadManager() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUiServer() { return pSystem->pWebUI.get(); }
 	void Shutdown() { return pSystem->Shutdown(); }
+	std::time_t Now() { return pSystem->now; }
+
+	std::time_t Since(std::time_t t)
+	{
+		const std::time_t now = Now();
+		if(now < t) throw std::logic_error("Timestamp from the future!");
+		return now - t;
+	}
 }
 

@@ -20,6 +20,7 @@
 #include "g2packet.hpp"
 #include "structures.hpp"
 #include <limits>
+#include "system.hpp"
 
 template <typename T> 
 void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
@@ -157,14 +158,14 @@ void TranslateHit(g2::Reader r, QueryHit& hit)
 bool G2Searcher::Searched(ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
-	return i != searchedHubs_.end() && Time::Since(i->second) < 60 * 60;
+	return i != searchedHubs_.end() && System::Now() - i->second < 60 * 60;
 }
 
 bool G2Searcher::AddSearched(ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
-	if(success) searchedHubs_[addr] = Time::Now();
+	if(success) searchedHubs_[addr] = System::Now();
 
 	return success;
 }

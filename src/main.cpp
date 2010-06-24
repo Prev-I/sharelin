@@ -21,7 +21,6 @@
 #include "verbose.hpp"
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
-#include "time.hpp"
 #include "debug.hpp"
 #include "system.hpp"
 

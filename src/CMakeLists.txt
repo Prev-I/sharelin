@@ -61,7 +61,6 @@ set (SHARELIN_SRC
 		webuiserver
 		webuiclient
 		webuicontrol
-		application
     )
 
 

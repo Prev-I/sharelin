@@ -26,11 +26,11 @@
 #include <string>
 #include "media.hpp"
 #include "ip.hpp"
-#include "time.hpp"
 #include <set>
 #include <list>
 #include "guid.hpp"
 #include "g2packet.hpp"
+#include <ctime>
 
 class G2Searcher
 {

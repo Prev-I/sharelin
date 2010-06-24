@@ -18,10 +18,8 @@
 
 #include "asynctaskserver.hpp"
 #include <assert.h>
-#include "application.hpp"
 #include "io.hpp"
 #include <iostream>
-
 
 namespace async_task {
 

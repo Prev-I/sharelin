@@ -19,7 +19,7 @@
 #include "arrivalcache.hpp"
 #include "foreach.hpp"
 #include "zlib.hpp"
-#include "time.hpp"
+#include <ctime>
 
 bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g2::Packet& pk)
 {
@@ -104,7 +104,7 @@ bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
 
 void ArrivalCache::PurgeOld()
 {
-	std::time_t now = Time::Now();
+	std::time_t now = std::time(0);
 
 	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
 	{

@@ -26,7 +26,6 @@
 #include "verbose.hpp"
 #include "url.hpp"
 #include <vector>
-#include "time.hpp"
 #include "ip.hpp"
 #include <assert.h>
 #include "settings.hpp"
@@ -196,13 +195,15 @@ void Discovery::OnFileReceived()
 			case 'H': case 'h':
 			{
 				std::string address;
-				uint seen = 0;
+				std::time_t seen = 0;
 				if(s >> address)
 				{
 					s >> seen;
+					seen = seen <= System::Now() ? seen : System::Now();
 					ip::Endpoint ep;
 					if(ep.FromString(address))
-						hubs[ep] = Time::Since(seen);
+						hubs[ep] = System::Since(seen);
+
 				}
 				break;
 			}

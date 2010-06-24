@@ -22,7 +22,6 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "identity.hpp"
-#include "time.hpp"
 #include <assert.h>
 #include "download.hpp"
 #include "system.hpp"
@@ -51,7 +50,7 @@ Downloader::Downloader(Download& dl, SourceHostEx::Ptr pHost):
 
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.Reversed()), pHost_->endpoint.port);
 	pSocket_->async_connect(asioEndpoint, boost::bind(&Downloader::OnConnected, this, ba::placeholders::error));
-	timestamp_ = Time::Now();
+	timestamp_ = System::Now();
 	pHost_->connections++;
 
 }
@@ -67,7 +66,7 @@ Downloader::Downloader(Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHo
 {
 	++instanceCount_;
 
-	timestamp_ = Time::Now();
+	timestamp_ = System::Now();
 	pHost_->connections++;
 }
 
@@ -96,7 +95,7 @@ void Downloader::Push()
 
 void Downloader::OnTimer()
 {
-	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && Time::Since(timestamp_) > 10 ) 
+	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && System::Since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
 		{
@@ -116,7 +115,7 @@ void Downloader::OnTimer()
 	}
 	else if( status_ == QUEUE )
 	{
-		if(Time::Since(queue_.timestamp) > queue_.pollMin + 3)
+		if(System::Since(queue_.timestamp) > queue_.pollMin + 3)
 		{
 			status_ = IDLE;
 			download_.OnIdle( shared_from_this() );
@@ -128,7 +127,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 {
 	if(!err)
 	{
-		timestamp_ = Time::Now();
+		timestamp_ = System::Now();
 		status_ = IDLE;
 		download_.OnIdle(shared_from_this());
 	}
@@ -143,7 +142,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 void Downloader::DetachMe()
 {
 	if(status_ == ERROR) pHost_->failures++;
-	pHost_->tryAfter = Time::Now() + 5 * 60;
+	pHost_->tryAfter = System::Now() + 5 * 60;
 	download_.Detach(shared_from_this());
 }
 
@@ -183,7 +182,7 @@ void Downloader::TaskComplete()
 
 void Downloader::OnData()
 {
-	timestamp_ = Time::Now();
+	timestamp_ = System::Now();
 	received_ += buffer_.size();
 
 	if(task_ == FETCH_FILE)
@@ -207,7 +206,7 @@ uint Downloader::AvrRate() const
 {
 	if(status_ == TRANSFER)
 	{
-		std::time_t duration = Time::Now() - transferStart_;
+		std::time_t duration = System::Now() - transferStart_;
 		return duration == 0 ? offset_ : offset_ / duration;
 	}
 	return 0;
@@ -240,7 +239,7 @@ void Downloader::OnHeadersSent(const bs::error_code& err)
 {
 	if(!err) 
 	{
-		timestamp_ = Time::Now();
+		timestamp_ = System::Now();
 		ba::async_read_until(*pSocket_, response_, "\r\n\r\n", 
 				boost::bind(&Downloader::OnHeadersReceived, this, ba::placeholders::error));
 	}
@@ -365,8 +364,8 @@ void Downloader::HandleResponse()
 			}
 			status_ = TRANSFER;
 			offset_ = 0;
-			timestamp_ = Time::Now();
-			transferStart_ = Time::Now();
+			timestamp_ = System::Now();
+			transferStart_ = System::Now();
 			buffer_.clear();
 
 			if(response_.size() > 0)
@@ -476,7 +475,7 @@ void Downloader::HandleResponse()
 
 void Downloader::UpdateQueue(const std::string& info)
 {
-	queue_.timestamp = Time::Now();
+	queue_.timestamp = System::Now();
 	std::vector< std::string > v;
 	boost::split(v, info, boost::is_any_of(","));
 	for(uint i = 0; i < v.size(); ++i)
@@ -524,7 +523,7 @@ void Downloader::FetchTiger()
 	task_ = FETCH_TIGER;
 	tigerBuffer_.clear();
 	assert(HasTiger());
-	timestamp_ = Time::Now();
+	timestamp_ = System::Now();
 	verb.bas << "Requesting tiger tree from " << pHost_->endpoint << verb.flush;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
@@ -542,7 +541,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	file_ = file;
 	pFileMap_ = p;
 	myRange_ = pFileMap_->GetEmptyRange(ranges_.begin(), ranges_.end());
-	timestamp_ = Time::Now();
+	timestamp_ = System::Now();
 //	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())

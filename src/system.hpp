@@ -58,6 +58,8 @@ public:
 	boost::scoped_ptr <TrafLimit> pDownloadTraf;
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
 
+	std::time_t now;
+
 private:
 	void Stop();
 };
@@ -77,7 +79,10 @@ namespace System
 	TrafLimit* GetUploadTraf();
 	FileManager* GetFileManager();
 	WebUIServer* GetWebUiServer();
+
 	void Shutdown();
+	std::time_t Now();
+	std::time_t Since(std::time_t);
 }
 
 #endif //SYSTEM_HPP

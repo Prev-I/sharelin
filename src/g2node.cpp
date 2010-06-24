@@ -26,7 +26,6 @@
 #include "identity.hpp"
 #include "staticname.hpp"
 #include <iostream>
-#include "time.hpp"
 #include <assert.h>
 #include "system.hpp"
 #include "hubcache.hpp"
@@ -50,7 +49,7 @@ G2Node::G2Node(ip::Endpoint e):
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.address.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
 	status_ = CONNECT;
-	startTime_ = Time::Now();
+	startTime_ = System::Now();
 }
 	
 void G2Node::OnConnected(const bs::error_code& err)
@@ -456,7 +455,7 @@ void G2Node::OnTimer()
 {
 	if(g2mode_)
 	{
-		if(Time::Since(lniTime_) > LNI_EXPIRE)
+		if(System::Since(lniTime_) > LNI_EXPIRE)
 		{
 	       		verb.adv << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << verb.flush;
 			Close();
@@ -467,7 +466,7 @@ void G2Node::OnTimer()
 		else if(periodQHT_.Set())
 			UpdateQHT();
 	}
-	else if(Time::Since(startTime_) > CONNECT_EXPIRE)
+	else if(System::Since(startTime_) > CONNECT_EXPIRE)
 	{
 		Close();
 		DetachMe();
