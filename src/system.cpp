@@ -19,7 +19,7 @@
 #include "system.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
-#include "g2search.hpp"
+#include "searchmanager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
@@ -47,7 +47,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pNet(new G2Net(io)),
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
-	pSearch(new G2Search),
+	pSearchMgr(new Search::Manager),
 	pWebUI(new WebUIServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new share::Manager()),
@@ -87,7 +87,7 @@ int SystemImpl::Run()
 	pNet->Start();
 	pDownloadManager->Start();
 	pWebUI->Start();
-	pSearch->Start();
+	pSearchMgr->Start();
 	
 	verb.bas << "Running io" << verb.flush;
 	io.run();
@@ -98,7 +98,7 @@ int SystemImpl::Run()
 void SystemImpl::OnTimer(std::time_t n)
 {
 	now = n;
-	pSearch->OnTimer();
+	pSearchMgr->OnTimer();
 	pHubCache->OnTimer();
 	pNet->OnTimer();
 	pDownloadManager->OnTimer();
@@ -131,7 +131,7 @@ namespace System
 	TrafLimit* GetUploadTraf() { return pSystem->pUploadTraf.get(); }
 	share::Manager* GetShareManager() { return pSystem->pShareManager.get(); }
 	FileManager* GetFileManager() { return pSystem->pFileManager.get(); }
-	G2Search* GetSearch() { return pSystem->pSearch.get(); }
+	Search::Manager* SearchMgr() { return pSystem->pSearchMgr.get(); }
 	DownloadManager* GetDownloadManager() { return pSystem->pDownloadManager.get(); }
 	UploadManager* GetUploadManager() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUiServer() { return pSystem->pWebUI.get(); }

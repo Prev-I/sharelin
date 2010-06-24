@@ -26,7 +26,7 @@ set (SHARELIN_SRC
 		downloadptr
 		verbose
 		filesystem
-		g2search
+		searchmanager
 		g2searcher
 		media
 		asynctaskserver

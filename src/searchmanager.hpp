@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2SEARCH_HPP
-#define G2SEARCH_HPP
+#ifndef SEARCHMANAGER_HPP
+#define SEARCHMANAGER_HPP
 
 #include <boost/shared_ptr.hpp>
 #include <list>
@@ -34,7 +34,9 @@
 class G2Searcher;
 class G2Net;
 
-class G2Search
+namespace Search {
+
+class Manager
 {
 public:
 	typedef boost::shared_ptr<G2Searcher> SearcherPtr;
@@ -55,7 +57,7 @@ public:
 			*p++ = i->second;
 	}
 
-	G2Search();
+	Manager();
 	void Start();
 	SearcherPtr Create(const SearchCriteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
 	//void Attach(SearcherPtr pSearcher);
@@ -90,5 +92,7 @@ private:
 	Time::Period periodQueryKeys_;
 };
 
-#endif //G2SEARCH_HPP
+} //namespace Manager
+
+#endif //SEARCHMANAGER_HPP
 

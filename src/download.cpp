@@ -32,7 +32,7 @@
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "g2searcher.hpp"
-#include "g2search.hpp"
+#include "searchmanager.hpp"
 #include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
@@ -545,7 +545,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_.Md5();
 		crt.ed2k = fileInfo_.Ed2k();
 
-		pSearcher_ = System::GetSearch()->Create(crt, G2Search::AUTO);
+		pSearcher_ = System::SearchMgr()->Create(crt, Search::Manager::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -558,7 +558,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	System::GetSearch()->Detach(pSearcher_);
+	System::SearchMgr()->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

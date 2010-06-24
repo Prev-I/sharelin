@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2search.hpp"
+#include "searchmanager.hpp"
 #include "g2net.hpp"
 #include "hubcache.hpp"
 #include "g2searcher.hpp"
@@ -28,20 +28,22 @@
 
 extern Verbose verb;
 
-G2Search::G2Search():
+namespace Search {
+
+Manager::Manager():
 	requestKeys_(0),
 	periodSearch_(Time::Seconds(1)),
 	periodQueryKeys_(Time::Seconds(1))
 {
 }
 
-void G2Search::Start()
+void Manager::Start()
 {
-	System::GetG2Network()->AddHandler(g2::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
-	System::GetG2Network()->AddHandler(g2::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
+	System::GetG2Network()->AddHandler(g2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
+	System::GetG2Network()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
 }
 
-void G2Search::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	GUID guid;
 	g2::Reader r(qh2);
@@ -53,7 +55,7 @@ void G2Search::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol:
 		i->second->OnHit(qh2, endpoint);
 }
 
-void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(requestKeys_ == 0) return;
@@ -113,7 +115,7 @@ inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<G2Searcher> p)
 	return p->Rate() * (now - p->SearchedTime());
 }
 
-G2Search::QueryHubsContainer::iterator G2Search::RandomHub() 
+Manager::QueryHubsContainer::iterator Manager::RandomHub() 
 {
 	QueryHubsContainer::iterator i = hubs_.begin();
 	for(uint n = std::rand() % hubs_.size(); n; ++i, --n)
@@ -122,7 +124,7 @@ G2Search::QueryHubsContainer::iterator G2Search::RandomHub()
 	return i;
 }
 
-G2Search::SearcherPtr G2Search::SelectSearcher()
+Manager::SearcherPtr Manager::SelectSearcher()
 {
 	if(searchers_.empty()) return SearcherPtr();
 
@@ -139,7 +141,7 @@ G2Search::SearcherPtr G2Search::SelectSearcher()
 	return RatedSince(now, imax->second) >= BASE_RATE ? imax->second : SearcherPtr();
 }
 
-void G2Search::DoSearch()
+void Manager::DoSearch()
 {
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
@@ -173,7 +175,7 @@ void G2Search::DoSearch()
 	}
 }
 
-void G2Search::DoGatherKeys()
+void Manager::DoGatherKeys()
 {
 	if(requestKeys_ == 0) return;
 	assert(requestKeys_ > 0);
@@ -233,23 +235,23 @@ void G2Search::DoGatherKeys()
 	}
 }
 
-void G2Search::OnTimer()
+void Manager::OnTimer()
 {
 	if(hubs_.empty()) NeedMoreHubs();
 	if(!searchers_.empty() && !hubs_.empty() && periodSearch_.Set()) DoSearch();
 	if(periodQueryKeys_.Set()) DoGatherKeys();
 }
 
-G2Search::SearcherPtr G2Search::Create(const SearchCriteria& criteria, G2Search::Type t, uint rate)
+Manager::SearcherPtr Manager::Create(const SearchCriteria& criteria, Manager::Type t, uint rate)
 {
 	GUID guid;
 	guid.Generate();
 
-	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, t == G2Search::USER ? idgen_.Get() : 0));
+	SearcherPtr p = SearcherPtr(new G2Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.Get() : 0));
 	searchers_[guid] = p;
 	return p;
 }
-void G2Search::Detach(G2Search::SearcherPtr pSearcher)
+void Manager::Detach(Manager::SearcherPtr pSearcher)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
 		if(i->second == pSearcher)
@@ -259,7 +261,7 @@ void G2Search::Detach(G2Search::SearcherPtr pSearcher)
 		}
 }
 
-G2Search::SearchersContainer::iterator G2Search::Find(GUID guid)
+Manager::SearchersContainer::iterator Manager::Find(GUID guid)
 {
 	SearchersContainer::iterator i = searchers_.find(guid);
 	if(i == searchers_.end())
@@ -267,16 +269,18 @@ G2Search::SearchersContainer::iterator G2Search::Find(GUID guid)
 	return i;
 }
 
-G2Search::SearcherPtr G2Search::Get(GUID guid)
+Manager::SearcherPtr Manager::Get(GUID guid)
 {
 	return Find(guid)->second;
 }
 
-G2Search::SearcherPtr G2Search::Get(ID id)
+Manager::SearcherPtr Manager::Get(ID id)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
 		if(i->second->GetID() == id)
 			return i->second;
 	throw Error("Bad guid");
 }
+
+} //namespace Search
 

@@ -27,7 +27,7 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 #include "media.hpp"
-#include "g2search.hpp"
+#include "searchmanager.hpp"
 #include "g2searcher.hpp"
 #include "settings.hpp"
 #include "system.hpp"
@@ -105,7 +105,7 @@ void WebuiControl::CntCreateSearch()
 		while(s >> ext)
 			criteria.extensions.insert(ext);
 	}
-	System::GetSearch()->Create(criteria, G2Search::USER);
+	System::SearchMgr()->Create(criteria, Search::Manager::USER);
 }
 
 void WebuiControl::CntSearchResults()
@@ -113,7 +113,7 @@ void WebuiControl::CntSearchResults()
 	SearcherPtr pSearcher;
 	Content("results");
 	ID id = command_.Get<ID>(ui::tags::show);
-	pSearcher = System::GetSearch()->Get(id);
+	pSearcher = System::SearchMgr()->Get(id);
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	ResultsContainer results;
@@ -183,7 +183,7 @@ void WebuiControl::Do()
 			else if(command_.HasValue(ui::tags::show))
 				CntSearchResults();
 			else if(command_.HasValue(ui::tags::stop))
-				System::GetSearch()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
+				System::SearchMgr()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
 			CntShowSearches();
 
 			break;
@@ -526,10 +526,10 @@ void WebuiControl::CntCreateDownload()
 	ID id;
 	try
 	{
-		p = System::GetSearch()->Get(command_.Get<ID>(ui::tags::srch));
+		p = System::SearchMgr()->Get(command_.Get<ID>(ui::tags::srch));
 		id = command_.Get<ID>(ui::tags::id);
 	}
-	catch(G2Search::Error&)
+	catch(Search::Manager::Error&)
 	{
 		Put("text", "Bad search");
 		return;
@@ -615,7 +615,7 @@ void WebuiControl::CntShowSearches()
 
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
-	System::GetSearch()->DumpSearchers(std::back_inserter(searchers));
+	System::SearchMgr()->DumpSearchers(std::back_inserter(searchers));
 	Put("total_searches", searchers.size());
 
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)

@@ -27,7 +27,7 @@
 
 class G2Net;
 class DownloadManager;
-class G2Search;
+namespace Search {class Manager;}
 class WebUIServer;
 class FileManager;
 class Settings;
@@ -51,7 +51,7 @@ public:
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
-	boost::scoped_ptr <G2Search> pSearch;
+	boost::scoped_ptr <Search::Manager> pSearchMgr;
 	boost::scoped_ptr <WebUIServer> pWebUI;
 	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <share::Manager> pShareManager;
@@ -74,7 +74,7 @@ namespace System
 	G2Net* GetG2Network();
 	DownloadManager* GetDownloadManager();
 	UploadManager* GetUploadManager();
-	G2Search* GetSearch();
+	Search::Manager* SearchMgr();
 	share::Manager* GetShareManager();
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
