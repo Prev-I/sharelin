@@ -24,7 +24,7 @@
 #include <stdexcept>
 #include "types.hpp"
 #include <list>
-#include "share.hpp"
+#include "sharedefs.hpp"
 #include "sharecache.hpp"
 #include "period.hpp"
 #include "asynctask.hpp"

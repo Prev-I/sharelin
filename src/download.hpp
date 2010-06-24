@@ -19,7 +19,7 @@
 #ifndef DOWNLOAD_HPP
 #define DOWNLOAD_HPP
 
-#include "share.hpp"
+#include "sharedefs.hpp"
 #include "types.hpp"
 #include "asynctask.hpp"
 #include <boost/shared_ptr.hpp>

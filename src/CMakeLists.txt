@@ -36,7 +36,7 @@ set (SHARELIN_SRC
 		asynchash
 		asynccopy
 		sharesync
-		share
+		sharedefs
 		downloaderptr
 		sharecache
 		sharemanager

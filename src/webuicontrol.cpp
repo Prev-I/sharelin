@@ -39,7 +39,7 @@
 #include "foreach.hpp"
 #include "downloader.hpp"
 #include "url.hpp"
-#include "share.hpp"
+#include "sharedefs.hpp"
 #include "searchdefs.hpp"
 
 using boost::lexical_cast;

@@ -19,7 +19,7 @@
 #ifndef MANAGEDINFO_HPP
 #define MANAGEDINFO_HPP
 
-#include "share.hpp"
+#include "sharedefs.hpp"
 #include <boost/weak_ptr.hpp>
 #include <stdexcept>
 

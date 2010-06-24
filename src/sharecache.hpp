@@ -30,7 +30,7 @@
 #include <vector>
 #include "types.hpp"
 #include "idgen.hpp"
-#include "share.hpp"
+#include "sharedefs.hpp"
 #include <boost/weak_ptr.hpp>
 
 namespace share {

@@ -31,7 +31,7 @@
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "structures.hpp"
-#include "search.hpp"
+#include "searchdefs.hpp"
 
 void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
