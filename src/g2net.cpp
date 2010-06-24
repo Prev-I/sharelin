@@ -27,7 +27,7 @@
 #include "transceiver.hpp"
 #include <boost/bind/apply.hpp>
 #include <iostream>
-#include "application.hpp"
+#include "system.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 
@@ -40,10 +40,9 @@ void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 	w.Close( g2::URN );
 }
 
-G2Net::G2Net(Application& app):
-	app_(app),
-	acceptor_(app_.io, ba::ip::tcp::v4()), 
-	pTransceiver_(new Transceiver(app_)),
+G2Net::G2Net(ba::io_service& io):
+	acceptor_(io, ba::ip::tcp::v4()), 
+	pTransceiver_(new Transceiver(io)),
 	extcount_(0),
 	periodConnType_(Time::Seconds(60)),
 	periodNodesTimer_(Time::Seconds(5))
@@ -53,12 +52,12 @@ G2Net::G2Net(Application& app):
 
 void G2Net::Start()
 {
-	const uint port = app_.pSettings->net.listenPort;
+	const uint port = System::GetSettings()->net.listenPort;
 
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 	acceptor_.listen();
 
-	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper(app_));
+	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper);
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 
 	selfInfo_.endpoint.port = port;
@@ -97,10 +96,10 @@ void G2Net::OnTimer()
 	if(pDiscovery_ && !pDiscovery_->Active())
 		pDiscovery_.reset();
 
-	if(app_.pHubCache->Size() < 10 && !pDiscovery_)
-		pDiscovery_ = DiscoveryPtr(new Discovery(app_));
+	if(System::GetHubCache()->Size() < 10 && !pDiscovery_)
+		pDiscovery_ = DiscoveryPtr(new Discovery);
 
-	if(hubs_.size() < app_.pSettings->net.maxHubs && connectors_.size() < 10)
+	if(hubs_.size() < System::GetSettings()->net.maxHubs && connectors_.size() < 10)
 		ConnectMoreHubs();
 
 	if(periodConnType_.Set())
@@ -112,7 +111,7 @@ void G2Net::OnTimer()
 		w.Begin(g2::PI);
 		w.Begin(g2::UDP);
 		w.Pod(selfInfo_.endpoint.address.value);
-		w.Pod(app_.pSettings->net.listenPort);
+		w.Pod(System::GetSettings()->net.listenPort);
 		w.Close(g2::UDP);
 		w.Close(g2::PI);
 		if(extcount_ > 0) --extcount_;
@@ -223,7 +222,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		std::cout << "." << std::flush;
 		try 
 		{ 
-			results.push_back( app_.pShareMan->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
+			results.push_back(System::GetShareManager()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
 			std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
 		}
 		catch (share::NotFound&) {}
@@ -247,7 +246,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 		w.Begin( g2::UPRO );
 			w.Begin( g2::NICK );
-				w.Write( app_.pSettings->general.userName );
+				w.Write( System::GetSettings()->general.userName );
 			w.Close( g2::NICK );
 		w.Close( g2::UPRO );	
 
@@ -325,7 +324,7 @@ void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::
 
 void G2Net::ConnectMoreHubs()
 {
-	const uint needHubs = app_.pSettings->net.maxHubs - hubs_.size();
+	const uint needHubs = System::GetSettings()->net.maxHubs - hubs_.size();
 	const uint amplifier = 5;
 	uint needConnectors = needHubs * amplifier;
 	needConnectors = needConnectors > connectors_.size() ? 
@@ -333,9 +332,9 @@ void G2Net::ConnectMoreHubs()
 	typedef std::vector<ip::Endpoint> EndpointsContainer;
 	EndpointsContainer endpoints;
 
-	app_.pHubCache->Dump(std::back_inserter(endpoints), 
+	System::GetHubCache()->Dump(std::back_inserter(endpoints), 
 			boost::bind(&HubInfo::endpoint, _1), 
-			app_.pSettings->net.maxHubs * amplifier);
+			System::GetSettings()->net.maxHubs * amplifier);
 
 	/*
 	   //Testing
@@ -352,7 +351,7 @@ void G2Net::ConnectMoreHubs()
 				connectors_.find(ep) == connectors_.end())
 		{
 			verb.bas << "Connecting to node " << ep.ToString() << verb.flush;
-			connectors_[ep] = G2NodePtr(new G2Node(app_, ep));
+			connectors_[ep] = G2NodePtr(new G2Node(ep));
 			--needConnectors;
 		}
 	}
@@ -361,7 +360,7 @@ void G2Net::ConnectMoreHubs()
 void G2Net::Detach(ip::Endpoint ep)
 {
 	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
-	app_.pHubCache->Remove(ep);
+	System::GetHubCache()->Remove(ep);
 	assert(hubs_.find(ep) != hubs_.end() || connectors_.find(ep) != connectors_.end());
 	hubs_.erase(ep);
 	connectors_.erase(ep);
@@ -377,7 +376,7 @@ void G2Net::OnHub(ip::Endpoint endpoint)
 	hubs_[endpoint] = connectors_[endpoint];
 	connectors_.erase(endpoint);
 
-	if(hubs_.size() >= app_.pSettings->net.maxHubs)
+	if(hubs_.size() >= System::GetSettings()->net.maxHubs)
 	{
 		for(AddressedNodes::iterator i = connectors_.begin(); 
 				i != connectors_.end(); ++i)
@@ -390,15 +389,15 @@ bool G2Net::IsDirect()
 {
 	if(selfInfo_.endpoint.Empty()) return false;
 
-	return app_.pSettings->net.directAble == Settings::YES || 
-		(app_.pSettings->net.directAble == Settings::AUTO && extcount_);
+	return System::GetSettings()->net.directAble == Settings::YES || 
+		(System::GetSettings()->net.directAble == Settings::AUTO && extcount_);
 }
 
 void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 {
 	gatekeepers_.insert(p);
 	p->Start();
-	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper(app_));
+	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper);
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 }
 

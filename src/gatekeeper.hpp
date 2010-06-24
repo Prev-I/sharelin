@@ -25,13 +25,11 @@
 #include "ip.hpp"
 #include <iostream>
 
-class Application;
-
 class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
 {
 public:
 	typedef boost::shared_ptr< Gatekeeper > Ptr;
-	Gatekeeper(Application& app);
+	Gatekeeper();
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	TcpSocketPtr GetSocketPtr() const { return pSock_; }
 	ip::Endpoint Address() const { return endpoint_; }
@@ -49,7 +47,6 @@ private:
 	void Timeout(const bs::error_code& err);
 	void DetachMe();
 	void Handle();
-	Application& app_;
 	TcpSocketPtr pSock_;
 	ba::deadline_timer timer_;
 	ba::streambuf request_;

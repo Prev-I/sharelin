@@ -34,8 +34,6 @@
 #include "managedinfo.hpp"
 #include "queryhashtable.hpp"
 
-class Application;
-
 namespace share {
 
 class Cache;
@@ -44,7 +42,7 @@ class Manager
 {
 public:
 
-	Manager(Application& app);
+	Manager();
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
 //	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
@@ -92,8 +90,6 @@ private:
 		}
 		return false;
 	}
-
-	Application& app_;
 
 	//SubscribersContainer subscribers_;
 	Cache cache_;

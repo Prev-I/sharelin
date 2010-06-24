@@ -40,7 +40,6 @@
 #include "downloaderptr.hpp"
 #include "managedinfo.hpp"
 
-class Application;
 class G2Searcher;
 
 class Download: public boost::enable_shared_from_this<Download>
@@ -49,7 +48,7 @@ public:
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
-	Download(Application& app, ID);
+	Download(ID);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
 	ID GetId() const { return id_; }
@@ -93,7 +92,6 @@ private:
 	bool AllowDownloader();
 	std::string InfPath();
 
-	Application& app_;
 	ID id_;
 	share::ManagedInfo fileInfo_;
 	FileMapPtr pFileMap_;

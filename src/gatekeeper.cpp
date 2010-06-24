@@ -17,7 +17,7 @@
 */
 
 #include "gatekeeper.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include <boost/bind.hpp>
 #include "g2net.hpp"
 #include <boost/algorithm/string.hpp>
@@ -30,10 +30,9 @@
 
 using boost::iequals;
 
-Gatekeeper::Gatekeeper(Application& app):
-	app_(app),
-	pSock_(new ba::ip::tcp::socket(app.io)),
-	timer_(app.io),
+Gatekeeper::Gatekeeper():
+	pSock_(new ba::ip::tcp::socket(System::GetIo())),
+	timer_(System::GetIo()),
 	request_(16 * 1024)
 {
 }
@@ -54,13 +53,13 @@ void Gatekeeper::Start()
 void Gatekeeper::Timeout(const bs::error_code& err)
 {
 	if (err != ba::error::operation_aborted)
-		app_.pNet->Detach(shared_from_this());
+		System::GetG2Network()->Detach(shared_from_this());
 }
 
 void Gatekeeper::DetachMe()
 {
 	timer_.cancel();
-	app_.pNet->Detach(shared_from_this());
+	System::GetG2Network()->Detach(shared_from_this());
 }
 
 void Gatekeeper::Handle()
@@ -83,14 +82,14 @@ void Gatekeeper::Handle()
 		Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
 
 		std::vector< DownloadPtr > v;
-		app_.pDownloadMan->Dump(std::back_inserter(v));
+		System::GetDownloadManager()->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
 			if(v[i]->HandleGIV(pSock_, guid, endpoint_)) 
 				break;
 		return;
 	}
 	else if(iequals(s, "GET"))
-		app_.pUploadMan->Accept(this);
+		System::GetUploadManager()->Accept(this);
 	else
 		throw std::runtime_error("Unhandled");
 

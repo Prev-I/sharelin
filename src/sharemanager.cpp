@@ -24,12 +24,12 @@
 #include <fstream>
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
-#include "application.hpp"
 #include "conv/conv.hpp"
 #include "foreach.hpp"
 #include "sharecache.hpp"
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
+#include "system.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -39,8 +39,7 @@ using boost::istarts_with;
 
 namespace share {
 
-Manager::Manager(Application& app):
-	app_(app),
+Manager::Manager():
 	periodSync_(Time::Minutes(60)),
 	qhtTime_(0),
 	periodSave_(Time::Minutes(10))
@@ -117,9 +116,9 @@ void Manager::Sync()
 	verb.bas << "Scanning shared folders" << verb.flush;
 	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
-	foreach(const std::string& path, app_.pSettings->share.folders)
+	foreach(const std::string& path, System::GetSettings()->share.folders)
 	{
-		if(file_system::Exists(path))
+		if(FileSystem::Exists(path))
 			t.Scan(path);
 		else
 			verb.bas << "Shared path doesn't exist: " << path << verb.flush;
@@ -130,7 +129,7 @@ void Manager::Sync()
 	foreach(FileInfoPtr p, ptrs)
 		if(p->partial == 0) t.Validate(p->path);
 
-	app_.pTaskServer->Add(t);
+	System::GetTaskServer()->Add(t);
 }
 
 void Manager::OnPathsSynced(const sync::Result& result)
@@ -142,7 +141,7 @@ void Manager::OnPathsSynced(const sync::Result& result)
 
 	foreach(const std::string& s, result.removed)
 	{
-		if(file_system::IsRegularFile(s))
+		if(FileSystem::IsRegularFile(s))
 		{
 			Remove(s);
 			++removedCounter;
@@ -151,7 +150,7 @@ void Manager::OnPathsSynced(const sync::Result& result)
 
 	foreach(const std::string& s, result.created)
 	{
-		if(file_system::IsRegularFile(s))
+		if(FileSystem::IsRegularFile(s))
 		{
 			FileInfo info;
 			info.path = s;
@@ -178,15 +177,16 @@ void Manager::HashSomething()
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
 		FileInfoPtr p = i->pInfo;
-		if(boost::starts_with(p->path, app_.pSettings->general.incomplete))
+		if(boost::starts_with(p->path, System::GetSettings()->general.incomplete))
 			continue;
 
 		if(now - p->hashed > HASH_VALID_TIME)
 		{
 			found = true;
 			verb.bas << "Hashing file: " << p->path << verb.flush;
-			FileRange range(0, file_system::FileSize(p->path));
-			task_ = app_.pTaskServer->Add(async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
+			FileRange range(0, FileSystem::FileSize(p->path));
+			task_ = System::GetTaskServer()->Add(
+					async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
 			break;
 		}
 	}
@@ -355,7 +355,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 
 bool Manager::Load()
 {
-	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
+	const std::string fname = System::GetSettings()->general.appHome + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -430,7 +430,7 @@ bool Manager::Load()
 
 bool Manager::Save()
 {
-	const std::string fname = app_.pSettings->general.appHome + "/share.dat";
+	const std::string fname = System::GetSettings()->general.appHome + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));

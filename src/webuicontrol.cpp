@@ -30,7 +30,7 @@
 #include "g2search.hpp"
 #include "g2searcher.hpp"
 #include "settings.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "download.hpp"
@@ -46,9 +46,8 @@ using boost::starts_with;
 
 typedef boost::shared_ptr<G2Searcher> SearcherPtr;
 
-WebuiControl::WebuiControl(Application& app, const ui::Command& command_, std::string& result):
-	app_(app),
-	command_(command_)
+WebuiControl::WebuiControl(const ui::Command& command, std::string& result):
+	command_(command)
 {
 	try 
 	{ 
@@ -56,7 +55,7 @@ WebuiControl::WebuiControl(Application& app, const ui::Command& command_, std::s
 		{
 			const uint64 id = command_.Get<uint64>(ui::tags::sort);
 			const uint64 sortby = command_.Get<uint64>(ui::tags::sortby);
-			app_.pSettings->webui.sortPrefs.Update(id, sortby);
+			System::GetSettings()->webui.sortPrefs.Update(id, sortby);
 
 		}
 
@@ -74,7 +73,7 @@ WebuiControl::WebuiControl(Application& app, const ui::Command& command_, std::s
 
 std::string WebuiControl::Tpl(const std::string& fname) 
 {
-	return app_.pSettings->general.appHome + "/webui/default/" + fname + ".tpl";
+	return System::GetSettings()->general.appHome + "/webui/default/" + fname + ".tpl";
 }
 
 void WebuiControl::Page(const std::string& fname, std::string name)
@@ -106,7 +105,7 @@ void WebuiControl::CntCreateSearch()
 		while(s >> ext)
 			criteria.extensions.insert(ext);
 	}
-	app_.pSearch->Create(criteria, G2Search::USER);
+	System::GetSearch()->Create(criteria, G2Search::USER);
 }
 
 void WebuiControl::CntSearchResults()
@@ -114,7 +113,7 @@ void WebuiControl::CntSearchResults()
 	SearcherPtr pSearcher;
 	Content("results");
 	ID id = command_.Get<ID>(ui::tags::show);
-	pSearcher = app_.pSearch->Get(id);
+	pSearcher = System::GetSearch()->Get(id);
 
 	typedef std::vector<SearchResult> ResultsContainer;
 	ResultsContainer results;
@@ -133,7 +132,7 @@ void WebuiControl::CntSearchResults()
 				criteria.extensions.end()));
 
 	ui::SRGroupContainer groups;
-	ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, app_.pSettings->webui.sortPrefs.Option(ui::tags::sres));
+	ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, System::GetSettings()->webui.sortPrefs.Option(ui::tags::sres));
 
 	ui::Template tpl_group(Tpl("resultsgroup"));
 
@@ -165,7 +164,7 @@ void WebuiControl::Do()
 	{
 		case ui::tags::kill:
 		{
-			app_.Shutdown();
+			System::Shutdown();
 			return;
 		}
 
@@ -184,7 +183,7 @@ void WebuiControl::Do()
 			else if(command_.HasValue(ui::tags::show))
 				CntSearchResults();
 			else if(command_.HasValue(ui::tags::stop))
-				app_.pSearch->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
+				System::GetSearch()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
 			CntShowSearches();
 
 			break;
@@ -193,7 +192,7 @@ void WebuiControl::Do()
 		{
 			if(command_.HasValue(ui::tags::expand))
 			{
-				app_.pSettings->webui.expandDownloads = command_.Get(ui::tags::expand) == "yes";
+				System::GetSettings()->webui.expandDownloads = command_.Get(ui::tags::expand) == "yes";
 			}
 
 			if(command_.HasValue(ui::tags::link))
@@ -215,12 +214,12 @@ void WebuiControl::Do()
 			else 
 			{
 				if(command_.HasValue(ui::tags::del))
-					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::del))->Cancel();
+					System::GetDownloadManager()->Get(command_.Get<ID>(ui::tags::del))->Cancel();
 				if(command_.HasValue(ui::tags::stop))
-					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::stop))->Pause();
+					System::GetDownloadManager()->Get(command_.Get<ID>(ui::tags::stop))->Pause();
 				if(command_.HasValue(ui::tags::resume))
-					app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::resume))->Resume();
-				app_.pDownloadMan->Update();
+					System::GetDownloadManager()->Get(command_.Get<ID>(ui::tags::resume))->Resume();
+				System::GetDownloadManager()->Update();
 
 				Page("page", "downloads");
 				CntShowAllDownloads();
@@ -264,7 +263,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	if(req.sha1.Empty() && req.ed2k.Empty() && req.ttr.Empty() && req.md5.Empty()) throw std::runtime_error("Link has no hash");
 
 	DownloadPtr pDownload;
-	try { pDownload = app_.pDownloadMan->Create(req); }
+	try { pDownload = System::GetDownloadManager()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -293,7 +292,7 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	req.ed2k.FromString(part);
 
 	DownloadPtr pDownload;
-	try { pDownload = app_.pDownloadMan->Create(req); }
+	try { pDownload = System::GetDownloadManager()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -306,7 +305,7 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
-	DownloadPtr pdl = app_.pDownloadMan->Get(command_.Get<ID>(ui::tags::info));
+	DownloadPtr pdl = System::GetDownloadManager()->Get(command_.Get<ID>(ui::tags::info));
 	share::FileInfo inf = pdl->GetFileInfo().Info();
 	
 	Put("id", inf.partial);
@@ -367,16 +366,16 @@ void WebuiControl::CntShowAllDownloads()
 	ui::Template tplDlrs(Tpl("downloaders"));
 
 	std::vector<DownloadPtr> dls;
-	app_.pDownloadMan->Dump(std::back_inserter(dls));
+	System::GetDownloadManager()->Dump(std::back_inserter(dls));
 
-	Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
+	Put("expanded_download", System::GetSettings()->webui.expandDownloads ? "yes" : "no");
 
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
 		share::FileInfo inf = p->GetFileInfo().Info();
-		Put("expanded_download", app_.pSettings->webui.expandDownloads ? "yes" : "no");
+		Put("expanded_download", System::GetSettings()->webui.expandDownloads ? "yes" : "no");
 
 		Put("download_name", ui::AdaptString(inf.name));
 		Put("download_size", ui::HumanReadable(inf.size));
@@ -399,7 +398,7 @@ void WebuiControl::CntShowAllDownloads()
 			default: assert(!"can't be here");
 		}
 
-		if( !app_.pSettings->webui.expandDownloads ) 
+		if( !System::GetSettings()->webui.expandDownloads ) 
 		{
 			Put("downloaders", "");
 			continue;
@@ -527,7 +526,7 @@ void WebuiControl::CntCreateDownload()
 	ID id;
 	try
 	{
-		p = app_.pSearch->Get(command_.Get<ID>(ui::tags::srch));
+		p = System::GetSearch()->Get(command_.Get<ID>(ui::tags::srch));
 		id = command_.Get<ID>(ui::tags::id);
 	}
 	catch(G2Search::Error&)
@@ -553,7 +552,7 @@ void WebuiControl::CntCreateDownload()
 	req.name = r.hit.dn;
 
 	DownloadPtr pDownload;
-	try { pDownload = app_.pDownloadMan->Create(req); }
+	try { pDownload = System::GetDownloadManager()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -594,7 +593,7 @@ void WebuiControl::CntHome()
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef std::vector < G2NodePtr > NodesType;
 	NodesType nodes;
-	app_.pNet->DumpNodes(std::back_inserter(nodes));
+	System::GetG2Network()->DumpNodes(std::back_inserter(nodes));
 	for(std::size_t i = 0; i < nodes.size(); ++i)
 	{
 		Put("num", i + 1);
@@ -616,7 +615,7 @@ void WebuiControl::CntShowSearches()
 
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
-	app_.pSearch->DumpSearchers(std::back_inserter(searchers));
+	System::GetSearch()->DumpSearchers(std::back_inserter(searchers));
 	Put("total_searches", searchers.size());
 
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)

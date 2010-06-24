@@ -25,12 +25,11 @@
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
 #include <assert.h>
-#include "application.hpp"
+#include "system.hpp"
 
 extern Verbose verb;
 
-G2Search::G2Search(Application& app):
-	app_(app),
+G2Search::G2Search():
 	requestKeys_(0),
 	periodSearch_(Time::Seconds(1)),
 	periodQueryKeys_(Time::Seconds(1))
@@ -39,8 +38,8 @@ G2Search::G2Search(Application& app):
 
 void G2Search::Start()
 {
-	app_.pNet->AddHandler(g2::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
-	app_.pNet->AddHandler(g2::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
+	System::GetG2Network()->AddHandler(g2::QKA, boost::bind(&G2Search::OnQKA, this, _1, _2, _3));
+	System::GetG2Network()->AddHandler(g2::QH2, boost::bind(&G2Search::OnQH2, this, _1, _2, _3));
 }
 
 void G2Search::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -63,7 +62,7 @@ void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol:
 	HubWithKey hub;
 	hub.keyTime = Time::Now();
 	hub.endpoint = endpoint;
-	hub.returnEndpoint = app_.pNet->SelfInfo().endpoint;
+	hub.returnEndpoint = System::GetG2Network()->SelfInfo().endpoint;
 
 	g2::Reader r(qka);
 	while(r.Next())
@@ -162,7 +161,7 @@ void G2Search::DoSearch()
 			hub.searchedTime = Time::Now();
 			g2::Packet packet;
 			p->BuildQuery(packet, hub.returnEndpoint, hub.key);
-			app_.pNet->Send(packet, hub.endpoint, ip::protocol::UDP);
+			System::GetG2Network()->Send(packet, hub.endpoint, ip::protocol::UDP);
 			p->SetRate(p->Rate() / 2 + 1);
 		}
 		else NeedMoreHubs();
@@ -182,7 +181,7 @@ void G2Search::DoGatherKeys()
 
 	ip::Endpoint endpoint;
 
-	try { endpoint = app_.pHubCache->RandomEndpoint(); }
+	try { endpoint = System::GetHubCache()->RandomEndpoint(); }
 	catch (HubCache::NotFound&) { return; }
 
 	if(hubs_.find(endpoint.address) != hubs_.end()) return;
@@ -190,9 +189,9 @@ void G2Search::DoGatherKeys()
 	--requestKeys_;
 
 	ip::Endpoint returnEndpoint;
-	if(app_.pNet->IsDirect())
+	if(System::GetG2Network()->IsDirect())
 	{
-		returnEndpoint = app_.pNet->SelfInfo().endpoint;
+		returnEndpoint = System::GetG2Network()->SelfInfo().endpoint;
 
 		g2::Packet qkr;
 		g2::Writer w(qkr);
@@ -202,7 +201,7 @@ void G2Search::DoGatherKeys()
 		w.Pod(returnEndpoint.port);
 		w.Close(g2::RNA);
 		w.Close(g2::QKR);
-		app_.pNet->Send(qkr, endpoint, ip::protocol::UDP);
+		System::GetG2Network()->Send(qkr, endpoint, ip::protocol::UDP);
 
 
 		/*

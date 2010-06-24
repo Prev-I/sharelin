@@ -30,13 +30,11 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 
-class Application;
-
 class G2Node
 {
 public:
 	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
-	G2Node(Application& app, ip::Endpoint e);
+	G2Node(ip::Endpoint e);
 	~G2Node();
 	NodeInfo Info();
 	void Close();
@@ -66,8 +64,6 @@ private:
 	enum {BUFFER_SIZE = 100 * 1024};
 	enum {LNI_EXPIRE = 120};
 	enum {CONNECT_EXPIRE = 5};
-
-	Application& app_;
 
 	ba::ip::tcp::socket socket_;
 	bool g2mode_;

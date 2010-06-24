@@ -17,13 +17,12 @@
 */
 
 #include "uploadmanager.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 
-UploadManager::UploadManager( Application& app ):
-	app_(app)
+UploadManager::UploadManager()
 {
 }
 
@@ -66,17 +65,17 @@ void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 	foreach( Uploader::Ptr p, uploaders_ )
 		if( pGatekeeper->Address() == p->Address() ) ++count;
 
-	if( count >= app_.pSettings->net.uploadsPerHost ) return;
-	if( IndexToQueue( uploaders_.size() ) > app_.pSettings->net.queueSize ) return;
+	if( count >= System::GetSettings()->net.uploadsPerHost ) return;
+	if( IndexToQueue( uploaders_.size() ) > System::GetSettings()->net.queueSize ) return;
 
-	Uploader::Ptr p( new Uploader(app_, pGatekeeper) );
+	Uploader::Ptr p( new Uploader(pGatekeeper) );
 	uploaders_.push_back( p );
 	p->SetQueuePos( IndexToQueue( uploaders_.size() - 1 ) ); 
 }
 
 uint UploadManager::IndexToQueue( uint index ) const
 {
-	const uint max = app_.pSettings->net.maxUploads;
+	const uint max = System::GetSettings()->net.maxUploads;
 
 	return index >= max ? index - max + 1 : 0;
 }

@@ -23,17 +23,18 @@
 #include <assert.h>
 #include <boost/lexical_cast.hpp>
 #include "filesystem.hpp"
-#include "application.hpp"
 #include <algorithm>
 #include "sharemanager.hpp"
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
 #include <stdexcept>
+#include "system.hpp"
+#include "traflimit.hpp"
 
 using boost::lexical_cast;
-using file_system::ScanDirectory;
-using file_system::IsRegularFile;
+using FileSystem::ScanDirectory;
+using FileSystem::IsRegularFile;
 
 extern Verbose verb;
 
@@ -54,8 +55,7 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 	return false;
 }
 
-DownloadManager::DownloadManager(Application& app):
-	app_(app)
+DownloadManager::DownloadManager()
 {
 }
 
@@ -73,7 +73,7 @@ void DownloadManager::Detach(DownloadPtr p)
 void DownloadManager::OnTimer()
 {
 	DownloadsContainer::iterator i = downloads_.begin();
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app_.trafDownload.Amount())
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && System::GetDownloadTraf()->Amount())
 	{
 		(*i)->OnTimer();
 		++i;
@@ -109,7 +109,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	share::FileInfo info;
 	info.partial = idgen_.Get();
 	info.name = req.name.empty() ? name : req.name;
-	info.path = app_.pSettings->general.incomplete + "/" + name;
+	info.path = System::GetSettings()->general.incomplete + "/" + name;
 	info.size = req.size;
 	info.sha1 = req.sha1;
 	info.ttr = req.ttr;
@@ -123,13 +123,13 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { app_.pShareMan->Add(info); }
+	try { System::GetShareManager()->Add(info); }
 	catch (share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);
 	}
 
-	DownloadPtr pDownload(new Download(app_, info.partial));
+	DownloadPtr pDownload(new Download(info.partial));
 	pDownload->Open(info.path);
 	downloads_.push_back(pDownload);
 	pDownload->SaveParams();
@@ -152,14 +152,13 @@ void DownloadManager::Start()
 	verb.bas << "Loading downloads" << verb.flush;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
-	ScanDirectory(app_.pSettings->general.incomplete,
-			std::back_inserter(files), false);
+	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), false);
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
 		if(!IsRegularFile(*i)) continue;
 		ID id = idgen_.Get();
-		DownloadPtr pDownload(new Download(app_, id));
+		DownloadPtr pDownload(new Download(id));
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{
@@ -178,7 +177,7 @@ void DownloadManager::Start()
 void DownloadManager::Update()
 {
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
-	uint active = app_.pSettings->net.maxFiles;
+	uint active = System::GetSettings()->net.maxFiles;
 
 	std::size_t i = 0;
 	for(i = 0; i < downloads_.size() && active; ++i)

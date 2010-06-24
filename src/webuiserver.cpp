@@ -18,23 +18,22 @@
 
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include "settings.hpp"
 #include "verbose.hpp"
 
-WebUIServer::WebUIServer(Application& app):
-	app_(app),
-	acceptor_(app_.io, ba::ip::tcp::v4())
+WebUIServer::WebUIServer(ba::io_service& io):
+	acceptor_(io, ba::ip::tcp::v4())
 {
 }
 
 void WebUIServer::Start()
 {
-	verb.bas << "Starting web ui server on port " << app_.pSettings->webui.port << verb.flush;
+	verb.bas << "Starting web ui server on port " << System::GetSettings()->webui.port << verb.flush;
 
-	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), app_.pSettings->webui.port));
+	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), System::GetSettings()->webui.port));
 	acceptor_.listen();
-	WebUIClientPtr pNewClient(new WebUIClient(app_));
+	WebUIClientPtr pNewClient(new WebUIClient);
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 }
 
@@ -49,7 +48,7 @@ void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 	{
 		clients_.insert(p);
 		p->Start();
-		WebUIClientPtr pNewClient(new WebUIClient(app_));
+		WebUIClientPtr pNewClient(new WebUIClient);
 		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 	}
 }

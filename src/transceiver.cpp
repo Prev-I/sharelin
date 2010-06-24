@@ -22,14 +22,13 @@
 #include "g2net.hpp"
 #include "verbose.hpp"
 #include <boost/bind.hpp>
-#include "application.hpp"
+#include "system.hpp"
 #include "settings.hpp"
 #include "time.hpp"
 
-Transceiver::Transceiver(Application& app):
-	app_(app), 
-	socket_(app.io, ba::ip::udp::v4()),
-	timer_(app.io, boost::posix_time::seconds(1)),
+Transceiver::Transceiver(ba::io_service& io):
+	socket_(io, ba::ip::udp::v4()),
+	timer_(io, boost::posix_time::seconds(1)),
 	sending_(false),
 	throttle_(false)
 {
@@ -37,7 +36,7 @@ Transceiver::Transceiver(Application& app):
 
 void Transceiver::Start(uint16 port)
 {
-	traffin_.Max(app_.pSettings->net.maxBwIn * 0.05);
+	traffin_.Max(System::GetSettings()->net.maxBwIn * 0.05);
 	socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
@@ -71,7 +70,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			{
 				g2::Packet pk;
 				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-					app_.pNet->OnPacket(pk, endpoint, ip::protocol::UDP);
+					System::GetG2Network()->OnPacket(pk, endpoint, ip::protocol::UDP);
 			}
 			catch(std::exception& e) {}
 
@@ -81,7 +80,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		verb.fix << "G2Transceiver::OnReceived error" << verb.flush;
 
 	if(traffin_.Amount()) traffin_.Use(bytesReceived);
-	else app_.trafDownload.Use(bytesReceived);
+	else System::GetDownloadTraf()->Use(bytesReceived);
 
 	StartReceive();
 }
@@ -89,7 +88,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	if(traffin_.Amount() || app_.trafDownload.Amount())
+	if(traffin_.Amount() || System::GetDownloadTraf()->Amount())
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	else throttle_ = true;

@@ -32,7 +32,6 @@
 
 class G2Searcher;
 class G2Net;
-class Application;
 
 class G2Search
 {
@@ -55,7 +54,7 @@ public:
 			*p++ = i->second;
 	}
 
-	G2Search(Application& app);
+	G2Search();
 	void Start();
 	SearcherPtr Create(const SearchCriteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
 	//void Attach(SearcherPtr pSearcher);
@@ -81,8 +80,6 @@ private:
 	void DoSearch();
 	void DoGatherKeys();
 	void NeedMoreHubs() { requestKeys_ = 15; }
-
-	Application& app_;
 
 	QueryHubsContainer hubs_;
 	SearchersContainer searchers_;

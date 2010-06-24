@@ -23,7 +23,7 @@
 namespace bfs = boost::filesystem;
 using boost::lexical_cast;
 
-namespace file_system {
+namespace FileSystem {
 
 std::string MakeAvailableName(const std::string& base)
 {
@@ -37,6 +37,12 @@ bool Exists(const std::string& path)
 {
 	bfs::path p(path);
 	return bfs::exists(p);
+}
+
+void PrepareFolder(const std::string& path)
+{
+	if(!Exists(path))
+		CreateDirectory(path);
 }
 
 void Rename(const std::string& path1, const std::string& path2)

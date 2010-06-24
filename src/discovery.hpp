@@ -23,12 +23,10 @@
 #include <string>
 #include "url.hpp"
 
-class Application;
-
 class Discovery
 {
 public:
-	Discovery(Application& app);
+	Discovery();
 	bool Active();
 
 private:
@@ -54,8 +52,6 @@ private:
 	void OnFileReceived();
 	void AddCache(const std::string& address);
 	void AddCache(const GWebCache& gwc);
-
-	Application& app_;
 
 	ba::ip::tcp::socket socket_;
 	ba::ip::tcp::resolver resolver_;

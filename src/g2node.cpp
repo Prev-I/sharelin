@@ -28,16 +28,15 @@
 #include <iostream>
 #include "time.hpp"
 #include <assert.h>
-#include "application.hpp"
+#include "system.hpp"
 #include "hubcache.hpp"
 #include <boost/bind.hpp>
 #include "sharemanager.hpp"
 #include "queryhashtable.hpp"
 #include "zlib.hpp"
 
-G2Node::G2Node(Application& app, ip::Endpoint e):
-	app_(app),
-	socket_(app_.io), 
+G2Node::G2Node(ip::Endpoint e):
+	socket_(System::GetIo()), 
 	g2mode_(false),
 	response_(BUFFER_SIZE),
 	lniTime_(0),
@@ -61,9 +60,9 @@ void G2Node::OnConnected(const bs::error_code& err)
 		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		ip::Endpoint myaddr = app_.pNet->SelfInfo().endpoint;
+		ip::Endpoint myaddr = System::GetG2Network()->SelfInfo().endpoint;
 		if(!myaddr.address.Empty())
-			r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint << "\r\n";
+			r << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
 		r << "Remote-IP: " << myInfo_.endpoint.address.ToString() << "\r\n";
 		r << "User-Agent: " << Ident::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
@@ -145,7 +144,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 					s >> strIp;
 					ip::Address addr;
 					if(addr.FromString(strIp))
-						app_.pNet->OnMyIp(addr);
+						System::GetG2Network()->OnMyIp(addr);
 				}
 				else if(boost::iequals(header, "X-Try-Hubs:"))
 				{
@@ -193,7 +192,7 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		s >> sHub;
 		ip::Endpoint ep;
 		if(ep.FromString(sHub))
-			app_.pHubCache->Add(ep, time(0)); //TODO fix timespamping
+			System::GetHubCache()->Add(ep, time(0)); //TODO fix timespamping
 	}
 }
 
@@ -205,7 +204,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		g2mode_ = true;
 		lniTime_ = std::time(0);
 		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
-		app_.pNet->OnHub(myInfo_.endpoint);
+		System::GetG2Network()->OnHub(myInfo_.endpoint);
 		UpdateQHT();
 		ReadPacket();
 	}
@@ -312,7 +311,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 
-		app_.pNet->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
+		System::GetG2Network()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
 		/*
 		if(pk.type == G2::PacketType::LNI)
 		{
@@ -340,7 +339,7 @@ void G2Node::HandlePacket()
 
 void G2Node::UpdateLNI()
 {
-	NodeInfo self = app_.pNet->SelfInfo();
+	NodeInfo self = System::GetG2Network()->SelfInfo();
 
 	g2::Packet lni;
 	g2::Writer w(lni);
@@ -376,7 +375,7 @@ void G2Node::UpdateLNI()
 
 void G2Node::ResetQHT()
 {
-	const share::QueryHashTable& qht = app_.pShareMan->Qht();
+	const share::QueryHashTable& qht = System::GetShareManager()->Qht();
 
 	g2::Packet pk;
 	g2::Writer w(pk);
@@ -391,7 +390,7 @@ void G2Node::ResetQHT()
 
 void G2Node::SendQHT()
 {
-	const share::QueryHashTable& qht = app_.pShareMan->Qht();
+	const share::QueryHashTable& qht = System::GetShareManager()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
@@ -444,7 +443,7 @@ void G2Node::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
-	if(qhtTime_ == app_.pShareMan->QhtTime()) return;
+	if(qhtTime_ == System::GetShareManager()->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	ResetQHT();
@@ -494,5 +493,5 @@ void G2Node::DetachMe()
 	status_ = CLOSE;
 	//socket_.close();
 	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
-	app_.pNet->Detach(myInfo_.endpoint);
+	System::GetG2Network()->Detach(myInfo_.endpoint);
 }

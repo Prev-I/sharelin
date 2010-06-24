@@ -18,7 +18,7 @@
 
 #ifndef APPLICATION_HPP
 #define APPLICATION_HPP
-
+/*
 #include "ioforward.hpp"
 #include <boost/scoped_ptr.hpp>
 #include "traflimit.hpp"
@@ -66,5 +66,6 @@ private:
 	void Stop();
 };
 
+*/
 #endif //APPLICATION_HPP
 

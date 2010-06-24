@@ -24,21 +24,19 @@
 #include <set>
 
 class WebUIClient;
-class Application;
 
 typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
 
 class WebUIServer
 {
 public:
-	WebUIServer(Application& app);
+	WebUIServer(ba::io_service& app);
 	void Start();
 	void Detach(WebUIClientPtr p);
 
 private:
 	void Accept(WebUIClientPtr p, const bs::error_code& err);
 
-	Application& app_;
 	std::set<WebUIClientPtr> clients_;
 	ba::ip::tcp::acceptor acceptor_;
 };

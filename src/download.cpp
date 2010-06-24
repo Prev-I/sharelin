@@ -17,7 +17,6 @@
 */
 
 #include "download.hpp"
-#include "application.hpp"
 #include <boost/algorithm/string.hpp>
 #include "filesystem.hpp"
 #include "hashes.hpp"
@@ -39,14 +38,15 @@
 #include "downloadmanager.hpp"
 #include "g2net.hpp"
 #include <stdexcept>
+#include "system.hpp"
+#include "traflimit.hpp"
 
-using file_system::FileName;
-using file_system::FileSize;
-using file_system::MakeAvailableName;
-using file_system::Unlink;
+using FileSystem::FileName;
+using FileSystem::FileSize;
+using FileSystem::MakeAvailableName;
+using FileSystem::Unlink;
 
-Download::Download(Application& app, ID id):
-	app_(app),
+Download::Download(ID id):
 	id_(id),
 	pFileMap_(new FileMap),
 	status_(STOP),
@@ -85,7 +85,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	try { fileInfo_ = app_.pShareMan->Get<share::tags::path>(path); }
+	try { fileInfo_ = System::GetShareManager()->Get<share::tags::path>(path); }
 	catch (share::NotFound& )
 	{
 		verb.bas << "No shared info for " << path << " creating" << verb.flush;
@@ -97,7 +97,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		try { fileInfo_ = app_.pShareMan->Add(info); }
+		try { fileInfo_ = System::GetShareManager()->Add(info); }
 		catch (share::AlreadyShared& )
 		{
 			assert(!"Should not be here");
@@ -120,15 +120,15 @@ void Download::Cancel()
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_.Path());
-	app_.pShareMan->Remove(fileInfo_.Id());
+	System::GetShareManager()->Remove(fileInfo_.Id());
 	DetachMe();
 }
 
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
-	if(!app_.pNet->IsDirect()) return;
+	if(!System::GetG2Network()->IsDirect()) return;
 	verb.bas << "Pushing via " << hub << verb.flush;
-	ip::Endpoint self = app_.pNet->SelfInfo().endpoint;
+	ip::Endpoint self = System::GetG2Network()->SelfInfo().endpoint;
 	g2::Packet push;
 	g2::Writer w(push);
 
@@ -148,7 +148,7 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app_.pNet->Send(push, hub, ip::protocol::UDP);
+	System::GetG2Network()->Send(push, hub, ip::protocol::UDP);
 }
 
 bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
@@ -158,7 +158,7 @@ bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
 		SourceHostEx::Ptr pHost = sources_[guid];
 		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
 		{
-			DownloaderPtr p(new Downloader(app_, *this, pSocket, pHost));
+			DownloaderPtr p(new Downloader(*this, pSocket, pHost));
 			downloaders_.insert(p);
 			OnIdle(p);
 		}
@@ -192,8 +192,8 @@ bool Download::AllowDownloader()
 {
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
-		Downloader::Count() <= app_.pSettings->net.maxDownloads &&
-		app_.trafDownload.Amount() > 1024;
+		Downloader::Count() <= System::GetSettings()->net.maxDownloads &&
+		System::GetDownloadTraf()->Amount() > 1024;
 
 }
 
@@ -216,7 +216,7 @@ void Download::ConnectSources()
 	//	verb.bas << "Creating downloader " << p->endpoint << verb.flush;
 		--count;
 		//p->endpoint.FromString("192.168.1.1:4500");
-		DownloaderPtr pDownloader(new Downloader(app_, *this, p));
+		DownloaderPtr pDownloader(new Downloader(*this, p));
 		downloaders_.insert(pDownloader);
 	}
 }
@@ -239,7 +239,7 @@ void Download::FileUpdated()
 		CloseDownloaders();
 		status_ = HASH;
 		file_.Sync();
-		task_ = app_.pTaskServer->Add(async_hash::Task(fileInfo_.Path(), Hashes::Mask::ANY, FileRange(0, fileInfo_.Size()),
+		task_ = System::GetTaskServer()->Add(async_hash::Task(fileInfo_.Path(), Hashes::Mask::ANY, FileRange(0, fileInfo_.Size()),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
 	else if(s & Integrity::FULL)
@@ -250,7 +250,8 @@ void Download::FileUpdated()
 			if( !r.Empty() )
 			{
 				file_.Sync();
-				task_ = app_.pTaskServer->Add(async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+				task_ = System::GetTaskServer()->Add(
+						async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
 			}
 		}
 	}
@@ -258,9 +259,9 @@ void Download::FileUpdated()
 
 void Download::DetachMe()
 {
-	if(task_) app_.pTaskServer->Cancel(task_);
+	if(task_) System::GetTaskServer()->Cancel(task_);
 	CloseDownloaders();
-	app_.pDownloadMan->Detach(shared_from_this());
+	System::GetDownloadManager()->Detach(shared_from_this());
 }
 
 void Download::FileComplete()
@@ -280,8 +281,8 @@ void Download::FileComplete()
 
 	status_ = MOVE;
 	file_.Sync();
-	std::string newName = MakeAvailableName(app_.pSettings->general.complete + "/" + name);
-	task_ = app_.pTaskServer->Add(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
+	std::string newName = MakeAvailableName(System::GetSettings()->general.complete + "/" + name);
+	task_ = System::GetTaskServer()->Add(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
@@ -294,7 +295,7 @@ void Download::Copied(const async_copy::Result& result)
 	else
 	{
 		Stop();
-		try { app_.pFileMan->Transfer(result.from, result.to); }
+		try { System::GetFileManager()->Transfer(result.from, result.to); }
 		catch ( std::exception& e )
 		{
 			verb.bas << "File moving error. Transfer problem: " << e.what() << verb.flush;
@@ -430,7 +431,7 @@ std::string Download::DefaultURN() const
 
 std::string Download::InfPath()
 {
-	return app_.pSettings->general.incomplete + "/inf/" + FileName(fileInfo_.Path()) + ".inf";
+	return System::GetSettings()->general.incomplete + "/inf/" + FileName(fileInfo_.Path()) + ".inf";
 }
 
 void Download::LoadParams()
@@ -535,7 +536,7 @@ void Download::Resume()
 	assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
-		file_ = app_.pFileMan->Open(fileInfo_.Path(), fio::rw); 
+		file_ = System::GetFileManager()->Open(fileInfo_.Path(), fio::rw); 
 
 		SearchCriteria crt;
 		crt.sha1 = fileInfo_.Sha1();
@@ -543,7 +544,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_.Md5();
 		crt.ed2k = fileInfo_.Ed2k();
 
-		pSearcher_ = app_.pSearch->Create(crt, G2Search::AUTO);
+		pSearcher_ = System::GetSearch()->Create(crt, G2Search::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -556,7 +557,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	app_.pSearch->Detach(pSearcher_);
+	System::GetSearch()->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();
@@ -573,7 +574,7 @@ void Download::CloseDownloaders()
 
 void Download::CancelTasks()
 {
-	if(task_) app_.pTaskServer->Cancel(task_);
+	if(task_) System::GetTaskServer()->Cancel(task_);
 	task_.Reset();
 }
 

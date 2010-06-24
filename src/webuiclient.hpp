@@ -6,13 +6,10 @@
 #include <string>
 #include "fileuploader.hpp"
 
-class WebUIServer;
-class Application;
-
 class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 {
 	public:
-		WebUIClient(Application& app);
+		WebUIClient();
 		ba::ip::tcp::socket& Socket() { return socket_; }
 		void Start();
 
@@ -30,7 +27,6 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		enum {REQUEST_SIZE = 16 * 1024};
 		enum {ALIVE_TIME = 60};
 
-		Application& app_;
 		ba::ip::tcp::socket socket_;
 		
 		ba::streambuf request_;

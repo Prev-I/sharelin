@@ -31,7 +31,6 @@
 #include <vector>
 #include "managedinfo.hpp"
 
-class Application;
 class Gatekeeper;
 
 class Uploader: public boost::enable_shared_from_this< Uploader >
@@ -40,8 +39,8 @@ public:
 	typedef boost::shared_ptr< Uploader > Ptr;
 	enum StatusType{ IDLE, TRANSFER, CLOSE };
 
-	Uploader(Application&, TcpSocketPtr, ip::Endpoint);
-	Uploader(Application&, const Gatekeeper*);
+	Uploader(TcpSocketPtr, ip::Endpoint);
+	Uploader(const Gatekeeper*);
 	ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
 	void SetQueuePos( uint pos ) { queue_ = pos; }
@@ -65,7 +64,6 @@ private:
 	void Transfer();
 	void OnTransfer( const bs::error_code& );
 
-	Application& app_;
 	TcpSocketPtr pSock_;
 	ip::Endpoint endpoint_;
 	uint queue_;

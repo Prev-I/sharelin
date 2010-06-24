@@ -25,12 +25,10 @@
 #include "arrivalcache.hpp"
 #include "g2packet.hpp"
 
-class Application;
-
 class Transceiver
 {
 public:
-	Transceiver(Application& app);
+	Transceiver(ba::io_service&);
 	void Start(uint16 port);
 	void Send(const g2::Packet& packet, ip::Endpoint endpoint);
 
@@ -46,7 +44,6 @@ private:
 
 	char sendBuffer_[udp::MTU];
 
-	Application& app_;
 	ba::ip::udp::socket socket_;
 	ba::deadline_timer timer_;
 

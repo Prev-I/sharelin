@@ -28,15 +28,14 @@
 #include "filesystem.hpp"
 #include "time.hpp"
 #include "asyncfile.hpp"
-#include "application.hpp"
+#include "system.hpp"
 
 typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
-WebUIClient::WebUIClient(Application& app):
-	app_(app),
-	socket_(app_.io), 
+WebUIClient::WebUIClient():
+	socket_(System::GetIo()), 
 	request_(REQUEST_SIZE), 
-	uploader_(app_.io, socket_)
+	uploader_(System::GetIo(), socket_)
 {
 }
 
@@ -87,7 +86,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 
 void WebUIClient::DetachMe()
 {
-	app_.pWebUI->Detach(shared_from_this());
+	System::GetWebUiServer()->Detach(shared_from_this());
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -115,7 +114,7 @@ void WebUIClient::OnRequest()
 	{
 		if(boost::starts_with(object_, "/img"))
 		{
-			object_.insert(0, app_.pSettings->general.appHome + "/webui/default");
+			object_.insert(0, System::GetSettings()->general.appHome + "/webui/default");
 			ServeFile();
 		}
 		else
@@ -137,10 +136,10 @@ void WebUIClient::ServeFile()
 		r << "404 Not Found\r\n";
 	else
 	{
-		if(file_system::Exists(object_))
+		if(FileSystem::Exists(object_))
 		{
 			r << "HTTP/1.1 200 OK\r\n";
-			const std::string ext = file_system::Extension(object_);
+			const std::string ext = FileSystem::Extension(object_);
 			if(boost::iequals(ext, ".png"))
 				r << "Content-Type: image/png\r\n";
 			else if(boost::iequals(ext, ".css"))
@@ -148,7 +147,7 @@ void WebUIClient::ServeFile()
 			else
 				r << "Content-Type: application/octet-stream\r\n";
 			
-			fileLength_ = fileLength_ > 0 ? fileLength_ : file_system::FileSize(object_);
+			fileLength_ = fileLength_ > 0 ? fileLength_ : FileSystem::FileSize(object_);
 			r << "Content-Length: " << fileLength_ << "\r\n";
 			good = true;
 		}
@@ -212,10 +211,10 @@ void WebUIClient::HandleCommand()
 
 	cmd.FromString(object_, '&');
 
-	const std::string root = app_.pSettings->general.appHome + "/webui/default";
+	const std::string root = System::GetSettings()->general.appHome + "/webui/default";
 
 	std::string result;
-	WebuiControl cnt(app_, cmd, result);
+	WebuiControl cnt(cmd, result);
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));
@@ -244,7 +243,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 			ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 	}
 	else
-		app_.pWebUI->Detach(shared_from_this());
+		System::GetWebUiServer()->Detach(shared_from_this());
 }
 
 
@@ -256,7 +255,7 @@ void WebUIClient::TransferComplete(const bs::error_code& err)
 	}
 	else
 	{
-		app_.pWebUI->Detach(shared_from_this());
+		System::GetWebUiServer()->Detach(shared_from_this());
 	}
 }
 

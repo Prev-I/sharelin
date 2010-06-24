@@ -16,6 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+/*
 #include "application.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
@@ -120,3 +121,4 @@ void PrepareFolder(const std::string& path)
 	}
 }
 
+*/

@@ -29,15 +29,14 @@
 #include "time.hpp"
 #include "ip.hpp"
 #include <assert.h>
-#include "application.hpp"
 #include "settings.hpp"
+#include "system.hpp"
 
 typedef std::vector<std::string> StringVector;
 
-Discovery::Discovery(Application& app):
-	app_(app),
-	socket_(app_.io), 
-	resolver_(app_.io), 
+Discovery::Discovery():
+	socket_(System::GetIo()), 
+	resolver_(System::GetIo()), 
 	active_(true), 
 	response_(RESPONSE_MAX_SIZE)
 {
@@ -224,11 +223,11 @@ void Discovery::OnFileReceived()
 	{
 		verb.adv << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << verb.flush;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			app_.pHubCache->Add(i->first, i->second);
+			System::GetHubCache()->Add(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 		if(!hubs.empty())
-			app_.pHubCache->Save();
+			System::GetHubCache()->Save();
 	}
 	else
 		caches_[address_].banned = true;
@@ -269,7 +268,7 @@ void Discovery::LoadDefaults()
 void Discovery::Load()
 {
 	
-	std::ifstream f((app_.pSettings->general.appHome + "/discovery.dat").c_str());
+	std::ifstream f((System::GetSettings()->general.appHome + "/discovery.dat").c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))
@@ -320,7 +319,7 @@ void Discovery::AddCache(const Discovery::GWebCache& gwc)
 
 void Discovery::Save()
 {
-	std::ofstream f((app_.pSettings->general.appHome + "/discovery.dat").c_str());
+	std::ofstream f((System::GetSettings()->general.appHome + "/discovery.dat").c_str());
 	f << "#Web caches. To add a cache use A prefix followed by space and cache address. For example:" << std::endl;
 	f << "#A http://some_site/gwc.php" << std::endl;
 	f << "#Third parameter is a timestamp. Don't change it manually." << std::endl;

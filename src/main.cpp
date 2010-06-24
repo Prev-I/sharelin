@@ -19,29 +19,27 @@
 #include <signal.h>
 #include <iostream>
 #include "verbose.hpp"
-#include "application.hpp"
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include "time.hpp"
-#include "g2packet.hpp"
 #include "debug.hpp"
+#include "system.hpp"
 
 Verbose verb;
 sigset_t signalset;
  
 void* SignalHandler(void* p);
-void InitSignalHandler(Application* pApp);
+void InitSignalHandler(SystemImpl* pSys);
 
-void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, Application* pApp)
+void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, SystemImpl* pSys)
 {
 	if(!err)
 	{
-		pApp->OnTimer(Time::Now());
+		pSys->OnTimer(std::time(0));
 		pTimer->expires_from_now(boost::posix_time::milliseconds(100));
-		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
+		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pSys));
 	}
 }
-
 
 /*
 void Test()
@@ -105,20 +103,21 @@ int main(int argc, char *argv[])
 		if(fork()>0) return 0;
 
 	boost::asio::io_service io;
-	Application app(io);
+//	Application app(io);
+	SystemImpl sys(io);
 
 	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
-	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &app));
-	InitSignalHandler(&app);
+	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &sys));
+	InitSignalHandler(&sys);
 
-	app.Run();
+	sys.Run();
 
 	return 0;
 }
 
 void* SignalHandler(void* p)
 {
-	Application* pApp = static_cast<Application*>(p);
+	SystemImpl* pSys = static_cast<SystemImpl*>(p);
 	sigset_t set;
 	sigemptyset(&set);
 	sigaddset(&set, SIGPIPE);
@@ -136,7 +135,7 @@ void* SignalHandler(void* p)
 		
 		if(sig == SIGINT) {
 			std::cout << "Got SIGINT. Shutting down" << std::endl;
-			pApp->Shutdown();
+			pSys->Shutdown();
 			break;
 		}
 	}
@@ -144,7 +143,7 @@ void* SignalHandler(void* p)
 	return 0;
 }
 	  
-void InitSignalHandler(Application* pApp)
+void InitSignalHandler(SystemImpl* pSys)
 {
 	sigemptyset(&signalset);
 	sigaddset(&signalset, SIGPIPE);
@@ -152,14 +151,16 @@ void InitSignalHandler(Application* pApp)
 	
 	int n;
 	n = pthread_sigmask(SIG_BLOCK, &signalset, NULL);
-	if(n) {
+	if(n) 
+	{
 		std::cout << "Error in pthread_sigmask()" << std::endl;
 		exit(n);
 	}
 	
 	pthread_t thread;
-	n = pthread_create(&thread, NULL, &SignalHandler, pApp);
-	if(n) {
+	n = pthread_create(&thread, NULL, &SignalHandler, pSys);
+	if(n) 
+	{
 		std::cout << "Can't create signal handling thread" << std::endl;
 		exit(n);
 	}

@@ -25,13 +25,12 @@
 #include "uploader.hpp"
 #include <vector>
 
-class Application;
 class Gatekeeper;
 
 class UploadManager
 {
 public:
-	UploadManager(Application&);
+	UploadManager();
 	void OnTimer(std::time_t);
 	void Accept(TcpSocketPtr, ip::Endpoint);
 	void Detach(Uploader::Ptr);
@@ -40,7 +39,6 @@ public:
 private:
 	uint IndexToQueue( uint ) const;
 
-	Application& app_;
 	std::vector< Uploader::Ptr > uploaders_;
 };
 

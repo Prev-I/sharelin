@@ -33,7 +33,6 @@
 
 class Download;
 class TrafManager;
-class Application;
 
 class Downloader: public boost::enable_shared_from_this<Downloader>
 {
@@ -41,8 +40,8 @@ public:
 	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE};
 
-	Downloader(Application&, Download& dl, SourceHostEx::Ptr pHost);	
-	Downloader(Application&, Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
+	Downloader(Download& dl, SourceHostEx::Ptr pHost);	
+	Downloader(Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
 	~Downloader();
 
 	uint AvrRate() const;
@@ -94,7 +93,6 @@ private:
 	void OnHeadersSent(const bs::error_code&);
 	void OnHeadersReceived(const bs::error_code&);
 
-	Application& app_;
 	TcpSocketPtr pSocket_;
 	Download& download_;
 	SourceHostEx::Ptr pHost_;

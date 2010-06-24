@@ -17,7 +17,7 @@
 */
 
 #include "uploader.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include "verbose.hpp"
 #include "uploadmanager.hpp"
 #include <boost/bind.hpp>
@@ -29,14 +29,14 @@
 #include "g2net.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
+#include "traflimit.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
 
-Uploader::Uploader( Application& app, TcpSocketPtr p, ip::Endpoint ep ):
-	app_( app ),
+Uploader::Uploader(TcpSocketPtr p, ip::Endpoint ep):
 	pSock_( p ),
 	endpoint_( ep ),
 	totalSent_( 0 ),
@@ -50,8 +50,7 @@ Uploader::Uploader( Application& app, TcpSocketPtr p, ip::Endpoint ep ):
 	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 }
 
-Uploader::Uploader(Application& app, const Gatekeeper* pGatekeeper):
-	app_(app),
+Uploader::Uploader(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
 	endpoint_(pGatekeeper->Address()),
 	totalSent_(0),
@@ -102,7 +101,7 @@ void Uploader::TranslateRequest()
 	std::string last = urn_;
 	urn_ = line.substr(line.find('?') + 1);
 
-	fileInfo_ = app_.pShareMan->GetByUrn( urn_ ); 
+	fileInfo_ = System::GetShareManager()->GetByUrn( urn_ ); 
 
 	if(last != urn_)
 	{
@@ -147,7 +146,7 @@ void Uploader::HandleRequest()
 		TranslateRequest(); 
 		if( fileInfo_.Partial() ) 
 			throw BadRequest( "Partial uploads not implemented" );
-		file_ = app_.pFileMan->Open( fileInfo_.Path(), fio::read );
+		file_ = System::GetFileManager()->Open( fileInfo_.Path(), fio::read );
 	}
 	catch( BadRequest& e )
 	{
@@ -218,11 +217,11 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 void Uploader::Transfer()
 {
 	timestamp_ = time(0);
-	if( app_.trafUpload.Amount() )
+	if( System::GetUploadTraf()->Amount() )
 	{
 		bwlimit_ = false;
 		file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
-		want = app_.trafUpload.Use(want);
+		want = System::GetUploadTraf()->Use(want);
 		buffer_.resize( want );
 		file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ );
 		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &Uploader::OnTransfer, this, ba::placeholders::error ) );
@@ -266,9 +265,9 @@ void Uploader::ComposeCommonHeaders(std::ostream& r)
 		r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << Ident::fullname << "\r\n";
-	r << "Listen-IP: " << app_.pNet->SelfInfo().endpoint << "\r\n";
+	r << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
 	r << "X-Queue: 0.1" << "\r\n";
-	r << "X-Nick: " << app_.pSettings->general.userName << "\r\n";
+	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }
 
 void Uploader::OnTimer( std::time_t now )
@@ -289,7 +288,7 @@ void Uploader::OnTimer( std::time_t now )
 void Uploader::DetachMe()
 {
 	Ptr me = shared_from_this();
-	app_.pUploadMan->Detach( me );
+	System::GetUploadManager()->Detach( me );
 }
 
 void Uploader::Close()

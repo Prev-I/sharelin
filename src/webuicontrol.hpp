@@ -24,8 +24,6 @@
 #include "uicommons.hpp"
 #include "ui/template.hpp"
 
-class Application;
-
 namespace ui
 {
 	class Command;
@@ -34,7 +32,7 @@ namespace ui
 class WebuiControl 
 {
 public:
-	WebuiControl(Application& app, const ui::Command& cmd, std::string& result);
+	WebuiControl(const ui::Command& cmd, std::string& result);
 
 private:
 	void Do();
@@ -58,7 +56,6 @@ private:
 	template <typename T>
 	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
 
-	Application& app_;
 	const ui::Command& command_;
 	ui::Template page_;
 	ui::Template content_;

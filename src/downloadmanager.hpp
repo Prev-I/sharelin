@@ -25,13 +25,12 @@
 #include "io.hpp"
 #include "downloadptr.hpp"
 
-class Application;
 class DownloadRequest;
 
 class DownloadManager
 {
 public:
-	DownloadManager(Application& app);
+	DownloadManager();
 	DownloadPtr Create(const DownloadRequest& request);
 	void Start();
 	void Shutdown();
@@ -77,7 +76,6 @@ private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
 
 
-	Application& app_;
 	DownloadsContainer downloads_;
 	Misc::IDGenerator idgen_;
 };

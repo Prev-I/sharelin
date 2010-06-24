@@ -25,11 +25,12 @@
 #include "time.hpp"
 #include <assert.h>
 #include "download.hpp"
-#include "application.hpp"
+#include "system.hpp"
 #include "settings.hpp"
 #include "filemap.hpp"
 #include "g2net.hpp"
 #include "tigertree.hpp"
+#include "traflimit.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -37,9 +38,8 @@ using boost::istarts_with;
 
 uint Downloader::instanceCount_ = 0;
 
-Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
-	app_(app),
-	pSocket_(new ba::ip::tcp::socket(app.io)),
+Downloader::Downloader(Download& dl, SourceHostEx::Ptr pHost):
+	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
 	download_(dl),
 	pHost_(pHost),
 	response_(BUFFER_SIZE),
@@ -56,8 +56,7 @@ Downloader::Downloader(Application& app, Download& dl, SourceHostEx::Ptr pHost):
 
 }
 
-Downloader::Downloader(Application& app, Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHost):
-	app_(app),
+Downloader::Downloader(Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHost):
 	pSocket_(pSocket),
 	download_(dl),
 	pHost_(pHost),
@@ -91,7 +90,7 @@ void Downloader::CancelTask()
 void Downloader::Push()
 {
 	const GUID guid = pHost_->guid;
-	if(!guid.Empty() && !pHost_->hubs.empty() && app_.pNet->IsDirect())
+	if(!guid.Empty() && !pHost_->hubs.empty() && System::GetG2Network()->IsDirect())
 		download_.Push(guid, pHost_->hubs[rand() % pHost_->hubs.size()]);
 }
 
@@ -150,11 +149,11 @@ void Downloader::DetachMe()
 
 void Downloader::Transfer()
 {
-	if(app_.trafDownload.Amount())
+	if(System::GetDownloadTraf()->Amount())
 	{
 		active_ = true;
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
-		buffer_.resize(app_.trafDownload.Use(want));
+		buffer_.resize(System::GetDownloadTraf()->Use(want));
 		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), 
 				boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}
@@ -515,9 +514,9 @@ void Downloader::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << Ident::fullname << "\r\n";
-	ostr << "Listen-IP: " << app_.pNet->SelfInfo().endpoint << "\r\n";
+	ostr << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
-	ostr << "X-Nick: " << app_.pSettings->general.userName << "\r\n";
+	ostr << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }
 
 void Downloader::FetchTiger()

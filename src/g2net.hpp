@@ -34,7 +34,6 @@ class Discovery;
 class NetClient;
 class G2Node;
 class Transceiver;
-class Application;
 
 class G2Net
 {
@@ -50,7 +49,7 @@ public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	G2Net(Application& app);
+	G2Net(ba::io_service&);
 	void Start();
 	void OnHub(ip::Endpoint endpoint);
 	void Detach(ip::Endpoint ep);
@@ -91,7 +90,6 @@ private:
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();
 
-	Application& app_;
 	AddressedNodes hubs_;
 	AddressedNodes connectors_;
 	ba::ip::tcp::acceptor acceptor_;
