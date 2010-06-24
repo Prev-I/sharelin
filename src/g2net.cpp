@@ -60,10 +60,6 @@ void G2Net::Start()
 	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper);
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 
-	selfInfo_.endpoint.port = port;
-	selfInfo_.guid.Generate();
-	selfInfo_.vendor = Ident::vid;
-
 	pTransceiver_->Start(port);
 	verb.bas << "Accepting connections on port: " << port << verb.flush;
 }
@@ -110,7 +106,7 @@ void G2Net::OnTimer()
 
 		w.Begin(g2::PI);
 		w.Begin(g2::UDP);
-		w.Pod(selfInfo_.endpoint.address.value);
+		w.Pod(endpoint_.address.value);
 		w.Pod(System::GetSettings()->net.listenPort);
 		w.Close(g2::UDP);
 		w.Close(g2::PI);
@@ -235,13 +231,13 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 	w.Begin( g2::QH2 );
 		w.Begin( g2::NA );
-			w.Pod( selfInfo_.endpoint.address.value );
-			w.Pod( selfInfo_.endpoint.port );
-			std::cout << selfInfo_.endpoint << std::endl;
+			w.Pod(endpoint_.address.value);
+			w.Pod(endpoint_.port);
+			//std::cout << endpoint << std::endl;
 		w.Close( g2::NA );
 
 		w.Begin( g2::GU );
-			w.Write( selfInfo_.guid.Bytes(), 16 );
+			w.Write( System::Guid().Bytes(), 16 );
 		w.Close( g2::GU );
 
 		w.Begin( g2::UPRO );
@@ -385,12 +381,12 @@ void G2Net::OnHub(ip::Endpoint endpoint)
 	}
 }
 
-bool G2Net::IsDirect()
+bool G2Net::Firewalled()
 {
-	if(selfInfo_.endpoint.Empty()) return false;
+	if(endpoint_.Empty()) return true;
 
-	return System::GetSettings()->net.directAble == Settings::YES || 
-		(System::GetSettings()->net.directAble == Settings::AUTO && extcount_);
+	return !(System::GetSettings()->net.directAble == Settings::YES || 
+		(System::GetSettings()->net.directAble == Settings::AUTO && extcount_));
 }
 
 void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
@@ -401,14 +397,9 @@ void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 }
 
-NodeInfo G2Net::SelfInfo()
-{
-	return selfInfo_;
-}
-
 void G2Net::OnMyIp(ip::Address addr)
 {
-	if(selfInfo_.endpoint.address != addr)
+	if(endpoint_.address != addr)
 		verb.bas << "Resolved self IP: " << addr.ToString() << verb.flush;
-	selfInfo_.endpoint.address = addr;
+	endpoint_.address = addr;
 }

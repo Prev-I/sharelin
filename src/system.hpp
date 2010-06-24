@@ -22,6 +22,8 @@
 #include "ioforward.hpp"
 #include <ctime>
 #include <boost/scoped_ptr.hpp>
+#include "ip.hpp"
+#include "guid.hpp"
 
 class G2Net;
 class DownloadManager;
@@ -59,6 +61,7 @@ public:
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
 
 	std::time_t now;
+	GUID guid;
 
 private:
 	void Stop();
@@ -83,6 +86,10 @@ namespace System
 	void Shutdown();
 	std::time_t Now();
 	std::time_t Since(std::time_t);
+	GUID Guid();
+	ip::Endpoint GetEndpoint();
+	bool Firewalled();
+
 }
 
 #endif //SYSTEM_HPP

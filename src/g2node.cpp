@@ -59,9 +59,9 @@ void G2Node::OnConnected(const bs::error_code& err)
 		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
-		ip::Endpoint myaddr = System::GetG2Network()->SelfInfo().endpoint;
+		ip::Endpoint myaddr = System::GetEndpoint();
 		if(!myaddr.address.Empty())
-			r << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
+			r << "Listen-IP: " << System::GetEndpoint() << "\r\n";
 		r << "Remote-IP: " << myInfo_.endpoint.address.ToString() << "\r\n";
 		r << "User-Agent: " << Ident::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
@@ -338,20 +338,19 @@ void G2Node::HandlePacket()
 
 void G2Node::UpdateLNI()
 {
-	NodeInfo self = System::GetG2Network()->SelfInfo();
-
 	g2::Packet lni;
 	g2::Writer w(lni);
 
 	w.Begin(g2::LNI);
 
 	w.Begin(g2::NA);
-	w.Pod(self.endpoint.address.value);
-	w.Pod(self.endpoint.port);
+	ip::Endpoint self = System::GetEndpoint();
+	w.Pod(self.address.value);
+	w.Pod(self.port);
 	w.Close(g2::NA);
 
 	w.Begin(g2::GU);
-	w.Write(self.guid.Get(), 16);
+	w.Write(System::Guid().Get(), 16);
 	w.Close(g2::GU);
 
 	w.Begin(g2::V);

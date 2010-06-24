@@ -60,6 +60,7 @@ public:
 	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Detach(Gatekeeper::Ptr);
+	ip::Endpoint GetEndpoint() const { return endpoint_; }
 
 	template <typename PacketHandler>
 	void AddHandler(g2::PacketType packetType, PacketHandler handler)
@@ -75,8 +76,7 @@ public:
 		for(AddressedNodes::iterator i = connectors_.begin(); i != connectors_.end(); ++i)
 			*iOut++ = i->second;
 	}
-	NodeInfo SelfInfo();
-	bool IsDirect();
+	bool Firewalled();
 
 	~G2Net();
 
@@ -95,10 +95,10 @@ private:
 	ba::ip::tcp::acceptor acceptor_;
 	ba::streambuf request_;
 	ba::streambuf response_;
-	NodeInfo selfInfo_;
 	Transceiver* pTransceiver_;
 	Handlers handlers_;
 	int extcount_;
+	ip::Endpoint endpoint_;
 	Time::Period periodConnType_;
 	Time::Period periodNodesTimer_;
 	DiscoveryPtr pDiscovery_;

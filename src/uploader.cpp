@@ -265,7 +265,7 @@ void Uploader::ComposeCommonHeaders(std::ostream& r)
 		r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << Ident::fullname << "\r\n";
-	r << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
+	r << "Listen-IP: " << System::GetEndpoint() << "\r\n";
 	r << "X-Queue: 0.1" << "\r\n";
 	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }

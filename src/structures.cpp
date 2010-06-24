@@ -49,8 +49,4 @@ void ExtractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
  		ed2k.Assign(p + 5);
 }
 
-bool operator< (const HubWithKey& hub1, const HubWithKey& hub2)
-{
-	return hub1.endpoint < hub2.endpoint;
-}
 

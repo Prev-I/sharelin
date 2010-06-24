@@ -61,7 +61,7 @@ void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol:
 	HubWithKey hub;
 	hub.keyTime = System::Now();
 	hub.endpoint = endpoint;
-	hub.returnEndpoint = System::GetG2Network()->SelfInfo().endpoint;
+	hub.returnEndpoint = System::GetEndpoint();
 
 	g2::Reader r(qka);
 	while(r.Next())
@@ -188,9 +188,9 @@ void G2Search::DoGatherKeys()
 	--requestKeys_;
 
 	ip::Endpoint returnEndpoint;
-	if(System::GetG2Network()->IsDirect())
+	if(!System::Firewalled())
 	{
-		returnEndpoint = System::GetG2Network()->SelfInfo().endpoint;
+		returnEndpoint = System::GetEndpoint();
 
 		g2::Packet qkr;
 		g2::Writer w(qkr);

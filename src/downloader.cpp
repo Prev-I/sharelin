@@ -89,7 +89,7 @@ void Downloader::CancelTask()
 void Downloader::Push()
 {
 	const GUID guid = pHost_->guid;
-	if(!guid.Empty() && !pHost_->hubs.empty() && System::GetG2Network()->IsDirect())
+	if(!guid.Empty() && !pHost_->hubs.empty())
 		download_.Push(guid, pHost_->hubs[rand() % pHost_->hubs.size()]);
 }
 
@@ -513,7 +513,7 @@ void Downloader::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << Ident::fullname << "\r\n";
-	ostr << "Listen-IP: " << System::GetG2Network()->SelfInfo().endpoint << "\r\n";
+	ostr << "Listen-IP: " << System::GetEndpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }

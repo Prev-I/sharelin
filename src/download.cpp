@@ -126,9 +126,10 @@ void Download::Cancel()
 
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
-	if(!System::GetG2Network()->IsDirect()) return;
+	if(System::Firewalled()) return;
+
 	verb.bas << "Pushing via " << hub << verb.flush;
-	ip::Endpoint self = System::GetG2Network()->SelfInfo().endpoint;
+	ip::Endpoint self = System::GetEndpoint();
 	g2::Packet push;
 	g2::Writer w(push);
 

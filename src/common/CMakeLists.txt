@@ -29,6 +29,7 @@ set (COMMON_SRC
 		conv/conv
 		conv/base32
 		conv/common
+		g2nodeinfo
     )
 
 add_library (common STATIC ${COMMON_SRC})

@@ -65,6 +65,7 @@ SystemImpl::~SystemImpl()
 
 int SystemImpl::Run()
 {
+	guid.Generate();
 	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
 	FileSystem::PrepareFolder(myFolder);
 
@@ -134,14 +135,20 @@ namespace System
 	DownloadManager* GetDownloadManager() { return pSystem->pDownloadManager.get(); }
 	UploadManager* GetUploadManager() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUiServer() { return pSystem->pWebUI.get(); }
-	void Shutdown() { return pSystem->Shutdown(); }
-	std::time_t Now() { return pSystem->now; }
 
+	void Shutdown() { return pSystem->Shutdown(); }
+
+	GUID Guid() { return pSystem->guid; }
+	std::time_t Now() { return pSystem->now; }
 	std::time_t Since(std::time_t t)
 	{
 		const std::time_t now = Now();
 		if(now < t) throw std::logic_error("Timestamp from the future!");
 		return now - t;
 	}
+
+	ip::Endpoint GetEndpoint() { return GetG2Network()->GetEndpoint(); }
+	bool Firewalled() { return GetG2Network()->Firewalled(); }
+
 }
 
