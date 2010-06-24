@@ -30,7 +30,7 @@
 #include "system.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
-#include "structures.hpp"
+#include "g2misc.hpp"
 #include "searchdefs.hpp"
 
 void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
@@ -206,7 +206,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 			case g2::URN:
 			{
 				searchUrn = true;
-				ExtractUrn(r, criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
+				G2::ExtractUrn(r, criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
 				break;
 			}
 		}

@@ -29,7 +29,7 @@
 #include "filemapptr.hpp"
 #include "sharedfile.hpp"
 #include "filerange.hpp"
-#include "structures.hpp"
+#include "sourcehost.hpp"
 
 class Download;
 class TrafManager;

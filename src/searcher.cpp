@@ -20,7 +20,7 @@
 #include "g2packet.hpp"
 #include <limits>
 #include "system.hpp"
-#include "structures.hpp"
+#include "g2misc.hpp"
 
 namespace Search {
 
@@ -104,7 +104,7 @@ void TranslateHit(g2::Reader r, Hit& hit)
 		switch(r.Type())
 		{
 		case g2::URN:
-			ExtractUrn(r.Follow(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+			G2::ExtractUrn(r.Follow(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
 			break;
 		case g2::DN:
 		{

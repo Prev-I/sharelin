@@ -19,6 +19,7 @@
 #ifndef G2COMMONS_HPP
 #define G2COMMONS_HPP
 
+/*
 #include "types.hpp"
 #include "ip.hpp"
 #include "media.hpp"
@@ -32,8 +33,8 @@
 
 class FileMap;
 typedef boost::shared_ptr<FileMap> FileMapPtr;
+*/
 
-void ExtractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 
 	
 

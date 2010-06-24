@@ -21,6 +21,7 @@ set (SHARELIN_SRC
 		departurecache
 		g2packet
 		dlbuffer
+		g2misc
 		hubcache
 		downloadrequest
 		settings
