@@ -58,7 +58,7 @@ void G2Search::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol:
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(requestKeys_ == 0) return;
 
-	HubWithKey hub;
+	G2::HubWithKey hub;
 	hub.keyTime = System::Now();
 	hub.endpoint = endpoint;
 	hub.returnEndpoint = System::GetEndpoint();
@@ -147,7 +147,7 @@ void G2Search::DoSearch()
 	for(uint i = 0; i < SEARCHES_PER_ROUND && !hubs_.empty(); ++i)
 	{
 		QueryHubsContainer::iterator iHub = RandomHub();
-		HubWithKey& hub = iHub->second;
+		G2::HubWithKey& hub = iHub->second;
 
 		if(System::Now() - hub.searchedTime < HUB_REST_TIME) 
 		{

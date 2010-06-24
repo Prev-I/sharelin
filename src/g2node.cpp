@@ -472,7 +472,7 @@ void G2Node::OnTimer()
 	}
 }
 
-NodeInfo G2Node::Info()
+G2::NodeInfo G2Node::Info()
 {
 	return myInfo_;
 }

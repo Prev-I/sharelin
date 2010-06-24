@@ -25,10 +25,10 @@
 #include <ctime>
 #include "period.hpp"
 #include <queue>
-#include "structures.hpp"
 #include "ip.hpp"
 #include "period.hpp"
 #include "g2packet.hpp"
+#include "g2nodeinfo.hpp"
 
 class G2Node
 {
@@ -36,7 +36,7 @@ public:
 	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
 	G2Node(ip::Endpoint e);
 	~G2Node();
-	NodeInfo Info();
+	G2::NodeInfo Info();
 	void Close();
 	void Send(const g2::Packet& pk);
 	StatusType Status() const { return status_; }
@@ -74,7 +74,7 @@ private:
 	std::time_t lniTime_;
 	std::time_t startTime_;
 	Time::Period periodLNI_;
-	NodeInfo myInfo_;
+	G2::NodeInfo myInfo_;
 	std::queue<g2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;
 	StatusType status_;

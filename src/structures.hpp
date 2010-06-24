@@ -35,32 +35,6 @@ typedef boost::shared_ptr<FileMap> FileMapPtr;
 
 void ExtractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 
-struct HubInfo 
-{
-	HubInfo(): timestamp(0) {};
-	uint32 timestamp;
-	ip::Endpoint endpoint;
-};
-
-struct HubWithKey
-{
-	HubWithKey(): key(0), searchedTime(0), keyTime(0) {}
-	ip::Endpoint endpoint;
-	ip::Endpoint returnEndpoint;
-	uint32 key;
-	std::time_t searchedTime;
-	std::time_t keyTime;
-};
-
-bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);
-
-struct NodeInfo
-{
-	ip::Endpoint endpoint;
-	GUID guid;
-	uint32 vendor;
-};
-
 struct SearchCriteria
 {
 	SearchCriteria(): mediaType(0), min(0), max(0) {}

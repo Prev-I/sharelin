@@ -29,6 +29,7 @@
 #include "ip.hpp"
 #include "period.hpp"
 #include "g2packet.hpp"
+#include "g2nodeinfo.hpp"
 
 class G2Searcher;
 class G2Net;
@@ -67,7 +68,7 @@ public:
 	static std::time_t BaseRate() { return BASE_RATE; }
 
 private:
-	typedef std::map<ip::Address, HubWithKey> QueryHubsContainer;
+	typedef std::map<ip::Address, G2::HubWithKey> QueryHubsContainer;
 	enum {BASE_RATE = 60 * 30};
 	enum {SEARCHES_PER_ROUND = 3};
 	enum {HUB_REST_TIME = 10};

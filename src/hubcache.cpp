@@ -80,7 +80,7 @@ bool HubCache::Start(const std::string& fname)
 
 void HubCache::Add(ip::Endpoint ep, uint32 ts)
 {
-	HubInfo hi;
+	G2::HubInfo hi;
 	hi.endpoint = ep;
 	hi.timestamp = ts;
 	Add(hi);
@@ -91,7 +91,7 @@ std::size_t HubCache::Size() const
 	return cache_.size();
 }
 
-void HubCache::Add(const HubInfo& info) 
+void HubCache::Add(const G2::HubInfo& info) 
 {
 	cache_.insert(info);
 	const size_t max_hubs = 3000;
@@ -120,7 +120,7 @@ ip::Endpoint HubCache::RandomEndpoint() const
 	return i->endpoint;
 }
 
-HubInfo HubCache::Find(ip::Address addr) const
+G2::HubInfo HubCache::Find(ip::Address addr) const
 {
 	HubSet::index_const_iterator<key_endpoint>::type i;
 	i = cache_.get<key_endpoint>().find(addr);

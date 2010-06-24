@@ -22,10 +22,10 @@
 #include <boost/multi_index/ordered_index.hpp>
 #include <boost/multi_index/member.hpp>
 #include "types.hpp"
-#include "structures.hpp"
 #include "ip.hpp"
 #include "period.hpp"
 #include <stdexcept>
+#include "g2nodeinfo.hpp"
 
 class HubCache 
 {
@@ -33,11 +33,11 @@ class HubCache
 	struct key_timestamp{};
 
 	typedef boost::multi_index_container<
-		HubInfo, boost::multi_index::indexed_by<
+		G2::HubInfo, boost::multi_index::indexed_by<
 			boost::multi_index::ordered_unique<
-				boost::multi_index::tag<key_endpoint>, BOOST_MULTI_INDEX_MEMBER(HubInfo, ip::Endpoint, endpoint)>,
+				boost::multi_index::tag<key_endpoint>, BOOST_MULTI_INDEX_MEMBER(G2::HubInfo, ip::Endpoint, endpoint)>,
 			boost::multi_index::ordered_non_unique<
-				boost::multi_index::tag<key_timestamp>, BOOST_MULTI_INDEX_MEMBER(HubInfo, uint32, timestamp), std::greater<uint32> > >
+				boost::multi_index::tag<key_timestamp>, BOOST_MULTI_INDEX_MEMBER(G2::HubInfo, uint32, timestamp), std::greater<uint32> > >
 	> HubSet;
 
 public:
@@ -49,11 +49,11 @@ public:
 
 	HubCache();
 	void Add(ip::Endpoint ep, uint32 ts) ;
-	void Add(const HubInfo& info);
+	void Add(const G2::HubInfo& info);
 	void Remove(ip::Endpoint ep);
 	void Remove(ip::Address ip);
 	ip::Endpoint RandomEndpoint() const;
-	HubInfo Find(ip::Address ip) const;
+	G2::HubInfo Find(ip::Address ip) const;
 	bool Save();
 	bool Start(const std::string& fname);
 	std::size_t Size() const;

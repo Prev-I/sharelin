@@ -329,7 +329,7 @@ void G2Net::ConnectMoreHubs()
 	EndpointsContainer endpoints;
 
 	System::GetHubCache()->Dump(std::back_inserter(endpoints), 
-			boost::bind(&HubInfo::endpoint, _1), 
+			boost::bind(&G2::HubInfo::endpoint, _1), 
 			System::GetSettings()->net.maxHubs * amplifier);
 
 	/*
