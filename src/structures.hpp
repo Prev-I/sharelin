@@ -26,9 +26,9 @@
 #include <set>
 #include <vector>
 #include "hashes.hpp"
-#include <boost/shared_ptr.hpp>
 #include "guid.hpp"
 #include "g2packet.hpp"
+#include "sourcehost.hpp"
 
 class FileMap;
 typedef boost::shared_ptr<FileMap> FileMapPtr;
@@ -68,31 +68,6 @@ struct QueryHit
 	uint16 cachedSources;
 	std::string comment;
 };
-	
-struct SourceHost
-{
-	typedef std::vector<ip::Endpoint> HubsContainer;
-
-	ip::Endpoint endpoint;
-	std::string uri;
-	GUID guid;
-	HubsContainer hubs;
-};
-
-struct SourceHostEx: public SourceHost
-{
-	typedef boost::shared_ptr<SourceHostEx> Ptr;
-
-	SourceHostEx(): tryAfter(0), failures(0), connections(0), maxConnections(1) {}
-	SourceHostEx(const SourceHost& src): SourceHost(src), tryAfter(0), failures(0), connections(0), maxConnections(1) {}
-
-	std::time_t tryAfter;
-	uint failures;
-	uint connections;
-	uint maxConnections;
-	uint32 vendor;
-	std::string nick;
-};
 
 struct SearchResult
 {
@@ -100,9 +75,6 @@ struct SearchResult
 	SourceHost host;
 	uint id;
 };
-
-typedef std::vector<SourceHost> SourceHostsContainer;
-typedef boost::shared_ptr<SourceHost> SourceHostPtr;
 
 struct DownloadRequest
 {
