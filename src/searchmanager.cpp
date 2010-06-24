@@ -25,6 +25,7 @@
 #include <boost/bind.hpp>
 #include <assert.h>
 #include "system.hpp"
+#include "search.hpp"
 
 extern Verbose verb;
 
@@ -242,7 +243,7 @@ void Manager::OnTimer()
 	if(periodQueryKeys_.Set()) DoGatherKeys();
 }
 
-Manager::SearcherPtr Manager::Create(const SearchCriteria& criteria, Manager::Type t, uint rate)
+Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
 {
 	GUID guid;
 	guid.Generate();

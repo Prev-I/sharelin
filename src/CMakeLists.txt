@@ -29,6 +29,7 @@ set (SHARELIN_SRC
 		searchmanager
 		g2searcher
 		media
+		search
 		sourcehost
 		asynctaskserver
 		asynctask

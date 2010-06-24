@@ -31,6 +31,7 @@
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "structures.hpp"
+#include "search.hpp"
 
 void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
@@ -190,7 +191,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 {
 //	std::cout << "QOT Q2!!!" << std::endl;
 	
-	SearchCriteria criteria;
+	Search::Criteria criteria;
 	ip::Endpoint returnEndpoint;
 	GUID guid;
 

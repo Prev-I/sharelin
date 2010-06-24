@@ -29,12 +29,12 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
-#include "structures.hpp"
 
 class G2Searcher;
-class G2Net;
 
 namespace Search {
+
+class Criteria;
 
 class Manager
 {
@@ -59,7 +59,7 @@ public:
 
 	Manager();
 	void Start();
-	SearcherPtr Create(const SearchCriteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
+	SearcherPtr Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
 	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);

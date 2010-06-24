@@ -38,7 +38,7 @@
 #include "guid.hpp"
 #include "downloaderptr.hpp"
 #include "managedinfo.hpp"
-#include "structures.hpp"
+#include "search.hpp"
 
 class G2Searcher;
 

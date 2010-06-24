@@ -31,7 +31,7 @@
 #include <algorithm>
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
-#include "structures.hpp"
+#include "search.hpp"
 
 namespace ui {
 
@@ -95,7 +95,7 @@ SearchResultGroup::RankedNames MakeRankedNames(InputIterator resItersBegin, Inpu
 	std::map<std::string, TempRankName> rankTop;
 	for(InputIterator i = resItersBegin; i != resItersEnd; ++i)
 	{
-		const SearchResult& result = **i;
+		const Search::Result& result = **i;
 		if(rankTop.find(result.hit.dn) == rankTop.end())
 		{
 			TempRankName tmp;
@@ -138,7 +138,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 		assert(gr.names.size() > 0);
 		assert(gr.names.begin()->first.size() > 0);
 		gr.alpha = gr.names.begin()->first[0];
-		const SearchResult& firstResult = **(i->second.begin());
+		const Search::Result& firstResult = **(i->second.begin());
 		gr.fileSize = firstResult.hit.size;
 		orderedGroups.push_back(gr);
 	}

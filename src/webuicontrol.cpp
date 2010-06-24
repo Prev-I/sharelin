@@ -40,6 +40,7 @@
 #include "downloader.hpp"
 #include "url.hpp"
 #include "share.hpp"
+#include "search.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -89,7 +90,7 @@ void WebuiControl::Content(const std::string& fname)
 
 void WebuiControl::CntCreateSearch()
 {
-	SearchCriteria criteria;
+	Search::Criteria criteria;
 
 	criteria.dn = command_.Get(ui::tags::dn);
 	if(command_.HasValue(ui::tags::min))
@@ -115,11 +116,11 @@ void WebuiControl::CntSearchResults()
 	ID id = command_.Get<ID>(ui::tags::show);
 	pSearcher = System::SearchMgr()->Get(id);
 
-	typedef std::vector<SearchResult> ResultsContainer;
+	typedef std::vector<Search::Result> ResultsContainer;
 	ResultsContainer results;
 	pSearcher->DumpResults(std::back_inserter(results));
 
-	SearchCriteria criteria = pSearcher->GetCriteria();
+	Search::Criteria criteria = pSearcher->GetCriteria();
 	//Put("endless", criteria.endless);
 	Put("dn", criteria.dn);
 	Put("id", id);
@@ -535,7 +536,7 @@ void WebuiControl::CntCreateDownload()
 		return;
 	}
 
-	SearchResult r;
+	Search::Result r;
 	try { r = p->GetResult(id); }
 	catch (std::runtime_error&)
 	{
@@ -560,11 +561,11 @@ void WebuiControl::CntCreateDownload()
 	}
 	
 
-	std::vector<SearchResult> results;
+	std::vector<Search::Result> results;
 	p->DumpResults(std::back_inserter(results));
 	for(std::size_t i = 0; i < results.size(); ++i)
 	{
-		const QueryHit& tmp = results[i].hit;
+		const Search::Hit& tmp = results[i].hit;
 		if(
 			(!tmp.sha1.Empty() && tmp.sha1 == req.sha1) || 
 			(!tmp.ttr.Empty() && tmp.ttr == req.ttr) || 
@@ -623,7 +624,7 @@ void WebuiControl::CntShowSearches()
 		SearcherPtr p = *i;
 		if(p->GetID() == INVALID_ID) continue;
 
-		SearchCriteria crit = p->GetCriteria();
+		Search::Criteria crit = p->GetCriteria();
 		Put("id", p->GetID());
 		std::stringstream s;
 		s << crit.dn;

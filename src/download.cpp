@@ -383,10 +383,10 @@ void Download::OnTimer()
 		ConnectSources();
 
 		assert(pSearcher_);
-		std::vector<SearchResult> results;
+		std::vector<Search::Result> results;
 		pSearcher_->DumpResults(std::back_inserter(results));
 		pSearcher_->ClearResults();
-		foreach(const SearchResult& r, results)
+		foreach(const Search::Result& r, results)
 			AddSource(r.host);
 	}
 }
@@ -539,7 +539,7 @@ void Download::Resume()
 	{ 
 		file_ = System::GetFileManager()->Open(fileInfo_.Path(), fio::rw); 
 
-		SearchCriteria crt;
+		Search::Criteria crt;
 		crt.sha1 = fileInfo_.Sha1();
 		crt.ttr = fileInfo_.Ttr();
 		crt.md5 = fileInfo_.Md5();

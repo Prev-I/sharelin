@@ -20,6 +20,7 @@
 #include "g2packet.hpp"
 #include <limits>
 #include "system.hpp"
+#include "structures.hpp"
 
 template <typename T> 
 void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
@@ -31,7 +32,7 @@ void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(g2::URN);
 }
 
-G2Searcher::G2Searcher(const SearchCriteria& criteria, uint rate, GUID guid, ID id):
+G2Searcher::G2Searcher(const Search::Criteria& criteria, uint rate, GUID guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
 	guid_(guid),
@@ -45,12 +46,12 @@ void G2Searcher::SetRate(uint rate)
 	rate_ = rate;
 }
 
-SearchCriteria G2Searcher::GetCriteria() const
+Search::Criteria G2Searcher::GetCriteria() const
 {
 	return criteria_;
 }
 
-SearchResult G2Searcher::GetResult(ID id) const
+Search::Result G2Searcher::GetResult(ID id) const
 {
 	std::size_t i = 0;
 	for(i = 0; i < results_.size(); ++i)
@@ -67,7 +68,7 @@ ID G2Searcher::GetID()
 	return id_;
 }
 
-bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
+bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
 {
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
@@ -94,7 +95,7 @@ bool ValidateHit(const QueryHit& hit, const SearchCriteria& criteria)
 	return true;
 }
 
-void TranslateHit(g2::Reader r, QueryHit& hit)
+void TranslateHit(g2::Reader r, Search::Hit& hit)
 {
 	while(r.Next())
 	{
@@ -283,7 +284,7 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 //	fun(qh2);
 	if(rate_ == 0) return;
 
-	std::vector <QueryHit> hits;
+	std::vector <Search::Hit> hits;
 	std::vector <ip::Endpoint> hubs;
 	ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
@@ -304,7 +305,7 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 				break;
 			case g2::H:
 			{
-				QueryHit hit;
+				Search::Hit hit;
 				TranslateHit(r.Follow(), hit);
 				if(ValidateHit(hit, criteria_))
 					hits.push_back(hit);				
@@ -360,7 +361,7 @@ void G2Searcher::OnHit(const g2::Packet& qh2, ip::Endpoint fromEndpoint)
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
-		SearchResult sr;
+		Search::Result sr;
 		sr.id = results_.size();
 		sr.host.guid = senderGuid;
 		sr.host.endpoint = senderEndpoint;

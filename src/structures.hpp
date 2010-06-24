@@ -35,47 +35,6 @@ typedef boost::shared_ptr<FileMap> FileMapPtr;
 
 void ExtractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 
-struct SearchCriteria
-{
-	SearchCriteria(): mediaType(0), min(0), max(0) {}
-	std::string dn;
-	Media::Type mediaType;
-	uint64 min;
-	uint64 max;
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
-	std::set <std::string> extensions;
-};
-
-struct QueryHit
-{
-	QueryHit(): available(false), partial(0), id(0), size(0), group(0){}
-
-	bool available;
-	uint32 partial;
-	uint32 id;
-	file_offset_t size;
-	char group;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::TTR ttr;
-	Hashes::ED2K ed2k;
-	std::string url;
-	std::string dn;
-	std::string meta;
-	uint16 cachedSources;
-	std::string comment;
-};
-
-struct SearchResult
-{
-	QueryHit hit;
-	SourceHost host;
-	uint id;
-};
-
 struct DownloadRequest
 {
 	Hashes::SHA1 sha1;
