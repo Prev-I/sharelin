@@ -40,7 +40,7 @@
 #include "downloader.hpp"
 #include "url.hpp"
 #include "share.hpp"
-#include "search.hpp"
+#include "searchdefs.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;

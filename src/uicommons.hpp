@@ -31,7 +31,7 @@
 #include <algorithm>
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
-#include "search.hpp"
+#include "searchdefs.hpp"
 
 namespace ui {
 

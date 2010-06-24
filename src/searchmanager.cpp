@@ -25,7 +25,7 @@
 #include <boost/bind.hpp>
 #include <assert.h>
 #include "system.hpp"
-#include "search.hpp"
+#include "searchdefs.hpp"
 
 extern Verbose verb;
 

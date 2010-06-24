@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_HPP
-#define SEARCH_HPP
+#ifndef SEARCHDEFS_HPP
+#define SEARCHDEFS_HPP
 
 #include "media.hpp"
 #include "types.hpp"
@@ -71,5 +71,5 @@ struct Result
 
 } //namespace Search
 
-#endif //SEARCH_HPP
+#endif //SEARCHDEFS_HPP
 

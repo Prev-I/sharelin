@@ -30,7 +30,7 @@
 #include "guid.hpp"
 #include "g2packet.hpp"
 #include <ctime>
-#include "search.hpp"
+#include "searchdefs.hpp"
 
 class G2Searcher
 {
