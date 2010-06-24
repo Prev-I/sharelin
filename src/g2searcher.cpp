@@ -18,7 +18,6 @@
 
 #include "g2searcher.hpp"
 #include "g2packet.hpp"
-#include "structures.hpp"
 #include <limits>
 #include "system.hpp"
 

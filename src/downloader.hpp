@@ -25,11 +25,11 @@
 #include "io.hpp"
 #include <vector>
 #include <ostream>
-#include "structures.hpp"
 #include <string>
 #include "filemapptr.hpp"
 #include "sharedfile.hpp"
 #include "filerange.hpp"
+#include "structures.hpp"
 
 class Download;
 class TrafManager;

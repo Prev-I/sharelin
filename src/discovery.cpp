@@ -19,7 +19,6 @@
 #include "discovery.hpp"
 #include "identity.hpp"
 #include "hubcache.hpp"
-#include "g2net.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include <fstream>

@@ -20,7 +20,6 @@
 #define G2SEARCH_HPP
 
 #include <boost/shared_ptr.hpp>
-#include "structures.hpp"
 #include <list>
 #include <stdexcept>
 #include <map>
@@ -30,6 +29,7 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
+#include "structures.hpp"
 
 class G2Searcher;
 class G2Net;

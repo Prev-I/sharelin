@@ -36,10 +36,10 @@
 #include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
-#include "g2net.hpp"
 #include <stdexcept>
 #include "system.hpp"
 #include "traflimit.hpp"
+#include "g2net.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;

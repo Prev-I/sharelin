@@ -22,7 +22,6 @@
 #include <vector>
 #include "types.hpp"
 #include <map>
-#include "structures.hpp"
 #include <string>
 #include "media.hpp"
 #include "ip.hpp"
@@ -31,6 +30,7 @@
 #include "guid.hpp"
 #include "g2packet.hpp"
 #include <ctime>
+#include "structures.hpp"
 
 class G2Searcher
 {

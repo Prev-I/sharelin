@@ -30,6 +30,7 @@
 #include "system.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
+#include "structures.hpp"
 
 void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {

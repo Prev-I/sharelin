@@ -27,7 +27,6 @@
 #include "system.hpp"
 #include "settings.hpp"
 #include "filemap.hpp"
-#include "g2net.hpp"
 #include "tigertree.hpp"
 #include "traflimit.hpp"
 

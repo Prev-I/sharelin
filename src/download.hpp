@@ -21,7 +21,6 @@
 
 #include "share.hpp"
 #include "types.hpp"
-#include "structures.hpp"
 #include "asynctask.hpp"
 #include <boost/shared_ptr.hpp>
 #include <set>
@@ -39,6 +38,7 @@
 #include "guid.hpp"
 #include "downloaderptr.hpp"
 #include "managedinfo.hpp"
+#include "structures.hpp"
 
 class G2Searcher;
 

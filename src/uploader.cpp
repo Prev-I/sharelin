@@ -26,7 +26,6 @@
 #include "sharemanager.hpp"
 #include "filemanager.hpp"
 #include "identity.hpp"
-#include "g2net.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "traflimit.hpp"

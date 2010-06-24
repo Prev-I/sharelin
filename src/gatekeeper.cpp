@@ -19,7 +19,6 @@
 #include "gatekeeper.hpp"
 #include "system.hpp"
 #include <boost/bind.hpp>
-#include "g2net.hpp"
 #include <boost/algorithm/string.hpp>
 #include "ip.hpp"
 #include "verbose.hpp"
@@ -27,6 +26,7 @@
 #include "download.hpp"
 #include "uploadmanager.hpp"
 #include <sstream>
+#include "g2net.hpp"
 
 using boost::iequals;
 

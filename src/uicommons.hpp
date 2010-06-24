@@ -27,11 +27,11 @@
 #include <vector>
 #include "hashes.hpp"
 #include <assert.h>
-#include "structures.hpp"
 #include <boost/bind.hpp>
 #include <algorithm>
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
+#include "structures.hpp"
 
 namespace ui {
 
