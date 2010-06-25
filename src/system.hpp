@@ -24,6 +24,7 @@
 #include <boost/scoped_ptr.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
+#include "logger.hpp"
 
 class G2Net;
 class DownloadManager;
@@ -44,6 +45,7 @@ public:
 	int Run();
 	void Shutdown();
 	void OnTimer(std::time_t);
+	void VerboseLevel(unsigned int);
 	~SystemImpl();
 
 	ba::io_service& io;
@@ -59,6 +61,8 @@ public:
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafLimit> pDownloadTraf;
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
+
+	Logger logger;
 
 	std::time_t now;
 	GUID guid;
@@ -89,6 +93,10 @@ namespace System
 	GUID Guid();
 	ip::Endpoint GetEndpoint();
 	bool Firewalled();
+	Logger& Log();
+	Logger& LogBas();
+	Logger& LogAdv();
+	Logger& LogDev();
 
 }
 

@@ -22,7 +22,6 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include <fstream>
-#include "verbose.hpp"
 #include "url.hpp"
 #include <vector>
 #include "ip.hpp"
@@ -59,7 +58,7 @@ Discovery::Discovery():
 		s << "Conection: close\r\n";
 		s << "\r\n";
 
-		verb.bas << "Discovery started for: " << locator.Format() << verb.flush;
+		System::LogBas() << "Discovery started for: " << locator.Format() << std::endl;
 		ba::ip::tcp::resolver::query query(locator.host, boost::lexical_cast<std::string>(locator.port));
 		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
 	}
@@ -221,7 +220,7 @@ void Discovery::OnFileReceived()
 
 	if(g2support)
 	{
-		verb.adv << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << verb.flush;
+		System::LogAdv() << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
 			System::GetHubCache()->Add(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
@@ -235,7 +234,7 @@ void Discovery::OnFileReceived()
 
 void Discovery::LoadDefaults()
 {
-	verb.adv << "Loading default webcaches" << verb.flush;
+	System::LogAdv() << "Loading default webcaches" << std::endl;
 
 	AddCache("http://gwc.dyndns.info:28960/gwc.php");
 	AddCache("http://gwc.frodoslair.net/skulls/skulls");

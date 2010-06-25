@@ -20,14 +20,11 @@
 #include "g2net.hpp"
 #include "hubcache.hpp"
 #include "searcher.hpp"
-#include "verbose.hpp"
 #include "g2packet.hpp"
 #include <boost/bind.hpp>
 #include <assert.h>
 #include "system.hpp"
 #include "searchdefs.hpp"
-
-extern Verbose verb;
 
 namespace Search {
 

@@ -21,7 +21,7 @@
 #include <stdexcept>
 #include <string>
 #include <sstream>
-#include "verbose.hpp"
+#include "system.hpp"
 
 HubCache::HubCache():
 	periodSave_(Time::Minutes(5), Time::LONG_WAIT)
@@ -37,7 +37,11 @@ void HubCache::OnTimer()
 bool HubCache::Save()
 {
 	std::ofstream f(hubsFile_.c_str());
-	if(!f.good()) return false; 
+	if(!f.good()) 
+	{
+		System::LogBas() << "Hub cache couldn't open file: " << hubsFile_ << std::endl;
+		return false; 
+	}
 
 	f << "#Sharelin's hub cache." << std::endl;
 	f << "#To add hub manually just type it's address and port. Don't add timestamp." << std::endl;
@@ -48,12 +52,11 @@ bool HubCache::Save()
 
 bool HubCache::Start(const std::string& fname)
 {
-	verb.bas << "Starting hub cache" << verb.flush;
 	hubsFile_ = fname;
 	std::ifstream f(hubsFile_.c_str());
 	if(f.good()) 
 	{
-		verb.bas << "Can't open " << hubsFile_ << verb.flush;
+		System::LogBas() << "Hub cache couldn't open file: " << hubsFile_ << std::endl;
 		return false;
 	}
 
@@ -72,8 +75,6 @@ bool HubCache::Start(const std::string& fname)
 			Add(ep, ts);
 	}
 	f.close();
-
-	verb.bas << Size() << " hub(s) loaded" << verb.flush;
 
 	return true;
 }

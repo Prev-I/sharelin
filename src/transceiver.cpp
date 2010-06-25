@@ -20,10 +20,10 @@
 #include "g2packet.hpp"
 #include <iostream>
 #include "g2net.hpp"
-#include "verbose.hpp"
 #include <boost/bind.hpp>
 #include "system.hpp"
 #include "settings.hpp"
+#include <iostream>
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
@@ -76,7 +76,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		}
 	}
 	else
-		verb.fix << "G2Transceiver::OnReceived error" << verb.flush;
+		System::LogBas() << "G2Transceiver::OnReceived error" << std::endl;
 
 	if(traffin_.Amount()) traffin_.Use(bytesReceived);
 	else System::GetDownloadTraf()->Use(bytesReceived);
@@ -128,7 +128,7 @@ void Transceiver::Dispatch()
 void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesSent)
 {
 	if(err)
-		verb.fix << "Problem in transceiver" << verb.flush;
+		std::cout << "Problem in transceiver" << std::endl;
 
 	sending_ = false;
 

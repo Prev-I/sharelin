@@ -26,7 +26,6 @@
 #include "settings.hpp"
 #include <string>
 #include "identity.hpp"
-#include "verbose.hpp"
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"
@@ -63,15 +62,20 @@ SystemImpl::~SystemImpl()
 {
 }
 
+void SystemImpl::VerboseLevel(unsigned int n)
+{
+	logger.VerboseLevel(n);
+}
+
 int SystemImpl::Run()
 {
-	guid.Generate();
 	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
+	logger.Open((myFolder + "/sharelin.log").c_str());
+
+	System::LogBas() << "Starting " << Ident::name << std::endl;
+
+	guid.Generate();
 	FileSystem::PrepareFolder(myFolder);
-
-	verb.Open(myFolder + "/sharelin.log");
-
-	verb.bas << "Starting " << Ident::name << "..." << verb.flush; 
 
 	pSettings->Start();
 
@@ -89,7 +93,8 @@ int SystemImpl::Run()
 	pWebUI->Start();
 	pSearchMgr->Start();
 	
-	verb.bas << "Running io" << verb.flush;
+	System::LogBas() << "Running io" << std::endl;
+
 	io.run();
 
 	return 0;
@@ -135,6 +140,10 @@ namespace System
 	DownloadManager* GetDownloadManager() { return pSystem->pDownloadManager.get(); }
 	UploadManager* GetUploadManager() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUiServer() { return pSystem->pWebUI.get(); }
+	Logger& Log() { return pSystem->logger; }
+	Logger& LogBas() { return pSystem->logger.Log(0); }
+	Logger& LogAdv() { return pSystem->logger.Log(1); }
+	Logger& LogDev() { return pSystem->logger.Log(2); }
 
 	void Shutdown() { return pSystem->Shutdown(); }
 

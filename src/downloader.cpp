@@ -18,7 +18,6 @@
 
 #include "downloader.hpp"
 #include <boost/bind.hpp>
-#include "verbose.hpp"
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "identity.hpp"
@@ -98,10 +97,10 @@ void Downloader::OnTimer()
 	{
 		if(status_ == CONNECT)
 		{
-			verb.adv << "Download connection timeout: " << pHost_->endpoint;
+			System::LogBas() << "Download connection timeout: " << pHost_->endpoint << std::endl;
 			Push();
 		}
-		else verb.adv << "Download connection stalled: " << pHost_->endpoint;
+		else System::LogBas() << "Download connection stalled: " << pHost_->endpoint << std::endl;
 
 		Close();
 		DetachMe();
@@ -133,7 +132,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		verb.adv << "Error connecting to " << pHost_->endpoint << " " << err.message() << verb.flush;
+		System::LogAdv() << "Error connecting to " << pHost_->endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -170,7 +169,7 @@ void Downloader::TaskComplete()
 		if(t.FromBytes(tigerBuffer_, download_.GetFileInfo().Size()))
 			download_.OnTiger(t);
 		else
-			verb.bas << "Can't compose tiger tree" << verb.flush;
+			System::LogBas() << "Can't compose tiger tree" << std::endl;
 	}
 	else assert(0);
 
@@ -223,7 +222,7 @@ void Downloader::OnTransfer(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		verb.bas << "Downloader " << pHost_->endpoint << " invoked error during transfer => " << err.message() << verb.flush;
+		System::LogBas() << "Downloader " << pHost_->endpoint << " invoked error during transfer => " << err.message() << std::endl;;
 		DetachMe();
 	}
 }
@@ -245,7 +244,7 @@ void Downloader::OnHeadersSent(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		verb.dev << "Downloader::OnHeadersSent error " << err.message() << verb.flush;
+		System::LogBas() << "Downloader::OnHeadersSent error " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -345,8 +344,8 @@ void Downloader::HandleResponse()
 			{
 				if(myRange_.First() != first || myRange_.Last() != last)
 				{
-					verb.bas << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
-						" instead of " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
+					System::LogBas() << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
+						" instead of " << myRange_.First() << "-" << myRange_.Last() << std::endl;
 					throw std::range_error("Forced ranges are not allowed");
 				}
 				//std::cout << "Getting range " << myRange_.First() << "-" << myRange_.Last() << 
@@ -358,7 +357,7 @@ void Downloader::HandleResponse()
 				if(contentLength == 0) throw std::range_error("Length of tiger tree is 0");
 				if(contentLength >= 24 * 1024) throw std::range_error("Tiger tree is too large");
 				myRange_.Set(0, contentLength);
-				verb.bas << "Getting tiger tree from " << pHost_->endpoint << verb.flush;
+				System::LogBas() << "Getting tiger tree from " << pHost_->endpoint << std::endl;
 
 			}
 			status_ = TRANSFER;
@@ -380,9 +379,9 @@ void Downloader::HandleResponse()
 		}
 		case 503:
  		{
- 			verb.bas << "Host " << pHost_->endpoint << " busy to upload.";
-			if(status_ == QUEUE) verb.bas << " Waiting in queue " << queue_.pos << " of " << queue_.total;
-			verb.bas << verb.flush;
+			System::LogBas() << "Host " << pHost_->endpoint << " busy to upload.";
+			if(status_ == QUEUE) System::Log() << " Waiting in queue " << queue_.pos << " of " << queue_.total;
+			System::Log() << std::endl;
 			if(status_ != QUEUE) throw std::runtime_error("Refused");
 			break;
 		}
@@ -494,14 +493,14 @@ void Downloader::OnHeadersReceived(const bs::error_code& err)
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{
-			verb.bas << "Error in downloader " << pHost_->endpoint << " => " << e.what() << verb.flush; 
+			System::LogBas() << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
 			DetachMe();
 		}
 	}
 	else if (err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		verb.bas << "Error during headers receive in " << pHost_->endpoint << " => " << err.message() << verb.flush;
+		System::LogBas() << "Error during headers receive in " << pHost_->endpoint << " => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -523,7 +522,7 @@ void Downloader::FetchTiger()
 	tigerBuffer_.clear();
 	assert(HasTiger());
 	timestamp_ = System::Now();
-	verb.bas << "Requesting tiger tree from " << pHost_->endpoint << verb.flush;
+	System::LogBas() << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
 	r << "Accept: application/tigertree-breadthfirst" << "\r\n";
@@ -545,7 +544,7 @@ void Downloader::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())
 	{
-		verb.bas << "Downloader " << pHost_->endpoint << " has no work." << verb.flush;
+		System::LogBas() << "Downloader " << pHost_->endpoint << " has no work." << std::endl;
 		DetachMe();
 	}
 	else

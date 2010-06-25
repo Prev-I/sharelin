@@ -18,7 +18,6 @@
 
 #include "g2net.hpp"
 #include "gatekeeper.hpp"
-#include "verbose.hpp"
 #include "discovery.hpp"
 #include "settings.hpp"
 #include "g2node.hpp"
@@ -63,7 +62,7 @@ void G2Net::Start()
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 
 	pTransceiver_->Start(port);
-	verb.bas << "Accepting connections on port: " << port << verb.flush;
+	System::LogBas() << "Accepting connections on port: " << port << std::endl;
 }
 
 G2Net::~G2Net()
@@ -102,7 +101,7 @@ void G2Net::OnTimer()
 
 	if(periodConnType_.Set())
 	{
-		verb.bas << "Pinging neighbors" << verb.flush;
+		System::LogBas() << "Pinging neighbors" << std::endl;
 		g2::Packet pi;
 		g2::Writer w(pi);
 
@@ -167,7 +166,7 @@ void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::
 			if(r.Contains(g2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
-					verb.bas << "Yoopy! I'm not firewalled." << verb.flush;
+					System::LogBas() << "Yoopy! I'm not firewalled." << std::endl;
 				extcount_ += 2; //each UDP PO increases rating by 2
 			}
 			break;
@@ -348,7 +347,7 @@ void G2Net::ConnectMoreHubs()
 		if(hubs_.find(ep) == hubs_.end() && 
 				connectors_.find(ep) == connectors_.end())
 		{
-			verb.bas << "Connecting to node " << ep.ToString() << verb.flush;
+			System::LogBas() << "Connecting to node " << ep.ToString() << std::endl;
 			connectors_[ep] = G2NodePtr(new G2Node(ep));
 			--needConnectors;
 		}
@@ -357,7 +356,7 @@ void G2Net::ConnectMoreHubs()
 
 void G2Net::Detach(ip::Endpoint ep)
 {
-	verb.adv << "Terminating connection " << ep.ToString() << verb.flush;
+	System::LogAdv() << "Terminating connection " << ep.ToString() << std::endl;
 	System::GetHubCache()->Remove(ep);
 	assert(hubs_.find(ep) != hubs_.end() || connectors_.find(ep) != connectors_.end());
 	hubs_.erase(ep);
@@ -367,7 +366,7 @@ void G2Net::Detach(ip::Endpoint ep)
 
 void G2Net::OnHub(ip::Endpoint endpoint)
 {
-	verb.bas << "Connected to G2 hub " << endpoint.ToString() << verb.flush;
+	System::LogBas() << "Connected to G2 hub " << endpoint.ToString() << std::endl;
 	assert(hubs_.find(endpoint) == hubs_.end());
 	assert(connectors_.find(endpoint) != connectors_.end());
 	
@@ -402,6 +401,6 @@ void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 void G2Net::OnMyIp(ip::Address addr)
 {
 	if(endpoint_.address != addr)
-		verb.bas << "Resolved self IP: " << addr.ToString() << verb.flush;
+		System::LogBas() << "Resolved self IP: " << addr.ToString() << std::endl;
 	endpoint_.address = addr;
 }

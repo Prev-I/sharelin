@@ -18,7 +18,6 @@
 
 #include "uploader.hpp"
 #include "system.hpp"
-#include "verbose.hpp"
 #include "uploadmanager.hpp"
 #include <boost/bind.hpp>
 #include <stdexcept>
@@ -104,7 +103,7 @@ void Uploader::TranslateRequest()
 
 	if(last != urn_)
 	{
-		verb.bas << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << verb.flush;
+		System::LogBas() << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
 	}
 
 	while( std::getline( s, line ) && line != "\r" )
@@ -149,25 +148,25 @@ void Uploader::HandleRequest()
 	}
 	catch( BadRequest& e )
 	{
-		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
+		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
 		r << "HTTP/1.1 400 Bad request\r\n\r\n";
 		status_ = CLOSE;
 	}
 	catch( share::NotFound& e )
 	{
-		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
+		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
 		r << "HTTP/1.1 404 Not found\r\n\r\n";
 		status_ = CLOSE;
 	}
 	catch( std::range_error& e )
 	{
-		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
+		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
 		r << "HTTP/1.1 416 Bad range\r\n\r\n";
 		status_ = CLOSE;
 	}
 	catch( std::exception& e )
 	{
-		verb.bas << "Request error in uploader: " << e.what() << verb.flush;
+		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
 		r << "HTTP/1.1 500 Internal server error\r\n\r\n";
 		status_ = CLOSE;
 	}
@@ -178,7 +177,7 @@ void Uploader::HandleRequest()
 		return;
 	}
 
-	if( queue_ ) verb.bas << "Actually i'm queued, but i'll serve the file anyway." << verb.flush;
+	if( queue_ ) System::LogBas() << "Actually i'm queued, but i'll serve the file anyway." << std::endl;
 
 	bool partial = range_.Length() < fileInfo_.Size();
 	if( !partial ) r << "HTTP/1.1 200 OK";
@@ -202,13 +201,13 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	if( !err && status_ != CLOSE )
 	{
 		assert( status_ == TRANSFER );
-		verb.bas << "Sending range " << range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << verb.flush;
+		System::LogBas() << "Sending range " << range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 		Transfer();
 	}
 	else if( err != ba::error::operation_aborted )
 	{
 		if( status_ != CLOSE )
-			verb.bas << "Error in uploader " << endpoint_ << " " << err.message() << verb.flush;
+			System::LogBas() << "Error in uploader " << endpoint_ << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -238,7 +237,7 @@ void Uploader::OnTransfer( const bs::error_code& err )
 			status_ = IDLE;
 			if(!keepAlive_) 
 			{
-				verb.bas << "Upload request completed for " << endpoint_ << verb.flush;
+				System::LogBas() << "Upload request completed for " << endpoint_ << std::endl;
 				DetachMe();
 				return;
 			}
@@ -253,7 +252,7 @@ void Uploader::OnTransfer( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		verb.bas << "Error in uploader " << endpoint_ << " " << err.message() << verb.flush;
+		System::LogBas() << "Error in uploader " << endpoint_ << " " << err.message() << std::endl;
 	}
 }
 
@@ -273,7 +272,7 @@ void Uploader::OnTimer( std::time_t now )
 {
 	if( now - timestamp_ > 10 )
 	{
-		verb.bas << "Uploader " << endpoint_ << " stalled. Disconnecting" << verb.flush;
+		System::LogBas() << "Uploader " << endpoint_ << " stalled. Disconnecting" << std::endl;
 		Close();
 		DetachMe();
 		return;

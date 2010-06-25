@@ -22,7 +22,6 @@
 #include <iostream>
 #include "settings.hpp"
 #include "ui/command.hpp"
-#include "verbose.hpp"
 #include "webuicontrol.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
@@ -107,7 +106,7 @@ void WebUIClient::OnContent(const bs::error_code& err)
 
 void WebUIClient::OnRequest()
 {
-	verb.adv << "WebUI request: " << object_ << verb.flush;
+	System::LogAdv() << "WebUI request: " << object_ << std::endl;
 
 	try
 	{
@@ -122,7 +121,7 @@ void WebUIClient::OnRequest()
 	}
 	catch(ui::Command::Error& err)
 	{
-		verb.bas << "WebUI: " << err.what() << verb.flush;
+		System::LogBas() << "WebUI: " << err.what() << std::endl;
 	}
 }
 

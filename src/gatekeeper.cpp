@@ -21,7 +21,6 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 #include "ip.hpp"
-#include "verbose.hpp"
 #include "downloadmanager.hpp"
 #include "download.hpp"
 #include "uploadmanager.hpp"
@@ -47,7 +46,7 @@ void Gatekeeper::Start()
 	endpoint_.port = ep.port();
 	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Gatekeeper::OnData, this, ba::placeholders::error ) );
 
-	verb.bas << "Accepted incomming connection from " << endpoint_ << verb.flush;
+	System::LogBas() << "Accepted incomming connection from " << endpoint_ << std::endl;
 }
 
 void Gatekeeper::Timeout(const bs::error_code& err)
@@ -104,7 +103,7 @@ void Gatekeeper::OnData(const bs::error_code& err)
 		try { Handle(); }
 		catch( std::exception& e ) 
 		{
-			verb.bas << "Problem in gatekeeper " << endpoint_ << " " << e.what() << verb.flush;
+			System::LogBas() << "Problem in gatekeeper " << endpoint_ << " " << e.what() << std::endl;
 		}
 
 	}

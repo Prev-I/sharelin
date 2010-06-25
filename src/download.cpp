@@ -21,7 +21,6 @@
 #include "filesystem.hpp"
 #include "hashes.hpp"
 #include "sharemanager.hpp"
-#include "verbose.hpp"
 #include <sstream>
 #include <fstream>
 #include "settings.hpp"
@@ -88,7 +87,7 @@ void Download::Open(const std::string& path)
 	try { fileInfo_ = System::GetShareManager()->Get<share::tags::path>(path); }
 	catch (share::NotFound& )
 	{
-		verb.bas << "No shared info for " << path << " creating" << verb.flush;
+		System::LogBas() << "No shared info for " << path << " creating" << std::endl;
 		share::FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
@@ -128,7 +127,7 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 {
 	if(System::Firewalled()) return;
 
-	verb.bas << "Pushing via " << hub << verb.flush;
+	System::LogBas() << "Pushing via " << hub << std::endl;
 	ip::Endpoint self = System::GetEndpoint();
 	g2::Packet push;
 	g2::Writer w(push);
@@ -181,7 +180,7 @@ void Download::OnFileSize(file_offset_t size)
 		}
 		catch(AsyncFile::Error&)
 		{
-			verb.bas << "Can't resize file: " << fileInfo_.Path() << " to " << size << " bytes" << verb.flush;
+			System::LogBas() << "Can't resize file: " << fileInfo_.Path() << " to " << size << " bytes" << std::endl;
 			status_ = ERROR;
 			return;
 		}
@@ -271,13 +270,13 @@ void Download::FileComplete()
 	if(name.empty()) name = DefaultURN();
 	if(pFileMap_->Status() == Integrity::INVALID)
 	{
-		verb.bas << "File " << name << " has been downloaded, but may be corrupted. Moving." << verb.flush;
+		System::LogBas() << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
 		assert(pFileMap_->Status() == Integrity::VALID);
-		verb.bas << "File " << name << " has been successfully downloaded. Moving." << verb.flush;
+		System::LogBas() << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
 	status_ = MOVE;
@@ -290,7 +289,7 @@ void Download::Copied(const async_copy::Result& result)
 {
 	if(result.status == async_copy::FILE_ERROR)
 	{
-		verb.bas << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << verb.flush;
+		System::LogBas() << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
 		status_ = ERROR;
 	}
 	else
@@ -299,10 +298,10 @@ void Download::Copied(const async_copy::Result& result)
 		try { System::GetFileManager()->Transfer(result.from, result.to); }
 		catch ( std::exception& e )
 		{
-			verb.bas << "File moving error. Transfer problem: " << e.what() << verb.flush;
+			System::LogBas() << "File moving error. Transfer problem: " << e.what() << std::endl;
 			DetachMe();
 		}
-		verb.bas << "File " << result.to << " is ready to use" << verb.flush;
+		System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
 		Unlink(InfPath());
 		Unlink(fileInfo_.Path());
 		fileInfo_.Path(result.to);
@@ -317,7 +316,7 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-		verb.bas << "ERROR during part hash " << r.First() << "-" << r.Last() << verb.flush;
+		System::LogBas() << "ERROR during part hash " << r.First() << "-" << r.Last() << std::endl;
 		return;
 	}
 
@@ -347,7 +346,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		verb.bas << "INVALIDATING range range: " << r.First() << "-" << r.Last() << verb.flush;
+		System::LogBas() << "INVALIDATING range range: " << r.First() << "-" << r.Last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -361,12 +360,12 @@ void Download::OnTiger(const Hashes::TigerTree& t)
 	try
 	{
 		fileInfo_.TigerTreeHash(t);
-		verb.bas << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << verb.flush;
+		System::LogBas() << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.MinimalRange());
 	}
 	catch (share::NotPermited& err)
 	{
-		verb.bas << "Failed to import tiger tree: " << err.what() << verb.flush;
+		System::LogBas() << "Failed to import tiger tree: " << err.what() << std::endl;
 	}
 }
 
@@ -461,19 +460,19 @@ void Download::LoadParams()
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
-				verb.bas << "Filemap load error from " << InfPath() << verb.flush;
+				System::LogBas() << "Filemap load error from " << InfPath() << std::endl;
 				continue;
 			}
 
 			if(!pFileMap_)
 			{
-				verb.bas << "Loaded file map. File is not ready. Fixing." << verb.flush;
+				System::LogBas() << "Loaded file map. File is not ready. Fixing." << std::endl;
 				OnFileSize(fmap.FileSize());
 			}
 
 			if(fmap.FileSize() != pFileMap_->FileSize())
 			{
-				verb.bas << "Size of loaded file map differs from file size. File will be redownloaded." << verb.flush;
+				System::LogBas() << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
 				continue;
 			}
 
@@ -491,7 +490,7 @@ void Download::SaveParams()
 
 	if(!f.good())
 	{
-		verb.bas << "Can't open file for writing: " << InfPath() << verb.flush;
+		System::LogBas() << "Can't open file for writing: " << InfPath() << std::endl;
 		return;
 	}
 
@@ -549,7 +548,7 @@ void Download::Resume()
 	}
 	catch (std::exception& e)
 	{
-		verb.bas << "Download resume error: " << e.what() << verb.flush;
+		System::LogBas() << "Download resume error: " << e.what() << std::endl;
 		status_ = ERROR;
 		return;
 	}

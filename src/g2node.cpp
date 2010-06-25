@@ -17,7 +17,6 @@
 */
 
 #include "g2node.hpp"
-#include "verbose.hpp"
 #include "g2net.hpp"
 #include "identity.hpp"
 #include <boost/algorithm/string.hpp>
@@ -44,7 +43,7 @@ G2Node::G2Node(ip::Endpoint e):
 	qhtTime_(0)
 {
 	myInfo_.endpoint = e;
-	verb.dev << "Connecting to " << e.ToString() << verb.flush;
+	System::LogAdv() << "Connecting to " << e.ToString() << std::endl;
 	ba::ip::address_v4 ip(e.address.value);
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.address.Reversed()), e.port);
 	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
@@ -56,7 +55,7 @@ void G2Node::OnConnected(const bs::error_code& err)
 {
 	if(!err)
 	{
-		verb.dev << "Connected to " << myInfo_.endpoint.ToString() << verb.flush;
+		System::LogAdv() << "Connected to " << myInfo_.endpoint.ToString() << std::endl;
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 		ip::Endpoint myaddr = System::GetEndpoint();
@@ -73,7 +72,7 @@ void G2Node::OnConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "Failed to connect to " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogAdv() << "Failed to connect to " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -84,7 +83,7 @@ void G2Node::OnGreetingSent(const bs::error_code& err)
 		ba::async_read_until(socket_, response_, "\r\n\r\n", boost::bind(&G2Node::OnGreetingResponse, this, ba::placeholders::error));
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnGreetingSent " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnGreetingSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -118,7 +117,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -175,7 +174,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnGreetingResponse " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnGreetingResponse " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -202,14 +201,14 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		status_ = G2;
 		g2mode_ = true;
 		lniTime_ = std::time(0);
-		verb.adv << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << verb.flush;
+		System::LogAdv() << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << std::endl;
 		System::GetG2Network()->OnHub(myInfo_.endpoint);
 		UpdateQHT();
 		ReadPacket();
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnG2Connected " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnG2Connected " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -238,7 +237,7 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -266,7 +265,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -280,7 +279,7 @@ void G2Node::OnPayload(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		verb.dev << "OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << verb.flush;
+		System::LogDev() << "OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -330,7 +329,7 @@ void G2Node::HandlePacket()
 	}
 //	catch(std::exception& e)
 	{
-//		verb.bas << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << verb.flush;
+//		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
 	}
 
 	ReadPacket();
@@ -405,7 +404,7 @@ void G2Node::SendQHT()
 	try { compressedSize = ZLib::Compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
 	catch (std::exception& err)
 	{
-		verb.bas << "QHT compression error: " << err.what() << verb.flush;
+		System::LogBas() << "QHT compression error: " << err.what() << std::endl;
 		return;
 	}
 	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
@@ -456,7 +455,7 @@ void G2Node::OnTimer()
 	{
 		if(System::Since(lniTime_) > LNI_EXPIRE)
 		{
-	       		verb.adv << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << verb.flush;
+	       		System::LogAdv() << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << std::endl;
 			Close();
 	       		DetachMe();
 		}

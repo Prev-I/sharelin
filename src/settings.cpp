@@ -18,18 +18,16 @@
 
 #include <fstream>
 #include "settings.hpp"
-#include "verbose.hpp"
 #include <stdexcept>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "env.hpp"
 #include <iostream>
 #include "ui/tag.hpp"
+#include "system.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
-
-extern Verbose verb;
 
 Settings::Settings()
 {
@@ -70,7 +68,7 @@ void Settings::Save()
 	std::ofstream f(configFile.c_str());
 	if(!f.good())
 	{
-		verb.bas << "Can't save settings to " << configFile << verb.flush;
+		System::LogBas() << "Can't save settings to " << configFile << std::endl;
 		return;
 	}
 
@@ -211,7 +209,7 @@ void Settings::Start()
 
 	if(!f.good())
 	{
-		verb.bas << configFile << " not found. Creating one with default settings." << verb.flush;
+		System::LogBas() << configFile << " not found. Creating one with default settings." << std::endl;;
 		Save();
 		return;
 	}
@@ -238,12 +236,12 @@ void Settings::Start()
 			}
 			catch (bad_lexical_cast)
 			{
-				verb.bas << "Bad option value on line " << lineNumber << verb.flush;
+				System::LogBas() << "Bad option value on line " << lineNumber << std::endl;
 			}
 		}
 		else 
 		{
-			verb.bas << "Bad option value on line " << lineNumber << verb.flush;
+			System::LogBas() << "Bad option value on line " << lineNumber << std::endl;
 		}
 	}
 }

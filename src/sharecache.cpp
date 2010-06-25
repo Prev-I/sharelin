@@ -23,12 +23,9 @@
 #include "xml/tinyxml.h"
 #include <algorithm>
 #include <iostream>
-#include "verbose.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
 #include "boost/algorithm/string.hpp"
-
-extern Verbose verb;
 
 namespace share {
 

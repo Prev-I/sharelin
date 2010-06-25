@@ -18,13 +18,11 @@
 
 #include <signal.h>
 #include <iostream>
-#include "verbose.hpp"
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
 #include "debug.hpp"
 #include "system.hpp"
 
-Verbose verb;
 sigset_t signalset;
  
 void* SignalHandler(void* p);
@@ -73,8 +71,9 @@ int main(int argc, char *argv[])
 {
 //	Test();
 //	return 0;
+	int verbLevel = 0;
+
 	std::srand(time(0));
-	verb.SetLevel(1);
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) {
 		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) {
@@ -87,14 +86,13 @@ int main(int argc, char *argv[])
 		}
 		if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) {
 			daemon = true;
-			verb.SetLevel(0);
+			verbLevel = 0;
 		}
 		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) {
 			if( i == argc - 1 ) {
 				std::cout << "Use -v n, where n -- verbose level";
 				return 1;
 			}
-			verb.SetLevel(atoi(argv[++i]));
 		}
 	}
 
@@ -102,8 +100,8 @@ int main(int argc, char *argv[])
 		if(fork()>0) return 0;
 
 	boost::asio::io_service io;
-//	Application app(io);
 	SystemImpl sys(io);
+	sys.VerboseLevel(verbLevel);
 
 	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
 	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &sys));
@@ -123,8 +121,6 @@ void* SignalHandler(void* p)
 	sigaddset(&set, SIGINT);
 	
 	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
-	
-	verb.adv << "Thread " << pthread_self() << ": SignalHandler" << verb.flush;
 	
 	for (;;) 
 	{

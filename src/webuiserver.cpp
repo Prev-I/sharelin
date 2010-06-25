@@ -20,7 +20,6 @@
 #include "webuiclient.hpp"
 #include "system.hpp"
 #include "settings.hpp"
-#include "verbose.hpp"
 
 WebUIServer::WebUIServer(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4())
@@ -29,7 +28,7 @@ WebUIServer::WebUIServer(ba::io_service& io):
 
 void WebUIServer::Start()
 {
-	verb.bas << "Starting web ui server on port " << System::GetSettings()->webui.port << verb.flush;
+	System::LogBas() << "Starting web ui server on port " << System::GetSettings()->webui.port << std::endl;
 
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), System::GetSettings()->webui.port));
 	acceptor_.listen();

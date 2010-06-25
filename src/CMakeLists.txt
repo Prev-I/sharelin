@@ -24,9 +24,9 @@ set (SHARELIN_SRC
 		g2misc
 		hubcache
 		downloadrequest
+		logger
 		settings
 		downloadptr
-		verbose
 		filesystem
 		searchmanager
 		searcher	

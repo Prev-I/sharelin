@@ -18,7 +18,6 @@
 
 #include "downloadmanager.hpp"
 #include "settings.hpp"
-#include "verbose.hpp"
 #include <set>
 #include <assert.h>
 #include <boost/lexical_cast.hpp>
@@ -36,8 +35,6 @@
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
-
-extern Verbose verb;
 
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 {
@@ -150,7 +147,7 @@ DownloadPtr DownloadManager::Get(ID id)
 
 void DownloadManager::Start()
 {
-	verb.bas << "Loading downloads" << verb.flush;
+	System::LogBas() << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
 	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), false);
@@ -163,7 +160,7 @@ void DownloadManager::Start()
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{
-			verb.bas << "Can't create download for file: " << *i << " Error: " << e.what() << verb.flush;
+			System::LogBas() << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
 			continue;
 		}
 		pDownload->GetFileInfo().Partial(id);
@@ -172,7 +169,7 @@ void DownloadManager::Start()
 
 	Update();
 
-	verb.bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << verb.flush;
+	System::LogBas() << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << std::endl;
 }
 
 void DownloadManager::Update()
