@@ -146,11 +146,11 @@ void Downloader::DetachMe()
 
 void Downloader::Transfer()
 {
-	if(System::GetDownloadTraf()->Amount())
+	if(System::GetTraffIn()->Amount())
 	{
 		active_ = true;
 		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
-		buffer_.resize(System::GetDownloadTraf()->Use(want));
+		buffer_.resize(System::GetTraffIn()->Use(want));
 		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), 
 				boost::bind(&Downloader::OnTransfer, this->shared_from_this(), ba::placeholders::error));
 	}

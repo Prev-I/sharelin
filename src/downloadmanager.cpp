@@ -71,7 +71,7 @@ void DownloadManager::Detach(DownloadPtr p)
 void DownloadManager::OnTimer()
 {
 	DownloadsContainer::iterator i = downloads_.begin();
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && System::GetDownloadTraf()->Amount())
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && System::GetTraffIn()->Amount())
 	{
 		(*i)->OnTimer();
 		++i;
@@ -121,7 +121,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { System::GetShareManager()->Add(info); }
+	try { System::GetShare()->Add(info); }
 	catch (share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);

@@ -84,7 +84,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	try { fileInfo_ = System::GetShareManager()->Get<share::tags::path>(path); }
+	try { fileInfo_ = System::GetShare()->Get<share::tags::path>(path); }
 	catch (share::NotFound& )
 	{
 		System::LogBas() << "No shared info for " << path << " creating" << std::endl;
@@ -96,7 +96,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		try { fileInfo_ = System::GetShareManager()->Add(info); }
+		try { fileInfo_ = System::GetShare()->Add(info); }
 		catch (share::AlreadyShared& )
 		{
 			assert(!"Should not be here");
@@ -119,7 +119,7 @@ void Download::Cancel()
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_.Path());
-	System::GetShareManager()->Remove(fileInfo_.Id());
+	System::GetShare()->Remove(fileInfo_.Id());
 	DetachMe();
 }
 
@@ -148,7 +148,7 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	System::GetG2Network()->Send(push, hub, ip::protocol::UDP);
+	System::GetNetwork()->Send(push, hub, ip::protocol::UDP);
 }
 
 bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
@@ -193,7 +193,7 @@ bool Download::AllowDownloader()
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
 		Downloader::Count() <= System::GetSettings()->net.maxDownloads &&
-		System::GetDownloadTraf()->Amount() > 1024;
+		System::GetTraffIn()->Amount() > 1024;
 
 }
 
@@ -261,7 +261,7 @@ void Download::DetachMe()
 {
 	if(task_) System::GetTaskServer()->Cancel(task_);
 	CloseDownloaders();
-	System::GetDownloadManager()->Detach(shared_from_this());
+	System::GetDownloads()->Detach(shared_from_this());
 }
 
 void Download::FileComplete()
@@ -544,7 +544,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_.Md5();
 		crt.ed2k = fileInfo_.Ed2k();
 
-		pSearcher_ = System::SearchMgr()->Create(crt, Search::Manager::AUTO);
+		pSearcher_ = System::GetSearch()->Create(crt, Search::Manager::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -557,7 +557,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	System::SearchMgr()->Detach(pSearcher_);
+	System::GetSearch()->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

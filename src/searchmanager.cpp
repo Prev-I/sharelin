@@ -37,8 +37,8 @@ Manager::Manager():
 
 void Manager::Start()
 {
-	System::GetG2Network()->AddHandler(g2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
-	System::GetG2Network()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(g2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
 }
 
 void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -160,7 +160,7 @@ void Manager::DoSearch()
 			hub.searchedTime = System::Now();
 			g2::Packet packet;
 			p->BuildQuery(packet, hub.returnEndpoint, hub.key);
-			System::GetG2Network()->Send(packet, hub.endpoint, ip::protocol::UDP);
+			System::GetNetwork()->Send(packet, hub.endpoint, ip::protocol::UDP);
 			p->SetRate(p->Rate() / 2 + 1);
 		}
 		else NeedMoreHubs();
@@ -200,7 +200,7 @@ void Manager::DoGatherKeys()
 		w.Pod(returnEndpoint.port);
 		w.Close(g2::RNA);
 		w.Close(g2::QKR);
-		System::GetG2Network()->Send(qkr, endpoint, ip::protocol::UDP);
+		System::GetNetwork()->Send(qkr, endpoint, ip::protocol::UDP);
 
 
 		/*

@@ -84,7 +84,7 @@ void WebUIClient::OnHeader(const bs::error_code& err)
 
 void WebUIClient::DetachMe()
 {
-	System::GetWebUiServer()->Detach(shared_from_this());
+	System::GetWebUi()->Detach(shared_from_this());
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -241,7 +241,7 @@ void WebUIClient::PageHeaderSent(const bs::error_code& err)
 			ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::TransferComplete, this, ba::placeholders::error));
 	}
 	else
-		System::GetWebUiServer()->Detach(shared_from_this());
+		System::GetWebUi()->Detach(shared_from_this());
 }
 
 
@@ -253,7 +253,7 @@ void WebUIClient::TransferComplete(const bs::error_code& err)
 	}
 	else
 	{
-		System::GetWebUiServer()->Detach(shared_from_this());
+		System::GetWebUi()->Detach(shared_from_this());
 	}
 }
 

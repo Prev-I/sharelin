@@ -128,18 +128,19 @@ void SystemImpl::Stop()
 namespace System
 {
 	ba::io_service& GetIo() { return pSystem->io; }
-	G2Net* GetG2Network() { return pSystem->pNet.get(); }
-	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
 	Settings* GetSettings() { return pSystem->pSettings.get(); }
+	G2Net* GetNetwork() { return pSystem->pNet.get(); }
+	DownloadManager* GetDownloads() { return pSystem->pDownloadManager.get(); }
+	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
 	async_task::Server* GetTaskServer() { return pSystem->pTaskServer.get(); }
-	TrafLimit* GetDownloadTraf() { return pSystem->pDownloadTraf.get(); }
-	TrafLimit* GetUploadTraf() { return pSystem->pUploadTraf.get(); }
-	share::Manager* GetShareManager() { return pSystem->pShareManager.get(); }
+	TrafLimit* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
+	TrafLimit* GetTraffOut() { return pSystem->pUploadTraf.get(); }
+	share::Manager* GetShare() { return pSystem->pShareManager.get(); }
 	FileManager* GetFileManager() { return pSystem->pFileManager.get(); }
-	Search::Manager* SearchMgr() { return pSystem->pSearchMgr.get(); }
-	DownloadManager* GetDownloadManager() { return pSystem->pDownloadManager.get(); }
-	UploadManager* GetUploadManager() { return pSystem->pUploadManager.get(); }
-	WebUIServer* GetWebUiServer() { return pSystem->pWebUI.get(); }
+	Search::Manager* GetSearch() { return pSystem->pSearchMgr.get(); }
+	UploadManager* GetUploads() { return pSystem->pUploadManager.get(); }
+	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
+
 	Logger& Log() { return pSystem->logger; }
 	Logger& LogBas() { return pSystem->logger.Log(0); }
 	Logger& LogAdv() { return pSystem->logger.Log(1); }
@@ -156,8 +157,8 @@ namespace System
 		return now - t;
 	}
 
-	ip::Endpoint GetEndpoint() { return GetG2Network()->GetEndpoint(); }
-	bool Firewalled() { return GetG2Network()->Firewalled(); }
+	ip::Endpoint GetEndpoint() { return GetNetwork()->GetEndpoint(); }
+	bool Firewalled() { return GetNetwork()->Firewalled(); }
 
 }
 

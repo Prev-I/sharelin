@@ -75,17 +75,17 @@ namespace System
 {
 	ba::io_service& GetIo();
 	Settings* GetSettings();
-	G2Net* GetG2Network();
-	DownloadManager* GetDownloadManager();
-	UploadManager* GetUploadManager();
-	Search::Manager* SearchMgr();
-	share::Manager* GetShareManager();
+	G2Net* GetNetwork();
+	DownloadManager* GetDownloads();
+	UploadManager* GetUploads();
+	Search::Manager* GetSearch();
+	share::Manager* GetShare();
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
-	TrafLimit* GetDownloadTraf();
-	TrafLimit* GetUploadTraf();
+	TrafLimit* GetTraffIn();
+	TrafLimit* GetTraffOut();
 	FileManager* GetFileManager();
-	WebUIServer* GetWebUiServer();
+	WebUIServer* GetWebUi();
 
 	void Shutdown();
 	std::time_t Now();

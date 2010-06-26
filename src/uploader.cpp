@@ -99,7 +99,7 @@ void Uploader::TranslateRequest()
 	std::string last = urn_;
 	urn_ = line.substr(line.find('?') + 1);
 
-	fileInfo_ = System::GetShareManager()->GetByUrn( urn_ ); 
+	fileInfo_ = System::GetShare()->GetByUrn( urn_ ); 
 
 	if(last != urn_)
 	{
@@ -215,11 +215,11 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 void Uploader::Transfer()
 {
 	timestamp_ = time(0);
-	if( System::GetUploadTraf()->Amount() )
+	if( System::GetTraffOut()->Amount() )
 	{
 		bwlimit_ = false;
 		file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
-		want = System::GetUploadTraf()->Use(want);
+		want = System::GetTraffOut()->Use(want);
 		buffer_.resize( want );
 		file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ );
 		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &Uploader::OnTransfer, this, ba::placeholders::error ) );
@@ -286,7 +286,7 @@ void Uploader::OnTimer( std::time_t now )
 void Uploader::DetachMe()
 {
 	Ptr me = shared_from_this();
-	System::GetUploadManager()->Detach( me );
+	System::GetUploads()->Detach( me );
 }
 
 void Uploader::Close()

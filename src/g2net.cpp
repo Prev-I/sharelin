@@ -219,7 +219,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		std::cout << "." << std::flush;
 		try 
 		{ 
-			results.push_back(System::GetShareManager()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
+			results.push_back(System::GetShare()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
 			std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
 		}
 		catch (share::NotFound&) {}

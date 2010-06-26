@@ -69,7 +69,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			{
 				g2::Packet pk;
 				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-					System::GetG2Network()->OnPacket(pk, endpoint, ip::protocol::UDP);
+					System::GetNetwork()->OnPacket(pk, endpoint, ip::protocol::UDP);
 			}
 			catch(std::exception& e) {}
 
@@ -79,7 +79,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		System::LogBas() << "G2Transceiver::OnReceived error" << std::endl;
 
 	if(traffin_.Amount()) traffin_.Use(bytesReceived);
-	else System::GetDownloadTraf()->Use(bytesReceived);
+	else System::GetTraffIn()->Use(bytesReceived);
 
 	StartReceive();
 }
@@ -87,7 +87,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	if(traffin_.Amount() || System::GetDownloadTraf()->Amount())
+	if(traffin_.Amount() || System::GetTraffIn()->Amount())
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	else throttle_ = true;

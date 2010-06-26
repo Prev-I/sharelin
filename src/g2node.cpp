@@ -142,7 +142,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 					s >> strIp;
 					ip::Address addr;
 					if(addr.FromString(strIp))
-						System::GetG2Network()->OnMyIp(addr);
+						System::GetNetwork()->OnMyIp(addr);
 				}
 				else if(boost::iequals(header, "X-Try-Hubs:"))
 				{
@@ -202,7 +202,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 		g2mode_ = true;
 		lniTime_ = std::time(0);
 		System::LogAdv() << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << std::endl;
-		System::GetG2Network()->OnHub(myInfo_.endpoint);
+		System::GetNetwork()->OnHub(myInfo_.endpoint);
 		UpdateQHT();
 		ReadPacket();
 	}
@@ -309,7 +309,7 @@ void G2Node::HandlePacket()
 			lniTime_ = std::time(0);
 		}
 
-		System::GetG2Network()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
+		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
 		/*
 		if(pk.type == G2::PacketType::LNI)
 		{
@@ -372,7 +372,7 @@ void G2Node::UpdateLNI()
 
 void G2Node::ResetQHT()
 {
-	const share::QueryHashTable& qht = System::GetShareManager()->Qht();
+	const share::QueryHashTable& qht = System::GetShare()->Qht();
 
 	g2::Packet pk;
 	g2::Writer w(pk);
@@ -387,7 +387,7 @@ void G2Node::ResetQHT()
 
 void G2Node::SendQHT()
 {
-	const share::QueryHashTable& qht = System::GetShareManager()->Qht();
+	const share::QueryHashTable& qht = System::GetShare()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
@@ -440,7 +440,7 @@ void G2Node::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
-	if(qhtTime_ == System::GetShareManager()->QhtTime()) return;
+	if(qhtTime_ == System::GetShare()->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	ResetQHT();
@@ -490,5 +490,5 @@ void G2Node::DetachMe()
 	status_ = CLOSE;
 	//socket_.close();
 	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
-	System::GetG2Network()->Detach(myInfo_.endpoint);
+	System::GetNetwork()->Detach(myInfo_.endpoint);
 }

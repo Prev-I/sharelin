@@ -52,13 +52,13 @@ void Gatekeeper::Start()
 void Gatekeeper::Timeout(const bs::error_code& err)
 {
 	if (err != ba::error::operation_aborted)
-		System::GetG2Network()->Detach(shared_from_this());
+		System::GetNetwork()->Detach(shared_from_this());
 }
 
 void Gatekeeper::DetachMe()
 {
 	timer_.cancel();
-	System::GetG2Network()->Detach(shared_from_this());
+	System::GetNetwork()->Detach(shared_from_this());
 }
 
 void Gatekeeper::Handle()
@@ -81,14 +81,14 @@ void Gatekeeper::Handle()
 		Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
 
 		std::vector< DownloadPtr > v;
-		System::GetDownloadManager()->Dump(std::back_inserter(v));
+		System::GetDownloads()->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
 			if(v[i]->HandleGIV(pSock_, guid, endpoint_)) 
 				break;
 		return;
 	}
 	else if(iequals(s, "GET"))
-		System::GetUploadManager()->Accept(this);
+		System::GetUploads()->Accept(this);
 	else
 		throw std::runtime_error("Unhandled");
 
