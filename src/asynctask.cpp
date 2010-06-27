@@ -17,4 +17,33 @@
 */
 
 #include "asynctask.hpp"
+#include "asynctaskserver.hpp"
 
+namespace async_task {
+
+bool Work::Busy()
+{
+	if(!pServer_) throw ServerNotConnected();
+	return pServer_->Has(pTask_.lock());
+}
+
+void Work::Start(Task::Ptr p)
+{
+	if(!pServer_) throw ServerNotConnected();
+	pTask_ = p;
+	pServer_->Add(p);
+}
+
+void Work::Abort()
+{
+	if(!pServer_) throw ServerNotConnected();
+	pServer_->Abort(pTask_.lock());
+}
+
+void Work::Attach(Server* pServ)
+{
+	if(pServer_ && Busy()) throw WorkerIsBusy();
+	pServer_ = pServ;
+}
+
+} //namespace async_task

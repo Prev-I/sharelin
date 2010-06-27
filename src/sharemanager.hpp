@@ -94,7 +94,7 @@ private:
 	//SubscribersContainer subscribers_;
 	Cache cache_;
 	Time::Period periodSync_;
-	async_task::Handle task_;
+	async_task::Work work_;
 	Misc::IDGenerator idgen_;
 	QueryHashTable qht_;
 	QueryHashTable activeQht_;

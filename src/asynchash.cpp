@@ -56,7 +56,7 @@ void Task::Run()
  
 	for(file_offset_t i = 0; i < range_.Length();)
 	{
-		if(Cancelled()) return;
+		if(Aborted()) return;
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.Length() - i);
 

@@ -51,7 +51,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pFileManager(new FileManager),
 	pShareManager(new share::Manager()),
 	pHubCache(new HubCache),
-	pTaskServer(new async_task::Server(io)),
+	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafLimit),
 	pUploadTraf(new TrafLimit)
 {

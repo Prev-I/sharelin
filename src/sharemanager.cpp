@@ -47,6 +47,7 @@ Manager::Manager():
 
 void Manager::Start()
 {
+	work_.Attach(System::GetTaskServer());
 	System::LogBas() << "Starting share manager" << std::endl;
 	Load();
 	System::LogBas() << "We have " << cache_.Size() << " file(s) in share." << std::endl;
@@ -128,7 +129,7 @@ void Manager::Sync()
 	foreach(FileInfoPtr p, ptrs)
 		if(p->partial == 0) t.Validate(p->path);
 
-	System::GetTaskServer()->Add(t);
+	work_.Run(t);
 }
 
 void Manager::OnPathsSynced(const sync::Result& result)
@@ -169,7 +170,7 @@ void Manager::OnPathsSynced(const sync::Result& result)
 
 void Manager::HashSomething()
 {
-	if( task_.Valid() ) return;
+	if( work_.Busy() ) return;
 
 	const std::time_t now = std::time(0);
 	bool found = false;
@@ -184,8 +185,7 @@ void Manager::HashSomething()
 			found = true;
 			System::LogBas() << "Hashing file: " << p->path << std::endl;
 			FileRange range(0, FileSystem::FileSize(p->path));
-			task_ = System::GetTaskServer()->Add(
-					async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
+			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
 			break;
 		}
 	}
@@ -200,8 +200,6 @@ void Manager::HashSomething()
 
 void Manager::OnHashed(const async_hash::Result& result)
 {
-	task_.Reset();
-
 	System::LogBas() << "File " << result.path << " hashed." << std::endl;
 	try
 	{
@@ -234,7 +232,7 @@ void Manager::UpdateQHT(FileInfoPtr p)
 
 void Manager::OnTimer(std::time_t now)
 {
-	if(!task_.Valid() && periodSync_.Set())
+	if(!work_.Busy() && periodSync_.Set())
 		Sync();
 
 	if( periodSave_.Set() )

@@ -101,9 +101,9 @@ private:
 	Time::Period periodSources_;
 	Time::Period periodSave_;
 	boost::shared_ptr<Search::Searcher> pSearcher_;
-	async_task::Handle task_;
 	SourcesContainer sources_;
 	DownloadersContainer downloaders_;
+	async_task::Work work_;
 };
 
 

@@ -20,11 +20,25 @@
 #define ASYNCTASK_HPP
 
 #include <boost/shared_ptr.hpp>
+#include <boost/weak_ptr.hpp>
 #include <string>
+#include <stdexcept>
 
 namespace async_task {
 
-enum { HIGH, NORMAL, LOW };
+class Server;
+
+class WorkerIsBusy: public std::exception
+{
+public:
+	WorkerIsBusy(): std::exception() {}
+};
+
+class ServerNotConnected: public std::exception
+{
+public:
+	ServerNotConnected(): std::exception() {}
+};
 
 struct Result
 {
@@ -37,28 +51,42 @@ class Task
 {
 public:
 	typedef boost::shared_ptr <Task> Ptr;
-	Task(): cancelled_(false) {}
-	bool Cancelled() { return cancelled_; }
-	void Cancel() { cancelled_ = true; }
-	virtual void Run() = 0;
-	virtual void Complete() = 0;
+	typedef boost::weak_ptr <Task> WeakPtr;
+
+	Task(): aborted_(false) {}
 	virtual ~Task() {} 
 
+	bool Aborted() { return aborted_; }
+	void Abort() { aborted_ = true; }
+
+	virtual void Run() = 0;
+	virtual void Complete() = 0;
+
 private:
-	bool cancelled_;
+	bool aborted_;
 };
 
-class Handle
+class Work 
 {
 public:
-	friend class Server;
-	Handle() {}
-	Handle(Task::Ptr p): pTask(p) {}
-	void Reset() { pTask.reset(); }
-	bool Valid() const { return pTask; }
-	operator bool() { return Valid(); }
+	Work(): pServer_(0) {}
+	Work(Server* pServer): pServer_(pServer) {}
+	void Attach(Server*);
+	bool Busy();
+	void Abort();
+
+	template<typename T>
+	void Run(const T& t)
+	{
+		if(Busy()) throw WorkerIsBusy();
+		Task::Ptr p(new T(t));
+		Start(p);
+	}
+
 private:
-	Task::Ptr pTask;
+	void Start(Task::Ptr);
+	Task::WeakPtr pTask_;
+	Server* pServer_;
 };
 
 } // namespace async_task

@@ -51,7 +51,8 @@ Download::Download(ID id):
 	status_(STOP),
 	priority_(NORMAL),
 	periodSources_(Time::Seconds(5)),
-	periodSave_(Time::Minutes(5))
+	periodSave_(Time::Minutes(5)),
+	work_(System::GetTaskServer())
 {
 }
 
@@ -224,13 +225,13 @@ void Download::ConnectSources()
 
 void Download::FileUpdated()
 {
-	if(task_) return;
+	if(work_.Busy()) return;
 
 	const Integrity::Type s = pFileMap_->Status();
 
 	if(s == Integrity::VALID || s == Integrity::INVALID)
 	{
-		assert(!task_);
+		assert(!work_.Busy());
 		CloseDownloaders();
 		FileComplete();
 	}
@@ -239,7 +240,7 @@ void Download::FileUpdated()
 		CloseDownloaders();
 		status_ = HASH;
 		file_.Sync();
-		task_ = System::GetTaskServer()->Add(async_hash::Task(fileInfo_.Path(), Hashes::Mask::ANY, FileRange(0, fileInfo_.Size()),
+		work_.Run(async_hash::Task(fileInfo_.Path(), Hashes::Mask::ANY, FileRange(0, fileInfo_.Size()),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
 	else if(s & Integrity::FULL)
@@ -250,8 +251,7 @@ void Download::FileUpdated()
 			if( !r.Empty() )
 			{
 				file_.Sync();
-				task_ = System::GetTaskServer()->Add(
-						async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+				work_.Run(async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
 			}
 		}
 	}
@@ -259,7 +259,7 @@ void Download::FileUpdated()
 
 void Download::DetachMe()
 {
-	if(task_) System::GetTaskServer()->Cancel(task_);
+	work_.Abort();
 	CloseDownloaders();
 	System::GetDownloads()->Detach(shared_from_this());
 }
@@ -282,7 +282,7 @@ void Download::FileComplete()
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(System::GetSettings()->general.complete + "/" + name);
-	task_ = System::GetTaskServer()->Add(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
+	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
@@ -311,7 +311,7 @@ void Download::Copied(const async_copy::Result& result)
 
 void Download::Hashed(const async_hash::Result& result)
 {
-	task_.Reset();
+	assert(!work_.Busy());
 	FileRange r = result.range;
 
 	if(result.status == async_hash::FILE_ERROR)
@@ -574,8 +574,7 @@ void Download::CloseDownloaders()
 
 void Download::CancelTasks()
 {
-	if(task_) System::GetTaskServer()->Cancel(task_);
-	task_.Reset();
+	work_.Abort();
 }
 
 void Download::AddSource(const SourceHost& source)

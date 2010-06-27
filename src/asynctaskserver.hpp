@@ -19,7 +19,8 @@
 #ifndef ASYNCTASKSERVER_HPP
 #define ASYNCTASKSERVER_HPP
 
-#include <queue>
+#include <list>
+#include <map>
 #include "asynctask.hpp"
 #include "asyncfunction.hpp"
 #include <boost/function.hpp>
@@ -29,60 +30,48 @@
 
 namespace async_task {
 
-class Server
+class Server: public boost::noncopyable
 {
 public:
+	Server(boost::asio::io_service& io, unsigned int sz): io_(io), size_(sz) {} 
 
-	Server(boost::asio::io_service& io): io_(io), active_(false) {} 
-	template <typename T>
-	Handle Add(const T& task, int priority = NORMAL)
-	{
-		Task::Ptr p = Task::Ptr(new T(task));
-		jobs_.push(Job(p, priority, this));
-		RunJob();
-		return Handle(p);
-	}
+	void Add(Task::Ptr);
+	void Abort(Task::Ptr); 
+	bool Has(Task::Ptr);
 
-	Handle Add(async_function::Worker w, async_function::Handler h, int priority = NORMAL)
-	{
-		return Add(async_function::Task(w, h), priority);
-	}
+	//Handle Add(async_function::Worker w, async_function::Handler h)
+	//{
+	//	return Add(async_function::Task(w, h));
+	//}
 
-	void Cancel(Handle h) { if(h.pTask) h.pTask->Cancel(); }
 
 private:
 	struct Job
 	{
-		Job(): pServer(0) {}
-		Job(Task::Ptr p, int pri, Server* pServ): 
-			pTask(p), priority(pri), pServer(pServ) {} 
+		Job(Task::Ptr p, Server* pServ): 
+			pTask(p), pServer(pServ) {} 
 
-		void Reset() { pTask.reset(); }
 		void operator()()
 		{
 			pTask->Run();
-			pServer->JobDone(pTask);
+			pServer->Done(pTask);
 		}
 
 		Task::Ptr pTask;
-		int priority;
 		Server* pServer;
 	};
 
-	friend bool operator< (const Job&, const Job&);
 	typedef boost::shared_ptr<boost::thread> ThreadPtr;
-	void RunJob();
-	void JobDone(Task::Ptr);
+	void Update();
+	void Done(Task::Ptr);
 	void Complete(Task::Ptr);
 
 	boost::asio::io_service& io_;
-	bool active_;
-	std::priority_queue <Job> jobs_;
-	ThreadPtr pThread_;
+	std::list <Task::Ptr> tasks_;
+	std::map<Task::Ptr, ThreadPtr> threads_;
+	unsigned int size_;
 	
 };
-
-bool operator< (const Server::Job& t1, const Server::Job& t2);
 
 } //namespace async_task
 

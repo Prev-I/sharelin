@@ -23,41 +23,62 @@
 
 namespace async_task {
 
-bool operator< (const Server::Job& job1, const Server::Job& job2)
+void Server::Add(Task::Ptr p)
 {
-	return job1.priority < job2.priority;
+	tasks_.push_back(p);
+	Update();
 }
 
-void Server::RunJob()
+void Server::Update()
 {
-	if(active_) return;
-	while(!jobs_.empty() && jobs_.top().pTask->Cancelled())
-		jobs_.pop();
-	if(jobs_.empty()) return;
+	if(tasks_.empty()) return;
+	if(threads_.size() == size_) return;
 
-	assert(!pThread_);
-	assert(!jobs_.empty());
-	active_ = true;
+	assert(threads_.size() < size_);
 
-	pThread_ = ThreadPtr(new boost::thread(jobs_.top()));
-	jobs_.pop();
+	Task::Ptr p = tasks_.front();
+	tasks_.pop_front();
+	assert(!p->Aborted());
+
+	threads_[p] = ThreadPtr(new boost::thread(Job(p, this)));
 }
 
-void Server::JobDone(Task::Ptr p)
+void Server::Abort(Task::Ptr p)
+{
+	if(threads_.find(p) != threads_.end())
+	{
+		std::cout << "CANCELLING ACTIVE WORK" << std::endl;
+		p->Abort();
+		threads_[p]->join();
+	}
+	else
+	{
+		for(std::list<Task::Ptr>::iterator i = tasks_.begin(); i != tasks_.end(); ++i)
+			if(*i == p)
+			{
+				tasks_.erase(i);
+				break;
+			}
+	}
+}
+
+void Server::Done(Task::Ptr p)
 {
 	io_.post(boost::bind(&Server::Complete, this, p));
 }
 
+bool Server::Has(Task::Ptr p)
+{
+	return threads_.find(p) != threads_.end() || std::find(tasks_.begin(), tasks_.end(), p) != tasks_.end();
+}
+
 void Server::Complete(Task::Ptr p)
 {
-	try { pThread_->join(); }
-	catch (...) {}
-
-	pThread_.reset();
-
-	if(!p->Cancelled()) p->Complete();
-	active_ = false;
-	if(!jobs_.empty()) RunJob();
+	assert(threads_.find(p) != threads_.end());
+	threads_[p]->join();
+	threads_.erase(p); //BEFORE Complete() so now work is not busy
+	if(!p->Aborted()) p->Complete();
+	Update();
 }
 
 } //namespace async_task
