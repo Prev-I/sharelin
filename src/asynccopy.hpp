@@ -27,7 +27,7 @@
 
 namespace async_copy {
 
-enum {GOOD, FILE_ERROR};
+enum {ERROR, GOOD, FILE_ERROR};
 
 struct Result: public async_task::Result
 {

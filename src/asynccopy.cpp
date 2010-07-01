@@ -20,6 +20,7 @@
 #include "asyncfile.hpp"
 #include "filesystem.hpp"
 #include <stdexcept>
+#include <iostream>
 
 namespace async_copy {
 
@@ -29,12 +30,13 @@ void Task::Run()
 	{ 
 		FileSystem::CopyFile(from_, to_); 
 		result_.status = GOOD;
+		return;
 	}
 	catch ( std::exception& e )
 	{
-		result_.status = FILE_ERROR;
 		result_.message = e.what();
 	}
+	result_.status = FILE_ERROR;
 }
 
 } //namespace async_copy

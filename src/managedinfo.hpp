@@ -96,11 +96,6 @@ public:
 		Ptr()->name = s;
 	}
 
-	void Path(const std::string& s)
-	{
-		Ptr()->path = s;
-	}
-
 	void Size(file_offset_t sz) 
 	{ 
 		if( Ptr()->size ) throw NotPermited("Size is already set");

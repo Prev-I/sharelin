@@ -282,30 +282,36 @@ void Download::FileComplete()
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(System::GetSettings()->general.complete + "/" + name);
+	std::cout << "COPY " << fileInfo_.Path() << " to " << newName << std::endl;
 	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
 {
-	if(result.status == async_copy::FILE_ERROR)
+	if(result.status == async_copy::GOOD)
 	{
-		System::LogBas() << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
-		status_ = ERROR;
-	}
-	else
-	{
+		assert(FileSystem::Exists(result.to));
 		Stop();
-		try { System::GetFileManager()->Transfer(result.from, result.to); }
+		try 
+		{ 
+			System::GetFileManager()->Transfer(result.from, result.to); 
+			System::GetShare()->Rename(result.from, result.to);
+			System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
+			Unlink(InfPath());
+			Unlink(result.from);
+		}
 		catch ( std::exception& e )
 		{
 			System::LogBas() << "File moving error. Transfer problem: " << e.what() << std::endl;
 			DetachMe();
 		}
-		System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
-		Unlink(InfPath());
-		Unlink(fileInfo_.Path());
-		fileInfo_.Path(result.to);
+		//fileInfo_.Path(result.to);
 		DetachMe();
+	}
+	else
+	{
+		System::LogBas() << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
+		status_ = ERROR;
 	}
 }
 

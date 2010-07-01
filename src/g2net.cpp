@@ -54,6 +54,7 @@ G2Net::G2Net(ba::io_service& io):
 void G2Net::Start()
 {
 	const uint port = System::GetSettings()->net.listenPort;
+	endpoint_.port = port;
 
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 	acceptor_.listen();

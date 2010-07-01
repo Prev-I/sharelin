@@ -55,7 +55,7 @@ void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::
 
 void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
+	std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(requestKeys_ == 0) return;
 
 	G2::HubWithKey hub;
@@ -190,7 +190,9 @@ void Manager::DoGatherKeys()
 	ip::Endpoint returnEndpoint;
 	if(!System::Firewalled())
 	{
+		//std::cout << "not firewalled" << std::endl;
 		returnEndpoint = System::GetEndpoint();
+		std::cout << returnEndpoint << std::endl;
 
 		g2::Packet qkr;
 		g2::Writer w(qkr);
@@ -222,7 +224,7 @@ void Manager::DoGatherKeys()
 	}
 	else
 	{
-	//	std::cout << "FIREWALLED SEARCH not supported" << std::endl;
+		std::cout << "FIREWALLED SEARCH not supported" << std::endl;
 		return;
 		/*returnEndpoint = net_.RandomHub(); //throws Error
 		G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);

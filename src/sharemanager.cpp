@@ -198,6 +198,16 @@ void Manager::HashSomething()
 	}
 }
 
+void Manager::Rename(const std::string& from, const std::string& to)
+{
+	FileInfoPtr p = cache_.Get<tags::path>(from);
+	p->path = to;
+	cache_.Update(p);
+	UpdateQHT(p);
+	std::cout << "MOVED " << from << " to " << p->path << std::endl;
+	p = cache_.Get<tags::path>(to);
+}
+
 void Manager::OnHashed(const async_hash::Result& result)
 {
 	System::LogBas() << "File " << result.path << " hashed." << std::endl;
@@ -216,7 +226,10 @@ void Manager::OnHashed(const async_hash::Result& result)
 		UpdateQHT(p);
 
 	}
-	catch (std::exception&) {}
+	catch (NotFound&) 
+	{
+		std::cout << "NOT FOUND: " << result.path << std::endl;
+	}
 	HashSomething();
 }
 

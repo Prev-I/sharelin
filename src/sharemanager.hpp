@@ -66,6 +66,7 @@ public:
 
 	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
 	ManagedInfo GetByUrn( const std::string& );
+	void Rename(const std::string&, const std::string&);
 
 private:
 	//typedef std::set <EventsSubscriber*> SubscribersPtrs;
