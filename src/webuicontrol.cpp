@@ -42,6 +42,8 @@
 #include "sharedefs.hpp"
 #include "searchdefs.hpp"
 #include "downloadrequest.hpp"
+#include "uploader.hpp"
+#include "uploadmanager.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -190,6 +192,12 @@ void WebuiControl::Do()
 
 			break;
 		}
+		case ui::tags::upl:
+		{
+			Page("page");
+			CntShowAllUploads();
+			break;
+		}
 		case ui::tags::dl:
 		{
 			if(command_.HasValue(ui::tags::expand))
@@ -302,6 +310,28 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	}
 	
 	Put("text", "Download created");
+}
+
+void WebuiControl::CntShowAllUploads()
+{
+	Content("uploads");
+	std::vector<Uploader::Ptr> ptrs;
+	System::GetUploads()->Dump(std::back_inserter(ptrs));
+	Put("total_uploads", ptrs.size());
+	for(unsigned i = 0; i < ptrs.size(); ++i)
+	{
+		Uploader::Ptr p = ptrs[i];
+		share::ManagedInfo inf = p->GetFileInfo();
+		Put("a_name", ui::AdaptString(inf.Name()));
+		Put("a_size", ui::HumanReadable(p->Sent()));
+		Put("a_rate", p->AvrRate() / 1024);
+		Put("a_address", p->Address().address.ToString());
+		Put("a_nick", url::Decode(p->Nick()));
+		Put("a_type", ui::FileType(inf.Name()));
+	}
+
+	Put("total_history", 0);
+	Put("total_size", 0);
 }
 
 void WebuiControl::CntShowDownload()

@@ -49,6 +49,7 @@ namespace ui
 		const Type expand = StaticName::Encoder<'e', 'x', 'p', 'a', 'n', 'd'>::result;
 		const Type resume = StaticName::Encoder<'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type link = StaticName::Encoder<'l', 'i', 'n', 'k'>::result;
+		const Type upl = StaticName::Encoder<'u', 'p', 'l'>::result;
 	}
 }
 

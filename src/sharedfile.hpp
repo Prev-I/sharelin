@@ -22,6 +22,7 @@
 #include <boost/shared_ptr.hpp>
 #include "types.hpp"
 #include "asyncfile.hpp"
+#include <stdexcept>
 
 class FileManager;
 
@@ -30,7 +31,12 @@ typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 class SharedFile
 {
 public:
-	typedef AsyncFile::Error Error;
+	class FileClosed: public std::runtime_error
+	{
+	public:
+		FileClosed(): std::runtime_error("File is pointer") {}
+	};
+
 	SharedFile(): pManager_(0) {}
 	SharedFile(FileManager*, AsyncFilePtr pFile);
 	~SharedFile();

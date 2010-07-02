@@ -43,6 +43,7 @@ private:
 	void CntCreateSearch();
 	void CntSearchResults();
 	void CntShowAllDownloads();
+	void CntShowAllUploads();
 	void CntCreateDownload();
 	void CntShowSearches();
 	void CntShowDownload();

@@ -55,7 +55,7 @@ void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::
 
 void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
+	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(requestKeys_ == 0) return;
 
 	G2::HubWithKey hub;
@@ -192,7 +192,7 @@ void Manager::DoGatherKeys()
 	{
 		//std::cout << "not firewalled" << std::endl;
 		returnEndpoint = System::GetEndpoint();
-		std::cout << returnEndpoint << std::endl;
+		//std::cout << returnEndpoint << std::endl;
 
 		g2::Packet qkr;
 		g2::Writer w(qkr);

@@ -33,15 +33,14 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 	int flags = 0;
 
 	if(Opened()) 
-		throw std::runtime_error("AsyncFile: Already opened");
+		throw AlreadyOpened();
 
 	switch (mode)
 	{
 		case fio::read: flags = O_RDONLY; break;
 		case fio::write: flags = O_WRONLY | O_CREAT; break;
 		case fio::rw: flags = O_RDWR | O_CREAT; break;
-		default:
-			 throw Error("AsyncFile: mode error");
+		default: throw BadMode();
 	}
 
 	fd_ = open(fileName.c_str(), flags);
@@ -51,6 +50,7 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 		mode_ = mode;
 		name_ = fileName;
 	}
+	else throw Error(errno);
 }
 
 void AsyncFile::Sync()
@@ -61,13 +61,13 @@ void AsyncFile::Sync()
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
-		throw Error("pread != length");
+		throw Error(errno);
 }
 
 void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
 {
 	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
-		throw Error("pwrite != length");
+		throw Error(errno);
 }
 
 void AsyncFile::Close()

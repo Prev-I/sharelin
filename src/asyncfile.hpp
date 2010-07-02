@@ -23,14 +23,31 @@
 #include <string>
 #include <stdexcept>
 #include "fio.hpp"
+#include <boost/system/error_code.hpp>
 
 class AsyncFile
 {
 public:
-	class Error: public std::runtime_error
+	class Error: public std::exception
 	{
 	public:
-		Error(const std::string& err): std::runtime_error(err) {}
+		Error(int n): e(n, boost::system::system_category) {}
+		int value() const { return e.value(); }
+		const char* what() const throw () { return e.message().c_str(); }
+	private:
+		boost::system::error_code e;
+	};
+
+	class AlreadyOpened: public std::runtime_error
+	{
+	public:
+		AlreadyOpened(): std::runtime_error("File is already opened") {}
+	};
+
+	class BadMode: public std::runtime_error
+	{
+	public:
+		BadMode(): std::runtime_error("Bad open mode") {}
 	};
 
 	AsyncFile(): mode_(fio::none) {}

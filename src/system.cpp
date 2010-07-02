@@ -122,6 +122,7 @@ void SystemImpl::Stop()
 {
 	io.stop();
 	pDownloadManager->Shutdown();
+	pUploadManager->Shutdown();
 	pShareManager->Shutdown();
 }
 

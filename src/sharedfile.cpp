@@ -38,7 +38,7 @@ void SharedFile::Write(const char* buffer, int64 length, file_offset_t offset)
 
 AsyncFilePtr SharedFile::Get()
 {
-	if(IsClosed()) throw Error("File is closed");
+	if(IsClosed()) throw FileClosed();
 	return pFile_;
 }
 

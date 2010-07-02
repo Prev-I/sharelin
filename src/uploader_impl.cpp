@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "uploader.hpp"
+#include "uploader_impl.hpp"
 #include "system.hpp"
 #include "uploadmanager.hpp"
 #include <boost/bind.hpp>
@@ -34,7 +34,7 @@ using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
 
-Uploader::Uploader(TcpSocketPtr p, ip::Endpoint ep):
+UploaderImp::UploaderImp(TcpSocketPtr p, ip::Endpoint ep):
 	pSock_( p ),
 	endpoint_( ep ),
 	totalSent_( 0 ),
@@ -42,13 +42,14 @@ Uploader::Uploader(TcpSocketPtr p, ip::Endpoint ep):
 	bwlimit_( false ),
 	keepAlive_( false ),
 	request_( 16 * 1024 ),
-	status_( IDLE )
+	status_( IDLE ),
+	transferStarted_(0)
 {
 	timestamp_ = time(0);
-	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 }
 
-Uploader::Uploader(const Gatekeeper* pGatekeeper):
+UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
 	endpoint_(pGatekeeper->Address()),
 	totalSent_(0),
@@ -67,7 +68,18 @@ Uploader::Uploader(const Gatekeeper* pGatekeeper):
 //	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 }
 
-void Uploader::OnRequest( const bs::error_code& err )
+uint UploaderImp::AvrRate() const
+{
+	if(status_ == TRANSFER)
+	{
+		const std::time_t duration = System::Now() - transferStarted_;
+		return duration == 0 ? offset_ : offset_ / duration;
+	}
+
+	return 0;
+}
+
+void UploaderImp::OnRequest( const bs::error_code& err )
 {
 	if( !err )
 	{
@@ -80,7 +92,7 @@ void Uploader::OnRequest( const bs::error_code& err )
 	}
 }
 
-void Uploader::TranslateRequest()
+void UploaderImp::TranslateRequest()
 {
 	std::istream s( &request_ );
 
@@ -113,7 +125,7 @@ void Uploader::TranslateRequest()
 		if( istarts_with( line, "Connection:" ) ) 
 			keepAlive_ = iequals( value, "keep-alive" );
 		else if( istarts_with( line, "X-Nick:" ) ) 
-			userName_ = value;
+			nick_ = value;
 		else if( istarts_with( line, "Range:" ) )
 		{
 			file_offset_t first = 0;
@@ -132,7 +144,7 @@ void Uploader::TranslateRequest()
 		throw std::range_error( "Range is too large" );
 }
 
-void Uploader::HandleRequest()
+void UploaderImp::HandleRequest()
 {
 	range_.Reset();
 	offset_ = 0;
@@ -173,7 +185,7 @@ void Uploader::HandleRequest()
 
 	if( status_ == CLOSE )
 	{
-		ba::async_write( *pSock_, response_, boost::bind( &Uploader::OnResponseSent, this, ba::placeholders::error ) );
+		ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
 		return;
 	}
 
@@ -192,11 +204,12 @@ void Uploader::HandleRequest()
 	r << "\r\n";
 
 	status_ = TRANSFER;
+	transferStarted_ = System::Now();
 
-	ba::async_write( *pSock_, response_, boost::bind( &Uploader::OnResponseSent, this, ba::placeholders::error ) );
+	ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
 }
 
-void Uploader::OnResponseSent( const bs::error_code& err )
+void UploaderImp::OnResponseSent( const bs::error_code& err )
 {
 	if( !err && status_ != CLOSE )
 	{
@@ -212,7 +225,7 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	}
 }
 
-void Uploader::Transfer()
+void UploaderImp::Transfer()
 {
 	timestamp_ = time(0);
 	if( System::GetTraffOut()->Amount() )
@@ -221,14 +234,22 @@ void Uploader::Transfer()
 		file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
 		want = System::GetTraffOut()->Use(want);
 		buffer_.resize( want );
-		file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ );
-		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &Uploader::OnTransfer, this, ba::placeholders::error ) );
+		try{ file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ ); }
+		catch(AsyncFile::Error& err)
+		{
+			System::LogBas() << "File reading error in uploader: " << err.what() << std::endl;
+			throw;
+		}
+
 		offset_ += buffer_.size();
+		totalSent_ += buffer_.size();
+
+		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &UploaderImp::OnTransfer, this, ba::placeholders::error ) );
 	}
 	else bwlimit_ = true;
 }
 
-void Uploader::OnTransfer( const bs::error_code& err )
+void UploaderImp::OnTransfer( const bs::error_code& err )
 {
 	if( !err )
 	{
@@ -242,12 +263,17 @@ void Uploader::OnTransfer( const bs::error_code& err )
 				return;
 			}
 
-			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 		else
 		{
 			assert( offset_ < range_.Length() );
-			Transfer();
+			try { Transfer(); }
+			catch( std::exception& )
+			{
+				DetachMe();
+				return;
+			}
 		}
 	}
 	else if( err != ba::error::operation_aborted )
@@ -256,7 +282,7 @@ void Uploader::OnTransfer( const bs::error_code& err )
 	}
 }
 
-void Uploader::ComposeCommonHeaders(std::ostream& r)
+void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 {
 	r << "Host: " << endpoint_ << "\r\n";
 	if( keepAlive_ )
@@ -268,28 +294,35 @@ void Uploader::ComposeCommonHeaders(std::ostream& r)
 	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }
 
-void Uploader::OnTimer( std::time_t now )
+void UploaderImp::OnTimer( std::time_t now )
 {
-	if( now - timestamp_ > 10 )
+	try
 	{
-		System::LogBas() << "Uploader " << endpoint_ << " stalled. Disconnecting" << std::endl;
+
+		if( now - timestamp_ > 10 )
+		{
+			System::LogBas() << "Uploader " << endpoint_ << " stalled. Disconnecting" << std::endl;
+			Close();
+			DetachMe();
+			return;
+		}
+
+		if( bwlimit_ ) Transfer();
+	}
+	catch(std::exception& err)
+	{
 		Close();
 		DetachMe();
-		return;
 	}
-
-	if( bwlimit_ ) Transfer();
-
-
 }
 
-void Uploader::DetachMe()
+void UploaderImp::DetachMe()
 {
 	Ptr me = shared_from_this();
 	System::GetUploads()->Detach( me );
 }
 
-void Uploader::Close()
+void UploaderImp::Close()
 {
 	pSock_->close();
 }

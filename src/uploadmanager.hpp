@@ -35,6 +35,14 @@ public:
 	void Accept(TcpSocketPtr, ip::Endpoint);
 	void Detach(Uploader::Ptr);
 	void Accept(const Gatekeeper*);
+	void Shutdown();
+
+	template <typename T>
+	void Dump(T out)
+	{
+		for(unsigned i = 0; i < uploaders_.size(); ++i)
+			*out++ = uploaders_[i];
+	}
 
 private:
 	uint IndexToQueue( uint ) const;

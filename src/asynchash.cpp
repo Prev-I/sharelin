@@ -22,6 +22,8 @@
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
 #include "asyncfile.hpp"
+#include <boost/thread.hpp>
+#include <ctime>
 
 namespace async_hash {
 
@@ -53,6 +55,10 @@ void Task::Run()
 
 	const file_offset_t BUF_SIZE = 1024;
     	char buf[BUF_SIZE];
+
+	uint amount = 0;
+	std::time_t now = std::time(0);
+	std::time_t startTime = std::time(0);
  
 	for(file_offset_t i = 0; i < range_.Length();)
 	{
@@ -74,7 +80,19 @@ void Task::Run()
  		if(doED2K) ed2k_update(&ctx_ed2k, (unsigned char*)buf, n);
 
 		i += n;
+		amount += n;
+
+		if(rate_ && amount >= rate_)
+		{
+			while(now == std::time(0))
+				boost::this_thread::sleep(boost::posix_time::milliseconds(1));
+			now = std::time(0);
+			amount = 0;
+		}
 	}
+
+	const std::time_t duration = std::time(0) - startTime;
+	result_.rate = range_.Length() / (duration + 1);
 
 	f.Close();
 

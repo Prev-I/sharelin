@@ -29,6 +29,7 @@
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
 #include "system.hpp"
+#include <iomanip>
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -185,7 +186,8 @@ void Manager::HashSomething()
 			found = true;
 			System::LogBas() << "Hashing file: " << p->path << std::endl;
 			FileRange range(0, FileSystem::FileSize(p->path));
-			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1)));
+			const uint rate = System::GetSettings()->share.hashRate * 1024 * 1024;
+			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
 			break;
 		}
 	}
@@ -210,7 +212,7 @@ void Manager::Rename(const std::string& from, const std::string& to)
 
 void Manager::OnHashed(const async_hash::Result& result)
 {
-	System::LogBas() << "File " << result.path << " hashed." << std::endl;
+	System::LogBas() << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
 	try
 	{
 		FileInfoPtr p = cache_.Get<tags::path>(result.path);

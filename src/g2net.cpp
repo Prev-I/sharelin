@@ -217,7 +217,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 	std::vector< share::ManagedInfo > results;
 	if( searchUrn )
 	{
-		std::cout << "." << std::flush;
+		//std::cout << "." << std::flush;
 		try 
 		{ 
 			results.push_back(System::GetShare()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 

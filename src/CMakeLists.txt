@@ -53,7 +53,7 @@ set (SHARELIN_SRC
 		uploadmanager
 		download
 		downloader
-		uploader
+		uploader_impl
 		discovery
 		g2net
 		g2node

@@ -38,14 +38,15 @@ struct Result: public async_task::Result
 	Hashes::ED2K ed2k;
 	FileRange range;
 	std::string path;
+	uint rate;
 };
 
 class Task: public async_task::Task
 {
 public:
 	typedef boost::function< void(Result) > Handler;
-	Task(const std::string& path, Hashes::Mask::Type m, FileRange r, Handler h):
-		path_(path), mask_(m), range_(r), handler_ (h) 
+	Task(const std::string& path, Hashes::Mask::Type m, FileRange r, Handler h, uint rate = 0):
+		path_(path), mask_(m), range_(r), handler_ (h), rate_(rate) 
 	{
 		result_.range = r;
 		result_.path = path;
@@ -59,7 +60,7 @@ protected:
 	FileRange range_;
 	Handler handler_;
 	Result result_;
-
+	uint rate_; //bps
 };
 
 } //namespace async_hash

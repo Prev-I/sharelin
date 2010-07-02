@@ -19,70 +19,29 @@
 #ifndef UPLOADER_HPP
 #define UPLOADER_HPP
 
-#include "io.hpp"
 #include "ip.hpp"
-#include <boost/enable_shared_from_this.hpp>
-#include <boost/shared_ptr.hpp>
 #include <ctime>
-#include "types.hpp"
-#include "filerange.hpp"
-#include "filemap.hpp"
-#include "sharedfile.hpp"
-#include <vector>
+#include <boost/shared_ptr.hpp>
+#include <string>
 #include "managedinfo.hpp"
+#include "types.hpp"
 
-class Gatekeeper;
-
-class Uploader: public boost::enable_shared_from_this< Uploader >
+class Uploader
 {
 public:
-	typedef boost::shared_ptr< Uploader > Ptr;
 	enum StatusType{ IDLE, TRANSFER, CLOSE };
+	typedef boost::shared_ptr< Uploader > Ptr;
 
-	Uploader(TcpSocketPtr, ip::Endpoint);
-	Uploader(const Gatekeeper*);
-	ip::Endpoint Address() const { return endpoint_; }
-	void OnTimer( std::time_t );
-	void SetQueuePos( uint pos ) { queue_ = pos; }
-	void Close();
+	virtual ip::Endpoint Address() const = 0;
+	virtual void OnTimer(std::time_t) = 0;
+	virtual void SetQueuePos(unsigned int) = 0;
+	virtual void Close() = 0;
+	virtual std::string Nick() const = 0; 
+	virtual share::ManagedInfo GetFileInfo() const = 0;
+	virtual file_offset_t Sent() const = 0;
+	virtual uint AvrRate() const = 0;
 
-private:
-	enum MethodType { GET, HEAD };
-
-	class BadRequest: public std::runtime_error
-	{
-		public:
-			BadRequest(const std::string& msg ): std::runtime_error( msg ) { }
-	}; 
-
-	void DetachMe();
-	void OnRequest( const bs::error_code& );
-	void HandleRequest();
-	void TranslateRequest();
-	void OnResponseSent( const bs::error_code& );
-	void ComposeCommonHeaders( std::ostream& );
-	void Transfer();
-	void OnTransfer( const bs::error_code& );
-
-	TcpSocketPtr pSock_;
-	ip::Endpoint endpoint_;
-	uint queue_;
-	std::time_t timestamp_;
-	FileRange range_;
-	SharedFile file_;
-	boost::shared_ptr< FileMap > pMap_;
-	file_offset_t totalSent_;
-	file_offset_t offset_;
-	bool bwlimit_;
-	bool keepAlive_;
-	ba::streambuf request_;
-	ba::streambuf response_;
-	std::vector< char > buffer_;
-	MethodType method_;
-	StatusType status_;
-	std::string urn_;
-	share::ManagedInfo fileInfo_;
-	std::string userName_;
+	virtual ~Uploader() {}
 };
 
 #endif //UPLOADER_HPP
