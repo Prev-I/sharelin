@@ -192,6 +192,12 @@ void WebuiControl::Do()
 
 			break;
 		}
+		case ui::tags::settings:
+		{
+			Page("page");
+			CntShowSettings();
+			break;
+		}
 		case ui::tags::upl:
 		{
 			Page("page");
@@ -312,6 +318,52 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	Put("text", "Download created");
 }
 
+void WebuiControl::CntShowSettings()
+{
+	Content("settings");
+	Settings* p = System::GetSettings();
+	Put("username", p->general.userName);
+	Put("webuiport", p->webui.port);
+	
+	std::string s;
+	/*
+	IpRanges::iterator ir;
+	for(ir = settings.net.remote_ui_ranges.begin(); 
+			  ir != settings.net.remote_ui_ranges.end(); ir++) {
+		if(ir != settings.net.remote_ui_ranges.begin()) s += ", ";
+		s += IpToStr(ir->first);
+		if(ir->second) s += "-" + IpToStr(ir->second);
+	}
+	*/
+	Put("remoteranges", s);
+	
+	Put("telnetport", p->telnet.port);
+	Put("statistics", "");
+	Put("webuistyle", p->webui.style);
+	Put("listenport", p->net.listenPort);
+	Put("directable", p->net.directAble);
+	Put("max_bw_in_kb", p->net.maxBwIn / 1024);
+	Put("max_bw_out_kb", p->net.maxBwOut / 1024);
+	
+	/*
+	s.clear();
+	for(std::vector<std::string>::iterator i = settings.lib.folders.begin(); 
+			  i != settings.lib.folders.end(); i++) 
+		s += *i + "; ";
+		*/
+	Put("share", s);
+	
+	Put("complete", p->general.complete);
+	Put("incomplete", p->general.incomplete);
+	Put("maxhubs", p->net.maxHubs);
+	Put("uploadsperhost", p->net.uploadsPerHost);
+	Put("maxuploads", p->net.maxUploads);
+	Put("queuesize", p->net.queueSize);
+	Put("maxdownloads", p->net.maxDownloads);
+	Put("maxfiles", p->net.maxFiles);
+	Put("hashrate", p->share.hashRate);
+}
+
 void WebuiControl::CntShowAllUploads()
 {
 	Content("uploads");
@@ -322,12 +374,22 @@ void WebuiControl::CntShowAllUploads()
 	{
 		Uploader::Ptr p = ptrs[i];
 		share::ManagedInfo inf = p->GetFileInfo();
-		Put("a_name", ui::AdaptString(inf.Name()));
-		Put("a_size", ui::HumanReadable(p->Sent()));
-		Put("a_rate", p->AvrRate() / 1024);
-		Put("a_address", p->Address().address.ToString());
-		Put("a_nick", url::Decode(p->Nick()));
-		Put("a_type", ui::FileType(inf.Name()));
+		if(p->Status() != Uploader::QUEUED)
+		{
+			Put("a_name", ui::AdaptString(inf.Name()));
+			Put("a_size", ui::HumanReadable(p->Sent()));
+			Put("a_rate", p->AvrRate() / 1024);
+			Put("a_address", p->Address().address.ToString());
+			Put("a_nick", url::Decode(p->Nick()));
+			Put("a_type", ui::FileType(inf.Name()));
+		}
+		else
+		{
+			Put("q_name", ui::AdaptString(inf.Name()));
+			Put("q_address", p->Address().address.ToString());
+			Put("q_nick", url::Decode(p->Nick()));
+			Put("q_type", ui::FileType(inf.Name()));
+		}
 	}
 
 	Put("total_history", 0);
@@ -455,6 +517,7 @@ void WebuiControl::CntShowAllDownloads()
 				case Downloader::TRANSFER: t.Put("status", pDlr->Task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
 				case Downloader::CHAT: t.Put("status", "talking"); break;
 				case Downloader::QUEUE: t.Put("status", "queued"); break;
+				case Downloader::CLOSED: t.Put("status", "closed"); break;
 			};
 				
 			t.Put("left", ui::RankedNumber(pDlr->GetRange().First(), "&nbsp;"));
@@ -479,27 +542,27 @@ void WebuiControl::CntShowAllDownloads()
 		if(!download_manager.GetDownloadInfo(ids[i], inf))
 			continue;
 		
-		tpl.Add("download_name", AdaptString(inf.file_name));
-		tpl.Add("download_size", ui::HumanReadable(pinf->size));
-		tpl.Add("download_rate", ToString(inf.avr_in/1024) + "kbps");
-		tpl.Add("sources", inf.total_sources);
-		tpl.Add("active_sources", inf.downloaders.size());
-		tpl.Add("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(Integrity::FULL | Integrity::VALID), pinf->size)));
-		tpl.Add("download_id", ids[i]);
-		tpl.Add("priority", int(inf.priority));
-		tpl.Add("dl_paused", inf.status == Download::PAUSED);
-		tpl.Add("expanded_download", prefGeneral.Get(wui::showDownloaders));
+		Put("download_name", AdaptString(inf.file_name));
+		Put("download_size", ui::HumanReadable(pinf->size));
+		Put("download_rate", ToString(inf.avr_in/1024) + "kbps");
+		Put("sources", inf.total_sources);
+		Put("active_sources", inf.downloaders.size());
+		Put("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(Integrity::FULL | Integrity::VALID), pinf->size)));
+		Put("download_id", ids[i]);
+		Put("priority", int(inf.priority));
+		Put("dl_paused", inf.status == Download::PAUSED);
+		Put("expanded_download", prefGeneral.Get(wui::showDownloaders));
 		switch(inf.status)
 		{
-			case Download::TRANSFER: tpl.Add("status", "transfer"); break;
-			case Download::HASH: tpl.Add("status", "hash"); break;
-			case Download::MOVE: tpl.Add("status", "move"); break;
-			case Download::DONE: tpl.Add("status", "done"); break;
-			case Download::PAUSED: tpl.Add("status", "paused"); break;
-			case Download::QUEUED: tpl.Add("status", "queued"); break;
-			case Download::STOPPED: tpl.Add("status", "stopped"); break;
-			case Download::ERROR: tpl.Add("status", "error"); break;
-			case Download::CANCELED: tpl.Add("status", "canceled"); break;
+			case Download::TRANSFER: Put("status", "transfer"); break;
+			case Download::HASH: Put("status", "hash"); break;
+			case Download::MOVE: Put("status", "move"); break;
+			case Download::DONE: Put("status", "done"); break;
+			case Download::PAUSED: Put("status", "paused"); break;
+			case Download::QUEUED: Put("status", "queued"); break;
+			case Download::STOPPED: Put("status", "stopped"); break;
+			case Download::ERROR: Put("status", "error"); break;
+			case Download::CANCELED: Put("status", "canceled"); break;
 		} 
 		
 		tpl_dlr.ClearValues();
@@ -527,23 +590,23 @@ void WebuiControl::CntShowAllDownloads()
 				tpl_dlr.Add("qsize", idlr->queue_total);
 				tpl_dlr.Add("rate", ui::HumanReadable(idlr->avr_in));
 			}
-			tpl.Add("downloaders", tpl_dlr);
+			Put("downloaders", tpl_dlr);
 		}
-		else tpl.Add("downloaders", "");
+		else Put("downloaders", "");
 
 	}
 	
 	Statistics::DownloadedFilesType recently = statisticsManager.GetStatistics().recentlyDownloaded;
 	for(Statistics::DownloadedFilesType::iterator i = recently.begin(); i != recently.end(); i++) 
 	{
-		tpl.Add("recently_name", i->first);
-		tpl.Add("recently_type", FileType(i->first));
+		Put("recently_name", i->first);
+		Put("recently_type", FileType(i->first));
 		
 		int fd = open((settings.general.complete_folder + "/" + i->first).c_str(), O_RDONLY);
 		if(fd >= 0) {
-			tpl.Add("recently_size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
+			Put("recently_size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
 			close(fd);
-		} else tpl.Add("recently_size", "");
+		} else Put("recently_size", "");
 	}
 
 	return tpl.Get();
@@ -635,7 +698,7 @@ void WebuiControl::CntHome()
 			case G2Node::CONNECT: Put("status", "connecting"); break;
 			case G2Node::G2: Put("status", "connected"); break;
 			case G2Node::HANDSHAKE: Put("status", "handshaking"); break;
-			case G2Node::CLOSE: Put("status", "disconnecting"); break;
+			case G2Node::CLOSED: Put("status", "disconnecting"); break;
 			default: Put("status", "unknown"); break;
 		}
 	}

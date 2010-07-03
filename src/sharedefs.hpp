@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_HPP
-#define SHARE_HPP
+#ifndef SHAREDEFS_HPP
+#define SHAREDEFS_HPP
 
 #include "hashes.hpp"
 #include <string>
@@ -28,7 +28,7 @@
 
 namespace share {
 
-const int HASH_VALID_TIME = 3600 * 24 * 3; //3 days
+const int HASH_VALID_TIME = 3600 * 24 * 7;
 namespace tags 
 {
 	struct name{};
@@ -93,5 +93,5 @@ typedef boost::shared_ptr<FileInfo> FileInfoPtr;
 
 } //namespace share
 
-#endif //SHARE_HPP
+#endif //SHAREDEFS_HPP
 

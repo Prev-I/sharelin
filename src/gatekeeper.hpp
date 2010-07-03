@@ -22,8 +22,10 @@
 #include "io.hpp"
 #include "boost/enable_shared_from_this.hpp"
 #include <string>
+#include <vector>
 #include "ip.hpp"
 #include <iostream>
+#include <stdexcept>
 
 class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
 {
@@ -33,25 +35,34 @@ public:
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	TcpSocketPtr GetSocketPtr() const { return pSock_; }
 	ip::Endpoint Address() const { return endpoint_; }
-//	const ba::streambuf& GetBuffer() const { return request_; }
 	void Start();
-	void Close() { timer_.cancel(); pSock_->close(); }
+	void Close(); 
 	template<typename T>
 	void CopyRequest(T& out) const
 	{
-		std::copy(buffer_.begin(), buffer_.end(), out);
+		std::copy(message_.begin(), message_.end(), out);
 	}
 
 private:
-	void OnData(const bs::error_code& err);
+	class MessageIncomplete: public std::exception
+	{
+	public:
+		MessageIncomplete(): std::exception() {}
+	};
+
+	void OnData(const bs::error_code& err, std::size_t);
 	void Timeout(const bs::error_code& err);
 	void DetachMe();
 	void Handle();
+
+	enum {BUFFER_SIZE = 16 * 1024};
+
 	TcpSocketPtr pSock_;
 	ba::deadline_timer timer_;
-	ba::streambuf request_;
-	std::string buffer_;
+	std::string message_;
 	ip::Endpoint endpoint_;
+	std::vector<char> buffer_;
+	bool closed_;
 };
 
 #endif //GATEKEEPER_HPP

@@ -38,7 +38,7 @@ class Downloader: public boost::enable_shared_from_this<Downloader>
 {
 public:
 	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
-	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE};
+	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE, CLOSED};
 
 	Downloader(Download& dl, SourceHostEx::Ptr pHost);	
 	Downloader(Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
@@ -54,6 +54,7 @@ public:
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	file_offset_t Received() const { return received_; }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
+	void Connect();
 
 	void Close();
 	void OnTimer();

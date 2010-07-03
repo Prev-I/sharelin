@@ -124,6 +124,7 @@ void SystemImpl::Stop()
 	pDownloadManager->Shutdown();
 	pUploadManager->Shutdown();
 	pShareManager->Shutdown();
+	pTaskServer->AbortAll();
 }
 
 namespace System

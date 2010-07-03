@@ -43,16 +43,23 @@ G2Node::G2Node(ip::Endpoint e):
 	qhtTime_(0)
 {
 	myInfo_.endpoint = e;
+}
+	
+void G2Node::Connect()
+{
+	const ip::Endpoint e = myInfo_.endpoint;
 	System::LogAdv() << "Connecting to " << e.ToString() << std::endl;
 	ba::ip::address_v4 ip(e.address.value);
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(e.address.Reversed()), e.port);
-	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, this, ba::placeholders::error));
+	socket_.async_connect(asioEndpoint, boost::bind(&G2Node::OnConnected, shared_from_this(), ba::placeholders::error));
 	status_ = CONNECT;
 	startTime_ = System::Now();
 }
-	
+
 void G2Node::OnConnected(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
 	{
 		System::LogAdv() << "Connected to " << myInfo_.endpoint.ToString() << std::endl;
@@ -79,8 +86,10 @@ void G2Node::OnConnected(const bs::error_code& err)
 
 void G2Node::OnGreetingSent(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
-		ba::async_read_until(socket_, response_, "\r\n\r\n", boost::bind(&G2Node::OnGreetingResponse, this, ba::placeholders::error));
+		ba::async_read_until(socket_, response_, "\r\n\r\n", boost::bind(&G2Node::OnGreetingResponse, shared_from_this(), ba::placeholders::error));
 	else if(err != ba::error::operation_aborted) 
 	{
 		System::LogDev() << "OnGreetingSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
@@ -103,11 +112,13 @@ void G2Node::SendPackets()
 //	std::cout << "Sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
-	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, this, ba::placeholders::error));
+	ba::async_write(socket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, shared_from_this(), ba::placeholders::error));
 }
 
 void G2Node::OnPacketSent(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
 	{
 		packetBuf_.clear();
@@ -124,6 +135,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 
 void G2Node::OnGreetingResponse(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
 	if(!err)
 	{
 		std::istream responseStream(&response_);
@@ -158,7 +170,7 @@ void G2Node::OnGreetingResponse(const bs::error_code& err)
 				r << "Content-Type: application/x-gnutella2\r\n";
 				r << "X-Hub: False\r\n";
 				r << "\r\n";
-				ba::async_write(socket_, request_, boost::bind(&G2Node::OnG2Connected, this, ba::placeholders::error));
+				ba::async_write(socket_, request_, boost::bind(&G2Node::OnG2Connected, shared_from_this(), ba::placeholders::error));
 			}
 			else 
 			{
@@ -196,6 +208,8 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 
 void G2Node::OnG2Connected(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
 	{
 		status_ = G2;
@@ -217,7 +231,7 @@ void G2Node::ReadPacket()
 {
 	g2buffer_.resize(1);
 	rawPacket_.clear();
-	ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnControlByte, this, ba::placeholders::error));
+	ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnControlByte, shared_from_this(), ba::placeholders::error));
 }
 
 G2Node::~G2Node()
@@ -227,13 +241,15 @@ G2Node::~G2Node()
 
 void G2Node::OnControlByte(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	assert(g2buffer_.size() == 1);
 	if(!err)
 	{
 		rawPacket_.push_back(g2buffer_[0]);
 		g2::ControlByte cb(g2buffer_[0]);
 		g2buffer_.resize(cb.lengthSize + cb.nameSize);
-		ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPacketHeader, this, ba::placeholders::error));
+		ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPacketHeader, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
@@ -244,6 +260,8 @@ void G2Node::OnControlByte(const bs::error_code& err)
 
 void G2Node::OnPacketHeader(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
 	{
 		assert(g2buffer_.size() > 0);
@@ -259,7 +277,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 		if(hd.dataSize > 0)
 		{
 			g2buffer_.resize(hd.dataSize);
-			ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPayload, this, ba::placeholders::error));
+			ba::async_read(socket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnPayload, shared_from_this(), ba::placeholders::error));
 		}
 		else HandlePacket();
 	}
@@ -272,6 +290,8 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 
 void G2Node::OnPayload(const bs::error_code& err)
 {
+	if(status_ == CLOSED) return;
+
 	if(!err)
 	{
 		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
@@ -479,15 +499,15 @@ G2::NodeInfo G2Node::Info()
 void G2Node::Close()
 {
 	g2mode_ = false;
-	status_ = CLOSE;
+	status_ = CLOSED;
 	socket_.close();
 }
 	
 void G2Node::DetachMe()
 {
-	//boost::shared_ptr< G2Node > me = shared_from_this();
+	boost::shared_ptr< G2Node > me = shared_from_this();
 	g2mode_ = false;
-	status_ = CLOSE;
+	status_ = CLOSED;
 	//socket_.close();
 	//io_.post(boost::bind(&G2Net::Detach, &net_, myInfo_.endpoint));
 	System::GetNetwork()->Detach(myInfo_.endpoint);

@@ -29,11 +29,12 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
+#include <boost/enable_shared_from_this.hpp>
 
-class G2Node
+class G2Node: public boost::enable_shared_from_this<G2Node>
 {
 public:
-	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSE};
+	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSED};
 	G2Node(ip::Endpoint e);
 	~G2Node();
 	G2::NodeInfo Info();
@@ -41,6 +42,7 @@ public:
 	void Send(const g2::Packet& pk);
 	StatusType Status() const { return status_; }
 	void OnTimer();
+	void Connect();
 
 private:
 	void OnConnected(const bs::error_code& err);

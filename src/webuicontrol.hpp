@@ -45,6 +45,7 @@ private:
 	void CntShowAllDownloads();
 	void CntShowAllUploads();
 	void CntCreateDownload();
+	void CntShowSettings();
 	void CntShowSearches();
 	void CntShowDownload();
 	void CntCreateDownloadFromLink();

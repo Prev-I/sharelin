@@ -43,7 +43,10 @@ UploaderImp::UploaderImp(TcpSocketPtr p, ip::Endpoint ep):
 	keepAlive_( false ),
 	request_( 16 * 1024 ),
 	status_( IDLE ),
-	transferStarted_(0)
+	transferStarted_(0),
+	queuePos_(0),
+	queueSize_(0),
+	queued_(0)
 {
 	timestamp_ = time(0);
 	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
@@ -57,15 +60,16 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	bwlimit_(false),
 	keepAlive_(false),
 	request_(16 * 1024),
-	status_(IDLE)
+	status_(IDLE),
+	transferStarted_(0),
+	queuePos_(0),
+	queueSize_(0),
+	queued_(0)
 {
 	timestamp_ = time(0);
 	std::ostreambuf_iterator<char> out(&request_);
 	pGatekeeper->CopyRequest(out);
 	HandleRequest();
-//	std::istreambuf_iterator<char> i(&(pGatekeeper->GetBuffer()));
-	//request_ << pGatekeeper->GetBuffer();
-//	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 }
 
 uint UploaderImp::AvrRate() const
@@ -83,8 +87,8 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 {
 	if( !err )
 	{
-		timestamp_ = time( 0 );
 		HandleRequest();
+		timestamp_ = System::Now();
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -152,59 +156,85 @@ void UploaderImp::HandleRequest()
 	std::ostream r( &response_ );
 
 	try
-	{ 
-		TranslateRequest(); 
-		if( fileInfo_.Partial() ) 
-			throw BadRequest( "Partial uploads not implemented" );
-		file_ = System::GetFileManager()->Open( fileInfo_.Path(), fio::read );
-	}
-	catch( BadRequest& e )
 	{
-		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
-		r << "HTTP/1.1 400 Bad request\r\n\r\n";
-		status_ = CLOSE;
-	}
-	catch( share::NotFound& e )
-	{
-		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
-		r << "HTTP/1.1 404 Not found\r\n\r\n";
-		status_ = CLOSE;
-	}
-	catch( std::range_error& e )
-	{
-		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
-		r << "HTTP/1.1 416 Bad range\r\n\r\n";
-		status_ = CLOSE;
-	}
-	catch( std::exception& e )
-	{
-		System::LogBas() << "Request error in uploader: " << e.what() << std::endl;
-		r << "HTTP/1.1 500 Internal server error\r\n\r\n";
-		status_ = CLOSE;
-	}
+		try
+		{ 
+			if(status_ == QUEUED && System::Now() - timestamp_ < std::time_t(System::GetSettings()->net.pollMin))
+				throw PollingTooOften();
 
-	if( status_ == CLOSE )
+			TranslateRequest(); 
+			if( fileInfo_.Partial() ) 
+				throw BadRequest( "Partial uploads not implemented" );
+			file_ = System::GetFileManager()->Open( fileInfo_.Path(), fio::read );
+		}
+		catch( BadRequest& e )
+		{
+			r << "HTTP/1.1 400 Bad request\r\n\r\n";
+			throw;
+		}
+		catch( PollingTooOften& e )
+		{
+			r << "HTTP/1.1 503 Polling too often\r\n\r\n";
+			throw;
+		}
+		catch( share::NotFound& e )
+		{
+			r << "HTTP/1.1 404 Not found\r\n\r\n";
+			throw;
+		}
+		catch( std::range_error& e )
+		{
+			r << "HTTP/1.1 416 Bad range\r\n\r\n";
+			throw;
+		}
+		catch( std::exception& e )
+		{
+			r << "HTTP/1.1 500 Internal server error\r\n\r\n";
+			throw;
+		}
+	}
+	catch(std::exception& e)
 	{
+		System::LogBas() << "Request error in uploader " << endpoint_ << " " << e.what() << std::endl;
+		status_ = CLOSE;
 		ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
 		return;
 	}
 
-	if( queue_ ) System::LogBas() << "Actually i'm queued, but i'll serve the file anyway." << std::endl;
+	if(queuePos_)
+	{
+		System::LogBas() << "Queuing uploader " << endpoint_ << ": " << queuePos_ << " of " << queueSize_ << std::endl;
+		timestamp_ = System::Now();
+		r << "HTTP/1.1 503 Busy queued\r\n";
+		ComposeCommonHeaders(r);
+		r << "X-Queue: position=" << queuePos_ 
+			<< ",length=" << queueSize_
+			<< ",limit=" << System::GetSettings()->net.maxUploads
+			<< ",pollMin=" << System::GetSettings()->net.pollMin
+			<< ",pollMax=" << System::GetSettings()->net.pollMax
+			<< ",id=\"general\""
+			<< "\r\n";
+		r << "Content-Length: 0\r\n";
+		r << "\r\n";
+		status_ = QUEUED;
+	}
+	else
+	{
+		bool partial = range_.Length() < fileInfo_.Size();
+		if( !partial ) r << "HTTP/1.1 200 OK";
+		else r << "HTTP/1.1 206 Partial content";
+		r << "\r\n";
 
-	bool partial = range_.Length() < fileInfo_.Size();
-	if( !partial ) r << "HTTP/1.1 200 OK";
-	else r << "HTTP/1.1 206 Partial content";
-	r << "\r\n";
+		ComposeCommonHeaders( r );
 
-	ComposeCommonHeaders( r );
+		if( partial )
+			r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
+		r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
+		r << "\r\n";
 
-	if( partial )
-		r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
-	r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
-	r << "\r\n";
-
-	status_ = TRANSFER;
-	transferStarted_ = System::Now();
+		status_ = TRANSFER;
+		transferStarted_ = System::Now();
+	}
 
 	ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
 }
@@ -213,9 +243,13 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 {
 	if( !err && status_ != CLOSE )
 	{
-		assert( status_ == TRANSFER );
-		System::LogBas() << "Sending range " << range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
-		Transfer();
+		if(status_ == TRANSFER)
+		{
+			System::LogBas() << "Sending range " 
+				<< range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+			Transfer();
+		}
+		else assert(status_ == QUEUED);
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -298,8 +332,9 @@ void UploaderImp::OnTimer( std::time_t now )
 {
 	try
 	{
+		const std::time_t timeout = (status_ == QUEUED ? System::GetSettings()->net.pollMax : 10);
 
-		if( now - timestamp_ > 10 )
+		if( now - timestamp_ > timeout )
 		{
 			System::LogBas() << "Uploader " << endpoint_ << " stalled. Disconnecting" << std::endl;
 			Close();
@@ -307,7 +342,7 @@ void UploaderImp::OnTimer( std::time_t now )
 			return;
 		}
 
-		if( bwlimit_ ) Transfer();
+		if(bwlimit_ && status_ == TRANSFER) Transfer();
 	}
 	catch(std::exception& err)
 	{

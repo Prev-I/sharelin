@@ -37,20 +37,27 @@ public:
 	UploaderImp(const Gatekeeper*);
 	ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
-	void SetQueuePos( uint pos ) { queue_ = pos; }
+	void SetQueue(unsigned pos, unsigned size ) { queuePos_ = pos; queueSize_ = size; }
 	void Close();
 	std::string Nick() const { return nick_; }
 	share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
 	file_offset_t Sent() const { return totalSent_; }
 	uint AvrRate() const;
+	StatusType Status() const { return status_; }
 
 private:
 	enum MethodType { GET, HEAD };
 
 	class BadRequest: public std::runtime_error
 	{
-		public:
-			BadRequest(const std::string& msg ): std::runtime_error( msg ) { }
+	public:
+		BadRequest(const std::string& msg ): std::runtime_error( msg ) { }
+	}; 
+
+	class PollingTooOften: public std::runtime_error
+	{
+	public:
+		PollingTooOften(): std::runtime_error("Polling too often") { }
 	}; 
 
 	void DetachMe();
@@ -64,7 +71,6 @@ private:
 
 	TcpSocketPtr pSock_;
 	ip::Endpoint endpoint_;
-	uint queue_;
 	std::time_t timestamp_;
 	FileRange range_;
 	SharedFile file_;
@@ -82,6 +88,9 @@ private:
 	share::ManagedInfo fileInfo_;
 	std::string nick_;
 	std::time_t transferStarted_;
+	uint queuePos_;
+	uint queueSize_;
+	std::time_t queued_;
 };
 
 #endif //UPLOADER_IMP_HPP

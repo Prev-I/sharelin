@@ -32,8 +32,10 @@ using boost::iequals;
 Gatekeeper::Gatekeeper():
 	pSock_(new ba::ip::tcp::socket(System::GetIo())),
 	timer_(System::GetIo()),
-	request_(16 * 1024)
+	buffer_(BUFFER_SIZE),
+	closed_(false)
 {
+	message_.reserve(BUFFER_SIZE);
 }
 
 void Gatekeeper::Start()
@@ -44,14 +46,21 @@ void Gatekeeper::Start()
 	endpoint_.address.value = ep.address().to_v4().to_ulong();
 	endpoint_.address.Reverse();
 	endpoint_.port = ep.port();
-	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &Gatekeeper::OnData, this, ba::placeholders::error ) );
+	pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
 
 	System::LogBas() << "Accepted incomming connection from " << endpoint_ << std::endl;
 }
 
+void Gatekeeper::Close()
+{
+	closed_ = true;
+	timer_.cancel(); 
+	pSock_->close(); 
+}
+
 void Gatekeeper::Timeout(const bs::error_code& err)
 {
-	if (err != ba::error::operation_aborted)
+	if (!closed_ && err != ba::error::operation_aborted)
 		System::GetNetwork()->Detach(shared_from_this());
 }
 
@@ -63,7 +72,7 @@ void Gatekeeper::DetachMe()
 
 void Gatekeeper::Handle()
 {
-	std::stringstream r(buffer_);
+	std::stringstream r(message_);
 	std::string s;
 
 	r >> s;
@@ -73,8 +82,6 @@ void Gatekeeper::Handle()
 	{
 		std::getline(r, s);
 		const std::size_t pos = s.find(':');
-		if(pos == std::string::npos) 
-			throw std::range_error("GIV without comma");
 		std::string hex = s.substr(pos + 1, 2 * 16);
 		GUID guid;
 		assert(hex.size() == 32);
@@ -88,19 +95,29 @@ void Gatekeeper::Handle()
 		return;
 	}
 	else if(iequals(s, "GET"))
+	{
+		if(message_.find("\r\n\r\n") == std::string::npos)
+			throw MessageIncomplete();
 		System::GetUploads()->Accept(this);
+	}
 	else
 		throw std::runtime_error("Unhandled");
 
 }
 
-void Gatekeeper::OnData(const bs::error_code& err)
+void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
 {
+	if(closed_) return;
+
 	if(!err) 
 	{
-		std::copy(std::istreambuf_iterator<char>(&request_), std::istreambuf_iterator<char>(), std::back_inserter(buffer_));
-		//std::cout << buffer_ << std::endl;
+		std::copy(buffer_.begin(), buffer_.begin() + length, std::back_inserter(message_));
 		try { Handle(); }
+		catch(MessageIncomplete& )
+		{
+			pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+			return;
+		}
 		catch( std::exception& e ) 
 		{
 			System::LogBas() << "Problem in gatekeeper " << endpoint_ << " " << e.what() << std::endl;

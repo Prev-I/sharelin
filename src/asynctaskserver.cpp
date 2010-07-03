@@ -43,6 +43,13 @@ void Server::Update()
 	threads_[p] = ThreadPtr(new boost::thread(Job(p, this)));
 }
 
+void Server::AbortAll()
+{
+	tasks_.clear();
+	for(std::map<Task::Ptr, ThreadPtr>::iterator i = threads_.begin(); i != threads_.end(); ++i)
+		Abort(i->first);
+}
+
 void Server::Abort(Task::Ptr p)
 {
 	if(threads_.find(p) != threads_.end())

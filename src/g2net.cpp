@@ -221,7 +221,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		try 
 		{ 
 			results.push_back(System::GetShare()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5) ); 
-			std::cout << "FOUND BY HASH: " << results.at(0).Name() << std::endl;
+			System::LogBas() << "Successful hit: " << results.at(0).Name() << std::endl;
 		}
 		catch (share::NotFound&) {}
 	}
@@ -349,7 +349,9 @@ void G2Net::ConnectMoreHubs()
 				connectors_.find(ep) == connectors_.end())
 		{
 			System::LogBas() << "Connecting to node " << ep.ToString() << std::endl;
-			connectors_[ep] = G2NodePtr(new G2Node(ep));
+			G2NodePtr p(new G2Node(ep));
+			connectors_[ep] = p;
+			p->Connect();
 			--needConnectors;
 		}
 	}

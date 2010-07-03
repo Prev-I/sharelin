@@ -29,6 +29,7 @@ UploadManager::UploadManager()
 
 void UploadManager::Shutdown()
 {
+	System::LogBas() << "Closing uploaders" << std::endl;
 	foreach(Uploader::Ptr p, uploaders_)
 		p->Close();
 	uploaders_.clear();
@@ -49,6 +50,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 			uploaders_.erase( uploaders_.begin() + i );
 			break;
 		}
+	UpdateQueue();
 }
 
 void UploadManager::Accept( TcpSocketPtr pSock, ip::Endpoint addr )
@@ -73,18 +75,34 @@ void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 	foreach( Uploader::Ptr p, uploaders_ )
 		if( pGatekeeper->Address() == p->Address() ) ++count;
 
-	if( count >= System::GetSettings()->net.uploadsPerHost ) return;
-	if( IndexToQueue( uploaders_.size() ) > System::GetSettings()->net.queueSize ) return;
+	if( count >= System::GetSettings()->net.uploadsPerHost ) 
+	{
+		System::LogBas() << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
+		return;
+	}
+
+	if( uploaders_.size() > System::GetSettings()->net.queueSize + System::GetSettings()->net.maxUploads)
+	{
+		System::LogBas() << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
+		return;
+	}
 
 	Uploader::Ptr p( new UploaderImp(pGatekeeper) );
 	uploaders_.push_back( p );
-	p->SetQueuePos( IndexToQueue( uploaders_.size() - 1 ) ); 
+	UpdateQueue();
 }
 
-uint UploadManager::IndexToQueue( uint index ) const
+void UploadManager::UpdateQueue()
 {
 	const uint max = System::GetSettings()->net.maxUploads;
+	const uint queueSize = uploaders_.size() < max ? 0 : max + 1 - uploaders_.size();
 
-	return index >= max ? index - max + 1 : 0;
+	for(unsigned i = 0; i < uploaders_.size(); ++i)
+	{
+		Uploader::Ptr p = uploaders_[i];
+		if(i < max) p->SetQueue(0, queueSize);
+		else p->SetQueue(i + 1 - max, queueSize);	
+	}
+
 }
 

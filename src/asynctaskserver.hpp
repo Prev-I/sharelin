@@ -38,6 +38,7 @@ public:
 	void Add(Task::Ptr);
 	void Abort(Task::Ptr); 
 	bool Has(Task::Ptr);
+	void AbortAll();
 
 	//Handle Add(async_function::Worker w, async_function::Handler h)
 	//{

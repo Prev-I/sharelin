@@ -45,7 +45,7 @@ public:
 	}
 
 private:
-	uint IndexToQueue( uint ) const;
+	void UpdateQueue();
 
 	std::vector< Uploader::Ptr > uploaders_;
 };

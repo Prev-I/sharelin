@@ -40,7 +40,7 @@ using boost::istarts_with;
 namespace share {
 
 Manager::Manager():
-	periodSync_(Time::Minutes(60)),
+	periodSync_(Time::Minutes(3 * 60)),
 	qhtTime_(0),
 	periodSave_(Time::Minutes(10))
 {
@@ -87,7 +87,6 @@ ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& tt
 
 ManagedInfo Manager::GetByUrn( const std::string& urn )
 {
-	std::cout << "URN: " << urn << std::endl;
 	try
 	{
 		const std::size_t pos = urn.find_last_of( ':' );
@@ -173,7 +172,7 @@ void Manager::HashSomething()
 {
 	if( work_.Busy() ) return;
 
-	const std::time_t now = std::time(0);
+	const std::time_t now = System::Now();
 	bool found = false;
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{

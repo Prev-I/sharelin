@@ -219,6 +219,7 @@ void Download::ConnectSources()
 		//p->endpoint.FromString("192.168.1.1:4500");
 		DownloaderPtr pDownloader(new Downloader(*this, p));
 		downloaders_.insert(pDownloader);
+		pDownloader->Connect();
 	}
 }
 
