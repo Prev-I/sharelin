@@ -22,7 +22,6 @@
 #include "ioforward.hpp"
 #include <ctime>
 #include <boost/scoped_ptr.hpp>
-#include <boost/shared_ptr.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
 #include "logger.hpp"
@@ -63,7 +62,7 @@ public:
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafLimit> pDownloadTraf;
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
-	boost::shared_ptr <Discovery> pDiscovery;
+	boost::scoped_ptr <Discovery> pDiscovery;
 
 	Logger logger;
 

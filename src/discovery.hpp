@@ -22,9 +22,8 @@
 #include <map>
 #include <string>
 #include "url.hpp"
-#include <boost/enable_shared_from_this.hpp>
 
-class Discovery: public boost::enable_shared_from_this<Discovery>
+class Discovery
 {
 public:
 	Discovery(ba::io_service&);
