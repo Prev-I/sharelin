@@ -30,7 +30,6 @@
 #include "gatekeeper.hpp"
 #include <set>
 
-class Discovery;
 class NetClient;
 class G2Node;
 class Transceiver;
@@ -39,7 +38,6 @@ class G2Net
 {
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
-	typedef boost::shared_ptr<Discovery> DiscoveryPtr;
 	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
@@ -61,6 +59,7 @@ public:
 	void OnTimer();
 	void Detach(Gatekeeper::Ptr);
 	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	void Shutdown();
 
 	template <typename PacketHandler>
 	void AddHandler(g2::PacketType packetType, PacketHandler handler)
@@ -101,7 +100,6 @@ private:
 	ip::Endpoint endpoint_;
 	Time::Period periodConnType_;
 	Time::Period periodNodesTimer_;
-	DiscoveryPtr pDiscovery_;
 	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
 

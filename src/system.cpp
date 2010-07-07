@@ -35,6 +35,7 @@
 #include "uploadmanager.hpp"
 #include "traflimit.hpp"
 #include <stdexcept>
+#include "discovery.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -53,7 +54,8 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pHubCache(new HubCache),
 	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafLimit),
-	pUploadTraf(new TrafLimit)
+	pUploadTraf(new TrafLimit),
+	pDiscovery(new Discovery(io))
 {
 	pSystem = this;
 }
@@ -92,6 +94,7 @@ int SystemImpl::Run()
 	pDownloadManager->Start();
 	pWebUI->Start();
 	pSearchMgr->Start();
+	pDiscovery->Start();
 	
 	System::LogBas() << "Running io" << std::endl;
 
@@ -120,11 +123,25 @@ void SystemImpl::Shutdown()
 
 void SystemImpl::Stop()
 {
+	System::LogBas() << "Stopping io" << std::endl;
 	io.stop();
-	pDownloadManager->Shutdown();
-	pUploadManager->Shutdown();
-	pShareManager->Shutdown();
+
+	System::LogBas() << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
+
+	System::LogBas() << "Shutting down G2 network" << std::endl;
+	pNet->Shutdown();
+
+	System::LogBas() << "Shutting down download manager" << std::endl;
+	pDownloadManager->Shutdown();
+
+	System::LogBas() << "Shutting down upload manager" << std::endl;
+	pUploadManager->Shutdown();
+
+	System::LogBas() << "Shutting down share manager" << std::endl;
+	pShareManager->Shutdown();
+
+	System::LogBas() << "Bye!" << std::endl;
 }
 
 namespace System

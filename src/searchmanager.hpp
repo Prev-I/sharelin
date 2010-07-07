@@ -30,7 +30,6 @@
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
 
-
 namespace Search {
 
 class Searcher;
@@ -92,7 +91,7 @@ private:
 	Time::Period periodQueryKeys_;
 };
 
-} //namespace Manager
+} //namespace Search
 
 #endif //SEARCHMANAGER_HPP
 

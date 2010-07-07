@@ -51,6 +51,16 @@ G2Net::G2Net(ba::io_service& io):
 
 }
 
+void G2Net::Shutdown()
+{
+	for(AddressedNodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+		i->second->Close();
+	for(AddressedNodes::iterator i = connectors_.begin(); i != connectors_.end(); ++i)
+		i->second->Close();
+	hubs_.clear();
+	connectors_.clear();
+}
+
 void G2Net::Start()
 {
 	const uint port = System::GetSettings()->net.listenPort;
@@ -91,12 +101,6 @@ ip::Endpoint G2Net::RandomHub() const
 
 void G2Net::OnTimer()
 {
-	if(pDiscovery_ && !pDiscovery_->Active())
-		pDiscovery_.reset();
-
-	if(System::GetHubCache()->Size() < 10 && !pDiscovery_)
-		pDiscovery_ = DiscoveryPtr(new Discovery);
-
 	if(hubs_.size() < System::GetSettings()->net.maxHubs && connectors_.size() < 10)
 		ConnectMoreHubs();
 

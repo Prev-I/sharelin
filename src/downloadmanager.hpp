@@ -22,7 +22,6 @@
 #include "types.hpp"
 #include <vector>
 #include "idgen.hpp"
-#include "io.hpp"
 #include "downloadptr.hpp"
 
 class DownloadRequest;

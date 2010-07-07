@@ -188,6 +188,14 @@ void WebuiControl::Do()
 				CntSearchResults();
 			else if(command_.HasValue(ui::tags::stop))
 				System::GetSearch()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
+			else if(command_.HasValue(ui::tags::resume))
+				System::GetSearch()->Get(command_.Get<ID>(ui::tags::resume))->SetRate(Search::Manager::BaseRate()); 
+			else if(command_.HasValue(ui::tags::del))
+			{
+				SearcherPtr p = System::GetSearch()->Get(command_.Get<ID>(ui::tags::del));
+				System::GetSearch()->Detach(p);
+			}
+
 			CntShowSearches();
 
 			break;
@@ -531,86 +539,6 @@ void WebuiControl::CntShowAllDownloads()
 
 		Put("downloaders", tplDlrs);
 	}
-
-	//Settings::SortOption sopt = app_.pSettings->webui.sortOptions[ui::tags::dl];
-	//ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, sopt.sortby, sopt.forward);
-	/*
-	
-	for(uint i = 0; i < ids.size(); i++) 
-	{
-		DownloadInfo inf;
-		if(!download_manager.GetDownloadInfo(ids[i], inf))
-			continue;
-		
-		Put("download_name", AdaptString(inf.file_name));
-		Put("download_size", ui::HumanReadable(pinf->size));
-		Put("download_rate", ToString(inf.avr_in/1024) + "kbps");
-		Put("sources", inf.total_sources);
-		Put("active_sources", inf.downloaders.size());
-		Put("progress", inf.status == Download::MOVE ? "Moving" : ToString(ui::Progress(inf.file_map->BytesInParts(Integrity::FULL | Integrity::VALID), pinf->size)));
-		Put("download_id", ids[i]);
-		Put("priority", int(inf.priority));
-		Put("dl_paused", inf.status == Download::PAUSED);
-		Put("expanded_download", prefGeneral.Get(wui::showDownloaders));
-		switch(inf.status)
-		{
-			case Download::TRANSFER: Put("status", "transfer"); break;
-			case Download::HASH: Put("status", "hash"); break;
-			case Download::MOVE: Put("status", "move"); break;
-			case Download::DONE: Put("status", "done"); break;
-			case Download::PAUSED: Put("status", "paused"); break;
-			case Download::QUEUED: Put("status", "queued"); break;
-			case Download::STOPPED: Put("status", "stopped"); break;
-			case Download::ERROR: Put("status", "error"); break;
-			case Download::CANCELED: Put("status", "canceled"); break;
-		} 
-		
-		tpl_dlr.ClearValues();
-		if(ToLower(prefGeneral.Get(wui::showDownloaders)) == "yes") {
-			std::vector<DownloaderInfo>::iterator idlr;
-			for(idlr = inf.downloaders.begin(); idlr != inf.downloaders.end(); idlr++) {
-				tpl_dlr.Add("address", AddrToStr(idlr->address));
-				tpl_dlr.Add("pushed", idlr->pushed);
-			
-				switch (idlr->status) {
-					case Downloader::INIT: tpl_dlr.Add("status", "init"); break;
-					case Downloader::IDLE: tpl_dlr.Add("status", "idle"); break;
-					case Downloader::CONNECT: tpl_dlr.Add("status", "connect"); break;
-					case Downloader::TRANSFER: tpl_dlr.Add("status", idlr->task == Downloader::FILE ? "file" : "tiger"); break;
-					case Downloader::REPLY: tpl_dlr.Add("status", "reply"); break;
-					case Downloader::QUEUED: tpl_dlr.Add("status", "queued"); break;
-					case Downloader::CLOSED: tpl_dlr.Add("status", "closed"); break;
-				};
-				
-				tpl_dlr.Add("left", ui::RankedNumber(idlr->offset, "&nbsp;"));
-				tpl_dlr.Add("right", ui::RankedNumber(idlr->offset + idlr->length - 1, "&nbsp;"));
-				tpl_dlr.Add("length", ui::RankedNumber(idlr->length, "&nbsp;"));
-				tpl_dlr.Add("total", ui::HumanReadable(idlr->received_total));
-				tpl_dlr.Add("qnum", idlr->queue_pos);
-				tpl_dlr.Add("qsize", idlr->queue_total);
-				tpl_dlr.Add("rate", ui::HumanReadable(idlr->avr_in));
-			}
-			Put("downloaders", tpl_dlr);
-		}
-		else Put("downloaders", "");
-
-	}
-	
-	Statistics::DownloadedFilesType recently = statisticsManager.GetStatistics().recentlyDownloaded;
-	for(Statistics::DownloadedFilesType::iterator i = recently.begin(); i != recently.end(); i++) 
-	{
-		Put("recently_name", i->first);
-		Put("recently_type", FileType(i->first));
-		
-		int fd = open((settings.general.complete_folder + "/" + i->first).c_str(), O_RDONLY);
-		if(fd >= 0) {
-			Put("recently_size", ui::HumanReadable(lseek(fd, 0, SEEK_END)));
-			close(fd);
-		} else Put("recently_size", "");
-	}
-
-	return tpl.Get();
-	*/
 }
 
 void WebuiControl::CntCreateDownload()
@@ -729,7 +657,7 @@ void WebuiControl::CntShowSearches()
 		Put("criteria", s.str());
 		Put("extensions", "not implemented");
 		Put("hits", p->CountResults());
-		Put("active", "1");
+		Put("active", p->Rate());
 		Put("endless", "1");
 	}
 }

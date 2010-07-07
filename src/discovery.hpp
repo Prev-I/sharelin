@@ -22,28 +22,33 @@
 #include <map>
 #include <string>
 #include "url.hpp"
+#include <boost/enable_shared_from_this.hpp>
 
-class Discovery
+class Discovery: public boost::enable_shared_from_this<Discovery>
 {
 public:
-	Discovery();
-	bool Active();
+	Discovery(ba::io_service&);
+	void Start();
+	void Shutdown();
 
 private:
-	struct GWebCache
+	struct WebCache
 	{
-		GWebCache(): timestamp(0), banned(false) {}
+		WebCache(): timestamp(0), banned(false) {}
 		std::string address;
 		time_t timestamp;
 		bool banned;
 	};
 	enum {RESPONSE_MAX_SIZE = 8 * 1024};
-	typedef std::map<std::string, GWebCache> Caches;
+	enum {REST_TIME = 60};
+	enum StatusType {IDLE, CONNECT, RESOLVE, SESSION, CLOSED};
+	typedef std::map<std::string, WebCache> Caches;
 
 	void Load();
 	void Save();
 	void LoadDefaults();
 	void Stop();
+	void ScheduleRound();
 	void OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
 	void OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
 	void OnWrite(const bs::error_code& err);
@@ -51,7 +56,13 @@ private:
 	void OnFile(const bs::error_code& err);
 	void OnFileReceived();
 	void AddCache(const std::string& address);
-	void AddCache(const GWebCache& gwc);
+	void AddCache(const WebCache& gwc);
+	void StartRound(const bs::error_code&);
+	void Connect();
+	void Timeout(const bs::error_code& err);
+	void SessionFailed();
+	void OnData(const bs::error_code&, std::size_t);
+	void HandleMessage();
 
 	ba::ip::tcp::socket socket_;
 	ba::ip::tcp::resolver resolver_;
@@ -60,6 +71,11 @@ private:
 	bool active_;
 	ba::streambuf request_;
 	ba::streambuf response_;
+	ba::deadline_timer timer_;
+	StatusType status_;
+	std::string message_;
+	std::vector<char> buffer_;
+
 };
 
 #endif //DISCOVERY_HPP

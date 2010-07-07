@@ -61,7 +61,11 @@ void Gatekeeper::Close()
 void Gatekeeper::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
+	{
+		closed_ = true;
+		pSock_->close(); 
 		System::GetNetwork()->Detach(shared_from_this());
+	}
 }
 
 void Gatekeeper::DetachMe()
@@ -76,7 +80,6 @@ void Gatekeeper::Handle()
 	std::string s;
 
 	r >> s;
-	std::cout << "First word: " << s << std::endl;
 
 	if( iequals( s, "GIV" ) )
 	{
@@ -90,7 +93,7 @@ void Gatekeeper::Handle()
 		std::vector< DownloadPtr > v;
 		System::GetDownloads()->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
-			if(v[i]->HandleGIV(pSock_, guid, endpoint_)) 
+			if(v[i]->HandleGIV(this, guid)) 
 				break;
 		return;
 	}

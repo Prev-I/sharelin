@@ -33,7 +33,6 @@
 #include "asynchash.hpp"
 #include "asynccopy.hpp"
 #include <boost/enable_shared_from_this.hpp>
-#include "io.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 #include "downloaderptr.hpp"
@@ -41,6 +40,8 @@
 #include "searchdefs.hpp"
 
 namespace Search { class Searcher; }
+
+class Gatekeeper;
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -59,7 +60,7 @@ public:
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
 
-	bool HandleGIV(TcpSocketPtr, GUID, ip::Endpoint);
+	bool HandleGIV(Gatekeeper*, GUID);
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();

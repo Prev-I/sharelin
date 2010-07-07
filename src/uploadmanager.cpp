@@ -29,7 +29,6 @@ UploadManager::UploadManager()
 
 void UploadManager::Shutdown()
 {
-	System::LogBas() << "Closing uploaders" << std::endl;
 	foreach(Uploader::Ptr p, uploaders_)
 		p->Close();
 	uploaders_.clear();

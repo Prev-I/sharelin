@@ -39,6 +39,7 @@
 #include "system.hpp"
 #include "traflimit.hpp"
 #include "g2net.hpp"
+#include "gatekeeper.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -152,14 +153,14 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	System::GetNetwork()->Send(push, hub, ip::protocol::UDP);
 }
 
-bool Download::HandleGIV(TcpSocketPtr pSocket, GUID guid, ip::Endpoint ep)
+bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 {
 	if(sources_.find(guid) != sources_.end())
 	{
 		SourceHostEx::Ptr pHost = sources_[guid];
 		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
 		{
-			DownloaderPtr p(new Downloader(*this, pSocket, pHost));
+			DownloaderPtr p(new Downloader(*this, pGatekeeper->GetSocketPtr(), pHost));
 			downloaders_.insert(p);
 			OnIdle(p);
 		}
@@ -283,7 +284,7 @@ void Download::FileComplete()
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(System::GetSettings()->general.complete + "/" + name);
-	std::cout << "COPY " << fileInfo_.Path() << " to " << newName << std::endl;
+	System::LogBas() << "Copying file " << fileInfo_.Path() << " to " << newName << std::endl;
 	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
@@ -295,10 +296,12 @@ void Download::Copied(const async_copy::Result& result)
 		Stop();
 		try 
 		{ 
+			Unlink(InfPath());
+
 			System::GetFileManager()->Transfer(result.from, result.to); 
 			System::GetShare()->Rename(result.from, result.to);
 			System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
-			Unlink(InfPath());
+
 			Unlink(result.from);
 		}
 		catch ( std::exception& e )
@@ -394,6 +397,8 @@ void Download::OnTimer()
 		pSearcher_->ClearResults();
 		foreach(const Search::Result& r, results)
 			AddSource(r.host);
+
+		if(periodSave_.Set()) SaveParams();
 	}
 }
 

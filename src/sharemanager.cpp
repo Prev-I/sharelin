@@ -174,21 +174,35 @@ void Manager::HashSomething()
 
 	const std::time_t now = System::Now();
 	bool found = false;
-	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
+	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
 	{
 		FileInfoPtr p = i->pInfo;
 		if(boost::starts_with(p->path, System::GetSettings()->general.incomplete))
-			continue;
-
-		if(now - p->hashed > HASH_VALID_TIME)
 		{
-			found = true;
-			System::LogBas() << "Hashing file: " << p->path << std::endl;
-			FileRange range(0, FileSystem::FileSize(p->path));
-			const uint rate = System::GetSettings()->share.hashRate * 1024 * 1024;
-			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
-			break;
+			++i;
+			continue;
 		}
+
+		try
+		{
+			if(now - p->hashed > HASH_VALID_TIME)
+			{
+				found = true;
+				System::LogBas() << "Hashing file: " << p->path << std::endl;
+				FileRange range(0, FileSystem::FileSize(p->path));
+				const uint rate = System::GetSettings()->share.hashRate * 1024 * 1024;
+				work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
+				break;
+			}
+			++i;
+		}
+		catch(std::exception& e)
+		{
+			System::LogBas() << "Removing shared item: " << p->path << " Reason: " << e.what() << std::endl;
+			cache_.Remove(p);
+			i = cache_.begin();
+		}
+
 	}
 
 	if(!found)

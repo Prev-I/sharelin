@@ -22,6 +22,7 @@
 #include "ioforward.hpp"
 #include <ctime>
 #include <boost/scoped_ptr.hpp>
+#include <boost/shared_ptr.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
 #include "logger.hpp"
@@ -37,6 +38,7 @@ class UploadManager;
 namespace async_task { class Server; }
 namespace share { class Manager; }
 class TrafLimit;
+class Discovery;
 
 class SystemImpl
 {
@@ -61,6 +63,7 @@ public:
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafLimit> pDownloadTraf;
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
+	boost::shared_ptr <Discovery> pDiscovery;
 
 	Logger logger;
 

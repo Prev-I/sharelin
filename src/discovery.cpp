@@ -29,22 +29,85 @@
 #include "settings.hpp"
 #include "system.hpp"
 
-typedef std::vector<std::string> StringVector;
+using boost::posix_time::seconds;
 
-Discovery::Discovery():
-	socket_(System::GetIo()), 
-	resolver_(System::GetIo()), 
+Discovery::Discovery(ba::io_service& io):
+	socket_(io), 
+	resolver_(io), 
 	active_(true), 
-	response_(RESPONSE_MAX_SIZE)
+	response_(RESPONSE_MAX_SIZE),
+	timer_(io),
+	status_(IDLE),
+	buffer_(RESPONSE_MAX_SIZE)
+{
+}
+
+void Discovery::Start()
 {
 	Load();
-	StringVector goodCaches;
+	ScheduleRound();
+}
+
+void Discovery::ScheduleRound()
+{
+	status_ = IDLE;
+	timer_.expires_from_now(seconds(1));
+	timer_.async_wait(boost::bind(&Discovery::StartRound, shared_from_this(), _1));
+}
+
+void Discovery::StartRound(const bs::error_code& err)
+{
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
+
+	if(System::GetHubCache()->Size() > 10)
+	{
+		ScheduleRound();
+		return;
+	}
+
+	if(err)
+	{
+		System::LogBas() << "Error in Discovery timer: " << err.message() << std::endl;
+		System::LogBas() << "Discovery service will be disabled." << std::endl;
+		status_ = CLOSED;	
+		return;
+	}
+
+	message_.clear();
+
+	std::vector<std::string> goodCaches;
 	for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
-		if(!i->second.banned) goodCaches.push_back(i->second.address);
+	{
+		const WebCache& c = i->second;
+		if(!c.banned && System::Now() - c.timestamp > REST_TIME)
+			goodCaches.push_back(c.address);
+	}
+
+	if(goodCaches.empty())
+	{
+		LoadDefaults();
+		for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
+			goodCaches.push_back(i->second.address);
+	}
+		
 	assert(!goodCaches.empty());
 
 	address_ = goodCaches[rand() % goodCaches.size()];
-			
+	try 
+	{ 
+		Connect(); 
+	}
+	catch(std::exception& r)
+	{
+		System::LogBas() << "Couldn't start connection to: " << address_ << " Reason: " << r.what() << std::endl;
+		caches_[address_].banned = true;
+		ScheduleRound();
+	}
+
+}
+
+void Discovery::Connect()
+{
 	url::Locator locator;
 	if(locator.FromString(address_))
 	{
@@ -60,116 +123,173 @@ Discovery::Discovery():
 
 		System::LogBas() << "Discovery started for: " << locator.Format() << std::endl;
 		ba::ip::tcp::resolver::query query(locator.host, boost::lexical_cast<std::string>(locator.port));
-		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
+		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, shared_from_this(), ba::placeholders::error, ba::placeholders::iterator));
+		timer_.expires_from_now(seconds(10));
+		timer_.async_wait(boost::bind(&Discovery::Timeout, shared_from_this(), _1));
+		status_ = RESOLVE;
 	}
-	else
+	else throw std::runtime_error("Can't build locator");
+}
+
+void Discovery::Timeout(const bs::error_code& err)
+{
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
+
+	switch (status_)
 	{
-		caches_[address_].banned = true;
-		Stop();
+		case RESOLVE: 
+		{
+			System::LogBas() << "Timeout during resolving " << address_ << std::endl;
+			resolver_.cancel(); 
+			break;
+		}
+		case CONNECT: 
+		{
+			System::LogBas() << "Timeout during connecting to " << address_ << std::endl;
+			socket_.cancel(); 
+			break;
+		}
+		case SESSION: 
+		{
+			System::LogBas() << "Timeout during web cache session: " << address_ << std::endl;
+			socket_.cancel(); 
+			break;
+		}
+		case IDLE: case CLOSED: assert(!"Can't be there"); break;
 	}
-}
 
-bool Discovery::Active()
-{
-	return active_;
-}
-
-void Discovery::Stop()
-{
-	Save();
-	active_ = false;
+	if(err)
+	{
+		System::LogBas() << "Discovery timer failed!" << std::endl;
+		status_ = CLOSED;
+	}
+	else ScheduleRound();
 }
 
 void Discovery::OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint)
 {
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
+
+	timer_.cancel();
+
 	if(err)
 	{
-		caches_.erase(address_);
-		Stop();
+		System::LogBas() << "Error resolving " << address_ << std::endl;
+		caches_[address_].banned = true;
+		ScheduleRound();
 	}
 	else
 	{
 		ba::ip::tcp::endpoint endpoint = *iEndpoint;
-		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, this, ba::placeholders::error, ++iEndpoint));
+		System::LogBas() << "Resolved GWebCache ( " << address_ << " ) endpoint: " << endpoint << std::endl;
+		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
+		timer_.expires_from_now(seconds(10));
+		timer_.async_wait(boost::bind(&Discovery::Timeout, shared_from_this(), _1));
+		status_ = CONNECT;
 	}
 }
 
 void Discovery::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint)
 {
-	if(!err)
-	{
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
 
-		ba::async_write(socket_, request_, boost::bind(&Discovery::OnWrite, this, ba::placeholders::error));
-	}
-	else if(iEndpoint != ba::ip::tcp::resolver::iterator())
+	if(err)
 	{
 		socket_.close();
-		ba::ip::tcp::endpoint endpoint = *iEndpoint;
-		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, this, ba::placeholders::error, ++iEndpoint));
+
+		if(iEndpoint != ba::ip::tcp::resolver::iterator())
+		{
+			ba::ip::tcp::endpoint endpoint = *iEndpoint;
+			socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
+		}
+		else
+		{
+			caches_[address_].banned = true;
+			System::LogBas() << "Couldn't connect to web cache: " << address_ << std::endl;
+			ScheduleRound();
+		}
 	}
 	else
 	{
-		caches_.erase(address_);
-		Stop();
+		ba::async_write(socket_, request_, boost::bind(&Discovery::OnWrite, shared_from_this(), ba::placeholders::error));
+		status_ = SESSION;
 	}
+}
+
+void Discovery::SessionFailed()
+{
+	caches_[address_].banned = true;
+	timer_.cancel();
+	ScheduleRound();
 }
 
 void Discovery::OnWrite(const bs::error_code& err)
 {
-	if(!err)
-		ba::async_read_until(socket_, response_, "\r\n\r\n", boost::bind(&Discovery::OnHeader, this, ba::placeholders::error));
-	else
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
+
+	if(err)
 	{
-		caches_[address_].banned = true;
-		Stop();
+		System::LogBas() << "Web cache ( " << address_ << " ) send error: " << err.message() << std::endl;
+		SessionFailed();
 	}
+	else
+		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, shared_from_this(), _1, _2)); 
 }
 
-void Discovery::OnHeader(const bs::error_code& err)
+void Discovery::OnData(const bs::error_code& err, std::size_t length)
 {
+	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
+
 	if(!err)
 	{
-		std::istream r(&response_);
-		std::string ver;
-		int code;
-		if((r >> ver >> code) && code == 200)
+		std::copy(buffer_.begin(), buffer_.end(), std::back_inserter(message_));
+		if(message_.size() > RESPONSE_MAX_SIZE)
 		{
-			response_.consume(response_.size());
-			ba::async_read(socket_, response_, ba::transfer_at_least(1), boost::bind(&Discovery::OnFile, this, ba::placeholders::error)); 
+			System::LogBas() << "Web cache " << address_ << " output is too large." << std::endl;
+			SessionFailed();
 			return;
 		}
-	}
-	caches_.erase(address_);
-	Stop();
-}
 
-void Discovery::OnFile(const bs::error_code& err)
-{
-	if(!err)
-		ba::async_read(socket_, response_, ba::transfer_at_least(1), boost::bind(&Discovery::OnFile, this, ba::placeholders::error));
-	else if(err == boost::asio::error::eof)
+		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, shared_from_this(), _1, _2)); 
+	}
+	else if(err == ba::error::eof)
 	{
-		OnFileReceived();
-		Stop();
+		try { HandleMessage(); }
+		catch(std::exception& r)
+		{
+			System::LogBas() << "Couldn't handle web cache ( " << address_ << " reply." << std::endl;
+			caches_[address_].banned = true;
+		}
+		timer_.cancel();
+		ScheduleRound();
 	}
 	else
 	{
-		caches_.erase(address_);
-		Stop();
+		System::LogBas() << "Data receive error from web cache ( " << address_ << " Error: " << err.message() << std::endl;
+		SessionFailed();
 	}
 }
 
-void Discovery::OnFileReceived()
+void Discovery::HandleMessage()
 {
+	std::stringstream r(message_);
+	std::string line;
+	r >> line; //skip version
+	r >> line; //code
+	if(line != "200")
+		throw std::runtime_error("Bad reply code: " + line);
+
+	while(std::getline(r, line) && line != "\r") /* =) */ ;
+
 	typedef std::map<ip::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
+
 	Endpoints hubs;
 	WebCaches webcaches;
-	std::istream responseStream(&response_);
-	std::string line;
+
 	bool g2support = false;
 	uint32 period = 0;
-	while(std::getline(responseStream, line))
+	while(std::getline(r, line))
 	{
 		boost::replace_all(line, "|", " ");
 		std::stringstream s(line);
@@ -212,7 +332,7 @@ void Discovery::OnFileReceived()
 				if(s >> address)
 				{
 					s >> seen;
-					webcaches[address] =  time(0) - seen;
+					webcaches[address] =  System::Now() - seen;
 				}
 			}
 		}
@@ -220,7 +340,7 @@ void Discovery::OnFileReceived()
 
 	if(g2support)
 	{
-		System::LogAdv() << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
+		System::LogBas() << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
 			System::GetHubCache()->Add(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
@@ -235,6 +355,8 @@ void Discovery::OnFileReceived()
 void Discovery::LoadDefaults()
 {
 	System::LogAdv() << "Loading default webcaches" << std::endl;
+
+	caches_.clear();
 
 	AddCache("http://gwc.dyndns.info:28960/gwc.php");
 	AddCache("http://gwc.frodoslair.net/skulls/skulls");
@@ -276,7 +398,7 @@ void Discovery::Load()
 			continue;
 		
 		char prefix;
-		GWebCache gwc;
+		WebCache gwc;
 		std::stringstream s(line);
 
 		if(s >> prefix >> gwc.address)
@@ -302,13 +424,13 @@ void Discovery::AddCache(const std::string& address)
 	url::Locator locator;
 	if(locator.FromString(address))
 	{
-		GWebCache gwc;
+		WebCache gwc;
 		gwc.address = address;
 		AddCache(gwc);
 	}
 }
 
-void Discovery::AddCache(const Discovery::GWebCache& gwc)
+void Discovery::AddCache(const Discovery::WebCache& gwc)
 {
 	Caches::iterator i = caches_.find(gwc.address);
 	if(i != caches_.end() && i->second.banned) 
@@ -326,7 +448,7 @@ void Discovery::Save()
 	const time_t too_old = 60 * 60 * 24 * 7;
 	for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
 	{
-		GWebCache gwc = i->second;
+		WebCache gwc = i->second;
 		
 		if(gwc.banned)
 			f << "B ";
