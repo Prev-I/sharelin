@@ -62,7 +62,6 @@ struct Settings
 	struct 
 	{
 		std::string userName;
-		std::string appHome;
 		std::string statisticsFile;
 		std::string incomplete;
 		std::string complete;
@@ -106,11 +105,9 @@ struct Settings
 		ui::SortPrefs<500> sortPrefs;
 	} webui;
 
-	Settings();
-
-	//bool Reset();
-	void Start();
-	void Save();
+	void Load(const std::string&);
+	void Save(const std::string&);
+	void Init(const std::string&);
 	void Set(const std::string& name, const std::string& value);
 };
 

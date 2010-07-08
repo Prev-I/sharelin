@@ -112,7 +112,7 @@ void WebUIClient::OnRequest()
 	{
 		if(boost::starts_with(object_, "/img"))
 		{
-			object_.insert(0, System::GetSettings()->general.appHome + "/webui/default");
+			object_.insert(0, System::Home() + "/webui/default");
 			ServeFile();
 		}
 		else
@@ -209,7 +209,7 @@ void WebUIClient::HandleCommand()
 
 	cmd.FromString(object_, '&');
 
-	const std::string root = System::GetSettings()->general.appHome + "/webui/default";
+	const std::string root = System::Home() + "/webui/default";
 
 	std::string result;
 	WebuiControl cnt(cmd, result);

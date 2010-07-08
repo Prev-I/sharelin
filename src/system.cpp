@@ -69,27 +69,65 @@ void SystemImpl::VerboseLevel(unsigned int n)
 	logger.VerboseLevel(n);
 }
 
+void SystemImpl::LoadSettings()
+{
+	const std::string confFile = home + "/sharelin.conf";
+
+	System::LogBas() << "Loading settings" << std::endl;
+	pSettings->Init(home);
+	if(FileSystem::Exists(confFile))
+	{
+		try{ pSettings->Load(confFile); }
+		catch(std::exception& e)
+		{
+			System::LogBas() << "Couldn't load settings: " << e.what() << std::endl;
+		}
+	}
+	else 
+		System::LogBas() << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
+}
+
+void SystemImpl::LoadHubs()
+{
+	const std::string hubsFile = home + "/hubs.dat";
+
+	if(!FileSystem::Exists(hubsFile)) return;
+
+	System::LogBas() << "Loading hubs list" << std::endl;
+	try 
+	{ 
+		pHubCache->Load(home + "/hubs.dat"); 
+		System::LogBas() << "Hub cache size: " << pHubCache->Size() << std::endl;
+	}
+	catch (std::exception& e)
+	{
+		System::LogBas() << "Couldn't load hubs list: " << e.what() << std::endl;
+	}
+}
+
 int SystemImpl::Run()
 {
-	const std::string myFolder = Env::HomeFolder() + "/.sharelin";
-	logger.Open((myFolder + "/sharelin.log").c_str());
+	home = Env::HomeFolder() + "/.sharelin";
+	guid.Generate();
+	const std::string logFile = home + "/sharelin.log";
+
+	FileSystem::PrepareFolder(home);
+
+	logger.Open(logFile.c_str());
 
 	System::LogBas() << "Starting " << Ident::name << std::endl;
 
-	guid.Generate();
-	FileSystem::PrepareFolder(myFolder);
-
-	pSettings->Start();
-
-	pDownloadTraf->Max(pSettings->net.maxBwIn * 0.95);
-	pUploadTraf->Max(pSettings->net.maxBwOut * 0.95);
+	LoadSettings();
 
 	FileSystem::PrepareFolder(pSettings->general.complete);
 	FileSystem::PrepareFolder(pSettings->general.incomplete);
 	FileSystem::PrepareFolder(pSettings->general.incomplete + "/inf");
 
+	pDownloadTraf->Max(pSettings->net.maxBwIn * 0.95);
+	pUploadTraf->Max(pSettings->net.maxBwOut * 0.95);
+
+	LoadHubs();
 	pShareManager->Start();
-	pHubCache->Start(pSettings->general.appHome + "/hubs.dat");
 	pNet->Start();
 	pDownloadManager->Start();
 	pWebUI->Start();
@@ -107,7 +145,6 @@ void SystemImpl::OnTimer(std::time_t n)
 {
 	now = n;
 	pSearchMgr->OnTimer();
-	pHubCache->OnTimer();
 	pNet->OnTimer();
 	pDownloadManager->OnTimer();
 	pDownloadTraf->OnTimer(now);
@@ -141,6 +178,13 @@ void SystemImpl::Stop()
 	System::LogBas() << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
 
+	System::LogBas() << "Saving hubs list" << std::endl;
+	try { pHubCache->Save(home + "/hubs.dat"); }
+	catch(std::exception& e)
+	{
+		System::LogBas() << "Couldn't save hubs list: " << e.what() << std::endl;
+	}
+
 	System::LogBas() << "Bye!" << std::endl;
 }
 
@@ -165,6 +209,7 @@ namespace System
 	Logger& LogAdv() { return pSystem->logger.Log(1); }
 	Logger& LogDev() { return pSystem->logger.Log(2); }
 
+	std::string Home() { return pSystem->home; }
 	void Shutdown() { return pSystem->Shutdown(); }
 
 	GUID Guid() { return pSystem->guid; }

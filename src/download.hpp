@@ -52,6 +52,7 @@ public:
 	Download(ID);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
+	void Priority(unsigned); 
 	ID GetId() const { return id_; }
 	share::ManagedInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
@@ -80,7 +81,7 @@ public:
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<GUID, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void FileComplete();

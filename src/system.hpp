@@ -68,9 +68,12 @@ public:
 
 	std::time_t now;
 	GUID guid;
+	std::string home;
 
 private:
 	void Stop();
+	void LoadSettings();
+	void LoadHubs();
 };
 
 namespace System
@@ -99,7 +102,7 @@ namespace System
 	Logger& LogBas();
 	Logger& LogAdv();
 	Logger& LogDev();
-
+	std::string Home();
 }
 
 #endif //SYSTEM_HPP

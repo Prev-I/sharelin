@@ -345,8 +345,6 @@ void Discovery::HandleMessage()
 			System::GetHubCache()->Add(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
-		if(!hubs.empty())
-			System::GetHubCache()->Save();
 	}
 	else
 		caches_[address_].banned = true;
@@ -389,7 +387,7 @@ void Discovery::LoadDefaults()
 void Discovery::Load()
 {
 	
-	std::ifstream f((System::GetSettings()->general.appHome + "/discovery.dat").c_str());
+	std::ifstream f((System::Home() + "/discovery.dat").c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))
@@ -440,7 +438,7 @@ void Discovery::AddCache(const Discovery::WebCache& gwc)
 
 void Discovery::Save()
 {
-	std::ofstream f((System::GetSettings()->general.appHome + "/discovery.dat").c_str());
+	std::ofstream f((System::Home() + "/discovery.dat").c_str());
 	f << "#Web caches. To add a cache use A prefix followed by space and cache address. For example:" << std::endl;
 	f << "#A http://some_site/gwc.php" << std::endl;
 	f << "#Third parameter is a timestamp. Don't change it manually." << std::endl;

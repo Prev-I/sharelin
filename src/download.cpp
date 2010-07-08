@@ -45,6 +45,8 @@ using FileSystem::FileName;
 using FileSystem::FileSize;
 using FileSystem::MakeAvailableName;
 using FileSystem::Unlink;
+using boost::starts_with;
+using boost::iequals;
 
 Download::Download(ID id):
 	id_(id),
@@ -60,6 +62,7 @@ Download::Download(ID id):
 void Download::Open(const std::string& path)
 {
 	const std::string fileName = FileName(path);
+
 	Hashes::SHA1 sha1;
 	Hashes::TTR ttr;
 	Hashes::MD5 md5;
@@ -67,19 +70,19 @@ void Download::Open(const std::string& path)
 
 	try
 	{
-		if(boost::starts_with(fileName, "sha1_"))
+		if(starts_with(fileName, "sha1_"))
 			sha1.FromString(fileName.substr(5));
-		else if(boost::starts_with(fileName, "ttr_"))
+		else if(starts_with(fileName, "ttr_"))
 			ttr.FromString(fileName.substr(4));
-		else if(boost::starts_with(fileName, "md5_"))
+		else if(starts_with(fileName, "md5_"))
 			md5.FromString(fileName.substr(4));
-		else if(boost::starts_with(fileName, "ed2k_"))
+		else if(starts_with(fileName, "ed2k_"))
 			ed2k.FromString(fileName.substr(5));
 		else throw std::runtime_error("temp file name");
 	}
 	catch (HashConversionError&)
 	{
-		throw std::runtime_error("temp file name");
+		throw std::runtime_error("temp file name conversion");
 	}
 
 	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
@@ -114,6 +117,12 @@ void Download::Pause()
 {
 	Stop();
 	status_ = PAUSE;
+}
+
+void Download::Priority(unsigned n)
+{
+	if(n > HIGH) throw std::logic_error("Priority is too high");
+	priority_ = n;
 }
 
 void Download::Cancel()
@@ -155,6 +164,21 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 
 bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 {
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	{
+		SourceHostEx::Ptr p = i->second;
+		if(p->guid == guid)
+		{
+			if(AllowDownloader() && p->connections <= p->maxConnections)
+			{
+				DownloaderPtr pDownloader(new Downloader(*this, pGatekeeper->GetSocketPtr(), p));
+				downloaders_.insert(pDownloader);
+				OnIdle(pDownloader);
+			}
+			return true;
+		}
+	}
+	/*
 	if(sources_.find(guid) != sources_.end())
 	{
 		SourceHostEx::Ptr pHost = sources_[guid];
@@ -166,6 +190,7 @@ bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 		}
 		return true;
 	}
+	*/
 	return false;
 }
 
@@ -173,10 +198,10 @@ void Download::OnFileSize(file_offset_t size)
 {
 	if(pFileMap_->Empty())
 	{
-		AsyncFile file;
 		try 
 		{ 
 			char empty = 0;
+			AsyncFile file;
 			file.Open(fileInfo_.Path(), fio::rw); 
 			file.Write(&empty, 1, size - 1);
 		}
@@ -194,7 +219,7 @@ bool Download::AllowDownloader()
 {
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
-		Downloader::Count() <= System::GetSettings()->net.maxDownloads &&
+		Downloader::Count() < System::GetSettings()->net.maxDownloads &&
 		System::GetTraffIn()->Amount() > 1024;
 
 }
@@ -493,6 +518,14 @@ void Download::LoadParams()
 			if(!fileInfo_.TigerTreeHash().Empty())
 				pFileMap_->SetVerificationSize(fileInfo_.TigerTreeHash().MinimalRange());
 		}
+		else if(iequals(first, "source"))
+		{
+			std::string addr;
+			ss >> addr;
+			SourceHost src;
+			if(src.endpoint.FromString(addr))
+				AddSource(src);
+		}
 	}
 }
 
@@ -521,6 +554,7 @@ void Download::SaveParams()
 		f << "map ";
 		pFileMap_->ToStream(f);
 		f << std::endl;
+		/*
 		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;
 		std::stringstream s;
 		pFileMap_->ToStream(s);
@@ -529,6 +563,12 @@ void Download::SaveParams()
 		std::stringstream ss;
 		fmap.ToStream(ss);
 		assert(s.str() == ss.str());
+		*/
+	}
+
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	{
+		f << "source " << i->first << std::endl;
 	}
 
 	f.close();
@@ -574,7 +614,6 @@ void Download::Stop()
 	CancelTasks();
 	SaveParams();
 	status_ = STOP;
-	std::cout << "Stopped" << std::endl;
 }
 
 void Download::CloseDownloaders()
@@ -591,9 +630,9 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
-	if(sources_.find(source.guid) != sources_.end()) return;
+	if(sources_.find(source.endpoint) != sources_.end()) return;
 
-	sources_[source.guid] = SourceHostEx::Ptr(new SourceHostEx(source));
+	sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
 }
 
 

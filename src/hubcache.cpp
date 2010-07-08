@@ -21,44 +21,23 @@
 #include <stdexcept>
 #include <string>
 #include <sstream>
-#include "system.hpp"
+#include <stdexcept>
 
-HubCache::HubCache():
-	periodSave_(Time::Minutes(5), Time::LONG_WAIT)
+void HubCache::Save(const std::string& fname)
 {
-}
-
-void HubCache::OnTimer()
-{
-	if(periodSave_.Set())
-		Save();
-}
-
-bool HubCache::Save()
-{
-	std::ofstream f(hubsFile_.c_str());
-	if(!f.good()) 
-	{
-		System::LogBas() << "Hub cache couldn't open file: " << hubsFile_ << std::endl;
-		return false; 
-	}
+	std::ofstream f(fname.c_str());
+	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
 	f << "#Sharelin's hub cache." << std::endl;
 	f << "#To add hub manually just type it's address and port. Don't add timestamp." << std::endl;
 	for(HubSet::iterator i = cache_.begin(); i != cache_.end(); i++)
 		f << i->endpoint.ToString() << " " << i->timestamp << "\n";
-	return true;
 }
 
-bool HubCache::Start(const std::string& fname)
+void HubCache::Load(const std::string& fname)
 {
-	hubsFile_ = fname;
-	std::ifstream f(hubsFile_.c_str());
-	if(f.good()) 
-	{
-		System::LogBas() << "Hub cache couldn't open file: " << hubsFile_ << std::endl;
-		return false;
-	}
+	std::ifstream f(fname.c_str());
+	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
 	std::string line;
 	while(std::getline(f, line))
@@ -75,8 +54,6 @@ bool HubCache::Start(const std::string& fname)
 			Add(ep, ts);
 	}
 	f.close();
-
-	return true;
 }
 
 void HubCache::Add(ip::Endpoint ep, uint32 ts)

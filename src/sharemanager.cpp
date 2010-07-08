@@ -141,11 +141,12 @@ void Manager::OnPathsSynced(const sync::Result& result)
 
 	foreach(const std::string& s, result.removed)
 	{
-		if(FileSystem::IsRegularFile(s))
+		try 
 		{
 			Remove(s);
 			++removedCounter;
 		}
+		catch (NotFound&) {}
 	}
 
 	foreach(const std::string& s, result.created)
@@ -380,7 +381,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 
 bool Manager::Load()
 {
-	const std::string fname = System::GetSettings()->general.appHome + "/share.dat";
+	const std::string fname = System::Home() + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -455,7 +456,7 @@ bool Manager::Load()
 
 bool Manager::Save()
 {
-	const std::string fname = System::GetSettings()->general.appHome + "/share.dat";
+	const std::string fname = System::Home() + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));

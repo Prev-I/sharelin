@@ -23,7 +23,6 @@
 #include <boost/multi_index/member.hpp>
 #include "types.hpp"
 #include "ip.hpp"
-#include "period.hpp"
 #include <stdexcept>
 #include "g2nodeinfo.hpp"
 
@@ -47,17 +46,15 @@ public:
 		NotFound(): std::runtime_error("Hub not found") {}
 	};
 
-	HubCache();
 	void Add(ip::Endpoint ep, uint32 ts) ;
 	void Add(const G2::HubInfo& info);
 	void Remove(ip::Endpoint ep);
 	void Remove(ip::Address ip);
 	ip::Endpoint RandomEndpoint() const;
 	G2::HubInfo Find(ip::Address ip) const;
-	bool Save();
-	bool Start(const std::string& fname);
+	void Save(const std::string&);
+	void Load(const std::string&);
 	std::size_t Size() const;
-	void OnTimer();
 
 	template <typename Iterator, typename Functor> 
 	void Dump(Iterator iter, Functor f, size_t maxSize = 0)
@@ -70,8 +67,6 @@ public:
 
 private:
 	HubSet cache_;
-	std::string hubsFile_;
-	Time::Period periodSave_;
 };
 	
 #endif //HUBCACHE_HPP

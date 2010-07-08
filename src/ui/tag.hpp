@@ -51,6 +51,7 @@ namespace ui
 		const Type link = StaticName::Encoder<'l', 'i', 'n', 'k'>::result;
 		const Type upl = StaticName::Encoder<'u', 'p', 'l'>::result;
 		const Type settings = StaticName::Encoder<'s', 'e', 't', 't', 'i', 'n', 'g', 's'>::result;
+		const Type priority = StaticName::Encoder<'p', 'r', 'i', 'o', 'r', 'i', 't', 'y'>::result;
 	}
 }
 

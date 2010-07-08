@@ -30,6 +30,8 @@ void WebUIServer::Start()
 {
 	System::LogBas() << "Starting web ui server on port " << System::GetSettings()->webui.port << std::endl;
 
+	ba::socket_base::reuse_address reuse(true);
+	acceptor_.set_option(reuse);
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), System::GetSettings()->webui.port));
 	acceptor_.listen();
 	WebUIClientPtr pNewClient(new WebUIClient);

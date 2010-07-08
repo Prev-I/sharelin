@@ -66,6 +66,8 @@ void G2Net::Start()
 	const uint port = System::GetSettings()->net.listenPort;
 	endpoint_.port = port;
 
+	ba::socket_base::reuse_address reuse(true);
+	acceptor_.set_option(reuse);
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 	acceptor_.listen();
 

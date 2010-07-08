@@ -28,14 +28,14 @@
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
+using boost::trim;
 
-Settings::Settings()
+void Settings::Init(const std::string& home)
 {
-	general.appHome = Env::HomeFolder() + "/.sharelin";
 	general.userName = 		"User";
 	general.statisticsFile = 		"";
-	general.incomplete = 	general.appHome + "/incomplete";
-	general.complete = 	general.appHome + "/complete";
+	general.incomplete = 	home + "/incomplete";
+	general.complete = 	home + "/complete";
 
 	net.queueSize =		10;
 	net.maxHubs = 		2;
@@ -60,17 +60,10 @@ Settings::Settings()
 	share.hashRate = 		0; //MBps
 }
 
-
-void Settings::Save()
+void Settings::Save(const std::string& fname)
 {
-	const std::string configFile = general.appHome + "/sharelin.conf";
-
-	std::ofstream f(configFile.c_str());
-	if(!f.good())
-	{
-		System::LogBas() << "Can't save settings to " << configFile << std::endl;
-		return;
-	}
+	std::ofstream f(fname.c_str());
+	if(!f.good()) throw std::runtime_error("File open error");
 
 	f << Option::userName << " = " << general.userName << std::endl;
 	f << Option::statisticsFile << " = " << general.statisticsFile << std::endl;
@@ -144,13 +137,13 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::complete)) 
 	{
 		if(value[0] != '/' && value[0] != '~')
-			general.complete = general.appHome + "/"; 
+			general.complete = System::Home() + "/"; 
 		general.complete += value;
 	}
 	else if(iequals(name, Option::incomplete)) 
 	{
 		if(value[0] != '/' && value[0] != '~')
-			general.incomplete = general.appHome + "/"; 
+			general.incomplete = System::Home() + "/"; 
 		general.incomplete += value;
 	}
 	else if(iequals(name, Option::telnetPort)) telnet.port = lexical_cast<uint>(value);
@@ -200,19 +193,11 @@ void Settings::Set(const std::string& name, const std::string& value)
 	}
 }
 
-void Settings::Start()
+void Settings::Load(const std::string& fname)
 {
-	using namespace boost;
+	std::ifstream f(fname.c_str());
 
-	const std::string configFile = general.appHome + "/sharelin.conf";
-	std::ifstream f(configFile.c_str());
-
-	if(!f.good())
-	{
-		System::LogBas() << configFile << " not found. Creating one with default settings." << std::endl;;
-		Save();
-		return;
-	}
+	if(!f.good()) throw std::runtime_error("File open error");
 
 	std::string line;
 	int lineNumber = 0;

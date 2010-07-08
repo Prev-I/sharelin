@@ -77,7 +77,7 @@ WebuiControl::WebuiControl(const ui::Command& command, std::string& result):
 
 std::string WebuiControl::Tpl(const std::string& fname) 
 {
-	return System::GetSettings()->general.appHome + "/webui/default/" + fname + ".tpl";
+	return System::Home() + "/webui/default/" + fname + ".tpl";
 }
 
 void WebuiControl::Page(const std::string& fname, std::string name)
@@ -239,10 +239,12 @@ void WebuiControl::Do()
 			{
 				if(command_.HasValue(ui::tags::del))
 					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::del))->Cancel();
-				if(command_.HasValue(ui::tags::stop))
+				else if(command_.HasValue(ui::tags::stop))
 					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::stop))->Pause();
-				if(command_.HasValue(ui::tags::resume))
+				else if(command_.HasValue(ui::tags::resume))
 					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::resume))->Resume();
+				else if(command_.HasValue(ui::tags::priority))
+					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::id))->Priority(command_.Get<unsigned>(ui::tags::priority));
 				System::GetDownloads()->Update();
 
 				Page("page", "downloads");

@@ -67,9 +67,8 @@ Downloader::Downloader(Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHo
 
 Downloader::~Downloader()
 {
+	assert(status_ == CLOSED);
 	--instanceCount_;
-	CancelTask();
-	pHost_->connections--;
 }
 
 void Downloader::Connect()
@@ -105,7 +104,6 @@ void Downloader::OnTimer()
 		}
 		else System::LogBas() << "Download connection stalled: " << pHost_->endpoint << std::endl;
 
-		Close();
 		DetachMe();
 		return;
 	}
@@ -144,6 +142,7 @@ void Downloader::OnConnected(const bs::error_code& err)
 
 void Downloader::DetachMe()
 {
+	Close();
 	if(status_ == ERROR) pHost_->failures++;
 	pHost_->tryAfter = System::Now() + 5 * 60;
 	download_.Detach(shared_from_this());
@@ -236,7 +235,10 @@ void Downloader::OnTransfer(const bs::error_code& err)
 
 void Downloader::Close()
 {
+	if(status_ == CLOSED) return;
 	status_ = CLOSED;
+	CancelTask();
+	pHost_->connections--;
 	file_.Close();
 	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_receive);
 	pSocket_->close();

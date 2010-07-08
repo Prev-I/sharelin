@@ -36,10 +36,43 @@ using boost::lexical_cast;
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
 
+inline int GetWeight(DownloadPtr p)
+{
+	enum {LOW = 0, AVERAGE = 500, HIGH = 1000};
+
+	int w = 0;
+	switch(p->Status())
+	{
+		case Download::HASH:
+		case Download::MOVE:
+		case Download::ERROR:
+			w = HIGH;
+			break;
+		case Download::TRANSFER:
+			w = AVERAGE + p->Priority();
+			break;
+		case Download::PAUSE:
+		case Download::STOP:
+			w = LOW;
+			break;
+	}
+
+	return w;
+}
+
 bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 {
+	return GetWeight(p1) > GetWeight(p2);
+	/*
 	const Download::StatusType s1 = p1->Status();
 	const Download::StatusType s2 = p2->Status();
+	
+	enum Weigth {HIGH, MIDDLE, LOW};
+	int w1
+	if(s1 == Download::HASH || s1 == Download::MOVE || s1 == Download::ERROR) return true;
+	if(s1 == Download::STOP || s1 == Download::PAUSE) return false;
+	if(s2 == Download::HASH || s2 == Download::MOVE || s2 == Download::ERROR) return false;
+	
 
 	if(s1 == s1 == Download::ERROR || s1 == Download::MOVE || s1 == Download::HASH)
 		return true;
@@ -51,6 +84,7 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 		return p1->Priority() > p2->Priority();
 
 	return false;
+	*/
 }
 
 DownloadManager::DownloadManager()
