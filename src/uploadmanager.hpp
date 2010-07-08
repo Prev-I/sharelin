@@ -36,6 +36,7 @@ public:
 	void Detach(Uploader::Ptr);
 	void Accept(const Gatekeeper*);
 	void Shutdown();
+	unsigned Count() const { return uploaders_.size(); }
 
 	template <typename T>
 	void Dump(T out)

@@ -41,6 +41,16 @@ void Manager::Start()
 	System::GetNetwork()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
 }
 
+unsigned Manager::CountUserSearches() const
+{
+	unsigned n = 0;
+
+	for(SearchersContainer::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+		if(i->second->GetID()) ++n;
+
+	return n;
+}
+
 void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	GUID guid;

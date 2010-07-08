@@ -91,7 +91,7 @@ void Gatekeeper::Handle()
 		Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
 
 		std::vector< DownloadPtr > v;
-		System::GetDownloads()->Dump(std::back_inserter(v));
+		System::GetDownloadMgr()->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
 			if(v[i]->HandleGIV(this, guid)) 
 				break;
@@ -101,7 +101,7 @@ void Gatekeeper::Handle()
 	{
 		if(message_.find("\r\n\r\n") == std::string::npos)
 			throw MessageIncomplete();
-		System::GetUploads()->Accept(this);
+		System::GetUploadMgr()->Accept(this);
 	}
 	else
 		throw std::runtime_error("Unhandled");

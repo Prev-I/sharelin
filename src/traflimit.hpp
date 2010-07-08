@@ -23,7 +23,7 @@ class TrafLimit
 {
 public:
 	typedef unsigned int uint;
-	TrafLimit(uint max = 0): max_(max), used_(0), timestamp_(0) {}
+	TrafLimit(uint max = 0): max_(max), used_(0), timestamp_(0), usage_(0) {}
 	void Max(uint max) { max_ = max; }
 	uint Max() const { return max_; }
 	uint Amount() const { return max_ - used_; }
@@ -33,6 +33,7 @@ public:
 		if(now != timestamp_)
 		{
 			timestamp_ = now;
+			usage_ = (usage_ + used_) / 2;
 			used_ = 0;
 		}
 	}
@@ -44,11 +45,16 @@ public:
 		return use;
 	}
 
+	unsigned Usage()
+	{
+		return usage_;
+	}
 
 protected:
 	uint max_;
 	uint used_;
 	uint timestamp_;
+	uint usage_;
 };
 
 #endif //TRAFLIMIT_HPP

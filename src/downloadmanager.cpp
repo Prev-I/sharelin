@@ -155,7 +155,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { System::GetShare()->Add(info); }
+	try { System::GetShareMgr()->Add(info); }
 	catch (share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);

@@ -44,6 +44,7 @@
 #include "downloadrequest.hpp"
 #include "uploader.hpp"
 #include "uploadmanager.hpp"
+#include "traflimit.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -109,7 +110,7 @@ void WebuiControl::CntCreateSearch()
 		while(s >> ext)
 			criteria.extensions.insert(ext);
 	}
-	System::GetSearch()->Create(criteria, Search::Manager::USER);
+	System::GetSearchMgr()->Create(criteria, Search::Manager::USER);
 }
 
 void WebuiControl::CntSearchResults()
@@ -117,7 +118,7 @@ void WebuiControl::CntSearchResults()
 	SearcherPtr pSearcher;
 	Content("results");
 	ID id = command_.Get<ID>(ui::tags::show);
-	pSearcher = System::GetSearch()->Get(id);
+	pSearcher = System::GetSearchMgr()->Get(id);
 
 	typedef std::vector<Search::Result> ResultsContainer;
 	ResultsContainer results;
@@ -187,13 +188,13 @@ void WebuiControl::Do()
 			else if(command_.HasValue(ui::tags::show))
 				CntSearchResults();
 			else if(command_.HasValue(ui::tags::stop))
-				System::GetSearch()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
+				System::GetSearchMgr()->Get(command_.Get<ID>(ui::tags::stop))->SetRate(0); 
 			else if(command_.HasValue(ui::tags::resume))
-				System::GetSearch()->Get(command_.Get<ID>(ui::tags::resume))->SetRate(Search::Manager::BaseRate()); 
+				System::GetSearchMgr()->Get(command_.Get<ID>(ui::tags::resume))->SetRate(Search::Manager::BaseRate()); 
 			else if(command_.HasValue(ui::tags::del))
 			{
-				SearcherPtr p = System::GetSearch()->Get(command_.Get<ID>(ui::tags::del));
-				System::GetSearch()->Detach(p);
+				SearcherPtr p = System::GetSearchMgr()->Get(command_.Get<ID>(ui::tags::del));
+				System::GetSearchMgr()->Detach(p);
 			}
 
 			CntShowSearches();
@@ -238,14 +239,14 @@ void WebuiControl::Do()
 			else 
 			{
 				if(command_.HasValue(ui::tags::del))
-					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::del))->Cancel();
+					System::GetDownloadMgr()->Get(command_.Get<ID>(ui::tags::del))->Cancel();
 				else if(command_.HasValue(ui::tags::stop))
-					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::stop))->Pause();
+					System::GetDownloadMgr()->Get(command_.Get<ID>(ui::tags::stop))->Pause();
 				else if(command_.HasValue(ui::tags::resume))
-					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::resume))->Resume();
+					System::GetDownloadMgr()->Get(command_.Get<ID>(ui::tags::resume))->Resume();
 				else if(command_.HasValue(ui::tags::priority))
-					System::GetDownloads()->Get(command_.Get<ID>(ui::tags::id))->Priority(command_.Get<unsigned>(ui::tags::priority));
-				System::GetDownloads()->Update();
+					System::GetDownloadMgr()->Get(command_.Get<ID>(ui::tags::id))->Priority(command_.Get<unsigned>(ui::tags::priority));
+				System::GetDownloadMgr()->Update();
 
 				Page("page", "downloads");
 				CntShowAllDownloads();
@@ -289,7 +290,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	if(req.sha1.Empty() && req.ed2k.Empty() && req.ttr.Empty() && req.md5.Empty()) throw std::runtime_error("Link has no hash");
 
 	DownloadPtr pDownload;
-	try { pDownload = System::GetDownloads()->Create(req); }
+	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -318,7 +319,7 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	req.ed2k.FromString(part);
 
 	DownloadPtr pDownload;
-	try { pDownload = System::GetDownloads()->Create(req); }
+	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -378,7 +379,7 @@ void WebuiControl::CntShowAllUploads()
 {
 	Content("uploads");
 	std::vector<Uploader::Ptr> ptrs;
-	System::GetUploads()->Dump(std::back_inserter(ptrs));
+	System::GetUploadMgr()->Dump(std::back_inserter(ptrs));
 	Put("total_uploads", ptrs.size());
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
@@ -409,7 +410,7 @@ void WebuiControl::CntShowAllUploads()
 void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
-	DownloadPtr pdl = System::GetDownloads()->Get(command_.Get<ID>(ui::tags::info));
+	DownloadPtr pdl = System::GetDownloadMgr()->Get(command_.Get<ID>(ui::tags::info));
 	share::FileInfo inf = pdl->GetFileInfo().Info();
 	
 	Put("id", inf.partial);
@@ -470,7 +471,7 @@ void WebuiControl::CntShowAllDownloads()
 	ui::Template tplDlrs(Tpl("downloaders"));
 
 	std::vector<DownloadPtr> dls;
-	System::GetDownloads()->Dump(std::back_inserter(dls));
+	System::GetDownloadMgr()->Dump(std::back_inserter(dls));
 
 	Put("expanded_download", System::GetSettings()->webui.expandDownloads ? "yes" : "no");
 
@@ -551,7 +552,7 @@ void WebuiControl::CntCreateDownload()
 	ID id;
 	try
 	{
-		p = System::GetSearch()->Get(command_.Get<ID>(ui::tags::srch));
+		p = System::GetSearchMgr()->Get(command_.Get<ID>(ui::tags::srch));
 		id = command_.Get<ID>(ui::tags::id);
 	}
 	catch(Search::Manager::Error&)
@@ -577,7 +578,7 @@ void WebuiControl::CntCreateDownload()
 	req.name = r.hit.dn;
 
 	DownloadPtr pDownload;
-	try { pDownload = System::GetDownloads()->Create(req); }
+	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("text", "Can't create download. Reason: " + std::string(err.what()));
@@ -609,11 +610,11 @@ void WebuiControl::CntHome()
 	Content("home");
 
 	Put("full_name", Ident::fullname);
-	Put("total_downloads", "Not implemented");
-	Put("total_uploads", "Not implemented");
-	Put("total_searches", "Not implemented");
-	Put("hr_avr_bw_in", "Not implemented");
-	Put("hr_avr_bw_out", "Not implemented");
+	Put("total_downloads", System::GetDownloadMgr()->Count());
+	Put("total_uploads", System::GetUploadMgr()->Count());
+	Put("total_searches", System::GetSearchMgr()->CountUserSearches());
+	Put("hr_avr_bw_in", ui::HumanReadable(System::GetTraffIn()->Usage()));
+	Put("hr_avr_bw_out", ui::HumanReadable(System::GetTraffOut()->Usage()));
 
 	typedef boost::shared_ptr<G2Node> G2NodePtr;
 	typedef std::vector < G2NodePtr > NodesType;
@@ -640,8 +641,8 @@ void WebuiControl::CntShowSearches()
 
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
-	System::GetSearch()->DumpSearchers(std::back_inserter(searchers));
-	Put("total_searches", searchers.size());
+	System::GetSearchMgr()->DumpSearchers(std::back_inserter(searchers));
+	Put("total_searches", System::GetSearchMgr()->CountUserSearches());
 
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
 	{

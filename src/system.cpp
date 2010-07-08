@@ -193,15 +193,15 @@ namespace System
 	ba::io_service& GetIo() { return pSystem->io; }
 	Settings* GetSettings() { return pSystem->pSettings.get(); }
 	G2Net* GetNetwork() { return pSystem->pNet.get(); }
-	DownloadManager* GetDownloads() { return pSystem->pDownloadManager.get(); }
+	DownloadManager* GetDownloadMgr() { return pSystem->pDownloadManager.get(); }
 	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
 	async_task::Server* GetTaskServer() { return pSystem->pTaskServer.get(); }
 	TrafLimit* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
 	TrafLimit* GetTraffOut() { return pSystem->pUploadTraf.get(); }
-	share::Manager* GetShare() { return pSystem->pShareManager.get(); }
-	FileManager* GetFileManager() { return pSystem->pFileManager.get(); }
-	Search::Manager* GetSearch() { return pSystem->pSearchMgr.get(); }
-	UploadManager* GetUploads() { return pSystem->pUploadManager.get(); }
+	share::Manager* GetShareMgr() { return pSystem->pShareManager.get(); }
+	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
+	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
+	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
 
 	Logger& Log() { return pSystem->logger; }

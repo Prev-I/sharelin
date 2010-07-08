@@ -81,15 +81,15 @@ namespace System
 	ba::io_service& GetIo();
 	Settings* GetSettings();
 	G2Net* GetNetwork();
-	DownloadManager* GetDownloads();
-	UploadManager* GetUploads();
-	Search::Manager* GetSearch();
-	share::Manager* GetShare();
+	DownloadManager* GetDownloadMgr();
+	UploadManager* GetUploadMgr();
+	Search::Manager* GetSearchMgr();
+	share::Manager* GetShareMgr();
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
 	TrafLimit* GetTraffIn();
 	TrafLimit* GetTraffOut();
-	FileManager* GetFileManager();
+	FileManager* GetFileMgr();
 	WebUIServer* GetWebUi();
 
 	void Shutdown();

@@ -67,6 +67,7 @@ public:
 	void OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
+	unsigned CountUserSearches() const;
 
 private:
 	typedef std::map<ip::Address, G2::HubWithKey> QueryHubsContainer;

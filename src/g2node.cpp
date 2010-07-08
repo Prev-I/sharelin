@@ -392,7 +392,7 @@ void G2Node::UpdateLNI()
 
 void G2Node::ResetQHT()
 {
-	const share::QueryHashTable& qht = System::GetShare()->Qht();
+	const share::QueryHashTable& qht = System::GetShareMgr()->Qht();
 
 	g2::Packet pk;
 	g2::Writer w(pk);
@@ -407,7 +407,7 @@ void G2Node::ResetQHT()
 
 void G2Node::SendQHT()
 {
-	const share::QueryHashTable& qht = System::GetShare()->Qht();
+	const share::QueryHashTable& qht = System::GetShareMgr()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
@@ -460,7 +460,7 @@ void G2Node::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
-	if(qhtTime_ == System::GetShare()->QhtTime()) return;
+	if(qhtTime_ == System::GetShareMgr()->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	ResetQHT();

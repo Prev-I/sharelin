@@ -115,7 +115,7 @@ void UploaderImp::TranslateRequest()
 	std::string last = urn_;
 	urn_ = line.substr(line.find('?') + 1);
 
-	fileInfo_ = System::GetShare()->GetByUrn( urn_ ); 
+	fileInfo_ = System::GetShareMgr()->GetByUrn( urn_ ); 
 
 	if(last != urn_)
 	{
@@ -165,7 +165,7 @@ void UploaderImp::HandleRequest()
 			TranslateRequest(); 
 			if( fileInfo_.Partial() ) 
 				throw BadRequest( "Partial uploads not implemented" );
-			file_ = System::GetFileManager()->Open( fileInfo_.Path(), fio::read );
+			file_ = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
 		}
 		catch( BadRequest& e )
 		{
@@ -355,7 +355,7 @@ void UploaderImp::OnTimer( std::time_t now )
 void UploaderImp::DetachMe()
 {
 	Ptr me = shared_from_this();
-	System::GetUploads()->Detach( me );
+	System::GetUploadMgr()->Detach( me );
 }
 
 void UploaderImp::Close()

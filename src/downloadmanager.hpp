@@ -36,6 +36,7 @@ public:
 	void Update();
 	void OnTimer();
 	void Detach(DownloadPtr);
+	unsigned Count() const { return downloads_.size(); }
 
 	DownloadPtr Get(ID);
 
