@@ -23,7 +23,7 @@
 #include <boost/shared_ptr.hpp>
 #include <set>
 #include <boost/scoped_ptr.hpp>
-#include "ui/uiprefs.hpp"
+#include "ui/prefs.hpp"
 
 class WebUIClient;
 
