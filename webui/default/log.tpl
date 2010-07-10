@@ -4,19 +4,19 @@
 </div>
 <br>
 <table align = center border=0 cellpadding=1 cellspacing=0 >
-#fancy dark	
+#fancycolor #fafafa #dfdfdf	
 #foreach
 	<tr bgcolor = "$FANCY"> <td>
 
-		#if $level = 1	
+		#if $level = 0	
 			<font color = #000000">
 		#endif
 
-		#if $level = 2	
+		#if $level = 1	
 			<font color = #FF6600">
 		#endif
 
-		#if $level = 3	
+		#if $level = 2	
 			<font color = #0000FF">
 		#endif
 		

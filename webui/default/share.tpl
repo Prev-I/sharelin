@@ -1,6 +1,6 @@
 
 <h2 align = center>Local share ($total_files  files)</h2>
-#fancy dark
+#fancycolor #fafafa #dfdfdf
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 	<tr>
 		<td></td>
@@ -14,7 +14,7 @@
 	</tr>
 #foreach
 	<tr bgcolor = $FANCY>
-		<td valign = middle><img src="/webui/default/img/ext-$type.png"></td>
+		<td valign = middle><img src="/img/ext-$type.png"></td>
 		<td align = left valign = middle>$name
 		<br>
 	<div style="margin-left:15; font-size:11px;">

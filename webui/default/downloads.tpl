@@ -147,7 +147,7 @@
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach
 	<tr bgcolor = $FANCY>
-		<td valign = middle> <img src="img/ext-$recently_type.png"></td>
+		<td valign = middle> <img src="/img/ext-$recently_type.png"></td>
 		<td align = left valign = middle>
 			<a href = "/incoming/$recently_name">$recently_name</a>
 			<br>

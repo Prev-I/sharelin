@@ -1,6 +1,6 @@
 <table border=0 cellpadding=0 cellspacing=0 ><tr><td width = 20></td><td>
 <table border=0 cellpadding=0 cellspacing=0 >
-#fancy light
+#fancycolor #fafafa #dfdfdf
 #foreach
 	<tr bgcolor=$FANCY>
 		<td align = left> $address

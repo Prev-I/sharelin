@@ -52,7 +52,6 @@
 		</td>
 	</tr>
 </table>
-<div align = center> <input type="checkbox" name="endless"> Endless search (<i>Only for searching of something rare. See readme.</i>)</div>
 <br>
 <DIV align = center> <INPUT type="submit" class = "button" value="Search"></DIV>
 </FORM>

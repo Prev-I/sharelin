@@ -12,11 +12,11 @@
 		<td align = right><b>Sent</b></td>
 	</tr>
 	
-	#fancy dark
+	#fancycolor #fafafa #dfdfdf 
 	
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/default/img/ext-$a_type.png"></td>
+			<td><img src="img/ext-$a_type.png"></td>
 			<td align = left>
 				$a_name<br>
 				&nbsp;&nbsp;&nbsp;
@@ -35,11 +35,11 @@
 	<h3 align = center>Queued</h3>
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 
-	#fancy dark
+	#fancycolor #fafafa #dfdfdf
 
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/default/img/ext-$q_type.png"></td>
+			<td><img src="img/ext-$q_type.png"></td>
 			<td align = left>
 				$q_name<br>
 				&nbsp;&nbsp;&nbsp;
@@ -63,11 +63,11 @@
 		<td align = right><b>Uploaded</b></td>
 	</tr>
 
-	#fancy dark
+	#fancycolor #fafafa #dfdfdf
 
 	#foreach
 		<tr bgcolor = "$FANCY">
-			<td><img src="/webui/default/img/ext-$h_type.png"></td>
+			<td><img src="img/ext-$h_type.png"></td>
 			<td align = left>
 				$h_name<br>
 				&nbsp;&nbsp;&nbsp;

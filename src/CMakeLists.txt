@@ -1,17 +1,4 @@
-add_subdirectory (common)
-add_subdirectory (g2packet)
-add_subdirectory (ui)
-add_subdirectory (xml)
-
-
-link_directories (common)
-link_directories (g2packet)
 link_directories ( ${Boost_LIBRARY_DIRS} )
-link_directories (ui)
-link_directories (conv)
-link_directories (xml)
-
-
 
 set (SHARELIN_SRC
 		system
@@ -68,18 +55,65 @@ set (SHARELIN_SRC
 		webuicontrol
     )
 
+set(COMMON_SRC
+		common/range
+		common/filerange
+		common/buffer
+		common/types
+		common/staticname
+		common/io
+		common/debug
+		common/ip
+		common/guid
+		common/env
+		common/zlib
+		common/period
+		common/url
+		common/increment
+		common/idgen
+		common/foreach
+		common/fio
+		common/filemapptr
+		common/tigertree
+		common/hash/ed2khash
+		common/hash/hash
+		common/hash/sha1
+		common/hash/ttr
+		common/hash/md5
+		common/hash/sboxes
+		common/hash/tiger
+		common/conv/hex
+		common/conv/conv
+		common/conv/base32
+		common/conv/common
+		common/g2nodeinfo
+)
 
-add_executable (sharelin ${SHARELIN_SRC})
+set (G2PACKET_SRC
+		g2packet/util
+		g2packet/packet
+		g2packet/packettype
+		g2packet/reader
+		g2packet/writer
+		g2packet/header
+    )
+
+set (UI_SRC
+		ui/command
+		ui/tag
+		ui/template
+		ui/fancycolor
+		ui/sortprefs
+    )
+
+
+add_executable (sharelin ${SHARELIN_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC})
+
 target_link_libraries ( sharelin 
-		ui 
-		common 
-		g2packet 
-		xml 
 		${Boost_THREAD_LIBRARY} 
 		${Boost_IOSTREAMS_LIBRARY} 
 		${Boost_FILESYSTEM_LIBRARY} 
 		${Boost_SYSTEM_LIBRARY} 
 		${ZLIB_LIBRARIES}
 		)
-
 

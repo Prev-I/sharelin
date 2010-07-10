@@ -1,5 +1,5 @@
 <h2 align = center>Settings</h2>
-<FORM name="settings" action="/settings" method="POST" target = "status" class="tinyform">
+<FORM name="settings" action="settings" method="POST" target = "status" class="tinyform">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 
 
