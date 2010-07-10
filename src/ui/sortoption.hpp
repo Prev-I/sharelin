@@ -20,10 +20,11 @@
 #define UI_SORTOPTION_HPP
 
 #include "types.hpp"
+#include "tag.hpp"
 
 namespace Ui {
 
-typedef uint64 SortID;
+typedef Tags::Type SortID;
 
 class SortOption
 {

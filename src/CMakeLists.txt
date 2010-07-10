@@ -24,6 +24,7 @@ set (SHARELIN_SRC
 		dlbuffer
 		g2misc
 		hubcache
+		uicomparers
 		downloadrequest
 		logger
 		settings

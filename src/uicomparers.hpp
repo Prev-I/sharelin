@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,30 +19,16 @@
 #ifndef UI_COMPARERS_HPP
 #define UI_COMPARERS_HPP
 
-#include "ui/sortprefs.hpp"
+#include "ui/sortoption.hpp"
+#include "downloadptr.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-struct DownloadsCompare
+struct Downloads
 {
-	DownloadsCompare(SortOption opt): opt_(opt) {}
-	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2)
-	{
-		bool result = true;
-
-		switch(opt_.SortBy())
-		{
-			case Tags::name: 
-				result = p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
-				break;
-			case Tags::size:
-				result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
-				break;
-		}
-				
-		return true;
-	}
+	Downloads(SortOption opt): opt_(opt) {}
+	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2);
 	SortOption opt_;
 };
 
