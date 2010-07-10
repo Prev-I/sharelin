@@ -20,7 +20,6 @@
 #include "sharecache.hpp"
 #include <set>
 #include "queryhashtable.hpp"
-#include "xml/tinyxml.h"
 #include <algorithm>
 #include <iostream>
 #include "settings.hpp"
