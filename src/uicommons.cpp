@@ -21,6 +21,7 @@
 #include "hashes.hpp"
 #include <boost/lexical_cast.hpp>
 #include <cctype>
+#include "download.hpp"
 
 using boost::lexical_cast;
 
@@ -104,6 +105,11 @@ std::string AdaptString(std::string s)
  		}
  	}
  	return s;
+}
+
+uint DownloadProgress(DownloadPtr p)
+{
+	return Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes());
 }
 
 uint Progress(uint64 n, uint64 total)

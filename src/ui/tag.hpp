@@ -58,7 +58,7 @@ namespace Ui
 		const Type adl = StaticName::Encoder<'a', 'd', 'l'>::result;
 		const Type name = StaticName::Encoder<'n', 'a', 'm', 'e'>::result;
 		const Type done = StaticName::Encoder<'d', 'o', 'n', 'e'>::result;
-		const Type rage = StaticName::Encoder<'r', 'a', 't', 'e'>::result;
+		const Type rate = StaticName::Encoder<'r', 'a', 't', 'e'>::result;
 
 	}
 }

@@ -25,9 +25,9 @@
 namespace Ui {
 namespace Comparers {
 
-struct Downloads
+struct Download
 {
-	Downloads(SortOption opt): opt_(opt) {}
+	Download(SortOption opt): opt_(opt) {}
 	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2);
 	SortOption opt_;
 };

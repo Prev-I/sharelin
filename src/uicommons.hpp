@@ -32,7 +32,6 @@
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
 #include "searchdefs.hpp"
-#include "download.hpp"
 #include "downloadptr.hpp"
 
 namespace Ui {
@@ -70,6 +69,7 @@ std::string HumanReadable(int64 x);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);
+uint DownloadProgress(DownloadPtr);
 uint64 GetSizeValue(const std::string& s);
 std::string RankedNumber(uint64 x, const std::string& separator);
 

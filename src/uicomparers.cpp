@@ -18,11 +18,12 @@
 
 #include "uicomparers.hpp"
 #include "download.hpp"
+#include "uicommons.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-bool Downloads::operator()(const DownloadPtr& p1, const DownloadPtr& p2)
+bool Download::operator()(const DownloadPtr& p1, const DownloadPtr& p2)
 {
 	bool result = true;
 
@@ -34,10 +35,21 @@ bool Downloads::operator()(const DownloadPtr& p1, const DownloadPtr& p2)
 		case Tags::size:
 			result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
 			break;
-
+		case Tags::done:
+			result = DownloadProgress(p1) < DownloadProgress(p2);
+			break;
+		case Tags::rate:
+			result = p1->AvrRate() < p2->AvrRate();
+			break;
+		case Tags::sources:
+			result = p1->CountDownloaders() < p2->CountDownloaders();
+			break;
+		case Tags::priority:
+			result = p1->Priority() < p2->Priority();
+			break;
 	}
-			
-	return true;
+
+	return opt_.Forward() ? result : !result;
 }
 
 } //namespace Comparers
