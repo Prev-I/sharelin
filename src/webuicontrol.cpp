@@ -118,7 +118,7 @@ void WebuiControl::CntCreateSearch()
 	if(command_.HasValue(Ui::Tags::max))
 		criteria.max = Ui::GetSizeValue(command_.Get(Ui::Tags::max));
 	if(command_.HasValue(Ui::Tags::media))
-		criteria.mediaType = Media::FromString(command_.Get(Ui::Tags::media));
+		criteria.mediaType = StaticName::FromString(command_.Get(Ui::Tags::media));
 	if(command_.HasValue(Ui::Tags::ext))
 	{
 		std::stringstream s(command_.Get(Ui::Tags::ext));

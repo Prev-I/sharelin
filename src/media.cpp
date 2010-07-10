@@ -20,22 +20,35 @@
 #include <boost/algorithm/string.hpp>
 #include <cstring>
 #include <string>
+#include <stdexcept>
 
-const char* Media::Exts(Media::Type t)
+namespace Media {
+
+const char* Exts(Type t)
 {
 	switch(t)
 	{
-		case video: return extVideo; break;
-		case sound: return extSound; break;
+		case video: return extVideo;
+		case sound: return extSound;
 	}
-	return 0;
+
+	throw std::runtime_error("Unknown media type: " + StaticName::ToString(t));
 }
 
-bool Media::Match(Media::Type t, const std::string& ext)
+bool Match(Type t, const std::string& ext)
 {
 	const std::string lowerExt = boost::to_lower_copy(ext);
 	const char* extList = Exts(t);
-	return extList != 0 && std::strstr(extList, lowerExt.c_str()) != NULL;
+	return std::strstr(extList, lowerExt.c_str()) != NULL;
 }
 
+Type Resolve(const std::string& ext)
+{
+	if(Match(video, ext)) return video;
+	if(Match(sound, ext)) return sound;
+
+	return unknown;
+}
+
+} //namespace Media
 

@@ -24,14 +24,19 @@
 
 namespace Media
 {
-	using namespace StaticName;
 	typedef uint64 Type;
-	const Type video = Encoder <'v', 'i', 'd', 'e', 'o'>::result;
-	const Type sound = Encoder <'s', 'o', 'u', 'n', 'd'>::result;
+
+	const Type video = StaticName::Encoder <'v', 'i', 'd', 'e', 'o'>::result;
+	const Type sound = StaticName::Encoder <'s', 'o', 'u', 'n', 'd'>::result;
+	const Type unknown = StaticName::Encoder <'u', 'n', 'k', 'n', 'o', 'w', 'n'>::result;
+
 	const char extVideo[] = "avi mp4 mpg";
 	const char extSound[] = "wav mp3 ogg";
+
 	const char* Exts(Type t);
+
 	bool Match(Type t, const std::string& ext);
+	Type Resolve(const std::string&);
 }
 
 #endif //MEDIA_HPP
