@@ -49,7 +49,7 @@
 #include "filesystem.hpp"
 #include <fstream>
 #include "sharemanager.hpp"
-#include "uiprefs.hpp"
+#include "ui/uiprefs.hpp"
 #include "webuiserver.hpp"
 
 using boost::lexical_cast;

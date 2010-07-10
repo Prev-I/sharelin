@@ -19,7 +19,7 @@
 #ifndef UI_PREFS_HPP
 #define UI_PREFS_HPP
 
-#include "ui/sortprefs.hpp"
+#include "sortprefs.hpp"
 
 namespace Ui {
 
