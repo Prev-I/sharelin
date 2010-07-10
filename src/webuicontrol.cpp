@@ -68,10 +68,10 @@ WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
 {
 	try 
 	{ 
-		if(command_.HasValue(Ui::Tags::sort) && command_.HasValue(Ui::Tags::sortby))
+		if(command_.Has(Ui::Tags::sort) && command_.Has(Ui::Tags::sortby))
 		{
-			const uint64 id = StaticName::FromString(command_.Get(Ui::Tags::sort));
-			const uint64 sortby = StaticName::FromString(command_.Get(Ui::Tags::sortby));
+			const uint64 id = StaticName::FromString(command_.Get<std::string>(Ui::Tags::sort));
+			const uint64 sortby = StaticName::FromString(command_.Get<std::string>(Ui::Tags::sortby));
 			GetPrefs().sorting.Update(id, sortby);
 		}
 
@@ -112,19 +112,19 @@ void WebuiControl::CntCreateSearch()
 {
 	Search::Criteria criteria;
 
-	criteria.dn = command_.Get(Ui::Tags::dn);
-	if(command_.HasValue(Ui::Tags::min))
-		criteria.min = Ui::GetSizeValue(command_.Get(Ui::Tags::min));
-	if(command_.HasValue(Ui::Tags::max))
-		criteria.max = Ui::GetSizeValue(command_.Get(Ui::Tags::max));
-	if(command_.HasValue(Ui::Tags::media))
+	criteria.dn = command_.Get<std::string>(Ui::Tags::dn);
+	if(command_.Has(Ui::Tags::min))
+		criteria.min = Ui::GetSizeValue(command_.Get<std::string>(Ui::Tags::min));
+	if(command_.Has(Ui::Tags::max))
+		criteria.max = Ui::GetSizeValue(command_.Get<std::string>(Ui::Tags::max));
+	if(command_.Has(Ui::Tags::media))
 	{
-		if(command_.Get(Ui::Tags::media) != "any")
-			criteria.media = StaticName::FromString(command_.Get(Ui::Tags::media));
+		if(command_.Get<std::string>(Ui::Tags::media) != "any")
+			criteria.media = StaticName::FromString(command_.Get<std::string>(Ui::Tags::media));
 	}
-	if(command_.HasValue(Ui::Tags::ext))
+	if(command_.Has(Ui::Tags::ext))
 	{
-		std::stringstream s(command_.Get(Ui::Tags::ext));
+		std::stringstream s(command_.Get<std::string>(Ui::Tags::ext));
 		std::string ext;
 		while(s >> ext)
 			criteria.extensions.insert(boost::to_lower_copy(ext));
@@ -202,15 +202,15 @@ void WebuiControl::Do()
 		case Ui::Tags::srch: 
 		{	
 			Page("page", "search");
-			if(command_.HasValue(Ui::Tags::dn)) 
+			if(command_.Has(Ui::Tags::dn)) 
 				CntCreateSearch();
-			else if(command_.HasValue(Ui::Tags::show))
+			else if(command_.Has(Ui::Tags::show))
 				CntSearchResults();
-			else if(command_.HasValue(Ui::Tags::stop))
+			else if(command_.Has(Ui::Tags::stop))
 				System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::stop))->SetRate(0); 
-			else if(command_.HasValue(Ui::Tags::resume))
+			else if(command_.Has(Ui::Tags::resume))
 				System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::resume))->SetRate(Search::Manager::BaseRate()); 
-			else if(command_.HasValue(Ui::Tags::del))
+			else if(command_.Has(Ui::Tags::del))
 			{
 				SearcherPtr p = System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::del));
 				System::GetSearchMgr()->Detach(p);
@@ -222,8 +222,17 @@ void WebuiControl::Do()
 		}
 		case Ui::Tags::settings:
 		{
-			Page("page");
-			CntShowSettings();
+			if(command_.HasValues())
+			{	
+				Page("status");
+				CntMergeSettings();
+				System::UpdateSettings();
+			}
+			else
+			{
+				Page("page");
+				CntShowSettings();
+			}
 			break;
 		}
 		case Ui::Tags::upl:
@@ -234,41 +243,41 @@ void WebuiControl::Do()
 		}
 		case Ui::Tags::dl:
 		{
-			if(command_.HasValue(Ui::Tags::expand))
+			if(command_.Has(Ui::Tags::expand))
 			{
-				GetPrefs().expandDownloads = command_.Get(Ui::Tags::expand) == "yes";
+				GetPrefs().expandDownloads = command_.Get<std::string>(Ui::Tags::expand) == "yes";
 			}
 
-			if(command_.HasValue(Ui::Tags::selected))
+			if(command_.Has(Ui::Tags::selected))
 			{
 				CntSelectedDownloads();
 			}
 
-			if(command_.HasValue(Ui::Tags::link))
+			if(command_.Has(Ui::Tags::link))
 			{
 				Page("status");
 				CntCreateDownloadFromLink();
 			}
 
-			if(command_.HasValue(Ui::Tags::srch) && command_.HasValue(Ui::Tags::id))
+			if(command_.Has(Ui::Tags::srch) && command_.Has(Ui::Tags::id))
 			{
 				Page("status");
 				CntCreateDownload();
 			}
-			else if(command_.HasValue(Ui::Tags::info))
+			else if(command_.Has(Ui::Tags::info))
 			{
 				Page("page");
 				CntShowDownload();
 			}
 			else 
 			{
-				if(command_.HasValue(Ui::Tags::del))
+				if(command_.Has(Ui::Tags::del))
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::del))->Cancel();
-				else if(command_.HasValue(Ui::Tags::stop))
+				else if(command_.Has(Ui::Tags::stop))
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::stop))->Pause();
-				else if(command_.HasValue(Ui::Tags::resume))
+				else if(command_.Has(Ui::Tags::resume))
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::resume))->Resume();
-				else if(command_.HasValue(Ui::Tags::priority))
+				else if(command_.Has(Ui::Tags::priority))
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::id))->Priority(command_.Get<unsigned>(Ui::Tags::priority));
 				System::GetDownloadMgr()->Update();
 
@@ -280,9 +289,9 @@ void WebuiControl::Do()
 		case Ui::Tags::incoming:
 		{
 			Page("page");
-			if(command_.HasValue(Ui::Tags::del))
+			if(command_.Has(Ui::Tags::del))
 			{
-				const std::string name = url::Decode(command_.Get(Ui::Tags::del));
+				const std::string name = url::Decode(command_.Get<std::string>(Ui::Tags::del));
 
 				if(name.find("/") != std::string::npos) 
 					throw std::runtime_error("Not a file name");
@@ -310,12 +319,27 @@ void WebuiControl::Do()
 	}
 }
 
+void WebuiControl::CntMergeSettings()
+{
+	Content("status");
+	for(Ui::Command::Iterator i = command_.Begin(); i != command_.End(); ++i)
+	{
+		try{ System::GetSettings()->Set(i->first, i->second); }
+		catch(std::exception& e)
+		{
+			System::LogBas() << "Option error: " << e.what() << std::endl;
+		}
+	}
+
+	Put("content", "Settings applied");
+}
+
 void WebuiControl::CntSelectedDownloads()
 {
 	enum SCom {UNKNOWN, REMOVE, PAUSE, RESUME, PLOW, PBELOW, PNORMAL, PABOVE, PHIGH} scom;
 	scom = UNKNOWN;
 	
-	const std::string selstr = command_.Get(Ui::Tags::selected);
+	const std::string selstr = command_.Get<std::string>(Ui::Tags::selected);
 
 	if(selstr == "remove") scom = REMOVE;
 	else if(selstr == "pause") scom = PAUSE;
@@ -334,7 +358,7 @@ void WebuiControl::CntSelectedDownloads()
 	foreach(DownloadPtr p, downloads)
 	{
 		const std::string item = "sel" + lexical_cast<std::string>(p->GetId());
-		if(!command_.HasValue(StaticName::FromString(item))) continue;
+		if(!command_.Has(StaticName::FromString(item))) continue;
 
 		switch (scom)
 		{
@@ -431,7 +455,7 @@ void WebuiControl::CntShowIncoming()
 
 void WebuiControl::CntCreateDownloadFromLink()
 {
-	const std::string link = url::Decode(command_.Get(Ui::Tags::link));
+	const std::string link = url::Decode(command_.Get<std::string>(Ui::Tags::link));
 	if(starts_with(link, "ed2k://")) CntCreateDownloadFromEd2k(link);
 	else if(starts_with(link, "magnet:?")) CntCreateDownloadFromMagnet(link);
 	else content_.PutLine("link is not supported");

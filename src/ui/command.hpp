@@ -24,48 +24,55 @@
 #include <sstream>
 #include <map>
 #include "tag.hpp"
+#include <boost/lexical_cast.hpp>
 
 namespace Ui {
 
 class Command
 {
-	private:
-	typedef std::map <Tags::Type, std::string> ParamsContainer;
-	ParamsContainer parameters_;
-	Tags::Type command_;
 
-	public:
-	class Error: public std::runtime_error
+public:
+	typedef std::map <std::string, std::string> Container;
+	typedef Container::const_iterator Iterator;
+
+	class NotFound: public std::runtime_error
 	{
 		public:
-		Error(const std::string& s): std::runtime_error("Command error: " + s) {}
-		Error(Tags::Type tag): std::runtime_error(StaticName::ToString(tag)) {}
+		NotFound(const std::string& s): std::runtime_error("Command error. Value not found: " + s) {}
 	};
 
 	void FromString(const std::string& s, char sep = ' ');	
 	void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
-	bool HasTag(Tags::Type tag) const;
-	bool HasValue(Tags::Type tag) const;
+
+	bool Has(const std::string&) const;
+	bool Has(Tags::Type) const;
+	bool IsFlag(const std::string&) const;
+	bool IsFlag(Tags::Type ) const;
+	bool HasValues() const { return !container_.empty(); }
 
 	Tags::Type Cmd() const { return command_; } 
-	std::string Get(Tags::Type tag) const;
+
+	template <class T>
+	T Get(const std::string& key) const
+	{
+		return boost::lexical_cast<T>(Select(key)->second);
+	}
 
 	template <class T>
 	T Get(Tags::Type tag) const
 	{
-		ParamsContainer::const_iterator i = parameters_.find(tag);
-
-		if(i == parameters_.end()) 
-			throw Error(tag);
-
-		std::stringstream s(i->second);
-
-		T result;
-		if(!(s >> result)) 
-			throw Error(tag);
-
-		return result;
+		return Get<T>(StaticName::ToString(tag));
 	}
+
+
+	Iterator Begin() const { return container_.begin(); }
+	Iterator End() const { return container_.end(); }
+	Iterator Find(const std::string& key) const { return container_.find(key); }
+	Iterator Select(const std::string&) const;
+
+private:
+	Container container_;
+	Tags::Type command_;
 };
 
 } //namespace ui

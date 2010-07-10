@@ -71,10 +71,13 @@ void SystemImpl::VerboseLevel(unsigned int n)
 	logger.VerboseLevel(n);
 }
 
+void SystemImpl::UpdateSettings()
+{
+	pSettings->Save(confFile);
+}
+
 void SystemImpl::LoadSettings()
 {
-	const std::string confFile = home + "/sharelin.conf";
-
 	System::LogBas() << "Loading settings" << std::endl;
 	pSettings->Init(home);
 	if(FileSystem::Exists(confFile))
@@ -112,6 +115,7 @@ int SystemImpl::Run()
 	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
 	logFile = home + "/sharelin.log";
+	confFile = home + "/sharelin.conf";
 
 	FileSystem::PrepareFolder(home);
 
@@ -165,6 +169,9 @@ void SystemImpl::Stop()
 	System::LogBas() << "Stopping io" << std::endl;
 	io.stop();
 
+	System::LogBas() << "Saving settings" << std::endl;
+	pSettings->Save(confFile);
+
 	System::LogBas() << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
 
@@ -215,6 +222,7 @@ namespace System
 	std::string Home() { return pSystem->home; }
 	void Shutdown() { return pSystem->Shutdown(); }
 	std::string LogFileName() { return pSystem->logFile; }
+	void UpdateSettings() { pSystem->UpdateSettings(); }
 
 	GUID Guid() { return pSystem->guid; }
 	std::time_t Now() { return pSystem->now; }

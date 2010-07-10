@@ -48,6 +48,7 @@ public:
 	void Shutdown();
 	void OnTimer(std::time_t);
 	void VerboseLevel(unsigned int);
+	void UpdateSettings();
 	~SystemImpl();
 
 	ba::io_service& io;
@@ -73,6 +74,7 @@ public:
 	GUID guid;
 	std::string home;
 	std::string logFile;
+	std::string confFile;
 
 private:
 	void Stop();
@@ -98,6 +100,7 @@ namespace System
 	History::Keeper* GetHistory();
 
 	void Shutdown();
+	void UpdateSettings();
 	std::time_t Now();
 	std::time_t Since(std::time_t);
 	GUID Guid();

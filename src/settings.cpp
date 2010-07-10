@@ -134,12 +134,14 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::statisticsFile)) general.statisticsFile = value;
 	else if(iequals(name, Option::complete)) 
 	{
+		general.complete.clear();
 		if(value[0] != '/' && value[0] != '~')
 			general.complete = System::Home() + "/"; 
 		general.complete += value;
 	}
 	else if(iequals(name, Option::incomplete)) 
 	{
+		general.incomplete.clear();
 		if(value[0] != '/' && value[0] != '~')
 			general.incomplete = System::Home() + "/"; 
 		general.incomplete += value;
@@ -189,6 +191,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 			}
 		}
 	}
+	else throw std::runtime_error("Unknown option: " + name); 
 }
 
 void Settings::Load(const std::string& fname)
@@ -217,9 +220,9 @@ void Settings::Load(const std::string& fname)
 			{
 				Set(name, value); 
 			}
-			catch (bad_lexical_cast)
+			catch (std::exception& e)
 			{
-				System::LogBas() << "Bad option value on line " << lineNumber << std::endl;
+				System::LogBas() << "Bad option value on line " << lineNumber << " What: " << e.what() << std::endl;
 			}
 		}
 		else 

@@ -56,6 +56,7 @@ private:
 	void CntShowLog();
 	void CntShowShare();
 	void CntSelectedDownloads();
+	void CntMergeSettings();
 
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);

@@ -60,20 +60,22 @@ inline std::string ReadStringItem(const char*& p, char sep)
 
 void Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
 {
-	if(sCmd.empty() || sCmd.size() > 8)
-		throw Error(sCmd);
+	if(sCmd.empty())
+		throw std::runtime_error("Command is empty");
+	if(sCmd.size() > 8)
+		throw std::runtime_error("Command name is too large");
 
 	command_ = StaticName::FromString(boost::to_lower_copy(sCmd));
 
-	parameters_.clear();
+	container_.clear();
 
 	const char* p = sParams.c_str();
 
 	while(*p)
 	{
 		std::string strParam = ReadStringItem(p, sep);
-		if(strParam.empty() || strParam.size() > 8)
-			throw Error(sParams);
+		if(strParam.empty())
+			throw std::runtime_error("Parameter name is empty");
 
 		std::string strVal;
 		if(*p && *p == '=')
@@ -88,13 +90,20 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 			}
 		}
 
-		parameters_[StaticName::FromString(boost::to_lower_copy(strParam))] = strVal;
+		container_[boost::to_lower_copy(strParam)] = strVal;
 	}
+}
+
+Command::Iterator Command::Select(const std::string& key) const
+{
+	Command::Iterator i = Find(key);
+	if(i == End()) throw NotFound(key);
+	return i;
 }
 
 void Command::FromString(const std::string& s, char sep)
 {
-	if(s.empty()) throw Error(s);
+	if(s.empty()) throw std::runtime_error("Empty string supplied");
 
 	std::string::size_type pos = s.find(sep);
 
@@ -102,28 +111,29 @@ void Command::FromString(const std::string& s, char sep)
 		FromString(s.substr(0, pos), s.substr(pos + 1), sep);
 	else 
 	{
-		if(s.size() > 8) throw Error(s);
+		if(s.size() > 8) throw std::runtime_error("Command name is too large");
 		command_ = StaticName::FromString(boost::to_lower_copy(s));
 	}
 }
 
-bool Command::HasValue(Tags::Type tag) const
+bool Command::Has(const std::string& key) const
 {
-	return HasTag(tag) && !parameters_.find(tag)->second.empty();
+	return container_.find(key) != container_.end();
 }
 
-bool Command::HasTag(Tags::Type tag) const
+bool Command::Has(Tags::Type tag) const
 {
-	return parameters_.find(tag) != parameters_.end();
+	return Has(StaticName::ToString(tag));
 }
 
-std::string Command::Get(Tags::Type tag) const
+bool Command::IsFlag(const std::string& key) const
 {
-	ParamsContainer::const_iterator i = parameters_.find(tag);
-	if(i == parameters_.end())
-		throw Error(tag);
+	return Select(key)->second.empty();
+}
 
-	return i->second;
+bool Command::IsFlag(Tags::Type tag) const
+{
+	return IsFlag(StaticName::ToString(tag));
 }
 
 } //namespace ui

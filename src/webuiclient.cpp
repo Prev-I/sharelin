@@ -120,9 +120,9 @@ void WebUIClient::OnRequest()
 			HandleCommand();
 
 	}
-	catch(Ui::Command::Error& err)
+	catch(std::exception& e)
 	{
-		System::LogBas() << "WebUI: " << err.what() << std::endl;
+		System::LogBas() << "WebUI error: " << e.what() << std::endl;
 	}
 }
 
