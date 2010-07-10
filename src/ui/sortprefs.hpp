@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2007-2010 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,24 +19,10 @@
 #ifndef SORTPREFS_HPP
 #define SORTPREFS_HPP
 
-#include "types.hpp"
+#include "sortoption.hpp"
+#include <map>
 
 namespace Ui {
-
-typedef uint64 SortID;
-
-class SortOption
-{
-public:
-	void SortBy(SortID sb) { sortby_ = sb; }
-	void Forward(bool f) { forward_ = f; }
-	SortID SortBy() const { return sortby_; }
-	bool Forward() const { return forward_; }
-
-private:
-	SortID sortby_;
-	bool forward_;
-};
 
 class SortPrefs
 {
