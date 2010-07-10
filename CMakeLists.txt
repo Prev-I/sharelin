@@ -11,7 +11,15 @@ include_directories(src/common)
 SET(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -g -Wall -ansi")
 
 #add_definitions(-DTIXML_USE_STL)
+add_definitions(-DDEFAULT_ROOT="${CMAKE_INSTALL_PREFIX}")
 
 add_subdirectory (src sharelin)
 
 install(FILES sharelin/sharelin DESTINATION bin)
+install(DIRECTORY webui DESTINATION share/sharelin FILES_MATCHING 
+		PATTERN "*.tpl"
+		PATTERN "*.png"
+		PATTERN "*.txt"
+		PATTERN "readme"
+		PATTERN ".svn*" EXCLUDE
+		)

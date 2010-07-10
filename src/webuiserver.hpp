@@ -24,6 +24,7 @@
 #include <set>
 #include <boost/scoped_ptr.hpp>
 #include "ui/prefs.hpp"
+#include <string>
 
 class WebUIClient;
 
@@ -36,13 +37,16 @@ public:
 	void Start();
 	void Detach(WebUIClientPtr p);
 	Ui::Prefs& GetPrefs();
+	std::string GetStyleRoot() const;
 
 private:
 	void Accept(WebUIClientPtr p, const bs::error_code& err);
+	void FindStyle();
 
 	std::set<WebUIClientPtr> clients_;
 	ba::ip::tcp::acceptor acceptor_;
 	Ui::Prefs prefs_;
+	std::string styleRoot_;
 };
 
 #endif //WEBUISERVER_HPP

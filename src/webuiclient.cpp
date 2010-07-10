@@ -210,7 +210,15 @@ void WebUIClient::HandleCommand()
 
 	cmd.FromString(url::Decode(object_), '&');
 
-	const std::string root = System::Home() + "/webui/default";
+	const std::string root = System::GetWebUi()->GetStyleRoot();
+	if(root.empty())
+	{
+		System::LogBas() << "WARNING: Couldn't find style folder. Please set valid style name in sharelin.conf" << std::endl;
+		std::ostream r(&response_);
+		r << "HTTP/1.1 500 Internal server error\r\n\r\n";
+		ba::async_write(socket_, response_, boost::bind(&WebUIClient::PageHeaderSent, this, ba::placeholders::error));
+		return;
+	}
 
 	std::string result;
 	WebuiControl cnt(cmd, result);

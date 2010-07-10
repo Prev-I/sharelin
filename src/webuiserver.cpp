@@ -21,6 +21,9 @@
 #include "system.hpp"
 #include "settings.hpp"
 #include "ui/tag.hpp"
+#include "filesystem.hpp"
+
+using FileSystem::Exists;
 
 WebUIServer::WebUIServer(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4())
@@ -37,12 +40,44 @@ void WebUIServer::Start()
 {
 	System::LogBas() << "Starting web ui server on port " << System::GetSettings()->webui.port << std::endl;
 
+	FindStyle();
+
 	ba::socket_base::reuse_address reuse(true);
 	acceptor_.set_option(reuse);
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), System::GetSettings()->webui.port));
 	acceptor_.listen();
 	WebUIClientPtr pNewClient(new WebUIClient);
 	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+}
+
+std::string WebUIServer::GetStyleRoot() const
+{
+	return styleRoot_;
+}
+
+void WebUIServer::FindStyle()
+{
+	styleRoot_.clear();
+	const std::string style = System::GetSettings()->webui.style;
+	std::set<std::string> paths;
+	paths.insert(System::Home());
+	paths.insert("/usr/local/share/sharelin");
+	paths.insert("/usr/share/sharelin");
+#ifdef DEFAULT_ROOT
+	paths.insert(std::string(DEFAULT_ROOT) + "/share/sharelin");
+#endif
+	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
+	{
+		const std::string s = *i + "/webui/" + style;
+		System::LogBas() << "Searching style '" << style << "' in " << s << " => ";
+		if(Exists(s))
+		{
+			styleRoot_ = s;
+			System::Log() << "Found" << std::endl;
+			break;
+		}
+		else System::Log() << "Not found" << std::endl;
+	}
 }
 
 void WebUIServer::Detach(WebUIClientPtr p)

@@ -24,6 +24,7 @@
 #include "env.hpp"
 #include <iostream>
 #include "system.hpp"
+#include "foreach.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -52,6 +53,7 @@ void Settings::Init(const std::string& home)
 	net.qkeyPeriod = 		60 * 60;
 
 	webui.port =		0; //off if 0
+	webui.style = "default";
 
 	telnet.port =		0; //off if 0
 
@@ -149,7 +151,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::telnetPort)) telnet.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::webuiPort)) webui.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::hashRate)) share.hashRate = lexical_cast<uint>(value);
-	else if(iequals(name, Option::webuiStyle)) webui.style = value;
+	else if(iequals(name, Option::webuiStyle)) webui.style = value.empty() ? "default" : value;
 	else if(iequals(name, Option::share))
 	{
 		/*
@@ -160,12 +162,21 @@ void Settings::Set(const std::string& name, const std::string& value)
 		*/
 
 		share.folders.clear();
-		split(share.folders, value, is_any_of(";"));
-		for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
+		std::vector<std::string> folders;
+		split(folders, value, is_any_of(";"));
+		foreach(std::string& f, folders)
+		{
+			trim(f);
+			trim_right_if(f, is_any_of("/"));
+			if(!f.empty()) share.folders.push_back(f);
+		}
+
+		/*for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i)
 		{
 			trim(*i);
 			trim_right_if(*i, is_any_of("/"));
 		}
+		*/
 	}
 	else if(iequals(name, Option::remoteRanges))
 	{

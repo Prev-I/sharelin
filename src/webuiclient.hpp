@@ -38,7 +38,6 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		boost::intmax_t fileOffset_;
 		boost::intmax_t fileLength_;
 		uint contentLength_;
-
 };
 
 #endif //WEBUICLIENT_HPP
