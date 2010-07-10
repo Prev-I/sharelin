@@ -36,6 +36,7 @@
 #include "traflimit.hpp"
 #include <stdexcept>
 #include "discovery.hpp"
+#include "history.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -55,7 +56,8 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafLimit),
 	pUploadTraf(new TrafLimit),
-	pDiscovery(new Discovery(io))
+	pDiscovery(new Discovery(io)),
+	pHistory(new History::Keeper)
 {
 	pSystem = this;
 }
@@ -109,7 +111,7 @@ int SystemImpl::Run()
 {
 	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
-	const std::string logFile = home + "/sharelin.log";
+	logFile = home + "/sharelin.log";
 
 	FileSystem::PrepareFolder(home);
 
@@ -203,6 +205,7 @@ namespace System
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
+	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 
 	Logger& Log() { return pSystem->logger; }
 	Logger& LogBas() { return pSystem->logger.Log(0); }
@@ -211,6 +214,7 @@ namespace System
 
 	std::string Home() { return pSystem->home; }
 	void Shutdown() { return pSystem->Shutdown(); }
+	std::string LogFileName() { return pSystem->logFile; }
 
 	GUID Guid() { return pSystem->guid; }
 	std::time_t Now() { return pSystem->now; }

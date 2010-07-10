@@ -166,6 +166,7 @@ void UploaderImp::HandleRequest()
 			if( fileInfo_.Partial() ) 
 				throw BadRequest( "Partial uploads not implemented" );
 			file_ = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
+			path_ = fileInfo_.Path();
 		}
 		catch( BadRequest& e )
 		{

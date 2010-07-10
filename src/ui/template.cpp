@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 
-namespace ui {
+namespace Ui {
 
 Template::Template(const std::string& fname)
 {
@@ -278,4 +278,4 @@ void Template::Format(std::string& out) const
 }	
 
 
-} //namespace ui
+} //namespace Ui

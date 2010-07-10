@@ -29,6 +29,7 @@
 namespace share {
 
 const int HASH_VALID_TIME = 3600 * 24 * 7;
+
 namespace tags 
 {
 	struct name{};

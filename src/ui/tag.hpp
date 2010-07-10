@@ -22,9 +22,9 @@
 #include <staticname.hpp>
 #include <types.hpp>
 
-namespace ui 
+namespace Ui 
 {
-	namespace tags
+	namespace Tags
 	{
 		typedef uint64 Type;
 		const Type home = StaticName::Encoder<'h', 'o', 'm', 'e'>::result;
@@ -52,6 +52,14 @@ namespace ui
 		const Type upl = StaticName::Encoder<'u', 'p', 'l'>::result;
 		const Type settings = StaticName::Encoder<'s', 'e', 't', 't', 'i', 'n', 'g', 's'>::result;
 		const Type priority = StaticName::Encoder<'p', 'r', 'i', 'o', 'r', 'i', 't', 'y'>::result;
+		const Type incoming = StaticName::Encoder<'i', 'n', 'c', 'o', 'm', 'i', 'n', 'g'>::result;
+		const Type log = StaticName::Encoder<'l', 'o', 'g'>::result;
+		const Type share = StaticName::Encoder<'s', 'h', 'a', 'r', 'e'>::result;
+		const Type adl = StaticName::Encoder<'a', 'd', 'l'>::result;
+		const Type name = StaticName::Encoder<'n', 'a', 'm', 'e'>::result;
+		const Type done = StaticName::Encoder<'d', 'o', 'n', 'e'>::result;
+		const Type rage = StaticName::Encoder<'r', 'a', 't', 'e'>::result;
+
 	}
 }
 

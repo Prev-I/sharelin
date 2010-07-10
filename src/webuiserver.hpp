@@ -22,6 +22,8 @@
 #include "io.hpp"
 #include <boost/shared_ptr.hpp>
 #include <set>
+#include <boost/scoped_ptr.hpp>
+#include "uiprefs.hpp"
 
 class WebUIClient;
 
@@ -33,12 +35,14 @@ public:
 	WebUIServer(ba::io_service& app);
 	void Start();
 	void Detach(WebUIClientPtr p);
+	Ui::Prefs& GetPrefs();
 
 private:
 	void Accept(WebUIClientPtr p, const bs::error_code& err);
 
 	std::set<WebUIClientPtr> clients_;
 	ba::ip::tcp::acceptor acceptor_;
+	Ui::Prefs prefs_;
 };
 
 #endif //WEBUISERVER_HPP

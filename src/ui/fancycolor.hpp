@@ -21,7 +21,7 @@
 
 #include <string>
 
-namespace ui
+namespace Ui
 {
 class FancyColor 
 {

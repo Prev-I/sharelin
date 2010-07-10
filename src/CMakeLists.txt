@@ -15,6 +15,7 @@ link_directories (xml)
 
 set (SHARELIN_SRC
 		system
+		history
 		traflimit
 		udp
 		arrivalcache

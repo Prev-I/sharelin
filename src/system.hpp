@@ -36,6 +36,7 @@ class HubCache;
 class UploadManager;
 namespace async_task { class Server; }
 namespace share { class Manager; }
+namespace History { class Keeper; }
 class TrafLimit;
 class Discovery;
 
@@ -63,12 +64,15 @@ public:
 	boost::scoped_ptr <TrafLimit> pDownloadTraf;
 	boost::scoped_ptr <TrafLimit> pUploadTraf;
 	boost::scoped_ptr <Discovery> pDiscovery;
+	boost::scoped_ptr <History::Keeper> pHistory;
 
 	Logger logger;
+
 
 	std::time_t now;
 	GUID guid;
 	std::string home;
+	std::string logFile;
 
 private:
 	void Stop();
@@ -91,6 +95,7 @@ namespace System
 	TrafLimit* GetTraffOut();
 	FileManager* GetFileMgr();
 	WebUIServer* GetWebUi();
+	History::Keeper* GetHistory();
 
 	void Shutdown();
 	std::time_t Now();
@@ -103,6 +108,7 @@ namespace System
 	Logger& LogAdv();
 	Logger& LogDev();
 	std::string Home();
+	std::string LogFileName();
 }
 
 #endif //SYSTEM_HPP

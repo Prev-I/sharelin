@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,7 +19,7 @@
 #include "command.hpp" 
 #include <boost/algorithm/string.hpp>
 
-namespace ui {
+namespace Ui {
 
 inline std::string ReadStringItem(const char*& p, char sep) 
 {
@@ -107,17 +107,17 @@ void Command::FromString(const std::string& s, char sep)
 	}
 }
 
-bool Command::HasValue(tags::Type tag) const
+bool Command::HasValue(Tags::Type tag) const
 {
 	return HasTag(tag) && !parameters_.find(tag)->second.empty();
 }
 
-bool Command::HasTag(tags::Type tag) const
+bool Command::HasTag(Tags::Type tag) const
 {
 	return parameters_.find(tag) != parameters_.end();
 }
 
-std::string Command::Get(tags::Type tag) const
+std::string Command::Get(Tags::Type tag) const
 {
 	ParamsContainer::const_iterator i = parameters_.find(tag);
 	if(i == parameters_.end())

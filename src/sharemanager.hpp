@@ -41,7 +41,6 @@ class Cache;
 class Manager
 {
 public:
-
 	Manager();
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
@@ -67,6 +66,13 @@ public:
 	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
 	ManagedInfo GetByUrn( const std::string& );
 	void Rename(const std::string&, const std::string&);
+
+	template <typename T>
+	void Dump(T out) 
+	{
+		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
+			*out++ = share::ManagedInfo(i->pInfo, this);
+	}
 
 private:
 	//typedef std::set <EventsSubscriber*> SubscribersPtrs;

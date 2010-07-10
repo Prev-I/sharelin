@@ -119,7 +119,7 @@ void WebUIClient::OnRequest()
 			HandleCommand();
 
 	}
-	catch(ui::Command::Error& err)
+	catch(Ui::Command::Error& err)
 	{
 		System::LogBas() << "WebUI: " << err.what() << std::endl;
 	}
@@ -199,9 +199,9 @@ void WebUIClient::HandleCommand()
 		object_.erase(0, 1);
 
 	if(object_.empty()) 
-		object_ = StaticName::ToString(ui::tags::home);
+		object_ = StaticName::ToString(Ui::Tags::home);
 
-	ui::Command cmd;
+	Ui::Command cmd;
 	
 	std::string::size_type cmdSepPos = object_.find('?');
 	if(cmdSepPos != std::string::npos)

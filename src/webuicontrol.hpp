@@ -24,15 +24,16 @@
 #include "uicommons.hpp"
 #include "ui/template.hpp"
 
-namespace ui
+namespace Ui
 {
 	class Command;
+	class Prefs;
 }
 
 class WebuiControl 
 {
 public:
-	WebuiControl(const ui::Command& cmd, std::string& result);
+	WebuiControl(const Ui::Command& cmd, std::string& result);
 
 private:
 	void Do();
@@ -51,16 +52,20 @@ private:
 	void CntCreateDownloadFromLink();
 	void CntCreateDownloadFromEd2k(const std::string&);
 	void CntCreateDownloadFromMagnet(const std::string&);
+	void CntShowIncoming();
+	void CntShowLog();
+	void CntShowShare();
 
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);
+	Ui::Prefs& GetPrefs();
 
 	template <typename T>
 	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
 
-	const ui::Command& command_;
-	ui::Template page_;
-	ui::Template content_;
+	const Ui::Command& command_;
+	Ui::Template page_;
+	Ui::Template content_;
 };	
 
 #endif //WEBUICONTROL_HPP

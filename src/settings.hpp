@@ -23,7 +23,6 @@
 #include <vector>
 #include <string>
 #include "ip.hpp"
-#include "ui/sortprefs.hpp"
 
 namespace Option
 {
@@ -101,8 +100,6 @@ struct Settings
 	{
 		std::string style;
 		uint16 port;
-		bool expandDownloads;
-		ui::SortPrefs<500> sortPrefs;
 	} webui;
 
 	void Load(const std::string&);

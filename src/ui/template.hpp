@@ -28,7 +28,7 @@
 #include "fancycolor.hpp"
 #include <ostream>
 	
-namespace ui {
+namespace Ui {
 
 class Template 
 {
@@ -79,10 +79,10 @@ private:
 	Values values_;
 };
 
-} //namespace ui
+} //namespace Ui
 
 template <typename Elem, typename Traits > 
-std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const ui::Template& tpl)
+std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const Ui::Template& tpl)
 {
 	std::string result;
 	tpl.Format(result);

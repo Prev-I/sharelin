@@ -51,10 +51,11 @@ Logger& Logger::Log(unsigned int level)
 {
 	level_ = level;
 
+	file_ << level_ << " ";
 	Timestamp(file_);
 	if(level_ <= verb_) Timestamp(std::cout);
 
-	*this << " [" << level_ << "] ";
+	*this << " ";
 
 	return *this;
 }

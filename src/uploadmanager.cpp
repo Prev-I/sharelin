@@ -22,6 +22,7 @@
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "uploader_impl.hpp"
+#include "history.hpp"
 
 UploadManager::UploadManager()
 {
@@ -46,6 +47,13 @@ void UploadManager::Detach( Uploader::Ptr p )
 	for( uint i = 0; i < uploaders_.size(); ++i )
 		if( uploaders_[i] == p )
 		{
+			History::Upload u;
+			u.path = p->Path();
+			u.sent = p->Sent();
+			u.addr = p->Address();
+			u.nick = p->Nick();
+			if(!u.path.empty() && u.sent)
+				System::GetHistory()->Add(u);
 			uploaders_.erase( uploaders_.begin() + i );
 			break;
 		}

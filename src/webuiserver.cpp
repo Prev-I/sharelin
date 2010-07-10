@@ -20,10 +20,17 @@
 #include "webuiclient.hpp"
 #include "system.hpp"
 #include "settings.hpp"
+#include "ui/tag.hpp"
 
 WebUIServer::WebUIServer(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4())
 {
+	prefs_.sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
+}
+
+Ui::Prefs& WebUIServer::GetPrefs()
+{
+	return prefs_;
 }
 
 void WebUIServer::Start()

@@ -21,7 +21,7 @@
 
 #include "types.hpp"
 
-namespace ui {
+namespace Ui {
 
 typedef uint64 SortID;
 
@@ -38,13 +38,14 @@ private:
 	bool forward_;
 };
 
-template <unsigned int max>
 class SortPrefs
 {
 public:
+	SortPrefs(unsigned max = 500): max_(max) {}
+
 	void Update(SortID id, SortID sortby)
 	{
-		if(options_.size() == max) options_.clear();
+		if(options_.size() == max_) options_.clear();
 		SortOption t = options_[id];
 		t.Forward( t.SortBy() == sortby ? !t.Forward() : true );
 		t.SortBy( sortby );
@@ -58,11 +59,12 @@ public:
 	}
 
 private:
+	unsigned max_;
 	typedef std::map<SortID, SortOption> Container;
 	Container options_;
 };
 
-} //namespace ui
+} //namespace Ui
 
 #endif //SORTPREFS_HPP
 

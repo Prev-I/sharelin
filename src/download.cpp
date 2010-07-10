@@ -40,6 +40,7 @@
 #include "traflimit.hpp"
 #include "g2net.hpp"
 #include "gatekeeper.hpp"
+#include "history.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -325,6 +326,10 @@ void Download::Copied(const async_copy::Result& result)
 
 			System::GetFileMgr()->Transfer(result.from, result.to); 
 			System::GetShareMgr()->Rename(result.from, result.to);
+
+			History::Download hist(result.to, fileInfo_.Size());
+			System::GetHistory()->Add(hist);
+
 			System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
 
 			Unlink(result.from);

@@ -18,7 +18,7 @@
 
 #include "fancycolor.hpp"
 
-namespace ui {
+namespace Ui {
 
 std::string FancyColor::Get()
 {

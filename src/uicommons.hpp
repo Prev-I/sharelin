@@ -32,8 +32,10 @@
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
 #include "searchdefs.hpp"
+#include "download.hpp"
+#include "downloadptr.hpp"
 
-namespace ui {
+namespace Ui {
 
 struct SearchResultGroup
 {
@@ -62,6 +64,29 @@ struct TempRankName_to_RankName
 		x.second = tmp.id;
 		return x;
 	}
+};
+
+
+struct DownloadsCompare
+{
+	DownloadsCompare(SortOption opt): opt_(opt) {}
+	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2)
+	{
+		bool result = true;
+
+		switch(opt_.SortBy())
+		{
+			case Tags::name: 
+				result = p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
+				break;
+			case Tags::size:
+				result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
+				break;
+		}
+				
+		return true;
+	}
+	SortOption opt_;
 };
 
 std::string HumanReadable(int64 x);
@@ -145,12 +170,12 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 
 	switch(sopt.SortBy())
 	{
-	case tags::sources:
+	case Tags::sources:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 	       		boost::bind(std::less<uint>(), boost::bind(&SearchResultGroup::sources, _1), 
 				boost::bind(&SearchResultGroup::sources, _2)));
 		break;
-	case tags::size:
+	case Tags::size:
 		std::sort(orderedGroups.begin(), orderedGroups.end(),
 			boost::bind(std::less<uint64>(), boost::bind(&SearchResultGroup::fileSize, _1), 
 				boost::bind(&SearchResultGroup::fileSize, _2)));
@@ -195,7 +220,7 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 	std::string FormatExtensions(const srch::Criteria::FileExtensionsType& extensions);
 	//Statistics::UploadedFilesType GetOrderedUploadedFiles(const SortOptions& sopt);
 	*/
-}; //namespace ui
+}; //namespace Ui
 
 
 #endif //UICOMMONS_HPP

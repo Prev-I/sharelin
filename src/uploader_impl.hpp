@@ -42,6 +42,7 @@ public:
 	std::string Nick() const { return nick_; }
 	share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
 	file_offset_t Sent() const { return totalSent_; }
+	std::string Path() const { return path_; }
 	uint AvrRate() const;
 	StatusType Status() const { return status_; }
 
@@ -91,6 +92,7 @@ private:
 	uint queuePos_;
 	uint queueSize_;
 	std::time_t queued_;
+	std::string path_;
 };
 
 #endif //UPLOADER_IMP_HPP

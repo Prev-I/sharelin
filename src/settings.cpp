@@ -23,7 +23,6 @@
 #include <boost/lexical_cast.hpp>
 #include "env.hpp"
 #include <iostream>
-#include "ui/tag.hpp"
 #include "system.hpp"
 
 using boost::lexical_cast;
@@ -53,7 +52,6 @@ void Settings::Init(const std::string& home)
 	net.qkeyPeriod = 		60 * 60;
 
 	webui.port =		0; //off if 0
-	webui.sortPrefs.Update(ui::tags::sres, ui::tags::sources);
 
 	telnet.port =		0; //off if 0
 
