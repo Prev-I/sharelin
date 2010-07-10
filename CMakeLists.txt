@@ -23,3 +23,5 @@ install(DIRECTORY webui DESTINATION share/sharelin FILES_MATCHING
 		PATTERN "readme"
 		PATTERN ".svn*" EXCLUDE
 		)
+
+add_custom_target(uninstall xargs rm < install_manifest.txt)
