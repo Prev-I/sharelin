@@ -59,6 +59,7 @@ namespace Ui
 		const Type name = StaticName::Encoder<'n', 'a', 'm', 'e'>::result;
 		const Type done = StaticName::Encoder<'d', 'o', 'n', 'e'>::result;
 		const Type rate = StaticName::Encoder<'r', 'a', 't', 'e'>::result;
+		const Type selected = StaticName::Encoder<'s', 'e', 'l', 'e', 'c', 't', 'e', 'd'>::result;
 
 	}
 }

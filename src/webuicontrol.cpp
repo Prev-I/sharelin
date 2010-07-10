@@ -236,6 +236,11 @@ void WebuiControl::Do()
 				GetPrefs().expandDownloads = command_.Get(Ui::Tags::expand) == "yes";
 			}
 
+			if(command_.HasValue(Ui::Tags::selected))
+			{
+				CntSelectedDownloads();
+			}
+
 			if(command_.HasValue(Ui::Tags::link))
 			{
 				Page("status");
@@ -300,6 +305,49 @@ void WebuiControl::Do()
 			break;
 		}
 	}
+}
+
+void WebuiControl::CntSelectedDownloads()
+{
+	enum SCom {UNKNOWN, REMOVE, PAUSE, RESUME, PLOW, PBELOW, PNORMAL, PABOVE, PHIGH} scom;
+	scom = UNKNOWN;
+	
+	const std::string selstr = command_.Get(Ui::Tags::selected);
+
+	if(selstr == "remove") scom = REMOVE;
+	else if(selstr == "pause") scom = PAUSE;
+	else if(selstr == "resume") scom = RESUME;
+	else if(selstr == "priorityl") scom = PLOW;
+	else if(selstr == "priorityb") scom = PBELOW;
+	else if(selstr == "priorityn") scom = PNORMAL;
+	else if(selstr == "prioritya") scom = PABOVE;
+	else if(selstr == "priorityh") scom = PHIGH;
+
+	if(scom == UNKNOWN) 
+		throw std::runtime_error("Unknown command for selected downloads");
+
+	std::vector<DownloadPtr> downloads;
+	System::GetDownloadMgr()->Dump(std::back_inserter(downloads));
+	foreach(DownloadPtr p, downloads)
+	{
+		const std::string item = "sel" + lexical_cast<std::string>(p->GetId());
+		if(!command_.HasValue(StaticName::FromString(item))) continue;
+
+		switch (scom)
+		{
+			case REMOVE: p->Cancel(); break;
+			case RESUME: p->Resume(); break;
+			case PAUSE: p->Pause(); break;
+			case PLOW: p->Priority(Download::LOW); break;
+			case PBELOW: p->Priority(Download::BELOW); break;
+			case PNORMAL: p->Priority(Download::NORMAL); break;
+			case PABOVE: p->Priority(Download::ABOVE); break;
+			case PHIGH: p->Priority(Download::HIGH); break;
+			default: continue;
+		}
+	}
+
+	System::GetDownloadMgr()->Update();
 }
 
 void WebuiControl::CntShowShare()

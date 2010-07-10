@@ -55,6 +55,7 @@ private:
 	void CntShowIncoming();
 	void CntShowLog();
 	void CntShowShare();
+	void CntSelectedDownloads();
 
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);
