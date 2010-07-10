@@ -30,9 +30,9 @@ namespace Search {
 
 struct Criteria
 {
-	Criteria(): mediaType(0), min(0), max(0) {}
+	Criteria(): media(0), min(0), max(0) {}
 	std::string dn;
-	Media::Type mediaType;
+	Media::Type media;
 	uint64 min;
 	uint64 max;
 	Hashes::SHA1 sha1;

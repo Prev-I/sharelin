@@ -29,7 +29,12 @@ const char* Exts(Type t)
 	switch(t)
 	{
 		case video: return extVideo;
-		case sound: return extSound;
+		case audio: return extAudio;
+		case archive: return extArchive;
+		case msapp: return extMsapp;
+		case cdimage: return extCdimage;
+		case document: return extDocument;
+		case picture: return extPicture;
 	}
 
 	throw std::runtime_error("Unknown media type: " + StaticName::ToString(t));
@@ -42,10 +47,22 @@ bool Match(Type t, const std::string& ext)
 	return std::strstr(extList, lowerExt.c_str()) != NULL;
 }
 
+Type ResolveByName(const std::string& name)
+{
+	std::string::size_type pos = name.find_last_of(".");
+	if(pos >= name.size() - 1) return unknown;
+	return Resolve(name.substr(pos + 1));
+}
+
 Type Resolve(const std::string& ext)
 {
 	if(Match(video, ext)) return video;
-	if(Match(sound, ext)) return sound;
+	if(Match(audio, ext)) return audio;
+	if(Match(archive, ext)) return archive;
+	if(Match(msapp, ext)) return msapp;
+	if(Match(cdimage, ext)) return cdimage;
+	if(Match(document, ext)) return document;
+	if(Match(picture, ext)) return picture;
 
 	return unknown;
 }

@@ -27,6 +27,7 @@
 #include "filesystem.hpp"
 #include "asyncfile.hpp"
 #include "system.hpp"
+#include "url.hpp"
 
 typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
@@ -207,7 +208,7 @@ void WebUIClient::HandleCommand()
 	if(cmdSepPos != std::string::npos)
 		object_[cmdSepPos] = '&';
 
-	cmd.FromString(object_, '&');
+	cmd.FromString(url::Decode(object_), '&');
 
 	const std::string root = System::Home() + "/webui/default";
 

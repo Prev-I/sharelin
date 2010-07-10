@@ -119,10 +119,13 @@ uint Progress(uint64 n, uint64 total)
 
 std::string FileType(const std::string& name)
 {
- 	std::string::size_type pos = name.find_last_of(".");
- 	if(pos >= name.size() - 1) return "unknown";
+ 	//std::string::size_type pos = name.find_last_of(".");
+ 	//if(pos >= name.size() - 1) return "unknown";
 
- 	std::string ext = " " + boost::to_lower_copy(name.substr(pos + 1)) + " ";
+ 	//std::string ext = boost::to_lower_copy(name.substr(pos + 1));
+	return StaticName::ToString(Media::ResolveByName(name));
+}
+/*
 
 	const char video[] = " avi mp4 mpeg mpg ogm ";
  	const char audio[] = " mp3 wav mid ogg ";
@@ -150,6 +153,7 @@ std::string FileType(const std::string& name)
  	else
  		return "unknown";
 }
+*/
 
 } //namespace Ui 
 

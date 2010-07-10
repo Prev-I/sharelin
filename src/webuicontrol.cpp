@@ -118,13 +118,16 @@ void WebuiControl::CntCreateSearch()
 	if(command_.HasValue(Ui::Tags::max))
 		criteria.max = Ui::GetSizeValue(command_.Get(Ui::Tags::max));
 	if(command_.HasValue(Ui::Tags::media))
-		criteria.mediaType = StaticName::FromString(command_.Get(Ui::Tags::media));
+	{
+		if(command_.Get(Ui::Tags::media) != "any")
+			criteria.media = StaticName::FromString(command_.Get(Ui::Tags::media));
+	}
 	if(command_.HasValue(Ui::Tags::ext))
 	{
 		std::stringstream s(command_.Get(Ui::Tags::ext));
 		std::string ext;
 		while(s >> ext)
-			criteria.extensions.insert(ext);
+			criteria.extensions.insert(boost::to_lower_copy(ext));
 	}
 	System::GetSearchMgr()->Create(criteria, Search::Manager::USER);
 }
@@ -852,7 +855,11 @@ void WebuiControl::CntShowSearches()
 		if(crit.max) 
 			s << ", Max: " << Ui::HumanReadable(crit.max);
 		Put("criteria", s.str());
-		Put("extensions", "not implemented");
+
+		std::string exts;
+		foreach(const std::string& s, crit.extensions) exts += s + " ";
+		Put("extensions", exts);
+
 		Put("hits", p->CountResults());
 		Put("active", p->Rate());
 		Put("endless", "1");

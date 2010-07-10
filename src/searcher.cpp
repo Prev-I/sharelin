@@ -21,6 +21,9 @@
 #include <limits>
 #include "system.hpp"
 #include "g2misc.hpp"
+#include <iostream>
+#include "filesystem.hpp"
+#include <boost/algorithm/string.hpp>
 
 namespace Search {
 
@@ -74,6 +77,21 @@ bool ValidateHit(const Hit& hit, const Criteria& criteria)
 {
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
+
+	if(criteria.media)
+	{
+		if(hit.dn.empty()) return false;
+		if(Media::ResolveByName(hit.dn) != criteria.media) return false;
+	}
+
+	if(!criteria.extensions.empty())
+	{
+		std::string ext = FileSystem::Extension(hit.dn);
+		boost::to_lower(ext);
+		if(!ext.empty() && ext[0] == '.') ext.erase(0, 1);
+		if(criteria.extensions.find(ext) == criteria.extensions.end())
+			return false;
+	}
 
 	if(hit.sha1.Empty() && hit.ttr.Empty() && 
 		hit.md5.Empty() && hit.ed2k.Empty()) 
