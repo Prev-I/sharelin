@@ -51,6 +51,7 @@
 #include "sharemanager.hpp"
 #include "ui/prefs.hpp"
 #include "webuiserver.hpp"
+#include "uicomparers.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -608,7 +609,7 @@ void WebuiControl::CntShowAllDownloads()
 
 	std::vector<DownloadPtr> dls;
 	System::GetDownloadMgr()->Dump(std::back_inserter(dls));
-	std::sort(dls.begin(), dls.end(), Ui::DownloadsCompare(GetPrefs().sorting.Option(Ui::Tags::adl)));
+//	std::sort(dls.begin(), dls.end(), Ui::DownloadsCompare(GetPrefs().sorting.Option(Ui::Tags::adl)));
 	//Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
 
 	Put("expanded_download", GetPrefs().expandDownloads ? "yes" : "no");

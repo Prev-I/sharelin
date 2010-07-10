@@ -19,8 +19,36 @@
 #ifndef UI_COMPARERS_HPP
 #define UI_COMPARERS_HPP
 
+#include "ui/sortprefs.hpp"
+
 namespace Ui {
-}
+namespace Comparers {
+
+struct DownloadsCompare
+{
+	DownloadsCompare(SortOption opt): opt_(opt) {}
+	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2)
+	{
+		bool result = true;
+
+		switch(opt_.SortBy())
+		{
+			case Tags::name: 
+				result = p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
+				break;
+			case Tags::size:
+				result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
+				break;
+		}
+				
+		return true;
+	}
+	SortOption opt_;
+};
+
+
+} //namespace Comparers
+} //namespace Ui
 
 #endif //UI_COMPARERS_HPP
 

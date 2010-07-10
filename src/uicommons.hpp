@@ -66,29 +66,6 @@ struct TempRankName_to_RankName
 	}
 };
 
-
-struct DownloadsCompare
-{
-	DownloadsCompare(SortOption opt): opt_(opt) {}
-	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2)
-	{
-		bool result = true;
-
-		switch(opt_.SortBy())
-		{
-			case Tags::name: 
-				result = p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
-				break;
-			case Tags::size:
-				result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
-				break;
-		}
-				
-		return true;
-	}
-	SortOption opt_;
-};
-
 std::string HumanReadable(int64 x);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
