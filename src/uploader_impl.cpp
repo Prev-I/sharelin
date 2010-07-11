@@ -92,6 +92,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
+		System::LogBas() << "Error in Uploader::OnRequest " << endpoint_ << " => " << err.message() << std::endl;
 		DetachMe();
 	}
 }

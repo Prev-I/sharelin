@@ -47,6 +47,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	for( uint i = 0; i < uploaders_.size(); ++i )
 		if( uploaders_[i] == p )
 		{
+			System::LogBas() << "Detaching uploader " << p->Address() << std::endl;
 			History::Upload u;
 			u.path = p->Path();
 			u.sent = p->Sent();
@@ -78,6 +79,8 @@ void UploadManager::Accept( TcpSocketPtr pSock, ip::Endpoint addr )
 
 void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 {
+	System::LogBas() << "Got upload request from " << pGatekeeper->Address() << std::endl;
+
 	uint count = 0;
 	foreach( Uploader::Ptr p, uploaders_ )
 		if( pGatekeeper->Address() == p->Address() ) ++count;
