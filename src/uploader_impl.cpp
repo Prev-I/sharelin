@@ -53,6 +53,11 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pGatekeeper->CopyRequest(out);
 }
 
+UploaderImp::~UploaderImp()
+{
+	assert(status_ == CLOSED);
+}
+
 void UploaderImp::Start()
 {
 	timestamp_ = time(0);
@@ -72,6 +77,8 @@ uint UploaderImp::AvrRate() const
 
 void UploaderImp::OnRequest( const bs::error_code& err )
 {
+	if(status_ == CLOSED) return;
+
 	if( !err )
 	{
 		HandleRequest();
@@ -185,7 +192,7 @@ void UploaderImp::HandleRequest()
 	catch(std::exception& e)
 	{
 		System::LogBas() << "Request error in uploader " << endpoint_ << " " << e.what() << std::endl;
-		status_ = CLOSE;
+		status_ = CLOSING;
 		ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
 		return;
 	}
@@ -230,7 +237,9 @@ void UploaderImp::HandleRequest()
 
 void UploaderImp::OnResponseSent( const bs::error_code& err )
 {
-	if( !err && status_ != CLOSE )
+	if(status_ == CLOSED) return;
+
+	if( !err && status_ != CLOSING )
 	{
 		if(status_ == TRANSFER)
 		{
@@ -246,7 +255,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		if( status_ != CLOSE )
+		if( status_ != CLOSING )
 			System::LogBas() << "Error in uploader " << endpoint_ << " " << err.message() << std::endl;
 		DetachMe();
 	}
@@ -280,6 +289,8 @@ void UploaderImp::Transfer()
 
 void UploaderImp::OnTransfer( const bs::error_code& err )
 {
+	if(status_ == CLOSED) return;
+
 	if( !err )
 	{
 		if( offset_ == range_.Length() ) 
@@ -349,12 +360,18 @@ void UploaderImp::OnTimer( std::time_t now )
 
 void UploaderImp::DetachMe()
 {
+	Close();
 	Ptr me = shared_from_this();
 	System::GetUploadMgr()->Detach( me );
 }
 
 void UploaderImp::Close()
 {
-	pSock_->close();
+	if(status_ != CLOSED)
+	{
+		pSock_->close();
+		if(!file_.IsClosed()) file_.Close();
+		status_ = CLOSED;
+	}
 }
 

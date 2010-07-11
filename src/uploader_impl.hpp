@@ -34,6 +34,7 @@ class UploaderImp: public Uploader, public boost::enable_shared_from_this<Upload
 {
 public:
 	UploaderImp(const Gatekeeper*);
+	~UploaderImp();
 	ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
 	void SetQueue(unsigned pos, unsigned size ) { queuePos_ = pos; queueSize_ = size; }

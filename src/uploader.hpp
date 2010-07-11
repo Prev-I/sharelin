@@ -29,7 +29,7 @@
 class Uploader
 {
 public:
-	enum StatusType{ IDLE, QUEUED, TRANSFER, CLOSE };
+	enum StatusType{IDLE, QUEUED, TRANSFER, CLOSING, CLOSED};
 	typedef boost::shared_ptr< Uploader > Ptr;
 
 	virtual ip::Endpoint Address() const = 0;
