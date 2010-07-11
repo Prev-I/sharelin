@@ -44,7 +44,6 @@
 #include "downloadrequest.hpp"
 #include "uploader.hpp"
 #include "uploadmanager.hpp"
-#include "traflimit.hpp"
 #include "history.hpp"
 #include "filesystem.hpp"
 #include <fstream>

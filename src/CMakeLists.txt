@@ -4,7 +4,6 @@ set (SHARELIN_SRC
 		system
 		trafmanager
 		history
-		traflimit
 		udp
 		arrivalcache
 		departurecache

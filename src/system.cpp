@@ -33,7 +33,6 @@
 #include "hubcache.hpp"
 #include "asynctaskserver.hpp"
 #include "uploadmanager.hpp"
-#include "traflimit.hpp"
 #include <stdexcept>
 #include "discovery.hpp"
 #include "history.hpp"
