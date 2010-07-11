@@ -22,6 +22,7 @@
 #include "settings.hpp"
 #include "ui/tag.hpp"
 #include "filesystem.hpp"
+#include "foreach.hpp"
 
 using FileSystem::Exists;
 
@@ -89,8 +90,22 @@ void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	if(!err)
 	{
-		clients_.insert(p);
-		p->Start();
+		ip::Address addr = p->GetEndpoint().address;
+
+		bool found = false;
+		foreach(IpSegment s, System::GetSettings()->general.uisegments)
+			found |= s.Contains(addr);
+
+		if(found)
+		{
+			clients_.insert(p);
+			p->Start();
+		}
+		else
+		{
+			System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
+		}
+
 		WebUIClientPtr pNewClient(new WebUIClient);
 		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
 	}

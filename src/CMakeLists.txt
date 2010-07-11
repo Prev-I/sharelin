@@ -57,6 +57,8 @@ set (SHARELIN_SRC
 
 set(COMMON_SRC
 		common/range
+		common/segment
+		common/ipsegment
 		common/filerange
 		common/buffer
 		common/types

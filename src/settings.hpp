@@ -23,6 +23,7 @@
 #include <vector>
 #include <string>
 #include "ip.hpp"
+#include "ipsegment.hpp"
 
 namespace Option
 {
@@ -53,7 +54,6 @@ namespace Option
 
 struct Settings
 {
-	typedef std::map<ip::Address, ip::Address> IpRanges;
 	typedef std::vector<std::string> SharedFolders;
 
 	enum {YES, NO, AUTO};
@@ -64,7 +64,7 @@ struct Settings
 		std::string statisticsFile;
 		std::string incomplete;
 		std::string complete;
-		IpRanges remoteIpRanges;
+		std::vector<IpSegment> uisegments;
 	} general;
 	
 	struct  

@@ -38,6 +38,13 @@ WebUIClient::WebUIClient():
 {
 }
 
+ip::Endpoint WebUIClient::GetEndpoint()
+{
+	ip::Endpoint ep(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
+	ep.address.Reverse();
+	return ep;
+}
+
 void WebUIClient::Start()
 {
 	ba::async_read_until(socket_, request_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeader, this, ba::placeholders::error));

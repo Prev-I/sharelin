@@ -99,13 +99,14 @@ void Settings::Save(const std::string& fname)
 	f << std::endl;
 	
 	f << Option::remoteRanges << " = ";
-	for(IpRanges::iterator i = general.remoteIpRanges.begin(); i != general.remoteIpRanges.end(); ++i) 
+	foreach(IpSegment s, general.uisegments)
 	{
-		if(i != general.remoteIpRanges.begin()) 
-			f << ", ";
-		f << i->first.ToString();
-		if(!i->second.Empty()) 
-			f << "-" + i->second.ToString();
+		if(s.Empty()) continue;
+		if(s.First() == s.Last())
+			f << s.First();
+		else
+			f << s.First() << "-" << s.Last();
+		f << ", ";
 	}
 	f << std::endl;
 	
@@ -180,26 +181,29 @@ void Settings::Set(const std::string& name, const std::string& value)
 	}
 	else if(iequals(name, Option::remoteRanges))
 	{
-		typedef std::vector<std::string> StringVector;
-		StringVector ranges;
-		split(ranges, value, is_any_of(","));
-
-		for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
-			trim(*i);
-
-		for(StringVector::iterator i = ranges.begin(); i != ranges.end(); ++i)
+		std::stringstream s(value);
+		std::string strRange;
+		while(std::getline(s, strRange, ','))
 		{
-			std::string strIp1;
-			std::stringstream srange;
-			if(srange >> strIp1) 
+			trim(strRange);
+			if(strRange.empty()) continue;
+
+			ip::Address ip1, ip2;
+			const std::size_t pos = strRange.find('-');
+
+			if(pos == std::string::npos)
 			{
-				std::string strIp2 = strIp1;
-				char ipDelim;
-				srange >> ipDelim >> strIp2;
-				ip::Address ip1, ip2;
-				if(ip1.FromString(strIp1) && ip2.FromString(strIp2))
-					general.remoteIpRanges[ip1] = ip2;
+				if(!ip1.FromString(strRange)) 
+					throw std::runtime_error("Bad ip range: " + strRange);
+				ip2 = ip1;
 			}
+			else
+			{
+				if(!ip1.FromString(strRange.substr(0, pos)) || !ip2.FromString(strRange.substr(pos + 1)))
+					throw std::runtime_error("Bad ip range: " + strRange);
+			}
+
+			general.uisegments.push_back(IpSegment(ip1, ip2));
 		}
 	}
 	else throw std::runtime_error("Unknown option: " + name); 
