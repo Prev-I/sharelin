@@ -38,6 +38,7 @@ namespace async_task { class Server; }
 namespace share { class Manager; }
 namespace History { class Keeper; }
 class TrafLimit;
+class TrafManager;
 class Discovery;
 
 class SystemImpl
@@ -62,8 +63,8 @@ public:
 	boost::scoped_ptr <share::Manager> pShareManager;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
-	boost::scoped_ptr <TrafLimit> pDownloadTraf;
-	boost::scoped_ptr <TrafLimit> pUploadTraf;
+	boost::scoped_ptr <TrafManager> pDownloadTraf;
+	boost::scoped_ptr <TrafManager> pUploadTraf;
 	boost::scoped_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <History::Keeper> pHistory;
 
@@ -93,8 +94,8 @@ namespace System
 	share::Manager* GetShareMgr();
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
-	TrafLimit* GetTraffIn();
-	TrafLimit* GetTraffOut();
+	TrafManager* GetTraffIn();
+	TrafManager* GetTraffOut();
 	FileManager* GetFileMgr();
 	WebUIServer* GetWebUi();
 	History::Keeper* GetHistory();

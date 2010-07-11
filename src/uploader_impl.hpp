@@ -33,7 +33,6 @@ class Gatekeeper;
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
 public:
-	UploaderImp(TcpSocketPtr, ip::Endpoint);
 	UploaderImp(const Gatekeeper*);
 	ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
@@ -45,6 +44,7 @@ public:
 	std::string Path() const { return path_; }
 	uint AvrRate() const;
 	StatusType Status() const { return status_; }
+	void Start();
 
 private:
 	enum MethodType { GET, HEAD };

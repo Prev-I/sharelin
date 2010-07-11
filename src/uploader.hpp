@@ -42,6 +42,7 @@ public:
 	virtual uint AvrRate() const = 0;
 	virtual StatusType Status() const = 0;
 	virtual std::string Path() const = 0;
+	virtual void Start() = 0;
 
 	virtual ~Uploader() {}
 };

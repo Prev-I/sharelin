@@ -61,22 +61,6 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
-void UploadManager::Accept( TcpSocketPtr pSock, ip::Endpoint addr )
-{
-	/*
-	uint count = 0;
-	foreach( Uploader::Ptr p, uploaders_ )
-		if( addr == p->GetEndpoint() ) ++count;
-
-	if( count >= app_.pSettings->net.uploadsPerHost ) return;
-	if( IndexToQueue( uploaders_.size() ) > app_.pSettings->net.queueSize ) return;
-
-	Uploader::Ptr p( new Uploader( app_, pSock, addr ) );
-	uploaders_.push_back( p );
-	p->SetQueuePos( IndexToQueue( uploaders_.size() - 1 ) ); 
-	*/
-}
-
 void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 {
 	System::LogBas() << "Got upload request from " << pGatekeeper->Address() << std::endl;
@@ -100,12 +84,13 @@ void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 	Uploader::Ptr p( new UploaderImp(pGatekeeper) );
 	uploaders_.push_back( p );
 	UpdateQueue();
+	p->Start();
 }
 
 void UploadManager::UpdateQueue()
 {
 	const uint max = System::GetSettings()->net.maxUploads;
-	const uint queueSize = uploaders_.size() < max ? 0 : max + 1 - uploaders_.size();
+	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;
 
 	for(unsigned i = 0; i < uploaders_.size(); ++i)
 	{

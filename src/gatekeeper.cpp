@@ -40,15 +40,23 @@ Gatekeeper::Gatekeeper():
 
 void Gatekeeper::Start()
 {
-	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
-	ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
-	endpoint_.address.value = ep.address().to_v4().to_ulong();
-	endpoint_.address.Reverse();
-	endpoint_.port = ep.port();
-	pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
-
-	System::LogBas() << "Accepted incomming connection from " << endpoint_ << std::endl;
+	try
+	{
+		timer_.expires_from_now(boost::posix_time::seconds(5));
+		timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
+		ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
+		endpoint_.address.value = ep.address().to_v4().to_ulong();
+		endpoint_.address.Reverse();
+		endpoint_.port = ep.port();
+		pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+		System::LogBas() << "Accepted incomming connection from " << endpoint_ << std::endl;
+	}
+	catch(std::exception& e)
+	{
+		System::LogBas() << "Couldn't start gatekeeper session => " << e.what() << std::endl;
+		closed_ = true;
+		System::GetNetwork()->Detach(shared_from_this());
+	}
 }
 
 void Gatekeeper::Close()

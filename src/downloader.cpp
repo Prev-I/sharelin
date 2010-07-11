@@ -27,7 +27,7 @@
 #include "settings.hpp"
 #include "filemap.hpp"
 #include "tigertree.hpp"
-#include "traflimit.hpp"
+#include "trafmanager.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -150,11 +150,12 @@ void Downloader::DetachMe()
 
 void Downloader::Transfer()
 {
-	if(System::GetTraffIn()->Amount())
+	const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
+	const uint reserved = System::GetTraffIn()->Use(pHost_->endpoint, want);
+	if(reserved)
 	{
 		active_ = true;
-		const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
-		buffer_.resize(System::GetTraffIn()->Use(want));
+		buffer_.resize(reserved);
 		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), 
 				boost::bind(&Downloader::OnTransfer, shared_from_this(), ba::placeholders::error));
 	}

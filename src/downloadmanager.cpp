@@ -29,7 +29,7 @@
 #include "foreach.hpp"
 #include <stdexcept>
 #include "system.hpp"
-#include "traflimit.hpp"
+#include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 
 using boost::lexical_cast;

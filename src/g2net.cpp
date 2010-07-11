@@ -348,6 +348,7 @@ void G2Net::ConnectMoreHubs()
 	endpoints.push_back(test);
 	*/
 
+	needConnectors = std::min(needConnectors, uint(3));
 	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
 	{
 		const ip::Endpoint ep = endpoints[i];

@@ -35,7 +35,7 @@ Transceiver::Transceiver(ba::io_service& io):
 
 void Transceiver::Start(uint16 port)
 {
-	traffin_.Max(System::GetSettings()->net.maxBwIn * 0.05);
+	traffin_.SetShare(System::GetSettings()->net.maxBwIn * 0.05);
 	socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
@@ -78,8 +78,8 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	else
 		System::LogBas() << "G2Transceiver::OnReceived error" << std::endl;
 
-	if(traffin_.Amount()) traffin_.Use(bytesReceived);
-	else System::GetTraffIn()->Use(bytesReceived);
+	if(traffin_.Use(ip::Endpoint(), bytesReceived) == 0)
+		System::GetTraffIn()->Use(ip::Endpoint(), bytesReceived);
 
 	StartReceive();
 }
@@ -87,7 +87,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	if(traffin_.Amount() || System::GetTraffIn()->Amount())
+	if(traffin_.Use(ip::Endpoint(), 1) || System::GetTraffIn()->Use(ip::Endpoint(), 1))
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	else throttle_ = true;

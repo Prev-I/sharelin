@@ -20,7 +20,7 @@
 #define TRANSCEIVER_HPP
 #include "types.hpp"
 #include "io.hpp"
-#include "traflimit.hpp"
+#include "trafmanager.hpp"
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
 #include "g2packet.hpp"
@@ -52,7 +52,7 @@ private:
 	bool sending_;
 	ba::ip::udp::endpoint sender_;
 	bool throttle_;
-	TrafLimit traffin_;
+	TrafManager traffin_;
 };
 
 #endif //TRANSCEIVER_HPP

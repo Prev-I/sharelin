@@ -37,7 +37,7 @@
 #include "downloadmanager.hpp"
 #include <stdexcept>
 #include "system.hpp"
-#include "traflimit.hpp"
+#include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "gatekeeper.hpp"
 #include "history.hpp"
@@ -221,7 +221,7 @@ bool Download::AllowDownloader()
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
 		Downloader::Count() < System::GetSettings()->net.maxDownloads &&
-		System::GetTraffIn()->Amount() > 1024;
+		!System::GetTraffIn()->ThresholdReached();
 
 }
 

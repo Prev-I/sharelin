@@ -52,6 +52,7 @@
 #include "ui/prefs.hpp"
 #include "webuiserver.hpp"
 #include "uicomparers.hpp"
+#include "trafmanager.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;

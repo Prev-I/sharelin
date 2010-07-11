@@ -37,6 +37,7 @@
 #include <stdexcept>
 #include "discovery.hpp"
 #include "history.hpp"
+#include "trafmanager.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -54,8 +55,8 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pShareManager(new share::Manager()),
 	pHubCache(new HubCache),
 	pTaskServer(new async_task::Server(io, 5)),
-	pDownloadTraf(new TrafLimit),
-	pUploadTraf(new TrafLimit),
+	pDownloadTraf(new TrafManager),
+	pUploadTraf(new TrafManager),
 	pDiscovery(new Discovery(io)),
 	pHistory(new History::Keeper)
 {
@@ -129,8 +130,8 @@ int SystemImpl::Run()
 	FileSystem::PrepareFolder(pSettings->general.incomplete);
 	FileSystem::PrepareFolder(pSettings->general.incomplete + "/inf");
 
-	pDownloadTraf->Max(pSettings->net.maxBwIn * 0.95);
-	pUploadTraf->Max(pSettings->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
 
 	LoadHubs();
 	pShareManager->Start();
@@ -205,8 +206,8 @@ namespace System
 	DownloadManager* GetDownloadMgr() { return pSystem->pDownloadManager.get(); }
 	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
 	async_task::Server* GetTaskServer() { return pSystem->pTaskServer.get(); }
-	TrafLimit* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
-	TrafLimit* GetTraffOut() { return pSystem->pUploadTraf.get(); }
+	TrafManager* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
+	TrafManager* GetTraffOut() { return pSystem->pUploadTraf.get(); }
 	share::Manager* GetShareMgr() { return pSystem->pShareManager.get(); }
 	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }

@@ -2,6 +2,7 @@ link_directories ( ${Boost_LIBRARY_DIRS} )
 
 set (SHARELIN_SRC
 		system
+		trafmanager
 		history
 		traflimit
 		udp

@@ -27,30 +27,12 @@
 #include "identity.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
-#include "traflimit.hpp"
+#include "trafmanager.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
-
-UploaderImp::UploaderImp(TcpSocketPtr p, ip::Endpoint ep):
-	pSock_( p ),
-	endpoint_( ep ),
-	totalSent_( 0 ),
-	offset_( 0 ),
-	bwlimit_( false ),
-	keepAlive_( false ),
-	request_( 16 * 1024 ),
-	status_( IDLE ),
-	transferStarted_(0),
-	queuePos_(0),
-	queueSize_(0),
-	queued_(0)
-{
-	timestamp_ = time(0);
-	ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
-}
 
 UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
@@ -69,6 +51,11 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	timestamp_ = time(0);
 	std::ostreambuf_iterator<char> out(&request_);
 	pGatekeeper->CopyRequest(out);
+}
+
+void UploaderImp::Start()
+{
+	timestamp_ = time(0);
 	HandleRequest();
 }
 
@@ -251,7 +238,11 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 				<< range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
 		}
-		else assert(status_ == QUEUED);
+		else 
+		{
+			assert(status_ == QUEUED);
+			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
+		}
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -264,12 +255,14 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 void UploaderImp::Transfer()
 {
 	timestamp_ = time(0);
-	if( System::GetTraffOut()->Amount() )
+
+	const file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
+	const uint reserved = System::GetTraffOut()->Use(endpoint_, want);
+
+	if(reserved)
 	{
 		bwlimit_ = false;
-		file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
-		want = System::GetTraffOut()->Use(want);
-		buffer_.resize( want );
+		buffer_.resize(reserved);
 		try{ file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ ); }
 		catch(AsyncFile::Error& err)
 		{
