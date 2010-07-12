@@ -45,7 +45,7 @@ G2Net::G2Net(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4()), 
 	pTransceiver_(new Transceiver(io)),
 	extcount_(0),
-	periodConnType_(Time::Seconds(60)),
+	periodPing_(Time::Seconds(60)),
 	periodNodesTimer_(Time::Seconds(5))
 {
 
@@ -106,9 +106,8 @@ void G2Net::OnTimer()
 	if(hubs_.size() < System::GetSettings()->net.maxHubs && connectors_.size() < 10)
 		ConnectMoreHubs();
 
-	if(periodConnType_.Set())
+	if(periodPing_.Set() && extcount_ < 100)
 	{
-		System::LogBas() << "Pinging neighbors" << std::endl;
 		g2::Packet pi;
 		g2::Writer w(pi);
 

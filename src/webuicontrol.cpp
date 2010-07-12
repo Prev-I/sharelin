@@ -55,6 +55,7 @@
 
 using boost::lexical_cast;
 using boost::starts_with;
+using boost::istarts_with;
 using FileSystem::FileName;
 using FileSystem::IsRegularFile;
 using FileSystem::ScanDirectory;
@@ -62,6 +63,24 @@ using FileSystem::FileSize;
 using FileSystem::Unlink;
 
 typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
+
+namespace {
+
+std::string NameFromCriteria(const Search::Criteria& criteria)
+{
+	std::string dn = criteria.dn;
+	if(!criteria.sha1.Empty())
+		dn = "SHA1 hash: " + criteria.sha1.ToString();
+	else if(!criteria.ttr.Empty())
+		dn = "TTR hash: " + criteria.ttr.ToString();
+	else if(!criteria.ed2k.Empty())
+		dn = "ED2K hash: " + criteria.ed2k.ToString();
+	else if(!criteria.md5.Empty())
+		dn = "MD5 hash: " + criteria.md5.ToString();
+	return dn;
+}
+
+}
 
 WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
 	command_(command)
@@ -112,7 +131,17 @@ void WebuiControl::CntCreateSearch()
 {
 	Search::Criteria criteria;
 
-	criteria.dn = command_.Get<std::string>(Ui::Tags::dn);
+	const std::string dn = command_.Get<std::string>(Ui::Tags::dn);
+	if(istarts_with(dn, "urn:sha1:"))
+		criteria.sha1.FromString(dn.substr(9));
+	else if(istarts_with(dn, "urn:ttr:"))
+		criteria.ttr.FromString(dn.substr(8));
+	else if(istarts_with(dn, "urn:ed2k:"))
+		criteria.ed2k.FromString(dn.substr(9));
+	else if(istarts_with(dn, "urn:md5:"))
+		criteria.md5.FromString(dn.substr(8));
+	else criteria.dn = dn;
+
 	if(command_.Has(Ui::Tags::min))
 		criteria.min = Ui::GetSizeValue(command_.Get<std::string>(Ui::Tags::min));
 	if(command_.Has(Ui::Tags::max))
@@ -145,7 +174,7 @@ void WebuiControl::CntSearchResults()
 
 	Search::Criteria criteria = pSearcher->GetCriteria();
 	//Put("endless", criteria.endless);
-	Put("dn", criteria.dn);
+	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
 
 	if(criteria.min)
@@ -902,7 +931,7 @@ void WebuiControl::CntShowSearches()
 		Search::Criteria crit = p->GetCriteria();
 		Put("id", p->GetID());
 		std::stringstream s;
-		s << crit.dn;
+		s << NameFromCriteria(crit);
 		if(crit.min) 
 			s << ", Min: " << Ui::HumanReadable(crit.min);
 		if(crit.max) 

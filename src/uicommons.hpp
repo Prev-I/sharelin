@@ -138,8 +138,9 @@ void CreateOrderedSRGroups(InputIterator resultsBegin, InputIterator resultsEnd,
 		gr.names = MakeRankedNames(i->second.begin(), i->second.end());
 		gr.sources = i->second.size();
 		assert(gr.names.size() > 0);
-		assert(gr.names.begin()->first.size() > 0);
-		gr.alpha = gr.names.begin()->first[0];
+		if(gr.names.begin()->first.size() > 0)
+			gr.alpha = gr.names.begin()->first[0];
+		else gr.alpha = 0;
 		const Search::Result& firstResult = **(i->second.begin());
 		gr.fileSize = firstResult.hit.size;
 		orderedGroups.push_back(gr);

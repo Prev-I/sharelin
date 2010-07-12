@@ -20,6 +20,9 @@
 #include <algorithm>
 #include "filesystem.hpp"
 
+using FileSystem::IsRegularFile;
+using FileSystem::FileSize;
+
 namespace share {
 namespace sync {
 

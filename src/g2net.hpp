@@ -88,6 +88,7 @@ private:
 	void OnPacketQ2(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();
+	void PingHost(ip::Endpoint);
 
 	AddressedNodes hubs_;
 	AddressedNodes connectors_;
@@ -96,9 +97,9 @@ private:
 	ba::streambuf response_;
 	Transceiver* pTransceiver_;
 	Handlers handlers_;
-	int extcount_;
+	unsigned int extcount_;
 	ip::Endpoint endpoint_;
-	Time::Period periodConnType_;
+	Time::Period periodPing_;
 	Time::Period periodNodesTimer_;
 	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
