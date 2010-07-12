@@ -18,6 +18,7 @@
 
 #include "command.hpp" 
 #include <boost/algorithm/string.hpp>
+#include "url.hpp"
 
 namespace Ui {
 
@@ -90,7 +91,7 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 			}
 		}
 
-		container_[boost::to_lower_copy(strParam)] = strVal;
+		container_[boost::to_lower_copy(strParam)] = url::Decode(strVal);
 	}
 }
 

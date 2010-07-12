@@ -215,7 +215,7 @@ void WebUIClient::HandleCommand()
 	if(cmdSepPos != std::string::npos)
 		object_[cmdSepPos] = '&';
 
-	cmd.FromString(url::Decode(object_), '&');
+	cmd.FromString(object_, '&');
 
 	const std::string root = System::GetWebUi()->GetStyleRoot();
 	if(root.empty())

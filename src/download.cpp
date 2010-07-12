@@ -448,7 +448,11 @@ void Download::OnIdle(DownloaderPtr p)
 		if(p->HasTiger() && fileInfo_.TigerTreeHash().Empty())
 			p->FetchTiger();
 		else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
-			p->FetchFile("/uri-res/N2R?urn:" + DefaultURN(), file_, pFileMap_);
+		{
+			std::string uri = p->HostInfo()->uri;
+			if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
+			p->FetchFile(uri, file_, pFileMap_);
+		}
 		else 
 		{
 			p->Close();

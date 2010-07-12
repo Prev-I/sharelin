@@ -279,6 +279,7 @@ void Downloader::HandleResponse()
 
 	while(std::getline(s, header) && header != "\r")
 	{
+		std::cout << header << std::endl;
 		std::string value = boost::trim_copy(header.substr(header.find(':') + 1));
 
 		//if(task_ == FETCH_TIGER)
@@ -335,9 +336,12 @@ void Downloader::HandleResponse()
 			contentLength = lexical_cast<file_offset_t>(value);
 		else if(istarts_with(header, "X-Queue:"))
 		{
-			CancelTask();
-			status_ = QUEUE;
-			UpdateQueue(value);
+			if(code == 503)
+			{
+				CancelTask();
+				status_ = QUEUE;
+				UpdateQueue(value);
+			}
 		}
 		else if(istarts_with(header, "Content-Range:"))
 		{

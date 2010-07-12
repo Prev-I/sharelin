@@ -466,6 +466,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	std::stringstream s(link.substr(8));
 	std::string line;
 	DownloadRequest req;
+	std::map<ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
 		line = url::Decode(line);
@@ -482,6 +483,24 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 		else if(starts_with(line, "xt=urn:md5:")) req.md5.FromString(line.substr(11));
 		else if(starts_with(line, "xl=")) req.size = lexical_cast<file_offset_t>(line.substr(3));
 		else if(starts_with(line, "dn=")) req.name = line.substr(3);
+		else if(starts_with(line, "xs="))
+		{
+			try
+			{
+				std::size_t pos = line.find("http://");
+				line.erase(0, pos + 7);
+				pos = line.find("/");
+				const std::string ep = line.substr(0, pos);
+				const std::string uri = line.substr(pos);
+				ip::Endpoint endpoint;
+				endpoint.FromString(ep);
+				sources[endpoint] = uri;
+			}
+			catch(std::exception& e)
+			{
+				System::LogBas() << "Couldn't parse magnet xs tag: " << e.what() << std::endl;
+			}
+		}
 	}
 
 	if(req.sha1.Empty() && req.ed2k.Empty() && req.ttr.Empty() && req.md5.Empty()) throw std::runtime_error("Link has no hash");
@@ -494,6 +513,16 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 		return; 
 	}
 	
+	std::cout << "Adding sources: " << std::endl;
+	for(std::map<ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
+	{
+		std::cout << i->first << " " << i->second << std::endl;
+		SourceHost src;
+		src.endpoint = i->first;
+		src.uri = i->second;
+		pDownload->AddSource(src);
+	}
+
 	Put("text", "Download created");
 }
 

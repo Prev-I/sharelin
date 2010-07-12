@@ -200,7 +200,6 @@ void UploaderImp::HandleRequest()
 	if(queuePos_)
 	{
 		System::LogBas() << "Queuing uploader " << endpoint_ << ": " << queuePos_ << " of " << queueSize_ << std::endl;
-		timestamp_ = System::Now();
 		r << "HTTP/1.1 503 Busy queued\r\n";
 		ComposeCommonHeaders(r);
 		r << "X-Queue: position=" << queuePos_ 
@@ -263,7 +262,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 void UploaderImp::Transfer()
 {
-	timestamp_ = time(0);
+	timestamp_ = System::Now();
 
 	const file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
 	const uint reserved = System::GetTraffOut()->Use(endpoint_, want);
@@ -293,6 +292,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 
 	if( !err )
 	{
+		timestamp_ = System::Now();
 		if( offset_ == range_.Length() ) 
 		{
 			status_ = IDLE;
@@ -331,7 +331,6 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << Ident::fullname << "\r\n";
 	r << "Listen-IP: " << System::GetEndpoint() << "\r\n";
-	r << "X-Queue: 0.1" << "\r\n";
 	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }
 
