@@ -27,6 +27,7 @@
 #include "hashes.hpp"
 #include <stdio.h>
 #include "stdexcept"
+#include <cstring>
 
 void Tiger(const char* buf, std::size_t len, char* hash)
 {
@@ -96,7 +97,7 @@ bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, file_of
 	}
 	assert(tree_[parent]);
 	
-	return 0 == memcmp((char*)p_hash, (char*)tree_[parent]->hash, 24);
+	return 0 == std::memcmp((char*)p_hash, (char*)tree_[parent]->hash, 24);
 }
 
 void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
@@ -227,7 +228,7 @@ bool TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
 	uint offset = 0, nd = 0;
 	while(offset + TIGER_SIZE <= v.size() && nd < nodes) {
 		if(tree_[nd]) {
-			memcpy((char*)tree_[nd]->hash, &v[offset], TIGER_SIZE);
+			std::memcpy((char*)tree_[nd]->hash, &v[offset], TIGER_SIZE);
 			offset += TIGER_SIZE;
 		}
 		++nd;
@@ -253,7 +254,7 @@ bool TigerTree::Validate()
 		if(left >= tree_.size() || tree_[left] == INVALID_NODE)
 			valid = false;
 		else if(right >= tree_.size() || tree_[right] == INVALID_NODE)
-			valid = memcmp(tree_[parent]->hash, tree_[left]->hash, TIGER_HASH_SIZE) == 0;
+			valid = std::memcmp(tree_[parent]->hash, tree_[left]->hash, TIGER_HASH_SIZE) == 0;
 		else
 		{
 			assert(left < tree_.size() && right < tree_.size());

@@ -18,6 +18,7 @@
 
 #include "filemap.hpp"
 #include <iostream>
+#include <algorithm>
 
 Integrity::Type FileMap::Status() const
 {

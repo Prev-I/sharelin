@@ -25,6 +25,7 @@
 #include <list>
 #include "g2packet.hpp"
 #include "bytevector.hpp"
+#include <ctime>
 
 class DepartureCache
 {

@@ -24,6 +24,7 @@
 #include "guid.hpp"
 #include <vector>
 #include <boost/shared_ptr.hpp>
+#include <ctime>
 
 struct SourceHost
 {

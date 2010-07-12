@@ -33,6 +33,7 @@
 #include "idgen.hpp"
 #include "managedinfo.hpp"
 #include "queryhashtable.hpp"
+#include <ctime>
 
 namespace share {
 

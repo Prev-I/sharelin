@@ -21,6 +21,7 @@
 
 #include "packettype.hpp"
 #include <stdexcept>
+#include <cstring>
 
 namespace g2 {
 
@@ -61,7 +62,7 @@ struct Header
 		if(headerSize > size) throw std::range_error("No space for header");
 	
 		dataSize = 0;
-		memcpy(&dataSize, p + 1, lenLen);
+		std::memcpy(&dataSize, p + 1, lenLen);
 
 		type = 0;
 	

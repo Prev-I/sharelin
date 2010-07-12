@@ -22,6 +22,7 @@
 #include <map>
 #include "udp.hpp"
 #include "g2packet.hpp"
+#include <ctime>
 
 #ifndef ARRIVALCACHE_HPP
 #define ARRIVALCACHE_HPP

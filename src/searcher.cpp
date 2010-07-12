@@ -104,10 +104,10 @@ bool ValidateHit(const Hit& hit, const Criteria& criteria)
 		criteria.md5.Empty() && criteria.ed2k.Empty()) )
 	{
 		const bool match = 
-		!criteria.sha1.Empty() && criteria.sha1 == hit.sha1 ||
-		!criteria.ttr.Empty() && criteria.ttr == hit.ttr ||
-		!criteria.md5.Empty() && criteria.md5 == hit.md5 ||
-		!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k;
+		(!criteria.sha1.Empty() && criteria.sha1 == hit.sha1) ||
+		(!criteria.ttr.Empty() && criteria.ttr == hit.ttr) ||
+		(!criteria.md5.Empty() && criteria.md5 == hit.md5) ||
+		(!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k);
 
 		if(!match) return false;;
 	}
