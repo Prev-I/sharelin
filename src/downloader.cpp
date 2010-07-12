@@ -279,7 +279,7 @@ void Downloader::HandleResponse()
 
 	while(std::getline(s, header) && header != "\r")
 	{
-		std::cout << header << std::endl;
+		//std::cout << header << std::endl;
 		std::string value = boost::trim_copy(header.substr(header.find(':') + 1));
 
 		//if(task_ == FETCH_TIGER)

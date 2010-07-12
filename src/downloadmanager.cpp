@@ -184,11 +184,10 @@ void DownloadManager::Start()
 	System::LogBas() << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
-	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), false);
+	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
-		if(!IsRegularFile(*i)) continue;
 		ID id = idgen_.Get();
 		DownloadPtr pDownload(new Download(id));
 		try { pDownload->Open(*i); }

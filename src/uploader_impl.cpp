@@ -60,7 +60,7 @@ UploaderImp::~UploaderImp()
 
 void UploaderImp::Start()
 {
-	timestamp_ = time(0);
+	timestamp_ = System::Now();
 	HandleRequest();
 }
 
@@ -296,9 +296,10 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		if( offset_ == range_.Length() ) 
 		{
 			status_ = IDLE;
+			System::LogBas() << "Range " << range_.First() << "-" << range_.Last() 
+				<< " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
 			if(!keepAlive_) 
 			{
-				System::LogBas() << "Upload request completed for " << endpoint_ << std::endl;
 				DetachMe();
 				return;
 			}
@@ -342,7 +343,7 @@ void UploaderImp::OnTimer( std::time_t now )
 
 		if( now - timestamp_ > timeout )
 		{
-			System::LogBas() << "Uploader " << endpoint_ << " stalled. Disconnecting" << std::endl;
+			System::LogBas() << "Uploader " << endpoint_ << " stalled (" << timeout << "). Disconnecting" << std::endl;
 			Close();
 			DetachMe();
 			return;

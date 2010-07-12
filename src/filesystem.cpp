@@ -23,6 +23,15 @@
 namespace bfs = boost::filesystem;
 using boost::lexical_cast;
 
+namespace {
+
+inline bfs::path Path(const std::string& path)
+{
+	return bfs::path(path);
+}
+
+}
+
 namespace FileSystem {
 
 std::string MakeAvailableName(const std::string& base)
@@ -35,8 +44,7 @@ std::string MakeAvailableName(const std::string& base)
 
 bool Exists(const std::string& path)
 {
-	bfs::path p(path);
-	return bfs::exists(p);
+	return bfs::exists(Path(path));
 }
 
 void PrepareFolder(const std::string& path)
@@ -47,52 +55,52 @@ void PrepareFolder(const std::string& path)
 
 void Rename(const std::string& path1, const std::string& path2)
 {
-	bfs::path p1(path1);
-	bfs::path p2(path2);
-	bfs::rename(p1, p2);
+	bfs::rename(Path(path1), Path(path2));
 }
 
 void Unlink(const std::string& path)
 {
-	bfs::path p(path);
-	bfs::remove_all(p);
+	bfs::remove_all(Path(path));
 }
 
 void CopyFile(const std::string& from, const std::string& to)
 {
-	bfs::path pfrom(from);
-	bfs::path pto(to);
-	bfs::copy_file(pfrom, pto);
+	bfs::copy_file(Path(from), Path(to));
 }
 
 boost::intmax_t FileSize(const std::string& path)
 {
-	bfs::path p(path);
-	return bfs::file_size(p);
+	return bfs::file_size(Path(path));
 }
 
 bool IsRegularFile(const std::string& path)
 {
-	bfs::path p(path);
-	return bfs::is_regular(p);
+	return bfs::is_regular(Path(path));
+}
+
+bool IsDirectory(const std::string& path)
+{
+	return bfs::is_directory(Path(path));
+}
+
+bool IsSymlink(const std::string& path)
+{
+	return bfs::is_symlink(Path(path));
 }
 
 std::string Extension(const std::string& path)
 {
-	bfs::path p(path);
-	return p.extension();
+	return Path(path).extension();
 }
 
 std::string FileName(const std::string& path)
 {
-	bfs::path p(path);
-	return p.filename();
+	return Path(path).filename();
 }
 
 void CreateDirectory(const std::string& path)
 {
-	bfs::path p(path);
-	bfs::create_directory(p);
+	bfs::create_directory(Path(path));
 }
 
 } //namespace file_system

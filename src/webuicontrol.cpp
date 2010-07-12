@@ -465,18 +465,15 @@ void WebuiControl::CntShowIncoming()
 
 	std::vector<std::string> paths;
 
-	ScanDirectory(System::GetSettings()->general.complete, std::back_inserter(paths));
+	ScanDirectory(System::GetSettings()->general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	unsigned n = 0;
 	foreach(const std::string& s, paths)
 	{
-		if(IsRegularFile(s))
-		{
-			++n;
-			Put("name", Ui::AdaptString(FileName(s)));
-			Put("size", Ui::HumanReadable(FileSize(s)));
-			Put("type", Ui::FileType(s));
-		}
+		++n;
+		Put("name", Ui::AdaptString(FileName(s)));
+		Put("size", Ui::HumanReadable(FileSize(s)));
+		Put("type", Ui::FileType(s));
 	}
 
 	Put("total_files", n);

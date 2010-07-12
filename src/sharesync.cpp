@@ -26,11 +26,19 @@ using FileSystem::FileSize;
 namespace share {
 namespace sync {
 
+struct Predicate
+{
+	bool operator()(const std::string& path) const
+	{
+		return IsRegularFile(path) && FileSize(path) > 0;
+	}
+};
+
 void Task::Run()
 {
 	Container found;
 	for(Container::iterator i = scan_.begin(); i != scan_.end(); ++i)
-		FileSystem::ScanDirectory(*i, std::inserter(found, found.begin()), true);
+		FileSystem::ScanDirectory(*i, std::inserter(found, found.begin()), Predicate(), FileSystem::FOLLOW);
 
 	Container inter;
 	std::set_intersection(found.begin(), found.end(), validate_.begin(), validate_.end(), std::inserter(inter, inter.begin()));
