@@ -224,6 +224,11 @@ bool Searcher::AddSearched(ip::Address addr)
 		*/
 //}
 
+void Searcher::BuildQuery(g2::Packet& q2)
+{
+	BuildQuery(q2, ip::Endpoint(), 0);
+}
+
 void Searcher::BuildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
 	g2::Writer w(q2);

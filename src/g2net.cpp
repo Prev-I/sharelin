@@ -31,10 +31,11 @@
 #include "sharemanager.hpp"
 #include "g2misc.hpp"
 #include "searchdefs.hpp"
+#include "searchmanager.hpp"
 
 namespace {
 
-const std::time_t FIREWALL_CHECK_PERIOD = 60;
+const std::time_t FIREWALL_CHECK_PERIOD = 20;
 
 }
 
@@ -109,7 +110,7 @@ ip::Endpoint G2Net::RandomHub() const
 
 void G2Net::CheckFirewall(ip::Endpoint hub)
 {
-	System::LogBas() << "Checking if we are firewalled via" << hub << std::endl;
+	System::LogAdv() << "Checking if we are firewalled via " << hub << std::endl;
 	g2::Packet pi;
 	g2::Writer w(pi);
 
@@ -122,7 +123,7 @@ void G2Net::CheckFirewall(ip::Endpoint hub)
 
 	if(extcount_ > 0) --extcount_;
 
-	Send(pi, hub, ip::protocol::UDP);
+	Send(pi, hub, ip::protocol::TCP);
 
 	tsFirewall_ = System::Now();
 }
@@ -370,8 +371,14 @@ void G2Net::ConnectMoreHubs()
 void G2Net::Detach(ip::Endpoint ep)
 {
 	System::LogAdv() << "Terminating connection " << ep.ToString() << std::endl;
+
 	System::GetHubCache()->Remove(ep);
+
+	if(hubs_.find(ep) != hubs_.end())
+		System::GetSearchMgr()->HubDisconnected(ep);
+
 	assert(hubs_.find(ep) != hubs_.end() || connectors_.find(ep) != connectors_.end());
+
 	hubs_.erase(ep);
 	connectors_.erase(ep);
 	//io_.post(boost::bind(&G2Net::ActualDetach, this, endpoint));
@@ -396,6 +403,8 @@ void G2Net::OnHub(ip::Endpoint endpoint)
 
 	if(hubs_.size() == 1)
 		CheckFirewall(endpoint);
+
+	System::GetSearchMgr()->HubConnected(endpoint);
 }
 
 bool G2Net::Firewalled()

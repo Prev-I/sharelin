@@ -25,8 +25,11 @@
 #include "hashes.hpp"
 #include <set>
 #include "sourcehost.hpp"
+#include <ctime>
 
 namespace Search {
+
+const std::time_t BASE_RATE = 60 * 30;
 
 struct Criteria
 {

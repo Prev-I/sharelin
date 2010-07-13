@@ -29,6 +29,7 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
+#include "searchdefs.hpp"
 
 namespace Search {
 
@@ -68,21 +69,21 @@ public:
 	void OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 	unsigned CountUserSearches() const;
+	void HubConnected(ip::Endpoint);
+	void HubDisconnected(ip::Endpoint);
 
 private:
-	typedef std::map<ip::Address, G2::HubWithKey> QueryHubsContainer;
-	enum {BASE_RATE = 60 * 30};
-	enum {SEARCHES_PER_ROUND = 3};
-	enum {HUB_REST_TIME = 10};
-	enum {QKEY_DURATION = 60 * 60 * 6};
-
+	typedef std::map<ip::Address, G2::SearchableHub> QueryHubsContainer;
+	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
 
 	SearchersContainer::iterator Find(GUID guid);
-	QueryHubsContainer::iterator RandomHub();
 	SearcherPtr SelectSearcher();
+	bool LocalSearch(SearcherPtr);
+	bool ForeignSearch(SearcherPtr);
 	void DoSearch();
 	void DoGatherKeys();
 	void NeedMoreHubs() { requestKeys_ = 15; }
+	G2::SearchableHub SelectHub(SearcherPtr);
 
 	QueryHubsContainer hubs_;
 	SearchersContainer searchers_;
@@ -90,6 +91,8 @@ private:
 	int requestKeys_;
 	Time::Period periodSearch_;
 	Time::Period periodQueryKeys_;
+	NeighborsContainer neighbors_;
+
 };
 
 } //namespace Search

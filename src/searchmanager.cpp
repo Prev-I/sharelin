@@ -26,6 +26,20 @@
 #include "system.hpp"
 #include "searchdefs.hpp"
 
+namespace {
+
+inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Search::Searcher> p)
+{
+	if(p->CountResults() > 2000) return 0;
+	return p->Rate() * (now - p->SearchedTime());
+}
+
+const std::time_t HUB_REST_TIME = 5;
+const uint QKEY_DURATION = 60 * 60 * 6;
+const uint SEARCHES_PER_ROUND = 3;
+
+}
+
 namespace Search {
 
 Manager::Manager():
@@ -68,7 +82,7 @@ void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(requestKeys_ == 0) return;
 
-	G2::HubWithKey hub;
+	G2::SearchableHub hub;
 	hub.keyTime = System::Now();
 	hub.endpoint = endpoint;
 	hub.returnEndpoint = System::GetEndpoint();
@@ -117,21 +131,6 @@ void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	//	i->second->AddQHub(hub);
 }
 
-inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Searcher> p)
-{
-	if(p->CountResults() > 2000) return 0;
-	return p->Rate() * (now - p->SearchedTime());
-}
-
-Manager::QueryHubsContainer::iterator Manager::RandomHub() 
-{
-	QueryHubsContainer::iterator i = hubs_.begin();
-	for(uint n = std::rand() % hubs_.size(); n; ++i, --n)
-		assert(i != hubs_.end());
-	assert(i != hubs_.end());
-	return i;
-}
-
 Manager::SearcherPtr Manager::SelectSearcher()
 {
 	if(searchers_.empty()) return SearcherPtr();
@@ -149,38 +148,64 @@ Manager::SearcherPtr Manager::SelectSearcher()
 	return RatedSince(now, imax->second) >= BASE_RATE ? imax->second : SearcherPtr();
 }
 
+bool Manager::LocalSearch(SearcherPtr p)
+{
+	const std::time_t now = System::Now();
+
+	ip::Endpoint endpoint;
+	for(NeighborsContainer::iterator i = neighbors_.begin(); i != neighbors_.end(); ++i)
+	{
+		endpoint = i->first;
+		std::time_t& ts = i->second;
+
+		if(now - ts > HUB_REST_TIME && p->AddSearched(endpoint.address))
+		{
+			ts = now;
+			break;
+		}
+	}
+
+	if(endpoint.Empty()) return false;
+
+	g2::Packet q2;
+	p->BuildQuery(q2);
+	System::GetNetwork()->Send(q2, endpoint, ip::protocol::TCP);
+
+	return true;
+}
+
+bool Manager::ForeignSearch(SearcherPtr p)
+{
+	if(hubs_.empty()) return false;
+
+	QueryHubsContainer::iterator i = hubs_.begin();
+	for(uint n = std::rand() % hubs_.size(); n; ++i, --n);
+	assert(i != hubs_.end());
+
+	const std::time_t now = System::Now();
+
+	G2::SearchableHub& hub = i->second;
+	if(now - hub.searchedTime <= HUB_REST_TIME || !p->AddSearched(hub.endpoint.address))
+		return false;
+
+	hub.searchedTime = now;
+	g2::Packet q2;
+	p->BuildQuery(q2, hub.returnEndpoint, hub.key);
+	System::GetNetwork()->Send(q2, hub.endpoint, ip::protocol::UDP);
+
+	return true;
+}
+
+
 void Manager::DoSearch()
 {
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
+	p->SetSearchedTime(System::Now());
 
-	for(uint i = 0; i < SEARCHES_PER_ROUND && !hubs_.empty(); ++i)
-	{
-		QueryHubsContainer::iterator iHub = RandomHub();
-		G2::HubWithKey& hub = iHub->second;
-
-		if(System::Now() - hub.searchedTime < HUB_REST_TIME) 
-		{
-			NeedMoreHubs();
-			continue;
-		}
-
-		if(p->AddSearched(hub.endpoint.address))
-		{
-			hub.searchedTime = System::Now();
-			g2::Packet packet;
-			p->BuildQuery(packet, hub.returnEndpoint, hub.key);
-			System::GetNetwork()->Send(packet, hub.endpoint, ip::protocol::UDP);
-			p->SetRate(p->Rate() / 2 + 1);
-		}
-		else NeedMoreHubs();
-		p->SetSearchedTime(System::Now());
-
-		if(System::Now() - hub.keyTime > QKEY_DURATION)
-		{
-			hubs_.erase(iHub);
-		}
-	}
+	if(LocalSearch(p) || ForeignSearch(p))
+		p->SetRate(p->Rate() / 2 + 1);
+	else NeedMoreHubs();
 }
 
 void Manager::DoGatherKeys()
@@ -234,7 +259,7 @@ void Manager::DoGatherKeys()
 	}
 	else
 	{
-		std::cout << "FIREWALLED SEARCH not supported" << std::endl;
+		//std::cout << "FIREWALLED SEARCH not supported" << std::endl;
 		return;
 		/*returnEndpoint = net_.RandomHub(); //throws Error
 		G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);
@@ -248,8 +273,18 @@ void Manager::DoGatherKeys()
 void Manager::OnTimer()
 {
 	if(hubs_.empty()) NeedMoreHubs();
-	if(!searchers_.empty() && !hubs_.empty() && periodSearch_.Set()) DoSearch();
+	if(!searchers_.empty() && periodSearch_.Set()) DoSearch();
 	if(periodQueryKeys_.Set()) DoGatherKeys();
+}
+
+void Manager::HubConnected(ip::Endpoint ep)
+{
+	neighbors_[ep] = 0;
+}
+
+void Manager::HubDisconnected(ip::Endpoint ep)
+{
+	neighbors_.erase(ep);
 }
 
 Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)

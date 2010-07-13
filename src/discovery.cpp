@@ -361,7 +361,7 @@ void Discovery::LoadDefaults()
 	AddCache("http://cache2.bazookanetworks.com/g2/bazooka.php");
 	AddCache("http://cache.trillinux.org/g2/bazooka.php");
 	AddCache("http://gwc2.wodi.org/skulls.php");
-	AddCache("http://silvers.zyns.com/Beacon/gwc.php"); //home, sweet home =)
+	AddCache("http://silvers.zyns.com/gwc/dkac.php"); //home, sweet home =)
 	AddCache("http://gwc.lame.net/gwcii.php");
 	AddCache("http://gwebcache.ns1.net/");
 	AddCache("http://cache.wru.pl/skulls.php");

@@ -20,7 +20,7 @@
 
 namespace G2 {
 
-bool operator< (const HubWithKey& hub1, const HubWithKey& hub2)
+bool operator< (const SearchableHub& hub1, const SearchableHub& hub2)
 {
 	return hub1.endpoint < hub2.endpoint;
 }

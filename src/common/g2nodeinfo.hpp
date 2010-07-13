@@ -33,9 +33,9 @@ struct HubInfo
 	ip::Endpoint endpoint;
 };
 
-struct HubWithKey
+struct SearchableHub
 {
-	HubWithKey(): key(0), searchedTime(0), keyTime(0) {}
+	SearchableHub(): key(0), searchedTime(0), keyTime(0) {}
 	ip::Endpoint endpoint;
 	ip::Endpoint returnEndpoint;
 	uint32 key;
@@ -50,7 +50,7 @@ struct NodeInfo
 	uint32 vendor;
 };
 
-bool operator< (const HubWithKey& hub1, const HubWithKey& hub2);
+bool operator< (const SearchableHub& hub1, const SearchableHub& hub2);
 
 } //namespace G2
 

@@ -42,7 +42,7 @@ public:
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
 	void BuildQuery(g2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
-//	void BuildQuery(g2::Packet& packet);
+	void BuildQuery(g2::Packet& packet);
 	void SetRate(uint rate);
 	std::time_t SearchedTime() const { return timestamp_; }
 	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
