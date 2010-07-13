@@ -32,6 +32,12 @@
 #include "g2misc.hpp"
 #include "searchdefs.hpp"
 
+namespace {
+
+const std::time_t FIREWALL_CHECK_PERIOD = 60;
+
+}
+
 void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
 	w.Begin( g2::URN );
@@ -45,7 +51,7 @@ G2Net::G2Net(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4()), 
 	pTransceiver_(new Transceiver(io)),
 	extcount_(0),
-	periodPing_(Time::Seconds(60)),
+	tsFirewall_(0),
 	periodNodesTimer_(Time::Seconds(5))
 {
 
@@ -101,35 +107,33 @@ ip::Endpoint G2Net::RandomHub() const
 	return i->first;
 }
 
+void G2Net::CheckFirewall(ip::Endpoint hub)
+{
+	System::LogBas() << "Checking if we are firewalled via" << hub << std::endl;
+	g2::Packet pi;
+	g2::Writer w(pi);
+
+	w.Begin(g2::PI);
+	w.Begin(g2::UDP);
+	w.Pod(endpoint_.address.value);
+	w.Pod(endpoint_.port);
+	w.Close(g2::UDP);
+	w.Close(g2::PI);
+
+	if(extcount_ > 0) --extcount_;
+
+	Send(pi, hub, ip::protocol::UDP);
+
+	tsFirewall_ = System::Now();
+}
+
 void G2Net::OnTimer()
 {
 	if(hubs_.size() < System::GetSettings()->net.maxHubs && connectors_.size() < 10)
 		ConnectMoreHubs();
 
-	if(periodPing_.Set() && extcount_ < 100)
-	{
-		g2::Packet pi;
-		g2::Writer w(pi);
-
-		w.Begin(g2::PI);
-		w.Begin(g2::UDP);
-		w.Pod(endpoint_.address.value);
-		w.Pod(System::GetSettings()->net.listenPort);
-		w.Close(g2::UDP);
-		w.Close(g2::PI);
-		if(extcount_ > 0) --extcount_;
-
-		Dispatch(pi);
-
-		/*
-		G2::Packet pi(G2::PacketType::PI);
-		G2::PacketsContainer::iterator i = pi.packets.add(G2::PacketType::UDP);
-		i->payload.write_pod(selfInfo_.endpoint.address.value);
-		i->payload.write_pod(app_.pSettings->net.listenPort);
-		if(extcount_ > 0) --extcount_; //each PI decreases rating by 1
-		Dispatch(pi);
-		*/
-	}
+	if(!hubs_.empty() && System::Now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
+		CheckFirewall(RandomHub());
 
 	if(periodNodesTimer_.Set())
 	{
@@ -389,6 +393,9 @@ void G2Net::OnHub(ip::Endpoint endpoint)
 			i->second->Close();
 		connectors_.clear();
 	}
+
+	if(hubs_.size() == 1)
+		CheckFirewall(endpoint);
 }
 
 bool G2Net::Firewalled()

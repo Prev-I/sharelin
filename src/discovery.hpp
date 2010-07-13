@@ -38,7 +38,7 @@ private:
 		time_t timestamp;
 		bool banned;
 	};
-	enum {RESPONSE_MAX_SIZE = 8 * 1024};
+	enum {RESPONSE_MAX_SIZE = 64 * 1024};
 	enum {REST_TIME = 60};
 	enum StatusType {IDLE, CONNECT, RESOLVE, SESSION, CLOSED};
 	typedef std::map<std::string, WebCache> Caches;

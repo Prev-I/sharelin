@@ -121,7 +121,7 @@ void Discovery::Connect()
 		s << "Conection: close\r\n";
 		s << "\r\n";
 
-		System::LogBas() << "Discovery started for: " << locator.Format() << std::endl;
+		System::LogBas() << "Discovery started for: " << locator.host << std::endl;
 		ba::ip::tcp::resolver::query query(locator.host, boost::lexical_cast<std::string>(locator.port));
 		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
 		timer_.expires_from_now(seconds(10));
@@ -257,7 +257,7 @@ void Discovery::OnData(const bs::error_code& err, std::size_t length)
 		try { HandleMessage(); }
 		catch(std::exception& r)
 		{
-			System::LogBas() << "Couldn't handle web cache ( " << address_ << " reply." << std::endl;
+			System::LogBas() << "Couldn't handle web cache ( " << address_ << ") reply => " << r.what() << std::endl;
 			caches_[address_].banned = true;
 		}
 		timer_.cancel();
@@ -357,31 +357,29 @@ void Discovery::LoadDefaults()
 	caches_.clear();
 
 	AddCache("http://gwc.dyndns.info:28960/gwc.php");
-	AddCache("http://gwc.frodoslair.net/skulls/skulls");
 	AddCache("http://karma.cloud.bishopston.net:33559/");
-	AddCache("http://guufshop.com/skulls/skulls.php");
-	AddCache("http://grantgalitz.com/Beacon/gwc.php");
-	AddCache("http://cache.pongwar.com/");
 	AddCache("http://cache2.bazookanetworks.com/g2/bazooka.php");
 	AddCache("http://cache.trillinux.org/g2/bazooka.php");
-	AddCache("http://dkac.trillinux.org/dkac/dkac.php");
 	AddCache("http://gwc2.wodi.org/skulls.php");
-	AddCache("http://skulls.jimmysjunk.co.uk/skulls.php");
 	AddCache("http://silvers.zyns.com/Beacon/gwc.php"); //home, sweet home =)
 	AddCache("http://gwc.lame.net/gwcii.php");
-	AddCache("http://gwc.cluephone.com/skulls.php");
 	AddCache("http://gwebcache.ns1.net/");
 	AddCache("http://cache.wru.pl/skulls.php");
 	AddCache("http://jayl.de/gweb/g2/bazooka.php");
 	AddCache("http://dogma.cloud.bishopston.net:33559/");
-	AddCache("http://aniraws.com/bootstrap/skulls.php");
 	AddCache("http://midian.jayl.de/g2/bazooka.php");
-	AddCache("http://gwc.gofoxy.net:2108/gwc/cgi-bin/fc");
 	AddCache("http://gweb2.4octets.co.uk/gwc.php");
-	AddCache("http://hub.dynoisp.com/skulls/skulls.php");
-	AddCache("http://gwc.acidjunkie.co.cc/skulls.php");
-	AddCache("http://www.gofoxy.net/gwc/cgi-bin/fc");
-	AddCache("http://gwc.iblinx.com:2108/gwc/cgi-bin/fc");	
+	AddCache("http://cache1.gwebcache.net/skulls.php");
+	AddCache("http://cache.wru.pl/skulls.php");
+	AddCache("http://cache.trillinux.org/g2/bazooka.php");
+	AddCache("http://gwc.marksieklucki.com/skulls.php");
+	AddCache("http://karma.cloud.bishopston.net:33559");
+	AddCache("http://gwc.agrocampmt.com.br/skulls.php");
+	AddCache("http://cache2.gwebcache.net/skulls.php");
+	AddCache("http://midian.jayl.de/g2/bazooka.php");
+	AddCache("http://cache.ce3c.be/");
+	AddCache("http://gwc.lame.net/gwcii.php");
+	AddCache("http://cache.leite.us/");
 }
 
 void Discovery::Load()

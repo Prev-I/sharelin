@@ -29,6 +29,7 @@
 #include "io.hpp"
 #include "gatekeeper.hpp"
 #include <set>
+#include <ctime>
 
 class NetClient;
 class G2Node;
@@ -89,6 +90,7 @@ private:
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectMoreHubs();
 	void PingHost(ip::Endpoint);
+	void CheckFirewall(ip::Endpoint);
 
 	AddressedNodes hubs_;
 	AddressedNodes connectors_;
@@ -99,7 +101,7 @@ private:
 	Handlers handlers_;
 	unsigned int extcount_;
 	ip::Endpoint endpoint_;
-	Time::Period periodPing_;
+	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
 	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
