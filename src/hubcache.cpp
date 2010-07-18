@@ -78,8 +78,7 @@ void HubCache::Load(const std::string& fname)
 
 void HubCache::Touch(ip::Endpoint endpoint, std::time_t ts)
 {
-	if(endpoint.Empty()) 
-		throw std::runtime_error("Hub endpoint is empty");
+	if(endpoint.Empty()) throw std::runtime_error("Hub endpoint is empty");
 
 	if(ts == 0) ts = std::time(0);
 
@@ -95,8 +94,7 @@ void HubCache::Touch(ip::Endpoint endpoint, std::time_t ts)
 
 void HubCache::Update(const G2::HubInfo& hub)
 {
-	if(hub.Empty()) 
-		throw std::runtime_error("Hub endpoint is empty");
+	if(hub.Empty()) throw std::runtime_error("Hub endpoint is empty");
 
 	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(hub.GetAddress());
 	if(i == cache_.get<tagAddress>().end())
@@ -211,16 +209,4 @@ G2::HubInfo HubCache::GetRandomHub() const
 
 	return i->Info();
 }
-
-/*
-G2::HubInfo HubCache::Find(ip::Address addr) const
-{
-	G2::HubInfo hub; 
-	Container::index_const_iterator<tagEndpoint>::type i;
-	i = cache_.get<tagEndpoint>().find(addr);
-	if(i != cache_.get<tagEndpoint>().end()) 
-		hub = *i;
-	return hub;
-}
-*/
 

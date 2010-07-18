@@ -19,17 +19,18 @@
 #ifndef HUBCACHE_HPP
 #define HUBCACHE_HPP
 
+#include <ctime>
+#include <cassert>
+
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include <boost/multi_index/member.hpp>
+#include <boost/shared_ptr.hpp>
+
 #include "types.hpp"
 #include "ip.hpp"
-#include <stdexcept>
 #include "g2nodeinfo.hpp"
-#include <ctime>
-#include <boost/shared_ptr.hpp>
 #include "g2defs.hpp"
-#include <cassert>
 
 class HubCache 
 {
@@ -38,14 +39,9 @@ private:
 
 	struct CachedHub
 	{
-		CachedHub(HubInfoPtr p):
-			address(p->GetAddress()),
-			seen(p->Seen()),
-			key(p->QueryKey()),
-			ptr(p)
-		{}
+		CachedHub(HubInfoPtr p): address(p->GetAddress()), seen(p->Seen()), key(p->QueryKey()), ptr(p) {}
 
-		const G2::HubInfo& Info() const { return *ptr; }
+		inline const G2::HubInfo& Info() const { return *ptr; }
 
 		ip::Address address;
 		std::time_t seen;
@@ -69,23 +65,21 @@ private:
 
 public:
 
-	HubCache(unsigned int maxHubs = 1000);
+	HubCache(unsigned int);
 
 	void SetCapacity(unsigned int);
 	void Update(const G2::HubInfo&);
 	void Touch(ip::Endpoint, std::time_t ts = 0);
 	void Remove(ip::Address ip);
-	G2::HubInfo Find(ip::Address) const;
 	void DiscardProxy(ip::Address);
+
+	G2::HubInfo Find(ip::Address) const;
 	G2::HubInfo GetRandomHub() const;
-
-
 	G2::HubInfo GetHubWithoutKey() const;
+	std::size_t Size() const;
 
 	void Save(const std::string&);
 	void Load(const std::string&);
-
-	std::size_t Size() const;
 
 	template <typename Predicate> 
 	G2::HubInfo GetSearchableHub(Predicate pred) const
