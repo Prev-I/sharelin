@@ -31,21 +31,14 @@
 #include "period.hpp"
 #include "io.hpp"
 #include "g2packet/packettype.hpp"
+#include "netfwd.hpp"
 
-class NetClient;
-class G2Node;
-class G2Handshake;
 class Transceiver;
-class Gatekeeper;
 
 namespace g2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::shared_ptr<NetClient> NetClientPtr;
-	typedef boost::shared_ptr<G2Node> NodePtr;
-	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
-	typedef boost::shared_ptr<Gatekeeper> GatekeeperPtr;
 	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:

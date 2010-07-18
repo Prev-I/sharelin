@@ -19,12 +19,15 @@
 #ifndef DOWNLOAD_HPP
 #define DOWNLOAD_HPP
 
+#include <set>
+#include <map>
+
+#include <boost/shared_ptr.hpp>
+#include <boost/enable_shared_from_this.hpp>
+
 #include "sharedefs.hpp"
 #include "types.hpp"
 #include "asynctask.hpp"
-#include <boost/shared_ptr.hpp>
-#include <set>
-#include <map>
 #include "period.hpp"
 #include "sharedfile.hpp"
 #include "filemapptr.hpp"
@@ -32,10 +35,9 @@
 #include "tigertree.hpp"
 #include "asynchash.hpp"
 #include "asynccopy.hpp"
-#include <boost/enable_shared_from_this.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
-#include "downloaderptr.hpp"
+#include "netfwd.hpp"
 #include "managedinfo.hpp"
 #include "searchdefs.hpp"
 

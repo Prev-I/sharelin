@@ -20,7 +20,7 @@
 #define UI_COMPARERS_HPP
 
 #include "ui/sortoption.hpp"
-#include "downloadptr.hpp"
+#include "netfwd.hpp"
 
 namespace Ui {
 namespace Comparers {

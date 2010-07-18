@@ -107,21 +107,21 @@ G2Net::~G2Net()
 	pTransceiver_ = 0;
 }
 
-void G2Net::Detach(G2Net::NodePtr p)
+void G2Net::Detach(NodePtr p)
 {
 	ip::Address addr = p->Info().endpoint.address;
 	System::LogAdv() << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
 
-void G2Net::Detach(G2Net::HandshakePtr p)
+void G2Net::Detach(HandshakePtr p)
 {
 	ip::Address addr = p->GetEndpoint().address;
 	System::LogAdv() << "Terminating handshake " << addr << std::endl;
 	handshakes_.erase(addr);
 }
 
-void G2Net::Detach(G2Net::GatekeeperPtr p)
+void G2Net::Detach(GatekeeperPtr p)
 {
 	gatekeepers_.erase(p);
 }

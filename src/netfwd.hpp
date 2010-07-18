@@ -16,14 +16,24 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DOWNLOADERPTR_HPP
-#define DOWNLOADERPTR_HPP
+#ifndef G2NETDEFS_HPP
+#define G2NETDEFS_HPP
 
 #include <boost/shared_ptr.hpp>
 
+class Download;
 class Downloader;
+class G2Handshake;
+class G2Node;
+class NetClient;
+class Gatekeeper;
 
-typedef boost::shared_ptr< Downloader > DownloaderPtr;
+typedef boost::shared_ptr<Download> DownloadPtr;
+typedef boost::shared_ptr<Downloader> DownloaderPtr;
+typedef boost::shared_ptr<NetClient> NetClientPtr;
+typedef boost::shared_ptr<G2Node> NodePtr;
+typedef boost::shared_ptr<G2Handshake> HandshakePtr;
+typedef boost::shared_ptr<Gatekeeper> GatekeeperPtr;
 
-#endif //DOWNLOADERPTR_HPP
+#endif //G2NETDEFS_HPP
 
