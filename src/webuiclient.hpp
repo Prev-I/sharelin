@@ -13,7 +13,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		WebUIClient();
 		ba::ip::tcp::socket& Socket() { return socket_; }
 		void Start();
-		ip::Endpoint GetEndpoint();
+		Ip::Endpoint GetEndpoint();
 
 	private:
 		void OnContent(const bs::error_code& err);
@@ -40,7 +40,7 @@ class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
 		boost::intmax_t fileOffset_;
 		boost::intmax_t fileLength_;
 		uint contentLength_;
-		ip::Endpoint endpoint_;
+		Ip::Endpoint endpoint_;
 };
 
 #endif //WEBUICLIENT_HPP

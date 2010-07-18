@@ -39,7 +39,7 @@ namespace G2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, Ip::Endpoint, Ip::Protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(ba::io_service&);
@@ -50,14 +50,14 @@ public:
 	void Detach(HandshakePtr);
 	void Detach(NodePtr);
 	void Detach(GatekeeperPtr);
-	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
-	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Send(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
-	ip::Endpoint RandomNeighbor() const;
-	ip::Endpoint SelfEndpoint() const { return endpoint_; }
-	bool IsNeighbor(ip::Address) const;
+	Ip::Endpoint RandomNeighbor() const;
+	Ip::Endpoint SelfEndpoint() const { return endpoint_; }
+	bool IsNeighbor(Ip::Address) const;
 	bool IsFirewalled() const;
 	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);
 
@@ -77,18 +77,18 @@ public:
 	}
 
 private:
-	typedef std::map<ip::Address, NodePtr> Nodes;
-	typedef std::map<ip::Address, HandshakePtr> Handshakes;
+	typedef std::map<Ip::Address, NodePtr> Nodes;
+	typedef std::map<Ip::Address, HandshakePtr> Handshakes;
 	typedef std::set<GatekeeperPtr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 
-	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
+	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnAccept(GatekeeperPtr, const bs::error_code& error);
 	void ConnectRandomHub();
-	void PingHost(ip::Endpoint);
-	void CheckFirewall(ip::Address);
+	void PingHost(Ip::Endpoint);
+	void CheckFirewall(Ip::Address);
 
 	Nodes hubs_;
 	Handshakes handshakes_;
@@ -99,7 +99,7 @@ private:
 	Transceiver* pTransceiver_;
 	Handlers handlers_;
 	unsigned int extcount_;
-	ip::Endpoint endpoint_;
+	Ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
 	Time::Period periodConnect_;

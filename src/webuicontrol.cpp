@@ -494,7 +494,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	std::stringstream s(link.substr(8));
 	std::string line;
 	DownloadRequest req;
-	std::map<ip::Endpoint, std::string> sources;
+	std::map<Ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
 		line = url::Decode(line);
@@ -520,7 +520,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 				pos = line.find("/");
 				const std::string ep = line.substr(0, pos);
 				const std::string uri = line.substr(pos);
-				ip::Endpoint endpoint;
+				Ip::Endpoint endpoint;
 				endpoint.FromString(ep);
 				sources[endpoint] = uri;
 			}
@@ -542,7 +542,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	}
 	
 	std::cout << "Adding sources: " << std::endl;
-	for(std::map<ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
+	for(std::map<Ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
 	{
 		std::cout << i->first << " " << i->second << std::endl;
 		SourceHost src;

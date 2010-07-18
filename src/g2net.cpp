@@ -79,7 +79,7 @@ void G2Net::Shutdown()
 	gatekeepers_.clear();
 }
 
-bool G2Net::IsNeighbor(ip::Address addr) const
+bool G2Net::IsNeighbor(Ip::Address addr) const
 {
 	return hubs_.find(addr) != hubs_.end();
 }
@@ -109,14 +109,14 @@ G2Net::~G2Net()
 
 void G2Net::Detach(NodePtr p)
 {
-	ip::Address addr = p->Info().endpoint.address;
+	Ip::Address addr = p->Info().endpoint.address;
 	System::LogAdv() << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
 
 void G2Net::Detach(HandshakePtr p)
 {
-	ip::Address addr = p->GetEndpoint().address;
+	Ip::Address addr = p->GetEndpoint().address;
 	System::LogAdv() << "Terminating handshake " << addr << std::endl;
 	handshakes_.erase(addr);
 }
@@ -126,9 +126,9 @@ void G2Net::Detach(GatekeeperPtr p)
 	gatekeepers_.erase(p);
 }
 
-ip::Endpoint G2Net::RandomNeighbor() const
+Ip::Endpoint G2Net::RandomNeighbor() const
 {
-	if(hubs_.empty()) return ip::Endpoint();
+	if(hubs_.empty()) return Ip::Endpoint();
 
 	Nodes::const_iterator i = hubs_.begin();
 	for(uint n = rand() % hubs_.size(); n; --n, ++i);
@@ -136,7 +136,7 @@ ip::Endpoint G2Net::RandomNeighbor() const
 	return i->second->Info().endpoint;
 }
 
-void G2Net::CheckFirewall(ip::Address addr)
+void G2Net::CheckFirewall(Ip::Address addr)
 {
 	System::LogBas() << "Checking if we are firewalled via " << addr << std::endl;
 	G2::Packet pi;
@@ -151,7 +151,7 @@ void G2Net::CheckFirewall(ip::Address addr)
 
 	if(extcount_ > 0) --extcount_;
 
-	Send(pi, addr, ip::protocol::TCP);
+	Send(pi, addr, Ip::Protocol::TCP);
 
 	tsFirewall_ = System::Now();
 }
@@ -182,12 +182,12 @@ void G2Net::Dispatch(const G2::Packet& packet)
 		i->second->Send(packet);
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacket(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
-	if(proto == ip::protocol::TCP)
+	if(proto == Ip::Protocol::TCP)
 		System::GetHubCache()->Touch(ep.address, System::Now());
 	G2::Reader r(packet);
-	//std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
+	//std::cout << "GOT " << (proto == Ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(r.Type());
 	if(i != handlers_.end())
@@ -195,14 +195,14 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
 	G2::Reader r(packet);
 	switch(r.Type())
 	{
 		case G2::PO:
 		{
-			if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
+			if(r.Contains(G2::RELAY) && proto == Ip::Protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
 					System::LogBas() << "Yoopy! I'm not firewalled." << std::endl;
@@ -219,12 +219,12 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 	}
 }
 
-void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
 //	std::cout << "QOT Q2!!!" << std::endl;
 	
 	Search::Criteria criteria;
-	ip::Endpoint returnEndpoint;
+	Ip::Endpoint returnEndpoint;
 	GUID guid;
 
 	G2::Reader r(packet);
@@ -234,7 +234,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 	{
 		switch ( r.Type() )
 		{
-			case G2::UDP: returnEndpoint = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
+			case G2::UDP: returnEndpoint = Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
 			case G2::URN:
 			{
 				searchUrn = true;
@@ -318,8 +318,8 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		w.Write( guid.Bytes(), 16 );
 	w.Close( G2::QH2 );
 
-	if( returnEndpoint.Empty() ) Send( qh, ep, ip::protocol::TCP );
-	else Send( qh, returnEndpoint, ip::protocol::UDP );
+	if( returnEndpoint.Empty() ) Send( qh, ep, Ip::Protocol::TCP );
+	else Send( qh, returnEndpoint, Ip::Protocol::UDP );
 /*
 			case G2_PACKET_DN: dname = i->ReadString(); break;
 			case G2_PACKET_SZR: {
@@ -342,9 +342,9 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 */
 }
 
-void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::Send(const G2::Packet& packet, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
 {
-	if(proto == ip::protocol::UDP)
+	if(proto == Ip::Protocol::UDP)
 	{
 		pTransceiver_->Send(packet, endpoint);
 	}
@@ -362,7 +362,7 @@ void G2Net::ConnectRandomHub()
 		const G2::HubInfo hub = System::GetHubCache()->GetRandomHub();
 		if(hub.Empty()) break;
 
-		const ip::Endpoint endpoint = hub.GetEndpoint();
+		const Ip::Endpoint endpoint = hub.GetEndpoint();
 
 		const bool connected = hubs_.find(endpoint.address) != hubs_.end() || 
 			handshakes_.find(endpoint.address) != handshakes_.end();
@@ -381,8 +381,8 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 {
 	System::LogBas() << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
 
-	const ip::Endpoint endpoint = pHandshake->GetEndpoint();
-	const ip::Address address = endpoint.address;
+	const Ip::Endpoint endpoint = pHandshake->GetEndpoint();
+	const Ip::Address address = endpoint.address;
 	
 	assert(hubs_.find(address) == hubs_.end());
 	assert(handshakes_.find(address) != handshakes_.end());
@@ -400,7 +400,7 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 		handshakes_.clear();
 	}
 
-	const ip::Address self = pHandshake->SelfAddress();
+	const Ip::Address self = pHandshake->SelfAddress();
 	if(!self.Empty())
 	{
 		System::LogBas() << "Resolved self IP: " << self << std::endl;

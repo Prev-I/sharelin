@@ -28,9 +28,9 @@
 
 struct SourceHost
 {
-	typedef std::vector<ip::Endpoint> HubsContainer;
+	typedef std::vector<Ip::Endpoint> HubsContainer;
 
-	ip::Endpoint endpoint;
+	Ip::Endpoint endpoint;
 	std::string uri;
 	GUID guid;
 	HubsContainer hubs;

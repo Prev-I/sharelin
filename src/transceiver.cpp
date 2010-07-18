@@ -46,7 +46,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	//return;
 //	std::cout << "TRANSCEIVER: got something" << std::endl;
 	udp::Header header;
-	ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
+	Ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
 	endpoint.address.Reverse();
 
 	if(!err && bytesReceived >= udp::HEADER_SIZE && header.Unpack(receiveBuffer_, bytesReceived))
@@ -69,7 +69,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			{
 				G2::Packet pk;
 				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-					System::GetNetwork()->OnPacket(pk, endpoint, ip::protocol::UDP);
+					System::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
 			}
 			catch(std::exception& e) {}
 
@@ -78,8 +78,8 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	else
 		System::LogBas() << "G2Transceiver::OnReceived error" << std::endl;
 
-	if(traffin_.Use(ip::Endpoint(), bytesReceived) == 0)
-		System::GetTraffIn()->Use(ip::Endpoint(), bytesReceived);
+	if(traffin_.Use(Ip::Endpoint(), bytesReceived) == 0)
+		System::GetTraffIn()->Use(Ip::Endpoint(), bytesReceived);
 
 	StartReceive();
 }
@@ -87,13 +87,13 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	if(traffin_.Use(ip::Endpoint(), 1) || System::GetTraffIn()->Use(ip::Endpoint(), 1))
+	if(traffin_.Use(Ip::Endpoint(), 1) || System::GetTraffIn()->Use(Ip::Endpoint(), 1))
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	else throttle_ = true;
 }
 
-void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
+void Transceiver::Send(const G2::Packet& packet, Ip::Endpoint endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }
@@ -115,7 +115,7 @@ void Transceiver::Dispatch()
 {
 	assert(!sending_);
 
-	ip::Endpoint endpoint;
+	Ip::Endpoint endpoint;
 	const std::size_t size = departure_.Get(sendBuffer_, endpoint);
 	if(size > 0)
 	{

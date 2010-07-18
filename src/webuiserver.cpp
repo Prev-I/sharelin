@@ -90,7 +90,7 @@ void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	if(!err)
 	{
-		ip::Address addr = p->GetEndpoint().address;
+		Ip::Address addr = p->GetEndpoint().address;
 
 		bool found = false;
 		foreach(IpSegment s, System::GetSettings()->general.uisegments)

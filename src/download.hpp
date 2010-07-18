@@ -77,13 +77,13 @@ public:
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
-	void Push(GUID guid, ip::Endpoint hub);
+	void Push(GUID guid, Ip::Endpoint hub);
 
 	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<Ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void FileComplete();

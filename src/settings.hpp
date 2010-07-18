@@ -73,7 +73,7 @@ struct Settings
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		ip::Address listenIp;
+		Ip::Address listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;

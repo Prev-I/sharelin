@@ -32,7 +32,7 @@ class UploadManager
 public:
 	UploadManager();
 	void OnTimer(std::time_t);
-	void Accept(TcpSocketPtr, ip::Endpoint);
+	void Accept(TcpSocketPtr, Ip::Endpoint);
 	void Detach(Uploader::Ptr);
 	void Accept(const Gatekeeper*);
 	void Shutdown();

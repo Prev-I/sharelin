@@ -207,7 +207,7 @@ void G2Node::HandlePacket()
 
 		}
 
-		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
+		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
 
 		timestamp_ = System::Now();
 	}
@@ -227,7 +227,7 @@ void G2Node::UpdateLNI()
 	w.Begin(G2::LNI);
 
 	w.Begin(G2::NA);
-	const ip::Endpoint self = System::SelfEndpoint();
+	const Ip::Endpoint self = System::SelfEndpoint();
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 	w.Close(G2::NA);

@@ -21,7 +21,7 @@
 #include <sstream>
 #include <iostream>
 
-namespace ip {
+namespace Ip {
 
 bool Address::FromString(const std::string& sip)
 {
@@ -115,4 +115,4 @@ bool operator!= (const Endpoint& ep1, const Endpoint& ep2)
 	return !(ep1 == ep2);
 }
 
-} //namespace ip
+} //namespace Ip

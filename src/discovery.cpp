@@ -281,7 +281,7 @@ void Discovery::HandleMessage()
 
 	while(std::getline(r, line) && line != "\r") /* =) */ ;
 
-	typedef std::map<ip::Endpoint, uint> Endpoints;
+	typedef std::map<Ip::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 
 	Endpoints hubs;
@@ -318,7 +318,7 @@ void Discovery::HandleMessage()
 				{
 					s >> seen;
 					seen = seen <= System::Now() ? seen : System::Now();
-					ip::Endpoint ep;
+					Ip::Endpoint ep;
 					if(ep.FromString(address))
 						hubs[ep] = System::Since(seen);
 

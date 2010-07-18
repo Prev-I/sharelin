@@ -38,9 +38,9 @@ WebUIClient::WebUIClient():
 {
 }
 
-ip::Endpoint WebUIClient::GetEndpoint()
+Ip::Endpoint WebUIClient::GetEndpoint()
 {
-	ip::Endpoint ep(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
+	Ip::Endpoint ep(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
 	ep.address.Reverse();
 	return ep;
 }

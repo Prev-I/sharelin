@@ -34,7 +34,7 @@ public:
 	Gatekeeper();
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	TcpSocketPtr GetSocketPtr() const { return pSock_; }
-	ip::Endpoint Address() const { return endpoint_; }
+	Ip::Endpoint Address() const { return endpoint_; }
 	void Start();
 	void Close(); 
 	template<typename T>
@@ -60,7 +60,7 @@ private:
 	TcpSocketPtr pSock_;
 	ba::deadline_timer timer_;
 	std::string message_;
-	ip::Endpoint endpoint_;
+	Ip::Endpoint endpoint_;
 	std::vector<char> buffer_;
 	bool closed_;
 };

@@ -22,18 +22,21 @@
 #include <string>
 #include "types.hpp"
 
-namespace ip
+namespace Ip
 {
 
-namespace protocol
+namespace Protocol
 {
-	enum Type {ANY, TCP, UDP};
+	typedef unsigned char Type;
+	const Type TCP = 1;
+	const Type UDP = 1 << 1;
 }
 
 struct Address
 {
 	Address(): value(0) {} 
 	Address(uint32 v): value(v) {};
+
 	bool Empty() const { return value == 0; }
 	void Clear() { value = 0; }
 
@@ -79,17 +82,17 @@ bool operator!= (const Address& ip1, const Address& ip2);
 bool operator== (const Endpoint& ep1, const Endpoint& ep2);
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
 
-} //namespace ip 
+} //namespace Ip 
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Address& addr )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const Ip::Address& addr )
 {
 	os << addr.ToString();
 	return os;
 }
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Endpoint& ep )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const Ip::Endpoint& ep )
 {
 	os << ep.ToString();
 	return os;

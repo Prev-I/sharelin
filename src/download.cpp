@@ -135,12 +135,12 @@ void Download::Cancel()
 	DetachMe();
 }
 
-void Download::Push(GUID guid, ip::Endpoint hub)
+void Download::Push(GUID guid, Ip::Endpoint hub)
 {
 	if(System::IsFirewalled()) return;
 
 	System::LogBas() << "Pushing via " << hub << std::endl;
-	ip::Endpoint self = System::SelfEndpoint();
+	Ip::Endpoint self = System::SelfEndpoint();
 	G2::Packet push;
 	G2::Writer w(push);
 
@@ -160,7 +160,7 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	System::GetNetwork()->Send(push, hub, ip::protocol::UDP);
+	System::GetNetwork()->Send(push, hub, Ip::Protocol::UDP);
 }
 
 bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)

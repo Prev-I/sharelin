@@ -233,7 +233,7 @@ namespace System
 		return now - t;
 	}
 
-	ip::Endpoint SelfEndpoint() { return GetNetwork()->SelfEndpoint(); }
+	Ip::Endpoint SelfEndpoint() { return GetNetwork()->SelfEndpoint(); }
 	bool IsFirewalled() { return GetNetwork()->IsFirewalled(); }
 
 }

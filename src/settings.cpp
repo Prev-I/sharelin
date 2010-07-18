@@ -188,7 +188,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 			trim(strRange);
 			if(strRange.empty()) continue;
 
-			ip::Address ip1, ip2;
+			Ip::Address ip1, ip2;
 			const std::size_t pos = strRange.find('-');
 
 			if(pos == std::string::npos)

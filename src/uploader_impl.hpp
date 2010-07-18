@@ -35,7 +35,7 @@ class UploaderImp: public Uploader, public boost::enable_shared_from_this<Upload
 public:
 	UploaderImp(const Gatekeeper*);
 	~UploaderImp();
-	ip::Endpoint Address() const { return endpoint_; }
+	Ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
 	void SetQueue(unsigned pos, unsigned size ) { queuePos_ = pos; queueSize_ = size; }
 	void Close();
@@ -72,7 +72,7 @@ private:
 	void OnTransfer( const bs::error_code& );
 
 	TcpSocketPtr pSock_;
-	ip::Endpoint endpoint_;
+	Ip::Endpoint endpoint_;
 	std::time_t timestamp_;
 	FileRange range_;
 	SharedFile file_;

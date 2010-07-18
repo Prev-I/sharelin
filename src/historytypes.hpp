@@ -38,7 +38,7 @@ struct Upload
 	std::string nick;
 	std::string path;
 	file_offset_t sent;
-	ip::Endpoint addr;
+	Ip::Endpoint addr;
 };
 
 } //namespace History

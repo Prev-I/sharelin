@@ -43,7 +43,7 @@ private:
 
 		inline const G2::HubInfo& Info() const { return *ptr; }
 
-		ip::Address address;
+		Ip::Address address;
 		std::time_t seen;
 		uint32 key;
 		HubInfoPtr ptr;
@@ -56,7 +56,7 @@ private:
 	typedef boost::multi_index_container<
 		CachedHub, boost::multi_index::indexed_by<
 			boost::multi_index::ordered_unique<
-				boost::multi_index::tag<tagAddress>, BOOST_MULTI_INDEX_MEMBER(CachedHub, ip::Address, address)>,
+				boost::multi_index::tag<tagAddress>, BOOST_MULTI_INDEX_MEMBER(CachedHub, Ip::Address, address)>,
 			boost::multi_index::ordered_non_unique<
 				boost::multi_index::tag<tagKey>, BOOST_MULTI_INDEX_MEMBER(CachedHub, uint32, key)>,
 			boost::multi_index::ordered_non_unique<
@@ -69,11 +69,11 @@ public:
 
 	void SetCapacity(unsigned int);
 	void Update(const G2::HubInfo&);
-	void Touch(ip::Endpoint, std::time_t ts = 0);
-	void Remove(ip::Address ip);
-	void DiscardProxy(ip::Address);
+	void Touch(Ip::Endpoint, std::time_t ts = 0);
+	void Remove(Ip::Address ip);
+	void DiscardProxy(Ip::Address);
 
-	G2::HubInfo Find(ip::Address) const;
+	G2::HubInfo Find(Ip::Address) const;
 	G2::HubInfo GetRandomHub() const;
 	G2::HubInfo GetHubWithoutKey() const;
 	std::size_t Size() const;

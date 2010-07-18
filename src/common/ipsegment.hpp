@@ -22,7 +22,7 @@
 #include "ip.hpp"
 #include "segment.hpp"
 
-typedef Segment<ip::Address> IpSegment;
+typedef Segment<Ip::Address> IpSegment;
 
 #endif //IPSEGMENT_HPP
 

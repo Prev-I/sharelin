@@ -28,10 +28,10 @@ class G2Handshake: public boost::enable_shared_from_this<G2Handshake>
 {
 public:
 	G2Handshake();
-	void Connect(ip::Endpoint);
+	void Connect(Ip::Endpoint);
 	TcpSocketPtr GetSocket() const { return pSocket_; }
-	ip::Address SelfAddress() const { return selfAddress_; }
-	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	Ip::Address SelfAddress() const { return selfAddress_; }
+	Ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
 
@@ -49,8 +49,8 @@ private:
 	ba::streambuf buffer_;
 	bool connecting_;
 	bool closed_;
-	ip::Endpoint endpoint_;
-	ip::Address selfAddress_;
+	Ip::Endpoint endpoint_;
+	Ip::Address selfAddress_;
 };
 
 #endif //G2HANDSHAKE_HPP
