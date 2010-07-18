@@ -19,17 +19,19 @@
 #ifndef G2NODE_HPP
 #define G2NODE_HPP
 
+#include <vector>
+#include <queue>
+#include <ctime>
+
+#include <boost/enable_shared_from_this.hpp>
+
 #include "io.hpp"
 #include "types.hpp"
-#include <vector>
-#include <ctime>
 #include "period.hpp"
-#include <queue>
 #include "ip.hpp"
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
-#include <boost/enable_shared_from_this.hpp>
 
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
@@ -62,9 +64,10 @@ private:
 	void UpdateQHT();
 	void ResetQHT();
 	void SendQHT();
+	void OnPacketPO(const g2::Packet&);
+	void Ping();
 
 	enum {BUFFER_SIZE = 100 * 1024};
-	enum {LNI_EXPIRE = 120};
 	enum {CONNECT_EXPIRE = 5};
 
 	ba::ip::tcp::socket socket_;
@@ -73,9 +76,10 @@ private:
 	ba::streambuf request_;
 	std::vector<char> g2buffer_;
 	std::vector<char> rawPacket_;
-	std::time_t lniTime_;
+	std::time_t timestamp_;
 	std::time_t startTime_;
 	Time::Period periodLNI_;
+	Time::Period periodPing_;
 	G2::NodeInfo myInfo_;
 	std::queue<g2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;

@@ -33,12 +33,17 @@
 #include "queryhashtable.hpp"
 #include "zlib.hpp"
 
+namespace {
+	const std::time_t ALIVE_TIMEOUT = 20;
+}
+
 G2Node::G2Node(ip::Endpoint e):
 	socket_(System::GetIo()), 
 	g2mode_(false),
 	response_(BUFFER_SIZE),
-	lniTime_(0),
+	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
+	periodPing_(Time::Seconds(15)),
 	periodQHT_(Time::Minutes(5)),
 	qhtTime_(0)
 {
@@ -206,6 +211,18 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 	}
 }
 
+void G2Node::Ping()
+{
+	System::LogBas() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
+
+	g2::Packet pi;
+	g2::Writer w(pi);
+	w.Begin(g2::PI);
+	w.Close(g2::PI);
+
+	Send(pi);
+}
+
 void G2Node::OnG2Connected(const bs::error_code& err)
 {
 	if(status_ == CLOSED) return;
@@ -214,7 +231,7 @@ void G2Node::OnG2Connected(const bs::error_code& err)
 	{
 		status_ = G2;
 		g2mode_ = true;
-		lniTime_ = std::time(0);
+		timestamp_ = System::Now();
 		System::LogAdv() << "Connected to G2 hub: " << myInfo_.endpoint.ToString() << std::endl;
 		System::GetNetwork()->OnHub(myInfo_.endpoint);
 		UpdateQHT();
@@ -306,7 +323,7 @@ void G2Node::OnPayload(const bs::error_code& err)
 
 void G2Node::HandlePacket()
 {
-//	try
+	try
 	{
 		g2::Packet pk;
 		pk.GetBuffer()->assign(&rawPacket_[0], rawPacket_.size());
@@ -326,30 +343,15 @@ void G2Node::HandlePacket()
 				}
 			}
 
-			lniTime_ = std::time(0);
 		}
 
 		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
-		/*
-		if(pk.type == G2::PacketType::LNI)
-		{
-			for(G2::PacketsContainer::iterator i = pk.packets.begin(); i != pk.packets.end(); i++) 
-			{
-				switch(i->type) 
-				{
-					case G2::PacketType::GU:
-						i->payload.read(myInfo_.guid.Bytes(), 16);
-						break;
-						//TODO other packets
-				}
-			}
-		}
-		else
-			*/
+
+		timestamp_ = System::Now();
 	}
-//	catch(std::exception& e)
+	catch(std::exception& e)
 	{
-//		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
 	}
 
 	ReadPacket();
@@ -473,21 +475,25 @@ void G2Node::OnTimer()
 {
 	if(g2mode_)
 	{
-		if(System::Since(lniTime_) > LNI_EXPIRE)
+		if(System::Since(timestamp_) > ALIVE_TIMEOUT)
 		{
-	       		System::LogAdv() << "Host " << myInfo_.endpoint.address.ToString() << " doesn't update LNI. Dropping." << std::endl;
+			System::LogBas() << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 			Close();
-	       		DetachMe();
+			DetachMe();
+			return;
 		}
-		else if(periodLNI_.Set())
-			UpdateLNI();
-		else if(periodQHT_.Set())
-			UpdateQHT();
+
+		if(periodLNI_.Set()) UpdateLNI();
+
+		if(periodQHT_.Set()) UpdateQHT();
+
+		if(periodPing_.Set()) Ping();
 	}
 	else if(System::Since(startTime_) > CONNECT_EXPIRE)
 	{
 		Close();
 		DetachMe();
+		return;
 	}
 }
 
