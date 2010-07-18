@@ -342,7 +342,7 @@ void Discovery::HandleMessage()
 	{
 		System::LogBas() << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			System::GetHubCache()->Add(i->first, i->second);
+			System::GetHubCache()->Touch(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 	}

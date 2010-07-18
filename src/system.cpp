@@ -52,7 +52,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pWebUI(new WebUIServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new share::Manager()),
-	pHubCache(new HubCache),
+	pHubCache(new HubCache(10000)),
 	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafManager),
 	pUploadTraf(new TrafManager),

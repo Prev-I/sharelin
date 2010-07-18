@@ -202,7 +202,7 @@ void G2Node::ExtractHubs(const std::string& strHubs)
 		s >> sHub;
 		ip::Endpoint ep;
 		if(ep.FromString(sHub))
-			System::GetHubCache()->Add(ep, time(0)); //TODO fix timespamping
+			System::GetHubCache()->Touch(ep, System::Now()); //TODO fix timespamping
 	}
 }
 

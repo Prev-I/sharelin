@@ -44,6 +44,7 @@ void Transceiver::Start(uint16 port)
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
 {
+	//return;
 //	std::cout << "TRANSCEIVER: got something" << std::endl;
 	udp::Header header;
 	ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());

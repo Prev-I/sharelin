@@ -23,24 +23,92 @@
 #include "guid.hpp"
 #include "types.hpp"
 #include <ctime>
+#include "g2defs.hpp"
 
 namespace G2 {
 
 struct HubInfo 
 {
-	HubInfo(): timestamp(0) {};
-	uint32 timestamp;
-	ip::Endpoint endpoint;
-};
+	HubInfo(): key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
+	HubInfo(ip::Endpoint ep): endpoint_(ep), key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
+	HubInfo(ip::Endpoint ep, std::time_t t): endpoint_(ep), key_(0), seen_(t), tsKey_(0), searchAfter_(0) {}
 
-struct SearchableHub
-{
-	SearchableHub(): key(0), searchedTime(0), keyTime(0) {}
-	ip::Endpoint endpoint;
-	ip::Endpoint returnEndpoint;
-	uint32 key;
-	std::time_t searchedTime;
-	std::time_t keyTime;
+	void Clear()
+	{
+		endpoint_.Clear();
+		proxy_.Clear();
+		key_ = 0;
+		seen_ = 0;
+		tsKey_ = 0;
+		searchAfter_ = 0;
+	}
+
+	void SetEndpoint(ip::Endpoint endpoint)
+	{
+		if(endpoint_ != endpoint)
+		{
+			Clear();
+			endpoint_ = endpoint;
+		}
+	}
+
+	void QueryKey(uint32 k, std::time_t now)
+	{
+		key_ = k;
+		tsKey_ = now;
+	}
+
+	void Proxy(ip::Endpoint proxy)
+	{
+		key_ = 0;
+		tsKey_ = 0;
+		proxy_ = proxy;
+	}
+
+	bool IsKeyValid(std::time_t now) const
+	{
+		return key_ && now - tsKey_ <= G2::QKEY_LIFE_TIME;
+	}
+
+	void DiscardKey()
+	{
+		key_ = 0;
+	}
+
+	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Address GetAddress() const { return endpoint_.address; }
+	uint16 GetPort() const { return endpoint_.port; }
+
+	ip::Endpoint Proxy() const { return proxy_; }
+	void DiscardProxy() { Proxy(ip::Endpoint()); }
+
+	bool Empty() const { return endpoint_.Empty(); }
+
+	void SearchAfter(std::time_t t) { searchAfter_ = t; }
+	std::time_t SearchAfter() const { return searchAfter_; }
+
+	uint32 QueryKey() const { return key_; }
+
+	std::time_t KeyIssued() const { return tsKey_; }
+	void KeyIssued(std::time_t t) 
+	{ 
+		key_ = 0;
+		tsKey_ = t; 
+	}
+
+	void Seen(std::time_t t) { seen_ = t; }
+	std::time_t Seen() const { return seen_; }
+
+
+
+
+private:
+	ip::Endpoint endpoint_;
+	ip::Endpoint proxy_;
+	uint32 key_;
+	std::time_t seen_;
+	std::time_t tsKey_;
+	std::time_t searchAfter_;
 };
 
 struct NodeInfo
@@ -50,8 +118,10 @@ struct NodeInfo
 	uint32 vendor;
 };
 
-bool operator< (const SearchableHub& hub1, const SearchableHub& hub2);
-
 } //namespace G2
+
+bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
+bool operator== (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
+bool operator!= (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
 
 #endif //G2NODEINFO_HPP

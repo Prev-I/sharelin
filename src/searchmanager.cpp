@@ -25,8 +25,14 @@
 #include <assert.h>
 #include "system.hpp"
 #include "searchdefs.hpp"
+#include <functional>
 
 namespace {
+
+const std::time_t REST_TIME = 2 * 60;
+const uint QKEY_DURATION = 60 * 60 * 6;
+const uint SEARCHES_PER_ROUND = 3;
+const uint MIN_QKEY_REQUESTS = 15;
 
 inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Search::Searcher> p)
 {
@@ -34,18 +40,28 @@ inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Search::Searche
 	return p->Rate() * (now - p->SearchedTime());
 }
 
-const std::time_t HUB_REST_TIME = 5;
-const uint QKEY_DURATION = 60 * 60 * 6;
-const uint SEARCHES_PER_ROUND = 3;
+struct NotSearched: public std::unary_function<ip::Address, bool>
+{
+	typedef Search::Manager::SearcherPtr SearcherPtr;
+
+	NotSearched(SearcherPtr p): pSearcher(p) {}
+
+	bool operator()(const G2::HubInfo& hub) const
+	{
+		return !pSearcher->Searched(hub.GetAddress());
+	}
+
+	SearcherPtr pSearcher;
+};
 
 }
 
 namespace Search {
 
 Manager::Manager():
-	requestKeys_(0),
 	periodSearch_(Time::Seconds(1)),
-	periodQueryKeys_(Time::Seconds(1))
+	periodQueryKey_(Time::Milliseconds(500)),
+	needKeys_(0)
 {
 }
 
@@ -53,6 +69,7 @@ void Manager::Start()
 {
 	System::GetNetwork()->AddHandler(g2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
 	System::GetNetwork()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(g2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
 }
 
 unsigned Manager::CountUserSearches() const
@@ -63,6 +80,60 @@ unsigned Manager::CountUserSearches() const
 		if(i->second->GetID()) ++n;
 
 	return n;
+}
+
+void Manager::OnQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+{
+	ip::Endpoint remote;
+	if(proto == ip::protocol::UDP)
+		remote = endpoint;
+
+	uint tryAfter = 0;
+
+	g2::Reader r(pk);
+	while(r.Next())
+	{
+		switch(r.Type())
+		{
+			case g2::D:
+			{
+				ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
+				
+				G2::HubInfo hub = System::GetHubCache()->Find(ep.address);
+				if(hub.Empty()) hub.SetEndpoint(ep);
+
+				hub.Seen(System::Now());
+				hub.SearchAfter(System::Now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+				System::GetHubCache()->Update(hub);
+				break;
+			}
+			case g2::S:
+			{
+				ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
+				System::GetHubCache()->Touch(ep);
+				break;
+			}
+			case g2::FR:
+			{
+				remote = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4));
+				break;
+			}
+			case g2::RA:
+			{
+				tryAfter = r.BytesLeft() == 2 ? r.Pod<uint16>() : r.Pod<uint32>();
+				break;
+			}
+		}
+	}
+
+	if(!remote.Empty())
+	{
+		G2::HubInfo hub = System::GetHubCache()->Find(remote.address);
+		if(hub.Empty()) hub.SetEndpoint(remote);
+		if(tryAfter) hub.SearchAfter(System::Now() + tryAfter);
+		hub.Seen(System::Now());
+		System::GetHubCache()->Update(hub);
+	}
 }
 
 void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -80,55 +151,59 @@ void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::
 void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
-	if(requestKeys_ == 0) return;
+	if(needKeys_ == 0) return;
 
-	G2::SearchableHub hub;
-	hub.keyTime = System::Now();
-	hub.endpoint = endpoint;
-	hub.returnEndpoint = System::GetEndpoint();
+	uint32 qkey = 0;
+	ip::Endpoint proxy;
+	ip::Endpoint remote;
+
+	if(proto == ip::protocol::UDP)
+	{	
+		remote = endpoint;
+		proxy = System::GetEndpoint();
+	}
+	else proxy = endpoint;
 
 	g2::Reader r(qka);
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-			case g2::QK: hub.key = r.Follow().Pod<uint32>(); break;
+			case g2::QK: qkey = r.Follow().Pod<uint32>(); break;
+			case g2::SNA: 
+			{
+				ip::Address addr;
+				addr.value = r.Pod<uint32>();
+				break;
+			}
+			case g2::QNA: 
+			{
+				remote.address.value = r.Pod<uint32>();
+				if(r.BytesLeft() == 6)
+					remote.port = r.Pod<uint16>(4);
+			}
 		}
 	}
 
-	hubs_[hub.endpoint.address] = hub;
-	assert(requestKeys_ > 0);
-	--requestKeys_;
+	if(qkey == 0) return;
+	
+	G2::HubInfo hub = System::GetHubCache()->Find(remote.address);
+	if(hub.Empty())
+	{
+		hub.SetEndpoint(remote);
+		hub.Proxy(proxy);
+	}
 
-	//for(G2::PacketConstIterator i = qka.packets.begin(); i != qka.packets.end(); ++i)
-	//{
-	//	switch(i->type)
-	//	{
-	//		case G2::PacketType::QK: hub.key = i->payload.read_pod<uint32>(); break;
-		/*	case G2::PacketType::QNA:
-			{
-				 i->payload.read_pod(endpoint.ip.value);
-				 if(i->payload.size() == 6)
-					 i->payload.read_pod(endpoint.port, 4);
-				 else
-				 {
-					 try
-					 {
-						 endpoint = keyGather_.Retrieve(endpoint.ip);
-					 }
-					 catch(KeyGather::Error&)
-					 {
-						 return;
-					 }
-				 }
-				 break;
-			}
-			*/
-	//	}
-	//}
+	hub.Seen(System::Now());
+	hub.QueryKey(qkey, System::Now());
+	System::GetHubCache()->Update(hub);
 
-	//for(SearchersType::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-	//	i->second->AddQHub(hub);
+	if(hub.Proxy().Empty())
+		System::LogBas() << "Got query key for " << hub.GetEndpoint() << " Issued for self" << std::endl;
+	else 
+		System::LogBas() << "Got query key for " << hub.GetEndpoint() << " Issued for " << hub.Proxy() << std::endl;
+
+	--needKeys_;
 }
 
 Manager::SearcherPtr Manager::SelectSearcher()
@@ -155,18 +230,20 @@ bool Manager::LocalSearch(SearcherPtr p)
 	ip::Endpoint endpoint;
 	for(NeighborsContainer::iterator i = neighbors_.begin(); i != neighbors_.end(); ++i)
 	{
-		endpoint = i->first;
+		const ip::Endpoint ep = i->first;
 		std::time_t& ts = i->second;
 
-		if(now - ts > HUB_REST_TIME && p->AddSearched(endpoint.address))
+		if(now - ts > REST_TIME && p->AddSearched(ep.address))
 		{
 			ts = now;
+			endpoint = ep; 
 			break;
 		}
 	}
 
 	if(endpoint.Empty()) return false;
 
+	System::LogBas() << "Sending search request to neighboring hub: " << endpoint << std::endl;
 	g2::Packet q2;
 	p->BuildQuery(q2);
 	System::GetNetwork()->Send(q2, endpoint, ip::protocol::TCP);
@@ -176,26 +253,28 @@ bool Manager::LocalSearch(SearcherPtr p)
 
 bool Manager::ForeignSearch(SearcherPtr p)
 {
-	if(hubs_.empty()) return false;
-
-	QueryHubsContainer::iterator i = hubs_.begin();
-	for(uint n = std::rand() % hubs_.size(); n; ++i, --n);
-	assert(i != hubs_.end());
-
-	const std::time_t now = System::Now();
-
-	G2::SearchableHub& hub = i->second;
-	if(now - hub.searchedTime <= HUB_REST_TIME || !p->AddSearched(hub.endpoint.address))
+	G2::HubInfo hub = System::GetHubCache()->GetSearchableHub(NotSearched(p));
+	if(hub.Empty()) return false;
+	if(!hub.IsKeyValid(System::Now())) 
+	{
+		assert(0);
+		hub.DiscardKey();
+		System::GetHubCache()->Update(hub);
 		return false;
+	}
 
-	hub.searchedTime = now;
+	hub.SearchAfter(System::Now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+	p->AddSearched(hub.GetAddress());
+
+	System::LogBas() << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
+
 	g2::Packet q2;
-	p->BuildQuery(q2, hub.returnEndpoint, hub.key);
-	System::GetNetwork()->Send(q2, hub.endpoint, ip::protocol::UDP);
-
+	ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? System::GetEndpoint() : hub.Proxy();
+	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
+	System::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
+	System::GetHubCache()->Update(hub);
 	return true;
 }
-
 
 void Manager::DoSearch()
 {
@@ -205,76 +284,63 @@ void Manager::DoSearch()
 
 	if(LocalSearch(p) || ForeignSearch(p))
 		p->SetRate(p->Rate() / 2 + 1);
-	else NeedMoreHubs();
+	else NeedMoreKeys();
 }
 
-void Manager::DoGatherKeys()
+void Manager::NeedMoreKeys()
 {
-	if(requestKeys_ == 0) return;
-	assert(requestKeys_ > 0);
-
-	ip::Endpoint endpoint;
-
-	try { endpoint = System::GetHubCache()->RandomEndpoint(); }
-	catch (HubCache::NotFound&) { return; }
-
-	if(hubs_.find(endpoint.address) != hubs_.end()) return;
-
-	--requestKeys_;
-
-	ip::Endpoint returnEndpoint;
-	if(!System::Firewalled())
-	{
-		//std::cout << "not firewalled" << std::endl;
-		returnEndpoint = System::GetEndpoint();
-		//std::cout << returnEndpoint << std::endl;
-
-		g2::Packet qkr;
-		g2::Writer w(qkr);
-		w.Begin(g2::QKR);
-		w.Begin(g2::RNA);
-		w.Pod(returnEndpoint.address.value);
-		w.Pod(returnEndpoint.port);
-		w.Close(g2::RNA);
-		w.Close(g2::QKR);
-		System::GetNetwork()->Send(qkr, endpoint, ip::protocol::UDP);
-
-
-		/*
-		g2::Packet qkr;
-		g2::Writer(qkr);
-		g2.Begin(g2::QKR);
-		returnEndpoint = app_.pNet->SelfInfo().endpoint;
-		w.Begin(g2::RNA);
-		//G2::PacketIterator i = qkr.packets.add(G2::PacketType::RNA);
-		w.Pod(returnEndpoint.address.value);
-		w.Pod(returnEndpoint.port);
-		w.Close(g2::RNA);
-
-		w.Close(g2::QKR);
-		app_.pNet->Send(qkr, endpoint, ip::protocol::UDP);
-		*/
-		//i->payload.write_pod(returnEndpoint.port);
-		//std::cout << "Sending QKR via UDP (Ret: " << returnEndpoint.ToString() << ", To: " << endpoint.ToString() << " )" << std::endl;
-	}
-	else
-	{
-		//std::cout << "FIREWALLED SEARCH not supported" << std::endl;
-		return;
-		/*returnEndpoint = net_.RandomHub(); //throws Error
-		G2::PacketIterator i = qkr.packets.add(G2::PacketType::QNA);
-		i->payload.write_pod(endpoint.address.value);
-		i->payload.write_pod(endpoint.port);
-		net_.Send(qkr, returnEndpoint, ip::protocol::TCP);
-		*/
-	}
+	needKeys_ = MIN_QKEY_REQUESTS;
 }
 
 void Manager::OnTimer()
 {
-	if(hubs_.empty()) NeedMoreHubs();
 	if(!searchers_.empty() && periodSearch_.Set()) DoSearch();
-	if(periodQueryKeys_.Set()) DoGatherKeys();
+	if(needKeys_ && periodQueryKey_.Set()) RequestMoreKeys();
+}
+
+void Manager::RequestMoreKeys()
+{
+	G2::HubInfo hub = System::GetHubCache()->GetHubWithoutKey();
+	if(hub.Empty()) return;
+	if(System::GetNetwork()->IsConnected(hub.GetEndpoint())) return;
+
+	g2::Packet qkr;
+	g2::Writer w(qkr);
+
+	if(System::Firewalled())
+	{
+		const ip::Endpoint proxy = System::GetNetwork()->RandomHub();
+		if(proxy.Empty()) return;
+
+		hub.Proxy(proxy);
+
+		w.Begin(g2::QKR);
+		w.Begin(g2::QNA);
+		w.Pod(hub.GetAddress().value);
+		w.Pod(hub.GetPort());
+		w.Close(g2::QNA);
+		w.Close(g2::QKR);
+		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << 
+			" Using " << hub.Proxy() << " as proxy." << std::endl;
+		System::GetNetwork()->Send(qkr, hub.Proxy(), ip::protocol::TCP);
+	}
+	else
+	{
+		const ip::Endpoint self = System::GetNetwork()->GetEndpoint();
+		assert(!self.Empty());
+
+		w.Begin(g2::QKR);
+		w.Begin(g2::RNA);
+		w.Pod(self.address.value);
+		w.Pod(self.port);
+		w.Close(g2::RNA);
+		w.Close(g2::QKR);
+		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << " Expecting direct reply." << std::endl;
+		System::GetNetwork()->Send(qkr, hub.GetEndpoint(), ip::protocol::UDP);
+	}
+
+	hub.KeyIssued(System::Now());
+	System::GetHubCache()->Update(hub);
 }
 
 void Manager::HubConnected(ip::Endpoint ep)
@@ -285,6 +351,7 @@ void Manager::HubConnected(ip::Endpoint ep)
 void Manager::HubDisconnected(ip::Endpoint ep)
 {
 	neighbors_.erase(ep);
+	System::GetHubCache()->DiscardProxy(ep.address);
 }
 
 Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
@@ -296,6 +363,7 @@ Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, 
 	searchers_[guid] = p;
 	return p;
 }
+
 void Manager::Detach(Manager::SearcherPtr pSearcher)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)

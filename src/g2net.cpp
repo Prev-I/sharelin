@@ -53,7 +53,8 @@ G2Net::G2Net(ba::io_service& io):
 	pTransceiver_(new Transceiver(io)),
 	extcount_(0),
 	tsFirewall_(0),
-	periodNodesTimer_(Time::Seconds(5))
+	periodNodesTimer_(Time::Seconds(5)),
+	periodConnect_(Time::Milliseconds(250))
 {
 
 }
@@ -66,6 +67,11 @@ void G2Net::Shutdown()
 		i->second->Close();
 	hubs_.clear();
 	connectors_.clear();
+}
+
+bool G2Net::IsConnected(ip::Endpoint e) const
+{
+	return hubs_.find(e) != hubs_.end();
 }
 
 void G2Net::Start()
@@ -98,19 +104,21 @@ void G2Net::Detach(Gatekeeper::Ptr p)
 
 ip::Endpoint G2Net::RandomHub() const
 {
-	if(hubs_.empty())
-		throw Error("No hubs");
+	ip::Endpoint ep;
 
-	std::size_t n = rand() % hubs_.size();
-	AddressedNodes::const_iterator i = hubs_.begin();
-	while(n --> 0) ++i;
-
-	return i->first;
+	if(!hubs_.empty())
+	{
+		std::size_t n = rand() % hubs_.size();
+		AddressedNodes::const_iterator i = hubs_.begin();
+		while(n --> 0) ++i;
+		ep = i->first;
+	}
+	return ep;
 }
 
 void G2Net::CheckFirewall(ip::Endpoint hub)
 {
-	System::LogAdv() << "Checking if we are firewalled via " << hub << std::endl;
+	System::LogBas() << "Checking if we are firewalled via " << hub << std::endl;
 	g2::Packet pi;
 	g2::Writer w(pi);
 
@@ -130,8 +138,12 @@ void G2Net::CheckFirewall(ip::Endpoint hub)
 
 void G2Net::OnTimer()
 {
-	if(hubs_.size() < System::GetSettings()->net.maxHubs && connectors_.size() < 10)
-		ConnectMoreHubs();
+	const bool mayConnect = 
+		hubs_.size() < System::GetSettings()->net.maxHubs &&
+		connectors_.size() < 10 &&
+		periodConnect_.Set();
+
+	if(mayConnect) ConnectRandomHub();
 
 	if(!hubs_.empty() && System::Now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
 		CheckFirewall(RandomHub());
@@ -158,6 +170,8 @@ void G2Net::Dispatch(const g2::Packet& packet)
 
 void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
+	if(proto == ip::protocol::TCP)
+		System::GetHubCache()->Touch(ep.address, System::Now());
 	g2::Reader r(packet);
 	//std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
@@ -323,56 +337,43 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::UDP)
+	{
 		pTransceiver_->Send(packet, endpoint);
+	}
 	else if(hubs_.find(endpoint) != hubs_.end())
 	{
 		hubs_[endpoint]->Send(packet);
 	}
 }
 
-void G2Net::ConnectMoreHubs()
+void G2Net::ConnectRandomHub()
 {
-	const uint needHubs = System::GetSettings()->net.maxHubs - hubs_.size();
-	const uint amplifier = 5;
-	uint needConnectors = needHubs * amplifier;
-	needConnectors = needConnectors > connectors_.size() ? 
-		needConnectors - connectors_.size() : 0;
-	typedef std::vector<ip::Endpoint> EndpointsContainer;
-	EndpointsContainer endpoints;
-
-	System::GetHubCache()->Dump(std::back_inserter(endpoints), 
-			boost::bind(&G2::HubInfo::endpoint, _1), 
-			System::GetSettings()->net.maxHubs * amplifier);
-
-	/*
-	   //Testing
-	endpoints.clear();
-	ip::Endpoint test;
-	test.FromString("192.168.1.4:6346");
-	endpoints.push_back(test);
-	*/
-
-	needConnectors = std::min(needConnectors, uint(3));
-	for(std::size_t i = 0; needConnectors && i < endpoints.size(); ++i)
+	uint tries = 5;
+	while(tries --> 0)
 	{
-		const ip::Endpoint ep = endpoints[i];
-		if(hubs_.find(ep) == hubs_.end() && 
-				connectors_.find(ep) == connectors_.end())
+		const G2::HubInfo hub = System::GetHubCache()->GetRandomHub();
+		if(hub.Empty()) break;
+
+		const ip::Endpoint ep = hub.GetEndpoint();
+
+		const bool connected = hubs_.find(ep) != hubs_.end() || 
+			connectors_.find(ep) != connectors_.end();
+
+		if(!connected)
 		{
-			System::LogBas() << "Connecting to node " << ep.ToString() << std::endl;
-			G2NodePtr p(new G2Node(ep));
+			System::LogBas() << "Connecting to hub " << hub.GetEndpoint() << std::endl;
+			G2NodePtr p(new G2Node(hub.GetEndpoint()));
 			connectors_[ep] = p;
 			p->Connect();
-			--needConnectors;
+			break;
 		}
 	}
 }
 
+
 void G2Net::Detach(ip::Endpoint ep)
 {
 	System::LogAdv() << "Terminating connection " << ep.ToString() << std::endl;
-
-	System::GetHubCache()->Remove(ep);
 
 	if(hubs_.find(ep) != hubs_.end())
 		System::GetSearchMgr()->HubDisconnected(ep);

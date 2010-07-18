@@ -18,6 +18,7 @@
 
 #ifndef HUBCACHE_HPP
 #define HUBCACHE_HPP
+
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include <boost/multi_index/member.hpp>
@@ -25,48 +26,91 @@
 #include "ip.hpp"
 #include <stdexcept>
 #include "g2nodeinfo.hpp"
+#include <ctime>
+#include <boost/shared_ptr.hpp>
+#include "g2defs.hpp"
+#include <cassert>
 
 class HubCache 
 {
-	struct key_endpoint{};
-	struct key_timestamp{};
+private:
+	typedef boost::shared_ptr<G2::HubInfo> HubInfoPtr;
 
-	typedef boost::multi_index_container<
-		G2::HubInfo, boost::multi_index::indexed_by<
-			boost::multi_index::ordered_unique<
-				boost::multi_index::tag<key_endpoint>, BOOST_MULTI_INDEX_MEMBER(G2::HubInfo, ip::Endpoint, endpoint)>,
-			boost::multi_index::ordered_non_unique<
-				boost::multi_index::tag<key_timestamp>, BOOST_MULTI_INDEX_MEMBER(G2::HubInfo, uint32, timestamp), std::greater<uint32> > >
-	> HubSet;
-
-public:
-	class NotFound: public std::runtime_error
+	struct CachedHub
 	{
-	public:
-		NotFound(): std::runtime_error("Hub not found") {}
+		CachedHub(HubInfoPtr p):
+			address(p->GetAddress()),
+			seen(p->Seen()),
+			key(p->QueryKey()),
+			ptr(p)
+		{}
+
+		const G2::HubInfo& Info() const { return *ptr; }
+
+		ip::Address address;
+		std::time_t seen;
+		uint32 key;
+		HubInfoPtr ptr;
 	};
 
-	void Add(ip::Endpoint ep, uint32 ts) ;
-	void Add(const G2::HubInfo& info);
-	void Remove(ip::Endpoint ep);
+	struct tagAddress{};
+	struct tagSeen{};
+	struct tagKey{};
+
+	typedef boost::multi_index_container<
+		CachedHub, boost::multi_index::indexed_by<
+			boost::multi_index::ordered_unique<
+				boost::multi_index::tag<tagAddress>, BOOST_MULTI_INDEX_MEMBER(CachedHub, ip::Address, address)>,
+			boost::multi_index::ordered_non_unique<
+				boost::multi_index::tag<tagKey>, BOOST_MULTI_INDEX_MEMBER(CachedHub, uint32, key)>,
+			boost::multi_index::ordered_non_unique<
+				boost::multi_index::tag<tagSeen>, BOOST_MULTI_INDEX_MEMBER(CachedHub, std::time_t, seen), std::greater<std::time_t> > >
+	> Cache;
+
+public:
+
+	HubCache(unsigned int maxHubs = 1000);
+
+	void SetCapacity(unsigned int);
+	void Update(const G2::HubInfo&);
+	void Touch(ip::Endpoint, std::time_t ts = 0);
 	void Remove(ip::Address ip);
-	ip::Endpoint RandomEndpoint() const;
-	G2::HubInfo Find(ip::Address ip) const;
+	G2::HubInfo Find(ip::Address) const;
+	void DiscardProxy(ip::Address);
+	G2::HubInfo GetRandomHub() const;
+
+
+	G2::HubInfo GetHubWithoutKey() const;
+
 	void Save(const std::string&);
 	void Load(const std::string&);
+
 	std::size_t Size() const;
 
-	template <typename Iterator, typename Functor> 
-	void Dump(Iterator iter, Functor f, size_t maxSize = 0)
+	template <typename Predicate> 
+	G2::HubInfo GetSearchableHub(Predicate pred) const
 	{
-		size_t size = maxSize == 0 ? cache_.size() : maxSize;
-		HubSet::index_iterator<key_timestamp>::type i;
-		for(i = cache_.get<key_timestamp>().begin(); size > 0 && i != cache_.get<key_timestamp>().end(); --size, ++i)
-			*iter = f(*i);
+		const std::time_t now = std::time(0);
+
+		Cache::index_iterator<tagKey>::type i = cache_.get<tagKey>().upper_bound(0);
+
+		for(; i != cache_.get<tagKey>().end(); ++i)
+		{
+			HubInfoPtr p = i->ptr;
+			assert(p->QueryKey());
+			if(now > p->SearchAfter() && pred(*p))
+				return *p;
+		}
+
+		return G2::HubInfo();
 	}
 
 private:
-	HubSet cache_;
+	void Recache(HubInfoPtr);
+	void Purge();
+
+	Cache cache_;
+	unsigned int maxHubs_;
 };
 	
 #endif //HUBCACHE_HPP

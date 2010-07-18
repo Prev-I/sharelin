@@ -60,20 +60,19 @@ public:
 	Manager();
 	void Start();
 	SearcherPtr Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
-	//void Attach(SearcherPtr pSearcher);
 	void Detach(SearcherPtr pSearcher);
 	SearcherPtr Get(GUID guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
 	void OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void OnQA(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 	unsigned CountUserSearches() const;
 	void HubConnected(ip::Endpoint);
 	void HubDisconnected(ip::Endpoint);
 
 private:
-	typedef std::map<ip::Address, G2::SearchableHub> QueryHubsContainer;
 	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
 
 	SearchersContainer::iterator Find(GUID guid);
@@ -81,18 +80,15 @@ private:
 	bool LocalSearch(SearcherPtr);
 	bool ForeignSearch(SearcherPtr);
 	void DoSearch();
-	void DoGatherKeys();
-	void NeedMoreHubs() { requestKeys_ = 15; }
-	G2::SearchableHub SelectHub(SearcherPtr);
+	void NeedMoreKeys();
+	void RequestMoreKeys();
 
-	QueryHubsContainer hubs_;
 	SearchersContainer searchers_;
 	Misc::IDGenerator idgen_;
-	int requestKeys_;
 	Time::Period periodSearch_;
-	Time::Period periodQueryKeys_;
+	Time::Period periodQueryKey_;
 	NeighborsContainer neighbors_;
-
+	uint needKeys_;
 };
 
 } //namespace Search

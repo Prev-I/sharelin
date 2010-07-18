@@ -42,12 +42,6 @@ class G2Net
 	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
-	class Error: public std::runtime_error
-	{
-		public:
-		Error(const std::string& err): std::runtime_error(err) {}
-	};
-
 	G2Net(ba::io_service&);
 	void Start();
 	void OnHub(ip::Endpoint endpoint);
@@ -61,6 +55,7 @@ public:
 	void Detach(Gatekeeper::Ptr);
 	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	void Shutdown();
+	bool IsConnected(ip::Endpoint) const;
 
 	template <typename PacketHandler>
 	void AddHandler(g2::PacketType packetType, PacketHandler handler)
@@ -88,7 +83,7 @@ private:
 	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnPacketQ2(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
-	void ConnectMoreHubs();
+	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);
 	void CheckFirewall(ip::Endpoint);
 
@@ -103,6 +98,7 @@ private:
 	ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
+	Time::Period periodConnect_;
 	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
 

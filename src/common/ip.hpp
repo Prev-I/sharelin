@@ -60,6 +60,12 @@ struct Endpoint
 	bool FromString(const std::string& s);
 	std::string ToString() const;
 
+	void Clear()
+	{
+		address.Clear();
+		port = 0;
+	}
+
 	Address address;
 	uint16 port;
 };	

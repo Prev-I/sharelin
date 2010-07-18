@@ -25,33 +25,40 @@
 namespace g2
 {
 	const PacketType NONE = 	0;
-	const PacketType LNI = 		StaticName::Encoder<'L', 'N', 'I'>::result;
-	const PacketType V = 		StaticName::Encoder<'V'>::result;
+	const PacketType D = 		StaticName::Encoder<'D'>::result;
+	const PacketType DN = 		StaticName::Encoder<'D', 'N'>::result;
+	const PacketType FR = 		StaticName::Encoder<'F', 'R'>::result;
 	const PacketType GU = 		StaticName::Encoder<'G', 'U'>::result;
+	const PacketType H = 		StaticName::Encoder<'H'>::result;
+	const PacketType LNI = 		StaticName::Encoder<'L', 'N', 'I'>::result;
 	const PacketType NA = 		StaticName::Encoder<'N', 'A'>::result;
-	const PacketType QKA = 		StaticName::Encoder<'Q', 'K', 'A'>::result;
+	const PacketType NH = 		StaticName::Encoder<'N', 'H'>::result;
+	const PacketType NICK =	 	StaticName::Encoder<'N', 'I', 'C', 'K'>::result;
 	const PacketType PI = 		StaticName::Encoder<'P', 'I'>::result;
-	const PacketType UDP = 		StaticName::Encoder<'U', 'D', 'P'>::result;
-	const PacketType RELAY = 	StaticName::Encoder<'R', 'E', 'L', 'A', 'Y'>::result;
 	const PacketType PO = 		StaticName::Encoder<'P', 'O'>::result;
+	const PacketType PUSH = 	StaticName::Encoder<'P', 'U', 'S', 'H'>::result;
+	const PacketType Q2 = 		StaticName::Encoder<'Q', '2'>::result;
+	const PacketType QA = 		StaticName::Encoder<'Q', 'A'>::result;
+	const PacketType QH2 =		StaticName::Encoder<'Q', 'H', '2'>::result;
+	const PacketType QHT =	 	StaticName::Encoder<'Q', 'H', 'T'>::result;
+	const PacketType QK = 		StaticName::Encoder<'Q', 'K'>::result;
+	const PacketType QKA = 		StaticName::Encoder<'Q', 'K', 'A'>::result;
 	const PacketType QKR = 		StaticName::Encoder<'Q', 'K', 'R'>::result;
 	const PacketType QNA = 		StaticName::Encoder<'Q', 'N', 'A'>::result;
 	const PacketType RNA = 		StaticName::Encoder<'R', 'N', 'A'>::result;
-	const PacketType QK = 		StaticName::Encoder<'Q', 'K'>::result;
-	const PacketType DN = 		StaticName::Encoder<'D', 'N'>::result;
-	const PacketType SZR = 		StaticName::Encoder<'S', 'Z', 'R'>::result;
-	const PacketType Q2 = 		StaticName::Encoder<'Q', '2'>::result;
-	const PacketType QH2 =		StaticName::Encoder<'Q', 'H', '2'>::result;
-	const PacketType H = 		StaticName::Encoder<'H'>::result;
-	const PacketType URN = 		StaticName::Encoder<'U', 'R', 'N'>::result;
-	const PacketType URL = 		StaticName::Encoder<'U', 'R', 'L'>::result;
+	const PacketType SNA =	 	StaticName::Encoder<'S', 'N', 'A'>::result;
+	const PacketType S = 		StaticName::Encoder<'S'>::result;
 	const PacketType SZ = 		StaticName::Encoder<'S', 'Z'>::result;
-	const PacketType NH = 		StaticName::Encoder<'N', 'H'>::result;
+	const PacketType SZR = 		StaticName::Encoder<'S', 'Z', 'R'>::result;
 	const PacketType TO = 		StaticName::Encoder<'T', 'O'>::result;
-	const PacketType PUSH = 	StaticName::Encoder<'P', 'U', 'S', 'H'>::result;
-	const PacketType QHT =	 	StaticName::Encoder<'Q', 'H', 'T'>::result;
+	const PacketType UDP = 		StaticName::Encoder<'U', 'D', 'P'>::result;
 	const PacketType UPRO =	 	StaticName::Encoder<'U', 'P', 'R', 'O'>::result;
-	const PacketType NICK =	 	StaticName::Encoder<'N', 'I', 'C', 'K'>::result;
+	const PacketType URL = 		StaticName::Encoder<'U', 'R', 'L'>::result;
+	const PacketType URN = 		StaticName::Encoder<'U', 'R', 'N'>::result;
+	const PacketType RA = 		StaticName::Encoder<'R', 'A'>::result;
+	const PacketType RELAY = 	StaticName::Encoder<'R', 'E', 'L', 'A', 'Y'>::result;
+	const PacketType V = 		StaticName::Encoder<'V'>::result;
+
 }
 
 #endif //PACKETS_HPP

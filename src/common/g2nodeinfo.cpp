@@ -20,10 +20,20 @@
 
 namespace G2 {
 
-bool operator< (const SearchableHub& hub1, const SearchableHub& hub2)
+} //namespace G2
+
+bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
 {
-	return hub1.endpoint < hub2.endpoint;
+	return hub1.GetEndpoint() < hub2.GetEndpoint();
 }
 
-} //namespace G2
+bool operator== (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
+{
+	return hub1.GetEndpoint() == hub2.GetEndpoint();
+}
+
+bool operator!= (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
+{
+	return !(hub1 == hub2);
+}
 
