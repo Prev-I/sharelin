@@ -40,7 +40,9 @@ void ExtractHubs(const std::string& line)
 
 		ip::Endpoint endpoint;
 		if(endpoint.FromString(hub.substr(0, pos)))
+		{
 			System::GetHubCache()->Touch(endpoint);
+		}
 		//FIXME timestamp
 	}
 }

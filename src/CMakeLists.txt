@@ -7,6 +7,7 @@ set (SHARELIN_SRC
 		udp
 		arrivalcache
 		departurecache
+		g2nodeinfo
 		g2packet
 		dlbuffer
 		g2misc
@@ -54,6 +55,7 @@ set (SHARELIN_SRC
 		webuiserver
 		webuiclient
 		webuicontrol
+		io
     )
 
 set(COMMON_SRC
@@ -64,7 +66,6 @@ set(COMMON_SRC
 		common/buffer
 		common/types
 		common/staticname
-		common/io
 		common/debug
 		common/ip
 		common/guid
@@ -89,7 +90,6 @@ set(COMMON_SRC
 		common/conv/conv
 		common/conv/base32
 		common/conv/common
-		common/g2nodeinfo
 )
 
 set (G2PACKET_SRC
