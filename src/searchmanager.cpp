@@ -320,8 +320,10 @@ void Manager::RequestMoreKeys()
 		w.Pod(hub.GetPort());
 		w.Close(g2::QNA);
 		w.Close(g2::QKR);
+
 		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << 
-			" Using " << hub.Proxy() << " as proxy." << std::endl;
+			" Using " << hub.Proxy() << " as proxy. Want keys: " << needKeys_ << std::endl;
+
 		System::GetNetwork()->Send(qkr, hub.Proxy(), ip::protocol::TCP);
 	}
 	else
@@ -335,7 +337,10 @@ void Manager::RequestMoreKeys()
 		w.Pod(self.port);
 		w.Close(g2::RNA);
 		w.Close(g2::QKR);
-		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << " Expecting direct reply." << std::endl;
+
+		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << 
+			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
+
 		System::GetNetwork()->Send(qkr, hub.GetEndpoint(), ip::protocol::UDP);
 	}
 
