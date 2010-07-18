@@ -9,7 +9,6 @@ set (SHARELIN_SRC
 		departurecache
 		g2nodeinfo
 		g2packet
-		dlbuffer
 		g2misc
 		g2handshake
 		hubcache
@@ -17,7 +16,6 @@ set (SHARELIN_SRC
 		downloadrequest
 		logger
 		settings
-		downloadptr
 		filesystem
 		searchmanager
 		searcher	
@@ -30,7 +28,6 @@ set (SHARELIN_SRC
 		asynccopy
 		sharesync
 		sharedefs
-		downloaderptr
 		sharecache
 		sharemanager
 		managedinfo

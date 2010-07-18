@@ -22,7 +22,7 @@
 #include <iomanip>
 #include "staticname.hpp"
 
-namespace g2 {
+namespace G2 {
 
 void PrintHex(const char* buf, int len)
 {
@@ -51,4 +51,4 @@ void Print(const Packet& pk)
 	Print(r, 0);
 }
 
-} //namespace g2
+} //namespace G2

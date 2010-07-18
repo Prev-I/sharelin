@@ -42,7 +42,7 @@ public:
 	~G2Node();
 	G2::NodeInfo Info();
 	void Close();
-	void Send(const g2::Packet& pk);
+	void Send(const G2::Packet& pk);
 	void OnTimer();
 	void Start();
 
@@ -60,7 +60,7 @@ private:
 	void UpdateQHT();
 	void ResetQHT();
 	void SendQHT();
-	void OnPacketPO(const g2::Packet&);
+	void OnPacketPO(const G2::Packet&);
 	void Ping();
 
 	TcpSocketPtr pSocket_;
@@ -71,7 +71,7 @@ private:
 	Time::Period periodLNI_;
 	Time::Period periodPing_;
 	G2::NodeInfo myInfo_;
-	std::queue<g2::Packet> dispatchQueue_;
+	std::queue<G2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;
 	Time::Period periodQHT_;
 	std::time_t qhtTime_;

@@ -17,9 +17,10 @@
 */
 
 #include "reader.hpp"
-#include <iostream>
+#include <cassert>
+#include <cstring>
 
-namespace g2
+namespace G2
 {
 
 const char* Reader::Data()
@@ -74,7 +75,7 @@ void Reader::Skip(uint length)
 	SkipPackets();
 	if(BytesLeft() < length) 
 	{
-		std::cout << BytesLeft() << " " << length << std::endl;
+//		std::cout << BytesLeft() << " " << length << std::endl;
 		throw std::range_error("bad range");
 	}
 
@@ -118,4 +119,4 @@ void Reader::Assign(const char* data, uint length)
 	compound_ = header_.compound;
 }
 
-} //namespace g2
+} //namespace G2

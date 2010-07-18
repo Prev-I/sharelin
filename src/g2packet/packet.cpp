@@ -16,11 +16,53 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cassert>
+
 #include "packet.hpp"
+#include "bytevector.hpp"
 
-namespace g2 {
-	BytePool Packet::pool_ = BytePool();
-	
+namespace G2 {
 
-} //namespace g2
+BytePool Packet::pool_ = BytePool();
+
+Packet::Packet()
+{
+	pBuffer_ = pool_.Get(); 
+}
+
+Packet::Packet(const Packet& pk)
+{
+	pBuffer_ = pool_.Get();
+	pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
+}
+
+Packet& Packet::operator=(const Packet& pk)
+{
+	if(&pk != this)
+		pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
+
+	return *this;
+}
+
+Packet::~Packet() 
+{ 
+	pool_.Release(pBuffer_); 
+}
+
+const char* Packet::Bytes() const 
+{ 
+	return pBuffer_->data(); 
+}
+
+unsigned int Packet::Size() const 
+{ 
+	return pBuffer_->size(); 
+}
+
+Packet::Buffer* Packet::GetBuffer() const
+{ 
+	return pBuffer_; 
+}
+
+} //namespace G2
 

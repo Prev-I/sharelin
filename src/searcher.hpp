@@ -38,11 +38,11 @@ class Searcher
 {
 public:
 	Searcher(const Search::Criteria& criteria, uint rate, GUID guid, ID id);
-	void OnHit(const g2::Packet& pk, ip::Endpoint fromEndpoint);
+	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
-	void BuildQuery(g2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
-	void BuildQuery(g2::Packet& packet);
+	void BuildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
+	void BuildQuery(G2::Packet& packet);
 	void SetRate(uint rate);
 	std::time_t SearchedTime() const { return timestamp_; }
 	void SetSearchedTime(std::time_t t) { timestamp_ = t; }

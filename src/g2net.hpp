@@ -35,11 +35,11 @@
 
 class Transceiver;
 
-namespace g2 { class Packet; }
+namespace G2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(ba::io_service&);
@@ -50,16 +50,16 @@ public:
 	void Detach(HandshakePtr);
 	void Detach(NodePtr);
 	void Detach(GatekeeperPtr);
-	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void Dispatch(const g2::Packet& packet);
-	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Dispatch(const G2::Packet& packet);
+	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
 	ip::Endpoint SelfEndpoint() const { return endpoint_; }
 	bool IsNeighbor(ip::Address) const;
 	bool IsFirewalled() const;
-	void AddHandler(g2::PacketType packetType, PacketHandlerFunction handler);
+	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);
 
 	template <typename T>
 	void CopyHubs(T iOut) const
@@ -81,10 +81,10 @@ private:
 	typedef std::map<ip::Address, HandshakePtr> Handshakes;
 	typedef std::set<GatekeeperPtr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
-	typedef std::map<g2::PacketType, HandlersContainer> Handlers;
+	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 
-	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void OnPacketQ2(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(GatekeeperPtr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);

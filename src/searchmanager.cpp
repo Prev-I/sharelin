@@ -67,9 +67,9 @@ Manager::Manager():
 
 void Manager::Start()
 {
-	System::GetNetwork()->AddHandler(g2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
-	System::GetNetwork()->AddHandler(g2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
-	System::GetNetwork()->AddHandler(g2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(G2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(G2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
+	System::GetNetwork()->AddHandler(G2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
 }
 
 unsigned Manager::CountUserSearches() const
@@ -82,7 +82,7 @@ unsigned Manager::CountUserSearches() const
 	return n;
 }
 
-void Manager::OnQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	ip::Endpoint remote;
 	if(proto == ip::protocol::UDP)
@@ -90,12 +90,12 @@ void Manager::OnQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Ty
 
 	uint tryAfter = 0;
 
-	g2::Reader r(pk);
+	G2::Reader r(pk);
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-			case g2::D:
+			case G2::D:
 			{
 				ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
 				
@@ -107,18 +107,18 @@ void Manager::OnQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Ty
 				System::GetHubCache()->Update(hub);
 				break;
 			}
-			case g2::S:
+			case G2::S:
 			{
 				ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
 				System::GetHubCache()->Touch(ep);
 				break;
 			}
-			case g2::FR:
+			case G2::FR:
 			{
 				remote = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4));
 				break;
 			}
-			case g2::RA:
+			case G2::RA:
 			{
 				tryAfter = r.BytesLeft() == 2 ? r.Pod<uint16>() : r.Pod<uint32>();
 				break;
@@ -136,10 +136,10 @@ void Manager::OnQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Ty
 	}
 }
 
-void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	GUID guid;
-	g2::Reader r(qh2);
+	G2::Reader r(qh2);
 	r.Skip(1);
 	r.Read(guid.Bytes(), 16);
 
@@ -148,7 +148,7 @@ void Manager::OnQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::
 		i->second->OnHit(qh2, endpoint);
 }
 
-void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(needKeys_ == 0) return;
@@ -164,19 +164,19 @@ void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	}
 	else proxy = endpoint;
 
-	g2::Reader r(qka);
+	G2::Reader r(qka);
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-			case g2::QK: qkey = r.Follow().Pod<uint32>(); break;
-			case g2::SNA: 
+			case G2::QK: qkey = r.Follow().Pod<uint32>(); break;
+			case G2::SNA: 
 			{
 				ip::Address addr;
 				addr.value = r.Pod<uint32>();
 				break;
 			}
-			case g2::QNA: 
+			case G2::QNA: 
 			{
 				remote.address.value = r.Pod<uint32>();
 				if(r.BytesLeft() == 6)
@@ -244,7 +244,7 @@ bool Manager::LocalSearch(SearcherPtr p)
 	if(endpoint.Empty()) return false;
 
 	System::LogBas() << "Sending search request to neighboring hub: " << endpoint << std::endl;
-	g2::Packet q2;
+	G2::Packet q2;
 	p->BuildQuery(q2);
 	System::GetNetwork()->Send(q2, endpoint, ip::protocol::TCP);
 
@@ -268,7 +268,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 
 	System::LogBas() << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
-	g2::Packet q2;
+	G2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? System::SelfEndpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
 	System::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
@@ -304,8 +304,8 @@ void Manager::RequestMoreKeys()
 	if(hub.Empty()) return;
 	if(System::GetNetwork()->IsNeighbor(hub.GetEndpoint().address)) return;
 
-	g2::Packet qkr;
-	g2::Writer w(qkr);
+	G2::Packet qkr;
+	G2::Writer w(qkr);
 
 	if(System::IsFirewalled())
 	{
@@ -314,12 +314,12 @@ void Manager::RequestMoreKeys()
 
 		hub.Proxy(proxy);
 
-		w.Begin(g2::QKR);
-		w.Begin(g2::QNA);
+		w.Begin(G2::QKR);
+		w.Begin(G2::QNA);
 		w.Pod(hub.GetAddress().value);
 		w.Pod(hub.GetPort());
-		w.Close(g2::QNA);
-		w.Close(g2::QKR);
+		w.Close(G2::QNA);
+		w.Close(G2::QKR);
 
 		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << 
 			" Using " << hub.Proxy() << " as proxy. Want keys: " << needKeys_ << std::endl;
@@ -331,12 +331,12 @@ void Manager::RequestMoreKeys()
 		const ip::Endpoint self = System::SelfEndpoint();
 		assert(!self.Empty());
 
-		w.Begin(g2::QKR);
-		w.Begin(g2::RNA);
+		w.Begin(G2::QKR);
+		w.Begin(G2::RNA);
 		w.Pod(self.address.value);
 		w.Pod(self.port);
-		w.Close(g2::RNA);
-		w.Close(g2::QKR);
+		w.Close(G2::RNA);
+		w.Close(G2::QKR);
 
 		System::LogBas() << "Requesting query key from " << hub.GetEndpoint() << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;

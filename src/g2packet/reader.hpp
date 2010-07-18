@@ -20,8 +20,9 @@
 #define READER_HPP
 
 #include "packet.hpp"
+#include "header.hpp"
 
-namespace g2 {
+namespace G2 {
 
 class Reader
 {
@@ -72,7 +73,7 @@ protected:
 	Header header_;
 };
 
-} //namespace g2
+} //namespace G2
 
 #endif //READER_HPP
 

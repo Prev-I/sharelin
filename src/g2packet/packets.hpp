@@ -22,7 +22,7 @@
 #include "staticname.hpp"
 #include "packettype.hpp"
 
-namespace g2
+namespace G2
 {
 	const PacketType NONE = 	0;
 	const PacketType D = 		StaticName::Encoder<'D'>::result;
@@ -59,7 +59,7 @@ namespace g2
 	const PacketType RELAY = 	StaticName::Encoder<'R', 'E', 'L', 'A', 'Y'>::result;
 	const PacketType V = 		StaticName::Encoder<'V'>::result;
 
-}
+} //namespace G2
 
 #endif //PACKETS_HPP
 

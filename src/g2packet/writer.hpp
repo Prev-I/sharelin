@@ -20,10 +20,12 @@
 #define WRITER_HPP
 
 #include <stack>
-#include "packet.hpp"
 #include <string>
 
-namespace g2 {
+#include "packet.hpp"
+#include "packettype.hpp"
+
+namespace G2 {
 
 class Writer
 {
@@ -73,7 +75,7 @@ protected:
 	std::stack<Details> stack_;
 };
 
-} // namespace g2
+} // namespace G2
 
 #endif //WRITER_HPP
 

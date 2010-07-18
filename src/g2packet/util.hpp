@@ -22,12 +22,12 @@
 #include "packet.hpp"
 #include "reader.hpp"
 
-namespace g2 {
+namespace G2 {
 
 void Print(const Packet& pk);
 void Print(Reader r, int depth);
 
-} //namespace g2
+} //namespace G2
 
 #endif //G2_UTIL_HPP
 

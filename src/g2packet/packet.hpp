@@ -19,50 +19,28 @@
 #ifndef G2_PACKET_HPP
 #define G2_PACKET_HPP
 
-#include <stack>
-#include "packettype.hpp"
-#include <stdexcept>
-#include "header.hpp"
-#include <assert.h>
-#include <cstring>
-#include <stdexcept>
-#include <vector>
-#include "bytevector.hpp"
-#include <iostream>
 #include "bytepool.hpp"
 
-namespace g2 {
+namespace G2 {
 
 class Packet
 {
 public:
 	typedef ByteVector Buffer;
-	Packet()
-	{ 
-		pBuffer_ = pool_.Get(); 
-	}
-	Packet(const Packet& pk)
-	{
-		pBuffer_ = pool_.Get();
-		pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
-	}
-	Packet& operator=(const Packet& pk)
-	{
-		if(&pk != this)
-			pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
-		return *this;
-	}
-	~Packet() { pool_.Release(pBuffer_); }
+	Packet();
+	Packet(const Packet& pk);
+	Packet& operator=(const Packet& pk);
+	~Packet();
 
-	const char* Bytes() const { return pBuffer_->data(); }
-	uint Size() const { return pBuffer_->size(); }
-	Buffer* GetBuffer() { return pBuffer_; }
+	const char* Bytes() const;
+	unsigned int Size() const;
+	Buffer* GetBuffer() const;
 
 private:
 	Buffer* pBuffer_;
 	static BytePool pool_;
 };
 
-} //namespace g2
+} //namespace G2
 
 #endif //G2_PACKET_HPP

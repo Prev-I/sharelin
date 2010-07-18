@@ -51,7 +51,7 @@ G2Node::G2Node(G2Handshake* pHandshake):
 	myInfo_.endpoint = pHandshake->GetEndpoint();
 }
 	
-void G2Node::Send(const g2::Packet& packet)
+void G2Node::Send(const G2::Packet& packet)
 {
 	dispatchQueue_.push(packet);
 	if(packetBuf_.empty())
@@ -61,8 +61,8 @@ void G2Node::Send(const g2::Packet& packet)
 void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
-	g2::Packet& pk = dispatchQueue_.front();
-	g2::Reader r(pk);
+	G2::Packet& pk = dispatchQueue_.front();
+	G2::Reader r(pk);
 	//System::LogBas() << "Node " << myInfo_.endpoint << " is sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
@@ -91,10 +91,10 @@ void G2Node::Ping()
 {
 	System::LogBas() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
 
-	g2::Packet pi;
-	g2::Writer w(pi);
-	w.Begin(g2::PI);
-	w.Close(g2::PI);
+	G2::Packet pi;
+	G2::Writer w(pi);
+	w.Begin(G2::PI);
+	w.Close(G2::PI);
 
 	Send(pi);
 }
@@ -124,7 +124,7 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	if(!err)
 	{
 		rawPacket_.push_back(g2buffer_[0]);
-		g2::ControlByte cb(g2buffer_[0]);
+		G2::ControlByte cb(g2buffer_[0]);
 		g2buffer_.resize(cb.lengthSize + cb.nameSize);
 		ba::async_read(*pSocket_, ba::buffer(g2buffer_), ba::transfer_all(), 
 				boost::bind(&G2Node::OnPacketHeader, shared_from_this(), ba::placeholders::error));
@@ -144,7 +144,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 	{
 		assert(g2buffer_.size() > 0);
 		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
-		g2::Header hd;
+		G2::Header hd;
 		try{ hd.Decode(&rawPacket_[0], rawPacket_.size()); }
 		catch( std::exception& e)
 		{
@@ -187,19 +187,19 @@ void G2Node::HandlePacket()
 {
 	try
 	{
-		g2::Packet pk;
+		G2::Packet pk;
 		pk.GetBuffer()->assign(&rawPacket_[0], rawPacket_.size());
 		//std::vector<byte> test;
 		//pk.Pack(test);
 
-		g2::Reader r(pk);
-		if(r.Type() == g2::LNI)
+		G2::Reader r(pk);
+		if(r.Type() == G2::LNI)
 		{
 			while(r.Next())
 			{
 				switch(r.Type())
 				{
-					case g2::GU:
+					case G2::GU:
 						r.Read(myInfo_.guid.Bytes(), 16);
 						break;
 				}
@@ -221,26 +221,26 @@ void G2Node::HandlePacket()
 
 void G2Node::UpdateLNI()
 {
-	g2::Packet lni;
-	g2::Writer w(lni);
+	G2::Packet lni;
+	G2::Writer w(lni);
 
-	w.Begin(g2::LNI);
+	w.Begin(G2::LNI);
 
-	w.Begin(g2::NA);
+	w.Begin(G2::NA);
 	const ip::Endpoint self = System::SelfEndpoint();
 	w.Pod(self.address.value);
 	w.Pod(self.port);
-	w.Close(g2::NA);
+	w.Close(G2::NA);
 
-	w.Begin(g2::GU);
+	w.Begin(G2::GU);
 	w.Write(System::Guid().Get(), 16);
-	w.Close(g2::GU);
+	w.Close(G2::GU);
 
-	w.Begin(g2::V);
+	w.Begin(G2::V);
 	w.Pod(Ident::vid);
-	w.Close(g2::V);
+	w.Close(G2::V);
 
-	w.Close(g2::LNI);
+	w.Close(G2::LNI);
 
 /*
 	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
@@ -258,14 +258,14 @@ void G2Node::ResetQHT()
 {
 	const share::QueryHashTable& qht = System::GetShareMgr()->Qht();
 
-	g2::Packet pk;
-	g2::Writer w(pk);
+	G2::Packet pk;
+	G2::Writer w(pk);
 
-	w.Begin(g2::QHT);
+	w.Begin(G2::QHT);
 	w.Pod(char(0));
 	w.Pod(qht.SizeInBits());
 	w.Pod(char(1));
-	w.Close(g2::QHT);
+	w.Close(G2::QHT);
 	Send(pk);
 }
 
@@ -301,10 +301,10 @@ void G2Node::SendQHT()
 
 	for( uint8 i = 0; i < total; ++i)
 	{
-		g2::Packet pk;
-		g2::Writer w(pk);
+		G2::Packet pk;
+		G2::Writer w(pk);
 
-		w.Begin(g2::QHT);
+		w.Begin(G2::QHT);
 		w.Pod(char(1)); //command
 		w.Pod(char(i + 1)); //fragment number
 		w.Pod(char(total));
@@ -315,7 +315,7 @@ void G2Node::SendQHT()
 		w.Write( &compressed[offset], len );
 		offset += len;
 
-		w.Close(g2::QHT);
+		w.Close(G2::QHT);
 		Send(pk);
 	}
 }

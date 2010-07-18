@@ -19,10 +19,11 @@
 #ifndef DOWNLOADMANAGER_HPP
 #define DOWNLOADMANAGER_HPP
 
-#include "types.hpp"
 #include <vector>
+
+#include "types.hpp"
 #include "idgen.hpp"
-#include "downloadptr.hpp"
+#include "netfwd.hpp"
 
 class DownloadRequest;
 

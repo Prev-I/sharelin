@@ -21,11 +21,11 @@
 
 #include "types.hpp"
 
-namespace g2
+namespace G2
 {
 
 typedef uint64 PacketType;
 
-} //namespace g2
+} //namespace G2
 
 #endif //G2_PACKETTYPE_HPP

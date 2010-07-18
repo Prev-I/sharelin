@@ -16,12 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "arrivalcache.hpp"
-#include "foreach.hpp"
-#include "zlib.hpp"
 #include <ctime>
+#include "zlib.hpp"
+#include "foreach.hpp"
+#include "g2packet.hpp"
+#include "arrivalcache.hpp"
+#include <cassert>
 
-bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g2::Packet& pk)
+bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, G2::Packet& pk)
 {
 	udp::Header header;
 	if(!header.Unpack(buffer, length)) 
@@ -75,7 +77,7 @@ bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g
 	return false;
 }
 
-bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
+bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, G2::Packet& g2pk)
 {
 	std::size_t size = 0;
 	foreach(ByteVector* p, pk.parts) size += p->size();
@@ -87,7 +89,7 @@ bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
 	{
 		try
 		{
-			g2::Packet::Buffer* p = g2pk.GetBuffer();
+			G2::Packet::Buffer* p = g2pk.GetBuffer();
 			p->resize(size * 10);
 			uint actualSize = ZLib::Uncompress(zbuf_.data(), zbuf_.size(), p->data(), p->size());
 			p->resize(actualSize);

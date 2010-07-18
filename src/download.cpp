@@ -141,19 +141,19 @@ void Download::Push(GUID guid, ip::Endpoint hub)
 
 	System::LogBas() << "Pushing via " << hub << std::endl;
 	ip::Endpoint self = System::SelfEndpoint();
-	g2::Packet push;
-	g2::Writer w(push);
+	G2::Packet push;
+	G2::Writer w(push);
 
-	w.Begin(g2::PUSH);
+	w.Begin(G2::PUSH);
 
-	w.Begin(g2::TO);
+	w.Begin(G2::TO);
 	w.Write(guid.Get(), 16);
-	w.Close(g2::TO);
+	w.Close(G2::TO);
 
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 
-	w.Close(g2::PUSH);
+	w.Close(G2::PUSH);
 
 	/*push.payload.write_pod(self.address.value);
 	push.payload.write_pod(self.port);

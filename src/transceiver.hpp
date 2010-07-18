@@ -23,14 +23,15 @@
 #include "trafmanager.hpp"
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
-#include "g2packet.hpp"
+
+namespace G2 { class Packet; }
 
 class Transceiver
 {
 public:
 	Transceiver(ba::io_service&);
 	void Start(uint16 port);
-	void Send(const g2::Packet& packet, ip::Endpoint endpoint);
+	void Send(const G2::Packet& packet, ip::Endpoint endpoint);
 
 private:
 	void OnTimer();

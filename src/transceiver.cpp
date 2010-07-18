@@ -16,14 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/bind.hpp>
+
 #include "transceiver.hpp"
 #include "g2packet.hpp"
-#include <iostream>
 #include "g2net.hpp"
-#include <boost/bind.hpp>
 #include "system.hpp"
 #include "settings.hpp"
-#include <iostream>
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
@@ -68,7 +67,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 
 			try
 			{
-				g2::Packet pk;
+				G2::Packet pk;
 				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
 					System::GetNetwork()->OnPacket(pk, endpoint, ip::protocol::UDP);
 			}
@@ -94,7 +93,7 @@ void Transceiver::StartReceive()
 	else throttle_ = true;
 }
 
-void Transceiver::Send(const g2::Packet& packet, ip::Endpoint endpoint)
+void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }

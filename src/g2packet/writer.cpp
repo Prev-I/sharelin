@@ -16,10 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "writer.hpp"
-#include <iostream>
+#include <stdexcept>
+#include <cassert>
 
-namespace g2 {
+#include "writer.hpp"
+#include "header.hpp"
+
+namespace G2 {
 
 void Writer::Begin(PacketType type)
 {
@@ -136,4 +139,4 @@ char* Writer::Bytes(uint off)
 	return &(*pBuffer_)[0] + off; 
 }
 
-} //namespace g2
+} //namespace G2

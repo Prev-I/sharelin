@@ -23,7 +23,7 @@
 #include <stdexcept>
 #include <cstring>
 
-namespace g2 {
+namespace G2 {
 
 struct ControlByte
 {
@@ -104,7 +104,7 @@ inline char NameLength(PacketType t)
 }
 
 
-} //namespace g2
+} //namespace G2
 
 
 #endif //HEADER_HPP

@@ -16,8 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cassert>
+
 #include "departurecache.hpp"
 #include "buffer.hpp"
+#include "g2packet.hpp"
 
 void DepartureCache::Acknowlege(udp::PacketID id, uint8 number)
 {
@@ -59,7 +62,7 @@ void DepartureCache::Put(udp::Header header, ip::Endpoint endpoint)
 	cache_.push_back(Packet(header, endpoint));
 }
 
-void DepartureCache::Put(const g2::Packet& packet, ip::Endpoint endpoint, bool acknowledge)
+void DepartureCache::Put(const G2::Packet& packet, ip::Endpoint endpoint, bool acknowledge)
 {
 	Buffer buf;
 	buf.assign(packet.Bytes(), packet.Bytes() + packet.Size());

@@ -20,19 +20,21 @@
 #define UICOMMONS_HPP
 
 #include <string>
-#include "types.hpp"
-#include <sstream>
 #include <map>
-#include <boost/algorithm/string.hpp>
 #include <vector>
-#include "hashes.hpp"
+#include <sstream>
 #include <assert.h>
-#include <boost/bind.hpp>
 #include <algorithm>
+
+#include <boost/algorithm/string.hpp>
+#include <boost/bind.hpp>
+
+#include "types.hpp"
+#include "hashes.hpp"
 #include "ui/tag.hpp"
 #include "ui/sortprefs.hpp"
 #include "searchdefs.hpp"
-#include "downloadptr.hpp"
+#include "netfwd.hpp"
 
 namespace Ui {
 

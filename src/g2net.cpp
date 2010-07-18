@@ -41,13 +41,13 @@ const std::time_t FIREWALL_CHECK_PERIOD = 20;
 
 }
 
-void AddUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
+void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
-	w.Begin( g2::URN );
+	w.Begin( G2::URN );
 	w.Write( prefix );
 	w.Pod( char(0) );
 	w.Write( p, size );
-	w.Close( g2::URN );
+	w.Close( G2::URN );
 }
 
 G2Net::G2Net(ba::io_service& io):
@@ -60,7 +60,7 @@ G2Net::G2Net(ba::io_service& io):
 {
 }
 
-void G2Net::AddHandler(g2::PacketType packetType, PacketHandlerFunction handler)
+void G2Net::AddHandler(G2::PacketType packetType, PacketHandlerFunction handler)
 {
 	handlers_[packetType].push_back(handler);
 }
@@ -139,15 +139,15 @@ ip::Endpoint G2Net::RandomNeighbor() const
 void G2Net::CheckFirewall(ip::Address addr)
 {
 	System::LogBas() << "Checking if we are firewalled via " << addr << std::endl;
-	g2::Packet pi;
-	g2::Writer w(pi);
+	G2::Packet pi;
+	G2::Writer w(pi);
 
-	w.Begin(g2::PI);
-	w.Begin(g2::UDP);
+	w.Begin(G2::PI);
+	w.Begin(G2::UDP);
 	w.Pod(endpoint_.address.value);
 	w.Pod(endpoint_.port);
-	w.Close(g2::UDP);
-	w.Close(g2::PI);
+	w.Close(G2::UDP);
+	w.Close(G2::PI);
 
 	if(extcount_ > 0) --extcount_;
 
@@ -176,17 +176,17 @@ void G2Net::OnTimer()
 	}
 }
 
-void G2Net::Dispatch(const g2::Packet& packet)
+void G2Net::Dispatch(const G2::Packet& packet)
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		i->second->Send(packet);
 }
 
-void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::TCP)
 		System::GetHubCache()->Touch(ep.address, System::Now());
-	g2::Reader r(packet);
+	G2::Reader r(packet);
 	//std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
 	Handlers::iterator i = handlers_.find(r.Type());
@@ -195,14 +195,14 @@ void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	g2::Reader r(packet);
+	G2::Reader r(packet);
 	switch(r.Type())
 	{
-		case g2::PO:
+		case G2::PO:
 		{
-			if(r.Contains(g2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
+			if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
 					System::LogBas() << "Yoopy! I'm not firewalled." << std::endl;
@@ -210,7 +210,7 @@ void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::
 			}
 			break;
 		}
-		case g2::Q2:
+		case G2::Q2:
 		{
 			OnPacketQ2(packet, ep, proto);
 			break;
@@ -219,7 +219,7 @@ void G2Net::DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint ep, ip::
 	}
 }
 
-void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 //	std::cout << "QOT Q2!!!" << std::endl;
 	
@@ -227,15 +227,15 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 	ip::Endpoint returnEndpoint;
 	GUID guid;
 
-	g2::Reader r(packet);
+	G2::Reader r(packet);
 	bool searchUrn = false;
 
 	while( r.Next() )
 	{
 		switch ( r.Type() )
 		{
-			case g2::UDP: returnEndpoint = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
-			case g2::URN:
+			case G2::UDP: returnEndpoint = ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
+			case G2::URN:
 			{
 				searchUrn = true;
 				G2::ExtractUrn(r, criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
@@ -260,31 +260,31 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 	if( results.empty() ) return;
 	
-	g2::Packet qh;
-	g2::Writer w(qh);
+	G2::Packet qh;
+	G2::Writer w(qh);
 
-	w.Begin( g2::QH2 );
-		w.Begin( g2::NA );
+	w.Begin( G2::QH2 );
+		w.Begin( G2::NA );
 			w.Pod(endpoint_.address.value);
 			w.Pod(endpoint_.port);
 			//std::cout << endpoint << std::endl;
-		w.Close( g2::NA );
+		w.Close( G2::NA );
 
-		w.Begin( g2::GU );
+		w.Begin( G2::GU );
 			w.Write( System::Guid().Bytes(), 16 );
-		w.Close( g2::GU );
+		w.Close( G2::GU );
 
-		w.Begin( g2::UPRO );
-			w.Begin( g2::NICK );
+		w.Begin( G2::UPRO );
+			w.Begin( G2::NICK );
 				w.Write( System::GetSettings()->general.userName );
-			w.Close( g2::NICK );
-		w.Close( g2::UPRO );	
+			w.Close( G2::NICK );
+		w.Close( G2::UPRO );	
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
 			const share::ManagedInfo& inf = results[i];
 
-			w.Begin( g2::H );
+			w.Begin( G2::H );
 			if( !inf.Sha1().Empty() && !inf.Ttr().Empty() )
 			{
 				Hashes::BP bp( inf.Sha1(), inf.Ttr() );
@@ -300,23 +300,23 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 			if( !inf.Md5().Empty() )
 				AddUrn( w, "md5", inf.Md5().Bytes(), Hashes::MD5::Size() );
 
-			w.Begin( g2::URL );
-			w.Close( g2::URL );
+			w.Begin( G2::URL );
+			w.Close( G2::URL );
 
-			w.Begin( g2::SZ );
+			w.Begin( G2::SZ );
 				w.Pod( inf.Size() );
-			w.Close( g2::SZ );
+			w.Close( G2::SZ );
 
-			w.Begin( g2::DN );
+			w.Begin( G2::DN );
 				w.Write( inf.Name() );
-			w.Close( g2::DN );
+			w.Close( G2::DN );
 
-			w.Close( g2::H );
+			w.Close( G2::H );
 		}
 				
 		w.Pod( char(0) );
 		w.Write( guid.Bytes(), 16 );
-	w.Close( g2::QH2 );
+	w.Close( G2::QH2 );
 
 	if( returnEndpoint.Empty() ) Send( qh, ep, ip::protocol::TCP );
 	else Send( qh, returnEndpoint, ip::protocol::UDP );
@@ -342,7 +342,7 @@ void G2Net::OnPacketQ2(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::
 */
 }
 
-void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::UDP)
 	{
