@@ -405,88 +405,6 @@ void Downloader::HandleResponse()
 		}
 		default: throw std::runtime_error("Refused");
 	}
-	/*
-    387 		else if(LeftMatch(*i, "X-Queue:"))
-    388 		{
-      389 			queued_ = time(0);
-      390 			task_ = QUEUED;
-      391 			UpdateQueue(*i);
-      392 		}
-    393 		else if(LeftMatch(*i, "Content-Range: bytes"))
-    394 		{
-      395 			int64 left, right;
-      396 			if(sscanf(i->c_str(), "Content-Range: bytes%*c%llu-%llu/%llu", &left, &right, &total_) < 3 || left > right || total_ == 0){
-        397 				verb.fix << "Bad reply: " << *i << verb.flush;
-        398 				Terminate(ERROR);
-        399 				return;
-        400 			}
-      401 
-      402 			send_offset = left;
-      403 			send_length = right - left + 1;
-      404 			if(length_ == 0) length_ = send_length;
-      405 		}
-    406 	}
-  407 
-  408 	switch (reply_code)
-  409 	{
-    410 		case 200: case 206:
-    411 		{
-      412 			if(task_ == FILE && (send_offset != offset_ || send_length != length_))
-      413 			{
-        414 				std::stringstream msg;
-        415 				msg << "Downloader is forcing not requested range: " << send_offset << "-" << send_offset + send_length - 1 << ".";
-        416 				CancelPart();
-        417 				offset_ = send_offset;
-        418 				length_ = send_length;
-        419 				if(download_->GetFileMap()->AllowEmptyPart(offset_, length_))
-        420 				{
-	  421 					msg << " Accepting.";
-	  422 					verb.adv << msg.str() << verb.flush;
-	  423 				}
-        424 				else
-        425 				{
-	  426 					offset_ = 0;
-	  427 					length_ = 0;
-	  428 					msg << " Rejecting.";
-	  429 					verb.adv << msg.str() << verb.flush;
-	  430 					Terminate(ERROR);
-	  431 					return;
-	  432 				}
-        433 			}
-      434 			offset_ = send_offset;
-      435 			length_ = send_length;
-      436 			transfer_start_ = time(0);
-      437 			task_ = TRANSFER;
-      438 		}
-    439 		break;
-    440 		case 503:
-    441 		{
-      442 			if(task_ == FILE)
-      443 				CancelPart();
-      444 
-      445 			std::string str_busy = "Host " + AddrToStr(address_) + " busy to upload.";
-      446 			if(queued_)
-      447 			{
-        448 				task_ = QUEUED;
-        449 				str_busy += " Waiting in queue " + ToString(queue_.pos) + " of " + ToString(queue_.total);
-        450 				verb.bas << str_busy << verb.flush;
-        451 			}
-      452 			else
-      453 			{
-        454 				verb.bas << str_busy << verb.flush;
-        455 				Terminate(BUSY);
-        456 				return;
-        457 			}
-      458 		}
-    459 		break;
-    460 		default:
-    461 			verb.adv << IpToStr(GetHostIp()) << ": " << lines[0] << verb.flush;
-    462 			Terminate(NOFILE);
-    463 			return;
-    464 	}
-  472 	reply_buf_.clear();
-  473 	received_ = 0;
- */ 
 }
 
 void Downloader::UpdateQueue(const std::string& info)
@@ -531,7 +449,7 @@ void Downloader::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << Ident::fullname << "\r\n";
-	ostr << "Listen-IP: " << System::GetEndpoint() << "\r\n";
+	ostr << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }

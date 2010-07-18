@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov
+    Copyright (C) 2008-2010  Andrey Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -33,24 +33,20 @@
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
 
+class G2Handshake;
+
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
 public:
-	enum StatusType {CONNECT, HANDSHAKE, G2, CLOSED};
-	G2Node(ip::Endpoint e);
+	G2Node(G2Handshake*);
 	~G2Node();
 	G2::NodeInfo Info();
 	void Close();
 	void Send(const g2::Packet& pk);
-	StatusType Status() const { return status_; }
 	void OnTimer();
-	void Connect();
+	void Start();
 
 private:
-	void OnConnected(const bs::error_code& err);
-	void OnGreetingSent(const bs::error_code& err);
-	void OnGreetingResponse(const bs::error_code& err);
-	void OnG2Connected(const bs::error_code& err);
 	void UpdateLNI();
 	void DetachMe();
 	void OnControlByte(const bs::error_code& err);
@@ -67,13 +63,7 @@ private:
 	void OnPacketPO(const g2::Packet&);
 	void Ping();
 
-	enum {BUFFER_SIZE = 100 * 1024};
-	enum {CONNECT_EXPIRE = 5};
-
-	ba::ip::tcp::socket socket_;
-	bool g2mode_;
-	ba::streambuf response_;
-	ba::streambuf request_;
+	TcpSocketPtr pSocket_;
 	std::vector<char> g2buffer_;
 	std::vector<char> rawPacket_;
 	std::time_t timestamp_;
@@ -83,9 +73,9 @@ private:
 	G2::NodeInfo myInfo_;
 	std::queue<g2::Packet> dispatchQueue_;
 	std::vector<byte> packetBuf_;
-	StatusType status_;
 	Time::Period periodQHT_;
 	std::time_t qhtTime_;
+	bool closed_;
 };
 
 #endif //G2NODE_HPP

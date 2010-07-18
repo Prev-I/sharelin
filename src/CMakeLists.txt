@@ -10,6 +10,7 @@ set (SHARELIN_SRC
 		g2packet
 		dlbuffer
 		g2misc
+		g2handshake
 		hubcache
 		uicomparers
 		downloadrequest

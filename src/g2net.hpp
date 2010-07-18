@@ -19,76 +19,87 @@
 #ifndef G2NET_HPP
 #define G2NET_HPP
 
-#include <boost/shared_ptr.hpp>
-#include "types.hpp"
-#include "ip.hpp"
-#include <boost/function.hpp>
-#include "g2packet.hpp"
 #include <stdexcept>
-#include "period.hpp"
-#include "io.hpp"
-#include "gatekeeper.hpp"
 #include <set>
 #include <ctime>
 
+#include <boost/shared_ptr.hpp>
+#include <boost/function.hpp>
+
+#include "types.hpp"
+#include "ip.hpp"
+#include "period.hpp"
+#include "io.hpp"
+#include "g2packet/packettype.hpp"
+
 class NetClient;
 class G2Node;
+class G2Handshake;
 class Transceiver;
+class Gatekeeper;
+
+namespace g2 { class Packet; }
 
 class G2Net
 {
 	typedef boost::shared_ptr<NetClient> NetClientPtr;
-	typedef boost::shared_ptr<G2Node> G2NodePtr;
+	typedef boost::shared_ptr<G2Node> NodePtr;
+	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
+	typedef boost::shared_ptr<Gatekeeper> GatekeeperPtr;
 	typedef boost::function3<void, const g2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(ba::io_service&);
+	~G2Net();
+
 	void Start();
-	void OnHub(ip::Endpoint endpoint);
-	void Detach(ip::Endpoint ep);
-	void OnMyIp(ip::Address addr);
+	void OnHubConnected(G2Handshake*);
+	void Detach(HandshakePtr);
+	void Detach(NodePtr);
+	void Detach(GatekeeperPtr);
 	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const g2::Packet& packet);
-	ip::Endpoint RandomHub() const;
 	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
-	void Detach(Gatekeeper::Ptr);
-	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	void Shutdown();
-	bool IsConnected(ip::Endpoint) const;
+	ip::Endpoint RandomNeighbor() const;
+	ip::Endpoint SelfEndpoint() const { return endpoint_; }
+	bool IsNeighbor(ip::Address) const;
+	bool IsFirewalled() const;
+	void AddHandler(g2::PacketType packetType, PacketHandlerFunction handler);
 
-	template <typename PacketHandler>
-	void AddHandler(g2::PacketType packetType, PacketHandler handler)
+	template <typename T>
+	void CopyHubs(T iOut) const
 	{
-		handlers_[packetType].push_back(handler);
+		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+			*iOut++ = i->second;
 	}
 
 	template <typename T>
-	void DumpNodes(T iOut)
+	void CopyHandshakes(T iOut) const
 	{
-		for(AddressedNodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+		for(Handshakes::const_iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
 			*iOut++ = i->second;
-		for(AddressedNodes::iterator i = connectors_.begin(); i != connectors_.end(); ++i)
-			*iOut++ = i->second;
-	}
-	bool Firewalled();
 
-	~G2Net();
+	}
 
 private:
-	typedef std::map< ip::Endpoint, G2NodePtr > AddressedNodes;
+	typedef std::map<ip::Address, NodePtr> Nodes;
+	typedef std::map<ip::Address, HandshakePtr> Handshakes;
+	typedef std::set<GatekeeperPtr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<g2::PacketType, HandlersContainer> Handlers;
 
 	void DefaultPacketHandler(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnPacketQ2(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
+	void OnAccept(GatekeeperPtr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);
-	void CheckFirewall(ip::Endpoint);
+	void CheckFirewall(ip::Address);
 
-	AddressedNodes hubs_;
-	AddressedNodes connectors_;
+	Nodes hubs_;
+	Handshakes handshakes_;
+	Gatekeepers gatekeepers_;
 	ba::ip::tcp::acceptor acceptor_;
 	ba::streambuf request_;
 	ba::streambuf response_;
@@ -99,7 +110,6 @@ private:
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
 	Time::Period periodConnect_;
-	std::set< Gatekeeper::Ptr > gatekeepers_;
 };
 
 #endif //G2NET_HPP

@@ -16,16 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <fstream>
+
+#include <boost/shared_ptr.hpp>
+#include <boost/lexical_cast.hpp>
+#include <boost/algorithm/string.hpp>
+
 #include "webuicontrol.hpp"
 #include "ui/command.hpp"
 #include "ui/template.hpp"
 #include "uicommons.hpp"
-#include <identity.hpp>
+#include "identity.hpp"
 #include "g2node.hpp"
-#include <boost/shared_ptr.hpp>
-#include <boost/lexical_cast.hpp>
-#include <boost/algorithm/string.hpp>
-#include <iostream>
 #include "media.hpp"
 #include "searchmanager.hpp"
 #include "searcher.hpp"
@@ -46,12 +48,12 @@
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "filesystem.hpp"
-#include <fstream>
 #include "sharemanager.hpp"
 #include "ui/prefs.hpp"
 #include "webuiserver.hpp"
 #include "uicomparers.hpp"
 #include "trafmanager.hpp"
+#include "g2handshake.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -892,22 +894,31 @@ void WebuiControl::CntHome()
 	Put("hr_avr_bw_in", Ui::HumanReadable(System::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(System::GetTraffOut()->Usage()));
 
-	typedef boost::shared_ptr<G2Node> G2NodePtr;
-	typedef std::vector < G2NodePtr > NodesType;
-	NodesType nodes;
-	System::GetNetwork()->DumpNodes(std::back_inserter(nodes));
-	for(std::size_t i = 0; i < nodes.size(); ++i)
+	int counter = 0;
+
+	typedef boost::shared_ptr<G2Node> NodePtr;
+	typedef std::vector < NodePtr > Hubs;
+	Hubs hubs;
+	System::GetNetwork()->CopyHubs(std::back_inserter(hubs));
+	foreach(NodePtr p, hubs)
 	{
-		Put("num", i + 1);
-		Put("address", nodes[i]->Info().endpoint.ToString());
-		switch(nodes[i]->Status())
-		{
-			case G2Node::CONNECT: Put("status", "connecting"); break;
-			case G2Node::G2: Put("status", "connected"); break;
-			case G2Node::HANDSHAKE: Put("status", "handshaking"); break;
-			case G2Node::CLOSED: Put("status", "disconnecting"); break;
-			default: Put("status", "unknown"); break;
-		}
+		Put("num", ++counter);
+		Put("address", p->Info().endpoint.ToString());
+		Put("status", "connected");
+	}
+
+	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
+	typedef std::vector < HandshakePtr > Handshakes;
+	Handshakes handshakes;
+	System::GetNetwork()->CopyHandshakes(std::back_inserter(handshakes));
+	foreach(HandshakePtr p, handshakes)
+	{
+		Put("num", ++counter);
+		Put("address", p->GetEndpoint().ToString());
+		if(p->Connecting())
+			Put("status", "connecting");
+		else
+			Put("status", "handshaking");
 	}
 }
 

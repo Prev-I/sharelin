@@ -105,8 +105,8 @@ namespace System
 	std::time_t Now();
 	std::time_t Since(std::time_t);
 	GUID Guid();
-	ip::Endpoint GetEndpoint();
-	bool Firewalled();
+	ip::Endpoint SelfEndpoint();
+	bool IsFirewalled();
 	Logger& Log();
 	Logger& LogBas();
 	Logger& LogAdv();

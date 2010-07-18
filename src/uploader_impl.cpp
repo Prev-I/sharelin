@@ -331,7 +331,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 		r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << Ident::fullname << "\r\n";
-	r << "Listen-IP: " << System::GetEndpoint() << "\r\n";
+	r << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
 	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }
 

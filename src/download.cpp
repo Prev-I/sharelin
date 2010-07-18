@@ -137,10 +137,10 @@ void Download::Cancel()
 
 void Download::Push(GUID guid, ip::Endpoint hub)
 {
-	if(System::Firewalled()) return;
+	if(System::IsFirewalled()) return;
 
 	System::LogBas() << "Pushing via " << hub << std::endl;
-	ip::Endpoint self = System::GetEndpoint();
+	ip::Endpoint self = System::SelfEndpoint();
 	g2::Packet push;
 	g2::Writer w(push);
 

@@ -160,7 +160,7 @@ void Manager::OnQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	if(proto == ip::protocol::UDP)
 	{	
 		remote = endpoint;
-		proxy = System::GetEndpoint();
+		proxy = System::SelfEndpoint();
 	}
 	else proxy = endpoint;
 
@@ -269,7 +269,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	System::LogBas() << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	g2::Packet q2;
-	ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? System::GetEndpoint() : hub.Proxy();
+	ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? System::SelfEndpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
 	System::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
 	System::GetHubCache()->Update(hub);
@@ -302,14 +302,14 @@ void Manager::RequestMoreKeys()
 {
 	G2::HubInfo hub = System::GetHubCache()->GetHubWithoutKey();
 	if(hub.Empty()) return;
-	if(System::GetNetwork()->IsConnected(hub.GetEndpoint())) return;
+	if(System::GetNetwork()->IsNeighbor(hub.GetEndpoint().address)) return;
 
 	g2::Packet qkr;
 	g2::Writer w(qkr);
 
-	if(System::Firewalled())
+	if(System::IsFirewalled())
 	{
-		const ip::Endpoint proxy = System::GetNetwork()->RandomHub();
+		const ip::Endpoint proxy = System::GetNetwork()->RandomNeighbor();
 		if(proxy.Empty()) return;
 
 		hub.Proxy(proxy);
@@ -328,7 +328,7 @@ void Manager::RequestMoreKeys()
 	}
 	else
 	{
-		const ip::Endpoint self = System::GetNetwork()->GetEndpoint();
+		const ip::Endpoint self = System::SelfEndpoint();
 		assert(!self.Empty());
 
 		w.Begin(g2::QKR);

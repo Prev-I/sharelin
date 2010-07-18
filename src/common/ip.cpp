@@ -36,8 +36,9 @@ bool Address::FromString(const std::string& sip)
         uint a, b, c, d;
         if((s >> a >> b >> c >> d) && a <= 255 && b <= 255 && c <= 255 && d <= 255)
 	{
+		char x;
+		if(s >> x) return false;
                 value = (d << 24) | (c << 16) | (b << 8) | a; 
-		assert(ToString() == sip);
 		return true;
 	}
 
