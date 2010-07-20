@@ -11,7 +11,7 @@
 			<td width = 2></td>
 		
 			<td valign = middle><img src="/img/ext-$type.png"></td>
-			<td align = left valign = middle><a href = "/incoming/$name">$name</a><br>&nbsp;&nbsp;&nbsp;<b>$size</b></td>
+			<td align = left valign = middle><a href = "/fetch/$name">$name</a><br>&nbsp;&nbsp;&nbsp;<b>$size</b></td>
 		</tr>
 	#endif
 #endfor
