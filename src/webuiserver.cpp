@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -15,6 +15,8 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
+#include <boost/bind.hpp>
 
 #include "webuiserver.hpp"
 #include "webuiclient.hpp"

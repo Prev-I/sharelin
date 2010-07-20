@@ -21,6 +21,7 @@
 
 #include "g2packet.hpp"
 #include "hashes.hpp"
+#include "searchdefs.hpp"
 
 namespace G2 {
 

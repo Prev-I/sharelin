@@ -5,6 +5,7 @@ set (SHARELIN_SRC
 		trafmanager
 		history
 		udp
+		contenttype
 		arrivalcache
 		departurecache
 		g2nodeinfo
@@ -41,6 +42,7 @@ set (SHARELIN_SRC
 		uploadmanager
 		download
 		downloader
+		downloader_impl
 		uploader_impl
 		discovery
 		g2net

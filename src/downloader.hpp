@@ -21,102 +21,37 @@
 
 #include <boost/enable_shared_from_this.hpp>
 #include "types.hpp"
-#include "ip.hpp"
-#include "io.hpp"
-#include <vector>
-#include <ostream>
 #include <string>
 #include "filemapptr.hpp"
-#include "sharedfile.hpp"
 #include "filerange.hpp"
 #include "sourcehost.hpp"
+#include "sharedfile.hpp"
 
 class Download;
-class TrafManager;
 
-class Downloader: public boost::enable_shared_from_this<Downloader>
+class Downloader
 {
 public:
 	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE, CLOSED};
 
-	Downloader(Download& dl, SourceHostEx::Ptr pHost);	
-	Downloader(Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
-	~Downloader();
+	virtual ~Downloader() = 0;
+	virtual void Connect() = 0;
+	virtual void Close() = 0;
+	virtual void OnTimer() = 0;
+	virtual void FetchTiger() = 0;
+	virtual void FetchFile(std::string, SharedFile, FileMapPtr) = 0;
 
-	uint AvrRate() const;
-	bool Pushed() const { return pushed_; }
-	TaskType Task() const { return task_; }
-	uint QueuePos() const { return queue_.pos; }
-	StatusType Status() const { return status_; }
-	FileRange GetRange() const { return myRange_; }
-       	uint QueueTotal() const { return queue_.total; }	
-	bool HasTiger() const { return !tigerUri_.empty(); }
-	file_offset_t Received() const { return received_; }
-	SourceHostEx::Ptr HostInfo() const { return pHost_; }
-	void Connect();
-
-	void Close();
-	void OnTimer();
-	void FetchTiger();
-	void FetchFile(std::string, SharedFile, FileMapPtr);
-
-	static uint Count() { return instanceCount_; }
-	
-private:
-	struct Queue
-	{
-		Queue(): pollMin(0), pollMax(0), pos(0), total(0), timestamp(0) {}
-		std::time_t pollMin;
-		std::time_t pollMax;
-		std::string name;
-		uint pos;
-		uint total;
-		std::time_t timestamp;
-	};
-
-	typedef std::vector<char> BytesContainer;
-	typedef FileRange DataRange;
-	enum {CONNECT_EXPIRED = 10};
-	enum {BUFFER_SIZE = 10*1024};
-
-	void Push();
-	void OnData();
-	void DetachMe();
-	void Transfer();
-	void CancelTask();
-	void TaskComplete();
-	void HandleResponse();
-	void UpdateQueue(const std::string&);
-	void OnTransfer(const bs::error_code&);
-	void OnConnected(const bs::error_code&);
-	void ComposeCommonHeaders(std::ostream&);
-	void OnHeadersSent(const bs::error_code&);
-	void OnHeadersReceived(const bs::error_code&);
-
-	TcpSocketPtr pSocket_;
-	Download& download_;
-	SourceHostEx::Ptr pHost_;
-	ba::streambuf response_;
-	ba::streambuf request_;
-	SharedFile file_;
-	FileMapPtr pFileMap_;
-	BytesContainer buffer_;
-	std::time_t timestamp_;
-	std::vector<DataRange> ranges_;
-	std::vector<char> tigerBuffer_;
-	DataRange myRange_;
-	std::string tigerUri_;
-	bool active_;
-	std::time_t transferStart_;
-	file_offset_t offset_;
-	Queue queue_;
-	bool pushed_;
-	file_offset_t received_;
-	StatusType status_;
-	TaskType task_;
-	
-	static uint instanceCount_;
+	virtual uint AvrRate() const = 0;
+	virtual bool Pushed() const = 0;
+	virtual TaskType Task() const = 0;
+	virtual uint QueuePos() const = 0;
+	virtual StatusType Status() const = 0;
+	virtual FileRange GetRange() const = 0;
+       	virtual uint QueueTotal() const = 0;	
+	virtual bool HasTiger() const = 0;
+	virtual file_offset_t Received() const = 0;
+	virtual SourceHostEx::Ptr HostInfo() const = 0;
 };
 
 #endif //DOWNLOADER_HPP

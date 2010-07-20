@@ -27,7 +27,7 @@
 #include "conv/conv.hpp"
 #include <vector>
 #include "asynctaskserver.hpp"
-#include "downloader.hpp"
+#include "downloader_impl.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "searcher.hpp"
@@ -172,7 +172,7 @@ bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 		{
 			if(AllowDownloader() && p->connections <= p->maxConnections)
 			{
-				DownloaderPtr pDownloader(new Downloader(*this, pGatekeeper->GetSocketPtr(), p));
+				DownloaderPtr pDownloader(new DownloaderImpl(*this, pGatekeeper->GetSocketPtr(), p));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
 			}
@@ -220,7 +220,7 @@ bool Download::AllowDownloader()
 {
 	return status_ == TRANSFER && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
-		Downloader::Count() < System::GetSettings()->net.maxDownloads &&
+		DownloaderImpl::Count() < System::GetSettings()->net.maxDownloads &&
 		!System::GetTraffIn()->ThresholdReached();
 
 }
@@ -244,7 +244,7 @@ void Download::ConnectSources()
 	//	verb.bas << "Creating downloader " << p->endpoint << verb.flush;
 		--count;
 		//p->endpoint.FromString("192.168.1.1:4500");
-		DownloaderPtr pDownloader(new Downloader(*this, p));
+		DownloaderPtr pDownloader(new DownloaderImpl(*this, p));
 		downloaders_.insert(pDownloader);
 		pDownloader->Connect();
 	}
