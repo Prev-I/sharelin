@@ -59,6 +59,53 @@ void Gatekeeper::Start()
 	}
 }
 
+void Gatekeeper::Push(Ip::Endpoint endpoint)
+{
+	timer_.expires_from_now(boost::posix_time::seconds(5));
+	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
+	endpoint_ = endpoint;
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
+	pSock_->async_connect(asioEndpoint, boost::bind(&Gatekeeper::OnConnected, shared_from_this(), ba::placeholders::error));
+	System::LogBas() << "Connecting by push request to " << endpoint_ << std::endl;
+}
+
+void Gatekeeper::OnConnected(const bs::error_code& err)
+{
+	if(closed_) return;
+
+	if(!err) 
+	{
+		System::LogBas() << "Connected by push to " << endpoint_ << std::endl;
+		std::string greet = "GIV 0:";
+		const GUID guid = System::Guid();
+		Conv::Hex::Encode(guid.begin(), guid.end(), std::back_inserter(greet));
+		greet += "/\r\n";
+		System::LogBas() << "Greeting: " << greet<< std::endl;
+		buffer_.assign(greet.begin(), greet.end());
+		ba::async_write(*pSock_, ba::buffer(buffer_), boost::bind(&Gatekeeper::OnGreetingSent, shared_from_this(), _1));
+	}
+	else if(err != ba::error::operation_aborted)
+	{
+		System::LogBas() << "Gatekeeper::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		DetachMe();
+	}
+}
+
+void Gatekeeper::OnGreetingSent(const bs::error_code& err)
+{
+	if(closed_) return;
+
+	if(!err)
+	{
+		pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+	}
+	else if(err != ba::error::operation_aborted)
+	{
+		System::LogBas() << "Gatekeeper::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		DetachMe();
+	}
+}
+
 void Gatekeeper::Close()
 {
 	closed_ = true;
@@ -70,6 +117,7 @@ void Gatekeeper::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
 	{
+		System::LogBas() << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
 		System::GetNetwork()->Detach(shared_from_this());

@@ -92,7 +92,7 @@ public:
 				{
 					//std::cout << "FileMap: ir: " << irange->first_byte << "-" << irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
 					range.Offset(std::max(avit->Offset(), i->Offset()));
-					assert(std::min(avit->First(), i->First()) >= range.Offset());
+					assert(std::min(avit->Last(), i->Last()) >= range.Offset());
 					range.Last(std::min(avit->Last(), i->Last()));
 					range.Length(std::min(max, range.Length()));
 					range.Length(std::min(max - range.Offset() % max, range.Length()));

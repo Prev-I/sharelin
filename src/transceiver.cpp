@@ -35,10 +35,13 @@ Transceiver::Transceiver(ba::io_service& io):
 void Transceiver::Start(uint16 port)
 {
 	traffin_.SetShare(System::GetSettings()->net.maxBwIn * 0.05);
-	socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
-	socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
-			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
+	if(System::GetSettings()->net.directAble != Settings::NO)
+	{
+		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
+		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
+			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
+	}
 }
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)

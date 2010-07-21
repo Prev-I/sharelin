@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <stdexcept>
+
 #include "uicomparers.hpp"
 #include "download.hpp"
 #include "uicommons.hpp"
@@ -23,10 +25,21 @@
 namespace Ui {
 namespace Comparers {
 
-bool Download::operator()(const DownloadPtr& p1, const DownloadPtr& p2)
+bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
 {
-	bool result = true;
+	if(!opt_.Forward()) p1.swap(p2);
 
+	switch(opt_.SortBy())
+	{
+		case Tags::name: return p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
+		case Tags::size: return p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
+		case Tags::done: return DownloadProgress(p1) < DownloadProgress(p2);
+		case Tags::rate: return p1->AvrRate() < p2->AvrRate();
+		case Tags::sources: return p1->CountDownloaders() < p2->CountDownloaders();
+		case Tags::priority: return p1->Priority() < p2->Priority();
+		default: return p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
+	}
+/*
 	switch(opt_.SortBy())
 	{
 		case Tags::name: 
@@ -49,7 +62,9 @@ bool Download::operator()(const DownloadPtr& p1, const DownloadPtr& p2)
 			break;
 	}
 
+	return result;
 	return opt_.Forward() ? result : !result;
+	*/
 }
 
 } //namespace Comparers

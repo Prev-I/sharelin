@@ -85,6 +85,7 @@ private:
 
 	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
+	void OnPacketPUSH(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnAccept(GatekeeperPtr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(Ip::Endpoint);

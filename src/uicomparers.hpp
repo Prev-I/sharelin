@@ -21,14 +21,15 @@
 
 #include "ui/sortoption.hpp"
 #include "netfwd.hpp"
+#include <functional>
 
 namespace Ui {
 namespace Comparers {
 
-struct Download
+struct Download: public std::binary_function<DownloadPtr, DownloadPtr, bool>
 {
 	Download(SortOption opt): opt_(opt) {}
-	bool operator()(const DownloadPtr& p1, const DownloadPtr& p2);
+	bool operator()(DownloadPtr, DownloadPtr) const;
 	SortOption opt_;
 };
 

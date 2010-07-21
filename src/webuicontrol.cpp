@@ -741,7 +741,8 @@ void WebuiControl::CntShowAllDownloads()
 
 	std::vector<DownloadPtr> dls;
 	System::GetDownloadMgr()->Dump(std::back_inserter(dls));
-	std::sort(dls.begin(), dls.end(), Ui::Comparers::Download(GetPrefs().sorting.Option(Ui::Tags::adl)));
+	Ui::Comparers::Download comparer(GetPrefs().sorting.Option(Ui::Tags::adl));
+	std::sort(dls.begin(), dls.end(), comparer);
 	//Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
 
 	Put("expanded_download", GetPrefs().expandDownloads ? "yes" : "no");

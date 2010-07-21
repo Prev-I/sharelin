@@ -154,7 +154,7 @@ G2::HubInfo HubCache::GetHubWithoutKey() const
 
 	if(count == 0) return G2::HubInfo();
 
-	uint n = rand() % count;
+	uint n = 1 + rand() % count;
 	i = cache_.get<tagSeen>().begin();
 	while(n > 0 && i != cache_.get<tagSeen>().end())
 	{

@@ -270,8 +270,10 @@ void FileMap::ToStream(std::ostream& s) const
 {
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
+		Integrity::Type t = i->Status();
+	       	if(t == Integrity::ACTIVE) t = Integrity::EMPTY;
 		//std::cout << "S: " << i->First() << " " << i->Last() << std::endl;
-		s << i->First() << " " << i->Last() << " " << uint(i->Status()) << " ";
+		s << i->First() << " " << i->Last() << " " << uint(t) << " ";
 	}
 }
 

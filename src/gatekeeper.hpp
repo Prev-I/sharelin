@@ -32,6 +32,7 @@ class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
 public:
 	typedef boost::shared_ptr< Gatekeeper > Ptr;
 	Gatekeeper();
+	void Push(Ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	TcpSocketPtr GetSocketPtr() const { return pSock_; }
 	Ip::Endpoint Address() const { return endpoint_; }
@@ -51,6 +52,8 @@ private:
 	};
 
 	void OnData(const bs::error_code& err, std::size_t);
+	void OnConnected(const bs::error_code& err);
+	void OnGreetingSent(const bs::error_code& err);
 	void Timeout(const bs::error_code& err);
 	void DetachMe();
 	void Handle();

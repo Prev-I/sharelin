@@ -90,15 +90,48 @@ void G2Net::Start()
 	endpoint_.port = port;
 
 	ba::socket_base::reuse_address reuse(true);
-	acceptor_.set_option(reuse);
-	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-	acceptor_.listen();
+	if(System::GetSettings()->net.directAble != Settings::NO)
+	{
+		acceptor_.set_option(reuse);
+		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+		acceptor_.listen();
 
-	Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
-	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
+		Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
+		acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
+		System::LogBas() << "Accepting connections on port: " << port << std::endl;
+	}
+	else System::LogBas() << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 
 	pTransceiver_->Start(port);
-	System::LogBas() << "Accepting connections on port: " << port << std::endl;
+
+	AddHandler(G2::PUSH, boost::bind(&G2Net::OnPacketPUSH, this, _1, _2, _3));
+}
+
+void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
+{
+	System::LogBas() << "Got push from " << endpoint << std::endl;
+	G2::Reader r(pk);
+	GUID guid;
+	while(r.Next())
+	{
+		if(r.Type() == G2::TO)
+			r.Read(guid.Bytes(), 16);
+	}
+
+	if(guid != System::Guid())
+	{
+		System::LogBas() << "Pushed wrong guid from " << endpoint << std::endl;
+		return;
+	}
+
+	Ip::Endpoint e;
+	e.address.value = r.Pod<uint32>();
+	e.port = r.Pod<uint16>();
+
+	System::LogBas() << "Starting push" << std::endl;
+	GatekeeperPtr p(new Gatekeeper);
+	gatekeepers_.insert(p);
+	p->Push(e);
 }
 
 G2Net::~G2Net()
@@ -274,6 +307,15 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			w.Write( System::Guid().Bytes(), 16 );
 		w.Close( G2::GU );
 
+		for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+		{
+			const Ip::Endpoint ep = i->second->Info().endpoint;
+			w.Begin(G2::NH);
+				w.Pod(ep.address.value);
+				w.Pod(ep.port);
+			w.Close(G2::NH);
+		}
+
 		w.Begin( G2::UPRO );
 			w.Begin( G2::NICK );
 				w.Write( System::GetSettings()->general.userName );
@@ -415,9 +457,10 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 bool G2Net::IsFirewalled() const
 {
 	if(endpoint_.Empty()) return true;
+	const Settings* p = System::GetSettings();
 
-	return !(System::GetSettings()->net.directAble == Settings::YES || 
-		(System::GetSettings()->net.directAble == Settings::AUTO && extcount_));
+	return !(p->net.directAble == Settings::YES || 
+		(p->net.directAble == Settings::AUTO && extcount_));
 }
 
 void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
