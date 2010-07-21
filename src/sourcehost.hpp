@@ -29,6 +29,7 @@
 struct SourceHost
 {
 	typedef std::vector<Ip::Endpoint> HubsContainer;
+	bool FromUri(std::string);
 
 	Ip::Endpoint endpoint;
 	std::string uri;

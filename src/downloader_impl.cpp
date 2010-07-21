@@ -32,8 +32,46 @@
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::istarts_with;
+using boost::trim;
 
 uint DownloaderImpl::instanceCount_ = 0;
+
+namespace {
+
+template <typename T>
+void ExtractAvailableRanges(std::string value, T out)
+{
+	if(!boost::istarts_with(value, "bytes")) return;
+	value.erase(0, 7);
+	boost::replace_all(value, ",", " ");
+	boost::replace_all(value, "-", " ");
+
+	std::stringstream s(value);
+	file_offset_t first, last;
+	while((s >> first >> last) && first <= last)
+	{
+		FileRange r;
+		r.SetBoundary(first, last);
+		*out++ = r;
+	}
+}
+
+void ExtractAltLocation(const std::string& value, Download& download)
+{	
+	std::stringstream s(value);
+	std::string line;
+	while(std::getline(s, line, ','))
+	{
+		trim(line);
+		const std::string uri = line.substr(0, line.find(' '));
+		SourceHost host;
+		if(host.FromUri(uri))
+		       	download.AddSource(host);
+	}
+}
+
+}
+
 
 DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
@@ -145,12 +183,13 @@ void DownloaderImpl::DetachMe()
 	Close();
 	if(status_ == ERROR) pHost_->failures++;
 	pHost_->tryAfter = System::Now() + 5 * 60;
-	download_.Detach(shared_from_this());
+	boost::shared_ptr <DownloaderImpl> me(shared_from_this());
+	download_.Detach(me);
 }
 
 void DownloaderImpl::Transfer()
 {
-	const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(1024));
+	const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(16 * 1024));
 	const uint reserved = System::GetTraffIn()->Use(pHost_->endpoint, want);
 	if(reserved)
 	{
@@ -279,42 +318,20 @@ void DownloaderImpl::HandleResponse()
 
 	while(std::getline(s, header) && header != "\r")
 	{
-		//std::cout << header << std::endl;
 		std::string value = boost::trim_copy(header.substr(header.find(':') + 1));
-
-		//if(task_ == FETCH_TIGER)
-		//	std::cout << header << " " << header.size() << std::endl;
-		//std::cout << header << " " << value << std::endl;
 
 		if(istarts_with(header, "X-Available-Ranges:"))
 		{
-			std::string value;
-			getline(s, value);
-	//		std::cout << "HANDLE ME: " << header << " " << value << std::endl;
-			/*
 			ranges_.clear();
-			if(!boost::istarts_with(value, "bytes")) continue;
-			value.erase(0, 7);
-			boost::replace_all(value, ",", " ");
-			boost::replace_all(value, "-", " ");
-			std::stringstream s(value);
-			file_offset_t first, last;
-			while((s >> first >> last) && first < last)
-			{
-				Range r;
-				r.SetFL(first, last);
-				ranges_.push_back(r);
-			}
-			*/
-
+			ExtractAvailableRanges(value, std::back_inserter(ranges_));
 		}
 		else if(istarts_with(header, "Alt-Location:"))
 		{
-	//		std::cout << "HANDLE ME: " << header << " " << value << std::endl;
+			ExtractAltLocation(value, download_);
 		}
 		else if(tigerUri_.empty() && istarts_with(header, "X-Thex-URI:"))
  		{
- 			//urn:tree:tiger/:HEC2WDGR6DOTQ3OMICEXD5STSCYP3SWRKKGL4JY
+ 			//urn:tree:tiger/:BASE32HASH
  			std::string::size_type i = value.find("urn:tree:tiger/:");
 			if(i != std::string::npos)
 			{
@@ -330,7 +347,7 @@ void DownloaderImpl::HandleResponse()
 		}
 		else if(istarts_with(header, "Retry-After:"))
 		{
-	//		std::cout << "HANDLE ME: " << header << " " << value << std::endl;
+			pHost_->tryAfter = System::Now() + lexical_cast<std::time_t>(value);
 		}
 		else if(istarts_with(header, "Content-Length:"))
 			contentLength = lexical_cast<file_offset_t>(value);
@@ -350,7 +367,6 @@ void DownloaderImpl::HandleResponse()
 		}
 		else
 		{
-			//std::cout << "UNKNOWN HEADER: " << header << " " << value << std::endl;
 		}
 	}
 

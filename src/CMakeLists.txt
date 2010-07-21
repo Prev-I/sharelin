@@ -6,6 +6,7 @@ set (SHARELIN_SRC
 		history
 		udp
 		contenttype
+		sourcehost
 		arrivalcache
 		departurecache
 		g2nodeinfo
