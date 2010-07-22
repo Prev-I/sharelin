@@ -27,6 +27,103 @@
 #include "url.hpp"
 
 using boost::contains;
+using boost::to_lower_copy;
+
+namespace {
+
+bool ValidateName(const std::string& name, const std::string& test)
+{
+	if(name.empty()) return true;
+
+	std::string::size_type i = 0;
+	int good = 0, bad = 0;
+
+	while(i < name.size()) 
+	{
+		char flag;
+
+		while(i < name.size() && name[i] == ' ') ++i;
+
+		if(i == name.size()) break;
+
+		if(name[i] == '-' || name[i] == '+') 
+		{
+			flag = name[i];
+			if(++i == name.size()) break;
+		} 
+		else flag = '+';
+
+		int j = i;
+		if(name[i] == '"') 
+		{
+			if(++i == name.size()) break;
+			while(i < name.size() && name[i] != '"') ++i;
+		}
+		else
+			while(i < name.size() && name[i] != ' ') ++i;
+
+		const bool found = test.find(name.substr(j, i - j)) != std::string::npos;
+		if(found && flag == '+') ++good;
+		else if(found || flag == '+') ++bad;
+
+		if(i < name.size() && name[i] == '"') --i; //closing "
+	}
+
+	return 2 * good > bad;
+}
+
+bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
+{
+	const file_offset_t min = criteria.min;
+	const file_offset_t max = criteria.max;
+
+	const std::string dn = url::Decode(hit.dn);
+	if(dn.find('\\') != std::string::npos) return false; 
+	if(dn.find('/') != std::string::npos) return false; 
+	if(dn.find('\0') != std::string::npos) return false; 
+	if(dn == "." || dn == "..") return false;
+
+	if(criteria.media)
+	{
+		if(hit.dn.empty()) return false;
+		if(Media::ResolveByName(hit.dn) != criteria.media) return false;
+	}
+
+	if(!criteria.extensions.empty())
+	{
+		std::string ext = FileSystem::Extension(hit.dn);
+		boost::to_lower(ext);
+		if(!ext.empty() && ext[0] == '.') ext.erase(0, 1);
+		if(criteria.extensions.find(ext) == criteria.extensions.end())
+			return false;
+	}
+
+	if(hit.sha1.Empty() && hit.ttr.Empty() && 
+		hit.md5.Empty() && hit.ed2k.Empty()) 
+		return false;
+				
+	if(min && hit.size < min) return false;
+	if(max && hit.size > max) return false;
+				
+	if( !(criteria.sha1.Empty() && criteria.ttr.Empty() && 
+		criteria.md5.Empty() && criteria.ed2k.Empty()) )
+	{
+		const bool match = 
+		(!criteria.sha1.Empty() && criteria.sha1 == hit.sha1) ||
+		(!criteria.ttr.Empty() && criteria.ttr == hit.ttr) ||
+		(!criteria.md5.Empty() && criteria.md5 == hit.md5) ||
+		(!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k);
+
+		if(!match) return false;;
+	}
+
+	if(!ValidateName(to_lower_copy(criteria.dn), to_lower_copy(hit.dn))) 
+		return false;
+
+	return true;
+}
+
+} //namespace 
 
 namespace Search {
 
@@ -76,53 +173,6 @@ ID Searcher::GetID()
 	return id_;
 }
 
-bool ValidateHit(const Hit& hit, const Criteria& criteria)
-{
-	const file_offset_t min = criteria.min;
-	const file_offset_t max = criteria.max;
-
-	const std::string dn = url::Decode(hit.dn);
-	if(dn.find('\\') != std::string::npos) return false; 
-	if(dn.find('/') != std::string::npos) return false; 
-	if(dn.find('\0') != std::string::npos) return false; 
-	if(dn == "." || dn == "..") return false;
-
-	if(criteria.media)
-	{
-		if(hit.dn.empty()) return false;
-		if(Media::ResolveByName(hit.dn) != criteria.media) return false;
-	}
-
-	if(!criteria.extensions.empty())
-	{
-		std::string ext = FileSystem::Extension(hit.dn);
-		boost::to_lower(ext);
-		if(!ext.empty() && ext[0] == '.') ext.erase(0, 1);
-		if(criteria.extensions.find(ext) == criteria.extensions.end())
-			return false;
-	}
-
-	if(hit.sha1.Empty() && hit.ttr.Empty() && 
-		hit.md5.Empty() && hit.ed2k.Empty()) 
-		return false;
-				
-	if(min && hit.size < min) return false;
-	if(max && hit.size > max) return false;
-				
-	if( !(criteria.sha1.Empty() && criteria.ttr.Empty() && 
-		criteria.md5.Empty() && criteria.ed2k.Empty()) )
-	{
-		const bool match = 
-		(!criteria.sha1.Empty() && criteria.sha1 == hit.sha1) ||
-		(!criteria.ttr.Empty() && criteria.ttr == hit.ttr) ||
-		(!criteria.md5.Empty() && criteria.md5 == hit.md5) ||
-		(!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k);
-
-		if(!match) return false;;
-	}
-
-	return true;
-}
 
 void TranslateHit(G2::Reader r, Hit& hit)
 {
