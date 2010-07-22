@@ -257,7 +257,6 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	if(hub.Empty()) return false;
 	if(!hub.IsKeyValid(System::Now())) 
 	{
-		assert(0);
 		hub.DiscardKey();
 		System::GetHubCache()->Update(hub);
 		return false;
