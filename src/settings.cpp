@@ -106,7 +106,7 @@ void Settings::Save(const std::string& fname)
 			f << s.First();
 		else
 			f << s.First() << "-" << s.Last();
-		f << ", ";
+		f << "; ";
 	}
 	f << std::endl;
 	
@@ -183,7 +183,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	{
 		std::stringstream s(value);
 		std::string strRange;
-		while(std::getline(s, strRange, ','))
+		while(std::getline(s, strRange, ';'))
 		{
 			trim(strRange);
 			if(strRange.empty()) continue;

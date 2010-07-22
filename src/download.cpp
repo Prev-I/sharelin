@@ -461,7 +461,7 @@ void Download::Detach(DownloaderPtr p)
 		SourceHostEx::Ptr pHost = p->HostInfo();
 		pHost->connectAfter = System::Now() + SOURCE_REST_TIME;
 
-		if(p->Pushed()) Push(pHost);
+		if(!p->Pushed()) Push(pHost);
 	}
 
 	downloaders_.erase(p);

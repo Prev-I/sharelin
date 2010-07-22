@@ -45,21 +45,11 @@
 
 	<tr>
 		<td>
-			Statistics file*
-		</td>
-		<td>
-<INPUT type="text" value = "$statistics" class="texta" name="statistics" size="15" maxlen="50">
-<i>blank to disable</i>
-		</td>
-	</tr>
-
-	<tr>
-		<td>
 			WebUI style
 		</td>
 		<td>
 <INPUT type="text" value = "$webuistyle" class="texta" name="webuistyle" size="15" maxlen="50">
-<i>blank for default. Built-in themes: <b>default</b>, <b>dos</b></i>
+<i>blank for default. Built-in themes: <b>default</b></i>
 		</td>
 	</tr>
 
@@ -81,7 +71,7 @@
 		</td>
 		<td>
 <INPUT type="text" value = "$directable" class="texta" name="directable" size="15" maxlen="50">
-<i><b>0</b> - auto, <b>1</b> - enabled, <b>2</b> - disabled</i>
+<i><b>yes</b>, <b>no</b>, <b>auto</b></i>
 		</td>
 	</tr>
 	

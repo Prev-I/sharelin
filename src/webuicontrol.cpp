@@ -247,7 +247,8 @@ void WebuiControl::Do()
 				System::GetSearchMgr()->Detach(p);
 			}
 
-			CntShowSearches();
+			if(!command_.Has(Ui::Tags::show))
+				CntShowSearches();
 
 			break;
 		}
@@ -591,6 +592,13 @@ void WebuiControl::CntShowSettings()
 	Put("webuiport", p->webui.port);
 	
 	std::string s;
+	foreach(IpSegment seg, p->general.uisegments)
+	{
+		s += seg.First().ToString();
+		if(seg.First() != seg.Last())
+			s += "-" + seg.Last().ToString();
+		s += "; ";
+	}
 	/*
 	IpRanges::iterator ir;
 	for(ir = settings.net.remote_ui_ranges.begin(); 
@@ -603,19 +611,21 @@ void WebuiControl::CntShowSettings()
 	Put("remoteranges", s);
 	
 	Put("telnetport", p->telnet.port);
-	Put("statistics", "");
 	Put("webuistyle", p->webui.style);
 	Put("listenport", p->net.listenPort);
-	Put("directable", p->net.directAble);
+	switch(p->net.directAble)
+	{
+		case Settings::YES: s = "yes"; break;
+		case Settings::NO: s = "no"; break;
+		default: s = "auto"; break;
+	}
+	Put("directable", s);
 	Put("max_bw_in_kb", p->net.maxBwIn / 1024);
 	Put("max_bw_out_kb", p->net.maxBwOut / 1024);
 	
-	/*
 	s.clear();
-	for(std::vector<std::string>::iterator i = settings.lib.folders.begin(); 
-			  i != settings.lib.folders.end(); i++) 
-		s += *i + "; ";
-		*/
+	foreach(const std::string& path, p->share.folders)
+		s += path + "; ";
 	Put("share", s);
 	
 	Put("complete", p->general.complete);
