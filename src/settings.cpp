@@ -183,6 +183,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	{
 		std::stringstream s(value);
 		std::string strRange;
+		general.uisegments.clear();
 		while(std::getline(s, strRange, ';'))
 		{
 			trim(strRange);
