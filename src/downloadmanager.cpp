@@ -50,11 +50,11 @@ inline int GetWeight(DownloadPtr p)
 		case Download::ERROR:
 			w = HIGH;
 			break;
+		case Download::STOP:
 		case Download::TRANSFER:
 			w = AVERAGE + p->Priority();
 			break;
 		case Download::PAUSE:
-		case Download::STOP:
 			w = LOW;
 			break;
 	}
@@ -151,7 +151,6 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	info.ttr = req.ttr;
 	info.md5 = req.md5;
 	info.ed2k = req.ed2k;
-	std::cout << req.md5.ToString() << std::endl;
 
 	std::fstream file;
 	file.open(info.path.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);

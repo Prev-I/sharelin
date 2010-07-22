@@ -24,6 +24,9 @@
 #include <iostream>
 #include "filesystem.hpp"
 #include <boost/algorithm/string.hpp>
+#include "url.hpp"
+
+using boost::contains;
 
 namespace Search {
 
@@ -77,6 +80,12 @@ bool ValidateHit(const Hit& hit, const Criteria& criteria)
 {
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
+
+	const std::string dn = url::Decode(hit.dn);
+	if(dn.find('\\') != std::string::npos) return false; 
+	if(dn.find('/') != std::string::npos) return false; 
+	if(dn.find('\0') != std::string::npos) return false; 
+	if(dn == "." || dn == "..") return false;
 
 	if(criteria.media)
 	{
