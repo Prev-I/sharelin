@@ -49,6 +49,17 @@ using FileSystem::Unlink;
 using boost::starts_with;
 using boost::iequals;
 
+uint Download::momentDlrs_ = 0;
+std::time_t Download::moment_ = 0;
+
+namespace {
+
+const uint DOWNLOADERS_PER_SECOND = 5;
+const std::time_t SOURCE_REST_TIME = 15 * 60;
+
+} //namespace
+
+
 Download::Download(ID id):
 	id_(id),
 	pFileMap_(new FileMap),
@@ -135,9 +146,13 @@ void Download::Cancel()
 	DetachMe();
 }
 
-void Download::Push(GUID guid, Ip::Endpoint hub)
+void Download::Push(SourceHostEx::Ptr pHost)
 {
 	if(System::IsFirewalled()) return;
+	if(pHost->guid.Empty()) return;
+	if(pHost->hubs.empty()) return;
+
+	const Ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
 	System::LogBas() << "Pushing via " << hub << std::endl;
 	Ip::Endpoint self = System::SelfEndpoint();
@@ -147,7 +162,7 @@ void Download::Push(GUID guid, Ip::Endpoint hub)
 	w.Begin(G2::PUSH);
 
 	w.Begin(G2::TO);
-	w.Write(guid.Get(), 16);
+	w.Write(pHost->guid.Get(), 16);
 	w.Close(G2::TO);
 
 	w.Pod(self.address.value);
@@ -175,6 +190,7 @@ bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 				DownloaderPtr pDownloader(new DownloaderImpl(*this, pGatekeeper->GetSocketPtr(), p));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
+				++momentDlrs_;
 			}
 			return true;
 		}
@@ -216,38 +232,38 @@ void Download::OnFileSize(file_offset_t size)
 	}
 }
 
-bool Download::AllowDownloader()
+bool Download::AllowDownloader() const
 {
-	return status_ == TRANSFER && 
-		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID)) &&
-		DownloaderImpl::Count() < System::GetSettings()->net.maxDownloads &&
-		!System::GetTraffIn()->ThresholdReached();
-
+	return 
+		status_ == TRANSFER && 
+		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
+		DownloaderImpl::Count() < System::GetSettings()->net.maxDownloads&&
+		!System::GetTraffIn()->ThresholdReached() && 
+		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID));
 }
 
-void Download::ConnectSources()
+void Download::ConnectSource()
 {
-	if( !periodSources_.Set() ) return;
-	
-	//verb.bas << "Connecting more sources to get " << fileInfo_.name << verb.flush;
-	
-	uint count = 5;
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end() && AllowDownloader() && count; ++i)
+	SourceHostEx::Ptr pSource;
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
-		if(p->failures > 0 && rand() % 100 == 0) p->failures--;
-
-		if(System::Now() <= p->tryAfter) continue;
-		if(p->failures > 5) continue;
+		if(System::Now() < p->connectAfter) continue;
 		if(p->connections >= p->maxConnections) continue;
 
-	//	verb.bas << "Creating downloader " << p->endpoint << verb.flush;
-		--count;
-		//p->endpoint.FromString("192.168.1.1:4500");
-		DownloaderPtr pDownloader(new DownloaderImpl(*this, p));
-		downloaders_.insert(pDownloader);
-		pDownloader->Connect();
+		pSource = p;
+		break;
 	}
+
+	if(!pSource) return;
+
+	System::LogBas() << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
+
+	++momentDlrs_;
+	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
+	downloaders_.insert(pDownloader);
+	pDownloader->Connect();
+
 }
 
 
@@ -386,7 +402,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		System::LogBas() << "INVALIDATING range range: " << r.First() << "-" << r.Last() << std::endl;
+		System::LogBas() << "INVALIDATING range: " << r.First() << "-" << r.Last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -419,8 +435,6 @@ void Download::OnTimer()
 		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
 		foreach(DownloaderPtr p, ptrs) p->OnTimer();
 
-		ConnectSources();
-
 		assert(pSearcher_);
 		std::vector<Search::Result> results;
 		pSearcher_->DumpResults(std::back_inserter(results));
@@ -428,12 +442,28 @@ void Download::OnTimer()
 		foreach(const Search::Result& r, results)
 			AddSource(r.host);
 
+		if(moment_ != System::Now())
+		{
+			moment_ = System::Now();
+			momentDlrs_ = 0;
+		}
+
+		if(AllowDownloader()) ConnectSource();
+
 		if(periodSave_.Set()) SaveParams();
 	}
 }
 
 void Download::Detach(DownloaderPtr p)
 {
+	if(p->CompletedTasks() == 0)
+	{
+		SourceHostEx::Ptr pHost = p->HostInfo();
+		pHost->connectAfter = System::Now() + SOURCE_REST_TIME;
+
+		if(p->Pushed()) Push(pHost);
+	}
+
 	downloaders_.erase(p);
 }
 
@@ -639,9 +669,14 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
-	if(sources_.find(source.endpoint) != sources_.end()) return;
-
-	sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
+	SourcesContainer::iterator i = sources_.find(source.endpoint);
+	if(i == sources_.end())
+		sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
+	else
+	{
+		i->second->hubs = source.hubs;
+		i->second->guid = source.guid;
+	}
 }
 
 

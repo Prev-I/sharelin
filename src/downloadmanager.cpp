@@ -36,6 +36,8 @@ using boost::lexical_cast;
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
 
+namespace {
+
 inline int GetWeight(DownloadPtr p)
 {
 	enum {LOW = 0, AVERAGE = 500, HIGH = 1000};
@@ -86,6 +88,8 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 	return false;
 	*/
 }
+
+} //namespace 
 
 DownloadManager::DownloadManager()
 {

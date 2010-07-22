@@ -731,6 +731,23 @@ void WebuiControl::CntShowDownload()
 	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.size));
 	Put("parts_active", table[Integrity::ACTIVE].first);
 	Put("parts_active_p", Ui::Progress(table[Integrity::ACTIVE].second, inf.size));
+
+	std::vector<SourceHostEx> sources;
+	pdl->CopySources(std::back_inserter(sources));
+	uint nsource = 0;
+	foreach(const SourceHostEx& host, sources)
+	{
+		++nsource;
+		Put("source_number", nsource);
+		Put("source_endpoint", host.endpoint.ToString());
+		Put("source_connections", host.connections);
+		Put("source_max", host.maxConnections);
+		const std::time_t after = 
+			System::Now() < host.connectAfter ? 
+			host.connectAfter - System::Now() : 0;
+		Put("source_after", after);
+		Put("source_nick", url::Encode(host.nick));
+	}
 }
 
 void WebuiControl::CntShowAllDownloads()
@@ -756,7 +773,7 @@ void WebuiControl::CntShowAllDownloads()
 
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));
-		Put("download_rate", lexical_cast<std::string>(p->AvrRate() / 1024));
+		Put("download_rate", Ui::HumanReadable(p->AvrRate()));
 		Put("sources", p->CountSources());
 		Put("active_sources", p->CountDownloaders());
 		Put("progress", Ui::Progress(p->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), p->GetFileMap()->CountBytes()));

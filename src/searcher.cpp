@@ -313,6 +313,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 	std::vector <Ip::Endpoint> hubs;
 	Ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
+	std::string nick;
 	G2::Reader r(qh2);
 	while(r.Next())
 	{
@@ -340,6 +341,17 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 			case G2::NH:
 				hubs.push_back(Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)));
 				break;
+			case G2::UPRO:
+			{
+				G2::Reader rUpro = r.Follow();
+				while(rUpro.Next())
+				{
+					if(rUpro.Type() == G2::NICK)
+						nick = std::string(rUpro.Data(), rUpro.BytesLeft());
+				}
+			break;
+			}
+
 
 
 		}
@@ -389,6 +401,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 		Result sr;
 		sr.id = results_.size();
 		sr.host.guid = senderGuid;
+		sr.host.nick = nick;
 		sr.host.endpoint = senderEndpoint;
 		sr.host.hubs = hubs;
 		sr.hit = hits[i];

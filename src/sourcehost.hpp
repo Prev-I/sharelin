@@ -35,21 +35,20 @@ struct SourceHost
 	std::string uri;
 	GUID guid;
 	HubsContainer hubs;
+	std::string nick;
 };
 
 struct SourceHostEx: public SourceHost
 {
 	typedef boost::shared_ptr<SourceHostEx> Ptr;
 
-	SourceHostEx(): tryAfter(0), failures(0), connections(0), maxConnections(1) {}
-	SourceHostEx(const SourceHost& src): SourceHost(src), tryAfter(0), failures(0), connections(0), maxConnections(1) {}
+	SourceHostEx(): connectAfter(0), connections(0), maxConnections(1) {}
+	SourceHostEx(const SourceHost& src): SourceHost(src), connectAfter(0), connections(0), maxConnections(1) {}
 
-	std::time_t tryAfter;
-	uint failures;
+	std::time_t connectAfter;
 	uint connections;
 	uint maxConnections;
 	uint32 vendor;
-	std::string nick;
 };
 
 typedef std::vector<SourceHost> SourceHostsContainer;

@@ -54,13 +54,19 @@
 			<td align=right><nobr>$download_size</nobr></td>
 			<td width=10></td>
 
-			<td align=right><span title="Status: $status"><b>$progress</b></span></td>
+			<td align=right><span title="Status: $status"><b>
+#if $progress
+			$progress
+#endif
+			</b></span></td>
 			<td width=10></td>
 
 			<td align=right><nobr>
 #if $status = transfer
+#if $download_rate != 0 B
 			$download_rate
 #endif
+#endif 
 #if $status = queued
 			queued
 #endif
@@ -70,7 +76,11 @@
 			</nobr></td>
 			<td width=10></td>
 
-			<td align=right><span title="Known: $sources">$active_sources</span></td>
+			<td align=right><span title="Known: $sources">
+#if $active_sources
+			$active_sources
+#endif 
+			</span></td>
 			<td width=10></td>
 
 			<td align=center>

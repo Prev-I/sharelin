@@ -76,11 +76,12 @@ void ExtractAltLocation(const std::string& value, Download& download)
 DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
 	download_(dl),
-	pHost_(pHost),
 	response_(BUFFER_SIZE),
 	pushed_(false),
 	received_(0),
-	status_(CONNECT)
+	status_(CONNECT),
+	pHost_(pHost),
+	tasksCount_(0)
 {
 	++instanceCount_;
 
@@ -91,16 +92,16 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHost):
 	pSocket_(pSocket),
 	download_(dl),
-	pHost_(pHost),
 	response_(BUFFER_SIZE),
 	pushed_(true),
 	received_(0),
-	status_(CONNECT)
+	status_(CONNECT),
+	pHost_(pHost),
+	tasksCount_(0)
 {
 	++instanceCount_;
 
 	timestamp_ = System::Now();
-	pHost_->connections++;
 }
 
 DownloaderImpl::~DownloaderImpl()
@@ -124,24 +125,23 @@ void DownloaderImpl::CancelTask()
 	}
 }
 
+/*
 void DownloaderImpl::Push()
 {
 	const GUID guid = pHost_->guid;
 	if(!guid.Empty() && !pHost_->hubs.empty())
 		download_.Push(guid, pHost_->hubs[rand() % pHost_->hubs.size()]);
 }
+*/
 
 void DownloaderImpl::OnTimer()
 {
 	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && System::Since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
-		{
 			System::LogBas() << "Download connection timeout: " << pHost_->endpoint << std::endl;
-			Push();
-		}
-		else System::LogBas() << "Download connection stalled: " << pHost_->endpoint << std::endl;
-
+		else 
+			System::LogBas() << "Download connection stalled: " << pHost_->endpoint << std::endl;
 		DetachMe();
 		return;
 	}
@@ -181,8 +181,6 @@ void DownloaderImpl::OnConnected(const bs::error_code& err)
 void DownloaderImpl::DetachMe()
 {
 	Close();
-	if(status_ == ERROR) pHost_->failures++;
-	pHost_->tryAfter = System::Now() + 5 * 60;
 	boost::shared_ptr <DownloaderImpl> me(shared_from_this());
 	download_.Detach(me);
 }
@@ -203,6 +201,7 @@ void DownloaderImpl::Transfer()
 
 void DownloaderImpl::TaskComplete()
 {
+	++tasksCount_;
 	if(task_ == FETCH_FILE)
 	{
 		pFileMap_->SetFull(myRange_);
@@ -347,7 +346,8 @@ void DownloaderImpl::HandleResponse()
 		}
 		else if(istarts_with(header, "Retry-After:"))
 		{
-			pHost_->tryAfter = System::Now() + lexical_cast<std::time_t>(value);
+			//pHost_->connectAfter = System::Now() + lexical_cast<uint>(value);
+			//handled in downloader
 		}
 		else if(istarts_with(header, "Content-Length:"))
 			contentLength = lexical_cast<file_offset_t>(value);
@@ -448,6 +448,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 		catch (std::exception& e)
 		{
 			System::LogBas() << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
+			status_ = ERROR;
 			DetachMe();
 		}
 	}

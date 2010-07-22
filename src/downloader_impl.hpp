@@ -36,8 +36,8 @@ class TrafManager;
 class DownloaderImpl: public Downloader, public boost::enable_shared_from_this<DownloaderImpl>
 {
 public:
-	DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost);	
-	DownloaderImpl(Download& dl, TcpSocketPtr, SourceHostEx::Ptr pHost);	
+	DownloaderImpl(Download& dl, SourceHostEx::Ptr);	
+	DownloaderImpl(Download& dl, TcpSocketPtr, SourceHostEx::Ptr);	
 	~DownloaderImpl();
 
 	uint AvrRate() const;
@@ -50,6 +50,7 @@ public:
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	file_offset_t Received() const { return received_; }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
+	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();
 
 	void Close();
@@ -92,7 +93,6 @@ private:
 
 	TcpSocketPtr pSocket_;
 	Download& download_;
-	SourceHostEx::Ptr pHost_;
 	ba::streambuf response_;
 	ba::streambuf request_;
 	SharedFile file_;
@@ -110,7 +110,9 @@ private:
 	bool pushed_;
 	file_offset_t received_;
 	StatusType status_;
+	SourceHostEx::Ptr pHost_;
 	TaskType task_;
+	uint tasksCount_;
 	
 	static uint instanceCount_;
 };

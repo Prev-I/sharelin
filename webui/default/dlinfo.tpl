@@ -70,3 +70,41 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 <table width = $parts_invalid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#000000"></td> </tr></table>
 </td></tr></table>
 
+<br>
+<div align = center><b>Sources</b></div>
+<br>
+<table align = center border=0 cellpadding=3 cellspacing=0 >
+<tr>
+	<td> </td>
+	<td></td>
+	<td align = left><b>Host</b></td>
+	<td></td>
+	<td align = left><b>Connections</b></td>
+	<td></td>
+	<td align = left><b>User</b></td>
+	<td></td>
+	<td align = right><b>Connect after</b></td>
+</tr>
+	
+	#fancycolor #fafafa #dfdfdf 
+	
+	#foreach
+		<tr bgcolor = "$FANCY">
+			<td align = right>$source_number</td>
+			<td width = 10></td>
+	
+			<td align = left>$source_endpoint</td>
+			<td width = 10></td>
+
+			<td align = center>$source_connections  of $source_max</td>
+			<td width = 10></td>
+
+			<td align = left>$source_nick</td>
+			<td width = 10></td>
+
+			<td align = right>$source_after</td>
+			<td width = 10></td>
+		</tr>
+	#endfor
+	</table>
+

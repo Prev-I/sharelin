@@ -52,6 +52,7 @@ public:
 	virtual bool HasTiger() const = 0;
 	virtual file_offset_t Received() const = 0;
 	virtual SourceHostEx::Ptr HostInfo() const = 0;
+	virtual uint CompletedTasks() const = 0;
 };
 
 #endif //DOWNLOADER_HPP

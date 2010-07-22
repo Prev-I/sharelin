@@ -40,6 +40,7 @@
 #include "netfwd.hpp"
 #include "managedinfo.hpp"
 #include "searchdefs.hpp"
+#include "sourcehost.hpp"
 
 namespace Search { class Searcher; }
 
@@ -77,9 +78,17 @@ public:
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const Hashes::TigerTree& t);
-	void Push(GUID guid, Ip::Endpoint hub);
 
-	template <typename T> void Dump(T out) { std::copy(downloaders_.begin(), downloaders_.end(), out); }
+	template <typename T> void Dump(T out) 
+	{ 
+		std::copy(downloaders_.begin(), downloaders_.end(), out); 
+	}
+
+	template <typename T> void CopySources(T out)
+	{
+		for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+			*out++ = *(i->second);
+	}
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
@@ -89,12 +98,16 @@ private:
 	void FileComplete();
 	void CloseDownloaders();
 	void CancelTasks();
-	void ConnectSources();
+	void ConnectSource();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
-	bool AllowDownloader();
+	bool AllowDownloader() const;
+	void Push(SourceHostEx::Ptr);
 	std::string InfPath();
+
+	static uint momentDlrs_;
+	static std::time_t moment_;
 
 	ID id_;
 	share::ManagedInfo fileInfo_;

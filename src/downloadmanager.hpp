@@ -37,6 +37,7 @@ public:
 	void Update();
 	void OnTimer();
 	void Detach(DownloadPtr);
+	bool AllowDownloader();
 	unsigned Count() const { return downloads_.size(); }
 
 	DownloadPtr Get(ID);
@@ -47,35 +48,8 @@ public:
 		std::copy(downloads_.begin(), downloads_.end(), out);
 	}
 
-	/*
-	bool GetDownloadInfo(ID id, DownloadInfo& info);
-	uint CreateDownload(DownloadRequest rq);
-	void AddDownloadName(uint id, const std::string name);
-	void Tic();
-	DownloadManager();
-	void RequestPush(const GUID& guid, const address4& addr);
-	bool Cancel(uint id);
-	void Shutdown();
-	bool Pause(ID id);
-	bool Resume(ID id);
-	bool SetPriority(ID id, byte priority);
-	void Start();
-	bool HandleGIV(const GUID& guid, AsyncSocket* p_askt);
-	int CountDownloads();
-	int CountDownloaders();
-	void OnSettingsUpdated();
-	*/
-
-/*	template <typename T>
-	void DumpIDs(T begin)
-	{
-		for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
-			*begin++ = (*i)->GetSFInfo()->partial;
-	}
-	*/
 private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
-
 
 	DownloadsContainer downloads_;
 	Misc::IDGenerator idgen_;
