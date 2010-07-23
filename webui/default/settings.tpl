@@ -45,6 +45,15 @@
 
 	<tr>
 		<td>
+			Lines per page in webui
+		</td>
+		<td>
+<INPUT type="text" value = "$wuipagelines" class="texta" name="wuipagelines" size="15" maxlen="50">
+<i>blank to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
 			WebUI style
 		</td>
 		<td>

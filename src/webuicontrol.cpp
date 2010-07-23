@@ -68,6 +68,11 @@ typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
 namespace {
 
+std::string Tpl(const std::string& fname) 
+{
+	return System::GetWebUi()->GetStyleRoot() + "/" + fname + ".tpl";
+}
+
 std::string NameFromCriteria(const Search::Criteria& criteria)
 {
 	std::string dn = criteria.dn;
@@ -81,8 +86,76 @@ std::string NameFromCriteria(const Search::Criteria& criteria)
 		dn = "MD5 hash: " + criteria.md5.ToString();
 	return dn;
 }
+	
+struct ShareWriter
+{
+	ShareWriter(Ui::Template& tpl): tpl_(tpl) {}
 
+	void operator()(share::ManagedInfo inf)
+	{
+		tpl_.Put("name", inf.Name());
+		tpl_.Put("path", inf.Path());
+		tpl_.Put("size", Ui::HumanReadable(inf.Size()));
+		tpl_.Put("type", Ui::FileType(inf.Name()));
+		tpl_.Put("hits", inf.Hits());
+		tpl_.Put("requests", inf.Requests());
+	}
+	Ui::Template& tpl_;
+};
+
+struct SearchResultWriter
+{
+	SearchResultWriter(Ui::Template& tpl, ID sid): tpl_(tpl), sid_(sid) 
+	{
+		tplGroup_.Load(Tpl("resultsgroup"));
+	}
+
+	void operator()(const Ui::SearchResultGroup& g)
+	{
+ 		tplGroup_.ClearValues();
+		size_t showNames = 2;
+		std::string fileType;
+ 		for(Ui::SearchResultGroup::RankedNames::const_iterator iName = g.names.begin(); iName != g.names.end() && showNames; ++iName, --showNames)
+ 		{
+ 			tplGroup_.Put("name", Ui::AdaptString(iName->first));
+ 			tplGroup_.Put("rid", iName->second);
+ 			tplGroup_.Put("sid", sid_);
+ 			if(fileType.empty())
+				fileType = Ui::FileType(iName->first);
+ 
+ 		}
+ 
+ 		tpl_.Put("name", tplGroup_);
+ 		tpl_.Put("size", Ui::HumanReadable(g.fileSize));
+ 		tpl_.Put("type", fileType);
+		tpl_.Put("sources", g.sources);
+	}
+
+	Ui::Template& tpl_;
+	Ui::Template tplGroup_;
+	ID sid_;
+};
+
+template <typename Iter, typename Output> void PagedOutput(uint page, Iter begin, Iter end, Output out)
+{
+	const uint perPage = System::GetSettings()->webui.pageLines;
+	const uint lower = page * perPage;
+	const uint upper = (page + 1) * perPage - 1;
+	uint count = 0;
+	for(Iter i = begin; i != end; ++i, ++count)
+		if(count >= lower && count < upper) out(*i);
 }
+
+template <typename T> void MakePageIterators(uint page, T& begin, T& end)
+{
+}
+
+uint CountPages(uint elements, uint perPage)
+{
+	return elements % perPage ? elements / perPage + 1 : elements / perPage;
+}
+
+} //namespace
 
 WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
 	command_(command)
@@ -113,10 +186,6 @@ Ui::Prefs& WebuiControl::GetPrefs()
 	return System::GetWebUi()->GetPrefs();
 }
 
-std::string WebuiControl::Tpl(const std::string& fname) 
-{
-	return System::Home() + "/webui/default/" + fname + ".tpl";
-}
 
 void WebuiControl::Page(const std::string& fname, std::string name)
 {
@@ -191,47 +260,29 @@ void WebuiControl::CntSearchResults()
 
 	if(results.empty()) return;
 
-	Ui::Template tpl_group(Tpl("resultsgroup"));
-
-	/*
-	const uint page = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
-	const uint perPage = 10;
-	const uint lower = page * perPage;
-	const uint upper = (page + 1) * perPage - 1;
-	const uint totalPages = results.size() % perPage ? results.size() / perPage + 1 : results.size() / perPage;
+	const uint perPage = System::GetSettings()->webui.pageLines;
+	const uint pagen = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
+	const uint totalPages = CountPages(groups.size(), perPage);
 
 	for(uint i = 1; i <= totalPages; ++i) Put("pagen", i);
-	Put("page_cur", page + 1);
-	*/
+	Put("page_cur", pagen + 1);
+	Put("page_total", totalPages);
 
-	uint count = 0;
- 	for(Ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
- 	{
-		//if(count < lower || count > upper) continue;
-		++count;
+	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(content_, id));
+}
 
- 		tpl_group.ClearValues();
-		size_t showNames = 2;
-		std::string fileType;
- 		for(Ui::SearchResultGroup::RankedNames::iterator iName = i->names.begin(); iName != i->names.end() && showNames; ++iName, --showNames)
- 		{
- 			tpl_group.Put("name", Ui::AdaptString(iName->first));
- 			tpl_group.Put("rid", iName->second);
- 			tpl_group.Put("sid", id);
- 			if(fileType.empty())
-				fileType = Ui::FileType(iName->first);
- 
- 		}
- 
- 		Put("name", tpl_group);
- 		Put("size", Ui::HumanReadable(i->fileSize));
- 		Put("type", fileType);
-		Put("sources", i->sources);
- 	}
+void WebuiControl::Init()
+{
+	if(System::GetSettings()->webui.pageLines == 0)
+	{
+		System::LogBas() << "Webui lines per page option is zero. Check configuration" << std::endl;
+		System::GetSettings()->webui.pageLines = 100;
+	}
 }
 
 void WebuiControl::Do()
 {
+	Init();
 	switch(command_.Cmd())
 	{
 		case Ui::Tags::kill:
@@ -430,9 +481,21 @@ void WebuiControl::CntShowShare()
 {
 	Content("share");
 
-	std::vector<share::ManagedInfo> v;
+	typedef std::vector<share::ManagedInfo> ShareVec;
+	ShareVec v;
 	System::GetShareMgr()->Dump(std::back_inserter(v));
+
+	const uint perPage = System::GetSettings()->webui.pageLines;
+	const uint pagen = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
+	const uint totalPages = CountPages(v.size(), perPage);
+
+	for(uint i = 1; i <= totalPages; ++i) Put("pagen", i);
+	Put("page_cur", pagen + 1);
+	Put("page_total", totalPages);
+
+	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(content_));
 	
+	/*
 	foreach(share::ManagedInfo inf, v)
 	{
 		Put("name", inf.Name());
@@ -442,6 +505,7 @@ void WebuiControl::CntShowShare()
 		Put("hits", inf.Hits());
 		Put("requests", inf.Requests());
 	}
+	*/
 
 	Put("total_files", v.size());
 }
@@ -607,6 +671,7 @@ void WebuiControl::CntShowSettings()
 	Settings* p = System::GetSettings();
 	Put("username", p->general.userName);
 	Put("webuiport", p->webui.port);
+	Put("wuipagelines", p->webui.pageLines);
 	
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
@@ -789,14 +854,13 @@ void WebuiControl::CntShowAllDownloads()
 	std::sort(dls.begin(), dls.end(), comparer);
 	//Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
 
-	Put("expanded_download", GetPrefs().expandDownloads ? "yes" : "no");
+	Put("expand_downloads", GetPrefs().expandDownloads ? "yes" : "no");
 
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
 		share::FileInfo inf = p->GetFileInfo().Info();
-		Put("expanded_download", GetPrefs().expandDownloads ? "yes" : "no");
 
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));

@@ -37,7 +37,6 @@ public:
 
 private:
 	void Do();
-	std::string Tpl(const std::string& tpl);
 
 	//controls
 	void CntHome();
@@ -58,6 +57,7 @@ private:
 	void CntSelectedDownloads();
 	void CntMergeSettings();
 
+	void Init();
 	void Page(const std::string&, std::string name = "");
 	void Content(const std::string& cnt);
 	Ui::Prefs& GetPrefs();

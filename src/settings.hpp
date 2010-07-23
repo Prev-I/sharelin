@@ -50,6 +50,7 @@ namespace Option
 	const char incomplete[] = 		"Incomplete";
 	const char hashRate[] = 		"HashRate";
 	const char webuiStyle[] = 		"WebUIStyle";
+	const char webuiPageLines[] = 		"wuiPageLines";
 }
 
 struct Settings
@@ -100,6 +101,7 @@ struct Settings
 	{
 		std::string style;
 		uint16 port;
+		uint pageLines;
 	} webui;
 
 	void Load(const std::string&);

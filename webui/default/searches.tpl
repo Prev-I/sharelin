@@ -11,10 +11,9 @@
 		<td align=right><b>Results</b></td>
 	</tr>
 
-#fancycolor #fafafa #dfdfdf	
-
-#foreach
-	<tr bgcolor = "$FANCY">
+#foreach id active extensions criteria hits
+	#include fancydark.tpl
+	<tr bgcolor = "$color">
 		<td>
 			<a href="/srch?del=$id"><img border = 0 title="Remove search" src=img/delete16.png></a>
 			&nbsp;&nbsp;
@@ -24,26 +23,17 @@
 				<a href="/srch?resume=$id"><img border = 0 title="Resume search" src=img/resume16.png></a>
 			#endif
 		</td>
-		#if $endless = 0
 			<td><a href="/srch?show=$id">$criteria</a>
-			
-#if $extensions != 0
-			<br><b>$extensions</b>
-#endif
+			#if $extensions 
+				<br><b>$extensions</b>
+			#endif
 			</td>
-		#else
-			<td><a href="/srch?show=$id"><i>$criteria</i></a>
-#if $extensions != 0
-			<br><b>$extensions</b>
-#endif
-			</td>
-		#endif
 		<td width=10></td>
 		
 		<td align=right>$hits</td>
 
 	</tr>
-#endfor
+#next
 </table>
 </div>
 #endif

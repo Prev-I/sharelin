@@ -20,7 +20,8 @@
 <br>
 <div align = center><b>File map</b></div><br>
 <table cellspacing = 0 cellpadding = 0 border = 0 align = center width = 50% height = 25><tr>
-#foreach
+
+#foreach chunk_status chunk_size
 <td bgcolor = 
 
 #if $chunk_status = empty 
@@ -52,7 +53,7 @@
 #endif
 
 width = $chunk_size%></td>
-#endfor
+#next
 </tr>
 </table>
 <br><br>
@@ -86,10 +87,9 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 	<td align = right><b>Connect after</b></td>
 </tr>
 	
-	#fancycolor #fafafa #dfdfdf 
-	
-	#foreach
-		<tr bgcolor = "$FANCY">
+	#foreach source_number source_endpoint source_connections source_max source_nick
+		#include fancydark.tpl
+		<tr bgcolor = "$color">
 			<td align = right>$source_number</td>
 			<td width = 10></td>
 	
@@ -105,6 +105,6 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 			<td align = right>$source_after</td>
 			<td width = 10></td>
 		</tr>
-	#endfor
+	#next
 	</table>
 

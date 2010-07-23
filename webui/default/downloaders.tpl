@@ -1,8 +1,8 @@
 <table border=0 cellpadding=0 cellspacing=0 ><tr><td width = 20></td><td>
 <table border=0 cellpadding=0 cellspacing=0 >
-#fancycolor #fafafa #dfdfdf
-#foreach
-	<tr bgcolor=$FANCY>
+#foreach address status pushed rate qnum qsize left right length total
+	#include fancydark.tpl
+	<tr bgcolor=$color>
 		<td align = left> $address
 			#if $pushed
 				(<b>p</b>)
@@ -56,7 +56,7 @@
 			#endif
 		</td>
 	</tr>
-#endfor
+#next
 </table>
 
 </td></tr></table>

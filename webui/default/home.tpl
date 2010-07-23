@@ -32,9 +32,11 @@
 	<b>Neighbors</b>
 	<div style = "margin-left:15;">
 	<table cellspacing = 0 cellpadding = 3 border = 0>
-#fancycolor #fafafa #dfdfdf
-#foreach
-	<tr bgcolor = "$FANCY">
+
+#foreach num address status
+
+#include fancydark.tpl
+	<tr bgcolor=$color>
 	<td>$num</td>
 	<td width=10></td>
 
@@ -43,8 +45,7 @@
 
 	<td>$status</td>
 	</tr>
-#endfor	
-
+#next	
 	</table>
 </div>
 

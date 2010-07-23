@@ -27,6 +27,7 @@
 #include <stdexcept>
 #include "fancycolor.hpp"
 #include <ostream>
+#include <cassert>
 	
 namespace Ui {
 
@@ -51,34 +52,54 @@ public:
 	void PutLine(const std::string& s) { lines_.push_back(s); }
 	
 private:
+	typedef std::vector <std::string> Array;
+	typedef std::map <std::string, Array> Values;
+	typedef std::map <std::string, std::string> Frame;
+
+	std::vector<std::string> lines_;
+	Values values_;
+	std::string name_;
+	mutable std::string buffer_;
+	mutable Frame frame_;
+
+	template <typename T>
+	bool MakeFrame(uint index, T begin, T end) const
+	{
+		for(T i = begin; i != end; ++i)
+		{
+			Values::const_iterator ival = values_.find(*i);
+			if(ival == values_.end() || index >= ival->second.size())
+			       return false;	
+		}
+
+		for(T i = begin; i != end; ++i)
+		{
+			Values::const_iterator ival = values_.find(*i);
+			assert(ival != values_.end());
+			assert(index < ival->second.size());
+			frame_[*i] = ival->second[index];
+		}
+		return true;
+	}
+
 	class Error: public std::runtime_error
 	{
 		public:
 		Error(const std::string& err): std::runtime_error(err) {}	
-		Error(const std::string& key, const std::string& err): std::runtime_error(key + ": " + err) {}
+		Error(const std::string& msg, const std::string& line): std::runtime_error(msg + ": " + line) {}
 	};
 	
-	struct Variables
-	{
-		Variables(): arrayIndex(0) {}
-		unsigned int arrayIndex;
-		FancyColor color;
-	};
-
 	enum {MAX_DEPTH = 5};
 	enum {MAX_SIZE = 100 * 1024};
 
+	void Run(uint, uint) const;
 	void LoadChain(const std::string& name, int depth = 0);
-	std::string OnLine(const std::string& str, Variables& vars) const;
-	bool Evaluate(std::string expr, Variables& vars) const;
-	std::string GetValue(std::string key, Variables& vars) const;
-	void DebugHang(std::string&, uint) const;
-
-	typedef std::vector <std::string> Array;
-	typedef std::map <std::string, Array> Values;
-	std::vector<std::string> lines_;
-	Values values_;
-	std::string name_;
+	void OnLine(const std::string& str) const;
+	bool Evaluate(const std::string&) const;
+	std::string GetValue(const std::string&) const;
+	void OnDef(uint) const;
+	uint OnIf(uint) const;
+	uint OnForeach(uint) const;
 };
 
 } //namespace Ui

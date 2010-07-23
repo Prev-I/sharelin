@@ -12,10 +12,9 @@
 		<td align = right><b>Sent</b></td>
 	</tr>
 	
-	#fancycolor #fafafa #dfdfdf 
-	
-	#foreach
-		<tr bgcolor = "$FANCY">
+	#foreach a_type a_name a_nick a_address a_rate a_size
+		#include fancydark.tpl
+		<tr bgcolor = "$color">
 			<td><img src="img/ext-$a_type.png"></td>
 			<td align = left>
 				$a_name<br>
@@ -29,16 +28,15 @@
 
 			<td align = right>$a_size</td>
 		</tr>
-	#endfor
+	#next
 	</table>
 
 	<h3 align = center>Queued</h3>
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 
-	#fancycolor #fafafa #dfdfdf
-
-	#foreach
-		<tr bgcolor = "$FANCY">
+	#foreach q_type q_name q_nick q_address
+		#include fancydark.tpl
+		<tr bgcolor = "$color">
 			<td><img src="img/ext-$q_type.png"></td>
 			<td align = left>
 				$q_name<br>
@@ -46,7 +44,7 @@
 				<b>$q_nick</b>($q_address)
 			</td>
 		</tr>
-	#endfor
+	#next
 	</table>
 
 	<br>
@@ -63,10 +61,9 @@
 		<td align = right><b>Uploaded</b></td>
 	</tr>
 
-	#fancycolor #fafafa #dfdfdf
-
-	#foreach
-		<tr bgcolor = "$FANCY">
+	#foreach h_type h_name h_nick h_address h_size
+		#include fancydark.tpl
+		<tr bgcolor = "$color">
 			<td><img src="img/ext-$h_type.png"></td>
 			<td align = left>
 				$h_name<br>
@@ -77,7 +74,7 @@
 
 			<td align = right>$h_size</td>
 		</tr>
-	#endfor
+	#next
 	</table>
 #endif
 </td></tr></table>

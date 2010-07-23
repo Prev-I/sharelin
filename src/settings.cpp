@@ -54,6 +54,7 @@ void Settings::Init(const std::string& home)
 
 	webui.port =		0; //off if 0
 	webui.style = "default";
+	webui.pageLines = 50;
 
 	telnet.port =		0; //off if 0
 
@@ -92,6 +93,7 @@ void Settings::Save(const std::string& fname)
 	f << Option::queueSize << " = " << net.queueSize << std::endl;
 	f << Option::webuiPort << " = " << webui.port << std::endl;
 	f << Option::webuiStyle << " = " << webui.style << std::endl;
+	f << Option::webuiPageLines << " = " << webui.pageLines << std::endl;
 
 	f << Option::share << " = ";
 	for(SharedFolders::iterator i = share.folders.begin(); i != share.folders.end(); ++i) 
@@ -153,6 +155,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::webuiPort)) webui.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::hashRate)) share.hashRate = lexical_cast<uint>(value);
 	else if(iequals(name, Option::webuiStyle)) webui.style = value.empty() ? "default" : value;
+	else if(iequals(name, Option::webuiPageLines)) webui.pageLines = lexical_cast<uint>(value);
 	else if(iequals(name, Option::share))
 	{
 		/*

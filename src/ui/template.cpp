@@ -22,6 +22,24 @@
 #include <boost/algorithm/string.hpp>
 #include <iostream>
 
+using boost::istarts_with;
+
+namespace {
+
+uint Skip(const std::string& s, uint i, char c)
+{
+	while(i < s.size() && s[i] == c) ++i;
+	return i;
+}
+
+uint SkipNot(const std::string& s, uint i, char c)
+{
+	while(i < s.size() && s[i] != c) ++i;
+	return i;
+}
+
+} //namespace 
+
 namespace Ui {
 
 Template::Template(const std::string& fname)
@@ -85,10 +103,9 @@ void Template::ClearValues()
 	values_.clear();
 }
 
-std::string Template::OnLine(const std::string& str, Variables& vars) const
+void Template::OnLine(const std::string& str) const
 {
 
-	std::string out;
 	std::string::size_type offset = 0;
 	while(offset < str.size()) 
 	{
@@ -96,12 +113,12 @@ std::string Template::OnLine(const std::string& str, Variables& vars) const
 		
 		if(pos == std::string::npos || pos + 1 == str.size()) 
 		{
-			out += str.substr(offset);
+			buffer_ += str.substr(offset);
 			break;
 		}
 		
 		if(pos > offset) 
-			out += str.substr(offset, pos - offset);
+			buffer_ += str.substr(offset, pos - offset);
 		
 		//go to the end of var
 		uint i;
@@ -114,212 +131,182 @@ std::string Template::OnLine(const std::string& str, Variables& vars) const
 		offset = i;
 		
 		//substituting
-		if(name == "FANCY") 
-			out += vars.color.Get();
-		else 
-			out += GetValue(name, vars);
+		buffer_ += GetValue(name);
 	}
-	return out;
+	buffer_ += '\n';
 }
 
-std::string Template::GetValue(std::string key, Variables& vars) const
+std::string Template::GetValue(const std::string& key) const
 {
-	if(key.empty() || key == "$") throw Error("Variable name is empty");
+	if(key.empty() || key == "$") return "$";
 
-	const bool isArray = key[0] != '$';
-
-	if(!isArray) key.erase(0, 1);
-
-	Values::const_iterator i = values_.find(key);
-	if(i == values_.end()) throw Error(key, "Out of range");
-	if(isArray)
-	{
-		if(vars.arrayIndex >= i->second.size())
-			throw Error(key, "Out of range");
-		
-		return i->second[vars.arrayIndex];
-	}
-	else return i->second[0];
-}
-
-bool Template::Evaluate(std::string expr, Variables& vars) const
-{
-	//Forms:
-	//#var
-	//#var @ val:=const
-	
-	std::string var, val, op, varval;
-	std::string::size_type i = 0, offset = 0;
-	boost::trim(expr);
-
-	//while on alnum or _ or $
-	while(i < expr.size() && (std::isalnum(expr[i]) || expr[i] == '_' || expr[i] == '$')) ++i;
-
-	if(i < 2) 
-		throw Error(expr, "Error");
-
-	var = expr.substr(1, i - 1);
-
-	while(i < expr.size() && expr[i] == ' ') ++i; //space eater
-
-	offset = i;
-
-	while(i < expr.size() && !(isalnum(expr[i]) || expr[i] == ' ' || expr[i] == '_')) ++i;
-
-	if(offset != expr.size()) 
-		op = expr.substr(offset, i - offset);
-	while(i < expr.size() && expr[i] == ' ') ++i; //space eater
-
-	if(i < expr.size()) 
-		val = expr.substr(i);
-	
-	if(var.empty())
-		throw Error(expr, varval);
-	
-	//if we are not in the loop and template is just checking if var is defined
-	if(op.empty() && val.empty() && values_.find(var) == values_.end() && vars.arrayIndex == 0)
-		return false;
-	
-	varval = GetValue(var, vars);
-	
-	//bool evaluation
-	if(op.empty() && val.empty()) 
-	{ 
-		val = GetValue(var, vars);
-		return !val.empty() && val != "0";
-	}
-	else 
-	{
-		if(op.empty() || val.empty()) 
-			throw Error(expr, "Missing operator or right-hand operand");
-		if(op == "=") 
-			return varval == val;
-		else if(op == "!=") 
-			return varval != val;
-		else 
-			throw Error(expr, "Bad operator");
-	}
-	return false;
-}
-
-void Template::DebugHang(std::string& out, uint n) const
-{
-	out = "Template " + name_ + " caused infinite loop. Check all variables in #foreach instructions. Loop: ";
-	if(n >= lines_.size()) return;
-
-	uint first = n;
-	uint last = n;
-
-	while(lines_[first] != "#foreach")
-	{
-		if(first == 0) break;
-		--first;
-	}
-
-	while(lines_[last] != "#endfor")
-	{
-		if(last == lines_.size() - 1) break;
-		++last;
-	}
-
-	for(uint i = first; i <= last; ++i) out += lines_[i];
+	Frame::const_iterator i = frame_.find(key);
+	return i == frame_.end() ? "0" : i->second;
 }
 
 void Template::Format(std::string& out) const
 {
-	const int NO_FOR = -1;
+	if(lines_.empty()) return;
 
-	Variables vars;
+	for(Values::const_iterator i = values_.begin(); i != values_.end(); ++i)
+		frame_[i->first] = i->second.at(0);
 
-	out.clear();
-	std::string forBuf;
-	int forIndex = NO_FOR;
-	const uint ITERATIONS_LIMIT = 1000 * 1000;
-	uint iterationsCount = 0;
 
-	for(uint i = 0; i < lines_.size(); i++) 
+	try
 	{
-		++iterationsCount;
-		if(iterationsCount > ITERATIONS_LIMIT)
-		{
-			DebugHang(out, i);
-			break;
-		}
-
-		const std::string& line = lines_[i];
-		try
-		{
-			if(line == "#foreach")
-			{
-				if(forIndex == NO_FOR) 
-				{
-					vars.arrayIndex = 0;
-					forIndex = i;
-					forBuf.clear();
-				}
-				else out += "Error: nested #foreach: " + line + '\n';
-			}
-			else if(line == "#endfor") 
-			{
-				out += forBuf;
-				forBuf.clear();
-				vars.arrayIndex++;
-				i = forIndex;
-			}
-			else if(boost::istarts_with(line, "#if") || boost::istarts_with(line, "#else")) 
-			{
-				if(boost::istarts_with(line, "#if") && Evaluate(line.substr(3), vars)) continue; //Go into IF
-			
-				int balance = 0;
-				++i;
-				for(; i < lines_.size(); ++i) 
-				{
-					if(boost::istarts_with(lines_[i], "#if")) 
-						++balance;
-					else if (lines_[i] == "#endif") 
-					{
-						if(balance == 0) break;
-
-						--balance;
-					}
-					else if (lines_[i] == "#else" && balance == 0)
-						break;
-				}
-			}
-			else if(boost::istarts_with(line, "#fancycolor"))
-			{
-				std::stringstream s(line);
-				std::string fc;
-				std::string c1;
-				std::string c2;
-				if(s >> fc >> c1 >> c2)
-					vars.color.Reset(c1, c2);
-				else
-					out += "Error: bad fancy color: " + line + '\n';   
-			}
-			else if(line == "#endif") continue;
-			else 
-			{
-				if(forIndex == NO_FOR) 
-					out += OnLine(line, vars);
-				else forBuf += OnLine(line, vars);
-			}
-			out += '\n';		
-		}
-		catch (Error& err) 
-		{
-			//if in for, go to endfor, else return
-			if(forIndex != NO_FOR) 
-			{
-				while(i < lines_.size() && lines_[i] != "#endfor") ++i;
-				vars.arrayIndex = 0;
-				forIndex = NO_FOR;
-			}
-			else 
-				out = std::string(err.what()) + " Line: " + line;
-		}
+		Run(0, lines_.size() - 1);
+		out = buffer_;
 	}
-}	
+	catch(std::exception& e)
+	{
+		out = "Template " + name_ + " error: " + e.what();
+	}
 
+	buffer_.clear();
+	frame_.clear();
+}
+
+
+void Template::OnDef(uint n) const
+{
+	assert(n < lines_.size());
+	const std::string& s = lines_[n];
+	
+	uint i = SkipNot(s, 0, ' ');
+	i = Skip(s, i, ' ');
+	if(i == s.size()) throw Error("#set is empty", s);
+
+	const uint begin = i;
+	i = SkipNot(s, i, ' ');
+	std::string var = s.substr(begin, i - begin);
+
+	i = Skip(s, i, ' ');
+	std::string val;
+	if(i < s.size()) val = s.substr(i, s.size() - i);
+
+	frame_[var] = val;
+}
+
+uint Template::OnIf(uint n) const
+{
+	assert(n < lines_.size());
+	
+	uint nif = n;
+	uint nelse = 0;
+	uint nend = 0;
+
+	int bal = 0;
+	do
+	{
+		if(istarts_with(lines_[n], "#if ")) ++bal;
+		else if(istarts_with(lines_[n], "#endif"))
+		{
+			--bal;
+			if(bal == 0) break;
+		}
+		else if(istarts_with(lines_[n], "#else") && bal == 1)
+		{
+			if(nelse) throw Error("Bad if", lines_[n]);
+			nelse = n;
+		}
+		++n;
+	} while(n < lines_.size());
+	if(n == lines_.size()) throw Error("If without endif", lines_[nif]);
+	nend = n;
+	if(nelse == 0) nelse = nend;
+
+	const std::string& s = lines_[nif];
+	uint i = SkipNot(s, 0, ' ');
+	i = Skip(s, i, ' ');
+	if(i == s.size()) throw Error("Empty if", lines_[nif]);
+
+	const bool result = Evaluate(s.substr(i));
+
+	if(result) Run(nif + 1, nelse - 1);
+	else if(nelse + 1 < nend) Run(nelse + 1, nend - 1);
+
+	return nend;
+}
+
+bool Template::Evaluate(const std::string& expr) const
+{
+	//a = b
+	//a != b
+	//a <=> a != 0
+
+	std::string val1;
+	std::string val2;
+	std::string op;
+
+	uint i = 0;
+	if(i >= expr.size()) throw Error("Empty expression", expr);
+	while(i < expr.size() && (std::isalnum(expr[i]) || expr[i] == '_' || expr[i] == '$')) val1.push_back(expr[i++]);
+	i = Skip(expr, i, ' ');
+	if(i == expr.size())
+	{
+		op = "!=";
+		val2 = "0";
+	}
+	else
+	{
+		while(i < expr.size() && (expr[i] == '=' || expr[i] == '!')) op.push_back(expr[i++]);
+		i = Skip(expr, i, ' ');
+		if(i == expr.size()) throw Error("Right value operand missing", expr);
+		val2 = expr.substr(i, expr.size() - i);
+	}
+
+	if(val1.empty() || op.empty() || val2.empty()) throw Error("Bad expression", expr);
+
+	if(val1.at(0) == '$') val1 = GetValue(val1.substr(1));
+	if(val2.at(0) == '$') val2 = GetValue(val2.substr(1));
+
+	if(op == "=") return val1 == val2;
+	else if(op == "!=") return val1 != val2;
+	else throw Error("Unknown operator", expr);
+}
+
+
+uint Template::OnForeach(uint n) const
+{
+	uint nfor = n;
+	uint nnext = n;
+	while(nnext < lines_.size() && !istarts_with(lines_[nnext], "#next")) ++nnext;
+	if(nnext == lines_.size()) throw Error("#foreach without next", lines_[nfor]);
+	if(nfor + 1 >= nnext) throw Error("#foreach is empty", lines_[nfor]);
+
+	std::vector<std::string> iters;
+	std::stringstream ss(lines_[nfor]);
+	std::string tmp;
+	ss >> tmp; //skip #for
+	while(ss >> tmp) iters.push_back(tmp);
+	if(iters.empty()) throw Error("#No iterators in #for", lines_[nfor]);
+
+	Frame lastFrame = frame_;
+	uint index = 0;
+	while(MakeFrame(index, iters.begin(), iters.end()))
+	{
+		Run(nfor + 1, nnext - 1);
+		++index;
+	}
+
+	frame_ = lastFrame;
+
+	return nnext;
+}
+
+void Template::Run(uint first, uint last) const
+{
+	for(uint i = first; i <= last; ++i)
+	{
+		const std::string& line = lines_.at(i);
+		if(line.empty()) continue;
+
+		if(istarts_with(line, "#def")) OnDef(i);
+		else if(istarts_with(line, "#if")) i = OnIf(i);
+		else if(istarts_with(line, "#foreach")) i = OnForeach(i);
+		else OnLine(line);
+		if(i > last) throw Error("End of template not found");
+	}
+}
 
 } //namespace Ui

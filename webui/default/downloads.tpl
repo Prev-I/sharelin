@@ -2,14 +2,13 @@
 
 <h2 align = center>Downloads ($total_downloads)</h2>
 #if $total_downloads
-	#if $expanded_download=yes
+	#if $expand_downloads=yes
 		<div align = center><a href = "/dl?expand=no">collapse</a></div>
 	#else
 		<div align = center><a href = "/dl?expand=yes">expand</a></div>
 	#endif
 	<form method=POST action="/dl">	
-	<table width=100% border=0 cellpadding=3 cellspacing=0 >
-	#fancycolor #fafafa #dfdfdf
+	<table width=100% border=0 cellpadding=2 cellspacing=0 >
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
 		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
@@ -31,11 +30,13 @@
 
 	</tr>
 
-#foreach
-		#if $expanded_download=yes
-			#fancycolor #fafafa #dfdfdf
-		#endif
-		<tr bgcolor = "$FANCY">
+	#foreach download_id download_name download_size status progress download_rate active_sources priority sources downloaders
+		#if $expand_downloads = yes
+			#def color #dfdfdf
+		#else
+			#include fancydark.tpl
+		#endif 
+		<tr bgcolor = $color>
 			<td valign = middle>
 			<nobr>
 				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
@@ -55,9 +56,9 @@
 			<td width=10></td>
 
 			<td align=right><span title="Status: $status"><b>
-#if $progress
-			$progress
-#endif
+			#if $progress
+				$progress
+			#endif
 			</b></span></td>
 			<td width=10></td>
 
@@ -133,7 +134,7 @@
 				<td colspan=11>$downloaders</td>
 			</tr>
 		#endif
-#endfor
+#next
 	</table>
 	<br><br>
 	<select name="selected" class="texta" onchange='this.form.submit()'>
@@ -153,10 +154,14 @@
 #endif
 
 <h2 align=center>Recently downloaded</h2>
-#fancycolor #fafafa #dfdfdf
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
-#foreach
-	<tr bgcolor = $FANCY>
+#foreach recently_type recently_name recently_size
+	#if $color = #dfdfdf
+		#def color #fafafa
+	#else
+		#def color #dfdfdf
+	#endif
+	<tr bgcolor = $color>
 		<td valign = middle> <img src="/img/ext-$recently_type.png"></td>
 		<td align = left valign = middle>
 			<a href = "/incoming/$recently_name">$recently_name</a>
@@ -165,7 +170,7 @@
 			<b>$recently_size</b>
 		</td>
 	</tr>
-#endfor
+#next
 </table>
 
 </td></tr></table>

@@ -4,9 +4,9 @@
 </div>
 <br>
 <table align = center border=0 cellpadding=1 cellspacing=0 >
-#fancycolor #fafafa #dfdfdf	
-#foreach
-	<tr bgcolor = "$FANCY"> <td>
+#foreach level line
+	#include fancydark.tpl
+	<tr bgcolor = "$color"> <td>
 
 		#if $level = 0	
 			<font color = #000000">
@@ -23,5 +23,5 @@
 		$line
 		</font>
 	</td></tr>
-#endfor
+#next
 </table>
