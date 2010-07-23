@@ -921,6 +921,7 @@ void WebuiControl::CntHome()
 	Put("total_searches", System::GetSearchMgr()->CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(System::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(System::GetTraffOut()->Usage()));
+	Put("firewalled", (System::IsFirewalled() ? "yes" : "no"));
 
 	int counter = 0;
 

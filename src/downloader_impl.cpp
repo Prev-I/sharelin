@@ -85,8 +85,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 {
 	++instanceCount_;
 
-	timestamp_ = System::Now();
 	pHost_->connections++;
+	timestamp_ = System::Now();
 }
 
 DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSocket, SourceHostEx::Ptr pHost):
@@ -101,6 +101,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSocket, SourceHostEx:
 {
 	++instanceCount_;
 
+	pHost_->connections++;
 	timestamp_ = System::Now();
 }
 

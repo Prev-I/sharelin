@@ -26,6 +26,7 @@
 		<tr><td>Searches</td> <td>&nbsp;&nbsp;</td> <td><b>$total_searches</b></td></tr>
 		<tr><td>Average bw in</td> <td>&nbsp;&nbsp;</td> <td><b>$hr_avr_bw_in ps</b></td></tr>
 		<tr><td>Average bw out</td> <td>&nbsp;&nbsp;</td> <td><b>$hr_avr_bw_out ps</b></td></tr>
+		<tr><td>Firewalled</td> <td>&nbsp;&nbsp;</td> <td><b>$firewalled</b></td></tr>
 	</table>
 	<br>
 	<b>Neighbors</b>
