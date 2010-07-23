@@ -105,7 +105,6 @@ set (UI_SRC
 		ui/command
 		ui/tag
 		ui/template
-		ui/fancycolor
 		ui/sortprefs
     )
 

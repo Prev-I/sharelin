@@ -25,7 +25,6 @@
 #include <map>
 #include <sstream>
 #include <stdexcept>
-#include "fancycolor.hpp"
 #include <ostream>
 #include <cassert>
 	
