@@ -189,10 +189,27 @@ void WebuiControl::CntSearchResults()
 	Ui::SRGroupContainer groups;
 	Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
 
+	if(results.empty()) return;
+
 	Ui::Template tpl_group(Tpl("resultsgroup"));
 
+	/*
+	const uint page = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
+	const uint perPage = 10;
+	const uint lower = page * perPage;
+	const uint upper = (page + 1) * perPage - 1;
+	const uint totalPages = results.size() % perPage ? results.size() / perPage + 1 : results.size() / perPage;
+
+	for(uint i = 1; i <= totalPages; ++i) Put("pagen", i);
+	Put("page_cur", page + 1);
+	*/
+
+	uint count = 0;
  	for(Ui::SRGroupContainer::iterator i = groups.begin(); i != groups.end(); ++i)
  	{
+		//if(count < lower || count > upper) continue;
+		++count;
+
  		tpl_group.ClearValues();
 		size_t showNames = 2;
 		std::string fileType;

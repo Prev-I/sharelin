@@ -71,12 +71,14 @@ private:
 	void LoadChain(const std::string& name, int depth = 0);
 	std::string OnLine(const std::string& str, Variables& vars) const;
 	bool Evaluate(std::string expr, Variables& vars) const;
-	std::string GetValue(const std::string& key, Variables& vars) const;
+	std::string GetValue(std::string key, Variables& vars) const;
+	void DebugHang(std::string&, uint) const;
 
 	typedef std::vector <std::string> Array;
 	typedef std::map <std::string, Array> Values;
 	std::vector<std::string> lines_;
 	Values values_;
+	std::string name_;
 };
 
 } //namespace Ui

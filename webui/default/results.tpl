@@ -1,8 +1,5 @@
 <h2 align=center>Search results</h2>
 <div align = center>Name: <b>$dn</b>
-#if $endless
-	<b>(endless)</b>
-#endif
 #if $min
 	&nbsp;&nbsp;&nbsp;Min: <b>$min</b>
 #endif

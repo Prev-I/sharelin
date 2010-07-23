@@ -69,6 +69,7 @@ bool Template::Load(const std::string& fname)
 	try
 	{
 		LoadChain(fname);
+		name_ = fname;
 	}
 	catch(Error& err)
 	{
@@ -104,7 +105,7 @@ std::string Template::OnLine(const std::string& str, Variables& vars) const
 		
 		//go to the end of var
 		uint i;
-		for(i = pos + 1; i < str.size() && (str[i] == '_' || std::isalnum(str[i])); ++i);
+		for(i = pos + 1; i < str.size() && ((i == pos + 1 && str[i] == '$') || str[i] == '_' || std::isalnum(str[i])); ++i);
 		
 		std::string name = str.substr(pos + 1, i - pos - 1);
 		
@@ -121,13 +122,24 @@ std::string Template::OnLine(const std::string& str, Variables& vars) const
 	return out;
 }
 
-std::string Template::GetValue(const std::string& key, Variables& vars) const
+std::string Template::GetValue(std::string key, Variables& vars) const
 {
+	if(key.empty() || key == "$") throw Error("Variable name is empty");
+
+	const bool isArray = key[0] != '$';
+
+	if(!isArray) key.erase(0, 1);
+
 	Values::const_iterator i = values_.find(key);
-	if(i == values_.end() || vars.arrayIndex >= i->second.size())
-		throw Error(key, "Out of range");
-	
-	return i->second[vars.arrayIndex];
+	if(i == values_.end()) throw Error(key, "Out of range");
+	if(isArray)
+	{
+		if(vars.arrayIndex >= i->second.size())
+			throw Error(key, "Out of range");
+		
+		return i->second[vars.arrayIndex];
+	}
+	else return i->second[0];
 }
 
 bool Template::Evaluate(std::string expr, Variables& vars) const
@@ -190,6 +202,29 @@ bool Template::Evaluate(std::string expr, Variables& vars) const
 	return false;
 }
 
+void Template::DebugHang(std::string& out, uint n) const
+{
+	out = "Template " + name_ + " caused infinite loop. Check all variables in #foreach instructions. Loop: ";
+	if(n >= lines_.size()) return;
+
+	uint first = n;
+	uint last = n;
+
+	while(lines_[first] != "#foreach")
+	{
+		if(first == 0) break;
+		--first;
+	}
+
+	while(lines_[last] != "#endfor")
+	{
+		if(last == lines_.size() - 1) break;
+		++last;
+	}
+
+	for(uint i = first; i <= last; ++i) out += lines_[i];
+}
+
 void Template::Format(std::string& out) const
 {
 	const int NO_FOR = -1;
@@ -199,9 +234,18 @@ void Template::Format(std::string& out) const
 	out.clear();
 	std::string forBuf;
 	int forIndex = NO_FOR;
+	const uint ITERATIONS_LIMIT = 1000 * 1000;
+	uint iterationsCount = 0;
 
 	for(uint i = 0; i < lines_.size(); i++) 
 	{
+		++iterationsCount;
+		if(iterationsCount > ITERATIONS_LIMIT)
+		{
+			DebugHang(out, i);
+			break;
+		}
+
 		const std::string& line = lines_[i];
 		try
 		{
