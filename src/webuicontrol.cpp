@@ -54,6 +54,7 @@
 #include "uicomparers.hpp"
 #include "trafmanager.hpp"
 #include "g2handshake.hpp"
+#include "updateswatch.hpp"
 
 using boost::lexical_cast;
 using boost::starts_with;
@@ -493,6 +494,9 @@ void WebuiControl::CntShowShare()
 	Put("page_cur", pagen + 1);
 	Put("page_total", totalPages);
 
+	Ui::Comparers::SharedFiles comparer(GetPrefs().sorting.Option(Ui::Tags::sfl));
+	std::sort(v.begin(), v.end(), comparer);
+
 	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(content_));
 	
 	/*
@@ -672,6 +676,7 @@ void WebuiControl::CntShowSettings()
 	Put("username", p->general.userName);
 	Put("webuiport", p->webui.port);
 	Put("wuipagelines", p->webui.pageLines);
+	Put("logsize", p->general.logSize);
 	
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
@@ -1029,6 +1034,16 @@ void WebuiControl::CntHome()
 			Put("status", "connecting");
 		else
 			Put("status", "handshaking");
+	}
+
+	const UpdatesWatch* pUpdate = System::GetUpdatesWatch();
+	if(pUpdate->NewVersion())
+	{
+		Put("version", pUpdate->Tag());
+		Put("vlink", pUpdate->Link());
+		std::string comments = pUpdate->Text();
+		boost::replace_all(comments, "\n", "<br>");
+		Put("vcomments", comments);
 	}
 }
 

@@ -17,6 +17,7 @@
 */
 
 #include <stdexcept>
+#include <algorithm>
 
 #include "uicomparers.hpp"
 #include "download.hpp"
@@ -39,32 +40,20 @@ bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
 		case Tags::priority: return p1->Priority() < p2->Priority();
 		default: return p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
 	}
-/*
+}
+
+bool SharedFiles::operator()(share::ManagedInfo e1, share::ManagedInfo e2) const
+{
+	if(!opt_.Forward()) std::swap(e1, e2);
+
 	switch(opt_.SortBy())
 	{
-		case Tags::name: 
-			result = p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
-			break;
-		case Tags::size:
-			result = p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
-			break;
-		case Tags::done:
-			result = DownloadProgress(p1) < DownloadProgress(p2);
-			break;
-		case Tags::rate:
-			result = p1->AvrRate() < p2->AvrRate();
-			break;
-		case Tags::sources:
-			result = p1->CountDownloaders() < p2->CountDownloaders();
-			break;
-		case Tags::priority:
-			result = p1->Priority() < p2->Priority();
-			break;
+		case Tags::name: return e1.Name() < e2.Name();
+		case Tags::size: return e1.Size() < e2.Size();
+		case Tags::requests: return e1.Requests() < e2.Requests();
+		case Tags::hits: return e1.Hits() < e2.Hits();
+		default: return e1.Name() < e2.Name();
 	}
-
-	return result;
-	return opt_.Forward() ? result : !result;
-	*/
 }
 
 } //namespace Comparers

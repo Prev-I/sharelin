@@ -115,6 +115,7 @@ void UploaderImp::TranslateRequest()
 	if(last != urn_)
 	{
 		System::LogBas() << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
+		fileInfo_.IncreaseRequests();
 	}
 
 	while( std::getline( s, line ) && line != "\r" )

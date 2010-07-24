@@ -19,6 +19,11 @@
 #include "logger.hpp"
 #include <string>
 #include <ctime>
+#include "filesystem.hpp"
+
+using FileSystem::CopyFile;
+using FileSystem::Exists;
+using FileSystem::Unlink;
 
 namespace {
 
@@ -43,8 +48,23 @@ Logger& operator<<(Logger& log, std::ostream& (*f)(std::ostream&))
 {
 	if(log.level_ <= log.verb_) f(std::cout);
 	if(log.file_.is_open()) f(log.file_);
+	log.Update();
 
 	return log;
+}
+
+void Logger::Update()
+{
+	if(file_.is_open() && file_.tellg() > maxSize_)
+	{
+		file_.close();
+		const std::string bak = name_ + ".bak";
+		if(Exists(bak)) Unlink(bak); 
+		CopyFile(name_, name_ + ".bak");
+	}
+
+	if(!file_.is_open() && maxSize_ > 0 && !name_.empty())
+		Open(name_, maxSize_);
 }
 
 Logger& Logger::Log(unsigned int level)
@@ -60,9 +80,20 @@ Logger& Logger::Log(unsigned int level)
 	return *this;
 }
 
-bool Logger::Open(const char* fname)
+bool Logger::Open(const std::string& fname, unsigned int max)
 {
-	file_.open(fname, std::fstream::out);
+	name_ = fname;
+	maxSize_ = max;
+	file_.open(fname.c_str(), std::fstream::out);
 	return file_.good();
 }
 
+void Logger::Close()
+{
+	if(file_.is_open()) file_.close();
+}
+
+bool Logger::IsOpen() const 
+{
+	return file_.is_open();
+}

@@ -22,6 +22,7 @@
 #include "ioforward.hpp"
 #include <ctime>
 #include <boost/scoped_ptr.hpp>
+#include <boost/shared_ptr.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
 #include "logger.hpp"
@@ -40,6 +41,7 @@ namespace History { class Keeper; }
 class TrafLimit;
 class TrafManager;
 class Discovery;
+class UpdatesWatch;
 
 class SystemImpl
 {
@@ -67,6 +69,7 @@ public:
 	boost::scoped_ptr <TrafManager> pUploadTraf;
 	boost::scoped_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <History::Keeper> pHistory;
+	boost::shared_ptr <UpdatesWatch> pUpdates;
 
 	Logger logger;
 
@@ -99,6 +102,7 @@ namespace System
 	FileManager* GetFileMgr();
 	WebUIServer* GetWebUi();
 	History::Keeper* GetHistory();
+	UpdatesWatch* GetUpdatesWatch();
 
 	void Shutdown();
 	void UpdateSettings();

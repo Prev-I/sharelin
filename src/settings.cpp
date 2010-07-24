@@ -36,6 +36,7 @@ void Settings::Init(const std::string& home)
 	general.statisticsFile = 		"";
 	general.incomplete = 	home + "/incomplete";
 	general.complete = 	home + "/complete";
+	general.logSize = 	5;
 
 	net.queueSize =		10;
 	net.maxHubs = 		2;
@@ -67,7 +68,7 @@ void Settings::Save(const std::string& fname)
 	if(!f.good()) throw std::runtime_error("File open error");
 
 	f << Option::userName << " = " << general.userName << std::endl;
-	f << Option::statisticsFile << " = " << general.statisticsFile << std::endl;
+	f << Option::logSize << " = " << general.logSize << std::endl;
 	f << Option::maxHubs << " = " << net.maxHubs << std::endl;
 	f << Option::maxBwIn << " = " << net.maxBwIn / 1024 << std::endl;
 	f << Option::maxBwOut << " = " << net.maxBwOut / 1024 << std::endl;
@@ -136,7 +137,7 @@ void Settings::Set(const std::string& name, const std::string& value)
 		else net.directAble = AUTO;
 	}
 	else if(iequals(name, Option::uploadsPerHost)) net.uploadsPerHost = lexical_cast<uint>(value);
-	else if(iequals(name, Option::statisticsFile)) general.statisticsFile = value;
+	else if(iequals(name, Option::logSize)) general.logSize = lexical_cast<uint>(value);
 	else if(iequals(name, Option::complete)) 
 	{
 		general.complete.clear();

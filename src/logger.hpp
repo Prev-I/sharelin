@@ -22,6 +22,8 @@
 #include <fstream>
 #include <iostream>
 #include <ostream>
+#include <ctime>
+#include <string>
 
 class Logger
 {
@@ -29,17 +31,24 @@ public:
 	Logger(): level_(0), verb_(0) {}
 	Logger(unsigned int n): level_(0), verb_(n) {}
 
-	bool Open(const char*);
+	bool Open(const std::string&, unsigned int);
+	bool IsOpen() const;
+	void Close();
 	void VerboseLevel(unsigned int n) { verb_ = n; }
+	void MaxSize(unsigned int sz) { maxSize_ = sz; }
 	Logger& Log(unsigned int level = 0);
+	void Update();
 
 	template <typename T> friend Logger& operator<<(Logger&, const T&);
 	friend Logger& operator<<(Logger& log, std::ostream& (*fn)(std::ostream&));
 
 private:
+	unsigned int maxSize_;
 	unsigned int level_;
 	unsigned int verb_;
 	std::fstream file_;
+	std::time_t tsFile_;
+	std::string name_;
 };
 
 Logger& operator<<(Logger& log, std::ostream& (*f)(std::ostream&));

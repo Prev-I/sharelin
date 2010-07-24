@@ -50,6 +50,7 @@ namespace Ui
 		const Type resume = StaticName::Encoder<'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type link = StaticName::Encoder<'l', 'i', 'n', 'k'>::result;
 		const Type upl = StaticName::Encoder<'u', 'p', 'l'>::result;
+		const Type sfl = StaticName::Encoder<'s', 'f', 'l'>::result;
 		const Type settings = StaticName::Encoder<'s', 'e', 't', 't', 'i', 'n', 'g', 's'>::result;
 		const Type priority = StaticName::Encoder<'p', 'r', 'i', 'o', 'r', 'i', 't', 'y'>::result;
 		const Type incoming = StaticName::Encoder<'i', 'n', 'c', 'o', 'm', 'i', 'n', 'g'>::result;
@@ -61,6 +62,8 @@ namespace Ui
 		const Type rate = StaticName::Encoder<'r', 'a', 't', 'e'>::result;
 		const Type selected = StaticName::Encoder<'s', 'e', 'l', 'e', 'c', 't', 'e', 'd'>::result;
 		const Type page = StaticName::Encoder<'p', 'a', 'g', 'e'>::result;
+		const Type requests = StaticName::Encoder<'r', 'e', 'q', 'u', 'e', 's', 't', 's'>::result;
+		const Type hits = StaticName::Encoder<'h', 'i', 't', 's'>::result;
 
 	}
 }

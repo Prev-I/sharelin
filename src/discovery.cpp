@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2009  Sharelin Project
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -59,17 +59,17 @@ void Discovery::StartRound(const bs::error_code& err)
 {
 	if(status_ == CLOSED || err == ba::error::operation_aborted) return;
 
-	if(System::GetHubCache()->Size() > 10)
-	{
-		ScheduleRound();
-		return;
-	}
-
 	if(err)
 	{
 		System::LogBas() << "Error in Discovery timer: " << err.message() << std::endl;
 		System::LogBas() << "Discovery service will be disabled." << std::endl;
 		status_ = CLOSED;	
+		return;
+	}
+
+	if(System::GetHubCache()->Size() > 10)
+	{
+		ScheduleRound();
 		return;
 	}
 

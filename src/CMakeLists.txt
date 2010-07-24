@@ -14,6 +14,7 @@ set (SHARELIN_SRC
 		g2misc
 		g2handshake
 		hubcache
+		updateswatch
 		uicomparers
 		downloadrequest
 		logger

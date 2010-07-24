@@ -30,27 +30,28 @@ namespace Option
 	const char userName[] = "UserName";
 	const char maxHubs[] = "MaxHubs";
 	const char statisticsFile[] = 		"Statistics";
-	const char maxBwIn[] = 		"MaxBWin";
+	const char maxBwIn[] = 			"MaxBWin";
 	const char maxBwOut[] = 		"MaxBWout";
 	const char listenPort[] = 		"ListenPort";
 	const char listenIp[] = 		"ListenIP";
 	const char maxUploads[] = 		"MaxUploads";
 	const char maxDownloads[] = 		"MaxDownloads";
-	const char maxFiles[] = 			"MaxConcurrentFiles";
+	const char maxFiles[] = 		"MaxConcurrentFiles";
 	const char directAble[] = 		"DirectAble";
 	const char share[] = 			"Share";
 	const char telnetPort[] = 		"TelnetPort";
 	const char queueSize[] =	 	"QueueSize";
-	const char uploadsPerHost[] = 	"UploadsPerHost";
+	const char uploadsPerHost[] = 		"UploadsPerHost";
 	const char webuiPort[] = 		"WebUIPort";
 	const char webuiAllowIp[] = 		"WebUIAllowIP";
 	const char remotePort[] = 		"RemotePort";
 	const char remoteRanges[] = 		"RemoteRanges";
-	const char complete[] = 			"Complete";
+	const char complete[] = 		"Complete";
 	const char incomplete[] = 		"Incomplete";
 	const char hashRate[] = 		"HashRate";
 	const char webuiStyle[] = 		"WebUIStyle";
 	const char webuiPageLines[] = 		"wuiPageLines";
+	const char logSize[] = 			"logSize";
 }
 
 struct Settings
@@ -66,6 +67,7 @@ struct Settings
 		std::string incomplete;
 		std::string complete;
 		std::vector<IpSegment> uisegments;
+		uint logSize; //mb
 	} general;
 	
 	struct  

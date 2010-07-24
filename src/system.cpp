@@ -37,9 +37,12 @@
 #include "discovery.hpp"
 #include "history.hpp"
 #include "trafmanager.hpp"
+#include "updateswatch.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
+
+	const std::time_t HANDLE_LOG_PERIOD = 60;
 }
 
 SystemImpl::SystemImpl(ba::io_service& ioref):
@@ -57,7 +60,8 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pDownloadTraf(new TrafManager),
 	pUploadTraf(new TrafManager),
 	pDiscovery(new Discovery(io)),
-	pHistory(new History::Keeper)
+	pHistory(new History::Keeper),
+	pUpdates(new UpdatesWatch(io))
 {
 	pSystem = this;
 }
@@ -74,6 +78,7 @@ void SystemImpl::VerboseLevel(unsigned int n)
 void SystemImpl::UpdateSettings()
 {
 	pSettings->Save(confFile);
+	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
 }
 
 void SystemImpl::LoadSettings()
@@ -119,11 +124,12 @@ int SystemImpl::Run()
 
 	FileSystem::PrepareFolder(home);
 
-	logger.Open(logFile.c_str());
+	logger.Open(logFile, 1024 * 1024);
 
 	System::LogBas() << "Starting " << Ident::name << std::endl;
 
 	LoadSettings();
+	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
 
 	FileSystem::PrepareFolder(pSettings->general.complete);
 	FileSystem::PrepareFolder(pSettings->general.incomplete);
@@ -139,6 +145,7 @@ int SystemImpl::Run()
 	pWebUI->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
+	pUpdates->Start();
 	
 	System::LogBas() << "Running io" << std::endl;
 
@@ -186,6 +193,7 @@ void SystemImpl::Stop()
 
 	System::LogBas() << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
+	pUpdates->Shutdown();
 
 	System::LogBas() << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(home + "/hubs.dat"); }
@@ -213,6 +221,7 @@ namespace System
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
 	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
+	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 
 	Logger& Log() { return pSystem->logger; }
 	Logger& LogBas() { return pSystem->logger.Log(0); }

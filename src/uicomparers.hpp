@@ -22,6 +22,7 @@
 #include "ui/sortoption.hpp"
 #include "netfwd.hpp"
 #include <functional>
+#include "managedinfo.hpp"
 
 namespace Ui {
 namespace Comparers {
@@ -33,6 +34,12 @@ struct Download: public std::binary_function<DownloadPtr, DownloadPtr, bool>
 	SortOption opt_;
 };
 
+struct SharedFiles: public std::binary_function<share::ManagedInfo, share::ManagedInfo, bool>
+{
+	SharedFiles(SortOption opt): opt_(opt) {}
+	bool operator()(share::ManagedInfo, share::ManagedInfo) const;
+	SortOption opt_;
+};
 
 } //namespace Comparers
 } //namespace Ui
