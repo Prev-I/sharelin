@@ -15,7 +15,7 @@ add_definitions(-DDEFAULT_ROOT="${CMAKE_INSTALL_PREFIX}")
 
 add_subdirectory (src sharelin)
 
-install(FILES sharelin/sharelin DESTINATION bin)
+install(PROGRAMS sharelin/sharelin DESTINATION bin)
 install(DIRECTORY webui DESTINATION share/sharelin FILES_MATCHING 
 		PATTERN "*.tpl"
 		PATTERN "*.png"
