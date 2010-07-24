@@ -20,7 +20,7 @@
 	Run following commands to build sharelin:
 
 	1) tar gzvf sharelin-0.2.0-src.tar.gz
-	2) cd sharelin-0.2.0-src
+	2) cd sharelin-0.2.0
 	3) cmake . (don't forget the dot =) )
 	4) make (or gmake on FreeBSD and some other OS)
 
