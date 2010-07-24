@@ -139,17 +139,17 @@ void Settings::Set(const std::string& name, const std::string& value)
 	else if(iequals(name, Option::logSize)) general.logSize = lexical_cast<uint>(value);
 	else if(iequals(name, Option::complete)) 
 	{
-		general.complete.clear();
-		if(value[0] != '/' && value[0] != '~')
-			general.complete = System::Home() + "/"; 
-		general.complete += value;
+		general.complete = value;
+		if(general.complete.empty()) general.complete = System::Home() + "/complete";
+		if(general.complete[0] == '~')
+			general.complete.replace(0, 1, Env::HomeFolder());
 	}
 	else if(iequals(name, Option::incomplete)) 
 	{
-		general.incomplete.clear();
-		if(value[0] != '/' && value[0] != '~')
-			general.incomplete = System::Home() + "/"; 
-		general.incomplete += value;
+		general.incomplete = value;
+		if(general.incomplete.empty()) general.incomplete = System::Home() + "/incomplete";
+		if(general.incomplete[0] == '~')
+			general.incomplete.replace(0, 1, Env::HomeFolder());
 	}
 	else if(iequals(name, Option::telnetPort)) telnet.port = lexical_cast<uint>(value);
 	else if(iequals(name, Option::webuiPort)) webui.port = lexical_cast<uint>(value);
