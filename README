@@ -13,6 +13,8 @@
 	Sharelin home: http://sharelin.sf.net
 
 3. BUILDING
+
+3.1 Building
 	For 0.1.x:
 	untar archive
 	run make (use "gmake" if you have one)
@@ -27,10 +29,20 @@
 	cmake .
 	make (or gmake on FreeBSD and some other OS)
 
-	Build binary file will be in ./sharelin/ folder. Then you should 
-	either run "make install" or manually copy webui folder to ~/.sharelin .
-	If you run "make install" binary file will be copied in your system 
-	default bin folder and webui will be copyied to default share/sharelin/ folder.
+	Build binary file will be in ./sharelin/ folder. 
+
+3.2 Installing	
+	You could run sharelin without installation by running sharelin/sharelin
+	(after you build it). But be sure to copy webui folder to ~/.sharelin/ .
+
+	To install sharelin, run "make install" with root privilages. It will copy 
+	binary file will into your system default bin folder and webui into default 
+	share (to share/sharelin/) folder.
+
+3.3 Uninstalling
+	When you run "make install" the file install_manifest.txt will be created.
+	It contains all the file paths that are installed.
+	Run "make uninstall" to delete the installed files.
 
 4. USAGE
 
