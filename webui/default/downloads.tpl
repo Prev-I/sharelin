@@ -164,7 +164,7 @@
 	<tr bgcolor = $color>
 		<td valign = middle> <img src="/img/ext-$recently_type.png"></td>
 		<td align = left valign = middle>
-			<a href = "/incoming/$recently_name">$recently_name</a>
+			<a href = "/fetch/$recently_name">$recently_name</a>
 			<br>
 			&nbsp;&nbsp;&nbsp;
 			<b>$recently_size</b>

@@ -54,6 +54,15 @@
 	</tr>
 	<tr>
 		<td>
+			Log file size
+		</td>
+		<td>
+<INPUT type="text" value = "$logsize" class="texta" name="logsize" size="15" maxlen="50">
+<i>in Mb, 0 to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
 			WebUI style
 		</td>
 		<td>
