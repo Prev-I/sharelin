@@ -73,7 +73,6 @@ void Settings::Save(const std::string& fname)
 	f << Option::maxBwIn << " = " << net.maxBwIn / 1024 << std::endl;
 	f << Option::maxBwOut << " = " << net.maxBwOut / 1024 << std::endl;
 	f << Option::listenPort << " = " << net.listenPort << std::endl;
-	f << Option::listenIp << " = " << net.listenIp.ToString() << std::endl;
 	f << Option::maxUploads << " = " << net.maxUploads << std::endl;
 	f << Option::maxDownloads << " = " << net.maxDownloads << std::endl;
 	f << Option::maxFiles << " = " << net.maxFiles << std::endl;
