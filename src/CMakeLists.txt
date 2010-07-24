@@ -51,7 +51,6 @@ set (SHARELIN_SRC
 		g2node
 		main
 		gatekeeper
-		fileuploader
 		transceiver
 		webuiserver
 		webuiclient

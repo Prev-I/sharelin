@@ -79,6 +79,8 @@ void SystemImpl::UpdateSettings()
 {
 	pSettings->Save(confFile);
 	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
+	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
 }
 
 void SystemImpl::LoadSettings()

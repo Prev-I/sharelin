@@ -220,7 +220,6 @@ void Manager::Rename(const std::string& from, const std::string& to)
 	p->path = to;
 	cache_.Update(p);
 	UpdateQHT(p);
-	std::cout << "MOVED " << from << " to " << p->path << std::endl;
 	p = cache_.Get<tags::path>(to);
 }
 

@@ -198,7 +198,7 @@ void WebUIClient::HandleRequest()
 	{
 		if(method_ == GET && starts_with(object_, "/img"))
 		{
-			object_.insert(0, System::Home() + "/webui/default");
+			object_.insert(0, System::GetWebUi()->GetStyleRoot());
 			ServeFile();
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
