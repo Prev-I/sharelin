@@ -5,6 +5,7 @@
 	cmake >= 2.6
 
 1.1 Ubuntu packets (for Ubuntu users)
+	g++
 	libboost-dev 
 	zlib1g-dev (its zlib_ONE_g, not zlib_L_g).
 	cmake
@@ -15,25 +16,19 @@
 3. BUILDING
 
 3.1 Building
-	For 0.1.x:
-	untar archive
-	run make (use "gmake" if you have one)
-	run ./sharelin
-
-	For 0.2.x:
-	Suppose we have sharelin-0.2.0-src.tar.gz . 
+	Suppose we have sharelin-0.2.0-src.tar.gz  
 	Run following commands to build sharelin:
 
-	tar gzvf sharelin-0.2.0-src.tar.gz
-	cd sharelin-0.2.0-src
-	cmake .
-	make (or gmake on FreeBSD and some other OS)
+	1) tar gzvf sharelin-0.2.0-src.tar.gz
+	2) cd sharelin-0.2.0-src
+	3) cmake . (don't forget the dot =) )
+	4) make (or gmake on FreeBSD and some other OS)
 
-	Build binary file will be in ./sharelin/ folder. 
+	Built binary file will be in ./sharelin/ folder. 
 
 3.2 Installing	
 	You could run sharelin without installation by running sharelin/sharelin
-	(after you build it). But be sure to copy webui folder to ~/.sharelin/ .
+	(after you build it). But be sure to copy webui folder to ~/.sharelin/ 
 
 	To install sharelin, run "make install" with root privilages. It will copy 
 	binary file will into your system default bin folder and webui into default 
