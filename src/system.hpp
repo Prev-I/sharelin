@@ -42,6 +42,7 @@ class TrafLimit;
 class TrafManager;
 class Discovery;
 class UpdatesWatch;
+class Security;
 
 class SystemImpl
 {
@@ -67,8 +68,9 @@ public:
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
 	boost::scoped_ptr <TrafManager> pUploadTraf;
-	boost::scoped_ptr <Discovery> pDiscovery;
+	boost::shared_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <History::Keeper> pHistory;
+	boost::scoped_ptr <Security> pSecurity;
 	boost::shared_ptr <UpdatesWatch> pUpdates;
 
 	Logger logger;
@@ -103,6 +105,7 @@ namespace System
 	WebUIServer* GetWebUi();
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
+	Security* GetSecurity();
 
 	void Shutdown();
 	void UpdateSettings();

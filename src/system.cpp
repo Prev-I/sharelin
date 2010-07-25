@@ -16,6 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <string>
+#include <stdexcept>
+
+#include <boost/bind.hpp>
+
 #include "system.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
@@ -24,20 +29,18 @@
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
-#include <string>
 #include "identity.hpp"
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"
-#include <boost/bind.hpp>
 #include "hubcache.hpp"
 #include "asynctaskserver.hpp"
 #include "uploadmanager.hpp"
-#include <stdexcept>
 #include "discovery.hpp"
 #include "history.hpp"
 #include "trafmanager.hpp"
 #include "updateswatch.hpp"
+#include "security.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -61,6 +64,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pUploadTraf(new TrafManager),
 	pDiscovery(new Discovery(io)),
 	pHistory(new History::Keeper),
+	pSecurity(new Security),
 	pUpdates(new UpdatesWatch(io))
 {
 	pSystem = this;
@@ -140,6 +144,7 @@ int SystemImpl::Run()
 	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
 
+	pSecurity->Start();
 	LoadHubs();
 	pShareManager->Start();
 	pNet->Start();
@@ -195,7 +200,9 @@ void SystemImpl::Stop()
 
 	System::LogBas() << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
+
 	pUpdates->Shutdown();
+	pDiscovery->Shutdown();
 
 	System::LogBas() << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(home + "/hubs.dat"); }
@@ -224,6 +231,7 @@ namespace System
 	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
+	Security* GetSecurity() { return pSystem->pSecurity.get(); }
 
 	Logger& Log() { return pSystem->logger; }
 	Logger& LogBas() { return pSystem->logger.Log(0); }

@@ -77,8 +77,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 	{
 		packetBuf_.clear();
 		dispatchQueue_.pop();
-		if(!dispatchQueue_.empty())
-			SendPackets();
+		if(!dispatchQueue_.empty()) SendPackets();
 	}
 	else if(err != ba::error::operation_aborted) 
 	{

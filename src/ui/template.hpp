@@ -27,6 +27,8 @@
 #include <stdexcept>
 #include <ostream>
 #include <cassert>
+
+#include "types.hpp"
 	
 namespace Ui {
 

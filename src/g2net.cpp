@@ -151,6 +151,7 @@ void G2Net::Detach(HandshakePtr p)
 {
 	Ip::Address addr = p->GetEndpoint().address;
 	System::LogAdv() << "Terminating handshake " << addr << std::endl;
+	if(!p->Alive()) System::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
 }
 

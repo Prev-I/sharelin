@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <wieldar@gmail.com>
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -134,7 +134,7 @@ static void Encode(InputIterator begin, InputIterator end, OutputIterator out, E
     		const char* base32Table = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567=";
 		for(int i = 0; i < 8; ++i)
 		{
-			if(etype == compact && v[i] < 32 || etype == standart) 
+			if((etype == compact && v[i] < 32) || (etype == standart)) 
 				*out++ = base32Table[v[i]];
 			else break;
 		}

@@ -53,6 +53,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 			u.sent = p->Sent();
 			u.addr = p->Address();
 			u.nick = p->Nick();
+			u.client = p->ClientName();
 			if(!u.path.empty() && u.sent)
 				System::GetHistory()->Add(u);
 			uploaders_.erase( uploaders_.begin() + i );

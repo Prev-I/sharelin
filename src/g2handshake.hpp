@@ -34,6 +34,7 @@ public:
 	Ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
+	bool Alive() const { return alive_; }
 
 private:
 	void OnConnected(const bs::error_code& err);
@@ -51,6 +52,7 @@ private:
 	bool closed_;
 	Ip::Endpoint endpoint_;
 	Ip::Address selfAddress_;
+	bool alive_;
 };
 
 #endif //G2HANDSHAKE_HPP

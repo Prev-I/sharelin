@@ -37,6 +37,7 @@ struct Upload
 {
 	std::string nick;
 	std::string path;
+	std::string client;
 	file_offset_t sent;
 	Ip::Endpoint addr;
 };

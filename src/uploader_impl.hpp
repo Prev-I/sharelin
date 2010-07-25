@@ -46,20 +46,18 @@ public:
 	uint AvrRate() const;
 	StatusType Status() const { return status_; }
 	void Start();
+	std::string ClientName() const { return client_; }
 
 private:
 	enum MethodType { GET, HEAD };
 
-	class BadRequest: public std::runtime_error
+	class Unhandled: public std::runtime_error
 	{
 	public:
-		BadRequest(const std::string& msg ): std::runtime_error( msg ) { }
-	}; 
-
-	class PollingTooOften: public std::runtime_error
-	{
-	public:
-		PollingTooOften(): std::runtime_error("Polling too often") { }
+		Unhandled(int status, const std::string& msg): std::runtime_error(msg), status_(status) { }
+		int Status() const { return status_; }
+	private:
+		int status_;
 	}; 
 
 	void DetachMe();
@@ -94,6 +92,7 @@ private:
 	uint queueSize_;
 	std::time_t queued_;
 	std::string path_;
+	std::string client_;
 };
 
 #endif //UPLOADER_IMP_HPP

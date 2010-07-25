@@ -54,7 +54,8 @@ G2Handshake::G2Handshake():
 	timer_(System::GetIo()),
 	buffer_(64 * 1024),
 	connecting_(false),
-	closed_(false)
+	closed_(false),
+	alive_(false)
 {
 }
 
@@ -136,7 +137,7 @@ void G2Handshake::OnGreetingResponse(const bs::error_code& err)
 	try { HandleReply(); }
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Connect to hub " << endpoint_ << " refused => " << e.what() << std::endl;
+		System::LogBas() << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -151,6 +152,9 @@ void G2Handshake::HandleReply()
 
 	if(!(r >> line >> code))
 		throw std::runtime_error("First line parsing error");
+	if(!iequals(line, "GNUTELLA/0.6"))
+		throw std::runtime_error("Not G2 host");
+	alive_ = true;
 	std::getline(r, message);
 
 	while(std::getline(r, line) && line != "\r")

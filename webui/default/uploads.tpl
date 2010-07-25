@@ -12,14 +12,19 @@
 		<td align = right><b>Sent</b></td>
 	</tr>
 	
-	#foreach a_type a_name a_nick a_address a_rate a_size
+	#foreach a_type a_name a_nick a_address a_rate a_size a_client
 		#include fancydark.tpl
 		<tr bgcolor = "$color">
 			<td><img src="img/ext-$a_type.png"></td>
 			<td align = left>
 				$a_name<br>
 				&nbsp;&nbsp;&nbsp;
-				<b>$a_nick</b> ($a_address)
+				<b>$a_nick</b> (
+#if $a_client
+						$a_client,
+#endif
+						$a_address
+						)
 			</td>
 			<td width = 10></td>
 	
@@ -34,14 +39,19 @@
 	<h3 align = center>Queued</h3>
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 
-	#foreach q_type q_name q_nick q_address
+	#foreach q_type q_name q_nick q_address q_client
 		#include fancydark.tpl
 		<tr bgcolor = "$color">
 			<td><img src="img/ext-$q_type.png"></td>
 			<td align = left>
 				$q_name<br>
 				&nbsp;&nbsp;&nbsp;
-				<b>$q_nick</b>($q_address)
+				<b>$q_nick</b>(
+#if $q_client
+						$q_client,
+#endif
+						$q_address
+						)
 			</td>
 		</tr>
 	#next
@@ -61,14 +71,18 @@
 		<td align = right><b>Uploaded</b></td>
 	</tr>
 
-	#foreach h_type h_name h_nick h_address h_size
+	#foreach h_type h_name h_nick h_address h_size h_client
 		#include fancydark.tpl
 		<tr bgcolor = "$color">
 			<td><img src="img/ext-$h_type.png"></td>
 			<td align = left>
 				$h_name<br>
 				&nbsp;&nbsp;&nbsp;
-				<b>$h_nick</b> ($h_address)
+				<b>$h_nick</b> (
+#if $h_client
+						$h_client,
+#endif
+						$h_address)
 			</td>
 			<td width = 10></td>
 

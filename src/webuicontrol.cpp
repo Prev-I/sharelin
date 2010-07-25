@@ -744,6 +744,7 @@ void WebuiControl::CntShowAllUploads()
 			Put("a_address", p->Address().address.ToString());
 			Put("a_nick", url::Decode(p->Nick()));
 			Put("a_type", Ui::FileType(inf.Name()));
+			Put("a_client", Ui::AdaptString(p->ClientName()));
 		}
 		else
 		{
@@ -751,6 +752,7 @@ void WebuiControl::CntShowAllUploads()
 			Put("q_address", p->Address().address.ToString());
 			Put("q_nick", url::Decode(p->Nick()));
 			Put("q_type", Ui::FileType(inf.Name()));
+			Put("q_client", Ui::AdaptString(p->ClientName()));
 		}
 	}
 
@@ -766,6 +768,7 @@ void WebuiControl::CntShowAllUploads()
 		Put("h_address", u.addr.address.ToString());
 		Put("h_nick", url::Decode(u.nick));
 		Put("h_type", Ui::FileType(u.path));
+		Put("h_client", Ui::AdaptString(u.client));
 	}
 
 	Put("total_history", n);

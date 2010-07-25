@@ -63,7 +63,6 @@ Ip::Endpoint WebUIClient::GetEndpoint()
 
 void WebUIClient::Start()
 {
-	System::LogBas() << "Starting webui client for " << GetEndpoint() << std::endl;
 	ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
 }
 

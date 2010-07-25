@@ -18,6 +18,7 @@
 
 #include "contenttype.hpp"
 #include <algorithm>
+#include <cstring>
 
 namespace ContentType {
 

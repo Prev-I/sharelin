@@ -16,23 +16,34 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <stdexcept>
+
+#include <boost/bind.hpp>
+#include <boost/algorithm/string.hpp>
+
 #include "uploader_impl.hpp"
 #include "system.hpp"
 #include "uploadmanager.hpp"
-#include <boost/bind.hpp>
-#include <stdexcept>
-#include <boost/algorithm/string.hpp>
 #include "sharemanager.hpp"
 #include "filemanager.hpp"
 #include "identity.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "trafmanager.hpp"
+#include "security.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
+
+namespace {
+
+const uint BULK_SIZE = 4096;
+const uint MIN_AVERAGE = 10;
+const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
+
+}
 
 UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
@@ -101,11 +112,11 @@ void UploaderImp::TranslateRequest()
 
 	if( line == "GET" ) method_ = GET;
 	else if( line == "HEAD" ) method_ = HEAD;
-	else throw BadRequest( "Unknown method" );
+	else throw Unhandled(400, "Unknown method" );
 
 	s >> line; //object
 	if( !starts_with( line, "/uri-res/N2R?" ) ) 
-		throw BadRequest( "Requested uri type is not supported" );
+		throw Unhandled(400, "Requested uri type is not supported");
 
 	std::string last = urn_;
 	urn_ = line.substr(line.find('?') + 1);
@@ -126,13 +137,19 @@ void UploaderImp::TranslateRequest()
 			keepAlive_ = iequals( value, "keep-alive" );
 		else if( istarts_with( line, "X-Nick:" ) ) 
 			nick_ = value;
+		else if(istarts_with(line, "User-Agent:") && client_ != value)
+		{
+			client_ = value;
+			if(System::GetSecurity()->AgentRestricted(client_))
+				throw Unhandled(403, "Client software is restricted");
+		}
 		else if( istarts_with( line, "Range:" ) )
 		{
 			file_offset_t first = 0;
 			file_offset_t last = 0;
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
-			if( result == 0 ) throw BadRequest( "Can't parse range" );
+			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
 			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - 1);
 			if( result == 2 ) range_.SetBoundary( first, last );
 		}
@@ -141,7 +158,7 @@ void UploaderImp::TranslateRequest()
 	if( range_.Empty() ) throw std::range_error( "Range is empty" );
 //	std::cout << range_.Last() << " " << fileInfo_.Size() << std::endl;
 	if( range_.Last() >= fileInfo_.Size() ) 
-		throw std::range_error( "Range is too large" );
+		throw Unhandled(416, "Range is too large" );
 }
 
 void UploaderImp::HandleRequest()
@@ -156,32 +173,17 @@ void UploaderImp::HandleRequest()
 		try
 		{ 
 			if(status_ == QUEUED && System::Now() - timestamp_ < std::time_t(System::GetSettings()->net.pollMin))
-				throw PollingTooOften();
+				throw Unhandled(503, "Polling too often");
 
 			TranslateRequest(); 
 			if( fileInfo_.Partial() ) 
-				throw BadRequest( "Partial uploads not implemented" );
+				throw Unhandled(500, "Partial uploads not implemented");
 			file_ = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
 			path_ = fileInfo_.Path();
 		}
-		catch( BadRequest& e )
+		catch(Unhandled& e)
 		{
-			r << "HTTP/1.1 400 Bad request\r\n\r\n";
-			throw;
-		}
-		catch( PollingTooOften& e )
-		{
-			r << "HTTP/1.1 503 Polling too often\r\n\r\n";
-			throw;
-		}
-		catch( share::NotFound& e )
-		{
-			r << "HTTP/1.1 404 Not found\r\n\r\n";
-			throw;
-		}
-		catch( std::range_error& e )
-		{
-			r << "HTTP/1.1 416 Bad range\r\n\r\n";
+			r << "HTTP/1.1 " << e.Status() << " " << e.what() << "\r\n\r\n";
 			throw;
 		}
 		catch( std::exception& e )
@@ -194,7 +196,7 @@ void UploaderImp::HandleRequest()
 	{
 		System::LogBas() << "Request error in uploader " << endpoint_ << " " << e.what() << std::endl;
 		status_ = CLOSING;
-		ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
+		ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 		return;
 	}
 
@@ -232,7 +234,7 @@ void UploaderImp::HandleRequest()
 		transferStarted_ = System::Now();
 	}
 
-	ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, this, ba::placeholders::error ) );
+	ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 }
 
 void UploaderImp::OnResponseSent( const bs::error_code& err )
@@ -265,7 +267,7 @@ void UploaderImp::Transfer()
 {
 	timestamp_ = System::Now();
 
-	const file_offset_t want = std::min( range_.Length() - offset_, file_offset_t( 1024 ) ); 
+	const file_offset_t want = std::min(range_.Length() - offset_, file_offset_t(BULK_SIZE)); 
 	const uint reserved = System::GetTraffOut()->Use(endpoint_, want);
 
 	if(reserved)
@@ -282,7 +284,7 @@ void UploaderImp::Transfer()
 		offset_ += buffer_.size();
 		totalSent_ += buffer_.size();
 
-		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &UploaderImp::OnTransfer, this, ba::placeholders::error ) );
+		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &UploaderImp::OnTransfer, shared_from_this(), ba::placeholders::error ) );
 	}
 	else bwlimit_ = true;
 }
@@ -294,6 +296,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	if( !err )
 	{
 		timestamp_ = System::Now();
+		assert(offset_ <= range_.Length());
 		if( offset_ == range_.Length() ) 
 		{
 			status_ = IDLE;
@@ -301,6 +304,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 				<< " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
 			if(!keepAlive_) 
 			{
+				System::LogBas() << "Closing connection to uploader " << endpoint_ << " => Keep Alive not set" << std::endl;
 				DetachMe();
 				return;
 			}
@@ -340,11 +344,14 @@ void UploaderImp::OnTimer( std::time_t now )
 {
 	try
 	{
-		const std::time_t timeout = (status_ == QUEUED ? System::GetSettings()->net.pollMax : 10);
+		const std::time_t timeout = (status_ == QUEUED ? System::GetSettings()->net.pollMax : TRANSFER_TIMEOUT);
 
 		if( now - timestamp_ > timeout )
 		{
-			System::LogBas() << "Uploader " << endpoint_ << " stalled (" << timeout << "). Disconnecting" << std::endl;
+			System::LogBas() 
+				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
+				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". "
+				<< "Range: " << range_.First() << "-" << range_.Last() << ". " << std::endl;;
 			Close();
 			DetachMe();
 			return;
@@ -354,6 +361,7 @@ void UploaderImp::OnTimer( std::time_t now )
 	}
 	catch(std::exception& err)
 	{
+		System::LogBas() << "Exception in uploader " << endpoint_ << " => " << err.what() << std::endl;
 		Close();
 		DetachMe();
 	}

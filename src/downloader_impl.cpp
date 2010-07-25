@@ -426,6 +426,8 @@ void DownloaderImpl::HandleResponse()
 
 void DownloaderImpl::UpdateQueue(const std::string& info)
 {
+	int pollMin = 0;
+	int pollMax = 0;
 	queue_.timestamp = System::Now();
 	std::vector< std::string > v;
 	boost::split(v, info, boost::is_any_of(","));
@@ -434,8 +436,10 @@ void DownloaderImpl::UpdateQueue(const std::string& info)
 		if(v[i].empty()) continue;
 		std::sscanf(v[i].c_str(), "position=%d", &queue_.pos);
 		std::sscanf(v[i].c_str(), "length=%d", &queue_.total);
-		std::sscanf(v[i].c_str(), "pollMin=%d", &queue_.pollMin);
-		std::sscanf(v[i].c_str(), "pollMax=%d", &queue_.pollMax);
+		std::sscanf(v[i].c_str(), "pollMin=%d", &pollMin);
+		std::sscanf(v[i].c_str(), "pollMax=%d", &pollMax);
+		queue_.pollMin = pollMin;
+		queue_.pollMax = pollMax;
 	}
 }
 

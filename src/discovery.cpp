@@ -34,12 +34,21 @@ using boost::posix_time::seconds;
 Discovery::Discovery(ba::io_service& io):
 	socket_(io), 
 	resolver_(io), 
-	active_(true), 
 	response_(RESPONSE_MAX_SIZE),
 	timer_(io),
 	status_(IDLE),
 	buffer_(RESPONSE_MAX_SIZE)
 {
+}
+
+void Discovery::Shutdown()
+{
+	if(status_ != CLOSED)
+	{
+		timer_.cancel();
+		socket_.close();
+		status_ = CLOSED;
+	}
 }
 
 void Discovery::Start()
@@ -52,7 +61,7 @@ void Discovery::ScheduleRound()
 {
 	status_ = IDLE;
 	timer_.expires_from_now(seconds(1));
-	timer_.async_wait(boost::bind(&Discovery::StartRound, this, _1));
+	timer_.async_wait(boost::bind(&Discovery::StartRound, shared_from_this(), _1));
 }
 
 void Discovery::StartRound(const bs::error_code& err)
@@ -123,9 +132,9 @@ void Discovery::Connect()
 
 		System::LogBas() << "Discovery started for: " << locator.host << std::endl;
 		ba::ip::tcp::resolver::query query(locator.host, boost::lexical_cast<std::string>(locator.port));
-		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, this, ba::placeholders::error, ba::placeholders::iterator));
-		timer_.expires_from_now(seconds(10));
-		timer_.async_wait(boost::bind(&Discovery::Timeout, this, _1));
+		resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, shared_from_this(), ba::placeholders::error, ba::placeholders::iterator));
+		timer_.expires_from_now(seconds(15));
+		timer_.async_wait(boost::bind(&Discovery::Timeout, shared_from_this(), _1));
 		status_ = RESOLVE;
 	}
 	else throw std::runtime_error("Can't build locator");
@@ -182,9 +191,9 @@ void Discovery::OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::ite
 	{
 		ba::ip::tcp::endpoint endpoint = *iEndpoint;
 		System::LogBas() << "Resolved GWebCache ( " << address_ << " ) endpoint: " << endpoint << std::endl;
-		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, this, ba::placeholders::error, ++iEndpoint));
+		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
 		timer_.expires_from_now(seconds(10));
-		timer_.async_wait(boost::bind(&Discovery::Timeout, this, _1));
+		timer_.async_wait(boost::bind(&Discovery::Timeout, shared_from_this(), _1));
 		status_ = CONNECT;
 	}
 }
@@ -200,7 +209,7 @@ void Discovery::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::it
 		if(iEndpoint != ba::ip::tcp::resolver::iterator())
 		{
 			ba::ip::tcp::endpoint endpoint = *iEndpoint;
-			socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, this, ba::placeholders::error, ++iEndpoint));
+			socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
 		}
 		else
 		{
@@ -211,7 +220,7 @@ void Discovery::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::it
 	}
 	else
 	{
-		ba::async_write(socket_, request_, boost::bind(&Discovery::OnWrite, this, ba::placeholders::error));
+		ba::async_write(socket_, request_, boost::bind(&Discovery::OnWrite, shared_from_this(), ba::placeholders::error));
 		status_ = SESSION;
 	}
 }
@@ -233,7 +242,7 @@ void Discovery::OnWrite(const bs::error_code& err)
 		SessionFailed();
 	}
 	else
-		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, this, _1, _2)); 
+		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, shared_from_this(), _1, _2)); 
 }
 
 void Discovery::OnData(const bs::error_code& err, std::size_t length)
@@ -250,7 +259,7 @@ void Discovery::OnData(const bs::error_code& err, std::size_t length)
 			return;
 		}
 
-		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, this, _1, _2)); 
+		socket_.async_read_some(ba::buffer(buffer_), boost::bind(&Discovery::OnData, shared_from_this(), _1, _2)); 
 	}
 	else if(err == ba::error::eof)
 	{
