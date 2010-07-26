@@ -786,8 +786,8 @@ void WebuiControl::CntShowDownload()
 	Put("path", inf.path);
 	Put("size", inf.size);
 	Put("hrsize", Ui::HumanReadable(inf.size));
-	Put("progress", "n/a");
-	Put("downloaders", "n/a");
+	Put("progress", Ui::Progress(pdl->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), pdl->GetFileMap()->CountBytes()));
+	Put("downloaders", pdl->CountSources());
 	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
 	Put("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.ToString());
 	Put("ttr", inf.ttr.Empty() ? "n/a" : inf.ttr.ToString());
