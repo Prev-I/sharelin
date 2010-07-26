@@ -168,9 +168,11 @@ void Settings::Set(const std::string& name, const std::string& value)
 		share.folders.clear();
 		std::vector<std::string> folders;
 		split(folders, value, is_any_of(";"));
-		foreach(std::string& f, folders)
+		foreach(std::string f, folders)
 		{
 			trim(f);
+			if(f.empty()) continue;
+			if(f[0] == '~') f.replace(0, 1, Env::HomeFolder());
 			trim_right_if(f, is_any_of("/"));
 			if(!f.empty()) share.folders.push_back(f);
 		}

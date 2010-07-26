@@ -1,5 +1,6 @@
 <html>
 	<head>
+	<link rel="icon" type="image/png" href="/img/fav.png" />
 		<title>Sharelin</title>
 		<style type="text/css">
 #body {overflow-y:scroll;} 
