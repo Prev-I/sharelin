@@ -16,7 +16,6 @@ else
 
 fi
 
-rm $DISTNAME
 svn export . $DISTNAME
 tar -czf $DISTNAME-src.tar.gz $DISTNAME
 svn delete --force $DISTNAME
