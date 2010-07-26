@@ -80,7 +80,7 @@ void HubCache::Touch(Ip::Endpoint endpoint, std::time_t ts)
 {
 	if(endpoint.Empty()) throw std::runtime_error("Hub endpoint is empty");
 
-	if(ts == 0) ts = std::time(0);
+	if(ts == 0 || ts > std::time(0)) ts = std::time(0);
 
 	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(endpoint.address);
 	if(i == cache_.get<tagAddress>().end())

@@ -42,40 +42,35 @@ private:
 	};
 	enum {RESPONSE_MAX_SIZE = 512 * 1024};
 	enum {REST_TIME = 60};
-	enum StatusType {IDLE, CONNECT, RESOLVE, SESSION, CLOSED};
 	typedef std::map<std::string, WebCache> Caches;
 
 	void Load();
 	void Save();
 	void LoadDefaults();
 	void Stop();
-	void ScheduleRound();
+	void ScheduleRun();
 	void OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
 	void OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
-	void OnWrite(const bs::error_code& err);
-	void OnHeader(const bs::error_code& err);
+	void OnMessageSent(const bs::error_code& err);
+	void OnResponse(const bs::error_code& err, std::size_t);
 	void OnFile(const bs::error_code& err);
 	void OnFileReceived();
 	void AddCache(const std::string& address);
 	void AddCache(const WebCache& gwc);
-	void StartRound(const bs::error_code&);
-	void Connect();
+	void Run(const bs::error_code&);
 	void Timeout(const bs::error_code& err);
 	void SessionFailed();
 	void OnData(const bs::error_code&, std::size_t);
 	void HandleMessage();
+	bool SelectGwc();
 
 	ba::ip::tcp::socket socket_;
 	ba::ip::tcp::resolver resolver_;
 	Caches caches_;
 	std::string address_;
-	ba::streambuf request_;
-	ba::streambuf response_;
+	ba::streambuf message_;
 	ba::deadline_timer timer_;
-	StatusType status_;
-	std::string message_;
-	std::vector<char> buffer_;
-
+	bool closed_;
 };
 
 #endif //DISCOVERY_HPP
