@@ -25,7 +25,8 @@ using boost::icontains;
 
 void Security::Start()
 {
-	restrictedAgents_.push_back("LimeWire");
+	restrictedAgents_.push_back("Foxy");
+	restrictedAgents_.push_back("Wru");
 }
 
 bool Security::AgentRestricted(const std::string& agent) const
