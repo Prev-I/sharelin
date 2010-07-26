@@ -23,10 +23,25 @@
 #include "debug.hpp"
 #include "system.hpp"
 
-sigset_t signalset;
- 
-void* SignalHandler(void* p);
-void InitSignalHandler(SystemImpl* pSys);
+void OnShutdown(int n)
+{
+	std::cout << "SHUTDOWN" << std::endl;
+	System::Shutdown();
+}
+
+void InitSignalHandler()
+{
+	struct sigaction sa;
+
+	sigset_t sigset;
+	sigemptyset(&sigset);
+	sigaddset(&sigset, SIGHUP);
+	sigprocmask(SIG_BLOCK, &sigset, 0);
+	sa.sa_handler = OnShutdown;
+
+	sigaction(SIGINT, &sa, 0);
+	sigaction(SIGTERM, &sa, 0);
+}
 
 void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, SystemImpl* pSys)
 {
@@ -38,39 +53,8 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 	}
 }
 
-/*
-void Test()
-{
-	g2::Packet lni;
-	g2::Writer w(lni);
-
-	w.Begin(g2::LNI);
-
-	w.Begin(g2::NA);
-	w.Pod(5);
-	w.Pod(6);
-	w.Close(g2::NA);
-
-	w.Begin(g2::GU);
-	w.Pod(7);
-	w.Close(g2::GU);
-	w.Begin(g2::V);
-	w.Pod(8);
-	w.Close(g2::V);
-	w.Close(g2::LNI);
-
-
-	Debug::PrintHex(lni.Bytes(), lni.Bytes() + lni.Size());
-	std::cout << std::endl;
-	g2::Print(lni);
-}
-*/
-
-
 int main(int argc, char *argv[])
 {
-//	Test();
-//	return 0;
 	int verbLevel = 0;
 
 	std::srand(time(0));
@@ -105,61 +89,11 @@ int main(int argc, char *argv[])
 
 	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
 	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &sys));
-	InitSignalHandler(&sys);
+	InitSignalHandler();
 
 	sys.Run();
 
 	return 0;
 }
-
-void* SignalHandler(void* p)
-{
-	SystemImpl* pSys = static_cast<SystemImpl*>(p);
-	sigset_t set;
-	sigemptyset(&set);
-	sigaddset(&set, SIGPIPE);
-	sigaddset(&set, SIGINT);
-	
-	pthread_sigmask(SIG_UNBLOCK, &set, NULL);
-	
-	for (;;) 
-	{
-		int sig;
-		if(sigwait(&set, &sig)) 
-			std::cout << "Error in sigwait()" << std::endl;
-		
-		if(sig == SIGINT) {
-			std::cout << "Got SIGINT. Shutting down" << std::endl;
-			pSys->Shutdown();
-			break;
-		}
-	}
-	
-	return 0;
-}
-	  
-void InitSignalHandler(SystemImpl* pSys)
-{
-	sigemptyset(&signalset);
-	sigaddset(&signalset, SIGPIPE);
-	sigaddset(&signalset, SIGINT);
-	
-	int n;
-	n = pthread_sigmask(SIG_BLOCK, &signalset, NULL);
-	if(n) 
-	{
-		std::cout << "Error in pthread_sigmask()" << std::endl;
-		exit(n);
-	}
-	
-	pthread_t thread;
-	n = pthread_create(&thread, NULL, &SignalHandler, pSys);
-	if(n) 
-	{
-		std::cout << "Can't create signal handling thread" << std::endl;
-		exit(n);
-	}
-}
-
 
 
