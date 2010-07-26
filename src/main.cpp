@@ -25,7 +25,6 @@
 
 void OnShutdown(int n)
 {
-	std::cout << "SHUTDOWN" << std::endl;
 	System::Shutdown();
 }
 

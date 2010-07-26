@@ -40,8 +40,8 @@ void Settings::Init(const std::string& home)
 
 	net.queueSize =		10;
 	net.maxHubs = 		2;
-	net.maxBwIn = 		32;
-	net.maxBwOut = 		32;
+	net.maxBwIn = 		32 * 1024;
+	net.maxBwOut = 		32 * 1024;
 	net.listenPort = 		6349;
 	net.listenIp = 		0;
 	net.maxUploads = 		6;

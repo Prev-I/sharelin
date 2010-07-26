@@ -280,7 +280,6 @@ void DownloaderImpl::Close()
 	CancelTask();
 	pHost_->connections--;
 	file_.Close();
-	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_receive);
 	pSocket_->close();
 }
 
