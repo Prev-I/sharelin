@@ -6,7 +6,7 @@
 
 1.1 Ubuntu packets (for Ubuntu users)
 	g++
-	libboost-dev 
+	libboost-all-dev 
 	zlib1g-dev (its zlib_ONE_g, not zlib_L_g).
 	cmake
 
