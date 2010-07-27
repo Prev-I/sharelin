@@ -331,14 +331,14 @@ void WebuiControl::Do()
 			}
 			else
 			{
-				Page("page");
+				Page("page", "settings");
 				CntShowSettings();
 			}
 			break;
 		}
 		case Ui::Tags::upl:
 		{
-			Page("page");
+			Page("page", "uploads");
 			CntShowAllUploads();
 			break;
 		}
