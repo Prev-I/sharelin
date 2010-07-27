@@ -72,13 +72,13 @@ void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 
 	if( count >= System::GetSettings()->net.uploadsPerHost ) 
 	{
-		System::LogBas() << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
+		System::LogAdv() << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
 		return;
 	}
 
 	if( uploaders_.size() > System::GetSettings()->net.queueSize + System::GetSettings()->net.maxUploads)
 	{
-		System::LogBas() << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
+		System::LogAdv() << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
 		return;
 	}
 
