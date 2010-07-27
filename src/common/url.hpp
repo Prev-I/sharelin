@@ -21,7 +21,7 @@
 
 #include <string>
 
-namespace url {
+namespace Url {
 
 struct Locator 
 {
@@ -40,7 +40,7 @@ struct Locator
 std::string Encode(const std::string& str);
 std::string Decode(const std::string& str);
 
-} //namespace url
+} //namespace Url
 
 #endif //URL_HPP
 

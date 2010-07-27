@@ -91,7 +91,7 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 			}
 		}
 
-		container_[boost::to_lower_copy(strParam)] = url::Decode(strVal);
+		container_[boost::to_lower_copy(strParam)] = Url::Decode(strVal);
 	}
 }
 

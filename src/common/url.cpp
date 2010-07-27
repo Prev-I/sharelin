@@ -21,7 +21,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-namespace url {
+namespace {
 
 unsigned char HexToByte(char c)
 {
@@ -46,6 +46,10 @@ unsigned char HexToByte(char c)
 	}
 	return 0xff;
 }
+
+}
+
+namespace Url {
 
 std::string Locator::Format() const
 {
@@ -155,4 +159,4 @@ std::string Decode(const std::string& str)
 	return out.str();
 }
 
-} //namespace url
+} //namespace Url

@@ -392,7 +392,7 @@ void WebuiControl::Do()
 			Page("page");
 			if(command_.Has(Ui::Tags::del))
 			{
-				const std::string name = url::Decode(command_.Get<std::string>(Ui::Tags::del));
+				const std::string name = Url::Decode(command_.Get<std::string>(Ui::Tags::del));
 
 				if(name.find("/") != std::string::npos) 
 					throw std::runtime_error("Not a file name");
@@ -569,7 +569,7 @@ void WebuiControl::CntShowIncoming()
 
 void WebuiControl::CntCreateDownloadFromLink()
 {
-	const std::string link = url::Decode(command_.Get<std::string>(Ui::Tags::link));
+	const std::string link = Url::Decode(command_.Get<std::string>(Ui::Tags::link));
 	if(starts_with(link, "ed2k://")) CntCreateDownloadFromEd2k(link);
 	else if(starts_with(link, "magnet:?")) CntCreateDownloadFromMagnet(link);
 	else content_.PutLine("link is not supported");
@@ -583,7 +583,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	std::map<Ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
-		line = url::Decode(line);
+		line = Url::Decode(line);
 		std::cout << line << std::endl;
 		if(starts_with(line, "xt=urn:ed2k:")) req.ed2k.FromString(line.substr(12));
 		else if(starts_with(line, "xt=urn:ed2khash:")) req.ed2k.FromString(line.substr(16));
@@ -742,7 +742,7 @@ void WebuiControl::CntShowAllUploads()
 			Put("a_size", Ui::HumanReadable(p->Sent()));
 			Put("a_rate", p->AvrRate() / 1024);
 			Put("a_address", p->Address().address.ToString());
-			Put("a_nick", url::Decode(p->Nick()));
+			Put("a_nick", Url::Decode(p->Nick()));
 			Put("a_type", Ui::FileType(inf.Name()));
 			Put("a_client", Ui::AdaptString(p->ClientName()));
 		}
@@ -750,7 +750,7 @@ void WebuiControl::CntShowAllUploads()
 		{
 			Put("q_name", Ui::AdaptString(inf.Name()));
 			Put("q_address", p->Address().address.ToString());
-			Put("q_nick", url::Decode(p->Nick()));
+			Put("q_nick", Url::Decode(p->Nick()));
 			Put("q_type", Ui::FileType(inf.Name()));
 			Put("q_client", Ui::AdaptString(p->ClientName()));
 		}
@@ -766,7 +766,7 @@ void WebuiControl::CntShowAllUploads()
 		Put("h_name", Ui::AdaptString(FileName(u.path)));
 		Put("h_size", Ui::HumanReadable(u.sent));
 		Put("h_address", u.addr.address.ToString());
-		Put("h_nick", url::Decode(u.nick));
+		Put("h_nick", Url::Decode(u.nick));
 		Put("h_type", Ui::FileType(u.path));
 		Put("h_client", Ui::AdaptString(u.client));
 	}
@@ -846,7 +846,7 @@ void WebuiControl::CntShowDownload()
 			System::Now() < host.connectAfter ? 
 			host.connectAfter - System::Now() : 0;
 		Put("source_after", after);
-		Put("source_nick", url::Encode(host.nick));
+		Put("source_nick", Url::Encode(host.nick));
 	}
 }
 

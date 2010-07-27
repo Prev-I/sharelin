@@ -202,7 +202,7 @@ void WebUIClient::HandleRequest()
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
 		{
-			object_ = System::GetSettings()->general.complete + url::Decode(object_.substr(6));
+			object_ = System::GetSettings()->general.complete + Url::Decode(object_.substr(6));
 			ServeFile();
 		}
 		else DoCommand();

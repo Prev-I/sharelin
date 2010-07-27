@@ -16,16 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <vector>
+#include <cassert>
+#include <fstream>
+
+#include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+
 #include "discovery.hpp"
 #include "identity.hpp"
 #include "hubcache.hpp"
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
-#include <fstream>
 #include "url.hpp"
-#include <vector>
 #include "ip.hpp"
-#include <assert.h>
 #include "settings.hpp"
 #include "system.hpp"
 
@@ -105,7 +107,7 @@ void Discovery::Run(const bs::error_code& err)
 	}
 
 	assert(!address_.empty());
-	url::Locator loc;
+	Url::Locator loc;
 	assert(loc.FromString(address_));
 	if(loc.port == 0) loc.port = 80;
 	loc.query = "net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + "&version=" + Ident::version;
@@ -400,7 +402,7 @@ void Discovery::AddCache(const Discovery::WebCache& gwc)
 	Caches::iterator i = caches_.find(gwc.address);
 	if(i != caches_.end() && i->second.banned) 
 		return;
-	url::Locator loc;
+	Url::Locator loc;
 	if(loc.FromString(gwc.address))
 		caches_[gwc.address] = gwc;
 }
