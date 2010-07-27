@@ -44,11 +44,6 @@ struct Address
 	std::string ToString() const;
 	uint32 Reversed() const;
 	void Reverse();
-	Address& operator--()
-	{
-		--value;
-		return *this;
-	}
 
 	uint32 value;
 };
