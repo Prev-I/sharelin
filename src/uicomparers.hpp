@@ -19,9 +19,10 @@
 #ifndef UI_COMPARERS_HPP
 #define UI_COMPARERS_HPP
 
+#include <functional>
+
 #include "ui/sortoption.hpp"
 #include "netfwd.hpp"
-#include <functional>
 #include "managedinfo.hpp"
 
 namespace Ui {
