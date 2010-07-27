@@ -97,7 +97,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		System::LogBas() << "Error in Uploader::OnRequest " << endpoint_ << " => " << err.message() << std::endl;
+		System::LogDev() << "Uploader::OnRequest " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -202,7 +202,7 @@ void UploaderImp::HandleRequest()
 
 	if(queuePos_)
 	{
-		System::LogBas() << "Queuing uploader " << endpoint_ << ": " << queuePos_ << " of " << queueSize_ << std::endl;
+		System::LogAdv() << "Queuing uploader " << endpoint_ << ": " << queuePos_ << " of " << queueSize_ << std::endl;
 		r << "HTTP/1.1 503 Busy queued\r\n";
 		ComposeCommonHeaders(r);
 		r << "X-Queue: position=" << queuePos_ 
@@ -225,8 +225,7 @@ void UploaderImp::HandleRequest()
 
 		ComposeCommonHeaders( r );
 
-		if( partial )
-			r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
+		if( partial ) r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
 		r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
 		r << "\r\n";
 
@@ -245,7 +244,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER)
 		{
-			System::LogBas() << "Sending range " 
+			System::LogAdv() << "Sending range " 
 				<< range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
 		}
@@ -258,7 +257,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	else if( err != ba::error::operation_aborted )
 	{
 		if( status_ != CLOSING )
-			System::LogBas() << "Error in uploader " << endpoint_ << " " << err.message() << std::endl;
+			System::LogDev() << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -300,14 +299,8 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		if( offset_ == range_.Length() ) 
 		{
 			status_ = IDLE;
-			System::LogBas() << "Range " << range_.First() << "-" << range_.Last() 
+			System::LogAdv() << "Range " << range_.First() << "-" << range_.Last() 
 				<< " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
-			if(!keepAlive_) 
-			{
-				System::LogBas() << "Closing connection to uploader " << endpoint_ << " => Keep Alive not set" << std::endl;
-				DetachMe();
-				return;
-			}
 
 			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
@@ -324,7 +317,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		System::LogBas() << "Error in uploader " << endpoint_ << " " << err.message() << std::endl;
+		System::LogBas() << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }

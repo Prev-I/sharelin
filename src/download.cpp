@@ -154,7 +154,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 
 	const Ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
-	System::LogBas() << "Pushing via " << hub << std::endl;
+	System::LogAdv() << "Pushing via " << hub << std::endl;
 	Ip::Endpoint self = System::SelfEndpoint();
 	G2::Packet push;
 	G2::Writer w(push);
@@ -257,7 +257,7 @@ void Download::ConnectSource()
 
 	if(!pSource) return;
 
-	System::LogBas() << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
+	System::LogAdv() << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
 
 	++momentDlrs_;
 	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
@@ -402,7 +402,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		System::LogBas() << "INVALIDATING range: " << r.First() << "-" << r.Last() << std::endl;
+		System::LogAdv() << "Invalidating " << fileInfo_.Name() << " Range: " << r.First() << "-" << r.Last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -416,12 +416,12 @@ void Download::OnTiger(const Hashes::TigerTree& t)
 	try
 	{
 		fileInfo_.TigerTreeHash(t);
-		System::LogBas() << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
+		System::LogAdv() << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.MinimalRange());
 	}
 	catch (share::NotPermited& err)
 	{
-		System::LogBas() << "Failed to import tiger tree: " << err.what() << std::endl;
+		System::LogAdv() << "Failed to import tiger tree: " << err.what() << std::endl;
 	}
 }
 

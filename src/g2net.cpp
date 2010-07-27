@@ -109,7 +109,7 @@ void G2Net::Start()
 
 void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
 {
-	System::LogBas() << "Got push from " << endpoint << std::endl;
+	System::LogAdv() << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
 	GUID guid;
 	while(r.Next())
@@ -120,7 +120,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 
 	if(guid != System::Guid())
 	{
-		System::LogBas() << "Pushed wrong guid from " << endpoint << std::endl;
+		System::LogAdv() << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
 	}
 
@@ -128,7 +128,6 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	System::LogBas() << "Starting push" << std::endl;
 	GatekeeperPtr p(new Gatekeeper);
 	gatekeepers_.insert(p);
 	p->Push(e);
@@ -172,7 +171,7 @@ Ip::Endpoint G2Net::RandomNeighbor() const
 
 void G2Net::CheckFirewall(Ip::Address addr)
 {
-	System::LogBas() << "Checking if we are firewalled via " << addr << std::endl;
+	System::LogAdv() << "Checking if we are firewalled via " << addr << std::endl;
 	G2::Packet pi;
 	G2::Writer w(pi);
 
@@ -239,7 +238,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::
 			if(r.Contains(G2::RELAY) && proto == Ip::Protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
-					System::LogBas() << "Yoopy! I'm not firewalled." << std::endl;
+					System::LogAdv() << "Yoopy! I'm not firewalled." << std::endl;
 				extcount_ += 2; //each UDP PO increases rating by 2
 			}
 			break;
@@ -255,8 +254,6 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::
 
 void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
-//	std::cout << "QOT Q2!!!" << std::endl;
-	
 	Search::Criteria criteria;
 	Ip::Endpoint returnEndpoint;
 	GUID guid;
@@ -289,7 +286,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
-			System::LogBas() << "Successful hit: " << inf.Name() << std::endl;
+			System::LogAdv() << "Successful hit: " << inf.Name() << std::endl;
 		}
 		catch (share::NotFound&) {}
 	}
@@ -365,26 +362,6 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 
 	if( returnEndpoint.Empty() ) Send( qh, ep, Ip::Protocol::TCP );
 	else Send( qh, returnEndpoint, Ip::Protocol::UDP );
-/*
-			case G2_PACKET_DN: dname = i->ReadString(); break;
-			case G2_PACKET_SZR: {
-				const int len = i->PayloadSize() == 8 ? 4 : 8;
-				i->Read((byte*)&size_min, len);
-				i->Read((byte*)&size_max, len, len);
-			}
-		//TODO only if we have it
-		child_h->AddPacket(G2_PACKET_URL);
-		
-		child = child_h->AddPacket(G2_PACKET_SZ);
-		child->Write64(hit.size);
-		
-		child = child_h->AddPacket(G2_PACKET_DN);
-		child->WriteString(RelativeName(hit.name));
-	}
-	if(return_address.Empty()) p_sender->Send(qh);
-	else net_manager.UdpSend(qh, return_address);
-}
-*/
 }
 
 void G2Net::Send(const G2::Packet& packet, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
@@ -448,7 +425,7 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 	const Ip::Address self = pHandshake->SelfAddress();
 	if(!self.Empty())
 	{
-		System::LogBas() << "Resolved self IP: " << self << std::endl;
+		System::LogAdv() << "Resolved self IP: " << self << std::endl;
 		endpoint_.address = self;
 	}
 

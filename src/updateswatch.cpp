@@ -73,7 +73,7 @@ void UpdatesWatch::Run(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogBas() << "UpdatesWatch couldn't start => " << err.message() << std::endl;
+		System::LogDev() << "UpdatesWatch::Run error => " << err.message() << std::endl;
 	}
 }
 
@@ -89,7 +89,7 @@ void UpdatesWatch::Timeout(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogBas() << "Timer error in updates watch" << std::endl;
+		System::LogDev() << "UpdatesWatch::Timeout error" << std::endl;
 	}
 }
 
@@ -100,7 +100,7 @@ void UpdatesWatch::OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::
 	if(!err)
 	{
 		ba::ip::tcp::endpoint endpoint = *iep;
-		System::LogBas() << "Resolved updates host: " << endpoint << std::endl;
+		System::LogDev() << "Resolved updates host: " << endpoint << std::endl;
 		socket_.async_connect(endpoint, boost::bind(&UpdatesWatch::OnConnected, shared_from_this(), ba::placeholders::error, ++iep));
 	}
 	else if(err != ba::error::operation_aborted)
@@ -117,7 +117,7 @@ void UpdatesWatch::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver:
 
 	if(!err)
 	{
-		System::LogBas() << "Connected to updates host. Requesting information." << std::endl;
+		System::LogAdv() << "Connected to updates host. Requesting information." << std::endl;
 		std::ostream r(&buffer_);
 		r << "GET /version.dat HTTP/1.0\r\n";
 		r << "User-Agent: " << Ident::fullname << "\r\n";
@@ -129,7 +129,7 @@ void UpdatesWatch::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver:
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogBas() << "Couldn't connect to updates host => " << err.message() << std::endl;
+		System::LogAdv() << "Couldn't connect to updates host => " << err.message() << std::endl;
 		timer_.cancel();
 		ScheduleRun();
 	}
@@ -143,7 +143,7 @@ void UpdatesWatch::OnWrite(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogBas() << "Couldn't send request to updates server => " << err.message() << std::endl;
+		System::LogDev() << "UpdatesWatch::OnWrite error => " << err.message() << std::endl;
 		timer_.cancel();
 		ScheduleRun();
 	}
@@ -153,7 +153,7 @@ void UpdatesWatch::OnReply(const bs::error_code& err, std::size_t nbytes)
 {
 	if(!err || err == ba::error::eof)
 	{
-		System::LogBas() << "Got reply from update server" << std::endl;
+		System::LogDev() << "Got reply from update server" << std::endl;
 
 		std::istream r(&buffer_);
 		std::string line;
@@ -178,7 +178,7 @@ void UpdatesWatch::OnReply(const bs::error_code& err, std::size_t nbytes)
 				}
 			}
 		}
-		else System::LogBas() << "Bad reply from update server: " << line << std::endl;
+		else System::LogAdv() << "Bad reply from update server: " << line << std::endl;
 
 		socket_.close();
 		timer_.cancel();

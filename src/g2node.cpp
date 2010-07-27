@@ -81,14 +81,14 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		System::LogDev() << "OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		System::LogDev() << "G2Node::OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
 void G2Node::Ping()
 {
-	System::LogBas() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
+	System::LogDev() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
 
 	G2::Packet pi;
 	G2::Writer w(pi);
@@ -100,6 +100,7 @@ void G2Node::Ping()
 
 void G2Node::Start()
 {
+	timestamp_ = System::Now();
 	UpdateQHT();
 	ReadPacket();
 }
@@ -130,7 +131,7 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		System::LogDev() << "OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		System::LogDev() << "G2Node::OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -161,7 +162,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		System::LogDev() << "OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		System::LogDev() << "G2Node::OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -177,7 +178,7 @@ void G2Node::OnPayload(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		System::LogDev() << "OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		System::LogDev() << "G2Node::OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -212,7 +213,7 @@ void G2Node::HandlePacket()
 	}
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		System::LogAdv() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
 	}
 
 	ReadPacket();
@@ -241,15 +242,6 @@ void G2Node::UpdateLNI()
 
 	w.Close(G2::LNI);
 
-/*
-	G2::PacketsContainer::iterator i = lni.packets.add(G2::PacketType::NA);
-	i->payload.write_pod<uint32>(self.endpoint.address.value);
-	i->payload.write_pod<uint16>(self.endpoint.port);
-
-	lni.packets.add(G2::Packet(G2::PacketType::GU, self.guid.Get(), 16));
-
-	lni.packets.add(G2::Packet(G2::PacketType::V, (char*)&Ident::vid, 4));
-*/
 	Send(lni);
 }
 
