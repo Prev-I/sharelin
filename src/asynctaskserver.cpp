@@ -54,7 +54,6 @@ void Server::Abort(Task::Ptr p)
 {
 	if(threads_.find(p) != threads_.end())
 	{
-		std::cout << "CANCELLING ACTIVE WORK" << std::endl;
 		p->Abort();
 		threads_[p]->join();
 	}

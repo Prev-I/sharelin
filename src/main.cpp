@@ -17,9 +17,13 @@
 */
 
 #include <signal.h>
+
+#include <cstdlib>
 #include <iostream>
+
 #include <boost/asio.hpp>
 #include <boost/bind.hpp>
+
 #include "debug.hpp"
 #include "system.hpp"
 
@@ -54,13 +58,13 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 
 int main(int argc, char *argv[])
 {
-	int verbLevel = 0;
+	int verbLevel = 1;
 
 	std::srand(time(0));
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) 
 	{
-		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) 
+		if(std::strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) 
 		{
 			std::cout << "List of options:" << std::endl;
 			std::cout << "-h, --help           This help list" << std::endl;
@@ -69,18 +73,19 @@ int main(int argc, char *argv[])
 			return 0;
 			
 		} 
-		else if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) 
+		else if(std::strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) 
 		{
 			daemon = true;
 			verbLevel = 0;
 		}
-		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) 
+		if(std::strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) 
 		{
 			if( i == argc - 1 ) 
 			{
 				std::cout << "Use -v n, where n -- verbose level";
 				return 1;
 			}
+			verbLevel = std::atoi(argv[++i]);
 		}
 	}
 

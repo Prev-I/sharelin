@@ -234,9 +234,9 @@ namespace System
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
 
 	Logger& Log() { return pSystem->logger; }
-	Logger& LogBas() { return pSystem->logger.Log(0); }
-	Logger& LogAdv() { return pSystem->logger.Log(1); }
-	Logger& LogDev() { return pSystem->logger.Log(2); }
+	Logger& LogBas() { return pSystem->logger.Log(1); }
+	Logger& LogAdv() { return pSystem->logger.Log(2); }
+	Logger& LogDev() { return pSystem->logger.Log(3); }
 
 	std::string Home() { return pSystem->home; }
 	void Shutdown() { return pSystem->Shutdown(); }
