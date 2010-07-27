@@ -165,6 +165,7 @@ void UploaderImp::HandleRequest()
 {
 	range_.Reset();
 	offset_ = 0;
+	keepAlive_ = true;
 
 	std::ostream r( &response_ );
 
@@ -301,6 +302,13 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 			status_ = IDLE;
 			System::LogAdv() << "Range " << range_.First() << "-" << range_.Last() 
 				<< " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+
+			if(!keepAlive_)
+			{
+				System::LogBas() << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
+				DetachMe();
+				return;
+			}
 
 			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}

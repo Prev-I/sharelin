@@ -383,6 +383,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 				r.Read(senderGuid.Bytes(), 16);
 				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
 					return;
+				if(senderGuid == System::Guid()) return;
 				break;
 			}
 			case G2::NA:
