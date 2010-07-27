@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <iterator>
+
 #include <boost/bind/apply.hpp>
 
 #include "g2net.hpp"
@@ -39,8 +41,6 @@ namespace {
 
 const std::time_t FIREWALL_CHECK_PERIOD = 20;
 
-}
-
 void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
 	w.Begin( G2::URN );
@@ -49,6 +49,9 @@ void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 	w.Write( p, size );
 	w.Close( G2::URN );
 }
+
+}
+
 
 G2Net::G2Net(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4()), 
@@ -164,7 +167,7 @@ Ip::Endpoint G2Net::RandomNeighbor() const
 	if(hubs_.empty()) return Ip::Endpoint();
 
 	Nodes::const_iterator i = hubs_.begin();
-	for(uint n = rand() % hubs_.size(); n; --n, ++i);
+	std::advance(i, rand() % hubs_.size());
 
 	return i->second->Info().endpoint;
 }
