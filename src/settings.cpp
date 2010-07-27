@@ -103,7 +103,6 @@ void Settings::Save(const std::string& fname)
 	f << Option::remoteRanges << " = ";
 	foreach(IpSegment s, general.uisegments)
 	{
-		if(s.Empty()) continue;
 		if(s.First() == s.Last())
 			f << s.First();
 		else

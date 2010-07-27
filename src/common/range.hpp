@@ -27,6 +27,9 @@ public:
 	Range(): offset_(T()), length_(T()) {}
 	Range(const T& off, const T& len): offset_(off), length_(len) {} 
 
+	template <class Compatible> 
+	Range(const Compatible& r): offset_(r.Offset()), length_(r.Length()) {}
+
 	void Reset() { Set(T(), T()); }
 	bool Empty() const { return length_ == T(); }
 
@@ -54,6 +57,11 @@ public:
 	bool Includes(const Range<Compatible>& r) const
 	{
 		return First() <= r.First() && Last() >= r.Last();
+	}
+
+	bool Includes(const T& v)
+	{
+		return offset_ <= v && v < offset_ + length_;
 	}
 
 	T Offset() const { return offset_; }

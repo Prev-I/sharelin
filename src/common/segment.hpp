@@ -24,40 +24,29 @@
 template <class T> class Segment
 {
 public:
-	Segment()
-	{
-		Clear();
-	}
+	Segment(): first_(T()), last_(T()) {}
+	Segment(const T& first, const T& last): first_(first), last_(last) {}
 
-	Segment(const T& first, const T& last)
-	{
-		Set(first, last);
-	}
+	template <class Compatible>
+	Segment(const Segment<Compatible>& s): first_(s.First()), last_(s.Last()) {}
 
 	void Set(const T& first, const T& last)
 	{
-		if(last < first && last != Previous(first)) 
-			throw std::range_error("last < first - 1");
+		if(first > last) throw std::range_error("first > last");
 		first_ = first;
 		last_ = last;
 	}
 
-	void Clear()
+	void Clear() { Set(T(), T()); }
+
+	template <class Compatible>
+	bool Intersects(const Segment<Compatible>& s) const
 	{
-		Set(T(), Previous(T()));
+		return !(last_ < s.First() || first_ > s.Last());
 	}
 
-	bool Empty() const 
-	{
-		return last_ < first_;
-	}
-
-	bool Intersects(const Segment<T>& s) const
-	{
-		return !Empty() && !s.Empty() && !(last_ < s.First() || first_ > s.Last());
-	}
-
-	bool Contains(const Segment<T>& s) const
+	template <class Compatible>
+	bool Contains(const Segment<Compatible>& s) const
 	{
 		return (first_ < s.First() || first_ == s.First()) && (s.Last() < last_ || s.Last() == last_);
 	}
@@ -73,29 +62,24 @@ public:
 	void Last(const T& val) { Set(first_, val); }
 
 private:
-	inline T Previous(T val)
-	{
-		return --val;
-	}
-
 	T first_;
 	T last_;
 };
 
-template <typename T>
-bool operator< (const Segment<T>& r1, const Segment<T>& r2)
+template <class T1, class T2>
+bool operator< (const Segment<T1>& r1, const Segment<T2>& r2)
 {
 	return r1.First() < r2.First();
 }
 
-template <typename T>
-bool operator== (const Segment<T>& r1, const Segment<T>& r2)
+template <class T1, class T2>
+bool operator== (const Segment<T1>& r1, const Segment<T2>& r2)
 {
 	return r1.First() == r2.First() && r1.Last() == r2.Last();
 }
 
-template <typename T>
-bool operator!= (const Segment<T>& r1, const Segment<T>& r2)
+template <class T1, class T2>
+bool operator!= (const Segment<T1>& r1, const Segment<T2>& r2)
 {
 	return !(r1 == r2);
 }

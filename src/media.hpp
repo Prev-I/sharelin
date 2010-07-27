@@ -35,7 +35,7 @@ namespace Media
 	const Type document = StaticName::Encoder <'d', 'o', 'c', 'u', 'm', 'e', 'n', 't'>::result;
 	const Type picture = StaticName::Encoder <'p', 'i', 'c', 't', 'u', 'r', 'e'>::result;
 
-	const char extVideo[] = "avi mp4 mpg mpeg ogm";
+	const char extVideo[] = "avi mp4 mpg mpeg ogm mkv";
 	const char extAudio[] = "wav mp3 ogg mid";
 	const char extArchive[] = "rar zip 7z cab";
 	const char extMsapp[] = "exe com";

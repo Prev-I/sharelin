@@ -90,12 +90,22 @@ public:
 			{
 				if(avit->Intersects(*i)) 
 				{
-					//std::cout << "FileMap: ir: " << irange->first_byte << "-" << irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
-					range.Offset(std::max(avit->Offset(), i->Offset()));
-					assert(std::min(avit->Last(), i->Last()) >= range.Offset());
-					range.Last(std::min(avit->Last(), i->Last()));
-					range.Length(std::min(max, range.Length()));
-					range.Length(std::min(max - range.Offset() % max, range.Length()));
+					//std::cout << "FileMap: ir: " << irange->first_byte << "-" 
+					//<< irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
+
+					const file_offset_t offset = std::max(avit->Offset(), i->Offset());
+					assert(std::min(avit->Last(), i->Last()) >= offset);
+
+					file_offset_t length = std::min(avit->Last(), i->Last()) - offset + 1;
+					length = std::min(max, length);
+					//length = std::min(max - offset % max, length);
+					range.Set(offset, length);
+
+
+					//range.Offset(std::max(avit->Offset(), i->Offset()));
+					//range.Last(std::min(avit->Last(), i->Last()));
+					///range.Length(std::min(max, range.Length()));
+					///range.Length(std::min(max - range.Offset() % max, range.Length()));
 					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
 					//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
 					//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
