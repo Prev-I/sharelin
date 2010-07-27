@@ -58,29 +58,33 @@ int main(int argc, char *argv[])
 
 	std::srand(time(0));
 	bool daemon = false;
-	for (int i = 1; i < argc; ++i) {
-		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) {
+	for (int i = 1; i < argc; ++i) 
+	{
+		if( strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) 
+		{
 			std::cout << "List of options:" << std::endl;
 			std::cout << "-h, --help           This help list" << std::endl;
 			std::cout << "-d, --daemon         Daemon mode (work in background)" << std::endl;
 			std::cout << "-v n, --verbose n    Set verbose level to n" << std::endl;
 			return 0;
 			
-		}
-		if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) {
+		} 
+		else if( strcmp(argv[i], "-d") == 0 || strcmp(argv[i], "--daemon") == 0 ) 
+		{
 			daemon = true;
 			verbLevel = 0;
 		}
-		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) {
-			if( i == argc - 1 ) {
+		if( strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) 
+		{
+			if( i == argc - 1 ) 
+			{
 				std::cout << "Use -v n, where n -- verbose level";
 				return 1;
 			}
 		}
 	}
 
-	if(daemon)
-		if(fork()>0) return 0;
+	if(daemon && fork() > 0) return 0;
 
 	boost::asio::io_service io;
 	SystemImpl sys(io);
