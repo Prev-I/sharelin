@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -25,63 +25,64 @@ template <class T> class Range
 {
 public:
 	Range(): offset_(T()), length_(T()) {}
-	Range(T off, T len): offset_(off), length_(len) {} 
+	Range(const T& off, const T& len): offset_(off), length_(len) {} 
+
 	void Reset() { Set(T(), T()); }
 	bool Empty() const { return length_ == T(); }
-	void Set(T off, T len)
+
+	void Set(const T& off, const T& len)
 	{
 		offset_ = off;
 		length_ = len;
 	}
-	void SetBoundary(T first, T last)
+
+	void SetBoundary(const T& first, const T& last)
 	{
+		if(first > last) throw std::range_error("first > last");
+
 		offset_ = first;
 		length_ = last - first + 1;
 	}
 
-	bool Intersects(const Range<T>& r) const
+	template <class Compatible>
+	bool Intersects(const Range<Compatible>& r) const
 	{
-		return !( Offset() + Length() <= r.Offset() || Offset() >= r.Offset() + r.Length());
+		return !(Offset() + Length() <= r.Offset() || Offset() >= r.Offset() + r.Length());
 	}
-	
-	bool Includes(const Range<T>& r) const
+
+	template <class Compatible>
+	bool Includes(const Range<Compatible>& r) const
 	{
 		return First() <= r.First() && Last() >= r.Last();
 	}
-
 
 	T Offset() const { return offset_; }
 	T Length() const { return length_; }
 	T First() const { return offset_; }
 	T Last() const { return offset_ + length_ - 1; }
-	void Offset(T val) { offset_ = val; }
-	void Length(T val) { length_ = val; }
-	void First(T val) { offset_ = val; }
-	void Last(T val) 
-	{ 
-		if(val < offset_) throw std::range_error ("last < first");
-		length_ = val - offset_ + 1; 
-	}
+
+	void Offset(const T& val) { offset_ = val; }
+	void Length(const T& val) { length_ = val; }
 
 private:
 	T offset_;
 	T length_;
 };
 
-template <typename T>
-bool operator< (const Range<T>& r1, const Range<T>& r2)
+template <class T1, class T2>
+bool operator< (const Range<T1>& r1, const Range<T2>& r2)
 {
 	return r1.Offset() < r2.Offset();
 }
 
-template <typename T>
-bool operator== (const Range<T>& r1, const Range<T>& r2)
+template <class T1, class T2>
+bool operator== (const Range<T1>& r1, const Range<T2>& r2)
 {
 	return r1.Offset() == r2.Offset() && r1.Length() == r2.Length();
 }
 
-template <typename T>
-bool operator!= (const Range<T>& r1, const Range<T>& r2)
+template <class T1, class T2>
+bool operator!= (const Range<T1>& r1, const Range<T2>& r2)
 {
 	return !(r1.Offset() == r2.Offset());
 }
