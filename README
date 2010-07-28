@@ -31,7 +31,7 @@
 	(after you build it). But be sure to copy webui folder to ~/.sharelin/ 
 
 	To install sharelin, run "make install" with root privilages. It will copy 
-	binary file will into your system default bin folder and webui into default 
+	binary file into your system default bin folder and webui into default 
 	share (to share/sharelin/) folder.
 
 3.3 Uninstalling
