@@ -242,7 +242,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::
 			{
 				if(extcount_ == 0) 
 					System::LogAdv() << "Yoopy! I'm not firewalled." << std::endl;
-				extcount_ += 2; //each UDP PO increases rating by 2
+				extcount_ = 100;
 			}
 			break;
 		}
