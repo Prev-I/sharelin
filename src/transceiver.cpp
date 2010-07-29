@@ -46,40 +46,57 @@ void Transceiver::Start(uint16 port)
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
 {
-	//return;
-//	std::cout << "TRANSCEIVER: got something" << std::endl;
-	udp::Header header;
-	Ip::Endpoint endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
-	endpoint.address.Reverse();
+	if(err == ba::error::operation_aborted) return;
 
-	if(!err && bytesReceived >= udp::HEADER_SIZE && header.Unpack(receiveBuffer_, bytesReceived))
+	Ip::Endpoint endpoint;
+	if(err) System::LogBas() << "Transceiver::OnReceived error => " << err.message() << std::endl;
+	else
 	{
-		if(bytesReceived == udp::HEADER_SIZE || header.totalParts == 0)
-			departure_.Acknowlege(header.id, header.partNumber);
-		else 
+		endpoint = Ip::Endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
+		endpoint.address.Reverse();
+	}
+
+	udp::Header header;
+	try
+	{
+		if(bytesReceived < udp::HEADER_SIZE) throw std::runtime_error("Packet is too small");
+		if(!header.Unpack(receiveBuffer_, bytesReceived)) throw std::runtime_error("Bad header");
+	}
+	catch (std::exception& e)
+	{
+		System::LogBas() << "Error in transceiver ";
+		if(!endpoint.Empty()) System::Log() << "from " << endpoint << " ";
+		System::Log() << "=> " << e.what() << std::endl;
+
+		StartReceive();
+
+		return;
+	}
+
+	if(bytesReceived == udp::HEADER_SIZE || header.totalParts == 0)
+		departure_.Acknowlege(header.id, header.partNumber);
+	else 
+	{
+		if(header.acknowledge)
 		{
-//			std::cout << "TRANSCEIVER: got NOT ACK" << std::endl;
-			if(header.acknowledge)
-			{
-				udp::Header ackHeader = header;
-				ackHeader.deflate = false;
-				ackHeader.acknowledge =false;
-				ackHeader.totalParts = 0;
-				departure_.Put(ackHeader, endpoint);
-			}
+			udp::Header ackHeader = header;
+			ackHeader.deflate = false;
+			ackHeader.acknowledge =false;
+			ackHeader.totalParts = 0;
+			departure_.Put(ackHeader, endpoint);
+		}
 
-			try
-			{
-				G2::Packet pk;
-				if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-					System::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
-			}
-			catch(std::exception& e) {}
-
+		try
+		{
+			G2::Packet pk;
+			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
+				System::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
+		}
+		catch(std::exception& e) 
+		{
+			System::LogBas() << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
 		}
 	}
-	else
-		System::LogBas() << "G2Transceiver::OnReceived error" << std::endl;
 
 	if(traffin_.Use(Ip::Endpoint(), bytesReceived) == 0)
 		System::GetTraffIn()->Use(Ip::Endpoint(), bytesReceived);
