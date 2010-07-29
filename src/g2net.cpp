@@ -260,6 +260,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 	Search::Criteria criteria;
 	Ip::Endpoint returnEndpoint;
 	GUID guid;
+	std::string dn;
 
 	G2::Reader r(packet);
 	bool searchUrn = false;
@@ -268,6 +269,12 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 	{
 		switch ( r.Type() )
 		{
+			case G2::DN: 
+			{
+				dn.resize(r.BytesLeft());
+				r.Read(&dn[0], dn.size());
+				break;
+			}
 			case G2::UDP: returnEndpoint = Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
 			case G2::URN:
 			{
@@ -280,19 +287,23 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 
 	r.Read(guid.Bytes(), 16);
 
-	std::vector< share::ManagedInfo > results;
+	std::vector< Share::ManagedInfo > results;
+
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
 		try 
 		{ 
-			share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
 			System::LogAdv() << "Successful hit: " << inf.Name() << std::endl;
 		}
-		catch (share::NotFound&) {}
+		catch (Share::NotFound&) {}
 	}
+	else if(!dn.empty())
+		System::GetShareMgr()->FindByDn(dn, std::back_inserter(results));
+
 
 	if( results.empty() ) return;
 	
@@ -327,7 +338,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
-			const share::ManagedInfo& inf = results[i];
+			const Share::ManagedInfo& inf = results[i];
 
 			w.Begin( G2::H );
 			if( !inf.Sha1().Empty() && !inf.Ttr().Empty() )

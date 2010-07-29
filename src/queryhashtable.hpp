@@ -28,7 +28,7 @@ Sav.
 
 #include "types.hpp"
 
-namespace share {
+namespace Share {
 
 class QueryHashTable
 {
@@ -36,9 +36,7 @@ public:
 	QueryHashTable();
 	~QueryHashTable();
 	void Reset();
-	void AddWord(const std::string& wrd);
-	void AddExact(const std::string& s);
-	void AddString(const std::string& s);
+	void Add(const std::string& s);
 	uint HashBits() const ;
 	const char* Bytes() const;
 	uint Size() const;
@@ -54,6 +52,6 @@ private:
 	int hash_bits;
 };
 
-} //namespace share
+} //namespace Share
 
 #endif //QUERYHASHTABLE_HPP

@@ -36,7 +36,7 @@ class Settings;
 class HubCache;
 class UploadManager;
 namespace async_task { class Server; }
-namespace share { class Manager; }
+namespace Share { class Manager; }
 namespace History { class Keeper; }
 class TrafLimit;
 class TrafManager;
@@ -63,7 +63,7 @@ public:
 	boost::scoped_ptr <Search::Manager> pSearchMgr;
 	boost::scoped_ptr <WebUIServer> pWebUI;
 	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <share::Manager> pShareManager;
+	boost::scoped_ptr <Share::Manager> pShareManager;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
@@ -96,7 +96,7 @@ namespace System
 	DownloadManager* GetDownloadMgr();
 	UploadManager* GetUploadMgr();
 	Search::Manager* GetSearchMgr();
-	share::Manager* GetShareMgr();
+	Share::Manager* GetShareMgr();
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
 	TrafManager* GetTraffIn();

@@ -33,7 +33,7 @@
 #include "sharedefs.hpp"
 #include <boost/weak_ptr.hpp>
 
-namespace share {
+namespace Share {
 
 using boost::multi_index_container;
 using namespace boost::multi_index;
@@ -102,91 +102,11 @@ private:
 		typename InfoContainer::index_iterator<tag>::type i = cache_.get<tag>().find(key);
 		if(i != cache_.get<tag>().end()) 
 			return i;
-		throw share::NotFound();
+		throw NotFound();
 	}
 
 	InfoContainer cache_;
 };
 
-}
-/*
-
-class QueryHashTable;
-
-namespace Tag 
-{
-	struct name{};
-	struct hashed{};
-	struct sha1{};
-	struct md5{};
-	struct ed2k{};
-	struct ttr{};
-	struct bp{};
-	struct id{};
-}
-
-
-typedef FilesSet::index_iterator<Tag::id>::type CachedIterator;
-
-
-class Cache 
-{
-public:
-	Cache();
-	void GetByDn(const std::string& dn, std::vector <FileInfo>& results);
-	void Load();
-	void Save();
-	bool GetToHash(FileInfo& sfile);
-	void Add(FileInfo& fi);
-	void Add(const std::string& file_name);
-	bool Update(const FileInfo& f);
-	void Status(uint32 files, uint32 size) const;
-	void BuildQueryHash(QueryHashTable& qh);
-	void Remove(const std::string& name);
-	void Remove(ID id);
-	
-	template <class C, typename T>
-	bool Get(const T& var, FileInfo& fi) const
-	{
-		typename FilesSet::index_iterator<C>::type i = cache.get<C>().find(var);
-		if(i == get<C>(cache).end()) return false;
-		fi = *i;
-		return true;
-	}
-	
-	template <class C, typename T>
-	ID Find(const T& var) const
-	{
-		typename FilesSet::index_iterator<C>::type i = cache.get<C>().find(var);
-		return i == get<C>(cache).end() ? INVALID_ID : i->id;
-	}
-	
-	template <typename Iterator, typename Functor>
-	void Dump(Iterator iter, Functor f)
-	{
-		std::transform(cache.begin(), cache.end(), iter, f);
-	}
-
-private:
-	typedef std::set<CachedIterator> IterSet;
-	typedef std::map <std::string, IterSet> KeywordsMap;
-	
-	
-	KeywordsMap map_keywords;
-	uint32 kb_size;
-	int files_count;
-	FilesSet cache;
-	
-	void ApplyKeyword(std::list<CachedIterator>& lst, const std::string& kw, bool include);
-	Misc::IDGenerator idGen_;
-	
-};
-
 } //namespace Share
-
-bool operator< (const Share::CachedIterator& it1, const Share::CachedIterator& it2) 
-{ 
-	return it1->id < it2->id; 
-}
-*/
 #endif //SHARECACHE_HPP

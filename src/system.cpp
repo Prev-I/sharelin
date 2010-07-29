@@ -57,7 +57,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pSearchMgr(new Search::Manager),
 	pWebUI(new WebUIServer(io)),
 	pFileManager(new FileManager),
-	pShareManager(new share::Manager()),
+	pShareManager(new Share::Manager()),
 	pHubCache(new HubCache(10000)),
 	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafManager),
@@ -224,7 +224,7 @@ namespace System
 	async_task::Server* GetTaskServer() { return pSystem->pTaskServer.get(); }
 	TrafManager* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
 	TrafManager* GetTraffOut() { return pSystem->pUploadTraf.get(); }
-	share::Manager* GetShareMgr() { return pSystem->pShareManager.get(); }
+	Share::Manager* GetShareMgr() { return pSystem->pShareManager.get(); }
 	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }

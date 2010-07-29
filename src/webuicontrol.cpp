@@ -92,7 +92,7 @@ struct ShareWriter
 {
 	ShareWriter(Ui::Template& tpl): tpl_(tpl) {}
 
-	void operator()(share::ManagedInfo inf)
+	void operator()(Share::ManagedInfo inf)
 	{
 		tpl_.Put("name", inf.Name());
 		tpl_.Put("path", inf.Path());
@@ -482,7 +482,7 @@ void WebuiControl::CntShowShare()
 {
 	Content("share");
 
-	typedef std::vector<share::ManagedInfo> ShareVec;
+	typedef std::vector<Share::ManagedInfo> ShareVec;
 	ShareVec v;
 	System::GetShareMgr()->Dump(std::back_inserter(v));
 
@@ -500,7 +500,7 @@ void WebuiControl::CntShowShare()
 	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(content_));
 	
 	/*
-	foreach(share::ManagedInfo inf, v)
+	foreach(Share::ManagedInfo inf, v)
 	{
 		Put("name", inf.Name());
 		Put("path", inf.Path());
@@ -735,7 +735,7 @@ void WebuiControl::CntShowAllUploads()
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
 		Uploader::Ptr p = ptrs[i];
-		share::ManagedInfo inf = p->GetFileInfo();
+		Share::ManagedInfo inf = p->GetFileInfo();
 		if(p->Status() != Uploader::QUEUED)
 		{
 			Put("a_name", Ui::AdaptString(inf.Name()));
@@ -779,7 +779,7 @@ void WebuiControl::CntShowDownload()
 {
 	Content("dlinfo");
 	DownloadPtr pdl = System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::info));
-	share::FileInfo inf = pdl->GetFileInfo().Info();
+	Share::FileInfo inf = pdl->GetFileInfo().Info();
 	
 	Put("id", inf.partial);
 	Put("name", inf.name);
@@ -868,7 +868,7 @@ void WebuiControl::CntShowAllDownloads()
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
-		share::FileInfo inf = p->GetFileInfo().Info();
+		Share::FileInfo inf = p->GetFileInfo().Info();
 
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));

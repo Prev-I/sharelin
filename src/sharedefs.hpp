@@ -26,7 +26,7 @@
 #include <stdexcept>
 #include "tigertree.hpp"
 
-namespace share {
+namespace Share {
 
 const int HASH_VALID_TIME = 3600 * 24 * 7;
 
@@ -73,6 +73,14 @@ public:
 struct FileInfo
 {
 	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+
+	std::string MakeName() const
+	{
+		if(!name.empty()) return name;
+		const std::size_t i = path.find_last_of('/');
+		if(i == std::string::npos) return path;
+		return path.substr(i + 1);
+	}
 	
 	std::string name;
 	std::string path;
@@ -92,7 +100,7 @@ struct FileInfo
 
 typedef boost::shared_ptr<FileInfo> FileInfoPtr;
 
-} //namespace share
+} //namespace Share
 
 #endif //SHAREDEFS_HPP
 

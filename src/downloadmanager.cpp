@@ -120,7 +120,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		share::ManagedInfo inf = (*i)->GetFileInfo();
+		Share::ManagedInfo inf = (*i)->GetFileInfo();
 		if(
 			(!req.sha1.Empty() && req.sha1 == inf.Sha1()) ||
 			(!req.ttr.Empty() && req.ttr == inf.Ttr()) ||
@@ -142,7 +142,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	else if(!req.ed2k.Empty()) name = "ed2k_" + req.ed2k.ToString();
 	else throw std::runtime_error("No hash");
 
-	share::FileInfo info;
+	Share::FileInfo info;
 	info.partial = idgen_.Get();
 	info.name = req.name.empty() ? name : req.name;
 	info.path = System::GetSettings()->general.incomplete + "/" + name;
@@ -159,7 +159,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	file.close();
 
 	try { System::GetShareMgr()->Add(info); }
-	catch (share::AlreadyShared& )
+	catch (Share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);
 	}

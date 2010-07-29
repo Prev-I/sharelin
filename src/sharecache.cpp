@@ -26,7 +26,7 @@
 #include "filesystem.hpp"
 #include "boost/algorithm/string.hpp"
 
-namespace share {
+namespace Share {
 
 const time_t PERIOD_HASH = 7 * 24 * 60 * 60; //1 week
 
@@ -48,7 +48,7 @@ void Cache::Update(FileInfoPtr p)
 
 
 
-} //namespace share
+} //namespace Share
 
 
 /*void SharedCache::Show()

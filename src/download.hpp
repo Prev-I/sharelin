@@ -57,7 +57,7 @@ public:
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
 	ID GetId() const { return id_; }
-	share::ManagedInfo GetFileInfo() const { return fileInfo_; }
+	Share::ManagedInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -110,7 +110,7 @@ private:
 	static std::time_t moment_;
 
 	ID id_;
-	share::ManagedInfo fileInfo_;
+	Share::ManagedInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;

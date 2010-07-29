@@ -16,20 +16,22 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "sharemanager.hpp"
-#include <boost/bind.hpp>
 #include <vector>
-#include "settings.hpp"
+#include <iomanip>
 #include <fstream>
+
+#include <boost/bind.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
+
+#include "sharemanager.hpp"
+#include "settings.hpp"
 #include "conv/conv.hpp"
 #include "foreach.hpp"
 #include "sharecache.hpp"
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
 #include "system.hpp"
-#include <iomanip>
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -37,12 +39,16 @@ using boost::iequals;
 using boost::trim_copy;
 using boost::istarts_with;
 
-namespace share {
+namespace Share {
 
 Manager::Manager():
 	periodSync_(Time::Minutes(3 * 60)),
 	qhtTime_(0),
 	periodSave_(Time::Minutes(10))
+{
+}
+
+Manager::~Manager()
 {
 }
 
@@ -114,7 +120,7 @@ ManagedInfo Manager::GetByUrn( const std::string& urn )
 void Manager::Sync()
 {
 	System::LogBas() << "Scanning shared folders" << std::endl;
-	sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
+	Sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, System::GetSettings()->share.folders)
 	{
@@ -132,7 +138,7 @@ void Manager::Sync()
 	work_.Run(t);
 }
 
-void Manager::OnPathsSynced(const sync::Result& result)
+void Manager::OnPathsSynced(const Sync::Result& result)
 {
 	System::LogBas() << "Shared folders scanned. Applying changes." << std::endl;
 
@@ -200,7 +206,7 @@ void Manager::HashSomething()
 		catch(std::exception& e)
 		{
 			System::LogBas() << "Removing shared item: " << p->path << " Reason: " << e.what() << std::endl;
-			cache_.Remove(p);
+			Remove(p);
 			i = cache_.begin();
 		}
 
@@ -218,9 +224,9 @@ void Manager::Rename(const std::string& from, const std::string& to)
 {
 	FileInfoPtr p = cache_.Get<tags::path>(from);
 	p->path = to;
-	cache_.Update(p);
+	Remove(p);
+	Add(p);
 	UpdateQHT(p);
-	p = cache_.Get<tags::path>(to);
 }
 
 void Manager::OnHashed(const async_hash::Result& result)
@@ -234,7 +240,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->ttr = result.ttr;
 		p->ed2k = result.ed2k;
 		p->md5 = result.md5;
-		p->hashed = std::time(0);
+		p->hashed = System::Now();
 		p->size = result.range.Length();
 
 		cache_.Update(p);
@@ -250,12 +256,18 @@ void Manager::OnHashed(const async_hash::Result& result)
 
 void Manager::UpdateQHT(FileInfoPtr p)
 {
-	qht_.AddExact("urn:sha1:" + p->sha1.ToString()); 
-	qht_.AddExact("urn:ttr:" + p->ttr.ToString()); 
-	qht_.AddExact("urn:tree:tiger/:" + p->ttr.ToString()); 
-	qht_.AddExact("urn:ed2k:" + p->ed2k.ToString()); 
-	qht_.AddExact("urn:md5:" + p->md5.ToString()); 
-	qhtTime_ = std::time(0);
+	qhtTime_ = System::Now();
+
+	qht_.Add("urn:sha1:" + p->sha1.ToString()); 
+	qht_.Add("urn:ttr:" + p->ttr.ToString()); 
+	qht_.Add("urn:tree:tiger/:" + p->ttr.ToString()); 
+	qht_.Add("urn:ed2k:" + p->ed2k.ToString()); 
+	qht_.Add("urn:md5:" + p->md5.ToString()); 
+
+	std::set<std::string> kws;
+	G2::ExtractKeywords(p->name, std::inserter(kws, kws.begin()));
+	foreach(const std::string& kw, kws) 
+		qht_.Add(kw);
 }
 
 void Manager::OnTimer(std::time_t now)
@@ -296,11 +308,23 @@ void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 }
 */
 
+void Manager::Add(FileInfoPtr p)
+{
+	cache_.Add(p);
+	kwcache_.Add(p, p->MakeName());
+}
+
+void Manager::Remove(FileInfoPtr p)
+{
+	kwcache_.Remove(p);
+	cache_.Remove(p);
+}
+
 ManagedInfo Manager::Add(const FileInfo& info)
 {
 	FileInfoPtr p(new FileInfo(info));
 	p->id = idgen_.Get();
-	cache_.Add(p);
+	Add(p);
 	return ManagedInfo(p, this);
 }
 
@@ -313,18 +337,12 @@ ManagedInfo Manager::Add(const std::string& path)
 
 void Manager::Remove(ID id)
 {
-	cache_.Remove(cache_.Get<tags::id>(id));
-	//Notify(p, FILE_REMOVED);
-	//subscribers_.erase(p);
+	Remove(cache_.Get<tags::id>(id));
 }
 
 void Manager::Remove(const std::string& path)
 {
-	cache_.Remove(cache_.Get<tags::path>(path));
-}
-
-void Manager::Update(FileInfoPtr p)
-{
+	Remove(cache_.Get<tags::path>(path));
 }
 
 void Manager::Recache(FileInfoPtr p)
@@ -445,7 +463,7 @@ bool Manager::Load()
 		}
 
 		p->id = idgen_.Get();
-		cache_.Add(p);
+		Add(p);
 		UpdateQHT(p);
 	}
 	f.close();
@@ -488,4 +506,4 @@ bool Manager::Save()
 	return true;
 }
 
-} //namespace share
+} //namespace Share

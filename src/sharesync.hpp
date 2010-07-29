@@ -24,8 +24,8 @@
 #include "asynctask.hpp"
 #include <boost/function.hpp>
 
-namespace share {
-namespace sync {
+namespace Share {
+namespace Sync {
 
 typedef std::set<std::string> Container;	
 
@@ -55,8 +55,8 @@ protected:
 	Result result_;
 };
 
-} //namespace sync
-} //namespace share
+} //namespace Sync
+} //namespace Share
 
 #endif //SHARESYNC_HPP
 

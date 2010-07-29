@@ -23,7 +23,7 @@
 #include <boost/weak_ptr.hpp>
 #include <stdexcept>
 
-namespace share {
+namespace Share {
 
 class Manager;
 
@@ -137,6 +137,6 @@ protected:
 	Manager* pManager_;
 };
 
-} //namespace share
+} //namespace Share
 
 #endif //MANAGEDINFO_HPP

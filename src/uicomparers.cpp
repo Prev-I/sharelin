@@ -42,7 +42,7 @@ bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
 	}
 }
 
-bool SharedFiles::operator()(share::ManagedInfo e1, share::ManagedInfo e2) const
+bool SharedFiles::operator()(Share::ManagedInfo e1, Share::ManagedInfo e2) const
 {
 	if(!opt_.Forward()) std::swap(e1, e2);
 

@@ -40,7 +40,7 @@ public:
 	void SetQueue(unsigned pos, unsigned size ) { queuePos_ = pos; queueSize_ = size; }
 	void Close();
 	std::string Nick() const { return nick_; }
-	share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
+	Share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
 	file_offset_t Sent() const { return totalSent_; }
 	std::string Path() const { return path_; }
 	uint AvrRate() const;
@@ -85,7 +85,7 @@ private:
 	MethodType method_;
 	StatusType status_;
 	std::string urn_;
-	share::ManagedInfo fileInfo_;
+	Share::ManagedInfo fileInfo_;
 	std::string nick_;
 	std::time_t transferStarted_;
 	uint queuePos_;

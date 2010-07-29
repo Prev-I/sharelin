@@ -34,8 +34,9 @@
 #include "managedinfo.hpp"
 #include "queryhashtable.hpp"
 #include <ctime>
+#include "kwcache.hpp"
 
-namespace share {
+namespace Share {
 
 class Cache;
 
@@ -43,6 +44,7 @@ class Manager
 {
 public:
 	Manager();
+	~Manager();
 	void Start();
 	//SFInfoPtr GetInfo(ID id);
 //	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
@@ -67,23 +69,34 @@ public:
 	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
 	ManagedInfo GetByUrn( const std::string& );
 	void Rename(const std::string&, const std::string&);
+	template <class T>
+	void FindByDn(const std::string& dn, T out)
+	{
+		const std::size_t max = 30;
+		std::vector<FileInfoPtr> results;
+		kwcache_.Find(dn, std::back_inserter(results));
+		for(std::size_t i = 0; i < results.size() && i < max; ++i)
+			*out++ = ManagedInfo(results[i], this);
+	}
 
-	template <typename T>
+	template <class T>
 	void Dump(T out) 
 	{
 		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			*out++ = share::ManagedInfo(i->pInfo, this);
+			*out++ = ManagedInfo(i->pInfo, this);
 	}
 
 private:
 	//typedef std::set <EventsSubscriber*> SubscribersPtrs;
 	//typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
 
+	void Add(FileInfoPtr);
+	void Remove(FileInfoPtr);
 	bool Load();
 	bool Save();
 	//void Notify(FileInfoPtr p, int event);
 	void Sync();
-	void OnPathsSynced(const sync::Result& result);
+	void OnPathsSynced(const Sync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
 	void UpdateQHT(FileInfoPtr);
@@ -101,6 +114,7 @@ private:
 
 	//SubscribersContainer subscribers_;
 	Cache cache_;
+	KeywordCache<FileInfoPtr> kwcache_;
 	Time::Period periodSync_;
 	async_task::Work work_;
 	Misc::IDGenerator idgen_;
@@ -110,6 +124,6 @@ private:
 	Time::Period periodSave_;
 };
 
-} //namespace share
+} //namespace Share
 #endif //SHAREMANAGER_HPP
 

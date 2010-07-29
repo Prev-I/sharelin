@@ -27,7 +27,7 @@ http://shareaza.sourceforge.com
 sav.
 **************************************************************/
 
-namespace share {
+namespace Share {
 
 uint QueryHashTable::HashBits() const
 {
@@ -117,29 +117,9 @@ void QueryHashTable::Add(const char* p_str, int len)
 	}
 }
 
-void QueryHashTable::AddWord(const std::string& wrd)
-{
-	Add(wrd.c_str(), wrd.size());
-}
-
-void QueryHashTable::AddExact(const std::string& s)
+void QueryHashTable::Add(const std::string& s)
 {
 	Add(s.c_str(), s.size());
 }
 
-void QueryHashTable::AddString(const std::string& s)
-{
-	uint i = 0, pos = 0;
-	while(pos < s.size() && ! isalnum(s[pos]))pos++;
-	for(i = pos + 1; i < s.size(); i++){
-		char c = tolower(s[i]);
-		if(i == s.size() - 1 || ! isalnum(c)){
-			if(i - pos >= 4){
-				AddWord(s.substr(pos, i - pos));
-			}
-			pos = i + 1;
-		}
-	}
-}
-
-} //namespace share
+} //namespace Share
