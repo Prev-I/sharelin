@@ -43,7 +43,7 @@ void Gatekeeper::Start()
 	try
 	{
 		timer_.expires_from_now(boost::posix_time::seconds(5));
-		timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
+		timer_.async_wait(boost::bind(&Gatekeeper::Timeout, shared_from_this(), ba::placeholders::error));
 		ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
 		endpoint_.address.value = ep.address().to_v4().to_ulong();
 		endpoint_.address.Reverse();
@@ -62,7 +62,7 @@ void Gatekeeper::Start()
 void Gatekeeper::Push(Ip::Endpoint endpoint)
 {
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, this, ba::placeholders::error));
+	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, shared_from_this(), ba::placeholders::error));
 	endpoint_ = endpoint;
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
 	pSock_->async_connect(asioEndpoint, boost::bind(&Gatekeeper::OnConnected, shared_from_this(), ba::placeholders::error));
@@ -107,9 +107,12 @@ void Gatekeeper::OnGreetingSent(const bs::error_code& err)
 
 void Gatekeeper::Close()
 {
-	closed_ = true;
-	timer_.cancel(); 
-	pSock_->close(); 
+	if(!closed_)
+	{
+		closed_ = true;
+		timer_.cancel(); 
+		pSock_->close(); 
+	}
 }
 
 void Gatekeeper::Timeout(const bs::error_code& err)
