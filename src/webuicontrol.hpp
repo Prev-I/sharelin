@@ -58,16 +58,14 @@ private:
 	void CntMergeSettings();
 
 	void Init();
-	void Page(const std::string&, std::string name = "none");
-	void Content(const std::string& cnt);
+	void Page(Ui::Tags::Type);
 	Ui::Prefs& GetPrefs();
 
 	template <typename T>
-	void Put(const std::string& key, const T& val) { content_.Put(key, val); }
+	void Put(const std::string& key, const T& val) { page_.Put(key, val); }
 
 	const Ui::Command& command_;
 	Ui::Template page_;
-	Ui::Template content_;
 };	
 
 #endif //WEBUICONTROL_HPP

@@ -45,14 +45,15 @@ uint Reader::BytesLeft()
 bool Reader::Next()
 {
 	if(offset_ == size_) return false;
-	if(offset_ == 0) offset_ = header_.headerSize;
-	else if(compound_) offset_ += header_.packetSize;
+	if(offset_ == 0) Advance(header_.headerSize);
+	else if(compound_) Advance(header_.packetSize);
 	else return false;
 
+	assert(offset_ <= size_);
 	if(offset_ == size_) return false;
 	if(offset_ && compound_ && *(data_ + offset_) == 0)
 	{
-		++offset_;
+		Advance(1);
 		assert(offset_ <= size_);
 		compound_ = false;
 	}
@@ -79,7 +80,7 @@ void Reader::Skip(uint length)
 		throw std::range_error("bad range");
 	}
 
-	offset_ += length;
+	Advance(length);
 }
 
 void Reader::Read(char* out, uint length, uint off)
@@ -92,7 +93,7 @@ void Reader::Read(char* out, uint length, uint off)
 			throw std::range_error("bad range");
 
 		std::memcpy(out, Data(), length);
-		offset_ += length;
+		Advance(length);
 	}
 }
 

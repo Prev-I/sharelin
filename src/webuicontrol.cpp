@@ -64,6 +64,7 @@ using FileSystem::IsRegularFile;
 using FileSystem::ScanDirectory;
 using FileSystem::FileSize;
 using FileSystem::Unlink;
+using namespace Ui;
 
 typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
@@ -178,7 +179,6 @@ WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
 		return;
 	}
 
-	page_.Put("content", content_);
 	page_.Format(result);
 }
 
@@ -187,19 +187,15 @@ Ui::Prefs& WebuiControl::GetPrefs()
 	return System::GetWebUi()->GetPrefs();
 }
 
-
-void WebuiControl::Page(const std::string& fname, std::string name)
+void WebuiControl::Page(Ui::Tags::Type name)
 {
-	page_.Load(Tpl(fname));
-	page_.Put("pgname", name);
-	if(name != "none" && command_.Has(Ui::Tags::pgreload))
+	if(name == Tags::status) page_.Load(Tpl("status"));
+	else page_.Load(Tpl("page"));
+
+	page_.Put("pgname", StaticName::ToString(name));
+	if(command_.Has(Ui::Tags::pgreload))
 		GetPrefs().reloadRate[name] = command_.Get<uint>(Ui::Tags::pgreload);
 	page_.Put("reload", GetPrefs().reloadRate[name]);
-}
-
-void WebuiControl::Content(const std::string& fname)
-{
-	content_.Load(Tpl(fname));
 }
 
 void WebuiControl::CntCreateSearch()
@@ -239,7 +235,6 @@ void WebuiControl::CntCreateSearch()
 void WebuiControl::CntSearchResults()
 {
 	SearcherPtr pSearcher;
-	Content("results");
 	ID id = command_.Get<ID>(Ui::Tags::show);
 	pSearcher = System::GetSearchMgr()->Get(id);
 
@@ -272,7 +267,7 @@ void WebuiControl::CntSearchResults()
 	Put("page_cur", pagen + 1);
 	Put("page_total", totalPages);
 
-	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(content_, id));
+	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(page_, id));
 }
 
 void WebuiControl::Init()
@@ -297,30 +292,36 @@ void WebuiControl::Do()
 
 		case Ui::Tags::home: 
 		{
-			Page("page", "home");
+			Page(Ui::Tags::home);
 			CntHome();
 
 			break;
 		}
 		case Ui::Tags::srch: 
 		{	
-			Page("page", "search");
-			if(command_.Has(Ui::Tags::dn)) 
-				CntCreateSearch();
-			else if(command_.Has(Ui::Tags::show))
-				CntSearchResults();
-			else if(command_.Has(Ui::Tags::stop))
-				System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::stop))->SetRate(0); 
-			else if(command_.Has(Ui::Tags::resume))
-				System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::resume))->SetRate(Search::Manager::BaseRate()); 
-			else if(command_.Has(Ui::Tags::del))
+			if(command_.Has(Ui::Tags::show))
 			{
-				SearcherPtr p = System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::del));
-				System::GetSearchMgr()->Detach(p);
+				Page(Tags::srchinfo);
+				CntSearchResults();
 			}
+			else 
+			{
+				Page(Ui::Tags::srch);
 
-			if(!command_.Has(Ui::Tags::show))
+				if(command_.Has(Ui::Tags::dn)) 
+					CntCreateSearch();
+				else if(command_.Has(Ui::Tags::stop))
+					System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::stop))->SetRate(0); 
+				else if(command_.Has(Ui::Tags::resume))
+					System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::resume))->SetRate(Search::Manager::BaseRate()); 
+				else if(command_.Has(Ui::Tags::del))
+				{
+					SearcherPtr p = System::GetSearchMgr()->Get(command_.Get<ID>(Ui::Tags::del));
+					System::GetSearchMgr()->Detach(p);
+				}
+
 				CntShowSearches();
+			}
 
 			break;
 		}
@@ -328,20 +329,20 @@ void WebuiControl::Do()
 		{
 			if(command_.HasValues())
 			{	
-				Page("status");
+				Page(Ui::Tags::status);
 				CntMergeSettings();
 				System::UpdateSettings();
 			}
 			else
 			{
-				Page("page", "settings");
+				Page(Tags::settings);
 				CntShowSettings();
 			}
 			break;
 		}
 		case Ui::Tags::upl:
 		{
-			Page("page", "uploads");
+			Page(Tags::upl);
 			CntShowAllUploads();
 			break;
 		}
@@ -349,32 +350,32 @@ void WebuiControl::Do()
 		{
 			if(command_.Has(Ui::Tags::expand))
 			{
+				Page(Tags::dl);
 				GetPrefs().expandDownloads = command_.Get<std::string>(Ui::Tags::expand) == "yes";
 			}
-
-			if(command_.Has(Ui::Tags::selected))
+			else if(command_.Has(Ui::Tags::selected))
 			{
+				Page(Tags::dl);
 				CntSelectedDownloads();
 			}
-
-			if(command_.Has(Ui::Tags::link))
+			else  if(command_.Has(Ui::Tags::link))
 			{
-				Page("status");
+				Page(Tags::status);
 				CntCreateDownloadFromLink();
 			}
-
-			if(command_.Has(Ui::Tags::srch) && command_.Has(Ui::Tags::id))
+			else if(command_.Has(Ui::Tags::srch) && command_.Has(Ui::Tags::id))
 			{
-				Page("status");
+				Page(Tags::status);
 				CntCreateDownload();
 			}
 			else if(command_.Has(Ui::Tags::info))
 			{
-				Page("page");
+				Page(Tags::dlinfo);
 				CntShowDownload();
 			}
 			else 
 			{
+				Page(Tags::dl);
 				if(command_.Has(Ui::Tags::del))
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::del))->Cancel();
 				else if(command_.Has(Ui::Tags::stop))
@@ -385,14 +386,13 @@ void WebuiControl::Do()
 					System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::id))->Priority(command_.Get<unsigned>(Ui::Tags::priority));
 				System::GetDownloadMgr()->Update();
 
-				Page("page", "downloads");
 				CntShowAllDownloads();
 			}
 			break;
 		}
 		case Ui::Tags::incoming:
 		{
-			Page("page");
+			Page(Tags::incoming);
 			if(command_.Has(Ui::Tags::del))
 			{
 				const std::string name = Url::Decode(command_.Get<std::string>(Ui::Tags::del));
@@ -410,13 +410,13 @@ void WebuiControl::Do()
 		}
 		case Ui::Tags::log:
 		{
-			Page("page");
+			Page(Tags::log);
 			CntShowLog();
 			break;
 		}
 		case Ui::Tags::share:
 		{
-			Page("page");
+			Page(Tags::share);
 			CntShowShare();
 			break;
 		}
@@ -425,7 +425,6 @@ void WebuiControl::Do()
 
 void WebuiControl::CntMergeSettings()
 {
-	Content("status");
 	for(Ui::Command::Iterator i = command_.Begin(); i != command_.End(); ++i)
 	{
 		try{ System::GetSettings()->Set(i->first, i->second); }
@@ -483,7 +482,6 @@ void WebuiControl::CntSelectedDownloads()
 
 void WebuiControl::CntShowShare()
 {
-	Content("share");
 
 	typedef std::vector<Share::ManagedInfo> ShareVec;
 	ShareVec v;
@@ -500,7 +498,7 @@ void WebuiControl::CntShowShare()
 	Ui::Comparers::SharedFiles comparer(GetPrefs().sorting.Option(Ui::Tags::sfl));
 	std::sort(v.begin(), v.end(), comparer);
 
-	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(content_));
+	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(page_));
 	
 	/*
 	foreach(Share::ManagedInfo inf, v)
@@ -519,7 +517,6 @@ void WebuiControl::CntShowShare()
 
 void WebuiControl::CntShowLog()
 {
-	Content("log");
 
 	const unsigned MAX = 1000;
 	const std::string log = System::LogFileName();
@@ -552,8 +549,6 @@ void WebuiControl::CntShowLog()
 
 void WebuiControl::CntShowIncoming()
 {
-	Content("incoming");
-
 	std::vector<std::string> paths;
 
 	ScanDirectory(System::GetSettings()->general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
@@ -575,7 +570,7 @@ void WebuiControl::CntCreateDownloadFromLink()
 	const std::string link = Url::Decode(command_.Get<std::string>(Ui::Tags::link));
 	if(starts_with(link, "ed2k://")) CntCreateDownloadFromEd2k(link);
 	else if(starts_with(link, "magnet:?")) CntCreateDownloadFromMagnet(link);
-	else content_.PutLine("link is not supported");
+	else Put("status", "Link is not supported");
 }
 
 void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
@@ -626,21 +621,19 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
-		Put("text", "Can't create download. Reason: " + std::string(err.what()));
+		Put("status", "Can't create download. Reason: " + std::string(err.what()));
 		return; 
 	}
 	
-	std::cout << "Adding sources: " << std::endl;
 	for(std::map<Ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
 	{
-		std::cout << i->first << " " << i->second << std::endl;
 		SourceHost src;
 		src.endpoint = i->first;
 		src.uri = i->second;
 		pDownload->AddSource(src);
 	}
 
-	Put("text", "Download created");
+	Put("status", "Download created");
 }
 
 
@@ -665,16 +658,15 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
-		Put("text", "Can't create download. Reason: " + std::string(err.what()));
+		Put("status", "Can't create download. Reason: " + std::string(err.what()));
 		return; 
 	}
 	
-	Put("text", "Download created");
+	Put("status", "Download created");
 }
 
 void WebuiControl::CntShowSettings()
 {
-	Content("settings");
 	Settings* p = System::GetSettings();
 	Put("username", p->general.userName);
 	Put("webuiport", p->webui.port);
@@ -731,7 +723,6 @@ void WebuiControl::CntShowSettings()
 
 void WebuiControl::CntShowAllUploads()
 {
-	Content("uploads");
 	std::vector<Uploader::Ptr> ptrs;
 	System::GetUploadMgr()->Dump(std::back_inserter(ptrs));
 	Put("total_uploads", ptrs.size());
@@ -780,7 +771,6 @@ void WebuiControl::CntShowAllUploads()
 
 void WebuiControl::CntShowDownload()
 {
-	Content("dlinfo");
 	DownloadPtr pdl = System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::info));
 	Share::FileInfo inf = pdl->GetFileInfo().Info();
 	
@@ -856,7 +846,6 @@ void WebuiControl::CntShowDownload()
 void WebuiControl::CntShowAllDownloads()
 {
 
-	Content("downloads");
 	Ui::Template tplDlrs(Tpl("downloaders"));
 
 	std::vector<DownloadPtr> dls;
@@ -944,8 +933,6 @@ void WebuiControl::CntShowAllDownloads()
 
 void WebuiControl::CntCreateDownload()
 {
-	Content("text");
-	
 	SearcherPtr p;
 	ID id;
 	try
@@ -955,7 +942,7 @@ void WebuiControl::CntCreateDownload()
 	}
 	catch(Search::Manager::Error&)
 	{
-		Put("text", "Bad search");
+		Put("status", "Bad search");
 		return;
 	}
 
@@ -963,7 +950,7 @@ void WebuiControl::CntCreateDownload()
 	try { r = p->GetResult(id); }
 	catch (std::runtime_error&)
 	{
-		Put("text", "Bad result");
+		Put("status", "Bad result");
 		return;
 	}
 
@@ -979,7 +966,7 @@ void WebuiControl::CntCreateDownload()
 	try { pDownload = System::GetDownloadMgr()->Create(req); }
 	catch (std::exception& err)
 	{
-		Put("text", "Can't create download. Reason: " + std::string(err.what()));
+		Put("status", "Can't create download. Reason: " + std::string(err.what()));
 		return; 
 	}
 	
@@ -1000,12 +987,11 @@ void WebuiControl::CntCreateDownload()
 		}
 	}
 
-	Put("text", "Download created");
+	Put("status", "Download created");
 }
 
 void WebuiControl::CntHome()
 {
-	Content("home");
 
 	Put("full_name", Ident::fullname);
 	Put("total_downloads", System::GetDownloadMgr()->Count());
@@ -1055,8 +1041,6 @@ void WebuiControl::CntHome()
 
 void WebuiControl::CntShowSearches()
 {
-	Content("searches");
-
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
 	System::GetSearchMgr()->DumpSearchers(std::back_inserter(searchers));

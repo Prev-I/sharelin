@@ -22,6 +22,7 @@
 #include <map>
 
 #include "sortprefs.hpp"
+#include "tag.hpp"
 
 namespace Ui {
 
@@ -29,7 +30,7 @@ class Prefs
 {
 public:
 	SortPrefs sorting;
-	std::map<std::string, unsigned int> reloadRate;
+	std::map<Tags::Type, unsigned int> reloadRate;
 	bool expandDownloads;	
 };
 

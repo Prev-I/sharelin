@@ -19,6 +19,7 @@
 #ifndef READER_HPP
 #define READER_HPP
 
+#include "error.hpp"
 #include "packet.hpp"
 #include "header.hpp"
 
@@ -65,6 +66,11 @@ public:
 	void SkipPackets();
 
 protected:
+	inline void Advance(unsigned int n)
+	{
+		if(offset_ + n > size_) throw BadPacket("offset > size");
+		offset_ += n;
+	}
 
 	const char* data_;
 	uint size_;
