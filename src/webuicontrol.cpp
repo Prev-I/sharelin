@@ -192,6 +192,9 @@ void WebuiControl::Page(const std::string& fname, std::string name)
 {
 	page_.Load(Tpl(fname));
 	page_.Put("pgname", name);
+	if(name != "none" && command_.Has(Ui::Tags::pgreload))
+		GetPrefs().reloadRate[name] = command_.Get<uint>(Ui::Tags::pgreload);
+	page_.Put("reload", GetPrefs().reloadRate[name]);
 }
 
 void WebuiControl::Content(const std::string& fname)

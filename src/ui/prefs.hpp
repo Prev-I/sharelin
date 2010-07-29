@@ -19,6 +19,8 @@
 #ifndef UI_PREFS_HPP
 #define UI_PREFS_HPP
 
+#include <map>
+
 #include "sortprefs.hpp"
 
 namespace Ui {
@@ -27,6 +29,7 @@ class Prefs
 {
 public:
 	SortPrefs sorting;
+	std::map<std::string, unsigned int> reloadRate;
 	bool expandDownloads;	
 };
 

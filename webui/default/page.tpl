@@ -1,6 +1,9 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+#if $reload
+		<meta http-equiv="refresh"  content="$reload">
+#endif 
  		<link rel="icon" type="image/png" href="/img/fav.png" />
 		<title>Sharelin</title>
 		<style type="text/css">
@@ -67,8 +70,17 @@ table {font-size:12px;}
 	>
 	<table cellspacing = 0 cellpadding = 0 width = 100%>
 		<tr><td>
-		#include menu.tpl
-		</td></tr>
+			#include menu.tpl
+		</td>
+		<td valign=top>
+		$pgname
+#if $pgname != none
+			#include pageprefs.tpl
+#endif
+		</td>
+		</tr>
+	</table>
+	<table cellspacing = 0 cellpadding = 0 width = 100%>
 		<tr><td><br>
 		<iframe name = "status" frameborder = 0 width=100% height=50 align="center"> </iframe>		
 		<br></td></tr>

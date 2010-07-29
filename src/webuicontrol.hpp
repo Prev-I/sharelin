@@ -58,7 +58,7 @@ private:
 	void CntMergeSettings();
 
 	void Init();
-	void Page(const std::string&, std::string name = "");
+	void Page(const std::string&, std::string name = "none");
 	void Content(const std::string& cnt);
 	Ui::Prefs& GetPrefs();
 

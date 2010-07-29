@@ -64,6 +64,7 @@ namespace Ui
 		const Type page = StaticName::Encoder<'p', 'a', 'g', 'e'>::result;
 		const Type requests = StaticName::Encoder<'r', 'e', 'q', 'u', 'e', 's', 't', 's'>::result;
 		const Type hits = StaticName::Encoder<'h', 'i', 't', 's'>::result;
+		const Type pgreload = StaticName::Encoder<'p', 'g', 'r', 'e', 'l', 'o', 'a', 'd'>::result;
 
 	}
 }
