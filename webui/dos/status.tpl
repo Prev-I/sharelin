@@ -1,5 +1,6 @@
 <html>
 	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 		<style type="text/css">
 body {
 	background: #000000;
@@ -11,6 +12,6 @@ body {
 		</style>
 	</head>
 	<body>
-		<div align = center>$text</div>
+		<div align = center>$status</div>
 	</body>
 </html> 
