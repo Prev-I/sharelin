@@ -1,3 +1,19 @@
+0.2.0-rc1
+	(app) Fixed start option -v
+	(app) Moved many messages from Basic to Advanced
+	(app) Fixed crash on malformatted g2 packet
+	(app) Improved exception safety
+	(app) Banned Foxy, Wru
+	(app) Unbanned LimeWire
+	(net) Improved firewall detection in auto mode
+	(net) Fixed crash on timeout when connecting by push request
+	(net) Restored search in local library by descriptive names
+	(wui) Restored Dos template
+	(wui) Added preferences for pages (see page menu in the upper right corner for Default template or under the menu in Dos)
+	(wui) Page reload (Proposed by Datz)
+	(wui) UTF-8 supported
+	(wui) Fixed menu highlight
+
 0.2.0-alpha
 	Almost everything has been rewritten.
 	Telnet is temporary disabled.
