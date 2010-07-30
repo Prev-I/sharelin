@@ -73,7 +73,6 @@ table {font-size:12px;}
 			#include menu.tpl
 		</td>
 		<td valign=top>
-		$pgname
 #if $pgname != none
 			#include pageprefs.tpl
 #endif
@@ -88,7 +87,7 @@ table {font-size:12px;}
 		<table cellspacing=0 cellpadding=0 width=80% align=center border = 0>
 			<tr width = 100%>
 				<td valign = top>
-					$content
+#include selectpage.tpl
 				</td>
 			</tr>
 		</table>		

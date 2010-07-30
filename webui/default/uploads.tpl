@@ -82,7 +82,7 @@
 #if $h_client
 						$h_client,
 #endif
-						$h_address)
+						$h_address )
 			</td>
 			<td width = 10></td>
 

@@ -67,7 +67,7 @@
 		</td>
 		<td>
 <INPUT type="text" value = "$webuistyle" class="texta" name="webuistyle" size="15" maxlen="50">
-<i>blank for default. Built-in themes: <b>default</b></i>
+<i>blank for default. Built-in themes: <b>default, dos</b></i>
 		</td>
 	</tr>
 
