@@ -434,7 +434,7 @@ void WebuiControl::CntMergeSettings()
 		}
 	}
 
-	Put("content", "Settings applied");
+	Put("status", "Settings applied");
 }
 
 void WebuiControl::CntSelectedDownloads()

@@ -36,6 +36,7 @@ public:
 	WebUIServer(ba::io_service& app);
 	void Start();
 	void Detach(WebUIClientPtr p);
+	void UpdateSettings();
 	Ui::Prefs& GetPrefs();
 	std::string GetStyleRoot() const;
 

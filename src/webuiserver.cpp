@@ -68,6 +68,11 @@ std::string WebUIServer::GetStyleRoot() const
 	return styleRoot_;
 }
 
+void WebUIServer::UpdateSettings()
+{
+	FindStyle();
+}
+
 void WebUIServer::FindStyle()
 {
 	styleRoot_.clear();
