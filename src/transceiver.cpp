@@ -64,7 +64,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	}
 	catch (std::exception& e)
 	{
-		System::LogBas() << "Error in transceiver ";
+		System::LogAdv() << "Error in transceiver ";
 		if(!endpoint.Empty()) System::Log() << "from " << endpoint << " ";
 		System::Log() << "=> " << e.what() << std::endl;
 
