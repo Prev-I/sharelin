@@ -103,9 +103,10 @@ void Template::ClearValues()
 	values_.clear();
 }
 
-void Template::OnLine(const std::string& str) const
+std::string Template::EvaluateLine(const std::string& str) const
 {
 
+	std::string out;
 	std::string::size_type offset = 0;
 	while(offset < str.size()) 
 	{
@@ -113,12 +114,12 @@ void Template::OnLine(const std::string& str) const
 		
 		if(pos == std::string::npos || pos + 1 == str.size()) 
 		{
-			buffer_ += str.substr(offset);
+			out += str.substr(offset);
 			break;
 		}
 		
 		if(pos > offset) 
-			buffer_ += str.substr(offset, pos - offset);
+			out += str.substr(offset, pos - offset);
 		
 		//go to the end of var
 		uint i;
@@ -131,9 +132,9 @@ void Template::OnLine(const std::string& str) const
 		offset = i;
 		
 		//substituting
-		buffer_ += GetValue(name);
+		out += GetValue(name);
 	}
-	buffer_ += '\n';
+	return out;
 }
 
 std::string Template::GetValue(const std::string& key) const
@@ -174,7 +175,7 @@ void Template::OnDef(uint n) const
 	
 	uint i = SkipNot(s, 0, ' ');
 	i = Skip(s, i, ' ');
-	if(i == s.size()) throw Error("#set is empty", s);
+	if(i == s.size()) throw Error("#def is empty", s);
 
 	const uint begin = i;
 	i = SkipNot(s, i, ' ');
@@ -184,7 +185,7 @@ void Template::OnDef(uint n) const
 	std::string val;
 	if(i < s.size()) val = s.substr(i, s.size() - i);
 
-	frame_[var] = val;
+	frame_[var] = EvaluateLine(val);
 }
 
 uint Template::OnIf(uint n) const
@@ -304,7 +305,11 @@ void Template::Run(uint first, uint last) const
 		if(istarts_with(line, "#def")) OnDef(i);
 		else if(istarts_with(line, "#if")) i = OnIf(i);
 		else if(istarts_with(line, "#foreach")) i = OnForeach(i);
-		else OnLine(line);
+		else 
+		{
+			buffer_ += EvaluateLine(line);
+			buffer_ += "\n";
+		}
 		if(i > last) throw Error("End of template not found");
 	}
 }

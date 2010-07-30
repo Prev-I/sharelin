@@ -95,7 +95,7 @@ private:
 
 	void Run(uint, uint) const;
 	void LoadChain(const std::string& name, int depth = 0);
-	void OnLine(const std::string& str) const;
+	std::string EvaluateLine(const std::string& str) const;
 	bool Evaluate(const std::string&) const;
 	std::string GetValue(const std::string&) const;
 	void OnDef(uint) const;

@@ -28,13 +28,21 @@ function ShowPrefs(link)
 onclick="javascript: ShowPrefs(this); return false">&lt;</a> 
 </div>
 
+#def prefix
+#if $pgname = dlinfo
+	#def prefix info=$id&
+#endif
+#if $pgname = srchinfo
+	#def prefix show=$id&
+#endif
+
 <div id="prefs" style ="width=auto; height=230px;  margin-top:0px; display: none">
 Reload every &nbsp;
 
 #if $reload = 0
 <b>
 #endif
-<a href = "?pgreload=0">off</a>
+<a href = "?$prefix pgreload=0">off</a>
 #if $reload = 0
 </b>
 #endif
@@ -43,7 +51,7 @@ Reload every &nbsp;
 #if $reload = 5
 <b>
 #endif
-<a href = "?pgreload=5">5s</a>
+<a href = "?$prefix pgreload=5">5s</a>
 #if $reload = 5
 </b>
 #endif
@@ -52,7 +60,7 @@ Reload every &nbsp;
 #if $reload = 30
 <b>
 #endif
-<a href = "?pgreload=30">30s</a>
+<a href = "?$prefix pgreload=30">30s</a>
 #if $reload = 30
 </b>
 #endif
@@ -61,7 +69,7 @@ Reload every &nbsp;
 #if $reload = 60
 <b>
 #endif
-<a href = "?pgreload=60">1m</a>
+<a href = "?$prefix pgreload=60">1m</a>
 #if $reload = 60
 </b>
 #endif
@@ -70,7 +78,7 @@ Reload every &nbsp;
 #if $reload = 300
 <b>
 #endif
-<a href = "?pgreload=300">5m</a>
+<a href = "?$prefix pgreload=300">5m</a>
 #if $reload = 300
 </b>
 #endif
@@ -79,7 +87,7 @@ Reload every &nbsp;
 #if $reload = 1800
 <b>
 #endif
-<a href = "?pgreload=1800">30m</a>
+<a href = "?$prefix pgreload=1800">30m</a>
 #if $reload = 1800
 </b>
 #endif
@@ -88,7 +96,7 @@ Reload every &nbsp;
 #if $reload = 3600
 <b>
 #endif
-<a href = "?pgreload=3600">1h</a>
+<a href = "?$prefix pgreload=3600">1h</a>
 #if $reload = 3600
 </b>
 #endif

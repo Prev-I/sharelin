@@ -11,6 +11,6 @@ body {
 		</style>
 	</head>
 	<body>
-		<div align = center>$content</div>
+		<div align = center>$status</div>
 	</body>
 </html> 
