@@ -152,17 +152,24 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 			Remove(s);
 			++removedCounter;
 		}
-		catch (NotFound&) {}
+		catch (std::exception&) {}
 	}
 
 	foreach(const std::string& s, result.created)
 	{
-		if(FileSystem::IsRegularFile(s))
+		try
 		{
-			FileInfo info;
-			info.path = s;
-			Add(info);
-			++createdCounter;
+			if(FileSystem::IsRegularFile(s))
+			{
+				FileInfo info;
+				info.path = s;
+				Add(info);
+				++createdCounter;
+			}
+		}
+		catch(std::exception& e)
+		{
+			System::LogBas() << "There was a problem while adding " << s << " to the share => " << e.what() << std::endl;
 		}
 	}
 
