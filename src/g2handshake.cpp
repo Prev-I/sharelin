@@ -187,6 +187,8 @@ void G2Handshake::HandleReply()
 
 void G2Handshake::OnG2Connected(const bs::error_code& err)
 {
+	if(closed_) return;
+
 	if(!err)
 	{
 		timer_.cancel();
