@@ -147,10 +147,8 @@ void Transceiver::Dispatch()
 
 void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesSent)
 {
-	if(err)
-		std::cout << "Problem in transceiver" << std::endl;
+	if(err) System::LogAdv() << "Problem while data sending in transceiver => " << err.message() << std::endl;
 
 	sending_ = false;
-
 	Dispatch();
 }
