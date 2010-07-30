@@ -20,6 +20,7 @@ install(PROGRAMS sharelin/sharelin DESTINATION bin)
 install(DIRECTORY webui DESTINATION share/sharelin FILES_MATCHING 
 		PATTERN "*.tpl"
 		PATTERN "*.png"
+		PATTERN "*.gif"
 		PATTERN "*.txt"
 		PATTERN "readme"
 		PATTERN ".svn*" EXCLUDE
