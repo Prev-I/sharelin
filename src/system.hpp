@@ -83,6 +83,7 @@ public:
 	std::string confFile;
 
 private:
+	void Init();
 	void Stop();
 	void LoadSettings();
 	void LoadHubs();

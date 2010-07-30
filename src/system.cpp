@@ -121,7 +121,7 @@ void SystemImpl::LoadHubs()
 	}
 }
 
-int SystemImpl::Run()
+void SystemImpl::Init()
 {
 	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
@@ -153,6 +153,16 @@ int SystemImpl::Run()
 	pSearchMgr->Start();
 	pDiscovery->Start();
 	pUpdates->Start();
+}
+
+int SystemImpl::Run()
+{
+	try { Init(); }
+	catch(std::exception& e)
+	{
+		System::LogBas() << "Couldn't start because of error: " << e.what() << std::endl;
+		return 1;
+	}
 	
 	System::LogBas() << "Running io" << std::endl;
 

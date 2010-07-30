@@ -95,13 +95,21 @@ void G2Net::Start()
 	ba::socket_base::reuse_address reuse(true);
 	if(System::GetSettings()->net.directAble != Settings::NO)
 	{
-		acceptor_.set_option(reuse);
-		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-		acceptor_.listen();
+		try
+		{
+			acceptor_.set_option(reuse);
+			acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+			acceptor_.listen();
 
-		Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
-		acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
-		System::LogBas() << "Accepting connections on port: " << port << std::endl;
+			Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
+			acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
+			System::LogBas() << "Accepting connections on port: " << port << std::endl;
+		}
+		catch(std::exception& e)
+		{
+			System::LogBas() << "Couldn't bind to port " << port << ". Check if no other application is using it." << std::endl;
+			throw;
+		}
 	}
 	else System::LogBas() << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 

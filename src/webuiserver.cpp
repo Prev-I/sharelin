@@ -45,12 +45,22 @@ void WebUIServer::Start()
 
 	FindStyle();
 
-	ba::socket_base::reuse_address reuse(true);
-	acceptor_.set_option(reuse);
-	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), System::GetSettings()->webui.port));
-	acceptor_.listen();
-	WebUIClientPtr pNewClient(new WebUIClient);
-	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+	const uint port = System::GetSettings()->webui.port;
+
+	try
+	{
+		ba::socket_base::reuse_address reuse(true);
+		acceptor_.set_option(reuse);
+		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+		acceptor_.listen();
+		WebUIClientPtr pNewClient(new WebUIClient);
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+	}
+	catch(std::exception& e)
+	{
+		System::LogBas() << "Couldn't bind webui to port " << port << ". Check if no other application is using it." << std::endl;
+		throw;
+	}
 }
 
 std::string WebUIServer::GetStyleRoot() const
