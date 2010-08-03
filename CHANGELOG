@@ -1,3 +1,6 @@
+0.2.0
+	(app) Fixed crash in handshake timeout
+
 0.2.0-rc1
 	(app) Fixed start option -v
 	(app) Moved many messages from Basic to Advanced
