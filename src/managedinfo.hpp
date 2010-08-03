@@ -38,7 +38,7 @@ class ManagedInfo
 public:
 	ManagedInfo(FileInfoPtr pInfo, Manager* pManager): pInfo_(pInfo), pManager_(pManager) {}
 	ManagedInfo(): pManager_(0) {};
-	inline bool Valid() const { return !pInfo_.expired(); }
+	inline bool Lock() const { return !pInfo_.expired(); }
 
 	ID Id() const { return Ptr()->id; }
 	std::string Path() const { return Ptr()->path; }
@@ -127,7 +127,7 @@ public:
 protected:
 	inline FileInfoPtr Ptr() const
 	{
-		if(!Valid()) throw InvalidInfo();
+		if(!Lock()) throw InvalidInfo();
 		return pInfo_.lock();
 	}
 	void Recache() {}

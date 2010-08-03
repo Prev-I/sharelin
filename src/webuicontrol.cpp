@@ -730,6 +730,8 @@ void WebuiControl::CntShowAllUploads()
 	{
 		Uploader::Ptr p = ptrs[i];
 		Share::ManagedInfo inf = p->GetFileInfo();
+		if(!inf.Lock()) continue;
+
 		if(p->Status() != Uploader::QUEUED)
 		{
 			Put("a_name", Ui::AdaptString(inf.Name()));

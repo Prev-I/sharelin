@@ -156,7 +156,7 @@ void UploaderImp::TranslateRequest()
 	}
 
 	if( range_.Empty() ) throw std::range_error( "Range is empty" );
-//	std::cout << range_.Last() << " " << fileInfo_.Size() << std::endl;
+//	std::cout << range_.Last() << " " << fileInfo.Size() << std::endl;
 	if( range_.Last() >= fileInfo_.Size() ) 
 		throw Unhandled(416, "Range is too large" );
 }
@@ -241,7 +241,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
-	if( !err && status_ != CLOSING )
+	if(!err && status_ != CLOSING && fileInfo_.Lock())
 	{
 		if(status_ == TRANSFER)
 		{
@@ -255,10 +255,14 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 	}
-	else if( err != ba::error::operation_aborted )
+	else if(err != ba::error::operation_aborted)
 	{
 		if( status_ != CLOSING )
-			System::LogDev() << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
+		{
+			if(!fileInfo_.Lock()) 
+				System::LogDev() << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
+			else System::LogDev() << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
+		}
 		DetachMe();
 	}
 }
@@ -293,7 +297,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
-	if( !err )
+	if(!err && fileInfo_.Lock())
 	{
 		timestamp_ = System::Now();
 		assert(offset_ <= range_.Length());
@@ -325,7 +329,9 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		System::LogBas() << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
+		if(!fileInfo_.Lock()) 
+			System::LogDev() << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
+		else System::LogBas() << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
