@@ -142,6 +142,13 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 {
 	System::LogBas() << "Shared folders scanned. Applying changes." << std::endl;
 
+	if(!result.errors.empty())
+	{
+		System::LogBas() << "There were following errors during folders scan: " << std::endl;
+		foreach(const Sync::Error& e, result.errors)
+			System::LogBas() << e.path << " => " << e.message << std::endl;
+	}
+
 	uint removedCounter = 0;
 	uint createdCounter = 0;
 

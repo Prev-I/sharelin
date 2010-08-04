@@ -38,7 +38,13 @@ void Task::Run()
 {
 	Container found;
 	for(Container::iterator i = scan_.begin(); i != scan_.end(); ++i)
-		FileSystem::ScanDirectory(*i, std::inserter(found, found.begin()), Predicate(), FileSystem::FOLLOW);
+	{
+		try { FileSystem::ScanDirectory(*i, std::inserter(found, found.begin()), Predicate(), FileSystem::FOLLOW); }
+		catch(std::exception& e)
+		{
+			result_.errors.push_back(Error(PATH_ERROR, *i, e.what()));
+		}
+	}
 
 	Container inter;
 	std::set_intersection(found.begin(), found.end(), validate_.begin(), validate_.end(), std::inserter(inter, inter.begin()));

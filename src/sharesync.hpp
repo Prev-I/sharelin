@@ -19,21 +19,37 @@
 #ifndef SHARESYNC_HPP
 #define SHARESYNC_HPP
 
+#include "asynctask.hpp"
+
+#include <boost/function.hpp>
+
 #include <string>
 #include <set>
-#include "asynctask.hpp"
-#include <boost/function.hpp>
+#include <vector>
 
 namespace Share {
 namespace Sync {
 
 typedef std::set<std::string> Container;	
 
+enum {PATH_ERROR};
+
+struct Error
+{
+	Error(): id(0) {}
+	Error(int id_, const std::string& path_, const std::string& message_): id(id_), path(path_), message(message_) {}
+
+	int id;
+	std::string path;
+	std::string message;
+};
+
 struct Result: public async_task::Result
 {
 	Container created;
 	Container removed;
 	Container found;
+	std::vector<Error> errors;
 };
 
 class Task: public async_task::Task
