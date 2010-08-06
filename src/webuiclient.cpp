@@ -21,7 +21,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "webuiclient.hpp"
-#include "webuiserver.hpp"
+#include "uiserver.hpp"
 #include "settings.hpp"
 #include "ui/command.hpp"
 #include "uicontrol.hpp"
@@ -173,7 +173,7 @@ void WebUIClient::DetachMe()
 {
 	boost::shared_ptr<WebUIClient> me(shared_from_this());
 	Close();
-	System::GetWebUi()->Detach(me);
+	System::GetUi()->Detach(me);
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -197,7 +197,7 @@ void WebUIClient::HandleRequest()
 	{
 		if(method_ == GET && starts_with(object_, "/img"))
 		{
-			object_.insert(0, System::GetWebUi()->GetStyleRoot());
+			object_.insert(0, System::GetUi()->GetStyleRoot());
 			ServeFile();
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
@@ -300,7 +300,7 @@ void WebUIClient::DoCommand()
 
 	cmd.FromString(object_, '&');
 
-	const std::string root = System::GetWebUi()->GetStyleRoot();
+	const std::string root = System::GetUi()->GetStyleRoot();
 	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;

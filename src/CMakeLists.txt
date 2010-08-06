@@ -53,7 +53,7 @@ set (SHARELIN_SRC
 		main
 		gatekeeper
 		transceiver
-		webuiserver
+		uiserver
 		webuiclient
 		uicontrol
 		io

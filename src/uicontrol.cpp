@@ -50,7 +50,7 @@
 #include "filesystem.hpp"
 #include "sharemanager.hpp"
 #include "ui/prefs.hpp"
-#include "webuiserver.hpp"
+#include "uiserver.hpp"
 #include "uicomparers.hpp"
 #include "trafmanager.hpp"
 #include "g2handshake.hpp"
@@ -72,7 +72,7 @@ namespace {
 
 std::string Tpl(const std::string& fname) 
 {
-	return System::GetWebUi()->GetStyleRoot() + "/" + fname + ".tpl";
+	return System::GetUi()->GetStyleRoot() + "/" + fname + ".tpl";
 }
 
 std::string NameFromCriteria(const Search::Criteria& criteria)
@@ -184,7 +184,7 @@ UiControl::UiControl(const Ui::Command& command, std::string& result):
 
 Ui::Prefs& UiControl::GetPrefs()
 {
-	return System::GetWebUi()->GetPrefs();
+	return System::GetUi()->GetPrefs();
 }
 
 void UiControl::Page(Ui::Tags::Type name)

@@ -16,24 +16,25 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef WEBUISERVER_HPP
-#define WEBUISERVER_HPP
+#ifndef UISERVER_HPP
+#define UISERVER_HPP
+
+#include <set>
+#include <string>
+
+#include <boost/shared_ptr.hpp>
+#include <boost/scoped_ptr.hpp>
 
 #include "io.hpp"
-#include <boost/shared_ptr.hpp>
-#include <set>
-#include <boost/scoped_ptr.hpp>
 #include "ui/prefs.hpp"
-#include <string>
 
 class WebUIClient;
 
-typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
-
-class WebUIServer
+class UiServer
 {
+	typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
 public:
-	WebUIServer(ba::io_service& app);
+	UiServer(ba::io_service& app);
 	void Start();
 	void Detach(WebUIClientPtr p);
 	void UpdateSettings();
@@ -50,5 +51,5 @@ private:
 	std::string styleRoot_;
 };
 
-#endif //WEBUISERVER_HPP
+#endif //UISERVER_HPP
 

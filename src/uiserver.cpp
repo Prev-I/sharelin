@@ -18,7 +18,7 @@
 
 #include <boost/bind.hpp>
 
-#include "webuiserver.hpp"
+#include "uiserver.hpp"
 #include "webuiclient.hpp"
 #include "system.hpp"
 #include "settings.hpp"
@@ -28,18 +28,18 @@
 
 using FileSystem::Exists;
 
-WebUIServer::WebUIServer(ba::io_service& io):
+UiServer::UiServer(ba::io_service& io):
 	acceptor_(io, ba::ip::tcp::v4())
 {
 	prefs_.sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-Ui::Prefs& WebUIServer::GetPrefs()
+Ui::Prefs& UiServer::GetPrefs()
 {
 	return prefs_;
 }
 
-void WebUIServer::Start()
+void UiServer::Start()
 {
 	System::LogBas() << "Starting web ui server on port " << System::GetSettings()->webui.port << std::endl;
 
@@ -54,7 +54,7 @@ void WebUIServer::Start()
 		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 		acceptor_.listen();
 		WebUIClientPtr pNewClient(new WebUIClient);
-		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
 	}
 	catch(std::exception& e)
 	{
@@ -63,17 +63,17 @@ void WebUIServer::Start()
 	}
 }
 
-std::string WebUIServer::GetStyleRoot() const
+std::string UiServer::GetStyleRoot() const
 {
 	return styleRoot_;
 }
 
-void WebUIServer::UpdateSettings()
+void UiServer::UpdateSettings()
 {
 	FindStyle();
 }
 
-void WebUIServer::FindStyle()
+void UiServer::FindStyle()
 {
 	styleRoot_.clear();
 	const std::string style = System::GetSettings()->webui.style;
@@ -98,12 +98,12 @@ void WebUIServer::FindStyle()
 	}
 }
 
-void WebUIServer::Detach(WebUIClientPtr p)
+void UiServer::Detach(WebUIClientPtr p)
 {
 	clients_.erase(p);
 }
 
-void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
+void UiServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 {
 	if(!err)
 	{
@@ -124,7 +124,7 @@ void WebUIServer::Accept(WebUIClientPtr p, const bs::error_code& err)
 		}
 
 		WebUIClientPtr pNewClient(new WebUIClient);
-		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&WebUIServer::Accept, this, pNewClient, ba::placeholders::error));
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
 	}
 }
 

@@ -25,7 +25,7 @@
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"
-#include "webuiserver.hpp"
+#include "uiserver.hpp"
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
@@ -55,7 +55,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
-	pWebUI(new WebUIServer(io)),
+	pUiServer(new UiServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new Share::Manager()),
 	pHubCache(new HubCache(10000)),
@@ -85,7 +85,7 @@ void SystemImpl::UpdateSettings()
 	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
 	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
-	pWebUI->UpdateSettings();
+	pUiServer->UpdateSettings();
 }
 
 void SystemImpl::LoadSettings()
@@ -150,7 +150,7 @@ void SystemImpl::Init()
 	pShareManager->Start();
 	pNet->Start();
 	pDownloadManager->Start();
-	pWebUI->Start();
+	pUiServer->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
 	pUpdates->Start();
@@ -239,7 +239,7 @@ namespace System
 	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
-	WebUIServer* GetWebUi() { return pSystem->pWebUI.get(); }
+	UiServer* GetUi() { return pSystem->pUiServer.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
