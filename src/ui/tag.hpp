@@ -68,7 +68,7 @@ namespace Ui
 		const Type status = StaticName::Encoder<'s', 't', 'a', 't', 'u', 's'>::result;
 		const Type dlinfo = StaticName::Encoder<'d', 'l', 'i', 'n', 'f', 'o'>::result;
 		const Type srchinfo = StaticName::Encoder<'s', 'r', 'c', 'h', 'i', 'n', 'f', 'o'>::result;
-
+		const Type purge = StaticName::Encoder<'p', 'u', 'r', 'g', 'e'>::result;
 	}
 }
 

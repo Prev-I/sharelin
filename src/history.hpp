@@ -33,6 +33,9 @@ public:
 	void Add(const Download&);
 	void Add(const Upload&);
 
+	void ClearDownloads() { downloads_.clear(); }
+	void ClearUploads() { uploads_.clear(); }
+
 	const DownloadsContainer& GetDownloads() const { return downloads_; }
 	const UploadsContainer& GetUploads() const { return uploads_; }
 

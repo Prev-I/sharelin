@@ -343,11 +343,13 @@ void WebuiControl::Do()
 		case Ui::Tags::upl:
 		{
 			Page(Tags::upl);
+			if(command_.Has(Ui::Tags::purge)) System::GetHistory()->ClearUploads();
 			CntShowAllUploads();
 			break;
 		}
 		case Ui::Tags::dl:
 		{
+			if(command_.Has(Ui::Tags::purge)) System::GetHistory()->ClearDownloads();
 			if(command_.Has(Ui::Tags::expand))
 			{
 				Page(Tags::dl);
