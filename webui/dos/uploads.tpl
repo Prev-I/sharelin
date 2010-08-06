@@ -56,7 +56,7 @@
 	<br>
 #endif
 
-<h2>History ($total_history)<br>================</h2>
+<h2>History ($total_history) (<a href = "?purge">X</a>)<br>================</h2>
 #if $total_history
 	<div style = "margin-left:15;">
 	Total sent: <b>$total_size</b><br><br>

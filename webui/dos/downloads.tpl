@@ -152,7 +152,7 @@
 	</div>
 #endif
 
-<h2>Recently downloaded<br>===================</h2>
+<h2>Recently downloaded (<a href = "?purge">X</a>)<br>===================</h2>
 	<div style = "margin-left:15;">
 <table border = 0 cellpadding = 3 cellspacing = 0>
 #foreach recently_type recently_name recently_size

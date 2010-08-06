@@ -61,6 +61,7 @@
 #endif
 
 <h2 align = center>History ($total_history)</h2>
+<div align = center><a href = "?purge">clear</a></div>
 #if $total_history
 	<div align = center>Total sent: <b>$total_size</b></div>
 	<table align = center border=0 cellpadding=3 cellspacing=0 >

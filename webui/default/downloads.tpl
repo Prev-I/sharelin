@@ -154,6 +154,7 @@
 #endif
 
 <h2 align=center>Recently downloaded</h2>
+<div align = center><a href = "?purge">clear</a></div>
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 #foreach recently_type recently_name recently_size
 	#if $color = #dfdfdf
