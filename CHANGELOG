@@ -1,5 +1,6 @@
 0.2.0
-	(app) Fixed crash in handshake timeout
+	(app) Fixed several crashes
+	(wui) Clear history of uploads/downloads
 
 0.2.0-rc1
 	(app) Fixed start option -v
