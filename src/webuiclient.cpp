@@ -24,7 +24,7 @@
 #include "webuiserver.hpp"
 #include "settings.hpp"
 #include "ui/command.hpp"
-#include "webuicontrol.hpp"
+#include "uicontrol.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "asyncfile.hpp"
@@ -304,7 +304,7 @@ void WebUIClient::DoCommand()
 	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;
-	WebuiControl cnt(cmd, result);
+	UiControl cnt(cmd, result);
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));

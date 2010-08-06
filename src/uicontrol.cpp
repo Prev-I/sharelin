@@ -22,7 +22,7 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "webuicontrol.hpp"
+#include "uicontrol.hpp"
 #include "ui/command.hpp"
 #include "ui/template.hpp"
 #include "uicommons.hpp"
@@ -159,7 +159,7 @@ uint CountPages(uint elements, uint perPage)
 
 } //namespace
 
-WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
+UiControl::UiControl(const Ui::Command& command, std::string& result):
 	command_(command)
 {
 	try 
@@ -182,12 +182,12 @@ WebuiControl::WebuiControl(const Ui::Command& command, std::string& result):
 	page_.Format(result);
 }
 
-Ui::Prefs& WebuiControl::GetPrefs()
+Ui::Prefs& UiControl::GetPrefs()
 {
 	return System::GetWebUi()->GetPrefs();
 }
 
-void WebuiControl::Page(Ui::Tags::Type name)
+void UiControl::Page(Ui::Tags::Type name)
 {
 	if(name == Tags::status) page_.Load(Tpl("status"));
 	else page_.Load(Tpl("page"));
@@ -198,7 +198,7 @@ void WebuiControl::Page(Ui::Tags::Type name)
 	page_.Put("reload", GetPrefs().reloadRate[name]);
 }
 
-void WebuiControl::CntCreateSearch()
+void UiControl::CntCreateSearch()
 {
 	Search::Criteria criteria;
 
@@ -232,7 +232,7 @@ void WebuiControl::CntCreateSearch()
 	System::GetSearchMgr()->Create(criteria, Search::Manager::USER);
 }
 
-void WebuiControl::CntSearchResults()
+void UiControl::CntSearchResults()
 {
 	SearcherPtr pSearcher;
 	ID id = command_.Get<ID>(Ui::Tags::show);
@@ -270,7 +270,7 @@ void WebuiControl::CntSearchResults()
 	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(page_, id));
 }
 
-void WebuiControl::Init()
+void UiControl::Init()
 {
 	if(System::GetSettings()->webui.pageLines == 0)
 	{
@@ -279,7 +279,7 @@ void WebuiControl::Init()
 	}
 }
 
-void WebuiControl::Do()
+void UiControl::Do()
 {
 	Init();
 	switch(command_.Cmd())
@@ -425,7 +425,7 @@ void WebuiControl::Do()
 	}
 }
 
-void WebuiControl::CntMergeSettings()
+void UiControl::CntMergeSettings()
 {
 	for(Ui::Command::Iterator i = command_.Begin(); i != command_.End(); ++i)
 	{
@@ -439,7 +439,7 @@ void WebuiControl::CntMergeSettings()
 	Put("status", "Settings applied");
 }
 
-void WebuiControl::CntSelectedDownloads()
+void UiControl::CntSelectedDownloads()
 {
 	enum SCom {UNKNOWN, REMOVE, PAUSE, RESUME, PLOW, PBELOW, PNORMAL, PABOVE, PHIGH} scom;
 	scom = UNKNOWN;
@@ -482,7 +482,7 @@ void WebuiControl::CntSelectedDownloads()
 	System::GetDownloadMgr()->Update();
 }
 
-void WebuiControl::CntShowShare()
+void UiControl::CntShowShare()
 {
 
 	typedef std::vector<Share::ManagedInfo> ShareVec;
@@ -517,7 +517,7 @@ void WebuiControl::CntShowShare()
 	Put("total_files", v.size());
 }
 
-void WebuiControl::CntShowLog()
+void UiControl::CntShowLog()
 {
 
 	const unsigned MAX = 1000;
@@ -549,7 +549,7 @@ void WebuiControl::CntShowLog()
 	}
 }
 
-void WebuiControl::CntShowIncoming()
+void UiControl::CntShowIncoming()
 {
 	std::vector<std::string> paths;
 
@@ -567,7 +567,7 @@ void WebuiControl::CntShowIncoming()
 	Put("total_files", n);
 }
 
-void WebuiControl::CntCreateDownloadFromLink()
+void UiControl::CntCreateDownloadFromLink()
 {
 	const std::string link = Url::Decode(command_.Get<std::string>(Ui::Tags::link));
 	if(starts_with(link, "ed2k://")) CntCreateDownloadFromEd2k(link);
@@ -575,7 +575,7 @@ void WebuiControl::CntCreateDownloadFromLink()
 	else Put("status", "Link is not supported");
 }
 
-void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
+void UiControl::CntCreateDownloadFromMagnet(const std::string& link)
 {
 	std::stringstream s(link.substr(8));
 	std::string line;
@@ -639,7 +639,7 @@ void WebuiControl::CntCreateDownloadFromMagnet(const std::string& link)
 }
 
 
-void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
+void UiControl::CntCreateDownloadFromEd2k(const std::string& link)
 {
 	std::stringstream s(link);
 	
@@ -667,7 +667,7 @@ void WebuiControl::CntCreateDownloadFromEd2k(const std::string& link)
 	Put("status", "Download created");
 }
 
-void WebuiControl::CntShowSettings()
+void UiControl::CntShowSettings()
 {
 	Settings* p = System::GetSettings();
 	Put("username", p->general.userName);
@@ -723,7 +723,7 @@ void WebuiControl::CntShowSettings()
 	Put("hashrate", p->share.hashRate);
 }
 
-void WebuiControl::CntShowAllUploads()
+void UiControl::CntShowAllUploads()
 {
 	std::vector<Uploader::Ptr> ptrs;
 	System::GetUploadMgr()->Dump(std::back_inserter(ptrs));
@@ -773,7 +773,7 @@ void WebuiControl::CntShowAllUploads()
 	Put("total_size", Ui::HumanReadable(sz));
 }
 
-void WebuiControl::CntShowDownload()
+void UiControl::CntShowDownload()
 {
 	DownloadPtr pdl = System::GetDownloadMgr()->Get(command_.Get<ID>(Ui::Tags::info));
 	Share::FileInfo inf = pdl->GetFileInfo().Info();
@@ -847,7 +847,7 @@ void WebuiControl::CntShowDownload()
 	}
 }
 
-void WebuiControl::CntShowAllDownloads()
+void UiControl::CntShowAllDownloads()
 {
 
 	Ui::Template tplDlrs(Tpl("downloaders"));
@@ -935,7 +935,7 @@ void WebuiControl::CntShowAllDownloads()
 	}
 }
 
-void WebuiControl::CntCreateDownload()
+void UiControl::CntCreateDownload()
 {
 	SearcherPtr p;
 	ID id;
@@ -994,7 +994,7 @@ void WebuiControl::CntCreateDownload()
 	Put("status", "Download created");
 }
 
-void WebuiControl::CntHome()
+void UiControl::CntHome()
 {
 
 	Put("full_name", Ident::fullname);
@@ -1043,7 +1043,7 @@ void WebuiControl::CntHome()
 	}
 }
 
-void WebuiControl::CntShowSearches()
+void UiControl::CntShowSearches()
 {
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;

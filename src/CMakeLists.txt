@@ -55,7 +55,7 @@ set (SHARELIN_SRC
 		transceiver
 		webuiserver
 		webuiclient
-		webuicontrol
+		uicontrol
 		io
     )
 

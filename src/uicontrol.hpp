@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef WEBUICONTROL_HPP
-#define WEBUICONTROL_HPP
+#ifndef UICONTROL_HPP
+#define UICONTROL_HPP
 
 #include <string>
 #include "types.hpp"
@@ -30,10 +30,10 @@ namespace Ui
 	class Prefs;
 }
 
-class WebuiControl 
+class UiControl 
 {
 public:
-	WebuiControl(const Ui::Command& cmd, std::string& result);
+	UiControl(const Ui::Command& cmd, std::string& result);
 
 private:
 	void Do();
@@ -68,5 +68,5 @@ private:
 	Ui::Template page_;
 };	
 
-#endif //WEBUICONTROL_HPP
+#endif //UICONTROL_HPP
 
