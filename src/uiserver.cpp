@@ -28,55 +28,9 @@
 
 using FileSystem::Exists;
 
-UiServer::UiServer(ba::io_service& io):
-	acceptor_(io, ba::ip::tcp::v4())
+std::string UiServerInternals::FindStyle(const std::string& style, const std::string& parent)
 {
-	prefs_.sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
-}
-
-Ui::Prefs& UiServer::GetPrefs()
-{
-	return prefs_;
-}
-
-void UiServer::Start()
-{
-	System::LogBas() << "Starting web ui server on port " << System::GetSettings()->webui.port << std::endl;
-
-	FindStyle();
-
-	const uint port = System::GetSettings()->webui.port;
-
-	try
-	{
-		ba::socket_base::reuse_address reuse(true);
-		acceptor_.set_option(reuse);
-		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-		acceptor_.listen();
-		WebUIClientPtr pNewClient(new WebUIClient);
-		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
-	}
-	catch(std::exception& e)
-	{
-		System::LogBas() << "Couldn't bind webui to port " << port << ". Check if no other application is using it." << std::endl;
-		throw;
-	}
-}
-
-std::string UiServer::GetStyleRoot() const
-{
-	return styleRoot_;
-}
-
-void UiServer::UpdateSettings()
-{
-	FindStyle();
-}
-
-void UiServer::FindStyle()
-{
-	styleRoot_.clear();
-	const std::string style = System::GetSettings()->webui.style;
+	const std::string path = parent + "/" + style;
 	std::set<std::string> paths;
 	paths.insert(System::Home());
 	paths.insert("/usr/local/share/sharelin");
@@ -84,48 +38,23 @@ void UiServer::FindStyle()
 #ifdef DEFAULT_ROOT
 	paths.insert(std::string(DEFAULT_ROOT) + "/share/sharelin");
 #endif
+
+	std::string root;
+
 	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
 	{
-		const std::string s = *i + "/webui/" + style;
+		const std::string s = *i + "/" + path;
 		System::LogBas() << "Searching style '" << style << "' in " << s << " => ";
 		if(Exists(s))
 		{
-			styleRoot_ = s;
 			System::Log() << "Found" << std::endl;
+			root = s;
 			break;
 		}
 		else System::Log() << "Not found" << std::endl;
 	}
-}
 
-void UiServer::Detach(WebUIClientPtr p)
-{
-	clients_.erase(p);
-}
-
-void UiServer::Accept(WebUIClientPtr p, const bs::error_code& err)
-{
-	if(!err)
-	{
-		Ip::Address addr = p->GetEndpoint().address;
-
-		bool found = false;
-		foreach(IpSegment s, System::GetSettings()->general.uisegments)
-			found |= s.Contains(addr);
-
-		if(found)
-		{
-			clients_.insert(p);
-			p->Start();
-		}
-		else
-		{
-			System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
-		}
-
-		WebUIClientPtr pNewClient(new WebUIClient);
-		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
-	}
+	return root;
 }
 
 

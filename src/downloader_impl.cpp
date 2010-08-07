@@ -280,7 +280,7 @@ void DownloaderImpl::Close()
 	CancelTask();
 	pHost_->connections--;
 	file_.Close();
-	pSocket_->close();
+	if(pSocket_->is_open()) pSocket_->close();
 }
 
 void DownloaderImpl::OnHeadersSent(const bs::error_code& err)

@@ -26,11 +26,11 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "logger.hpp"
+#include "webuiserverfwd.hpp"
 
 class G2Net;
 class DownloadManager;
 namespace Search {class Manager;}
-class UiServer;
 class FileManager;
 class Settings;
 class HubCache;
@@ -61,7 +61,7 @@ public:
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <Search::Manager> pSearchMgr;
-	boost::scoped_ptr <UiServer> pUiServer;
+	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <Share::Manager> pShareManager;
 	boost::scoped_ptr <HubCache> pHubCache;
@@ -103,7 +103,7 @@ namespace System
 	TrafManager* GetTraffIn();
 	TrafManager* GetTraffOut();
 	FileManager* GetFileMgr();
-	UiServer* GetUi();
+	WebuiServer* GetWebui();
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();

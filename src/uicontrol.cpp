@@ -72,7 +72,7 @@ namespace {
 
 std::string Tpl(const std::string& fname) 
 {
-	return System::GetUi()->GetStyleRoot() + "/" + fname + ".tpl";
+	return System::GetWebui()->GetStyleRoot() + "/" + fname + ".tpl";
 }
 
 std::string NameFromCriteria(const Search::Criteria& criteria)
@@ -184,7 +184,7 @@ UiControl::UiControl(const Ui::Command& command, std::string& result):
 
 Ui::Prefs& UiControl::GetPrefs()
 {
-	return System::GetUi()->GetPrefs();
+	return System::GetWebui()->GetPrefs();
 }
 
 void UiControl::Page(Ui::Tags::Type name)

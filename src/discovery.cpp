@@ -47,7 +47,7 @@ void Discovery::Shutdown()
 	if(!closed_)
 	{
 		timer_.cancel();
-		socket_.close();
+		if(socket_.is_open()) socket_.close();
 		closed_ = true;
 	}
 }

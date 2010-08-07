@@ -23,29 +23,91 @@
 #include <string>
 
 #include <boost/shared_ptr.hpp>
-#include <boost/scoped_ptr.hpp>
+#include <boost/bind.hpp>
 
 #include "io.hpp"
 #include "ui/prefs.hpp"
+#include "env.hpp"
 
-class WebUIClient;
+namespace UiServerInternals
+{
+	std::string FindStyle(const std::string&, const std::string&);
+}
 
+template <typename Client>
 class UiServer
 {
-	typedef boost::shared_ptr<WebUIClient> WebUIClientPtr;
+	typedef boost::shared_ptr<Client> ClientPtr;
 public:
-	UiServer(ba::io_service& app);
-	void Start();
-	void Detach(WebUIClientPtr p);
-	void UpdateSettings();
-	Ui::Prefs& GetPrefs();
-	std::string GetStyleRoot() const;
+	UiServer(ba::io_service& io):
+		acceptor_(io, ba::ip::tcp::v4())
+	{
+	//	prefs_.sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
+	}
+
+	void Start(uint port)
+	{
+		ba::socket_base::reuse_address reuse(true);
+		acceptor_.set_option(reuse);
+		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+		acceptor_.listen();
+		ClientPtr pNewClient(new Client);
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
+	}
+
+	void SetStyle(const std::string& style, const std::string& prefix)
+	{
+		const std::string newRoot = UiServerInternals::FindStyle(style, prefix);
+		if(!newRoot.empty()) styleRoot_ = newRoot;
+	}
+
+	void Detach(ClientPtr p)
+	{
+		clients_.erase(p);
+	}
+
+	Ui::Prefs& GetPrefs()
+	{
+		return prefs_;
+	}
+
+	std::string GetStyleRoot() const
+	{
+		return styleRoot_;
+	}
+
 
 private:
-	void Accept(WebUIClientPtr p, const bs::error_code& err);
-	void FindStyle();
+	void Accept(ClientPtr p, const bs::error_code& err)
+	{
+		if(!err)
+		{
+			/*
+			Ip::Address addr = p->GetEndpoint().address;
 
-	std::set<WebUIClientPtr> clients_;
+			bool found = false;
+			foreach(IpSegment s, System::GetSettings()->general.uisegments)
+				found |= s.Contains(addr);
+
+			if(found)
+			{
+				clients_.insert(p);
+				p->Start();
+			}
+			else
+			{
+				System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
+			}
+			*/
+
+			clients_.insert(p);
+			p->Start();
+			ClientPtr pNewClient(new Client);
+			acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
+		}
+	}
+
+	std::set<ClientPtr> clients_;
 	ba::ip::tcp::acceptor acceptor_;
 	Ui::Prefs prefs_;
 	std::string styleRoot_;

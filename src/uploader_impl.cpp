@@ -385,7 +385,7 @@ void UploaderImp::Close()
 {
 	if(status_ != CLOSED)
 	{
-		pSock_->close();
+		if(pSock_->is_open()) pSock_->close();
 		if(!file_.IsClosed()) file_.Close();
 		status_ = CLOSED;
 	}

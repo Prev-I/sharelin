@@ -217,7 +217,7 @@ void G2Handshake::Close()
 {
 	if(!closed_)
 	{	
-		pSocket_->close();
+		if(pSocket_->is_open()) pSocket_->close();
 		timer_.cancel();
 		closed_ = true;
 	}

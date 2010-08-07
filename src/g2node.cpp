@@ -350,7 +350,7 @@ void G2Node::Close()
 {
 	if(!closed_)
 	{
-		pSocket_->close();
+		if(pSocket_->is_open()) pSocket_->close();
 		closed_ = true;
 	}
 }

@@ -25,7 +25,7 @@
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"
-#include "uiserver.hpp"
+#include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
@@ -55,7 +55,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
-	pUiServer(new UiServer(io)),
+	pWebui(new WebuiServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new Share::Manager()),
 	pHubCache(new HubCache(10000)),
@@ -85,7 +85,7 @@ void SystemImpl::UpdateSettings()
 	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
 	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
-	pUiServer->UpdateSettings();
+	pWebui->SetStyle(pSettings->webui.style, "webui");
 }
 
 void SystemImpl::LoadSettings()
@@ -150,7 +150,13 @@ void SystemImpl::Init()
 	pShareManager->Start();
 	pNet->Start();
 	pDownloadManager->Start();
-	pUiServer->Start();
+	if(pSettings->webui.port) 
+	{
+		const uint port = pSettings->webui.port;
+		System::LogBas() << "Starting web ui on port " << port << std::endl;
+		pWebui->Start(port);
+		pWebui->SetStyle(pSettings->webui.style, "webui");
+	}
 	pSearchMgr->Start();
 	pDiscovery->Start();
 	pUpdates->Start();
@@ -239,7 +245,7 @@ namespace System
 	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
-	UiServer* GetUi() { return pSystem->pUiServer.get(); }
+	WebuiServer* GetWebui() { return pSystem->pWebui.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }

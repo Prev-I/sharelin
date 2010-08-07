@@ -111,7 +111,7 @@ void Gatekeeper::Close()
 	{
 		closed_ = true;
 		timer_.cancel(); 
-		pSock_->close(); 
+		if(pSock_->is_open()) pSock_->close(); 
 	}
 }
 

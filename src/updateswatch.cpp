@@ -180,7 +180,7 @@ void UpdatesWatch::OnReply(const bs::error_code& err, std::size_t nbytes)
 		}
 		else System::LogAdv() << "Bad reply from update server: " << line << std::endl;
 
-		socket_.close();
+		if(socket_.is_open()) socket_.close();
 		timer_.cancel();
 		ScheduleRun();
 	}
