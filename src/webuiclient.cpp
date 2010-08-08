@@ -64,7 +64,6 @@ Ip::Endpoint WebUIClient::GetEndpoint()
 
 void WebUIClient::Start()
 {
-
 	const Ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
@@ -75,14 +74,9 @@ void WebUIClient::Start()
 	{
 		std::ostream r(&message_);
 		r << "IP not allowed" << "\r\n\r\n";
-		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnDenySent, shared_from_this(), ba::placeholders::error));
+		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
 	else ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
-}
-
-void WebUIClient::OnDenySent(const bs::error_code& err)
-{
-	if(err != ba::error::operation_aborted) DetachMe();
 }
 
 void WebUIClient::OnHeadersReceived(const bs::error_code& err)
@@ -173,7 +167,7 @@ void WebUIClient::TranslateHeaders()
 	if(length)
 	{
 		buffer_.resize(length);
-		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&WebUIClient::OnContent, this, ba::placeholders::error));
+		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&WebUIClient::OnContent, shared_from_this(), ba::placeholders::error));
 	}
 	else HandleRequest();
 }

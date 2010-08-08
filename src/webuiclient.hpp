@@ -42,7 +42,6 @@ private:
 	void OnPageHeaderSent(const bs::error_code&);
 	void OnTransferCompleted(const bs::error_code&);
 	void OnFinal(const bs::error_code&);
-	void OnDenySent(const bs::error_code&);
 	void TranslateHeaders();
 	void HandleRequest();
 	void ServeFile();
