@@ -42,7 +42,6 @@ public:
 	UiServer(ba::io_service& io):
 		acceptor_(io, ba::ip::tcp::v4())
 	{
-	//	prefs_.sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 	}
 
 	void Start(uint port)

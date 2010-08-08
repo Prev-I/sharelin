@@ -84,6 +84,8 @@ public:
 
 private:
 	void Init();
+	void StartWebui();
+	void StartTelnet();
 	void Stop();
 	void LoadSettings();
 	void LoadHubs();

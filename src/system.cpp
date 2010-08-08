@@ -88,6 +88,21 @@ void SystemImpl::UpdateSettings()
 	pWebui->SetStyle(pSettings->webui.style, "webui");
 }
 
+void SystemImpl::StartWebui()
+{
+	const uint port = pSettings->webui.port;
+	if(port == 0) return;
+
+	System::LogBas() << "Starting web ui on port " << port << std::endl;
+	pWebui->Start(port);
+	pWebui->SetStyle(pSettings->webui.style, "webui");
+	pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
+}
+
+void SystemImpl::StartTelnet()
+{
+}
+
 void SystemImpl::LoadSettings()
 {
 	System::LogBas() << "Loading settings" << std::endl;
@@ -150,16 +165,11 @@ void SystemImpl::Init()
 	pShareManager->Start();
 	pNet->Start();
 	pDownloadManager->Start();
-	if(pSettings->webui.port) 
-	{
-		const uint port = pSettings->webui.port;
-		System::LogBas() << "Starting web ui on port " << port << std::endl;
-		pWebui->Start(port);
-		pWebui->SetStyle(pSettings->webui.style, "webui");
-	}
 	pSearchMgr->Start();
 	pDiscovery->Start();
 	pUpdates->Start();
+	StartWebui();
+	StartTelnet();
 }
 
 int SystemImpl::Run()
