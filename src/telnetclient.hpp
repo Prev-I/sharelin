@@ -1,0 +1,67 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef TELNETCLIENT_HPP
+#define TELNETCLIENT_HPP
+
+#include <string>
+
+#include "io.hpp"
+#include "boost/enable_shared_from_this.hpp"
+#include "ip.hpp"
+#include "filerange.hpp"
+#include "asyncfile.hpp"
+
+class TelnetClient: public boost::enable_shared_from_this<TelnetClient>
+{
+public:
+	TelnetClient();
+	ba::ip::tcp::socket& Socket() { return socket_; }
+	void Start();
+	Ip::Endpoint GetEndpoint();
+
+private:
+	enum Method {GET, POST};
+	void OnHeadersReceived(const bs::error_code&);
+	void OnContent(const bs::error_code&);
+	void OnFileTransfer(const bs::error_code&);
+	void OnPageHeaderSent(const bs::error_code&);
+	void OnTransferCompleted(const bs::error_code&);
+	void OnFinal(const bs::error_code&);
+	void TranslateHeaders();
+	void HandleRequest();
+	void ServeFile();
+	void DoCommand();
+	void DetachMe();
+	void Close();
+
+	ba::ip::tcp::socket socket_;
+	ba::streambuf message_;
+	std::vector<char> buffer_;
+	std::string content_;
+	bool keepAlive_;
+	std::string object_;
+	file_offset_t offset_;
+	FileRange fileRange_;
+	bool closed_;
+	AsyncFile file_;
+	Method method_;
+};
+
+#endif //TELNETUICLIENT_HPP
+

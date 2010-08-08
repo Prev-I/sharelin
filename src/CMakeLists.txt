@@ -35,6 +35,7 @@ set (SHARELIN_SRC
 		sharecache
 		sharemanager
 		managedinfo
+		telnetclient
 		queryhashtable
 		asyncfile
 		sharedfile

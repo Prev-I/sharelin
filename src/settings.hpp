@@ -50,8 +50,10 @@ namespace Option
 	const char incomplete[] = 		"Incomplete";
 	const char hashRate[] = 		"HashRate";
 	const char webuiStyle[] = 		"WebUIStyle";
-	const char webuiPageLines[] = 		"wuiPageLines";
-	const char logSize[] = 			"logSize";
+	const char webuiPageLines[] = 		"WuiPageLines";
+	const char telnetStyle[] = 		"TelnetStyle";
+	const char telnetPageLines[] = 		"TelnetPageLines";
+	const char logSize[] = 			"LogSize";
 }
 
 struct Settings
@@ -96,7 +98,9 @@ struct Settings
 	
 	struct 
 	{
+		std::string style;
 		uint16 port;
+		uint pageLines;
 	} telnet;
 
 	struct 

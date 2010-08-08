@@ -41,6 +41,7 @@
 #include "trafmanager.hpp"
 #include "updateswatch.hpp"
 #include "security.hpp"
+#include "telnetserver.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -56,6 +57,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
 	pWebui(new WebuiServer(io)),
+	pTelnet(new TelnetServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new Share::Manager()),
 	pHubCache(new HubCache(10000)),
@@ -101,6 +103,13 @@ void SystemImpl::StartWebui()
 
 void SystemImpl::StartTelnet()
 {
+	const uint port = pSettings->telnet.port;
+	if(port == 0) return;
+
+	System::LogBas() << "Starting web ui on port " << port << std::endl;
+	pTelnet->Start(port);
+	pTelnet->SetStyle(pSettings->telnet.style, "telnet");
+	pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
 void SystemImpl::LoadSettings()
@@ -256,6 +265,7 @@ namespace System
 	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
 	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
 	WebuiServer* GetWebui() { return pSystem->pWebui.get(); }
+	TelnetServer* GetTelnet() { return pSystem->pTelnet.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }

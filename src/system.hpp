@@ -27,6 +27,7 @@
 #include "guid.hpp"
 #include "logger.hpp"
 #include "webuiserverfwd.hpp"
+#include "telnetserverfwd.hpp"
 
 class G2Net;
 class DownloadManager;
@@ -62,6 +63,7 @@ public:
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <Search::Manager> pSearchMgr;
 	boost::scoped_ptr <WebuiServer> pWebui;
+	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <Share::Manager> pShareManager;
 	boost::scoped_ptr <HubCache> pHubCache;
@@ -106,6 +108,7 @@ namespace System
 	TrafManager* GetTraffOut();
 	FileManager* GetFileMgr();
 	WebuiServer* GetWebui();
+	TelnetServer* GetTelnet();
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();

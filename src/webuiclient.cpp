@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -31,6 +31,7 @@
 #include "system.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
+#include "foreach.hpp"
 
 using boost::iequals;
 using boost::starts_with;
@@ -63,7 +64,25 @@ Ip::Endpoint WebUIClient::GetEndpoint()
 
 void WebUIClient::Start()
 {
-	ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
+
+	const Ip::Address addr = GetEndpoint().address;
+
+	bool found = false;
+	foreach(IpSegment s, System::GetSettings()->general.uisegments)
+		found |= s.Contains(addr);
+
+	if(!found)
+	{
+		std::ostream r(&message_);
+		r << "IP not allowed" << "\r\n\r\n";
+		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnDenySent, shared_from_this(), ba::placeholders::error));
+	}
+	else ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
+}
+
+void WebUIClient::OnDenySent(const bs::error_code& err)
+{
+	if(err != ba::error::operation_aborted) DetachMe();
 }
 
 void WebUIClient::OnHeadersReceived(const bs::error_code& err)
@@ -213,7 +232,7 @@ void WebUIClient::HandleRequest()
 		System::LogBas() << "WebUI error: " << e.what() << std::endl;
 		std::ostream r(&message_);
 		r << "503 Internal Error\r\n\r\n";
-		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, this, ba::placeholders::error));
+		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
 }
 
