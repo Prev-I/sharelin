@@ -70,10 +70,6 @@ typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
 namespace {
 
-std::string Tpl(const std::string& fname) 
-{
-	return System::GetWebui()->GetStyleRoot() + "/" + fname + ".tpl";
-}
 
 std::string NameFromCriteria(const Search::Criteria& criteria)
 {
@@ -107,9 +103,9 @@ struct ShareWriter
 
 struct SearchResultWriter
 {
-	SearchResultWriter(Ui::Template& tpl, ID sid): tpl_(tpl), sid_(sid) 
+	SearchResultWriter(Ui::Template& tpl, const std::string& grpTemplate, ID sid): tpl_(tpl), sid_(sid) 
 	{
-		tplGroup_.Load(Tpl("resultsgroup"));
+		tplGroup_.Load(grpTemplate);
 	}
 
 	void operator()(const Ui::SearchResultGroup& g)
@@ -159,16 +155,28 @@ uint CountPages(uint elements, uint perPage)
 
 } //namespace
 
-UiControl::UiControl(const Ui::Command& command, std::string& result):
-	command_(command)
+UiControl::UiControl(const std::string& root, Ui::Prefs& prefs):
+	styleRoot_(root),
+	prefs_(prefs)
 {
+}
+
+std::string UiControl::Tpl(const std::string& fname) 
+{
+	return styleRoot_ + "/" + fname + ".tpl";
+}
+
+void UiControl::Run(const Ui::Command& command, std::string& result)
+{
+	command_ = command;
+
 	try 
 	{ 
 		if(command_.Has(Ui::Tags::sort) && command_.Has(Ui::Tags::sortby))
 		{
 			const uint64 id = StaticName::FromString(command_.Get<std::string>(Ui::Tags::sort));
 			const uint64 sortby = StaticName::FromString(command_.Get<std::string>(Ui::Tags::sortby));
-			GetPrefs().sorting.Update(id, sortby);
+			prefs_.sorting.Update(id, sortby);
 		}
 
 		Do(); 
@@ -182,11 +190,6 @@ UiControl::UiControl(const Ui::Command& command, std::string& result):
 	page_.Format(result);
 }
 
-Ui::Prefs& UiControl::GetPrefs()
-{
-	return System::GetWebui()->GetPrefs();
-}
-
 void UiControl::Page(Ui::Tags::Type name)
 {
 	if(name == Tags::status) page_.Load(Tpl("status"));
@@ -194,8 +197,8 @@ void UiControl::Page(Ui::Tags::Type name)
 
 	page_.Put("pgname", StaticName::ToString(name));
 	if(command_.Has(Ui::Tags::pgreload))
-		GetPrefs().reloadRate[name] = command_.Get<uint>(Ui::Tags::pgreload);
-	page_.Put("reload", GetPrefs().reloadRate[name]);
+		prefs_.reloadRate[name] = command_.Get<uint>(Ui::Tags::pgreload);
+	page_.Put("reload", prefs_.reloadRate[name]);
 }
 
 void UiControl::CntCreateSearch()
@@ -255,7 +258,7 @@ void UiControl::CntSearchResults()
 				criteria.extensions.end()));
 
 	Ui::SRGroupContainer groups;
-	Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
+	Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, prefs_.sorting.Option(Ui::Tags::sres));
 
 	if(results.empty()) return;
 
@@ -267,7 +270,7 @@ void UiControl::CntSearchResults()
 	Put("page_cur", pagen + 1);
 	Put("page_total", totalPages);
 
-	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(page_, id));
+	PagedOutput(pagen, groups.begin(), groups.end(), SearchResultWriter(page_, Tpl("resultsgroup"), id));
 }
 
 void UiControl::Init()
@@ -353,7 +356,7 @@ void UiControl::Do()
 			if(command_.Has(Ui::Tags::expand))
 			{
 				Page(Tags::dl);
-				GetPrefs().expandDownloads = command_.Get<std::string>(Ui::Tags::expand) == "yes";
+				prefs_.expandDownloads = command_.Get<std::string>(Ui::Tags::expand) == "yes";
 			}
 			else if(command_.Has(Ui::Tags::selected))
 			{
@@ -497,7 +500,7 @@ void UiControl::CntShowShare()
 	Put("page_cur", pagen + 1);
 	Put("page_total", totalPages);
 
-	Ui::Comparers::SharedFiles comparer(GetPrefs().sorting.Option(Ui::Tags::sfl));
+	Ui::Comparers::SharedFiles comparer(prefs_.sorting.Option(Ui::Tags::sfl));
 	std::sort(v.begin(), v.end(), comparer);
 
 	PagedOutput(pagen, v.begin(), v.end(), ShareWriter(page_));
@@ -854,11 +857,11 @@ void UiControl::CntShowAllDownloads()
 
 	std::vector<DownloadPtr> dls;
 	System::GetDownloadMgr()->Dump(std::back_inserter(dls));
-	Ui::Comparers::Download comparer(GetPrefs().sorting.Option(Ui::Tags::adl));
+	Ui::Comparers::Download comparer(prefs_.sorting.Option(Ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
 	//Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetPrefs().sorting.Option(Ui::Tags::sres));
 
-	Put("expand_downloads", GetPrefs().expandDownloads ? "yes" : "no");
+	Put("expand_downloads", prefs_.expandDownloads ? "yes" : "no");
 
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
@@ -887,7 +890,7 @@ void UiControl::CntShowAllDownloads()
 			default: assert(!"can't be here");
 		}
 
-		if( !GetPrefs().expandDownloads ) 
+		if( !prefs_.expandDownloads ) 
 		{
 			Put("downloaders", "");
 			continue;

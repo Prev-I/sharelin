@@ -317,7 +317,8 @@ void WebUIClient::DoCommand()
 	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;
-	UiControl cnt(cmd, result);
+	UiControl cnt(root, System::GetWebui()->GetPrefs());
+	cnt.Run(cmd, result);
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));

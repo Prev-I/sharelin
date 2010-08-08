@@ -23,17 +23,14 @@
 #include "types.hpp"
 #include "uicommons.hpp"
 #include "ui/template.hpp"
-
-namespace Ui
-{
-	class Command;
-	class Prefs;
-}
+#include "ui/prefs.hpp"
+#include "ui/command.hpp"
 
 class UiControl 
 {
 public:
-	UiControl(const Ui::Command& cmd, std::string& result);
+	UiControl(const std::string&, Ui::Prefs&);
+	void Run(const Ui::Command& cmd, std::string& result);
 
 private:
 	void Do();
@@ -59,12 +56,14 @@ private:
 
 	void Init();
 	void Page(Ui::Tags::Type);
-	Ui::Prefs& GetPrefs();
+	std::string Tpl(const std::string&);
 
 	template <typename T>
 	void Put(const std::string& key, const T& val) { page_.Put(key, val); }
 
-	const Ui::Command& command_;
+	Ui::Command command_;
+	std::string styleRoot_;
+	Ui::Prefs& prefs_;
 	Ui::Template page_;
 };	
 
