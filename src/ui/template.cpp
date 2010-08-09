@@ -300,7 +300,6 @@ void Template::Run(uint first, uint last) const
 	for(uint i = first; i <= last; ++i)
 	{
 		const std::string& line = lines_.at(i);
-		if(line.empty()) continue;
 
 		if(istarts_with(line, "#def")) OnDef(i);
 		else if(istarts_with(line, "#if")) i = OnIf(i);

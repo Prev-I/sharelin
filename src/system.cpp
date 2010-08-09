@@ -106,7 +106,7 @@ void SystemImpl::StartTelnet()
 	const uint port = pSettings->telnet.port;
 	if(port == 0) return;
 
-	System::LogBas() << "Starting web ui on port " << port << std::endl;
+	System::LogBas() << "Starting telnet on port " << port << std::endl;
 	pTelnet->Start(port);
 	pTelnet->SetStyle(pSettings->telnet.style, "telnet");
 	pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);

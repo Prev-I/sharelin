@@ -134,9 +134,24 @@ void TelnetClient::DoCommand(const std::string& scmd)
 {
 	//cmd.FromString(scmd_, ' ');
 
+	Ui::Command cmd;
 	std::string result;
+
+	try 
+	{ 
+		const std::string root = System::GetTelnet()->GetStyleRoot();
+		if(root.empty()) throw std::runtime_error("Couldn't find telnet style folder. Please set valid style name in sharelin.conf");
+		cmd.FromString(scmd, ' '); 
+		UiControl cnt(root, System::GetWebui()->GetPrefs());
+		cnt.Run(cmd, result);
+	}
+	catch(std::exception& e)
+	{
+		System::LogBas() << "Telnet command error: " << scmd << " => " << e.what() << std::endl;
+		result = std::string("Command error: ") + std::string(e.what());
+	}
+
 	//UiControl cnt(cmd, result);
-	result = scmd;
 	result += "\r\n" + GetPromt();
 	reply_.clear();
 	reply_.reserve(result.size());
