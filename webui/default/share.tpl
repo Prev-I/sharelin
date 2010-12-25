@@ -1,11 +1,14 @@
+#def show_prefs 1
 
-<h2 align = center>Local share ($total_files  files)</h2>
+#include header.tpl
+
+<h2 align = center>Local share ($page_container_size  files)</h2>
 <div align = center>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$pagen>$pagen</a>&ensp;
+		<a href = /share?page=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next
@@ -49,13 +52,14 @@
 </table>
 <br> <br>
 <div align = center>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$pagen>$pagen</a>&ensp;
+		<a href = /share?page=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next
 </div>
 
+#include footer.tpl

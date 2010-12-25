@@ -1,3 +1,7 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <h2 align=center>$full_name</h2>
 <div align = center>
 	<a href = "http://sharelin.sf.net">Home</a>&nbsp;&nbsp;&nbsp;
@@ -52,3 +56,6 @@
 <br><br><div align = right> <a href = /kill>kill core</a></div>
 	
 </td></tr></table>
+
+#include footer.tpl
+

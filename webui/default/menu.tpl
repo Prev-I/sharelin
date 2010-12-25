@@ -16,7 +16,7 @@
 	<td width = 20></td>
 		
 	<td align = center valign = bottom>
-		<a href = "/dl">
+		<a href = "/dls">
 			<img src = "img/download.png" border = 0>
 #if $pgname = downloads
 	<p class ="hl"><b>Downloads</b></p>
@@ -29,7 +29,7 @@
 	<td width = 20></td>
 	
 	<td align = center valign = bottom>
-		<a href = "/upl">
+		<a href = "/ups">
 			<img src = "img/upload.png" border = 0>
 #if $pgname = uploads 
 	<p class ="hl"><b>Uploads</b></p>
@@ -42,7 +42,7 @@
 	<td width = 20></td>
 		
 	<td align = center valign = bottom>
-		<a href = "/srch">
+		<a href = "/srs">
 			<img src = "img/search.png" border = 0>
 #if $pgname = search
 	<p class ="hl"><b>Search</b></p>

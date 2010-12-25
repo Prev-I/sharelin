@@ -1,3 +1,7 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <table align = center cellspacing = 0 cellpadding = 0 border = 0><tr><td>
 <h2 align = center>Uploads ($total_uploads)</h2>
 #if $total_uploads
@@ -94,3 +98,6 @@
 #endif
 </td></tr></table>
 <br>
+
+#include footer.tpl
+

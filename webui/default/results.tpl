@@ -1,3 +1,8 @@
+#def show_prefs 1
+
+#include header.tpl
+#include searchform.tpl
+
 <h2 align=center>Search results</h2>
 <div align = center>Name: <b>$dn</b>
 #if $min
@@ -11,13 +16,13 @@
 	File types: <b>$extensions</b>
 #endif
 <br>	<br>
-	<div align = center><a href = /srch?show=$id>refresh</a></div>
+	<div align = center><a href = /srshow?id=$id>refresh</a></div>
 	<br>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&ensp;
 	#else 
-		<a href = /srch?show=$id&page=$pagen>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$page_number>$page_number</a>&ensp;
 	#endif 
 
 #next
@@ -25,13 +30,13 @@
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
-		<td><b><a href=/srch?show=$id&sort=sres&sortby=name>Name</a></b></td>
+		<td><b><a href=/srshow?id=$id&sort=sres&sortby=name>Name</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=size>Size</a></b></td>
+		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=size>Size</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=sources>Sources</a></b></td>
+		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
 #foreach type name size sources
 	#include fancydark.tpl
@@ -48,12 +53,14 @@
 #next
 </table>
 <br><br>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&ensp;
 	#else 
-		<a href = /srch?show=$id&page=$pagen>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$page_number>$page_number</a>&ensp;
 	#endif 
 
 #next
 <br><br>
+#include footer.tpl
+

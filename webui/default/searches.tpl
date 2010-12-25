@@ -1,4 +1,8 @@
+#def show_prefs 1
+
+#include header.tpl
 #include searchform.tpl
+
 #if $total_searches
 <div align = center>
 <h2 align=center>Searches ($total_searches)</h2>
@@ -23,7 +27,7 @@
 				<a href="/srch?resume=$id"><img border = 0 title="Resume search" src=img/resume16.png></a>
 			#endif
 		</td>
-			<td><a href="/srch?show=$id">$criteria</a>
+			<td><a href="/srshow?id=$id">$criteria</a>
 			#if $extensions 
 				<br><b>$extensions</b>
 			#endif
@@ -37,3 +41,5 @@
 </table>
 </div>
 #endif
+
+#include footer.tpl

@@ -1,5 +1,9 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <h2 align = center>Settings</h2>
-<FORM name="settings" action="settings" method="POST" target = "status" class="tinyform">
+<FORM name="set" action="set" method="POST" target = "status" class="tinyform">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 
 
@@ -216,3 +220,5 @@
 <br>
 <DIV align = center> <INPUT type="submit" class = "button" value="Save changes"></DIV>
 </FORM>
+
+#include footer.tpl

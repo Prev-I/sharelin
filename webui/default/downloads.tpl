@@ -1,32 +1,35 @@
+#def show_prefs 1
+
+#include header.tpl
 <table align = center cellspacing=0 cellpadding = 0 border=0><tr><td>
 
 <h2 align = center>Downloads ($total_downloads)</h2>
 #if $total_downloads
 	#if $expand_downloads=yes
-		<div align = center><a href = "/dl?expand=no">collapse</a></div>
+		<div align = center><a href = "/dls?expand=no">collapse</a></div>
 	#else
-		<div align = center><a href = "/dl?expand=yes">expand</a></div>
+		<div align = center><a href = "/dls?expand=yes">expand</a></div>
 	#endif
 	<form method=POST action="/dl">	
 	<table width=100% border=0 cellpadding=2 cellspacing=0 >
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
-		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
+		<td align = left><b><a href=/dls?sort=adl&sortby=name>Name</a></b></td>
 
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=size>Size</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=size>Size</a></b></td>
 			
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done&nbsp;%</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=done>Done&nbsp;%</a></b></td>
 		
 		<td width=10></td>
-		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
+		<td align=center><b><a href=/dls?sort=adl&sortby=rate>Rate</a></b></td>
 		
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=sources>Sources</a></b></td>
 
 		<td width=10></td>
-		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
+		<td align=center><b><a href=/dls?sort=adl&sortby=priority>Priority</a></b></td>
 
 	</tr>
 
@@ -40,16 +43,16 @@
 			<td valign = middle>
 			<nobr>
 				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
-				<a href="/dl?del=$download_id"><img border = 0 title="Remove download" src=img/delete16.png></a>&nbsp;&nbsp;
+				<a href="/dldel?id=$download_id"><img border = 0 title="Remove download" src=img/delete16.png></a>&nbsp;&nbsp;
 				#if $dl_paused
-					<a href="/dl?resume=$download_id"><img border = 0 title="Resume download" src=img/resume16.png></a>
+					<a href="/dlresume?id=$download_id"><img border = 0 title="Resume download" src=img/resume16.png></a>
 				#else
-					<a href="/dl?stop=$download_id"><img border = 0 title="Pause download" src=img/stop16.png></a>
+					<a href="/dlstop?id=$download_id"><img border = 0 title="Pause download" src=img/stop16.png></a>
 				#endif
 			</nobr>
 			</td>
 		
-			<td align = left><a href = "/dl?info=$download_id">$download_name</a></td>
+			<td align = left><a href = "/dlinfo?id=$download_id">$download_name</a></td>
 			<td width=10></td>
 
 			<td align=right><nobr>$download_size</nobr></td>
@@ -89,7 +92,7 @@
 #if $priority = 0
 			<b>L</b>
 #else
-			<a href="/dl?id=$download_id&priority=0">L</a>
+			<a href="/dlpri?id=$download_id&priority=0">L</a>
 #endif
 			</span>
 			&nbsp;
@@ -97,7 +100,7 @@
 #if $priority = 1
 			<b>B</b>
 #else
-			<a href="/dl?id=$download_id&priority=1">B</a>
+			<a href="/dlpri?id=$download_id&priority=1">B</a>
 #endif
 			</span>
 			&nbsp;
@@ -105,7 +108,7 @@
 #if $priority = 2
 			<b>N</b>
 #else
-			<a href="/dl?id=$download_id&priority=2">N</a>
+			<a href="/dlpri?id=$download_id&priority=2">N</a>
 #endif
 			</span>
 			&nbsp;
@@ -113,7 +116,7 @@
 #if $priority = 3
 			<b>A</b>
 #else
-			<a href="/dl?id=$download_id&priority=3">A</a>
+			<a href="/dlpri?id=$download_id&priority=3">A</a>
 #endif
 			</span>
 			&nbsp;
@@ -121,7 +124,7 @@
 #if $priority = 4
 			<b>H</b>
 #else
-			<a href="/dl?id=$download_id&priority=4">H</a>
+			<a href="/dlpri?id=$download_id&priority=4">H</a>
 #endif
 			</span>
 			</td>
@@ -176,3 +179,4 @@
 
 </td></tr></table>
 
+#include footer.tpl

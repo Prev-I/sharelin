@@ -1,3 +1,6 @@
+#def show_prefs 1
+
+#include header.tpl
 
 <h2 align = center>Incoming files ($total_files)</h2>
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
@@ -17,3 +20,4 @@
 #next
 </table>
 
+#include footer.tpl

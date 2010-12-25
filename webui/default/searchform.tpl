@@ -1,4 +1,4 @@
-<FORM name="search" action="srch" method="POST">
+<FORM name="search" action="sr" method="POST">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 	<tr>
 		<td>
