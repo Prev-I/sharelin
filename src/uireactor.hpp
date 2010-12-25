@@ -1,0 +1,85 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef UI_REACTOR_HPP
+#define UI_REACTOR_HPP
+
+#include <string>
+#include "ui/command.hpp"
+#include "ui/tag.hpp"
+#include "ui/sortoption.hpp"
+#include "ui/template.hpp"
+#include <stdexcept>
+#include "types.hpp"
+#include <limits>
+
+namespace Ui {
+
+class Reactor
+{
+public:
+	Reactor(): pTpl_(0) {}
+	void Root(const std::string& root);
+	std::string Root() const;
+	virtual void Query(const Command&, std::string&);
+
+	virtual void UpdateSortOption(Tags::Type, Tags::Type);
+	virtual SortOption GetSortOption(Tags::Type);
+
+
+	/*
+	void StylePath(const std::string& path)
+	{
+		stylePath_ = path;
+	}
+
+	std::string StylePath() const 
+	{
+		return stylePath_;
+	}
+	*/
+
+protected:
+	template <typename Key, typename Value>
+	void Put(const Key& key, const Value& value)
+	{
+		if(!pTpl_) throw std::runtime_error("No template selected");
+		pTpl_->Put(key, value);
+	}
+
+	virtual void ProcessQuery() = 0;
+	virtual uint PageSize() const { return std::numeric_limits<uint>::max(); }
+	const Command* CurrentQuery() const { return &query_; }
+	Template* CurrentTemplate() const { return pTpl_; }
+	typedef std::map <Tags::Type, SortOption> SortOptionContainer;
+	void SelectTemplate(const std::string&);
+	Template GetTemplate(const std::string&);
+	void Finilize(std::string&);
+
+	std::string root_;
+	SortOptionContainer sortOptions_;
+
+private:
+	Template* pTpl_;
+	Command query_;
+};
+
+} //namespace Ui
+
+#endif //UI_REACTOR_HPP
+
