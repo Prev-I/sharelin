@@ -28,7 +28,15 @@ namespace Ui
 	{
 		typedef uint64 Type;
 		const Type home = StaticName::Encoder<'h', 'o', 'm', 'e'>::result;
-		const Type srch = StaticName::Encoder<'s', 'r', 'c', 'h'>::result;
+		const Type dlnew = StaticName::Encoder<'d', 'l', 'n', 'e', 'w'>::result;
+		const Type dl = StaticName::Encoder<'d', 'l'>::result;
+		const Type dls = StaticName::Encoder<'d', 'l', 's'>::result;
+		const Type dlshow = StaticName::Encoder<'d', 'l', 's', 'h', 'o', 'w'>::result;
+		const Type sr = StaticName::Encoder<'s', 'r'>::result;
+		const Type srs = StaticName::Encoder<'s', 'r', 's'>::result;
+		const Type srshow = StaticName::Encoder<'s', 'r', 's', 'h', 'o', 'w'>::result;
+		const Type ups = StaticName::Encoder<'u', 'p', 's'>::result;
+		const Type set = StaticName::Encoder<'s', 'e', 't'>::result;
 		const Type min = StaticName::Encoder<'m', 'i', 'n'>::result;
 		const Type max = StaticName::Encoder<'m', 'a', 'x'>::result;
 		const Type media = StaticName::Encoder<'m', 'e', 'd', 'i', 'a'>::result;
@@ -42,14 +50,11 @@ namespace Ui
 		const Type size = StaticName::Encoder<'s', 'i', 'z', 'e'>::result;
 		const Type sres = StaticName::Encoder<'s', 'r', 'e', 's'>::result;
 		const Type kill = StaticName::Encoder<'k', 'i', 'l', 'l'>::result;
-		const Type dl = StaticName::Encoder<'d', 'l'>::result;
 		const Type id = StaticName::Encoder<'i', 'd'>::result;
 		const Type del = StaticName::Encoder<'d', 'e', 'l'>::result;
-		const Type info = StaticName::Encoder<'i', 'n', 'f', 'o'>::result;
 		const Type expand = StaticName::Encoder<'e', 'x', 'p', 'a', 'n', 'd'>::result;
 		const Type resume = StaticName::Encoder<'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type link = StaticName::Encoder<'l', 'i', 'n', 'k'>::result;
-		const Type upl = StaticName::Encoder<'u', 'p', 'l'>::result;
 		const Type sfl = StaticName::Encoder<'s', 'f', 'l'>::result;
 		const Type settings = StaticName::Encoder<'s', 'e', 't', 't', 'i', 'n', 'g', 's'>::result;
 		const Type priority = StaticName::Encoder<'p', 'r', 'i', 'o', 'r', 'i', 't', 'y'>::result;
@@ -66,9 +71,18 @@ namespace Ui
 		const Type hits = StaticName::Encoder<'h', 'i', 't', 's'>::result;
 		const Type pgreload = StaticName::Encoder<'p', 'g', 'r', 'e', 'l', 'o', 'a', 'd'>::result;
 		const Type status = StaticName::Encoder<'s', 't', 'a', 't', 'u', 's'>::result;
-		const Type dlinfo = StaticName::Encoder<'d', 'l', 'i', 'n', 'f', 'o'>::result;
-		const Type srchinfo = StaticName::Encoder<'s', 'r', 'c', 'h', 'i', 'n', 'f', 'o'>::result;
 		const Type purge = StaticName::Encoder<'p', 'u', 'r', 'g', 'e'>::result;
+		const Type srchs = StaticName::Encoder<'s', 'r', 'c', 'h', 's'>::result;
+		const Type ps = StaticName::Encoder<'p', 's'>::result;
+		const Type p = StaticName::Encoder<'p'>::result;
+		const Type srstop = StaticName::Encoder<'s', 'r', 's', 't', 'o', 'p'>::result;
+		const Type srdel = StaticName::Encoder<'s', 'r', 'd', 'e', 'l'>::result;
+		const Type srresume = StaticName::Encoder<'s', 'r', 'r', 'e', 's', 'u', 'm', 'e'>::result;
+		const Type dlinfo = StaticName::Encoder<'d', 'l', 'i', 'n', 'f', 'o'>::result;
+		const Type dlpri = StaticName::Encoder<'d', 'l', 'p', 'r', 'i'>::result;
+		const Type dlstop = StaticName::Encoder<'d', 'l', 's', 't', 'o', 'p'>::result;
+		const Type dlresume = StaticName::Encoder<'d', 'l', 'r', 'e', 's', 'u', 'm', 'e'>::result;
+		const Type dldel = StaticName::Encoder<'d', 'l', 'd', 'e', 'l'>::result;
 	}
 }
 

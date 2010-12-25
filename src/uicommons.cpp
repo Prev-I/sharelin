@@ -22,7 +22,7 @@
 #include <boost/lexical_cast.hpp>
 #include <cctype>
 #include "download.hpp"
-
+/*
 using boost::lexical_cast;
 
 namespace Ui {
@@ -125,6 +125,7 @@ std::string FileType(const std::string& name)
  	//std::string ext = boost::to_lower_copy(name.substr(pos + 1));
 	return StaticName::ToString(Media::ResolveByName(name));
 }
+*/
 /*
 
 	const char video[] = " avi mp4 mpeg mpg ogm ";

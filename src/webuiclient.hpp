@@ -25,11 +25,14 @@
 #include "ip.hpp"
 #include "filerange.hpp"
 #include "asyncfile.hpp"
+#include "uiclient.hpp"
 
-class WebUIClient: public boost::enable_shared_from_this<WebUIClient>
+class WebuiServer;
+
+class WebUIClient: public Ui::Client, public boost::enable_shared_from_this<WebUIClient>
 {
 public:
-	WebUIClient();
+	WebUIClient(WebuiServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
 	Ip::Endpoint GetEndpoint();
@@ -60,6 +63,7 @@ private:
 	bool closed_;
 	AsyncFile file_;
 	Method method_;
+	WebuiServer* pServer_;
 };
 
 #endif //WEBUICLIENT_HPP

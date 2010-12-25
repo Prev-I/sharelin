@@ -20,9 +20,17 @@
 #define TELNETSERVER_HPP
 
 #include "uiserver.hpp"
-#include "telnetclient.hpp"
+#include "io.hpp"
 
-typedef UiServer<TelnetClient> TelnetServer;
+class TelnetServer: public Ui::Server
+{
+public:
+	TelnetServer(ba::io_service&);
+	void Start();
+private:
+	std::string StylePrefix() const;
+	Ui::Server::ClientPtr CreateClient();
+};
 
 #endif //TELNETSERVER_HPP
 

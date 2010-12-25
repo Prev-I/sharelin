@@ -19,10 +19,34 @@
 #ifndef WEBUISERVER_HPP
 #define WEBUISERVER_HPP
 
-#include "uiserver.hpp"
-#include "webuiclient.hpp"
+#include <map>
 
-typedef UiServer<WebUIClient> WebuiServer;
+#include "uiserver.hpp"
+#include "ui/tag.hpp"
+
+class WebUIClient;
+
+class WebuiServer: public Ui::Server
+{
+public:
+	WebuiServer(ba::io_service&);
+	~WebuiServer();
+
+	void SetReloadRate(Ui::Tags::Type, uint);
+	uint GetReloadRate(Ui::Tags::Type) const;
+	void ExpandDownloads(bool);
+	bool ExpandDownloads() const;
+	void UpdateSettings();
+	void Start();
+
+private:
+	typedef boost::shared_ptr<WebUIClient> WebuiClientPtr;
+	Ui::Server::ClientPtr CreateClient();
+	std::string StylePrefix() const;
+	std::map<Ui::Tags::Type, uint> reloadRates_;
+	bool expandDownloads_;
+//	WebuiReactor* pReactor_;
+};
 
 #endif //WEBUISERVER_HPP
 

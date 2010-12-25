@@ -301,9 +301,12 @@ void Template::Run(uint first, uint last) const
 	{
 		const std::string& line = lines_.at(i);
 
-		if(istarts_with(line, "#def")) OnDef(i);
-		else if(istarts_with(line, "#if")) i = OnIf(i);
-		else if(istarts_with(line, "#foreach")) i = OnForeach(i);
+		if(!line.empty() && line[0] == '#')
+		{
+			if(istarts_with(line, "#def")) OnDef(i);
+			else if(istarts_with(line, "#if")) i = OnIf(i);
+			else if(istarts_with(line, "#foreach")) i = OnForeach(i);
+		}
 		else 
 		{
 			buffer_ += EvaluateLine(line);

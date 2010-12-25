@@ -20,8 +20,10 @@
 #define TELNETSERVERFWD_HPP
 
 class TelnetClient;
-template <typename T> class UiServer;
-typedef UiServer<TelnetClient> TelnetServer;
+class TelnetReactor;
+class TelnetDetails;
+template <typename T1, typename T2, typename T3> class UiServer;
+typedef UiServer<TelnetClient, TelnetReactor, TelnetDetails> TelnetServer;
 
 #endif //TELNETSERVERFWD_HPP
 

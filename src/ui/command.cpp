@@ -64,7 +64,7 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 	if(sCmd.empty())
 		throw std::runtime_error("Command is empty");
 	if(sCmd.size() > 8)
-		throw std::runtime_error("Command name is too large");
+		throw std::runtime_error("Command name is too large: " + sCmd);
 
 	command_ = StaticName::FromString(boost::to_lower_copy(sCmd));
 

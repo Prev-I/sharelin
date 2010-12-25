@@ -87,7 +87,6 @@ void SystemImpl::UpdateSettings()
 	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
 	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
-	pWebui->SetStyle(pSettings->webui.style, "webui");
 }
 
 void SystemImpl::StartWebui()
@@ -96,9 +95,8 @@ void SystemImpl::StartWebui()
 	if(port == 0) return;
 
 	System::LogBas() << "Starting web ui on port " << port << std::endl;
-	pWebui->Start(port);
-	pWebui->SetStyle(pSettings->webui.style, "webui");
-	pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
+	pWebui->Start();
+	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
 void SystemImpl::StartTelnet()
@@ -107,9 +105,8 @@ void SystemImpl::StartTelnet()
 	if(port == 0) return;
 
 	System::LogBas() << "Starting telnet on port " << port << std::endl;
-	pTelnet->Start(port);
-	pTelnet->SetStyle(pSettings->telnet.style, "telnet");
-	pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
+	pTelnet->Start();
+	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
 void SystemImpl::LoadSettings()

@@ -25,10 +25,13 @@
 #include "ui/tag.hpp"
 #include "filesystem.hpp"
 #include "foreach.hpp"
+#include "uireactor.hpp"
 
 using FileSystem::Exists;
 
-std::string UiServerInternals::FindStyle(const std::string& style, const std::string& parent)
+namespace {
+
+std::string FindStyle(const std::string& style, const std::string& parent)
 {
 	const std::string path = parent + "/" + style;
 	std::set<std::string> paths;
@@ -57,4 +60,97 @@ std::string UiServerInternals::FindStyle(const std::string& style, const std::st
 	return root;
 }
 
+} //namespace 
+
+namespace Ui {
+
+Server::Server(ba::io_service& io, Reactor* pReactor):
+	acceptor_(io, ba::ip::tcp::v4()),
+	pReactor_(pReactor)
+{
+}
+
+Server::~Server()
+{
+	delete pReactor_;
+}
+
+void Server::Query(const Ui::Command& q, std::string& reply)
+{
+	pReactor_->Query(q, reply);
+}
+
+void Server::Start(uint port)
+{
+	ba::socket_base::reuse_address reuse(true);
+	acceptor_.set_option(reuse);
+	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
+	acceptor_.listen();
+	ClientPtr pNewClient(CreateClient());
+	acceptor_.async_accept(pNewClient->Socket(), boost::bind(&Server::Accept, this, pNewClient, ba::placeholders::error));
+}
+
+void Server::Detach(ClientPtr p)
+{
+	clients_.erase(p);
+}
+
+void Server::Accept(ClientPtr p, const bs::error_code& err)
+{
+	if(!err)
+
+	{
+		/*
+		Ip::Address addr = p->GetEndpoint().address;
+
+		bool found = false;
+		foreach(IpSegment s, System::GetSettings()->general.uisegments)
+			found |= s.Contains(addr);
+
+		if(found)
+		{
+			clients_.insert(p);
+			p->Start();
+		}
+		else
+		{
+			System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
+		}
+		*/
+
+		clients_.insert(p);
+		p->Start();
+		ClientPtr pNewClient(CreateClient());
+		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&Server::Accept, this, pNewClient, ba::placeholders::error));
+	}
+}
+
+/*
+void Server::UpdateSortOption(Tags::Type key, Tags::Type sortby)
+{
+	sortOptions_[key].Update(sortby);
+}
+
+SortOption GetSortOption(Tags::Type key) const
+{
+	SortOptionContainer::const_iterator i = sortOptions_.find(key);
+	if(i != sortOptions_.end()) return i->second;
+	return SortOption();
+}
+*/
+
+void Server::Style(const std::string& style)
+{
+	if(style == style_) return;
+	style_ = style;
+	styleRoot_ = FindStyle(style, StylePrefix());
+	pReactor_->Root(styleRoot_);
+}
+
+std::string Server::StyleRoot() const
+{
+	return styleRoot_;
+}
+
+} //namespace Ui
 

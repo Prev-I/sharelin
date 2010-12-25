@@ -21,10 +21,11 @@
 #include <boost/algorithm/string.hpp>
 
 #include "telnetclient.hpp"
+#include "telnetserver.hpp"
 #include "uiserver.hpp"
 #include "settings.hpp"
 #include "ui/command.hpp"
-#include "uicontrol.hpp"
+//#include "uicontrol.hpp"
 #include "ui/template.hpp"
 #include "system.hpp"
 #include "ipsegment.hpp"
@@ -139,11 +140,11 @@ void TelnetClient::DoCommand(const std::string& scmd)
 
 	try 
 	{ 
-		const std::string root = System::GetTelnet()->GetStyleRoot();
-		if(root.empty()) throw std::runtime_error("Couldn't find telnet style folder. Please set valid style name in sharelin.conf");
-		cmd.FromString(scmd, ' '); 
-		UiControl cnt(root, System::GetWebui()->GetPrefs());
-		cnt.Run(cmd, result);
+		//const std::string root = System::GetTelnet()->GetStyleRoot();
+		//if(root.empty()) throw std::runtime_error("Couldn't find telnet style folder. Please set valid style name in sharelin.conf");
+		//cmd.FromString(scmd, ' '); 
+	//	UiControl cnt(root, System::GetWebui()->GetPrefs());
+	//	cnt.Run(cmd, result);
 	}
 	catch(std::exception& e)
 	{

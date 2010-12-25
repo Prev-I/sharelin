@@ -24,7 +24,7 @@
 #include "uiserver.hpp"
 #include "settings.hpp"
 #include "ui/command.hpp"
-#include "uicontrol.hpp"
+//#include "webuicontrol.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "asyncfile.hpp"
@@ -32,6 +32,7 @@
 #include "url.hpp"
 #include "contenttype.hpp"
 #include "foreach.hpp"
+#include "webuiserver.hpp"
 
 using boost::iequals;
 using boost::starts_with;
@@ -48,10 +49,11 @@ const std::time_t ALIVE_TIME = 180;
 
 }
 
-WebUIClient::WebUIClient():
+WebUIClient::WebUIClient(WebuiServer* pServer):
 	socket_(System::GetIo()), 
 	message_(64 * 1024),
-	closed_(false)
+	closed_(false),
+	pServer_(pServer)
 {
 }
 
@@ -210,7 +212,7 @@ void WebUIClient::HandleRequest()
 	{
 		if(method_ == GET && starts_with(object_, "/img"))
 		{
-			object_.insert(0, System::GetWebui()->GetStyleRoot());
+			object_.insert(0, System::GetWebui()->StyleRoot());
 			ServeFile();
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
@@ -313,12 +315,16 @@ void WebUIClient::DoCommand()
 
 	cmd.FromString(object_, '&');
 
-	const std::string root = System::GetWebui()->GetStyleRoot();
+	const std::string root = System::GetWebui()->StyleRoot();
 	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;
-	UiControl cnt(root, System::GetWebui()->GetPrefs());
-	cnt.Run(cmd, result);
+	try { pServer_->Query(cmd, result); }
+	catch(std::exception& e)
+	{
+		result = "Couldn't handle command: " + object_ + " Reason: " + e.what();
+	}
+
 	content_.clear();
 	content_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(content_));

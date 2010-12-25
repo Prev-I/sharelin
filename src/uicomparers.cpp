@@ -22,6 +22,7 @@
 #include "uicomparers.hpp"
 #include "download.hpp"
 #include "uicommons.hpp"
+#include "uitools.hpp"
 
 namespace Ui {
 namespace Comparers {
@@ -57,4 +58,4 @@ bool SharedFiles::operator()(Share::ManagedInfo e1, Share::ManagedInfo e2) const
 }
 
 } //namespace Comparers
-} //namespace Ui
+} //namespace UiTools

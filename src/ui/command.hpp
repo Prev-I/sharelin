@@ -64,6 +64,11 @@ public:
 		return Get<T>(StaticName::ToString(tag));
 	}
 
+	void Reset()
+	{
+		container_.clear();
+		command_ = 0;
+	}
 
 	Iterator Begin() const { return container_.begin(); }
 	Iterator End() const { return container_.end(); }

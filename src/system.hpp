@@ -26,8 +26,6 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "logger.hpp"
-#include "webuiserverfwd.hpp"
-#include "telnetserverfwd.hpp"
 
 class G2Net;
 class DownloadManager;
@@ -44,6 +42,8 @@ class TrafManager;
 class Discovery;
 class UpdatesWatch;
 class Security;
+class WebuiServer;
+class TelnetServer;
 
 class SystemImpl
 {

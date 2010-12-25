@@ -36,14 +36,19 @@ set (SHARELIN_SRC
 		sharemanager
 		managedinfo
 		telnetclient
+		telnetserver
 		queryhashtable
 		asyncfile
 		sharedfile
 		filemanager
 		filemap
-		uicommons
+		uitools
+		uireactor
+		webuireactor
 		downloadmanager
+		defaultreactor
 		uploadmanager
+		telnetreactor
 		download
 		downloader
 		downloader_impl
@@ -56,7 +61,8 @@ set (SHARELIN_SRC
 		transceiver
 		uiserver
 		webuiclient
-		uicontrol
+		webuiserver
+		webuidetails
 		io
     )
 

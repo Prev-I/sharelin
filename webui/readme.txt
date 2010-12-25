@@ -3,10 +3,11 @@ Sharelin styles overview
 Each style is a set of template(tpl) files placed in webui/style_name_folder. 
 Some file names (like downloads.tpl, searches.tpl, etc.) are basic and 
 sharelin opens them directly on request, however additional template files can be 
-created and included (#include) within basic tpl files. Style is set in webui settings by folder name.
+created and included (#include) within basic tpl files. Style can be selected in 
+webui settings by folder name.
 
-Here how are templates work: Sharelin opens template file and associates several 
-arrays (or variables which are single-element arrays), when all data is set, 
+Here how the templates work: Sharelin opens template file and associates several 
+arrays (or variables which are the single-element arrays), when all data is set, 
 template code is parsed and variables are substituted. Template can ommit variables. 
 Undefined variables equals "0" by default. 
 
@@ -24,10 +25,10 @@ will give:
 1 3 6 9
 2 3 7 9
 
-You can define variable by using #def derictive:
+You can define variable by using #def command:
 #def color #fafafa
 
-There is also primitime if-else statement of the form:
+There is also if-else statement of the form:
 #if $variable @operator value OR #if $variable
 	block 1
 #else

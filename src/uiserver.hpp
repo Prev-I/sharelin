@@ -20,97 +20,67 @@
 #define UISERVER_HPP
 
 #include <set>
+#include <map>
 #include <string>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/bind.hpp>
 
 #include "io.hpp"
-#include "ui/prefs.hpp"
 #include "env.hpp"
+#include "ui/sortoption.hpp"
+#include "ui/tag.hpp"
+#include "uiclient.hpp"
+#include "ui/command.hpp"
 
-namespace UiServerInternals
-{
-	std::string FindStyle(const std::string&, const std::string&);
-}
+namespace Ui {
 
-template <typename Client>
-class UiServer
+class Reactor;
+
+class Server
 {
-	typedef boost::shared_ptr<Client> ClientPtr;
 public:
-	UiServer(ba::io_service& io):
-		acceptor_(io, ba::ip::tcp::v4())
+	typedef boost::shared_ptr<Ui::Client> ClientPtr;
+	Server(ba::io_service&, Reactor*);
+	virtual ~Server();
+	virtual void Start(uint port);
+	virtual void Detach(ClientPtr p);
+	std::string StyleRoot() const;
+	void Style(const std::string&);
+	virtual void Query(const Ui::Command&, std::string&);
+/*
+	void UpdateSortOption(Ui::Tags::Type key, Ui::Tags::Type sortby)
 	{
+		Ui::SortOption opt = sortOptions_[key];
+		if(opt.SortBy() == sortby) opt.Forward(!opt.Forward());
+		else opt = Ui::SortOption(sortby);
+		sortOptions_[key] = opt;
 	}
 
-	void Start(uint port)
+	Ui::SortOption GetSortOption(Ui::Tags::Type key) const
 	{
-		ba::socket_base::reuse_address reuse(true);
-		acceptor_.set_option(reuse);
-		acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-		acceptor_.listen();
-		ClientPtr pNewClient(new Client);
-		acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
+		SortOptionContainer::const_iterator i = sortOptions_.find(key);
+		if(i != sortOptions_.end()) return i->second;
+		return Ui::SortOption();
 	}
+	*/
 
-	void SetStyle(const std::string& style, const std::string& prefix)
-	{
-		const std::string newRoot = UiServerInternals::FindStyle(style, prefix);
-		if(!newRoot.empty()) styleRoot_ = newRoot;
-	}
+protected:
+//	typedef std::map<Ui::Tags::Type, Ui::SortOption> SortOptionContainer;
 
-	void Detach(ClientPtr p)
-	{
-		clients_.erase(p);
-	}
-
-	Ui::Prefs& GetPrefs()
-	{
-		return prefs_;
-	}
-
-	std::string GetStyleRoot() const
-	{
-		return styleRoot_;
-	}
-
-
-private:
-	void Accept(ClientPtr p, const bs::error_code& err)
-	{
-		if(!err)
-		{
-			/*
-			Ip::Address addr = p->GetEndpoint().address;
-
-			bool found = false;
-			foreach(IpSegment s, System::GetSettings()->general.uisegments)
-				found |= s.Contains(addr);
-
-			if(found)
-			{
-				clients_.insert(p);
-				p->Start();
-			}
-			else
-			{
-				System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
-			}
-			*/
-
-			clients_.insert(p);
-			p->Start();
-			ClientPtr pNewClient(new Client);
-			acceptor_.async_accept(pNewClient->Socket(), boost::bind(&UiServer::Accept, this, pNewClient, ba::placeholders::error));
-		}
-	}
+	virtual void Accept(ClientPtr p, const bs::error_code& err);
+	virtual std::string StylePrefix() const = 0;
+	virtual ClientPtr CreateClient() = 0;
 
 	std::set<ClientPtr> clients_;
 	ba::ip::tcp::acceptor acceptor_;
-	Ui::Prefs prefs_;
+	std::string style_;
 	std::string styleRoot_;
+	Reactor* pReactor_;
+	//SortOptionContainer sortOptions_;
 };
+
+} //namespace Ui
 
 #endif //UISERVER_HPP
 

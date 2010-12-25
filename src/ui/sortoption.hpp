@@ -29,10 +29,24 @@ typedef Tags::Type SortID;
 class SortOption
 {
 public:
+	SortOption(): sortby_(0), forward_(false) {}
+	SortOption(SortID id): sortby_(id), forward_(false) {}
+	SortOption(SortID id, bool fwd): sortby_(id), forward_(fwd) {}
+
 	void SortBy(SortID sb) { sortby_ = sb; }
 	void Forward(bool f) { forward_ = f; }
 	SortID SortBy() const { return sortby_; }
 	bool Forward() const { return forward_; }
+	void Update(SortID sortby)
+	{
+		if(sortby_ != sortby) 
+		{
+			sortby_ = sortby;
+			forward_ = true;
+		}
+
+		forward_ = !forward_;
+	}
 
 private:
 	SortID sortby_;

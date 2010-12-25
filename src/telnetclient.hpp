@@ -25,10 +25,9 @@
 
 #include "io.hpp"
 #include "ip.hpp"
-#include "filerange.hpp"
-#include "asyncfile.hpp"
+#include "uiclient.hpp"
 
-class TelnetClient: public boost::enable_shared_from_this<TelnetClient>
+class TelnetClient: public Ui::Client, public boost::enable_shared_from_this<TelnetClient>
 {
 public:
 	TelnetClient();

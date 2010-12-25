@@ -19,9 +19,10 @@
 #ifndef WEBUISERVERFWD_HPP
 #define WEBUISERVERFWD_HPP
 
-class WebUIClient;
-template <typename T> class UiServer;
-typedef UiServer<WebUIClient> WebuiServer;
+//class WebUIClient;
+//template <typename T> class UiServer;
+//typedef UiServer<WebUIClient> WebuiServer;
+class WebuiServer;
 
 #endif //WEBUISERVERFWD_HPP
 

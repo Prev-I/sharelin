@@ -35,12 +35,17 @@ namespace Ui {
 class Template 
 {
 public:
+	typedef std::vector <std::string> LinesContainer;
+	typedef LinesContainer::const_iterator Iterator;
+
 	Template() {};
 	Template(const std::string& fname);
 	bool Load(const std::string& fname);
 	void Format(std::string& out) const;
 	void ClearValues();
 	void Print() const;
+	Iterator Begin() const { return lines_.begin(); }
+	Iterator End() const { return lines_.end(); }
 
 	template <typename T>
 	void Put(const std::string& key, const T& value)
@@ -53,8 +58,7 @@ public:
 	void PutLine(const std::string& s) { lines_.push_back(s); }
 	
 private:
-	typedef std::vector <std::string> Array;
-	typedef std::map <std::string, Array> Values;
+	typedef std::map <std::string, LinesContainer> Values;
 	typedef std::map <std::string, std::string> Frame;
 
 	std::vector<std::string> lines_;
