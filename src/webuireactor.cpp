@@ -20,6 +20,7 @@
 #include "ui/command.hpp"
 #include "system.hpp"
 #include "settings.hpp"
+#include "webuiserver.hpp"
 
 void WebuiReactor::ProcessQuery()
 {
@@ -88,8 +89,18 @@ void WebuiReactor::ProcessQuery()
 			QDownloads();
 			break;
 		}
+		case Tags::dls:
+		{
+			SelectTemplate("downloads");
+			if(CurrentQuery()->Has(Tags::expand))
+				System::GetWebui()->ExpandDownloads(CurrentQuery()->Get<uint>(Tags::expand));
+			QDownloads();
+			break;
+		}
 		default: DefaultReactor::ProcessQuery();
 	};
+	
+	Put("webui_expand_downloads", System::GetWebui()->ExpandDownloads());
 }
 
 uint WebuiReactor::PageSize() const

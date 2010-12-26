@@ -5,10 +5,10 @@
 
 <h2 align = center>Downloads ($total_downloads)</h2>
 #if $total_downloads
-	#if $expand_downloads=yes
-		<div align = center><a href = "/dls?expand=no">collapse</a></div>
+	#if $webui_expand_downloads
+		<div align = center><a href = "/dls?expand=0">collapse</a></div>
 	#else
-		<div align = center><a href = "/dls?expand=yes">expand</a></div>
+		<div align = center><a href = "/dls?expand=1">expand</a></div>
 	#endif
 	<form method=POST action="/dl">	
 	<table width=100% border=0 cellpadding=2 cellspacing=0 >
@@ -34,7 +34,7 @@
 	</tr>
 
 	#foreach download_id download_name download_size status progress download_rate active_sources priority sources downloaders
-		#if $expand_downloads = yes
+		#if $webui_expand_downloads
 			#def color #dfdfdf
 		#else
 			#include fancydark.tpl
@@ -131,12 +131,15 @@
 			<td width=10></td>
 		</tr>
 
+#if $webui_expand_downloads
 		#if $downloaders
 			<tr>
 				<td></td>
 				<td colspan=11>$downloaders</td>
 			</tr>
 		#endif
+#endif 
+
 #next
 	</table>
 	<br><br>
