@@ -26,6 +26,10 @@ void WebuiReactor::ProcessQuery()
 {
 	using namespace Ui;
 
+	const std::string strQuery = StaticName::ToString(CurrentQuery()->Cmd());
+	const std::string strReload = "webui_" + strQuery + "_reload";
+	const std::string strExpandDownloads = "webui_expand_downloads";
+
 	switch(CurrentQuery()->Cmd())
 	{
 		case Tags::home:
@@ -93,14 +97,19 @@ void WebuiReactor::ProcessQuery()
 		{
 			SelectTemplate("downloads");
 			if(CurrentQuery()->Has(Tags::expand))
-				System::GetWebui()->ExpandDownloads(CurrentQuery()->Get<uint>(Tags::expand));
+				System::GetWebui()->SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
 			QDownloads();
 			break;
 		}
 		default: DefaultReactor::ProcessQuery();
 	};
 	
-	Put("webui_expand_downloads", System::GetWebui()->ExpandDownloads());
+
+	if(CurrentQuery()->Has(Tags::pgreload))
+		System::GetWebui()->SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
+
+	Put("webui_reload", System::GetWebui()->GetOption(strReload).first);
+	Put(strExpandDownloads, System::GetWebui()->GetOption(strExpandDownloads).first);
 }
 
 uint WebuiReactor::PageSize() const

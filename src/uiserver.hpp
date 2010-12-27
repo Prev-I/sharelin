@@ -22,6 +22,7 @@
 #include <set>
 #include <map>
 #include <string>
+#include <sstream>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/bind.hpp>
@@ -48,6 +49,17 @@ public:
 	std::string StyleRoot() const;
 	void Style(const std::string&);
 	virtual void Query(const Ui::Command&, std::string&);
+	void SetOption(const std::string&, const std::string&);
+	std::pair<std::string, bool> GetOption(const std::string&) const;
+
+	template <typename T>
+	void SetOption(const std::string& opt, const T& value)
+	{
+		std::stringstream s;
+		s << value;
+		options_[opt] = s.str();
+	}
+
 /*
 	void UpdateSortOption(Ui::Tags::Type key, Ui::Tags::Type sortby)
 	{
@@ -67,6 +79,7 @@ public:
 
 protected:
 //	typedef std::map<Ui::Tags::Type, Ui::SortOption> SortOptionContainer;
+	typedef std::map<std::string, std::string> OptionsContainer;
 
 	virtual void Accept(ClientPtr p, const bs::error_code& err);
 	virtual std::string StylePrefix() const = 0;
@@ -77,6 +90,7 @@ protected:
 	std::string style_;
 	std::string styleRoot_;
 	Reactor* pReactor_;
+	OptionsContainer options_;
 	//SortOptionContainer sortOptions_;
 };
 

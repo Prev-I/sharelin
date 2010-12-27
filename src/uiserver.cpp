@@ -80,6 +80,25 @@ void Server::Query(const Ui::Command& q, std::string& reply)
 	pReactor_->Query(q, reply);
 }
 
+void Server::SetOption(const std::string& opt, const std::string& value)
+{
+	options_[opt] = value;
+}
+
+std::pair<std::string, bool> Server::GetOption(const std::string& opt) const
+{
+	std::pair<std::string, bool> result("0", false);
+	const OptionsContainer::const_iterator i = options_.find(opt);
+
+	if(i != options_.end())
+	{
+		result.first = i->second;
+		result.second = true;
+	}
+
+	return result;
+}
+
 void Server::Start(uint port)
 {
 	ba::socket_base::reuse_address reuse(true);
