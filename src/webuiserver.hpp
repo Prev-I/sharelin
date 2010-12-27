@@ -32,10 +32,10 @@ public:
 	WebuiServer(ba::io_service&);
 	~WebuiServer();
 
-	void SetReloadRate(Ui::Tags::Type, uint);
-	uint GetReloadRate(Ui::Tags::Type) const;
-	void ExpandDownloads(bool);
-	bool ExpandDownloads() const;
+//	void SetReloadRate(Ui::Tags::Type, uint);
+//	uint GetReloadRate(Ui::Tags::Type) const;
+//	void ExpandDownloads(bool);
+//	bool ExpandDownloads() const;
 	void UpdateSettings();
 	void Start();
 
@@ -43,8 +43,8 @@ private:
 	typedef boost::shared_ptr<WebUIClient> WebuiClientPtr;
 	Ui::Server::ClientPtr CreateClient();
 	std::string StylePrefix() const;
-	std::map<Ui::Tags::Type, uint> reloadRates_;
-	bool expandDownloads_;
+//	std::map<Ui::Tags::Type, uint> reloadRates_;
+//	bool expandDownloads_;
 //	WebuiReactor* pReactor_;
 };
 

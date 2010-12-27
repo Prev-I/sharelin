@@ -53,6 +53,7 @@ std::string WebuiServer::StylePrefix() const
 	return "webui";
 }
 
+/*
 void WebuiServer::SetReloadRate(Ui::Tags::Type t, uint rate)
 {
 	reloadRates_[t] = rate;
@@ -74,4 +75,5 @@ bool WebuiServer::ExpandDownloads() const
 {
 	return expandDownloads_;
 }
+*/
 
