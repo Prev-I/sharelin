@@ -624,7 +624,10 @@ uint Download::AvrRate() const
 
 void Download::Resume()
 {
-	assert(status_ == STOP || status_ == PAUSE);
+	if( !(status_ == STOP || status_ == PAUSE) ) 
+		throw BadStatus("Download is not stopped or paused");
+
+	//assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
 		file_ = System::GetFileMgr()->Open(fileInfo_.Path(), fio::rw); 

@@ -26,6 +26,7 @@ class WebuiReactor: public DefaultReactor
 protected:
 	void ProcessQuery();
 	uint PageSize() const;
+	void QGroupAction() const;
 	/*
 	static void React(const Ui::Command& cmd, Ui::Template& tpl)
 	{

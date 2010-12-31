@@ -21,6 +21,15 @@
 #include "system.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
+#include <iostream>
+#include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+#include "downloadmanager.hpp"
+#include "download.hpp"
+
+using boost::istarts_with;
+using boost::lexical_cast;
+using boost::iequals;
 
 void WebuiReactor::ProcessQuery()
 {
@@ -30,6 +39,8 @@ void WebuiReactor::ProcessQuery()
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
 
+	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+		std::cout << i->first << " : " << i->second << std::endl;
 	switch(CurrentQuery()->Cmd())
 	{
 		case Tags::home:
@@ -101,9 +112,17 @@ void WebuiReactor::ProcessQuery()
 			QDownloads();
 			break;
 		}
+		case Tags::dlgroup:
+		{
+			SelectTemplate("downloads");
+			QGroupAction();
+			QDownloads();
+			break;
+		}
 		default: DefaultReactor::ProcessQuery();
 	};
 	
+	Put("query", StaticName::ToString(CurrentQuery()->Cmd()));
 
 	if(CurrentQuery()->Has(Tags::pgreload))
 		System::GetWebui()->SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
@@ -116,3 +135,36 @@ uint WebuiReactor::PageSize() const
 {
 	return System::GetSettings()->webui.pageLines;
 }
+
+void WebuiReactor::QGroupAction() const
+{
+	const std::string q = CurrentQuery()->Get<std::string>(Ui::Tags::selected);
+
+	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+	{
+		if(!istarts_with(i->first, "id")) continue;
+
+		try
+		{
+			const ID id = lexical_cast<ID>(i->first.substr(2));
+			DownloadPtr pdl = System::GetDownloadMgr()->Get(id);
+
+			if(iequals(q, "pause")) pdl->Pause();
+			else if(iequals(q, "resume")) pdl->Resume();
+			else if(iequals(q, "remove")) pdl->Cancel();
+			else if(iequals(q, "priorityl")) pdl->Priority(0);
+			else if(iequals(q, "priorityb")) pdl->Priority(1);
+			else if(iequals(q, "priorityn")) pdl->Priority(2);
+			else if(iequals(q, "prioritya")) pdl->Priority(3);
+			else if(iequals(q, "priorityh")) pdl->Priority(4);
+			System::GetDownloadMgr()->Update();
+		}
+		catch(std::exception& e) 
+		{ 
+			System::LogAdv() << "Got exception in download group operation: " << e.what() << std::endl;
+		}
+
+	}
+	
+}
+

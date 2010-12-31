@@ -21,6 +21,7 @@
 
 #include <set>
 #include <map>
+#include <stdexcept>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
@@ -49,6 +50,11 @@ class Gatekeeper;
 class Download: public boost::enable_shared_from_this<Download>
 {
 public:
+	struct BadStatus: public std::runtime_error
+	{
+		BadStatus(const char* msg): std::runtime_error(msg) {}
+	};
+
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 

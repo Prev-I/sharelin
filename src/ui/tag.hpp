@@ -83,6 +83,7 @@ namespace Ui
 		const Type dlstop = StaticName::Encoder<'d', 'l', 's', 't', 'o', 'p'>::result;
 		const Type dlresume = StaticName::Encoder<'d', 'l', 'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type dldel = StaticName::Encoder<'d', 'l', 'd', 'e', 'l'>::result;
+		const Type dlgroup = StaticName::Encoder<'d', 'l', 'g', 'r', 'o', 'u', 'p'>::result;
 	}
 }
 

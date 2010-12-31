@@ -1,8 +1,8 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-#if $reload
-		<meta http-equiv="refresh"  content="$reload">
+#if $webui_reload
+		<meta http-equiv="refresh"  content="$webui_reload">
 #endif 
  		<link rel="icon" type="image/png" href="/img/fav.png" />
 		<title>Sharelin</title>

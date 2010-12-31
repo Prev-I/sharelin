@@ -10,7 +10,7 @@
 	#else
 		<div align = center><a href = "/dls?expand=1">expand</a></div>
 	#endif
-	<form method=POST action="/dl">	
+	<form method=POST action="/dlgroup">	
 	<table width=100% border=0 cellpadding=2 cellspacing=0 >
 	<tr bgcolor = "#FFFFFF">
 		<td></td>
@@ -42,9 +42,9 @@
 		<tr bgcolor = $color>
 			<td valign = middle>
 			<nobr>
-				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="checkbox" name="id$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
 				<a href="/dldel?id=$download_id"><img border = 0 title="Remove download" src=img/delete16.png></a>&nbsp;&nbsp;
-				#if $dl_paused
+				#if $status = paused
 					<a href="/dlresume?id=$download_id"><img border = 0 title="Resume download" src=img/resume16.png></a>
 				#else
 					<a href="/dlstop?id=$download_id"><img border = 0 title="Pause download" src=img/stop16.png></a>
