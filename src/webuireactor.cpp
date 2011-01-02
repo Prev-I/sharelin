@@ -39,8 +39,8 @@ void WebuiReactor::ProcessQuery()
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
 
-	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
-		std::cout << i->first << " : " << i->second << std::endl;
+//	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+//		std::cout << i->first << " : " << i->second << std::endl;
 	switch(CurrentQuery()->Cmd())
 	{
 		case Tags::home:

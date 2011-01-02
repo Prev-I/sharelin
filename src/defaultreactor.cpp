@@ -159,8 +159,23 @@ void DefaultReactor::ProcessQuery()
 			QDownloadCreate();
 			break;
 		}
+		case Tags::set:
+		{
+			SelectTemplate("status");
+			QSet();
+			break;
+		}
 		default: throw std::runtime_error("Handler not found");
 	};
+}
+
+void DefaultReactor::QSet()
+{
+	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+		System::GetSettingsMgr()->SetOption(i->first, i->second);
+	System::GetSettingsMgr()->Save();
+	System::UpdateSettings();
+	Put("status", "Settings saved");
 }
 
 void DefaultReactor::QDownloadCreate()

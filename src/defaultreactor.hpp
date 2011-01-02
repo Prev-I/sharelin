@@ -55,6 +55,7 @@ protected:
 	virtual void QDownloadCreateFromEd2k(const std::string&);
 	virtual void QDownloadCreateFromMagnet(const std::string&);
 	virtual void QDownloadCreateFromSearch();
+	virtual void QSet();
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)
