@@ -726,7 +726,7 @@ void DefaultReactor::QIncoming()
 
 void DefaultReactor::QSettings()
 {
-	Settings* p = System::GetSettings();
+	const Settings::Storage* p = System::GetSettings();
 	Put("username", p->general.userName);
 	Put("webuiport", p->webui.port);
 	Put("wuipagelines", p->webui.pageLines);

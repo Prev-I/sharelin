@@ -31,12 +31,12 @@ class G2Net;
 class DownloadManager;
 namespace Search {class Manager;}
 class FileManager;
-class Settings;
 class HubCache;
 class UploadManager;
 namespace async_task { class Server; }
 namespace Share { class Manager; }
 namespace History { class Keeper; }
+namespace Settings { class Storage; class Manager; }
 class TrafLimit;
 class TrafManager;
 class Discovery;
@@ -57,7 +57,7 @@ public:
 	~SystemImpl();
 
 	ba::io_service& io;
-	boost::scoped_ptr <Settings> pSettings;
+	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
@@ -70,10 +70,11 @@ public:
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
 	boost::scoped_ptr <TrafManager> pUploadTraf;
-	boost::shared_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
+
 	boost::shared_ptr <UpdatesWatch> pUpdates;
+	boost::shared_ptr <Discovery> pDiscovery;
 
 	Logger logger;
 
@@ -89,14 +90,15 @@ private:
 	void StartWebui();
 	void StartTelnet();
 	void Stop();
-	void LoadSettings();
+	//void LoadSettings();
 	void LoadHubs();
 };
 
 namespace System
 {
 	ba::io_service& GetIo();
-	Settings* GetSettings();
+	const Settings::Storage* GetSettings();
+	Settings::Manager* GetSettingsMgr();
 	G2Net* GetNetwork();
 	DownloadManager* GetDownloadMgr();
 	UploadManager* GetUploadMgr();

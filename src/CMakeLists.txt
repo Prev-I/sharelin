@@ -116,8 +116,12 @@ set (UI_SRC
 		ui/sortprefs
     )
 
+set (SETTINGS_SRC
+		settings/manager
+    )
 
-add_executable (sharelin ${SHARELIN_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC})
+
+add_executable (sharelin ${SHARELIN_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 

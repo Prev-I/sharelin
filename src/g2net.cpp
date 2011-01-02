@@ -459,7 +459,7 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 bool G2Net::IsFirewalled() const
 {
 	if(endpoint_.Empty()) return true;
-	const Settings* p = System::GetSettings();
+	const Settings::Storage* p = System::GetSettings();
 
 	return !(p->net.directAble == Settings::YES || 
 		(p->net.directAble == Settings::AUTO && extcount_));

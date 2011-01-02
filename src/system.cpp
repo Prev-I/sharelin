@@ -42,6 +42,7 @@
 #include "updateswatch.hpp"
 #include "security.hpp"
 #include "telnetserver.hpp"
+#include "settings.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -51,7 +52,7 @@ namespace {
 
 SystemImpl::SystemImpl(ba::io_service& ioref):
 	io(ioref),
-	pSettings(new Settings),
+	pSettingsMgr(new Settings::Manager),
 	pNet(new G2Net(io)),
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
@@ -64,10 +65,10 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafManager),
 	pUploadTraf(new TrafManager),
-	pDiscovery(new Discovery(io)),
 	pHistory(new History::Keeper),
 	pSecurity(new Security),
-	pUpdates(new UpdatesWatch(io))
+	pUpdates(new UpdatesWatch(io)),
+	pDiscovery(new Discovery(io))
 {
 	pSystem = this;
 }
@@ -83,15 +84,15 @@ void SystemImpl::VerboseLevel(unsigned int n)
 
 void SystemImpl::UpdateSettings()
 {
-	pSettings->Save(confFile);
-	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
-	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
+	pSettingsMgr->Save();
+	logger.MaxSize(System::GetSettings()->general.logSize * 1024 * 1024);
+	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
 }
 
 void SystemImpl::StartWebui()
 {
-	const uint port = pSettings->webui.port;
+	const uint port = System::GetSettings()->webui.port;
 	if(port == 0) return;
 
 	System::LogBas() << "Starting web ui on port " << port << std::endl;
@@ -101,7 +102,7 @@ void SystemImpl::StartWebui()
 
 void SystemImpl::StartTelnet()
 {
-	const uint port = pSettings->telnet.port;
+	const uint port = System::GetSettings()->telnet.port;
 	if(port == 0) return;
 
 	System::LogBas() << "Starting telnet on port " << port << std::endl;
@@ -109,6 +110,7 @@ void SystemImpl::StartTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
+/*
 void SystemImpl::LoadSettings()
 {
 	System::LogBas() << "Loading settings" << std::endl;
@@ -124,6 +126,7 @@ void SystemImpl::LoadSettings()
 	else 
 		System::LogBas() << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
 }
+*/
 
 void SystemImpl::LoadHubs()
 {
@@ -148,7 +151,6 @@ void SystemImpl::Init()
 	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
 	logFile = home + "/sharelin.log";
-	confFile = home + "/sharelin.conf";
 
 	FileSystem::PrepareFolder(home);
 
@@ -156,15 +158,16 @@ void SystemImpl::Init()
 
 	System::LogBas() << "Starting " << Ident::name << std::endl;
 
-	LoadSettings();
-	logger.MaxSize(pSettings->general.logSize * 1024 * 1024);
+	pSettingsMgr->Start();
+	//LoadSettings();
+	logger.MaxSize(System::GetSettings()->general.logSize * 1024 * 1024);
 
-	FileSystem::PrepareFolder(pSettings->general.complete);
-	FileSystem::PrepareFolder(pSettings->general.incomplete);
-	FileSystem::PrepareFolder(pSettings->general.incomplete + "/inf");
+	FileSystem::PrepareFolder(System::GetSettings()->general.complete);
+	FileSystem::PrepareFolder(System::GetSettings()->general.incomplete);
+	FileSystem::PrepareFolder(System::GetSettings()->general.incomplete + "/inf");
 
-	pDownloadTraf->SetShare(pSettings->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(pSettings->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	LoadHubs();
@@ -217,7 +220,7 @@ void SystemImpl::Stop()
 	io.stop();
 
 	System::LogBas() << "Saving settings" << std::endl;
-	pSettings->Save(confFile);
+	pSettingsMgr->Save();
 
 	System::LogBas() << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
@@ -250,7 +253,8 @@ void SystemImpl::Stop()
 namespace System
 {
 	ba::io_service& GetIo() { return pSystem->io; }
-	Settings* GetSettings() { return pSystem->pSettings.get(); }
+	Settings::Manager* GetSettingsMgr() { return pSystem->pSettingsMgr.get(); }
+	const Settings::Storage* GetSettings() { return GetSettingsMgr()->GetStorage(); }
 	G2Net* GetNetwork() { return pSystem->pNet.get(); }
 	DownloadManager* GetDownloadMgr() { return pSystem->pDownloadManager.get(); }
 	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
