@@ -36,7 +36,7 @@ void Transceiver::Start(uint16 port)
 {
 	traffin_.SetShare(System::GetSettings()->net.maxBwIn * 0.05);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
-	if(System::GetSettings()->net.directAble != Settings::NO)
+	if(System::GetSettings()->net.firewalled != Settings::YES)
 	{
 		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 

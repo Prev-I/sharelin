@@ -93,7 +93,7 @@ void G2Net::Start()
 	endpoint_.port = port;
 
 	ba::socket_base::reuse_address reuse(true);
-	if(System::GetSettings()->net.directAble != Settings::NO)
+	if(System::GetSettings()->net.firewalled != Settings::YES)
 	{
 		try
 		{
@@ -461,8 +461,8 @@ bool G2Net::IsFirewalled() const
 	if(endpoint_.Empty()) return true;
 	const Settings::Storage* p = System::GetSettings();
 
-	return !(p->net.directAble == Settings::YES || 
-		(p->net.directAble == Settings::AUTO && extcount_));
+	return (p->net.firewalled == Settings::YES || 
+			(p->net.firewalled == Settings::AUTO && extcount_ == 0));
 }
 
 void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)

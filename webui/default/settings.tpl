@@ -89,10 +89,10 @@
 	
 	<tr>
 		<td>
-			Direct connection*
+			Firewalled*
 		</td>
 		<td>
-<INPUT type="text" value = "$directable" class="texta" name="directable" size="15" maxlen="50">
+<INPUT type="text" value = "$firewalled" class="texta" name="firewalled" size="15" maxlen="50">
 <i><b>yes</b>, <b>no</b>, <b>auto</b></i>
 		</td>
 	</tr>

@@ -745,13 +745,13 @@ void DefaultReactor::QSettings()
 	Put("telnetport", p->telnet.port);
 	Put("webuistyle", p->webui.style);
 	Put("listenport", p->net.listenPort);
-	switch(p->net.directAble)
+	switch(p->net.firewalled)
 	{
 		case Settings::YES: s = "yes"; break;
 		case Settings::NO: s = "no"; break;
 		default: s = "auto"; break;
 	}
-	Put("directable", s);
+	Put("firewalled", s);
 	Put("max_bw_in_kb", p->net.maxBwIn / 1024);
 	Put("max_bw_out_kb", p->net.maxBwOut / 1024);
 	

@@ -27,10 +27,6 @@ namespace Settings {
 
 struct Storage
 {
-	typedef std::vector<std::string> SharedFolders;
-
-	enum {YES, NO, AUTO};
-
 	struct 
 	{
 		std::string userName;
@@ -55,13 +51,13 @@ struct Storage
 		uint pollMin;
 		uint pollMax;
 		uint uploadsPerHost;
-		uint directAble; //0-auto, 1-yes, 2-no
+		uint firewalled; //0-auto, 1-yes, 2-no
 		uint qkeyPeriod;
 	} net;
 	
 	struct 
 	{
-		SharedFolders folders;
+		std::vector<std::string> folders;
 		uint hashRate;
 	} share;
 	
@@ -78,11 +74,6 @@ struct Storage
 		uint16 port;
 		uint pageLines;
 	} webui;
-
-	void Load(const std::string&);
-	void Save(const std::string&);
-	void Init(const std::string&);
-	void Set(const std::string& name, const std::string& value);
 };
 
 } //namespace Settings

@@ -34,7 +34,7 @@ namespace Options {
 	const char maxUploads[] = 		"MaxUploads";
 	const char maxDownloads[] = 		"MaxDownloads";
 	const char maxFiles[] = 		"MaxConcurrentFiles";
-	const char directAble[] = 		"DirectAble";
+	const char firewalled[] = 		"firewalled";
 	const char share[] = 			"Share";
 	const char telnetPort[] = 		"TelnetPort";
 	const char queueSize[] =	 	"QueueSize";

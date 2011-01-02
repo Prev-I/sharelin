@@ -19,10 +19,10 @@ MaxDownloads = 50
 #Maximum number of files that can be downloaded simultaneously (other files are put in the queue)
 MaxConcurrentFiles = 50
 
-#If your machine is able to accept incomming connections (yes, no, auto)
-#If you set yes, Sharelin will consider itself firewalled until it discovers self ip (it does
+#If your machine is able to accept incomming connections, set Firewalled = no
+#If you set no, Sharelin will consider itself firewalled until it discovers self ip (it does
 #on first successful hub connection).
-DirectAble = auto
+Firewalled = auto
 
 #Maximum number of active uploads
 MaxUploads = 10

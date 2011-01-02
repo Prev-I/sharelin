@@ -85,7 +85,7 @@ void Manager::SetDefaultValues()
 	pStorage_->net.pollMin =		40;
 	pStorage_->net.pollMax = 		120;
 	pStorage_->net.uploadsPerHost =		2;
-	pStorage_->net.directAble =		AUTO;
+	pStorage_->net.firewalled =		AUTO;
 	pStorage_->net.qkeyPeriod = 		60 * 60;
 
 	pStorage_->webui.port =			0; //off if 0
@@ -177,8 +177,8 @@ void Manager::Save()
 	f << Options::telnetPort << " = " << pStorage_->telnet.port << std::endl;
 
 	//firewalled
-	f << Options::directAble << " = ";
-       	switch(pStorage_->net.directAble)
+	f << Options::firewalled << " = ";
+       	switch(pStorage_->net.firewalled)
 	{
 		case YES: f << "yes"; break;
 		case NO: f << "no"; break;
@@ -207,9 +207,9 @@ void Manager::Save()
 
 void Manager::SetOptionFirewalled(const std::string& value)
 {
-	if(iequals(value, "yes")) pStorage_->net.directAble = YES;
-	else if(iequals(value, "no")) pStorage_->net.directAble = NO;
-	else pStorage_->net.directAble = AUTO;
+	if(iequals(value, "yes")) pStorage_->net.firewalled = YES;
+	else if(iequals(value, "no")) pStorage_->net.firewalled = NO;
+	else pStorage_->net.firewalled = AUTO;
 }
 
 void Manager::SetOptionComplete(const std::string& value)
@@ -296,7 +296,7 @@ void Manager::SetOption(const std::string& name, const std::string& value)
 	else if(iequals(name, Options::share)) SetOptionShare(value);
 	else if(iequals(name, Options::complete)) SetOptionComplete(value);
 	else if(iequals(name, Options::incomplete)) SetOptionIncomplete(value);
-	else if(iequals(name, Options::directAble)) SetOptionFirewalled(value);
+	else if(iequals(name, Options::firewalled)) SetOptionFirewalled(value);
 	else throw std::runtime_error("Unknown option: " + name); 
 }
 
