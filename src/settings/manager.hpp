@@ -33,6 +33,7 @@ public:
 	void Save();
 	void Load();
 	void Start();
+	void SetOption(const std::string&, const std::string&);
 	const Storage* GetStorage() const { return pStorage_; }
 
 private:
@@ -42,7 +43,6 @@ private:
 	void SetOptionIncomplete( const std::string&);
 	void SetOptionShare(const std::string&);
 	void SetOptionRemoteRanges(const std::string&);
-	void SetOption(const std::string&, const std::string&);
 
 	Storage* pStorage_;
 };
