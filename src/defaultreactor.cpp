@@ -173,9 +173,8 @@ void DefaultReactor::QSet()
 {
 	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
 		System::GetSettingsMgr()->SetOption(i->first, i->second);
-	System::GetSettingsMgr()->Save();
 	System::UpdateSettings();
-	Put("status", "Settings saved");
+	Put("status", "Settings changed");
 }
 
 void DefaultReactor::QDownloadCreate()

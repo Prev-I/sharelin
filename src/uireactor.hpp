@@ -36,7 +36,7 @@ public:
 	Reactor(): pTpl_(0) {}
 	void Root(const std::string& root);
 	std::string Root() const;
-	virtual void Query(const Command&, std::string&);
+	void Query(const Command&, std::string&);
 
 	virtual void UpdateSortOption(Tags::Type, Tags::Type);
 	virtual SortOption GetSortOption(Tags::Type);
@@ -69,12 +69,12 @@ protected:
 	typedef std::map <Tags::Type, SortOption> SortOptionContainer;
 	void SelectTemplate(const std::string&);
 	Template GetTemplate(const std::string&);
-	void Finilize(std::string&);
 
 	std::string root_;
 	SortOptionContainer sortOptions_;
 
 private:
+//	void Finilize(std::string&);
 	Template* pTpl_;
 	Command query_;
 };

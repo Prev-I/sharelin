@@ -39,12 +39,17 @@ void Reactor::Query(const Ui::Command& q, std::string& r)
 	try
 	{
 		ProcessQuery();
+		if(pTpl_) pTpl_->Format(r); //if template was selected
 	}
 	catch(std::exception& e)
 	{
-		r = e.what();
+		r = std::string("Exception during processing ui query: ") + e.what();
 	}
-	Finilize(r);
+
+	if(pTpl_) delete pTpl_;
+	pTpl_ = 0;
+
+	//Finilize(r);
 	query_.Reset();
 }
 
@@ -63,6 +68,7 @@ void Reactor::SelectTemplate(const std::string& name)
 	pTpl_->Load(fullName);
 }
 
+/*
 void Reactor::Finilize(std::string& out)
 {
 	if(!pTpl_) throw std::runtime_error("No template selected");
@@ -78,6 +84,7 @@ void Reactor::Finilize(std::string& out)
 	delete pTpl_;
 	pTpl_ = 0;
 }
+*/
 
 SortOption Reactor::GetSortOption(Tags::Type key)
 {
