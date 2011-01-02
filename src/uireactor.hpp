@@ -62,6 +62,16 @@ protected:
 		pTpl_->Put(key, value);
 	}
 
+	template <typename T>
+	void SetOption(const std::string& opt, const T& value)
+	{
+		std::stringstream s;
+		s << value;
+		options_[opt] = s.str();
+	}
+
+	void SetOption(const std::string&, const std::string&);
+	std::pair<std::string, bool> GetOption(const std::string&) const;
 	virtual void ProcessQuery() = 0;
 	virtual uint PageSize() const { return std::numeric_limits<uint>::max(); }
 	const Command* CurrentQuery() const { return &query_; }
@@ -70,8 +80,11 @@ protected:
 	void SelectTemplate(const std::string&);
 	Template GetTemplate(const std::string&);
 
+	typedef std::map<std::string, std::string> OptionsContainer;
+
 	std::string root_;
 	SortOptionContainer sortOptions_;
+	OptionsContainer options_;
 
 private:
 //	void Finilize(std::string&);

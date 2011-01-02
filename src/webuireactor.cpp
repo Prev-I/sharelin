@@ -108,7 +108,7 @@ void WebuiReactor::ProcessQuery()
 		{
 			SelectTemplate("downloads");
 			if(CurrentQuery()->Has(Tags::expand))
-				System::GetWebui()->SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
+				SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
 			QDownloads();
 			break;
 		}
@@ -125,10 +125,10 @@ void WebuiReactor::ProcessQuery()
 	Put("query", StaticName::ToString(CurrentQuery()->Cmd()));
 
 	if(CurrentQuery()->Has(Tags::pgreload))
-		System::GetWebui()->SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
+		SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
 
-	Put("webui_reload", System::GetWebui()->GetOption(strReload).first);
-	Put(strExpandDownloads, System::GetWebui()->GetOption(strExpandDownloads).first);
+	Put("webui_reload", GetOption(strReload).first);
+	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
 }
 
 uint WebuiReactor::PageSize() const

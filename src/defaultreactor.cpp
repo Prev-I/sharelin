@@ -880,7 +880,7 @@ void DefaultReactor::QNeighbors()
 	{
 		Put("num", ++counter);
 		Put("address", p->Info().endpoint.ToString());
-		Put("status", "connected");
+		Put("connection_status", "connected");
 	}
 
 	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
@@ -891,8 +891,8 @@ void DefaultReactor::QNeighbors()
 	{
 		Put("num", ++counter);
 		Put("address", p->GetEndpoint().ToString());
-		if(p->Connecting()) Put("status", "connecting");
-		else Put("status", "handshaking");
+		if(p->Connecting()) Put("connection_status", "connecting");
+		else Put("connection_status", "handshaking");
 	}
 }
 

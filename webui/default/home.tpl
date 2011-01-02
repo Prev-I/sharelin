@@ -37,7 +37,7 @@
 	<div style = "margin-left:15;">
 	<table cellspacing = 0 cellpadding = 3 border = 0>
 
-#foreach num address status
+#foreach num address connection_status
 
 #include fancydark.tpl
 	<tr bgcolor=$color>
@@ -47,7 +47,7 @@
 	<td>$address</td>
 	<td width=10></td>
 
-	<td>$status</td>
+	<td>$connection_status</td>
 	</tr>
 #next	
 	</table>

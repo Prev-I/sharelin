@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -29,6 +29,25 @@ void Reactor::Root(const std::string& root)
 std::string Reactor::Root() const
 {
 	return root_;
+}
+
+void Reactor::SetOption(const std::string& opt, const std::string& value)
+{
+	options_[opt] = value;
+}
+
+std::pair<std::string, bool> Reactor::GetOption(const std::string& opt) const
+{
+	std::pair<std::string, bool> result("0", false);
+	const OptionsContainer::const_iterator i = options_.find(opt);
+
+	if(i != options_.end())
+	{
+		result.first = i->second;
+		result.second = true;
+	}
+
+	return result;
 }
 
 void Reactor::Query(const Ui::Command& q, std::string& r)
