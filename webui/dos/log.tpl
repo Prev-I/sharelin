@@ -1,3 +1,7 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <h2 align = center>Log</h2>
 <div align = center>Verbose levels: 
 <font color = yellow>basic</font>, <font color = blue>advanced</font>, <font color = white>developer</font>
@@ -24,3 +28,6 @@
 	</td></tr>
 #next
 </table>
+
+#include footer.tpl
+

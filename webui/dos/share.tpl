@@ -1,3 +1,6 @@
+#def show_prefs 1
+
+#include header.tpl
 
 <h2 align = center>Local share ($total_files  files)</h2>
 <div align = center>
@@ -47,4 +50,6 @@
 
 #next
 </div>
+
+#include footer.tpl
 

@@ -64,7 +64,7 @@ table {font-size:12px;}
 		</style>
 	</head>
 	<body
-#if $pgname = search
+#if $query = search
 	onload = "document.search.dn.focus();"
 #endif
 	>

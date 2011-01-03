@@ -29,10 +29,10 @@ onclick="javascript: ShowPrefs(this); return false">&gt;</a>
 </div>
 
 #def prefix
-#if $pgname = dlinfo
+#if $query = dlinfo
 	#def prefix info=$id&
 #endif
-#if $pgname = srchinfo
+#if $query = srchinfo
 	#def prefix show=$id&
 #endif
 

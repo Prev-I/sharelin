@@ -1,8 +1,12 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <table cellspacing=0 cellpadding = 0 border=0><tr><td>
 
 <h2>Downloads ($total_downloads)<br>=============</h2>
 #if $total_downloads
-	#if $expanded_downloads=yes
+	#if $webui_expand_downloads
 		<div align = center> <a href = "/dl?expand=no">(collapse)</a></div>
 	#else
 		<div align = center> <a href = "/dl?expand=yes">(expand)</a></div>
@@ -35,20 +39,20 @@
 		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
 	</tr>
 
-	#foreach download_id download_name download_size status progress download_rate active_sources priority sources downloaders
+	#foreach download_id download_name download_size dl_status progress download_rate active_sources priority sources downloaders
 		#def color #000000
 		<tr bgcolor = "$color">
 			<td>
 				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
-				[<a title = "Remove download" href="/dl?del=$download_id">X</a>]&nbsp;
-				#if $dl_paused
-					[<a title = "Resume download" href="/dl?resume=$download_id">R</a>]
+				[<a title = "Remove download" href="/dldel?id=$download_id">X</a>]&nbsp;
+				#if $dl_status = paused
+					[<a title = "Resume download" href="/dlresume?id=$download_id">R</a>]
 				#else
-					[<a title = "Pause download" href="/dl?stop=$download_id">P</a>]
+					[<a title = "Pause download" href="/dlstop?id=$download_id">P</a>]
 				#endif
 			</td>
 		
-			<td align = left><a href = "/dl?info=$download_id">$download_name</a></td>
+			<td align = left><a href = "/dlinfo?id=$download_id">$download_name</a></td>
 			<td width=10></td>
 
 			<td align=right>$download_size</td>
@@ -62,15 +66,15 @@
 			<td width=10></td>
 
 			<td align=right>
-#if $status = transfer
+#if $dl_status = transfer
 #if $download_rate != 0 B
 			$download_rate
 #endif
 #endif
-#if $status = queued
+#if $dl_status = queued
 			queued
 #endif
-#if $status = paused
+#if $dl_status = paused
 			paused
 #endif
 			</td>
@@ -79,7 +83,7 @@
 			<td align=right>$active_sources  ($sources)</td>
 			<td width=10></td>
 
-			<td align=center>$status</td>
+			<td align=center>$dl_status</td>
 			<td width=10></td>
 
 			<td align=center>
@@ -87,7 +91,7 @@
 #if $priority = 0
 			<b>L</b>
 #else
-			<a href="/dl?id=$download_id&priority=0">l</a>
+			<a href="/dlpri?id=$download_id&priority=0">l</a>
 #endif
 			</span>
 			&nbsp;
@@ -95,7 +99,7 @@
 #if $priority = 1
 			<b>B</b>
 #else
-			<a href="/dl?id=$download_id&priority=1">b</a>
+			<a href="/dlpri?id=$download_id&priority=1">b</a>
 #endif
 			</span>
 			&nbsp;
@@ -103,7 +107,7 @@
 #if $priority = 2
 			<b>N</b>
 #else
-			<a href="/dl?id=$download_id&priority=2">n</a>
+			<a href="/dlpri?id=$download_id&priority=2">n</a>
 #endif
 			</span>
 			&nbsp;
@@ -111,7 +115,7 @@
 #if $priority = 3
 			<b>A</b>
 #else
-			<a href="/dl?id=$download_id&priority=3">a</a>
+			<a href="/dlpri?id=$download_id&priority=3">a</a>
 #endif
 			</span>
 			&nbsp;
@@ -119,19 +123,21 @@
 #if $priority = 4
 			<b>H</b>
 #else
-			<a href="/dl?id=$download_id&priority=4">h</a>
+			<a href="/dlpri?id=$download_id&priority=4">h</a>
 #endif
 			</span>
 			</td>
 			<td width=10></td>
 		</tr>
 
+#if $webui_expand_downloads
 		#if $downloaders
 			<tr>
 				<td></td>
 				<td>$downloaders</td>
 			</tr>
 		#endif
+#endif
 	#next
 	</table>
 	<br><br>
@@ -168,4 +174,6 @@
 </table>
 </div>
 </td></tr></table>
+
+#include footer.tpl
 

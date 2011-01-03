@@ -1,4 +1,8 @@
+#def show_prefs 1
+
+#include header.tpl
 #include searchform.tpl
+
 #if $total_searches
 <h2>Searches ($total_searches)<br>=============</h2>
 	<div style = "margin-left:15;">
@@ -13,15 +17,15 @@
 #foreach id active extensions criteria hits
 	<tr>
 		<td>
-			[<a href="/srch?del=$id">X</a>]&nbsp;
+			[<a href="/srdel?id=$id">X</a>]&nbsp;
 			#if $active
-				[<a href="/srch?stop=$id">P</a>]
+				[<a href="/srstop?id=$id">P</a>]
 			#else
-				[<a href="/srch?resume=$id">R</a>]
+				[<a href="/srresume?id=$id">R</a>]
 			#endif
 		</td>
 
-		<td><a href="/srch?show=$id">$criteria</a>
+		<td><a href="/srshow?id=$id">$criteria</a>
 			#if $extensions 
 				<br><b>$extensions</b>
 			#endif
@@ -35,3 +39,6 @@
 </table>
 </div>
 #endif
+
+#include footer.tpl
+

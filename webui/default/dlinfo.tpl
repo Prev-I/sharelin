@@ -1,6 +1,7 @@
 #def show_prefs 1
 
 #include header.tpl
+
 <h2 align = center>Download ID $id  details</h2>
 <table align = center cellspacing = 0 cellpadding = 0 border = 0>
 	<tr><td>File name</td> <td>&nbsp;&nbsp;</td> <td><b>$name</b></td></tr>
@@ -110,4 +111,5 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 		</tr>
 	#next
 	</table>
+#include footer.tpl
 

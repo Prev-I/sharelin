@@ -1,3 +1,6 @@
+#def show_prefs 1
+
+#include header.tpl
 
 <h2>Incoming files ($total_files)<br>===============</h2>
 #fancy dark
@@ -15,4 +18,6 @@
 #next
 </div>
 </table>
+
+#include footer.tpl
 

@@ -165,6 +165,11 @@ void DefaultReactor::ProcessQuery()
 			QSet();
 			break;
 		}
+		case Tags::kill:
+		{
+			System::Shutdown();
+			break;
+		}
 		default: throw std::runtime_error("Handler not found");
 	};
 }
@@ -503,17 +508,17 @@ void DefaultReactor::QSearchResults()
 
 void DefaultReactor::QStopSearch()
 {
-	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::stop))->SetRate(0); 
+	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::id))->SetRate(0); 
 }
 
 void DefaultReactor::QResumeSearch()
 {
-	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::resume))->SetRate(Search::Manager::BaseRate()); 
+	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
 }
 
 void DefaultReactor::QRemoveSearch()
 {
-	SearcherPtr p = System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::del));
+	SearcherPtr p = System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id));
 	System::GetSearchMgr()->Detach(p);
 }
 
@@ -610,12 +615,12 @@ void DefaultReactor::QDownloads()
 
 		switch(p->Status())
 		{
-			case Download::TRANSFER: Put("status", "transfer"); break; 
-			case Download::HASH: Put("status", "hash"); break; 
-			case Download::MOVE: Put("status", "move"); break; 
-			case Download::PAUSE: Put("status", "paused"); break; 
-			case Download::STOP: Put("status", "queued"); break; 
-			case Download::ERROR: Put("status", "error"); break; 
+			case Download::TRANSFER: Put("dl_status", "transfer"); break; 
+			case Download::HASH: Put("dl_status", "hash"); break; 
+			case Download::MOVE: Put("dl_status", "move"); break; 
+			case Download::PAUSE: Put("dl_status", "paused"); break; 
+			case Download::STOP: Put("dl_status", "queued"); break; 
+			case Download::ERROR: Put("dl_status", "error"); break; 
 			default: assert(!"can't be here");
 		}
 

@@ -1,3 +1,7 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <h2 align = left>Download details<br>
 ================
 </h2>
@@ -113,3 +117,5 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 
 	
 </div>
+
+#include footer.tpl

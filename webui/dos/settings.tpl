@@ -1,5 +1,9 @@
+#def show_prefs 0
+
+#include header.tpl
+
 <h2 align = center>Settings</h2>
-<FORM name="settings" action="settings" method="POST" target = "status" class="tinyform">
+<FORM name="set" action="set" method="POST" target = "status" class="tinyform">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 
 
@@ -48,7 +52,7 @@
 			Lines per page in webui
 		</td>
 		<td>
-<INPUT type="text" value = "$wuipagelines" class="texta" name="wuipagelines" size="15" maxlen="50">
+<INPUT type="text" value = "$webuipagelines" class="texta" name="webuipagelines" size="15" maxlen="50">
 <i>blank to disable</i>
 		</td>
 	</tr>
@@ -85,10 +89,10 @@
 	
 	<tr>
 		<td>
-			Direct connection*
+			Firewalled*
 		</td>
 		<td>
-<INPUT type="text" value = "$directable" class="texta" name="directable" size="15" maxlen="50">
+<INPUT type="text" value = "$firewalled" class="texta" name="firewalled" size="15" maxlen="50">
 <i><b>yes</b>, <b>no</b>, <b>auto</b></i>
 		</td>
 	</tr>
@@ -216,3 +220,5 @@
 <br>
 <DIV align = center> <INPUT type="submit" class = "button" value="Save changes"></DIV>
 </FORM>
+
+#include footer.tpl

@@ -1,3 +1,8 @@
+#def show_prefs 1
+
+#include header.tpl
+#include searchform.tpl
+
 <h2>Search results<br>====================</h2>
 <div align = center>Name: <b>$dn</b>
 #if $min
@@ -55,3 +60,6 @@
 #next
 </div>
 <br><br>
+
+#include footer.tpl
+

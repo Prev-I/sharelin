@@ -63,18 +63,21 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("searches");
 			QStopSearch();
 			QSearches();
+			break;
 		}
 		case Tags::srdel:
 		{
 			SelectTemplate("searches");
 			QRemoveSearch();
 			QSearches();
+			break;
 		}
 		case Tags::srresume:
 		{
 			SelectTemplate("searches");
 			QResumeSearch();
 			QSearches();
+			break;
 		}
 		case Tags::dlstop:
 		{

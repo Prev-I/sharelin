@@ -1,40 +1,40 @@
-#if $pgname = home
+#if $query = home
 	#include home.tpl
 #endif 
 
-#if $pgname = dl
+#if $query = dl
 	#include downloads.tpl
 #endif 
 
-#if $pgname = dlinfo
+#if $query = dlinfo
 	#include dlinfo.tpl
 #endif 
 
-#if $pgname = upl
+#if $query = upl
 	#include uploads.tpl
 #endif 
 
-#if $pgname = srch
+#if $query = srch
 	#include searches.tpl
 #endif 
 
-#if $pgname = srchinfo
+#if $query = srchinfo
 	#include results.tpl
 #endif 
 
-#if $pgname = incoming
+#if $query = incoming
 	#include incoming.tpl
 #endif 
 
-#if $pgname = settings
+#if $query = settings
 	#include settings.tpl
 #endif 
 
-#if $pgname = log
+#if $query = log
 	#include log.tpl
 #endif 
 
-#if $pgname = share
+#if $query = share
 	#include share.tpl
 #endif 
 

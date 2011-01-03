@@ -1,3 +1,7 @@
+#def show_prefs 1
+
+#include header.tpl
+
 <h2 align=center>$full_name</h2>
 <div align = center>
 	<a href = "http://sharelin.sf.net">Home</a>&nbsp;&nbsp;&nbsp;
@@ -33,7 +37,7 @@
 	<div style = "margin-left:15;">
 	<table cellspacing = 0 cellpadding = 3 border = 0>
 
-#foreach num address status
+#foreach num address connection_status
 
 #include fancydark.tpl
 	<tr bgcolor = "$color">
@@ -43,7 +47,7 @@
 	<td>$address</td>
 	<td width=10></td>
 
-	<td>$status</td>
+	<td>$connection_status</td>
 	</tr>
 #next	
 
@@ -52,4 +56,5 @@
 
 <br><br><a href = /kill>&gt;&gt;&gt; kill core &lt;&lt;&lt;</a>
 	
+#include footer.tpl
 

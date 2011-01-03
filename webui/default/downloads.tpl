@@ -33,7 +33,7 @@
 
 	</tr>
 
-	#foreach download_id download_name download_size status progress download_rate active_sources priority sources downloaders
+	#foreach download_id download_name download_size dl_status progress download_rate active_sources priority sources downloaders
 		#if $webui_expand_downloads
 			#def color #dfdfdf
 		#else
@@ -44,7 +44,7 @@
 			<nobr>
 				<input type="checkbox" name="id$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
 				<a href="/dldel?id=$download_id"><img border = 0 title="Remove download" src=img/delete16.png></a>&nbsp;&nbsp;
-				#if $status = paused
+				#if $dl_status = paused
 					<a href="/dlresume?id=$download_id"><img border = 0 title="Resume download" src=img/resume16.png></a>
 				#else
 					<a href="/dlstop?id=$download_id"><img border = 0 title="Pause download" src=img/stop16.png></a>
@@ -58,7 +58,7 @@
 			<td align=right><nobr>$download_size</nobr></td>
 			<td width=10></td>
 
-			<td align=right><span title="Status: $status"><b>
+			<td align=right><span title="Status: $dl_status"><b>
 			#if $progress
 				$progress
 			#endif
@@ -66,15 +66,15 @@
 			<td width=10></td>
 
 			<td align=right><nobr>
-#if $status = transfer
+#if $dl_status = transfer
 #if $download_rate != 0 B
 			$download_rate
 #endif
 #endif 
-#if $status = queued
+#if $dl_status = queued
 			queued
 #endif
-#if $status = paused
+#if $dl_status = paused
 			paused
 #endif
 			</nobr></td>
