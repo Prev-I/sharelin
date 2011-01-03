@@ -18,7 +18,7 @@
 	<td align = center valign = bottom>
 		<a href = "/dls">
 			<img src = "img/download.png" border = 0>
-#if $query = downloads
+#if $query = dls
 	<p class ="hl"><b>Downloads</b></p>
 #else
 	<p class = "nohl"><b>Downloads</b></p>
@@ -31,7 +31,7 @@
 	<td align = center valign = bottom>
 		<a href = "/ups">
 			<img src = "img/upload.png" border = 0>
-#if $query = uploads 
+#if $query = ups 
 	<p class ="hl"><b>Uploads</b></p>
 #else
 	<p class = "nohl"><b>Uploads</b></p>
@@ -44,7 +44,7 @@
 	<td align = center valign = bottom>
 		<a href = "/srs">
 			<img src = "img/search.png" border = 0>
-#if $query = search
+#if $query = srs
 	<p class ="hl"><b>Search</b></p>
 #else
 	<p class = "nohl"><b>Search</b></p>
