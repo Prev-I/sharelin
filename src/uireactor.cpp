@@ -112,6 +112,14 @@ SortOption Reactor::GetSortOption(Tags::Type key)
 	return Ui::SortOption();
 }
 
+void Reactor::InitSortOption(Tags::Type key, Tags::Type sortby, bool forward)
+{
+	sortOptions_[key].Update(sortby);
+	sortOptions_[key].Forward(forward);
+
+	if(sortOptions_.size() > 500) sortOptions_.erase(sortOptions_.begin());
+}
+
 void Reactor::UpdateSortOption(Tags::Type key, Tags::Type sortby)
 {
 	sortOptions_[key].Update(sortby);

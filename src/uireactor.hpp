@@ -40,6 +40,7 @@ public:
 
 	virtual void UpdateSortOption(Tags::Type, Tags::Type);
 	virtual SortOption GetSortOption(Tags::Type);
+	virtual void InitSortOption(Tags::Type, Tags::Type, bool);
 
 
 	/*
@@ -76,10 +77,10 @@ protected:
 	virtual uint PageSize() const { return std::numeric_limits<uint>::max(); }
 	const Command* CurrentQuery() const { return &query_; }
 	Template* CurrentTemplate() const { return pTpl_; }
-	typedef std::map <Tags::Type, SortOption> SortOptionContainer;
 	void SelectTemplate(const std::string&);
 	Template GetTemplate(const std::string&);
 
+	typedef std::map <Tags::Type, SortOption> SortOptionContainer;
 	typedef std::map<std::string, std::string> OptionsContainer;
 
 	std::string root_;

@@ -133,7 +133,8 @@ void WebuiReactor::ProcessQuery()
 
 uint WebuiReactor::PageSize() const
 {
-	return System::GetSettings()->webui.pageLines;
+	const uint n = System::GetSettings()->webui.pageLines;
+	return n ? n : 500;
 }
 
 void WebuiReactor::QGroupAction() const

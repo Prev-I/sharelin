@@ -26,6 +26,7 @@ WebuiServer::WebuiServer(ba::io_service& io):
 	Ui::Server(io, new WebuiReactor())
 {
 //	pReactor_ = new WebuiReactor;
+	pReactor_->InitSortOption(Ui::Tags::sres, Ui::Tags::sources, true);
 }
 
 WebuiServer::~WebuiServer()
