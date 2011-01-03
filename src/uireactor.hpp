@@ -20,7 +20,7 @@
 #define UI_REACTOR_HPP
 
 #include <string>
-#include "ui/command.hpp"
+#include "ui/query.hpp"
 #include "ui/tag.hpp"
 #include "ui/sortoption.hpp"
 #include "ui/template.hpp"
@@ -36,7 +36,7 @@ public:
 	Reactor(): pTpl_(0) {}
 	void Root(const std::string& root);
 	std::string Root() const;
-	void Query(const Command&, std::string&);
+	void ProcessQuery(const Query&, std::string&);
 
 	virtual void UpdateSortOption(Tags::Type, Tags::Type);
 	virtual SortOption GetSortOption(Tags::Type);
@@ -75,7 +75,7 @@ protected:
 	std::pair<std::string, bool> GetOption(const std::string&) const;
 	virtual void ProcessQuery() = 0;
 	virtual uint PageSize() const { return std::numeric_limits<uint>::max(); }
-	const Command* CurrentQuery() const { return &query_; }
+	const Query* CurrentQuery() const { return &query_; }
 	Template* CurrentTemplate() const { return pTpl_; }
 	void SelectTemplate(const std::string&);
 	Template GetTemplate(const std::string&);
@@ -90,7 +90,7 @@ protected:
 private:
 //	void Finilize(std::string&);
 	Template* pTpl_;
-	Command query_;
+	Query query_;
 };
 
 } //namespace Ui

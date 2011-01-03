@@ -17,7 +17,6 @@
 */
 
 #include "webuidetails.hpp"
-#include "ui/command.hpp"
 #include "staticname.hpp"
 #include "ui/tag.hpp"
 #include "system.hpp"

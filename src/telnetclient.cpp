@@ -24,7 +24,7 @@
 #include "telnetserver.hpp"
 #include "uiserver.hpp"
 #include "settings.hpp"
-#include "ui/command.hpp"
+#include "ui/query.hpp"
 //#include "uicontrol.hpp"
 #include "ui/template.hpp"
 #include "system.hpp"
@@ -131,11 +131,11 @@ void TelnetClient::DetachMe()
 	System::GetTelnet()->Detach(me);
 }
 
-void TelnetClient::DoCommand(const std::string& scmd)
+void TelnetClient::DoCommand(const std::string& sq)
 {
 	//cmd.FromString(scmd_, ' ');
 
-	Ui::Command cmd;
+	Ui::Query query;
 	std::string result;
 
 	try 
@@ -148,7 +148,7 @@ void TelnetClient::DoCommand(const std::string& scmd)
 	}
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Telnet command error: " << scmd << " => " << e.what() << std::endl;
+		System::LogBas() << "Telnet command error: " << sq << " => " << e.what() << std::endl;
 		result = std::string("Command error: ") + std::string(e.what());
 	}
 

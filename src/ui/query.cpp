@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "command.hpp" 
+#include "query.hpp" 
 #include <boost/algorithm/string.hpp>
 #include "url.hpp"
 
@@ -59,14 +59,14 @@ inline std::string ReadStringItem(const char*& p, char sep)
 	return s;
 }
 
-void Command::FromString(const std::string& sCmd, const std::string& sParams, char sep)
+void Query::FromString(const std::string& sq, const std::string& sParams, char sep)
 {
-	if(sCmd.empty())
-		throw std::runtime_error("Command is empty");
-	if(sCmd.size() > 8)
-		throw std::runtime_error("Command name is too large: " + sCmd);
+	if(sq.empty())
+		throw std::runtime_error("Query is empty");
+	if(sq.size() > 8)
+		throw std::runtime_error("Query name is too large: " + sq);
 
-	command_ = StaticName::FromString(boost::to_lower_copy(sCmd));
+	query_ = StaticName::FromString(boost::to_lower_copy(sq));
 
 	container_.clear();
 
@@ -84,10 +84,8 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 			++p;
 			if(*p)
 			{
-				if(*p != sep)
-					strVal = ReadStringItem(p, sep);
-				else
-					++p;
+				if(*p != sep) strVal = ReadStringItem(p, sep);
+				else ++p;
 			}
 		}
 
@@ -95,14 +93,14 @@ void Command::FromString(const std::string& sCmd, const std::string& sParams, ch
 	}
 }
 
-Command::Iterator Command::Select(const std::string& key) const
+Query::Iterator Query::Select(const std::string& key) const
 {
-	Command::Iterator i = Find(key);
+	Iterator i = Find(key);
 	if(i == End()) throw NotFound(key);
 	return i;
 }
 
-void Command::FromString(const std::string& s, char sep)
+void Query::FromString(const std::string& s, char sep)
 {
 	if(s.empty()) throw std::runtime_error("Empty string supplied");
 
@@ -112,27 +110,27 @@ void Command::FromString(const std::string& s, char sep)
 		FromString(s.substr(0, pos), s.substr(pos + 1), sep);
 	else 
 	{
-		if(s.size() > 8) throw std::runtime_error("Command name is too large");
-		command_ = StaticName::FromString(boost::to_lower_copy(s));
+		if(s.size() > 8) throw std::runtime_error("Query type is too large");
+		query_ = StaticName::FromString(boost::to_lower_copy(s));
 	}
 }
 
-bool Command::Has(const std::string& key) const
+bool Query::Has(const std::string& key) const
 {
 	return container_.find(key) != container_.end();
 }
 
-bool Command::Has(Tags::Type tag) const
+bool Query::Has(Tags::Type tag) const
 {
 	return Has(StaticName::ToString(tag));
 }
 
-bool Command::IsFlag(const std::string& key) const
+bool Query::IsFlag(const std::string& key) const
 {
 	return Select(key)->second.empty();
 }
 
-bool Command::IsFlag(Tags::Type tag) const
+bool Query::IsFlag(Tags::Type tag) const
 {
 	return IsFlag(StaticName::ToString(tag));
 }

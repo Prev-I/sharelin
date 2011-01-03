@@ -48,7 +48,7 @@ private:
 	void TranslateHeaders();
 	void HandleRequest();
 	void ServeFile();
-	void DoCommand();
+	void ProcessQuery();
 	void DetachMe();
 	void Close();
 

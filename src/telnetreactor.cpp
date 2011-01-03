@@ -17,7 +17,6 @@
 */
 
 #include "telnetreactor.hpp"
-#include "ui/command.hpp"
 
 void TelnetReactor::ProcessQuery()
 {

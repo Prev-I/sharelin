@@ -192,7 +192,7 @@ void DefaultReactor::QUnlink()
 
 void DefaultReactor::QSet()
 {
-	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+	for(Ui::Query::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
 		System::GetSettingsMgr()->SetOption(i->first, i->second);
 	System::UpdateSettings();
 	Put("status", "Settings changed");
@@ -200,7 +200,7 @@ void DefaultReactor::QSet()
 
 void DefaultReactor::QDownloadCreate()
 {
-	const Ui::Command* q = CurrentQuery();
+	const Ui::Query* q = CurrentQuery();
 
 	if(q->Has(Tags::link)) 
 		QDownloadCreateFromLink();
@@ -542,7 +542,7 @@ void DefaultReactor::QNewSearch()
 {
 	Search::Criteria criteria;
 
-	const Ui::Command* q = CurrentQuery();
+	const Ui::Query* q = CurrentQuery();
 
 	const std::string dn = q->Get<std::string>(Ui::Tags::dn);
 	if(istarts_with(dn, "urn:sha1:")) criteria.sha1.FromString(dn.substr(9));

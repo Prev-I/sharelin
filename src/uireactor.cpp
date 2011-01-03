@@ -50,7 +50,7 @@ std::pair<std::string, bool> Reactor::GetOption(const std::string& opt) const
 	return result;
 }
 
-void Reactor::Query(const Ui::Command& q, std::string& r)
+void Reactor::ProcessQuery(const Ui::Query& q, std::string& r)
 {
 	if(q.Has(Tags::sortby) && q.Has(Tags::sort)) 
 		UpdateSortOption(StaticName::FromString(q.Get<std::string>(Tags::sort)), StaticName::FromString(q.Get<std::string>(Tags::sortby)));

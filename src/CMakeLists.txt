@@ -110,7 +110,7 @@ set (G2PACKET_SRC
     )
 
 set (UI_SRC
-		ui/command
+		ui/query
 		ui/tag
 		ui/template
 		ui/sortprefs

@@ -75,9 +75,9 @@ Server::~Server()
 	delete pReactor_;
 }
 
-void Server::Query(const Ui::Command& q, std::string& reply)
+void Server::ProcessQuery(const Ui::Query& q, std::string& reply)
 {
-	pReactor_->Query(q, reply);
+	pReactor_->ProcessQuery(q, reply);
 }
 
 void Server::Start(uint port)

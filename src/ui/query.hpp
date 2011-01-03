@@ -16,19 +16,21 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef COMMAND_HPP
-#define COMMAND_HPP
+#ifndef UIQUERY_HPP
+#define UIQUERY_HPP
 
 #include <string>
 #include <stdexcept>
 #include <sstream>
 #include <map>
-#include "tag.hpp"
+
 #include <boost/lexical_cast.hpp>
+
+#include "tag.hpp"
 
 namespace Ui {
 
-class Command
+class Query
 {
 
 public:
@@ -38,7 +40,7 @@ public:
 	class NotFound: public std::runtime_error
 	{
 		public:
-		NotFound(const std::string& s): std::runtime_error("Command error. Value not found: " + s) {}
+		NotFound(const std::string& s): std::runtime_error("Query error. Value not found: " + s) {}
 	};
 
 	void FromString(const std::string& s, char sep = ' ');	
@@ -50,7 +52,7 @@ public:
 	bool IsFlag(Tags::Type ) const;
 	bool HasValues() const { return !container_.empty(); }
 
-	Tags::Type Cmd() const { return command_; } 
+	Tags::Type Cmd() const { return query_; } 
 
 	template <class T>
 	T Get(const std::string& key) const
@@ -67,7 +69,7 @@ public:
 	void Reset()
 	{
 		container_.clear();
-		command_ = 0;
+		query_ = 0;
 	}
 
 	Iterator Begin() const { return container_.begin(); }
@@ -77,10 +79,10 @@ public:
 
 private:
 	Container container_;
-	Tags::Type command_;
+	Tags::Type query_;
 };
 
 } //namespace ui
 
-#endif //COMMAND_HPP
+#endif //UIQUERY_HPP
 

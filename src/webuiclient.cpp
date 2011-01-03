@@ -23,8 +23,7 @@
 #include "webuiclient.hpp"
 #include "uiserver.hpp"
 #include "settings.hpp"
-#include "ui/command.hpp"
-//#include "webuicontrol.hpp"
+#include "ui/query.hpp"
 #include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "asyncfile.hpp"
@@ -220,7 +219,7 @@ void WebUIClient::HandleRequest()
 			object_ = System::GetSettings()->general.complete + Url::Decode(object_.substr(6));
 			ServeFile();
 		}
-		else DoCommand();
+		else ProcessQuery();
 
 	}
 	catch(std::exception& e)
@@ -295,7 +294,7 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 	fileRange_.Length(fileRange_.Length() - length);
 }
 
-void WebUIClient::DoCommand()
+void WebUIClient::ProcessQuery()
 {
 	if(content_.size() > 0)
 	{
@@ -307,19 +306,19 @@ void WebUIClient::DoCommand()
 
 	if(object_.empty()) object_ = StaticName::ToString(Ui::Tags::home);
 
-	Ui::Command cmd;
+	Ui::Query q;
 	
-	std::string::size_type cmdSepPos = object_.find('?');
-	if(cmdSepPos != std::string::npos)
-		object_[cmdSepPos] = '&';
+	std::string::size_type qSepPos = object_.find('?');
+	if(qSepPos != std::string::npos)
+		object_[qSepPos] = '&';
 
-	cmd.FromString(object_, '&');
+	q.FromString(object_, '&');
 
 	const std::string root = System::GetWebui()->StyleRoot();
 	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;
-	try { pServer_->Query(cmd, result); }
+	try { pServer_->ProcessQuery(q, result); }
 	catch(std::exception& e)
 	{
 		result = "Couldn't handle command: " + object_ + " Reason: " + e.what();

@@ -32,11 +32,11 @@
 #include "ui/sortoption.hpp"
 #include "ui/tag.hpp"
 #include "uiclient.hpp"
-#include "ui/command.hpp"
 
 namespace Ui {
 
 class Reactor;
+class Query;
 
 class Server
 {
@@ -48,7 +48,7 @@ public:
 	virtual void Detach(ClientPtr p);
 	std::string StyleRoot() const;
 	void Style(const std::string&);
-	virtual void Query(const Ui::Command&, std::string&);
+	virtual void ProcessQuery(const Query&, std::string&);
 
 
 /*

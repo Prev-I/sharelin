@@ -16,12 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <iostream>
+
 #include "webuireactor.hpp"
-#include "ui/command.hpp"
+#include "ui/query.hpp"
 #include "system.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
-#include <iostream>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 #include "downloadmanager.hpp"
@@ -152,7 +153,7 @@ void WebuiReactor::QGroupAction() const
 {
 	const std::string q = CurrentQuery()->Get<std::string>(Ui::Tags::selected);
 
-	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+	for(Ui::Query::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
 	{
 		if(!istarts_with(i->first, "id")) continue;
 
