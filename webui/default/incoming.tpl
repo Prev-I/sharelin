@@ -8,7 +8,7 @@
 	#if $type != tmp
 		#include fancydark.tpl
 		<tr bgcolor = $color>
-			<td valign = middle><a href = "/incoming?del=$name" onclick="return confirm('The file will be deleted from the disk. Continue?')">
+			<td valign = middle><a href = "/unlink?name=$name" onclick="return confirm('The file will be deleted from the disk. Continue?')">
 				<img border = 0 title="Delete file" src="/img/remove-file.png">
 			</a></td>
 			<td width = 2></td>

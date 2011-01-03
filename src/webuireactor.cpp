@@ -122,6 +122,14 @@ void WebuiReactor::ProcessQuery()
 			QDownloads();
 			break;
 		}
+		case Tags::unlink:
+		{
+			SelectTemplate("incoming");
+			QUnlink();
+			QIncoming();
+			break;
+		}
+
 		default: DefaultReactor::ProcessQuery();
 	};
 	

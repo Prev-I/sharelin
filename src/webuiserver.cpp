@@ -42,6 +42,7 @@ void WebuiServer::Start()
 
 void WebuiServer::UpdateSettings()
 {
+	Style(System::GetSettings()->webui.style);
 }
 
 Ui::Server::ClientPtr WebuiServer::CreateClient()

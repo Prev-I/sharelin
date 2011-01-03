@@ -46,6 +46,7 @@
 using namespace Ui;
 using boost::istarts_with;
 using boost::lexical_cast;
+using FileSystem::Unlink;
 
 void DefaultReactor::ProcessQuery()
 {
@@ -165,6 +166,12 @@ void DefaultReactor::ProcessQuery()
 			QSet();
 			break;
 		}
+		case Tags::unlink:
+		{
+			SelectTemplate("status");
+			QUnlink();
+			break;
+		}
 		case Tags::kill:
 		{
 			System::Shutdown();
@@ -172,6 +179,15 @@ void DefaultReactor::ProcessQuery()
 		}
 		default: throw std::runtime_error("Handler not found");
 	};
+}
+
+void DefaultReactor::QUnlink()
+{
+	const std::string& name = CurrentQuery()->Get<std::string>(Tags::name);
+	if(name.find("..") != std::string::npos || name.find("/") != std::string::npos)
+		throw std::runtime_error("Restricted char sequence");
+	Unlink(System::GetSettings()->general.complete + "/" + name);
+	Put("status", "done");
 }
 
 void DefaultReactor::QSet()
@@ -590,6 +606,8 @@ void DefaultReactor::QVersion()
 
 void DefaultReactor::QDownloads()
 {
+	if(CurrentQuery()->Has(Ui::Tags::purge)) System::GetHistory()->ClearDownloads();
+
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
 	std::vector<DownloadPtr> dls;
@@ -677,6 +695,8 @@ void DefaultReactor::QDownloads()
 
 void DefaultReactor::QUploads()
 {
+	if(CurrentQuery()->Has(Ui::Tags::purge)) System::GetHistory()->ClearUploads();
+
 	std::vector<Uploader::Ptr> ptrs;
 	System::GetUploadMgr()->Dump(std::back_inserter(ptrs));
 	Put("total_uploads", ptrs.size());

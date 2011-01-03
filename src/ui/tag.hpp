@@ -51,7 +51,7 @@ namespace Ui
 		const Type sres = StaticName::Encoder<'s', 'r', 'e', 's'>::result;
 		const Type kill = StaticName::Encoder<'k', 'i', 'l', 'l'>::result;
 		const Type id = StaticName::Encoder<'i', 'd'>::result;
-		const Type del = StaticName::Encoder<'d', 'e', 'l'>::result;
+		const Type unlink = StaticName::Encoder<'u', 'n', 'l', 'i', 'n', 'k'>::result;
 		const Type expand = StaticName::Encoder<'e', 'x', 'p', 'a', 'n', 'd'>::result;
 		const Type resume = StaticName::Encoder<'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type link = StaticName::Encoder<'l', 'i', 'n', 'k'>::result;

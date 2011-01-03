@@ -9,7 +9,7 @@
 #foreach type name size
 	#if $type != tmp
 		<tr>
-			<td valign = middle>[<a href = "/incoming?del=$name" onclick="return confirm('The file will be deleted from the disk. Continue?')">X</a>]</td>
+			<td valign = middle>[<a href = "/unlink?name=$name" onclick="return confirm('The file will be deleted from the disk. Continue?')">X</a>]</td>
 			<td width = 2></td>
 		
 			<td align = left valign = middle><a href = "/fetch/$name">$name  ($size)</a></td>

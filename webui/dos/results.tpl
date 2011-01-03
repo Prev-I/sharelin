@@ -16,13 +16,13 @@
 	File types: <b>$extensions</b>
 #endif
 <br>	<br>
-	<div align = center><a href = /srch?show=$id>refresh</a></div>
+	<div align = center><a href = /srshow?id=$id>refresh</a></div>
 	<br>
 #foreach pagen
 	#if $pagen = $page_cur
 		<b>$pagen</b>&ensp;
 	#else 
-		<a href = /srch?show=$id&page=$pagen>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$pagen_number>$pagen</a>&ensp;
 	#endif 
 
 #next
@@ -30,13 +30,13 @@
 <div style = "margin-left:15;">
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
-		<td><b><a href=/srch?show=$id&sort=sres&sortby=name>Name</a></b></td>
+		<td><b><a href=/srshow=?id$id&sort=sres&sortby=name>Name</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=size>Size</a></b></td>
+		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=size>Size</a></b></td>
 		<td width=10></td>
 		
-		<td align=right><b><a href=/srch?show=$id&sort=sres&sortby=sources>Sources</a></b></td>
+		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
 #foreach type name size sources
 	<tr>
@@ -54,7 +54,7 @@
 	#if $pagen = $page_cur
 		<b>$pagen</b>&ensp;
 	#else 
-		<a href = /srch?show=$id&page=$pagen>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$page_number>$pagen</a>&ensp;
 	#endif 
 
 #next

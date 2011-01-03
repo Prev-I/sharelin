@@ -79,6 +79,7 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 <table width = $parts_invalid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 2 bgcolor="red"></td> </tr></table>
 </td></tr></table>
 
+<!--
 <br>
 <div align = center><b>Sources</b></div>
 <br>
@@ -95,7 +96,7 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 	<td align = right><b>Connect after</b></td>
 </tr>
 	
-	#foreach source_number source_endpoint source_connections source_max source_nick
+	#foreach source_number source_endpoint source_connections source_max source_nick1
 		<tr>
 			<td align = right>$source_number</td>
 			<td width = 10></td>
@@ -114,6 +115,7 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 		</tr>
 	#next
 	</table>
+	-->
 
 	
 </div>

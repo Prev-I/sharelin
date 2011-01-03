@@ -5,7 +5,7 @@
 <h2 align = center>Download ID $id  details</h2>
 <table align = center cellspacing = 0 cellpadding = 0 border = 0>
 	<tr><td>File name</td> <td>&nbsp;&nbsp;</td> <td><b>$name</b></td></tr>
-	<tr><td>Size</td> <td>&nbsp;&nbsp;</td> <td><b>$size ($hrsize)</b></td></tr>
+	<tr><td>Size</td> <td>&nbsp;&nbsp;</td> <td><b>$size  ($hrsize)</b></td></tr>
 	<tr><td>Progress</td> <td>&nbsp;&nbsp;</td> <td><b>$progress %</b></td></tr>
 	<tr><td>Downloaders</td> <td>&nbsp;&nbsp;</td> <td><b>$downloaders</b></td></tr>
 	<tr><td>Rate</td> <td>&nbsp;&nbsp;</td> <td><b>$rate ps</b></td></tr>
@@ -75,6 +75,7 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 <table width = $parts_invalid_p% cellspacing = 0 cellpadding = 0><tr><td width = 100% height = 3 bgcolor="#000000"></td> </tr></table>
 </td></tr></table>
 
+<!-- foreach ruined to prevent listing. Will be restored later	
 <br>
 <div align = center><b>Sources</b></div>
 <br>
@@ -90,8 +91,7 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 	<td></td>
 	<td align = right><b>Connect after</b></td>
 </tr>
-	
-	#foreach source_number source_endpoint source_connections source_max source_nick
+	#foreach source_number source_endpoint source_connections source_max source_nick1
 		#include fancydark.tpl
 		<tr bgcolor = "$color">
 			<td align = right>$source_number</td>
@@ -111,5 +111,6 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 		</tr>
 	#next
 	</table>
+		-->
 #include footer.tpl
 

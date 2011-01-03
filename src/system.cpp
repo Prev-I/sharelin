@@ -88,6 +88,7 @@ void SystemImpl::UpdateSettings()
 	logger.MaxSize(System::GetSettings()->general.logSize * 1024 * 1024);
 	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
+	pWebui->UpdateSettings();
 }
 
 void SystemImpl::StartWebui()

@@ -7,43 +7,43 @@
 <h2>Downloads ($total_downloads)<br>=============</h2>
 #if $total_downloads
 	#if $webui_expand_downloads
-		<div align = center> <a href = "/dl?expand=no">(collapse)</a></div>
+		<div align = center> <a href = "/dls?expand=no">(collapse)</a></div>
 	#else
-		<div align = center> <a href = "/dl?expand=yes">(expand)</a></div>
+		<div align = center> <a href = "/dls?expand=yes">(expand)</a></div>
 	#endif
 	<br>
 	<div style = "margin-left:15;">
 		
-	<form method=POST action="/dl">
+	<form method=POST action="/dlgroup">
 	<table width=100% border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
-		<td align = left><b><a href=/dl?sort=adl&sortby=name>Name</a></b></td>
+		<td align = left><b><a href=/dls?sort=adl&sortby=name>Name</a></b></td>
 
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=size>Size</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=size>Size</a></b></td>
 			
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=done>Done %</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=done>Done %</a></b></td>
 		
 		<td width=10></td>
-		<td align=center><b><a href=/dl?sort=adl&sortby=rate>Rate</a></b></td>
+		<td align=center><b><a href=/dls?sort=adl&sortby=rate>Rate</a></b></td>
 		
 		<td width=10></td>
-		<td align=right><b><a href=/dl?sort=adl&sortby=sources>Sources</a></b></td>
+		<td align=right><b><a href=/dls?sort=adl&sortby=sources>Sources</a></b></td>
 
 		<td width=10></td>
 		<td align=center><b>Status</b></td>
 
 		<td width=10></td>
-		<td align=center><b><a href=/dl?sort=adl&sortby=priority>Priority</a></b></td>
+		<td align=center><b><a href=/dls?sort=adl&sortby=priority>Priority</a></b></td>
 	</tr>
 
 	#foreach download_id download_name download_size dl_status progress download_rate active_sources priority sources downloaders
 		#def color #000000
 		<tr bgcolor = "$color">
 			<td>
-				<input type="checkbox" name="sel$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
+				<input type="checkbox" name="id$download_id">&nbsp;&nbsp;&nbsp;&nbsp;
 				[<a title = "Remove download" href="/dldel?id=$download_id">X</a>]&nbsp;
 				#if $dl_status = paused
 					[<a title = "Resume download" href="/dlresume?id=$download_id">R</a>]
