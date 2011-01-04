@@ -37,10 +37,10 @@ using boost::trim;
 
 namespace {
 
-	std::string GetPromt()
-	{
-		return std::string(Ident::name) + ": ";
-	}
+std::string GetPromt()
+{
+	return std::string(Ident::name) + ": ";
+}
 
 }
 
@@ -70,9 +70,11 @@ void TelnetClient::Start()
 	{
 		std::ostream r(&message_);
 		r << "IP not allowed" << "\r\n";
-		ba::async_write(socket_, message_, boost::bind(&TelnetClient::OnFinal, shared_from_this(), ba::placeholders::error));
+		ba::async_write(socket_, message_, 
+				boost::bind(&TelnetClient::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
-	else ba::async_read_until(socket_, message_, "\r\n", boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
+	else ba::async_read_until(socket_, message_, "\r\n", 
+			boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
 }
 
 void TelnetClient::OnData(const bs::error_code& err)
