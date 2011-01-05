@@ -37,21 +37,23 @@ using boost::iequals;
 using boost::trim;
 using TelnetTools::FormatAscii;
 
-namespace {
-
-std::string GetPromt()
-{
-	return std::string(Ident::name) + ": ";
-}
-
-}
-
 TelnetClient::TelnetClient(TelnetServer* pServer):
 	socket_(System::GetIo()), 
 	message_(64 * 1024),
 	closed_(false),
 	pServer_(pServer)
 {
+}
+
+std::string TelnetClient::GetPromt() const
+{
+	Ui::Template t;
+	std::string promt = std::string(Ident::name) + ": ";
+	t.Load(pServer_->StyleRoot() + "/promt.tpl");
+	t.Format(promt);
+	FormatAscii(promt);
+
+	return promt;
 }
 
 Ip::Endpoint TelnetClient::GetEndpoint()
@@ -78,7 +80,7 @@ void TelnetClient::Start()
 	}
 	else 
 	{
-		reply_ = GetPromt();
+		reply_ += GetPromt();
 		ba::async_write(socket_, ba::buffer(reply_), boost::bind(&TelnetClient::OnReplySent, shared_from_this(), ba::placeholders::error));
 	}
 	//	ba::async_read_until(socket_, message_, "\r\n", 

@@ -157,6 +157,7 @@ void Template::Format(std::string& out) const
 	{
 		Run(0, lines_.size() - 1);
 		out = buffer_;
+		if(!out.empty()) out.erase(out.size() - 1, 1); //last \n
 	}
 	catch(std::exception& e)
 	{

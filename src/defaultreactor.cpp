@@ -50,7 +50,7 @@ using FileSystem::Unlink;
 
 void DefaultReactor::ProcessQuery()
 {
-	switch(CurrentQuery()->Cmd())
+	switch(CurrentQuery().GetType())
 	{
 		case Tags::dls:
 		{
@@ -183,7 +183,7 @@ void DefaultReactor::ProcessQuery()
 
 void DefaultReactor::QUnlink()
 {
-	const std::string& name = CurrentQuery()->Get<std::string>(Tags::name);
+	const std::string& name = CurrentQuery().Get<std::string>(Tags::name);
 	if(name.find("..") != std::string::npos || name.find("/") != std::string::npos)
 		throw std::runtime_error("Restricted char sequence");
 	Unlink(System::GetSettings()->general.complete + "/" + name);
@@ -192,7 +192,7 @@ void DefaultReactor::QUnlink()
 
 void DefaultReactor::QSet()
 {
-	for(Ui::Query::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		System::GetSettingsMgr()->SetOption(i->first, i->second);
 	System::UpdateSettings();
 	Put("status", "Settings changed");
@@ -200,17 +200,17 @@ void DefaultReactor::QSet()
 
 void DefaultReactor::QDownloadCreate()
 {
-	const Ui::Query* q = CurrentQuery();
+	const Ui::Query& q = CurrentQuery();
 
-	if(q->Has(Tags::link)) 
+	if(q.Has(Tags::link)) 
 		QDownloadCreateFromLink();
-	else if(q->Has(Tags::sr) && q->Has(Tags::id)) 
+	else if(q.Has(Tags::sr) && q.Has(Tags::id)) 
 		QDownloadCreateFromSearch();
 }
 
 void DefaultReactor::QDownloadCreateFromLink()
 {
-	const std::string link = Url::Decode(CurrentQuery()->Get<std::string>(Ui::Tags::link));
+	const std::string link = Url::Decode(CurrentQuery().Get<std::string>(Ui::Tags::link));
 	if(istarts_with(link, "ed2k://")) 
 		QDownloadCreateFromEd2k(link);
 	else if(istarts_with(link, "magnet:?")) 
@@ -325,8 +325,8 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	ID id;
 	try
 	{
-		p = System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::sr));
-		id = CurrentQuery()->Get<ID>(Ui::Tags::id);
+		p = System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
+		id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	}
 	catch(Search::Manager::Error&)
 	{
@@ -380,31 +380,31 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	System::GetDownloadMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id))->Priority(CurrentQuery()->Get<unsigned int>(Ui::Tags::priority));
+	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
 	System::GetDownloadMgr()->Update();
 }
 
 void DefaultReactor::QStopDownload()
 {
-	System::GetDownloadMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id))->Pause();
+	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Pause();
 	System::GetDownloadMgr()->Update();
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	System::GetDownloadMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id))->Resume();
+	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Resume();
 	System::GetDownloadMgr()->Update();
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	System::GetDownloadMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id))->Cancel();
+	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Cancel();
 	System::GetDownloadMgr()->Update();
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	DownloadPtr pdl = System::GetDownloadMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id));
+	DownloadPtr pdl = System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
 	Share::FileInfo inf = pdl->GetFileInfo().Info();
 	
 	Put("id", inf.partial);
@@ -479,7 +479,7 @@ void DefaultReactor::QDownloadInfo()
 void DefaultReactor::QSearchResults()
 {
 	SearcherPtr pSearcher;
-	ID id = CurrentQuery()->Get<ID>(Ui::Tags::id);
+	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	pSearcher = System::GetSearchMgr()->Get(id);
 
 	typedef std::vector<Search::Result> ResultsContainer;
@@ -524,17 +524,17 @@ void DefaultReactor::QSearchResults()
 
 void DefaultReactor::QStopSearch()
 {
-	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::id))->SetRate(0); 
+	System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(0); 
 }
 
 void DefaultReactor::QResumeSearch()
 {
-	System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
+	System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
 }
 
 void DefaultReactor::QRemoveSearch()
 {
-	SearcherPtr p = System::GetSearchMgr()->Get(CurrentQuery()->Get<ID>(Ui::Tags::id));
+	SearcherPtr p = System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
 	System::GetSearchMgr()->Detach(p);
 }
 
@@ -542,27 +542,27 @@ void DefaultReactor::QNewSearch()
 {
 	Search::Criteria criteria;
 
-	const Ui::Query* q = CurrentQuery();
+	const Ui::Query& q = CurrentQuery();
 
-	const std::string dn = q->Get<std::string>(Ui::Tags::dn);
+	const std::string dn = q.Get<std::string>(Ui::Tags::dn);
 	if(istarts_with(dn, "urn:sha1:")) criteria.sha1.FromString(dn.substr(9));
 	else if(istarts_with(dn, "urn:ttr:")) criteria.ttr.FromString(dn.substr(8));
 	else if(istarts_with(dn, "urn:ed2k:")) criteria.ed2k.FromString(dn.substr(9));
 	else if(istarts_with(dn, "urn:md5:")) criteria.md5.FromString(dn.substr(8));
 	else criteria.dn = dn;
 
-	if(q->Has(Ui::Tags::min))
-		criteria.min = Ui::GetSizeValue(q->Get<std::string>(Ui::Tags::min));
-	if(q->Has(Ui::Tags::max))
-		criteria.max = Ui::GetSizeValue(q->Get<std::string>(Ui::Tags::max));
-	if(q->Has(Ui::Tags::media))
+	if(q.Has(Ui::Tags::min))
+		criteria.min = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::min));
+	if(q.Has(Ui::Tags::max))
+		criteria.max = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::max));
+	if(q.Has(Ui::Tags::media))
 	{
-		if(q->Get<std::string>(Ui::Tags::media) != "any")
-			criteria.media = StaticName::FromString(q->Get<std::string>(Ui::Tags::media));
+		if(q.Get<std::string>(Ui::Tags::media) != "any")
+			criteria.media = StaticName::FromString(q.Get<std::string>(Ui::Tags::media));
 	}
-	if(q->Has(Ui::Tags::ext))
+	if(q.Has(Ui::Tags::ext))
 	{
-		std::stringstream s(q->Get<std::string>(Ui::Tags::ext));
+		std::stringstream s(q.Get<std::string>(Ui::Tags::ext));
 		std::string ext;
 		while(s >> ext) criteria.extensions.insert(boost::to_lower_copy(ext));
 	}
@@ -576,7 +576,6 @@ void DefaultReactor::QNewSearch()
 	{
 		Put("status", e.what());
 	}
-
 }
 
 void DefaultReactor::QStatus()
@@ -606,7 +605,7 @@ void DefaultReactor::QVersion()
 
 void DefaultReactor::QDownloads()
 {
-	if(CurrentQuery()->Has(Ui::Tags::purge)) System::GetHistory()->ClearDownloads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) System::GetHistory()->ClearDownloads();
 
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
@@ -695,7 +694,7 @@ void DefaultReactor::QDownloads()
 
 void DefaultReactor::QUploads()
 {
-	if(CurrentQuery()->Has(Ui::Tags::purge)) System::GetHistory()->ClearUploads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) System::GetHistory()->ClearUploads();
 
 	std::vector<Uploader::Ptr> ptrs;
 	System::GetUploadMgr()->Dump(std::back_inserter(ptrs));

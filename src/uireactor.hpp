@@ -75,7 +75,8 @@ protected:
 	std::pair<std::string, bool> GetOption(const std::string&) const;
 	virtual void ProcessQuery() = 0;
 	virtual uint PageSize() const { return std::numeric_limits<uint>::max(); }
-	const Query* CurrentQuery() const { return &query_; }
+	const Query& CurrentQuery() const { return query_; }
+	void CurrentQuery(const Query& q) { query_ = q; }
 	Template* CurrentTemplate() const { return pTpl_; }
 	void SelectTemplate(const std::string&);
 	Template GetTemplate(const std::string&);

@@ -61,8 +61,8 @@ protected:
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)
 	{
-		const uint pageSize = CurrentQuery()->Has(Ui::Tags::ps) ? CurrentQuery()->Get<uint>(Ui::Tags::ps) : PageSize();
-		const uint page = CurrentQuery()->Has(Ui::Tags::p) ? CurrentQuery()->Get<uint>(Ui::Tags::p) - 1 : 0;
+		const uint pageSize = CurrentQuery().Has(Ui::Tags::ps) ? CurrentQuery().Get<uint>(Ui::Tags::ps) : PageSize();
+		const uint page = CurrentQuery().Has(Ui::Tags::p) ? CurrentQuery().Get<uint>(Ui::Tags::p) - 1 : 0;
 
 		const uint size = std::distance(begin, end);
 	//	pageSize = pageSize ? pageSize : size;

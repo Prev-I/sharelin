@@ -21,33 +21,13 @@
 
 #include "defaultreactor.hpp"
 #include "telnetdetails.hpp"
+#include "ui/query.hpp"
 
 class TelnetReactor: public DefaultReactor
 {
 protected:
 	void ProcessQuery();
-
-	/*
-	static void React(const Ui::Command& cmd, Ui::Template& tpl)
-	{
-		typedef WebuiDetails Details;
-		typedef UiCategories<Details> Cat;
-
-		switch(cmd.Cmd())
-		{
-			case Ui::Tags::home:
-				Cat::PutStatus(tpl);
-				Cat::PutNeighbors(tpl);
-				Cat::PutUpdates(tpl);
-				break;
-			case Ui::Tags::sr:
-				DefaultReactor<Details>::React(cmd, tpl);
-				Cat::PutSearches(tpl);
-				break;
-			default: DefaultReactor<Details>::React(cmd, tpl);
-		}
-	}
-	*/
+	Ui::Query lastQuery_;
 };
 
 #endif //TELNETREACTOR_HPP

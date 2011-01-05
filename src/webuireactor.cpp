@@ -36,13 +36,13 @@ void WebuiReactor::ProcessQuery()
 {
 	using namespace Ui;
 
-	const std::string strQuery = StaticName::ToString(CurrentQuery()->Cmd());
+	const std::string strQuery = StaticName::ToString(CurrentQuery().GetType());
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
 
-//	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+//	for(Ui::Command::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 //		std::cout << i->first << " : " << i->second << std::endl;
-	switch(CurrentQuery()->Cmd())
+	switch(CurrentQuery().GetType())
 	{
 		case Tags::home:
 		{
@@ -111,8 +111,8 @@ void WebuiReactor::ProcessQuery()
 		case Tags::dls:
 		{
 			SelectTemplate("downloads");
-			if(CurrentQuery()->Has(Tags::expand))
-				SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
+			if(CurrentQuery().Has(Tags::expand))
+				SetOption(strExpandDownloads, CurrentQuery().Get<uint>(Tags::expand));
 			QDownloads();
 			break;
 		}
@@ -134,10 +134,10 @@ void WebuiReactor::ProcessQuery()
 		default: DefaultReactor::ProcessQuery();
 	};
 	
-	Put("query", StaticName::ToString(CurrentQuery()->Cmd()));
+	Put("query", StaticName::ToString(CurrentQuery().GetType()));
 
-	if(CurrentQuery()->Has(Tags::pgreload))
-		SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
+	if(CurrentQuery().Has(Tags::pgreload))
+		SetOption(strReload, CurrentQuery().Get<uint>(Tags::pgreload));
 
 	Put("webui_reload", GetOption(strReload).first);
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
@@ -151,9 +151,9 @@ uint WebuiReactor::PageSize() const
 
 void WebuiReactor::QGroupAction() const
 {
-	const std::string q = CurrentQuery()->Get<std::string>(Ui::Tags::selected);
+	const std::string q = CurrentQuery().Get<std::string>(Ui::Tags::selected);
 
-	for(Ui::Query::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 	{
 		if(!istarts_with(i->first, "id")) continue;
 

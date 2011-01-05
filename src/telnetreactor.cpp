@@ -22,10 +22,12 @@ void TelnetReactor::ProcessQuery()
 {
 	using namespace Ui;
 
-//	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+//	for(Ui::Command::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 //		std::cout << i->first << " : " << i->second << std::endl;
 
-	switch(CurrentQuery()->Cmd())
+	if(CurrentQuery().GetType() == Tags::r) CurrentQuery(lastQuery_);
+	else lastQuery_ = CurrentQuery();
+	switch(CurrentQuery().GetType())
 	{
 		case Tags::nb:
 		{
@@ -36,11 +38,11 @@ void TelnetReactor::ProcessQuery()
 		default: DefaultReactor::ProcessQuery();
 	}
 	/*
-	const std::string strQuery = StaticName::ToString(CurrentQuery()->Cmd());
+	const std::string strQuery = StaticName::ToString(CurrentQuery().Cmd());
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
 
-	switch(CurrentQuery()->Cmd())
+	switch(CurrentQuery().Cmd())
 	{
 		case Tags::home:
 		{
@@ -109,8 +111,8 @@ void TelnetReactor::ProcessQuery()
 		case Tags::dls:
 		{
 			SelectTemplate("downloads");
-			if(CurrentQuery()->Has(Tags::expand))
-				SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
+			if(CurrentQuery().Has(Tags::expand))
+				SetOption(strExpandDownloads, CurrentQuery().Get<uint>(Tags::expand));
 			QDownloads();
 			break;
 		}
@@ -132,10 +134,10 @@ void TelnetReactor::ProcessQuery()
 		default: DefaultReactor::ProcessQuery();
 	};
 	
-	Put("query", StaticName::ToString(CurrentQuery()->Cmd()));
+	Put("query", StaticName::ToString(CurrentQuery().Cmd()));
 
-	if(CurrentQuery()->Has(Tags::pgreload))
-		SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
+	if(CurrentQuery().Has(Tags::pgreload))
+		SetOption(strReload, CurrentQuery().Get<uint>(Tags::pgreload));
 
 	Put("webui_reload", GetOption(strReload).first);
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);

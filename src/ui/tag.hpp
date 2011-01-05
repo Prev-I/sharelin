@@ -85,6 +85,7 @@ namespace Ui
 		const Type dldel = StaticName::Encoder<'d', 'l', 'd', 'e', 'l'>::result;
 		const Type dlgroup = StaticName::Encoder<'d', 'l', 'g', 'r', 'o', 'u', 'p'>::result;
 		const Type nb = StaticName::Encoder<'n', 'b'>::result;
+		const Type r = StaticName::Encoder<'r'>::result;
 	}
 }
 

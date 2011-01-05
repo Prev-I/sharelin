@@ -52,7 +52,7 @@ public:
 	bool IsFlag(Tags::Type ) const;
 	bool HasValues() const { return !container_.empty(); }
 
-	Tags::Type Cmd() const { return query_; } 
+	Tags::Type GetType() const { return query_; } 
 
 	template <class T>
 	T Get(const std::string& key) const

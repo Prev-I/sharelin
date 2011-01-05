@@ -44,6 +44,7 @@ private:
 	void ProcessQuery(const std::string&);
 	void DetachMe();
 	void Close();
+	std::string GetPromt() const;
 
 	ba::ip::tcp::socket socket_;
 	ba::streambuf message_;
