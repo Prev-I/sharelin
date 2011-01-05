@@ -314,8 +314,8 @@ void WebUIClient::ProcessQuery()
 
 	q.FromString(object_, '&');
 
-	const std::string root = System::GetWebui()->StyleRoot();
-	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
+//	const std::string root = System::GetWebui()->StyleRoot();
+//	if(root.empty()) throw std::runtime_error("WARNING: Couldn't find webui style folder. Please set valid style name in sharelin.conf");
 
 	std::string result;
 	try { pServer_->ProcessQuery(q, result); }

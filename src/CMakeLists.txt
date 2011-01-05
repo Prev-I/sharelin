@@ -37,6 +37,7 @@ set (SHARELIN_SRC
 		managedinfo
 		telnetclient
 		telnetserver
+		telnettools
 		queryhashtable
 		asyncfile
 		sharedfile

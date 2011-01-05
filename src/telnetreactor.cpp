@@ -20,5 +20,126 @@
 
 void TelnetReactor::ProcessQuery()
 {
+	using namespace Ui;
+
+//	for(Ui::Command::Iterator i = CurrentQuery()->Begin(); i != CurrentQuery()->End(); ++i)
+//		std::cout << i->first << " : " << i->second << std::endl;
+
+	switch(CurrentQuery()->Cmd())
+	{
+		case Tags::nb:
+		{
+			SelectTemplate("nb");
+			QNeighbors();
+			break;
+		}
+		default: DefaultReactor::ProcessQuery();
+	}
+	/*
+	const std::string strQuery = StaticName::ToString(CurrentQuery()->Cmd());
+	const std::string strReload = "webui_" + strQuery + "_reload";
+	const std::string strExpandDownloads = "webui_expand_downloads";
+
+	switch(CurrentQuery()->Cmd())
+	{
+		case Tags::home:
+		{
+			SelectTemplate("home");
+			QStatus();
+			QNeighbors();
+			QVersion();
+			break;
+		}
+		case Tags::sr:
+		{
+			SelectTemplate("searches");
+			QNewSearch();
+			QSearches();
+			break;
+		}
+		case Tags::srstop:
+		{
+			SelectTemplate("searches");
+			QStopSearch();
+			QSearches();
+			break;
+		}
+		case Tags::srdel:
+		{
+			SelectTemplate("searches");
+			QRemoveSearch();
+			QSearches();
+			break;
+		}
+		case Tags::srresume:
+		{
+			SelectTemplate("searches");
+			QResumeSearch();
+			QSearches();
+			break;
+		}
+		case Tags::dlstop:
+		{
+			SelectTemplate("downloads");
+			QStopDownload();
+			QDownloads();
+			break;
+		}
+		case Tags::dlresume:
+		{
+			SelectTemplate("downloads");
+			QResumeDownload();
+			QDownloads();
+			break;
+		}
+		case Tags::dldel:
+		{
+			SelectTemplate("downloads");
+			QRemoveDownload();
+			QDownloads();
+			break;
+		}
+		case Tags::dlpri:
+		{
+			SelectTemplate("downloads");
+			QDownloadPriority();
+			QDownloads();
+			break;
+		}
+		case Tags::dls:
+		{
+			SelectTemplate("downloads");
+			if(CurrentQuery()->Has(Tags::expand))
+				SetOption(strExpandDownloads, CurrentQuery()->Get<uint>(Tags::expand));
+			QDownloads();
+			break;
+		}
+		case Tags::dlgroup:
+		{
+			SelectTemplate("downloads");
+			QGroupAction();
+			QDownloads();
+			break;
+		}
+		case Tags::unlink:
+		{
+			SelectTemplate("incoming");
+			QUnlink();
+			QIncoming();
+			break;
+		}
+
+		default: DefaultReactor::ProcessQuery();
+	};
+	
+	Put("query", StaticName::ToString(CurrentQuery()->Cmd()));
+
+	if(CurrentQuery()->Has(Tags::pgreload))
+		SetOption(strReload, CurrentQuery()->Get<uint>(Tags::pgreload));
+
+	Put("webui_reload", GetOption(strReload).first);
+	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
+	*/
+
 }
 

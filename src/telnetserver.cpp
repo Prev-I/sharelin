@@ -40,5 +40,5 @@ std::string TelnetServer::StylePrefix() const
 
 Ui::Server::ClientPtr TelnetServer::CreateClient()
 {
-	return boost::shared_ptr<TelnetClient>(new TelnetClient());
+	return boost::shared_ptr<TelnetClient>(new TelnetClient(this));
 }

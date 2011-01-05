@@ -31,9 +31,11 @@
 #include "ipsegment.hpp"
 #include "foreach.hpp"
 #include "identity.hpp"
+#include "telnettools.hpp"
 
 using boost::iequals; 
 using boost::trim;
+using TelnetTools::FormatAscii;
 
 namespace {
 
@@ -44,10 +46,11 @@ std::string GetPromt()
 
 }
 
-TelnetClient::TelnetClient():
+TelnetClient::TelnetClient(TelnetServer* pServer):
 	socket_(System::GetIo()), 
 	message_(64 * 1024),
-	closed_(false)
+	closed_(false),
+	pServer_(pServer)
 {
 }
 
@@ -73,8 +76,13 @@ void TelnetClient::Start()
 		ba::async_write(socket_, message_, 
 				boost::bind(&TelnetClient::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
-	else ba::async_read_until(socket_, message_, "\r\n", 
-			boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
+	else 
+	{
+		reply_ = GetPromt();
+		ba::async_write(socket_, ba::buffer(reply_), boost::bind(&TelnetClient::OnReplySent, shared_from_this(), ba::placeholders::error));
+	}
+	//	ba::async_read_until(socket_, message_, "\r\n", 
+	//		boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
 }
 
 void TelnetClient::OnData(const bs::error_code& err)
@@ -87,13 +95,13 @@ void TelnetClient::OnData(const bs::error_code& err)
 		std::string line;
 		std::getline(r, line);
 		trim(line);
-		System::LogBas() << "Got telnet command from " << GetEndpoint() << " => " << line << std::endl;
+		System::LogBas() << "Got telnet query from " << GetEndpoint() << " => " << line << std::endl;
 		if(iequals(line, "exit"))
 		{
 			DetachMe();
 			return;
 		}
-		else DoCommand(line);
+		else ProcessQuery(line);
 
 	}
 	else if(err != ba::error::operation_aborted)
@@ -133,7 +141,7 @@ void TelnetClient::DetachMe()
 	System::GetTelnet()->Detach(me);
 }
 
-void TelnetClient::DoCommand(const std::string& sq)
+void TelnetClient::ProcessQuery(const std::string& sq)
 {
 	//cmd.FromString(scmd_, ' ');
 
@@ -142,6 +150,8 @@ void TelnetClient::DoCommand(const std::string& sq)
 
 	try 
 	{ 
+		query.FromString(sq, ' ');
+		pServer_->ProcessQuery(query, result);
 		//const std::string root = System::GetTelnet()->GetStyleRoot();
 		//if(root.empty()) throw std::runtime_error("Couldn't find telnet style folder. Please set valid style name in sharelin.conf");
 		//cmd.FromString(scmd, ' '); 
@@ -150,11 +160,12 @@ void TelnetClient::DoCommand(const std::string& sq)
 	}
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Telnet command error: " << sq << " => " << e.what() << std::endl;
-		result = std::string("Command error: ") + std::string(e.what());
+		System::LogBas() << "Telnet query error: " << sq << " => " << e.what() << std::endl;
+		result = std::string("Query error: ") + std::string(e.what());
 	}
 
 	//UiControl cnt(cmd, result);
+	FormatAscii(result);
 	result += "\r\n" + GetPromt();
 	reply_.clear();
 	reply_.reserve(result.size());

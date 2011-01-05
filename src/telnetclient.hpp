@@ -27,10 +27,12 @@
 #include "ip.hpp"
 #include "uiclient.hpp"
 
+class TelnetServer;
+
 class TelnetClient: public Ui::Client, public boost::enable_shared_from_this<TelnetClient>
 {
 public:
-	TelnetClient();
+	TelnetClient(TelnetServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
 	Ip::Endpoint GetEndpoint();
@@ -39,7 +41,7 @@ private:
 	void OnReplySent(const bs::error_code&);
 	void OnData(const bs::error_code&);
 	void OnFinal(const bs::error_code&);
-	void DoCommand(const std::string&);
+	void ProcessQuery(const std::string&);
 	void DetachMe();
 	void Close();
 
@@ -47,6 +49,7 @@ private:
 	ba::streambuf message_;
 	bool closed_;
 	std::string reply_;
+	TelnetServer* pServer_;
 };
 
 #endif //TELNETCLIENT_HPP
