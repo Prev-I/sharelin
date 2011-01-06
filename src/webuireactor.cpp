@@ -125,6 +125,7 @@ void WebuiReactor::ProcessQuery()
 			if(CurrentQuery().Has(Tags::expand))
 				SetOption(strExpandDownloads, CurrentQuery().Get<uint>(Tags::expand));
 			QDownloads();
+			QDownloadsHistory();
 			break;
 		}
 		case Tags::dlgroup:
