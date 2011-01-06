@@ -63,7 +63,6 @@ set (SHARELIN_SRC
 		uiserver
 		webuiclient
 		webuiserver
-		webuidetails
 		io
     )
 

@@ -20,7 +20,6 @@
 #define TELNETREACTOR_HPP
 
 #include "defaultreactor.hpp"
-#include "telnetdetails.hpp"
 #include "ui/query.hpp"
 
 class TelnetReactor: public DefaultReactor
