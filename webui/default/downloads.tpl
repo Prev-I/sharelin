@@ -159,22 +159,22 @@
 	<br>
 #endif
 
-<h2 align=center>Recently downloaded</h2>
+<h2 align=center>Downloads history</h2>
 <div align = center><a href = "?purge">clear</a></div>
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
-#foreach recently_type recently_name recently_size
+#foreach dlhist_type dlhist_name dlhist_size
 	#if $color = #dfdfdf
 		#def color #fafafa
 	#else
 		#def color #dfdfdf
 	#endif
 	<tr bgcolor = $color>
-		<td valign = middle> <img src="/img/ext-$recently_type.png"></td>
+		<td valign = middle> <img src="/img/ext-$dlhist_type.png"></td>
 		<td align = left valign = middle>
-			<a href = "/fetch/$recently_name">$recently_name</a>
+			<a href = "/fetch/$dlhist_name">$dlhist_name</a>
 			<br>
 			&nbsp;&nbsp;&nbsp;
-			<b>$recently_size</b>
+			<b>$dlhist_size</b>
 		</td>
 	</tr>
 #next

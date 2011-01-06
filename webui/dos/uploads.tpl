@@ -60,10 +60,10 @@
 	<br>
 #endif
 
-<h2>History ($total_history) (<a href = "?purge">X</a>)<br>================</h2>
-#if $total_history
+<h2>History ($uplhist_total_files) (<a href = "?purge">X</a>)<br>================</h2>
+#if $uplhist_total_files
 	<div style = "margin-left:15;">
-	Total sent: <b>$total_size</b><br><br>
+	Total sent: <b>$uplhist_total_size</b><br><br>
 	<table border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td><b>Name</b></td>
@@ -73,19 +73,19 @@
 		<td align = left><b>To</b></td>
 	</tr>
 	
-	#foreach h_type h_name h_nick h_address h_size h_client
+	#foreach uplhist_type uplhist_name uplhist_nick uplhist_address uplhist_size uplhist_client
 		<tr>
-			<td align = left>$h_name</td>
+			<td align = left>$uplhist_name</td>
 			<td width = 10></td>
 
-			<td align = right>$h_size</td>
+			<td align = right>$uplhist_size</td>
 			<td width = 10></td>
 
-			<td align = left><b>$h_nick</b> (
-				#if $h_client
-					$h_client,
+			<td align = left><b>$uplhist_nick</b> (
+				#if $uplhist_client
+					$uplhist_client,
 				#endif
-				$h_address 
+				$uplhist_address 
 				)</td>
 		</tr>
 	#next

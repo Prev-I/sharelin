@@ -30,68 +30,68 @@ onclick="javascript: ShowPrefs(this); return false">&gt;</a>
 
 #def prefix
 #if $query = dlinfo
-	#def prefix info=$id&
+	#def prefix id=$id&
 #endif
-#if $query = srchinfo
-	#def prefix show=$id&
+#if $query = srshow
+	#def prefix id=$id&
 #endif
 
 <div id="prefs" style ="width=auto; height=230px;  margin-top:0px; display: none">
 Reload every <br>
 
-#if $reload = 0
+#if $webui_reload = 0
 <b>
 #endif
 <a href = "?$prefix pgreload=0">off</a>
-#if $reload = 0
+#if $webui_reload = 0
 </b>
 #endif
 
-#if $reload = 5
+#if $webui_reload = 5
 <b>
 #endif
 <a href = "?$prefix pgreload=5">5s</a>
-#if $reload = 5
+#if $webui_reload = 5
 </b>
 #endif
 
-#if $reload = 30
+#if $webui_reload = 30
 <b>
 #endif
 <a href = "?$prefix pgreload=30">30s</a>
-#if $reload = 30
+#if $webui_reload = 30
 </b>
 #endif
 
-#if $reload = 60
+#if $webui_reload = 60
 <b>
 #endif
 <a href = "?$prefix pgreload=60">1m</a>
-#if $reload = 60
+#if $webui_reload = 60
 </b>
 #endif
 
-#if $reload = 300
+#if $webui_reload = 300
 <b>
 #endif
 <a href = "?$prefix pgreload=300">5m</a>
-#if $reload = 300
+#if $webui_reload = 300
 </b>
 #endif
 
-#if $reload = 1800
+#if $webui_reload = 1800
 <b>
 #endif
 <a href = "?$prefix pgreload=1800">30m</a>
-#if $reload = 1800
+#if $webui_reload = 1800
 </b>
 #endif
 
-#if $reload = 3600
+#if $webui_reload = 3600
 <b>
 #endif
 <a href = "?$prefix pgreload=3600">1h</a>
-#if $reload = 3600
+#if $webui_reload = 3600
 </b>
 #endif
 

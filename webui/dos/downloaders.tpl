@@ -1,46 +1,61 @@
 <table border=0 cellpadding=0 cellspacing=0 ><tr><td width = 20></td><td>
 <table border=0 cellpadding=0 cellspacing=0 >
-#fancy light
-#foreach
-	<tr bgcolor=$FANCY>
-		<td align = left> $address
-			#if $pushed
+#foreach dlr_address dlr_status dlr_pushed dlr_rate dlr_qnum dlr_qsize dlr_left dlr_right dlr_length dlr_total
+	<tr>
+		<td align = left> $dlr_address
+			#if $dlr_pushed
 				(<b>p</b>)
 			#endif
 		</td>
 		
 		<td width = 20></td>
 		<td align = left>
-			#if $task = connecting
-				connecting
+			#if $dlr_status = init
+				initializing
 			#endif
 	
-			#if $task = closing
-				closing connection
+			#if $dlr_status = idle
+				thinking
 			#endif
 
-			#if $task = tiger
+			#if $dlr_status = connect
+				connecting
+			#endif
+			
+			#if $dlr_status = reply
+				talking to host
+			#endif
+			
+			#if $dlr_status = tiger
 				fetching tiger tree
 			#endif
 
-			#if $task = file
-				<b>R $left  -- $right</b>
+			#if $dlr_status = file
+				<b>R $dlr_left  -- $dlr_right  ($dlr_length)</b> 
 			#endif
 
-			#if $task = queued
-				Q $qnum  of $qsize
+			#if $dlr_status = queued
+				Q $dlr_qnum  of $dlr_qsize
 			#endif
 		</td>
 		
 		<td width = 20></td>
 		
 		<td>
-			#if $rate != 0 B
-				$rate ps
+			#if $dlr_rate != 0 B
+				$dlr_rate ps
+			#endif
+		</td>
+		
+		<td width = 20></td>
+		
+		<td>
+			#if $dlr_total != 0 B
+				Total in: $dlr_total
 			#endif
 		</td>
 	</tr>
-#endfor
+#next
 </table>
 
 </td></tr></table>

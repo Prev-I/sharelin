@@ -2,7 +2,7 @@
 
 #include header.tpl
 
-<h2 align = center>Settings</h2>
+<h2 align = left>Settings<br>========</h2>
 <FORM name="set" action="set" method="POST" target = "status" class="tinyform">
 <table align = center cellspacing=0 cellpadding=3 border = 0>
 
@@ -20,40 +20,10 @@
 
 	<tr>
 		<td>
-			Web UI port*
-		</td>
-		<td>
-<INPUT type="text" value = "$webuiport" class="texta" name="webuiport" size="15" maxlen="50">
-<i>blank to disable</i>
-		</td>
-	</tr>
-
-	<tr>
-		<td>
 			Remote UI allowed ip
 		</td>
 		<td>
 <INPUT type="text" value = "$remoteranges" class="texta" name="remoteranges" size="50" maxlen="250">
-		</td>
-	</tr>
-
-	<tr>
-		<td>
-			Telnet port*
-		</td>
-		<td>
-<INPUT type="text" value = "$telnetport" class="texta" name="telnetport" size="15" maxlen="50">
-<i>blank to disable</i>
-		</td>
-	</tr>
-
-	<tr>
-		<td>
-			Lines per page in webui
-		</td>
-		<td>
-<INPUT type="text" value = "$webuipagelines" class="texta" name="webuipagelines" size="15" maxlen="50">
-<i>blank to disable</i>
 		</td>
 	</tr>
 	<tr>
@@ -65,9 +35,58 @@
 <i>in Mb, 0 to disable</i>
 		</td>
 	</tr>
+
+<tr><td><br><h3 align = left>Telnet</h3></td><td></td></tr>
 	<tr>
 		<td>
-			WebUI style
+			Telnet port*
+		</td>
+		<td>
+<INPUT type="text" value = "$telnetport" class="texta" name="telnetport" size="15" maxlen="50">
+<i>blank to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Lines per page
+		</td>
+		<td>
+<INPUT type="text" value = "$telnetpagesize" class="texta" name="telnetpagesize" size="15" maxlen="50">
+<i>blank to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Style
+		</td>
+		<td>
+<INPUT type="text" value = "$telnetstyle" class="texta" name="telnetstyle" size="15" maxlen="50">
+<i>blank for default. Built-in themes: <b>default</b></i>
+		</td>
+	</tr>
+
+<tr><td><br><h3 align = left>Web Interface</h3></td><td></td></tr>
+	<tr>
+		<td>
+			Web UI port*
+		</td>
+		<td>
+<INPUT type="text" value = "$webuiport" class="texta" name="webuiport" size="15" maxlen="50">
+<i>blank to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Lines per page
+		</td>
+		<td>
+<INPUT type="text" value = "$webuipagesize" class="texta" name="webuipagesize" size="15" maxlen="50">
+<i>blank to disable</i>
+		</td>
+	</tr>
+	<tr>
+		<td>
+			Style
 		</td>
 		<td>
 <INPUT type="text" value = "$webuistyle" class="texta" name="webuistyle" size="15" maxlen="50">
@@ -192,7 +211,7 @@
 			Max concurrent downloaded files
 		</td>
 		<td>
-<INPUT type="text" value = "$maxfiles" class="texta" name="maxconcurrentfiles" size="15" maxlen="50">
+<INPUT type="text" value = "$maxfiles" class="texta" name="maxfiles" size="15" maxlen="50">
 		</td>
 	</tr>
 	<tr>

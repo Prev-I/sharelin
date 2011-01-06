@@ -64,10 +64,10 @@
 	<br>
 #endif
 
-<h2 align = center>History ($total_history)</h2>
+<h2 align = center>History ($uplhist_total_files)</h2>
 <div align = center><a href = "?purge">clear</a></div>
-#if $total_history
-	<div align = center>Total sent: <b>$total_size</b></div>
+#if $uplhist_total_files
+	<div align = center>Total sent: <b>$uplhist_total_size</b></div>
 	<table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
@@ -76,22 +76,22 @@
 		<td align = right><b>Uploaded</b></td>
 	</tr>
 
-	#foreach h_type h_name h_nick h_address h_size h_client
+	#foreach uplhist_type uplhist_name uplhist_nick uplhist_address uplhist_size uplhist_client
 		#include fancydark.tpl
 		<tr bgcolor = "$color">
-			<td><img src="img/ext-$h_type.png"></td>
+			<td><img src="img/ext-$uplhist_type.png"></td>
 			<td align = left>
-				$h_name<br>
+				$uplhist_name<br>
 				&nbsp;&nbsp;&nbsp;
-				<b>$h_nick</b> (
-#if $h_client
-						$h_client,
+				<b>$uplhist_nick</b> (
+#if $uplhist_client
+						$uplhist_client,
 #endif
-						$h_address )
+						$uplhist_address )
 			</td>
 			<td width = 10></td>
 
-			<td align = right>$h_size</td>
+			<td align = right>$uplhist_size</td>
 		</tr>
 	#next
 	</table>

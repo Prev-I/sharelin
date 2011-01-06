@@ -1,58 +1,58 @@
 <table border=0 cellpadding=0 cellspacing=0 ><tr><td width = 20></td><td>
 <table border=0 cellpadding=0 cellspacing=0 >
-#foreach address status pushed rate qnum qsize left right length total
+#foreach dlr_address dlr_status dlr_pushed dlr_rate dlr_qnum dlr_qsize dlr_left dlr_right dlr_length dlr_total
 	#include fancydark.tpl
 	<tr bgcolor=$color>
-		<td align = left> $address
-			#if $pushed
+		<td align = left> $dlr_address
+			#if $dlr_pushed
 				(<b>p</b>)
 			#endif
 		</td>
 		
 		<td width = 20></td>
 		<td align = left>
-			#if $status = init
+			#if $dlr_status = init
 				initializing
 			#endif
 	
-			#if $status = idle
+			#if $dlr_status = idle
 				thinking
 			#endif
 
-			#if $status = connect
+			#if $dlr_status = connect
 				connecting
 			#endif
 			
-			#if $status = reply
+			#if $dlr_status = reply
 				talking to host
 			#endif
 			
-			#if $status = tiger
+			#if $dlr_status = tiger
 				fetching tiger tree
 			#endif
 
-			#if $status = file
-				<b>R $left  -- $right  ($length)</b> 
+			#if $dlr_status = file
+				<b>R $dlr_left  -- $dlr_right  ($dlr_length)</b> 
 			#endif
 
-			#if $status = queued
-				Q $qnum  of $qsize
+			#if $dlr_status = queued
+				Q $dlr_qnum  of $dlr_qsize
 			#endif
 		</td>
 		
 		<td width = 20></td>
 		
 		<td>
-			#if $rate != 0 B
-				$rate ps
+			#if $dlr_rate != 0 B
+				$dlr_rate ps
 			#endif
 		</td>
 		
 		<td width = 20></td>
 		
 		<td>
-			#if $total != 0 B
-				Total in: $total
+			#if $dlr_total != 0 B
+				Total in: $dlr_total
 			#endif
 		</td>
 	</tr>

@@ -7,9 +7,9 @@
 <h2>Downloads ($total_downloads)<br>=============</h2>
 #if $total_downloads
 	#if $webui_expand_downloads
-		<div align = center> <a href = "/dls?expand=no">(collapse)</a></div>
+		<div align = center> <a href = "/dls?expand=0">(collapse)</a></div>
 	#else
-		<div align = center> <a href = "/dls?expand=yes">(expand)</a></div>
+		<div align = center> <a href = "/dls?expand=1">(expand)</a></div>
 	#endif
 	<br>
 	<div style = "margin-left:15;">
@@ -158,20 +158,21 @@
 	</div>
 #endif
 
-<h2>Recently downloaded (<a href = "?purge">X</a>)<br>===================</h2>
+<h2>Download history (<a href = "?purge">X</a>)<br>===================</h2>
 	<div style = "margin-left:15;">
 <table border = 0 cellpadding = 3 cellspacing = 0>
-#foreach recently_type recently_name recently_size
+#foreach dlhist_type dlhist_name dlhist_size
 	<tr>
 		<td align = left valign = middle>
-			<a href = "/fetch/$recently_name">$recently_name</a>
+			<a href = "/fetch/$dlhist_name">$dlhist_name</a>
 			<br>
 			&nbsp;&nbsp;&nbsp;
-			<b>$recently_size</b>
+			<b>$dlhist_size</b>
 		</td>
 	</tr>
 #next
 </table>
+
 </div>
 </td></tr></table>
 

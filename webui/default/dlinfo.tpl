@@ -112,5 +112,11 @@ Invalid: $parts_invalid  ($parts_invalid_p%)<br>
 	#next
 	</table>
 		-->
+		<br>
+	<div align = center>	
+	<b>Downloaders</b>
+#include downloaders.tpl
+	</div>
+
 #include footer.tpl
 

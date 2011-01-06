@@ -1,5 +1,5 @@
 #if $color != #dfdfdf
-	#def color #dfdfdf
+#def color #dfdfdf
 #else
-	#def color #fafafa
+#def color #fafafa
 #endif 
