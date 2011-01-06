@@ -29,6 +29,7 @@ protected:
 	void ProcessQuery();
 	Ui::Query lastQuery_;
 	virtual uint PageSize() const;
+	virtual std::string SpaceString() const { return " "; }
 };
 
 #endif //TELNETREACTOR_HPP

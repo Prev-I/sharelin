@@ -23,6 +23,8 @@
 #include <iostream>
 
 using boost::istarts_with;
+using boost::to_lower_copy;
+using boost::trim_copy;
 
 namespace {
 
@@ -63,11 +65,12 @@ void Template::LoadChain(const std::string& fname, int depth)
 	std::string line;
 	while(std::getline(f, line)) 
 	{
-		boost::trim(line);
+		std::string trimmed = trim_copy(line);
+		if(!trimmed.empty() && trimmed[0] == '#') line = trimmed;
+//		boost::trim(line);
 		if(boost::istarts_with(line, "#include ")) 
 			LoadChain(root + "/" + boost::trim_copy(line.substr(line.find(' '))), depth + 1);
-		else 
-			PutLine(line);
+		else PutLine(line);
 	}
 }
 
@@ -141,7 +144,7 @@ std::string Template::GetValue(const std::string& key) const
 {
 	if(key.empty() || key == "$") return "$";
 
-	Frame::const_iterator i = frame_.find(key);
+	Frame::const_iterator i = frame_.find(to_lower_copy(key));
 	return i == frame_.end() ? "0" : i->second;
 }
 

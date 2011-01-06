@@ -28,6 +28,8 @@
 #include <ostream>
 #include <cassert>
 
+#include <boost/algorithm/string.hpp>
+
 #include "types.hpp"
 	
 namespace Ui {
@@ -52,7 +54,7 @@ public:
 	{
 		std::stringstream tmp;
 		tmp << value;
-		values_[key].push_back(tmp.str());
+		values_[boost::to_lower_copy(key)].push_back(tmp.str());
 	}
 
 	void PutLine(const std::string& s) { lines_.push_back(s); }

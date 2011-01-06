@@ -27,27 +27,7 @@ protected:
 	void ProcessQuery();
 	uint PageSize() const;
 	void QGroupAction() const;
-	/*
-	static void React(const Ui::Command& cmd, Ui::Template& tpl)
-	{
-		typedef WebuiDetails Details;
-		typedef UiCategories<Details> Cat;
-
-		switch(cmd.Cmd())
-		{
-			case Ui::Tags::home:
-				Cat::PutStatus(tpl);
-				Cat::PutNeighbors(tpl);
-				Cat::PutUpdates(tpl);
-				break;
-			case Ui::Tags::sr:
-				DefaultReactor<Details>::React(cmd, tpl);
-				Cat::PutSearches(tpl);
-				break;
-			default: DefaultReactor<Details>::React(cmd, tpl);
-		}
-	}
-	*/
+	virtual std::string SpaceString() const { return "&nbsp;"; }
 };
 
 #endif //WEBUIREACTOR_HPP

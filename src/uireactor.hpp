@@ -41,6 +41,7 @@ public:
 	virtual void UpdateSortOption(Tags::Type, Tags::Type);
 	virtual SortOption GetSortOption(Tags::Type);
 	virtual void InitSortOption(Tags::Type, Tags::Type, bool);
+	virtual std::string SpaceString() const { return std::string(); }
 
 
 	/*

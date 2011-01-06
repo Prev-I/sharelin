@@ -90,11 +90,11 @@ void Manager::SetDefaultValues()
 
 	pStorage_->webui.port =			0; //off if 0
 	pStorage_->webui.style = 		"default";
-	pStorage_->webui.pageLines = 		50;
+	pStorage_->webui.pageSize = 		50;
 
 	pStorage_->telnet.port =		0; //off if 0
 	pStorage_->telnet.style = 		"default";
-	pStorage_->telnet.pageLines = 		20;
+	pStorage_->telnet.pageSize = 		20;
 
 	pStorage_->share.hashRate = 		0; //MBps
 }
@@ -171,9 +171,9 @@ void Manager::Save()
 	f << Options::queueSize << " = " << pStorage_->net.queueSize << std::endl;
 	f << Options::webuiPort << " = " << pStorage_->webui.port << std::endl;
 	f << Options::webuiStyle << " = " << pStorage_->webui.style << std::endl;
-	f << Options::webuiPageLines << " = " << pStorage_->webui.pageLines << std::endl;
+	f << Options::webuiPageSize << " = " << pStorage_->webui.pageSize << std::endl;
 	f << Options::telnetStyle << " = " << pStorage_->telnet.style << std::endl;
-	f << Options::telnetPageLines << " = " << pStorage_->telnet.pageLines << std::endl;
+	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
 	f << Options::telnetPort << " = " << pStorage_->telnet.port << std::endl;
 
 	//firewalled
@@ -289,9 +289,9 @@ void Manager::SetOption(const std::string& name, const std::string& value)
 	else if(iequals(name, Options::webuiPort)) pStorage_->webui.port = lexical_cast<uint>(value);
 	else if(iequals(name, Options::hashRate)) pStorage_->share.hashRate = lexical_cast<uint>(value);
 	else if(iequals(name, Options::webuiStyle)) pStorage_->webui.style = value.empty() ? "default" : value;
-	else if(iequals(name, Options::webuiPageLines)) pStorage_->webui.pageLines = lexical_cast<uint>(value);
+	else if(iequals(name, Options::webuiPageSize)) pStorage_->webui.pageSize = lexical_cast<uint>(value);
 	else if(iequals(name, Options::telnetStyle)) pStorage_->telnet.style = value.empty() ? "default" : value;
-	else if(iequals(name, Options::telnetPageLines)) pStorage_->telnet.pageLines = lexical_cast<uint>(value);
+	else if(iequals(name, Options::telnetPageSize)) pStorage_->telnet.pageSize = lexical_cast<uint>(value);
 	else if(iequals(name, Options::remoteRanges)) SetOptionRemoteRanges(value);
 	else if(iequals(name, Options::share)) SetOptionShare(value);
 	else if(iequals(name, Options::complete)) SetOptionComplete(value);

@@ -85,6 +85,7 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("downloads");
 			QStopDownload();
 			QDownloads();
+			QDownloadsHistory();
 			break;
 		}
 		case Tags::dlresume:
@@ -92,6 +93,7 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("downloads");
 			QResumeDownload();
 			QDownloads();
+			QDownloadsHistory();
 			break;
 		}
 		case Tags::dldel:
@@ -99,6 +101,7 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("downloads");
 			QRemoveDownload();
 			QDownloads();
+			QDownloadsHistory();
 			break;
 		}
 		case Tags::dlpri:
@@ -106,6 +109,14 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("downloads");
 			QDownloadPriority();
 			QDownloads();
+			QDownloadsHistory();
+			break;
+		}
+		case Tags::ups:
+		{
+			SelectTemplate("uploads");
+			QUploads();
+			QUploadsHistory();
 			break;
 		}
 		case Tags::dls:
@@ -121,6 +132,7 @@ void WebuiReactor::ProcessQuery()
 			SelectTemplate("downloads");
 			QGroupAction();
 			QDownloads();
+			QDownloadsHistory();
 			break;
 		}
 		case Tags::unlink:
@@ -145,7 +157,7 @@ void WebuiReactor::ProcessQuery()
 
 uint WebuiReactor::PageSize() const
 {
-	const uint n = System::GetSettings()->webui.pageLines;
+	const uint n = System::GetSettings()->webui.pageSize;
 	return n ? n : 500;
 }
 

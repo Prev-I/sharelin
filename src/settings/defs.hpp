@@ -33,7 +33,7 @@ namespace Options {
 	const char listenIp[] = 		"ListenIP";
 	const char maxUploads[] = 		"MaxUploads";
 	const char maxDownloads[] = 		"MaxDownloads";
-	const char maxFiles[] = 		"MaxConcurrentFiles";
+	const char maxFiles[] = 		"MaxFiles";
 	const char firewalled[] = 		"firewalled";
 	const char share[] = 			"Share";
 	const char telnetPort[] = 		"TelnetPort";
@@ -47,9 +47,9 @@ namespace Options {
 	const char incomplete[] = 		"Incomplete";
 	const char hashRate[] = 		"HashRate";
 	const char webuiStyle[] = 		"WebUIStyle";
-	const char webuiPageLines[] = 		"WebUIPageLines";
+	const char webuiPageSize[] = 		"WebuiPageSize";
 	const char telnetStyle[] = 		"TelnetStyle";
-	const char telnetPageLines[] = 		"TelnetPageLines";
+	const char telnetPageSize[] = 		"TelnetPageSize";
 	const char logSize[] = 			"LogSize";
 } //namespace Options
 

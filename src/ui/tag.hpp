@@ -86,6 +86,8 @@ namespace Ui
 		const Type dlgroup = StaticName::Encoder<'d', 'l', 'g', 'r', 'o', 'u', 'p'>::result;
 		const Type nb = StaticName::Encoder<'n', 'b'>::result;
 		const Type r = StaticName::Encoder<'r'>::result;
+		const Type dlhist = StaticName::Encoder<'d', 'l', 'h', 'i', 's', 't'>::result;
+		const Type uplhist = StaticName::Encoder<'u', 'p', 'l', 'h', 'i', 's', 't'>::result;
 	}
 }
 

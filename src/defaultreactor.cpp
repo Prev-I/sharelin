@@ -166,6 +166,18 @@ void DefaultReactor::ProcessQuery()
 			QSet();
 			break;
 		}
+		case Tags::dlhist:
+		{
+			SelectTemplate("dlhist");
+			QDownloadsHistory();
+			break;
+		}
+		case Tags::uplhist:
+		{
+			SelectTemplate("uplhist");
+			QUploadsHistory();
+			break;
+		}
 		case Tags::unlink:
 		{
 			SelectTemplate("status");
@@ -462,6 +474,8 @@ void DefaultReactor::QDownloadInfo()
 	Put("parts_active", table[Integrity::ACTIVE].first);
 	Put("parts_active_p", Ui::Progress(table[Integrity::ACTIVE].second, inf.size));
 
+	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<ID>(Tags::id));
+
 	std::vector<SourceHostEx> sources;
 	pdl->CopySources(std::back_inserter(sources));
 	uint nsource = 0;
@@ -610,10 +624,42 @@ void DefaultReactor::QVersion()
 	}
 }
 
-void DefaultReactor::QDownloads()
+void DefaultReactor::QDownloadsHistory()
 {
 	if(CurrentQuery().Has(Ui::Tags::purge)) System::GetHistory()->ClearDownloads();
 
+	Put("dlhist_total_files", System::GetHistory()->GetDownloads().size());
+	foreach(const History::Download& d, System::GetHistory()->GetDownloads())
+	{
+		Put("dlhist_name", Ui::AdaptString(FileSystem::FileName(d.path)));
+		Put("dlhist_type", Ui::FileType(d.path));
+		Put("dlhist_size", Ui::HumanReadable(d.size));
+	}
+}
+
+void DefaultReactor::QUploadsHistory()
+{
+	if(CurrentQuery().Has(Ui::Tags::purge)) System::GetHistory()->ClearUploads();
+
+	Put("uplhist_total_files", System::GetHistory()->GetUploads().size());
+	file_offset_t sz = 0;
+	foreach(const History::Upload& u, System::GetHistory()->GetUploads())
+	{
+		sz += u.sent;
+
+		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.path)));
+		Put("uplhist_size", Ui::HumanReadable(u.sent));
+		Put("uplhist_address", u.addr.address.ToString());
+		Put("uplhist_nick", Url::Decode(u.nick));
+		Put("uplhist_type", Ui::FileType(u.path));
+		Put("uplhist_client", Ui::AdaptString(u.client));
+	}
+
+	Put("uplhist_total_size", Ui::HumanReadable(sz));
+}
+
+void DefaultReactor::QDownloads()
+{
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
 	std::vector<DownloadPtr> dls;
@@ -657,47 +703,44 @@ void DefaultReactor::QDownloads()
 	
 
 		tplDlrs.ClearValues();
-		typedef boost::shared_ptr <Downloader> DownloaderPtr;
-		std::vector< DownloaderPtr > downloaders;
-		p->Dump(std::back_inserter(downloaders));
-
-		foreach(DownloaderPtr pDlr, downloaders)
-		{
-			Ui::Template& tt = tplDlrs;
-			tt.Put("address", pDlr->HostInfo()->endpoint.ToString());
-			tt.Put("pushed", pDlr->Pushed());
-			
-			switch (pDlr->Status()) 
-			{
-				case Downloader::IDLE: tt.Put("status", "idle"); break;
-				case Downloader::ERROR: tt.Put("status", "error"); break;
-				case Downloader::CONNECT: tt.Put("status", "connect"); break;
-				case Downloader::TRANSFER: tt.Put("status", pDlr->Task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
-				case Downloader::CHAT: tt.Put("status", "talking"); break;
-				case Downloader::QUEUE: tt.Put("status", "queued"); break;
-				case Downloader::CLOSED: tt.Put("status", "closed"); break;
-			};
-				
-			tt.Put("left", Ui::RankedNumber(pDlr->GetRange().First(), "&nbsp;"));
-			tt.Put("right", Ui::RankedNumber(pDlr->GetRange().Last(), "&nbsp;"));
-			tt.Put("length", Ui::RankedNumber(pDlr->GetRange().Length(), "&nbsp;"));
-			tt.Put("total", Ui::HumanReadable(pDlr->Received()));
-			tt.Put("qnum", pDlr->QueuePos());
-			tt.Put("qsize", pDlr->QueueTotal());;
-			tt.Put("rate", Ui::HumanReadable(pDlr->AvrRate()));
-		}
+		DumpDownloaders(tplDlrs, inf.partial);
 
 		Put("downloaders", tplDlrs);
 	}
-
-	foreach(const History::Download& d, System::GetHistory()->GetDownloads())
-	{
-		Put("recently_name", Ui::AdaptString(FileSystem::FileName(d.path)));
-		Put("recently_type", Ui::FileType(d.path));
-		Put("recently_size", Ui::HumanReadable(d.size));
-	}
 }
 
+void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
+{
+	DownloadPtr pdl = System::GetDownloadMgr()->Get(id);
+	typedef boost::shared_ptr <Downloader> DownloaderPtr;
+	std::vector< DownloaderPtr > downloaders;
+	pdl->Dump(std::back_inserter(downloaders));
+
+	foreach(DownloaderPtr pDlr, downloaders)
+	{
+		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.ToString());
+		tpl.Put("dlr_pushed", pDlr->Pushed());
+		
+		switch (pDlr->Status()) 
+		{
+			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
+			case Downloader::ERROR: tpl.Put("dlr_status", "error"); break;
+			case Downloader::CONNECT: tpl.Put("dlr_status", "connect"); break;
+			case Downloader::TRANSFER: tpl.Put("dlr_status", pDlr->Task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
+			case Downloader::CHAT: tpl.Put("dlr_status", "talking"); break;
+			case Downloader::QUEUE: tpl.Put("dlr_status", "queued"); break;
+			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
+		};
+			
+		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->GetRange().First(), SpaceString()));
+		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->GetRange().Last(), SpaceString()));
+		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->GetRange().Length(), SpaceString()));
+		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Received()));
+		tpl.Put("dlr_qnum", pDlr->QueuePos());
+		tpl.Put("dlr_qsize", pDlr->QueueTotal());;
+		tpl.Put("dlr_rate", Ui::HumanReadable(pDlr->AvrRate()));
+	}
+}
 
 void DefaultReactor::QUploads()
 {
@@ -731,24 +774,6 @@ void DefaultReactor::QUploads()
 			Put("q_client", Ui::AdaptString(p->ClientName()));
 		}
 	}
-
-	file_offset_t sz = 0;
-	unsigned n = 0;
-	foreach(const History::Upload& u, System::GetHistory()->GetUploads())
-	{
-		sz += u.sent;
-		++n;
-
-		Put("h_name", Ui::AdaptString(FileSystem::FileName(u.path)));
-		Put("h_size", Ui::HumanReadable(u.sent));
-		Put("h_address", u.addr.address.ToString());
-		Put("h_nick", Url::Decode(u.nick));
-		Put("h_type", Ui::FileType(u.path));
-		Put("h_client", Ui::AdaptString(u.client));
-	}
-
-	Put("total_history", n);
-	Put("total_size", Ui::HumanReadable(sz));
 }
 
 void DefaultReactor::QIncoming()
@@ -771,11 +796,14 @@ void DefaultReactor::QIncoming()
 
 void DefaultReactor::QSettings()
 {
+	using namespace Settings::Options;
 	const Settings::Storage* p = System::GetSettings();
-	Put("username", p->general.userName);
-	Put("webuiport", p->webui.port);
-	Put("wuipagelines", p->webui.pageLines);
-	Put("logsize", p->general.logSize);
+	Put(std::string(userName), p->general.userName);
+	Put(webuiPort, p->webui.port);
+	Put(telnetPort, p->telnet.port);
+	Put(webuiPageSize, p->webui.pageSize);
+	Put(telnetPageSize, p->telnet.pageSize);
+	Put(logSize, p->general.logSize);
 	
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
@@ -785,35 +813,35 @@ void DefaultReactor::QSettings()
 			s += "-" + seg.Last().ToString();
 		s += "; ";
 	}
-	Put("remoteranges", s);
+	Put(remoteRanges, s);
 
-	Put("telnetport", p->telnet.port);
-	Put("webuistyle", p->webui.style);
-	Put("listenport", p->net.listenPort);
+	Put(webuiStyle, p->webui.style);
+	Put(telnetStyle, p->telnet.style);
+	Put(listenPort, p->net.listenPort);
 	switch(p->net.firewalled)
 	{
 		case Settings::YES: s = "yes"; break;
 		case Settings::NO: s = "no"; break;
 		default: s = "auto"; break;
 	}
-	Put("firewalled", s);
+	Put(firewalled, s);
 	Put("max_bw_in_kb", p->net.maxBwIn / 1024);
 	Put("max_bw_out_kb", p->net.maxBwOut / 1024);
 	
 	s.clear();
 	foreach(const std::string& path, p->share.folders)
 		s += path + "; ";
-	Put("share", s);
+	Put(share, s);
 	
-	Put("complete", p->general.complete);
-	Put("incomplete", p->general.incomplete);
-	Put("maxhubs", p->net.maxHubs);
-	Put("uploadsperhost", p->net.uploadsPerHost);
-	Put("maxuploads", p->net.maxUploads);
-	Put("queuesize", p->net.queueSize);
-	Put("maxdownloads", p->net.maxDownloads);
-	Put("maxfiles", p->net.maxFiles);
-	Put("hashrate", p->share.hashRate);
+	Put(complete, p->general.complete);
+	Put(incomplete, p->general.incomplete);
+	Put(maxHubs, p->net.maxHubs);
+	Put(uploadsPerHost, p->net.uploadsPerHost);
+	Put(maxUploads, p->net.maxUploads);
+	Put(queueSize, p->net.queueSize);
+	Put(maxDownloads, p->net.maxDownloads);
+	Put(maxFiles, p->net.maxFiles);
+	Put(hashRate, p->share.hashRate);
 }
 
 void DefaultReactor::QLog()

@@ -65,14 +65,14 @@ struct Storage
 	{
 		std::string style;
 		uint16 port;
-		uint pageLines;
+		uint pageSize;
 	} telnet;
 
 	struct 
 	{
 		std::string style;
 		uint16 port;
-		uint pageLines;
+		uint pageSize;
 	} webui;
 };
 

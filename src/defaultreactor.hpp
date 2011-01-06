@@ -57,6 +57,9 @@ protected:
 	virtual void QDownloadCreateFromSearch();
 	virtual void QSet();
 	virtual void QUnlink();
+	virtual void QDownloadsHistory();
+	virtual void QUploadsHistory();
+	void DumpDownloaders(Ui::Template&, ID);
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)
@@ -73,7 +76,7 @@ protected:
 	
 		w.Put("page_container_size", size);
 		w.Put("page_current", page + 1);
-		w.Put("page_total", size);
+		w.Put("page_total", pagesCount);
 		for(uint i = 1; i <= pagesCount; ++i) w.Put("page_number", i);
 
 		for(uint i = 0; i < pageSize && begin != end; ++i)
