@@ -19,12 +19,12 @@
 	#include fancydark.tpl
 	<tr bgcolor = "$color">
 		<td>
-			<a href="/srch?del=$id"><img border = 0 title="Remove search" src=img/delete16.png></a>
+			<a href="/srdel?id=$id"><img border = 0 title="Remove search" src=img/delete16.png></a>
 			&nbsp;&nbsp;
 			#if $active
-				<a href="/srch?stop=$id"><img border = 0 title="Stop search" src=img/stop16.png></a>
+				<a href="/srstop?id=$id"><img border = 0 title="Stop search" src=img/stop16.png></a>
 			#else
-				<a href="/srch?resume=$id"><img border = 0 title="Resume search" src=img/resume16.png></a>
+				<a href="/srresume?id=$id"><img border = 0 title="Resume search" src=img/resume16.png></a>
 			#endif
 		</td>
 			<td><a href="/srshow?id=$id">$criteria</a>
