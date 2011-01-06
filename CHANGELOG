@@ -1,3 +1,7 @@
+0.2.1
+	(app) Fixed crash when user tries to stop already stopped download 
+	(tui) Restored Telnet User Interface
+
 0.2.0
 	(app) Fixed several crashes
 	(wui) Clear history of uploads/downloads

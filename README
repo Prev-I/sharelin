@@ -57,8 +57,31 @@
 	To enable Web UI (webui) add some allowed ip ranges (see RemoteRanges 
 	option) and specify web UI port (see WebUIPort) option.
 
-4.4 Telnet
-	Currently disabled in 0.2.0 . It will be later
+4.4 Telnet commands
+	nb - current G2 neighbors
+	exit - exit telnet
+	kill - kill core
+	set var=value - sets the value of the internal variable. Example: set maxhubs=3
+	sr - starts new search. Parameters: dn (descriptive name), min (minimum size),
+		max (maximum size), media (media type), ext (extensions). Example:
+		sr dn = "Debian Linux" min = 500Mb
+		sr dn = "Debian Linux"
+	srs - list all current searches
+	srdel - removes search by id. Example: srdel id=2
+	srstop - stops search by id. Example: srstop id=5
+	srresume - resumes stopped search by id. Example: srresume id=5
+	srshow - list results of the search by id. Example srshow id=2
+	dl - starts new download. To download a file from search results, use
+		search ID(sr) and result ID(id) within search. Example:
+		dl sr=2 id=341
+	dls - list all current downloads
+	dlstop - stops download by id. Example: dlstop id=1
+	dldel - removes download by id. Example: dlremove id=1
+	dlresume - resumes stopped download by id. Example: dlresume id=1
+	dlinfo - shows information about download. Example: dlinfo id=1
+	ups - list current uploads
+	dlhist - list downloads history
+	uplhist - list upload history
 
 5. BUGS
 	There are bugs. If you've seen one, please notify me: savthe@gmail.com . 
