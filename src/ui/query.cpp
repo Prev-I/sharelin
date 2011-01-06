@@ -61,10 +61,8 @@ inline std::string ReadStringItem(const char*& p, char sep)
 
 void Query::FromString(const std::string& sq, const std::string& sParams, char sep)
 {
-	if(sq.empty())
-		throw std::runtime_error("Query is empty");
-	if(sq.size() > 8)
-		throw std::runtime_error("Query name is too large: " + sq);
+	if(sq.empty()) throw std::runtime_error("Query is empty");
+	if(sq.size() > 8) throw std::runtime_error("Query name is too large: " + sq);
 
 	query_ = StaticName::FromString(boost::to_lower_copy(sq));
 
@@ -75,18 +73,20 @@ void Query::FromString(const std::string& sq, const std::string& sParams, char s
 	while(*p)
 	{
 		std::string strParam = ReadStringItem(p, sep);
-		if(strParam.empty())
-			throw std::runtime_error("Parameter name is empty");
+		if(strParam.empty()) throw std::runtime_error("Parameter name is empty");
 
 		std::string strVal;
 		if(*p && *p == '=')
 		{
 			++p;
+			strVal = ReadStringItem(p, sep);
+			/*
 			if(*p)
 			{
 				if(*p != sep) strVal = ReadStringItem(p, sep);
 				else ++p;
 			}
+			*/
 		}
 
 		container_[boost::to_lower_copy(strParam)] = Url::Decode(strVal);

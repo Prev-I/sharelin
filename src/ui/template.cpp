@@ -157,7 +157,6 @@ void Template::Format(std::string& out) const
 	{
 		Run(0, lines_.size() - 1);
 		out = buffer_;
-		if(!out.empty()) out.erase(out.size() - 1, 1); //last \n
 	}
 	catch(std::exception& e)
 	{
@@ -302,6 +301,8 @@ void Template::Run(uint first, uint last) const
 	{
 		const std::string& line = lines_.at(i);
 
+		if(line.empty()) buffer_ += "\n";
+
 		if(!line.empty() && line[0] == '#')
 		{
 			if(istarts_with(line, "#def")) OnDef(i);
@@ -311,7 +312,7 @@ void Template::Run(uint first, uint last) const
 		else 
 		{
 			buffer_ += EvaluateLine(line);
-			buffer_ += "\n";
+		//	buffer_ += "\n";
 		}
 		if(i > last) throw Error("End of template not found");
 	}

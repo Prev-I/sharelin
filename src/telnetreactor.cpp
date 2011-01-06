@@ -17,6 +17,14 @@
 */
 
 #include "telnetreactor.hpp"
+#include "system.hpp"
+#include "settings.hpp"
+
+uint TelnetReactor::PageSize() const
+{
+	const uint n = System::GetSettings()->telnet.pageLines;
+	return n ? n : 20;
+}
 
 void TelnetReactor::ProcessQuery()
 {

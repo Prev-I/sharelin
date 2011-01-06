@@ -195,7 +195,7 @@ void DefaultReactor::QSet()
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		System::GetSettingsMgr()->SetOption(i->first, i->second);
 	System::UpdateSettings();
-	Put("status", "Settings changed");
+	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadCreate()
@@ -382,24 +382,28 @@ void DefaultReactor::QDownloadPriority()
 {
 	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
 	System::GetDownloadMgr()->Update();
+	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
 	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Pause();
 	System::GetDownloadMgr()->Update();
+	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
 	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Resume();
 	System::GetDownloadMgr()->Update();
+	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
 	System::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Cancel();
 	System::GetDownloadMgr()->Update();
+	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
@@ -525,17 +529,20 @@ void DefaultReactor::QSearchResults()
 void DefaultReactor::QStopSearch()
 {
 	System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(0); 
+	Put("status", "done");
 }
 
 void DefaultReactor::QResumeSearch()
 {
 	System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
+	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveSearch()
 {
 	SearcherPtr p = System::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
 	System::GetSearchMgr()->Detach(p);
+	Put("status", "done");
 }
 
 void DefaultReactor::QNewSearch()
@@ -811,7 +818,7 @@ void DefaultReactor::QSettings()
 
 void DefaultReactor::QLog()
 {
-	const unsigned MAX = 1000;
+	const unsigned int MAX = CurrentQuery().Has(Tags::ps) ? CurrentQuery().Get<unsigned int>(Tags::ps) : PageSize();
 	const std::string log = System::LogFileName();
 
 	std::ifstream f(log.c_str());

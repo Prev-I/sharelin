@@ -28,6 +28,7 @@ class TelnetReactor: public DefaultReactor
 protected:
 	void ProcessQuery();
 	Ui::Query lastQuery_;
+	virtual uint PageSize() const;
 };
 
 #endif //TELNETREACTOR_HPP

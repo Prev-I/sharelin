@@ -217,6 +217,10 @@ struct SearchResultWriter: public Writer
  
  		}
  
+ 		tplGroup_.Put("size", Ui::HumanReadable(g.fileSize));
+ 		tplGroup_.Put("type", fileType);
+		tplGroup_.Put("sources", g.sources);
+
  		Put("name", tplGroup_);
  		Put("size", Ui::HumanReadable(g.fileSize));
  		Put("type", fileType);
