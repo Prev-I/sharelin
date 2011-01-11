@@ -28,6 +28,9 @@ using boost::trim_copy;
 
 namespace {
 
+enum {MAX_DEPTH = 5};
+enum {MAX_SIZE = 100 * 1024};
+
 uint Skip(const std::string& s, uint i, char c)
 {
 	while(i < s.size() && s[i] == c) ++i;

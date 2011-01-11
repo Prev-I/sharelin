@@ -48,7 +48,9 @@ public:
 	void Print() const;
 	Iterator Begin() const { return lines_.begin(); }
 	Iterator End() const { return lines_.end(); }
-
+	void PutLine(const std::string& s) { lines_.push_back(s); }
+	bool IsSet(const std::string& var) const { return values_.find(var) != values_.end(); }
+	
 	template <typename T>
 	void Put(const std::string& key, const T& value)
 	{
@@ -56,19 +58,32 @@ public:
 		tmp << value;
 		values_[boost::to_lower_copy(key)].push_back(tmp.str());
 	}
-
-	void PutLine(const std::string& s) { lines_.push_back(s); }
-	bool IsSet(const std::string& var) const { return values_.find(var) != values_.end(); }
 	
 private:
 	typedef std::map <std::string, LinesContainer> Values;
 	typedef std::map <std::string, std::string> Frame;
+
+	class Error: public std::runtime_error
+	{
+	public:
+		Error(const std::string& err): std::runtime_error(err) {}	
+		Error(const std::string& msg, const std::string& line): std::runtime_error(msg + ": " + line) {}
+	};
 
 	std::vector<std::string> lines_;
 	Values values_;
 	std::string name_;
 	mutable std::string buffer_;
 	mutable Frame frame_;
+
+	void Run(uint, uint) const;
+	void LoadChain(const std::string& name, int depth = 0);
+	std::string EvaluateLine(const std::string& str) const;
+	bool Evaluate(const std::string&) const;
+	std::string GetValue(const std::string&) const;
+	void OnDef(uint) const;
+	uint OnIf(uint) const;
+	uint OnForeach(uint) const;
 
 	template <typename T>
 	bool MakeFrame(uint index, T begin, T end) const
@@ -89,25 +104,6 @@ private:
 		}
 		return true;
 	}
-
-	class Error: public std::runtime_error
-	{
-		public:
-		Error(const std::string& err): std::runtime_error(err) {}	
-		Error(const std::string& msg, const std::string& line): std::runtime_error(msg + ": " + line) {}
-	};
-	
-	enum {MAX_DEPTH = 5};
-	enum {MAX_SIZE = 100 * 1024};
-
-	void Run(uint, uint) const;
-	void LoadChain(const std::string& name, int depth = 0);
-	std::string EvaluateLine(const std::string& str) const;
-	bool Evaluate(const std::string&) const;
-	std::string GetValue(const std::string&) const;
-	void OnDef(uint) const;
-	uint OnIf(uint) const;
-	uint OnForeach(uint) const;
 };
 
 } //namespace Ui

@@ -39,20 +39,25 @@ public:
 
 	class NotFound: public std::runtime_error
 	{
-		public:
+	public:
 		NotFound(const std::string& s): std::runtime_error("Query error. Value not found: " + s) {}
 	};
 
 	void FromString(const std::string& s, char sep = ' ');	
 	void FromString(const std::string& sCmd, const std::string& sParams, char sep = ' ');
-
+	void Remove(const std::string& key);
+	void Remove(const Tags::Type key);
+	void Reset();
 	bool Has(const std::string&) const;
 	bool Has(Tags::Type) const;
 	bool IsFlag(const std::string&) const;
 	bool IsFlag(Tags::Type ) const;
 	bool HasValues() const { return !container_.empty(); }
-
 	Tags::Type GetType() const { return query_; } 
+	Iterator Begin() const { return container_.begin(); }
+	Iterator End() const { return container_.end(); }
+	Iterator Find(const std::string& key) const { return container_.find(key); }
+	Iterator Select(const std::string&) const;
 
 	template <class T>
 	T Get(const std::string& key) const
@@ -65,15 +70,6 @@ public:
 	{
 		return Get<T>(StaticName::ToString(tag));
 	}
-
-	void Remove(const std::string& key);
-	void Remove(const Tags::Type key);
-	void Reset();
-
-	Iterator Begin() const { return container_.begin(); }
-	Iterator End() const { return container_.end(); }
-	Iterator Find(const std::string& key) const { return container_.find(key); }
-	Iterator Select(const std::string&) const;
 
 private:
 	Container container_;
