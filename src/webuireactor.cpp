@@ -18,6 +18,7 @@
 
 #include <iostream>
 
+#include <url.hpp>
 #include "webuireactor.hpp"
 #include "ui/query.hpp"
 #include "system.hpp"
@@ -143,17 +144,30 @@ void WebuiReactor::ProcessQuery()
 			QIncoming();
 			break;
 		}
+		case Tags::uiset:
+		{
+			SelectTemplate("uiset");
+			QUiset();
+			break;
+		}
 
 		default: DefaultReactor::ProcessQuery();
 	};
 	
 	Put("query", StaticName::ToString(CurrentQuery().GetType()));
-
-	if(CurrentQuery().Has(Tags::pgreload))
-		SetOption(strReload, CurrentQuery().Get<uint>(Tags::pgreload));
-
-	Put("webui_reload", GetOption(strReload).first);
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
+}
+
+void WebuiReactor::QUiset()
+{
+	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	{
+		if(!iequals(i->first, "redirect")) 
+			SetOption(i->first, i->second);
+	}
+
+	const std::string& redirect = Url::Decode(CurrentQuery().Get<std::string>(Ui::Tags::redirect));
+	Put("redirect", redirect);
 }
 
 uint WebuiReactor::PageSize() const

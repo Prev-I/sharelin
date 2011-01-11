@@ -66,11 +66,9 @@ public:
 		return Get<T>(StaticName::ToString(tag));
 	}
 
-	void Reset()
-	{
-		container_.clear();
-		query_ = 0;
-	}
+	void Remove(const std::string& key);
+	void Remove(const Tags::Type key);
+	void Reset();
 
 	Iterator Begin() const { return container_.begin(); }
 	Iterator End() const { return container_.end(); }

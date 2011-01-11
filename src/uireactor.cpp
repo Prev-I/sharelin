@@ -58,7 +58,13 @@ void Reactor::ProcessQuery(const Ui::Query& q, std::string& r)
 	try
 	{
 		ProcessQuery();
-		if(pTpl_) pTpl_->Format(r); //if template was selected
+		if(pTpl_)
+		{
+			for(OptionsContainer::const_iterator i = options_.begin(); i != options_.end(); ++i)
+				if(!pTpl_->IsSet(i->first))
+					pTpl_->Put(i->first, i->second);
+		       	pTpl_->Format(r);
+		}
 	}
 	catch(std::exception& e)
 	{

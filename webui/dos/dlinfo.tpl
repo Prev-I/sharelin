@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query dlinfo%3fid%3d$id
+#def reload_period $dlinfo_reload
+#def reload_var dlinfo_reload
 
 #include header.tpl
 

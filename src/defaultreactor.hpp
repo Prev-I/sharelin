@@ -59,6 +59,7 @@ protected:
 	virtual void QUnlink();
 	virtual void QDownloadsHistory();
 	virtual void QUploadsHistory();
+	virtual void QUiset();
 	void DumpDownloaders(Ui::Template&, ID);
 
 	template <typename T, typename Writer>

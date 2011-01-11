@@ -98,7 +98,7 @@ void TelnetClient::OnData(const bs::error_code& err)
 		std::getline(r, line);
 		trim(line);
 		System::LogBas() << "Got telnet query from " << GetEndpoint() << " => " << line << std::endl;
-		if(iequals(line, "exit"))
+		if(iequals(line, "exit") || iequals(line, "\x04"))
 		{
 			DetachMe();
 			return;

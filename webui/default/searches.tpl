@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query srs
+#def reload_period $srs_reload
+#def reload_var srs_reload
 
 #include header.tpl
 #include searchform.tpl

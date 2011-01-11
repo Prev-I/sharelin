@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query share
+#def reload_period $share_reload
+#def reload_var share_reload
 
 #include header.tpl
 

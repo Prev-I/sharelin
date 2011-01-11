@@ -27,6 +27,7 @@ protected:
 	void ProcessQuery();
 	uint PageSize() const;
 	void QGroupAction() const;
+	virtual void QUiset();
 	virtual std::string SpaceString() const { return "&nbsp;"; }
 };
 

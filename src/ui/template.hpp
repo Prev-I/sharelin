@@ -58,6 +58,7 @@ public:
 	}
 
 	void PutLine(const std::string& s) { lines_.push_back(s); }
+	bool IsSet(const std::string& var) const { return values_.find(var) != values_.end(); }
 	
 private:
 	typedef std::map <std::string, LinesContainer> Values;

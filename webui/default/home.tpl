@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query home
+#def reload_period $home_reload
+#def reload_var home_reload
 
 #include header.tpl
 

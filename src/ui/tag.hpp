@@ -88,6 +88,10 @@ namespace Ui
 		const Type r = StaticName::Encoder<'r'>::result;
 		const Type dlhist = StaticName::Encoder<'d', 'l', 'h', 'i', 's', 't'>::result;
 		const Type uplhist = StaticName::Encoder<'u', 'p', 'l', 'h', 'i', 's', 't'>::result;
+		const Type uiset = StaticName::Encoder<'u', 'i', 's', 'e', 't'>::result;
+		const Type uivar = StaticName::Encoder<'u', 'i', 'v', 'a', 'r'>::result;
+		const Type uival = StaticName::Encoder<'u', 'i', 'v', 'a', 'l'>::result;
+		const Type redirect = StaticName::Encoder<'r', 'e', 'd', 'i', 'r', 'e', 'c', 't'>::result;
 	}
 }
 

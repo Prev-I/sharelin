@@ -189,8 +189,20 @@ void DefaultReactor::ProcessQuery()
 			System::Shutdown();
 			break;
 		}
+		case Tags::uiset:
+		{
+			SelectTemplate("uiset");
+			QUiset();
+			break;
+		}
 		default: throw std::runtime_error("Handler not found");
 	};
+}
+
+void DefaultReactor::QUiset()
+{
+	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+		SetOption(i->first, i->second);
 }
 
 void DefaultReactor::QUnlink()

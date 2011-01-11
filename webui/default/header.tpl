@@ -1,8 +1,8 @@
 <html>
 	<head>
 		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
-#if $webui_reload
-		<meta http-equiv="refresh"  content="$webui_reload">
+#if $reload_period
+		<meta http-equiv="refresh"  content="$reload_period">
 #endif 
  		<link rel="icon" type="image/png" href="/img/fav.png" />
 		<title>Sharelin</title>
@@ -73,9 +73,7 @@ table {font-size:12px;}
 			#include menu.tpl
 		</td>
 		<td valign=top>
-#if $show_prefs = 1
 			#include pageprefs.tpl
-#endif
 		</td>
 		</tr>
 	</table>

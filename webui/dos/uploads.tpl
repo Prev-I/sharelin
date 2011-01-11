@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query ups
+#def reload_period $ups_reload
+#def reload_var ups_reload
 
 #include header.tpl
 

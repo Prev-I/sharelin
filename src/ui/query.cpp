@@ -100,6 +100,22 @@ Query::Iterator Query::Select(const std::string& key) const
 	return i;
 }
 
+void Query::Remove(const std::string& key)
+{
+	container_.erase(key);
+}
+
+void Query::Remove(const Tags::Type key)
+{
+	Remove(StaticName::ToString(key));
+}
+
+void Query::Reset()
+{
+	container_.clear();
+	query_ = 0;
+}
+
 void Query::FromString(const std::string& s, char sep)
 {
 	if(s.empty()) throw std::runtime_error("Empty string supplied");

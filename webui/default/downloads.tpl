@@ -1,4 +1,6 @@
-#def show_prefs 1
+#def reload_query dls
+#def reload_period $dls_reload
+#def reload_var dls_reload
 
 #include header.tpl
 <table align = center cellspacing=0 cellpadding = 0 border=0><tr><td>
