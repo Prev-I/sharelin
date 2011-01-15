@@ -392,7 +392,7 @@ void Download::Hashed(const async_hash::Result& result)
 	else
 	{
 		assert(!result.ttr.Empty());
-		match = result.ttr == fileInfo_.TigerTreeHash().Get(r);
+		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().Get(r));
 	}
 
 	if(match)

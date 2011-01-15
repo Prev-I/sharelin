@@ -114,8 +114,8 @@ public:
 	{ 
 		if( !Ptr()->tigerTree.Empty() ) throw NotPermited("Tiger tree is already set");
 
-		if( Ptr()->ttr.Empty() ) Ptr()->ttr = tt.Root();
-		else if ( Ptr()->ttr != tt.Root() ) throw NotPermited("Tiger tree root mismatch");
+		if( Ptr()->ttr.Empty() ) Ptr()->ttr = Hashes::TTR(tt.Root());
+		else if ( Ptr()->ttr != Hashes::TTR(tt.Root()) ) throw NotPermited("Tiger tree root mismatch");
 
 		Ptr()->tigerTree = tt; 
 		Update(); 

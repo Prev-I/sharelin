@@ -22,7 +22,6 @@
 #include <vector>
 #include <string>
 #include "types.hpp"
-#include "hashes.hpp"
 #include "filerange.hpp"
 	
 namespace Hashes {
@@ -47,8 +46,8 @@ public:
 
 	file_offset_t MinimalRange() const;
 	void Init(file_offset_t sz, uint h);
-	Hashes::TTR Root() const;
-	Hashes::TTR Get(FileRange) const;
+	const char* Root() const;
+	const char* Get(FileRange) const;
 	bool Validate();
 	void Clear();
 	bool FromBytes(const ByteVector& v, file_offset_t size);

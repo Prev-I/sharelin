@@ -70,7 +70,7 @@ TigerTree::Node::Node(const TigerTree::Node& node)
 	std::copy(node.begin(), node.end(), begin());
 }
 
-Hashes::TTR TigerTree::Get(FileRange r) const
+const char* TigerTree::Get(FileRange r) const
 {
 	if(Empty()) throw std::logic_error("Tree is empty");
 
@@ -84,7 +84,7 @@ Hashes::TTR TigerTree::Get(FileRange r) const
 	assert(tree_[parent]);
 	
 
-	return Hashes::TTR(tree_[parent]->begin());
+	return tree_[parent]->begin();
 	
 }
 
@@ -270,11 +270,11 @@ void TigerTree::Clear()
 	tree_.clear();
 }
 
-Hashes::TTR TigerTree::Root() const
+const char* TigerTree::Root() const
 {
 	if(Empty()) throw std::logic_error("Tree is empty");
 
-	return Hashes::TTR(tree_[0]->begin());
+	return tree_[0]->begin();
 }
 
 } //namespace Hashes
