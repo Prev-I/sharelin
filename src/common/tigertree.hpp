@@ -30,24 +30,21 @@ namespace Hashes {
 const size_t TIGER_BLOCK_SIZE = 1024;
 const size_t TIGER_HASH_SIZE = 24;
 
-struct tt_empty{};
+//struct tt_empty{};
 
-class TigerNode {
-public:
-	TigerNode() {}
-	TigerNode& operator=(const TigerNode& tn);
-	TigerNode(const TigerNode& tn);
-
-	char hash[TIGER_HASH_SIZE];
-};
 
 typedef std::vector<char> ByteVector; //temporary
 
-class TigerTree {
+class TigerTree 
+{
 public:
+	typedef unsigned long long int size_type;
+
 	TigerTree();
-	TigerTree(const TigerTree& tt);
+	TigerTree(const TigerTree&);
 	TigerTree& operator=(const TigerTree& tt);
+	~TigerTree();
+
 	file_offset_t MinimalRange() const;
 	void Init(file_offset_t sz, uint h);
 	Hashes::TTR Root() const;
@@ -59,10 +56,25 @@ public:
 	bool IsValidRange(file_offset_t offset, file_offset_t length, file_offset_t* p_hash);
 	bool Empty() const;
 	void CopyFrom(const TigerTree& tt);
-	~TigerTree();
 
 private:
-	std::vector <TigerNode*> tree_;
+	class Node
+	{
+	public:
+		Node() {}
+		Node(const Node& node);
+		Node& operator=(const Node&);
+
+		const char* begin() const { return bytes_; }
+		char* begin() { return bytes_; }
+		const char* end() const { return bytes_ + TIGER_HASH_SIZE; }
+		char* end() { return bytes_ + TIGER_HASH_SIZE; }
+
+	private:
+		char bytes_[TIGER_HASH_SIZE];
+	};
+
+	std::vector <Node*> tree_;
 	uint totalBlocks_;
 	file_offset_t blockSize_;
 };

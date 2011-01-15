@@ -65,20 +65,26 @@ void TigerTree::Hasher::Update(const char* buf, size_t len)
 }
 */
 
+TigerTree::Node::Node(const TigerTree::Node& node)
+{
+	std::copy(node.begin(), node.end(), begin());
+}
+
 Hashes::TTR TigerTree::Get(FileRange r) const
 {
 	if(Empty()) throw std::logic_error("Tree is empty");
 
 	int64 parent = (tree_.size() / 2 + r.Offset() / blockSize_);
 	int64 len = r.Length() / blockSize_ + (r.Length() % blockSize_ ? 1 : 0);
-	while(len > 1) {
+	while(len > 1) 
+	{
 		parent /= 2;
 		len = len % 2 ? len / 2 + 1 : len / 2;
 	}
 	assert(tree_[parent]);
 	
 
-	return Hashes::TTR(tree_[parent]->hash);
+	return Hashes::TTR(tree_[parent]->begin());
 	
 }
 
@@ -97,7 +103,13 @@ bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, file_of
 	}
 	assert(tree_[parent]);
 	
-	return 0 == std::memcmp((char*)p_hash, (char*)tree_[parent]->hash, 24);
+	return 0 == std::memcmp((char*)p_hash, (char*)tree_[parent]->begin(), 24);
+}
+
+TigerTree::Node& TigerTree::Node::operator=(const TigerTree::Node& node)
+{
+	if(this != &node) std::copy(node.begin(), node.end(), begin());
+	return *this;
 }
 
 void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
@@ -117,13 +129,12 @@ void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
 	}
 
 	uint nodes = 0;
-	for(uint i = 1, j = 1; i <= depth; ++i, j *= 2) 
-		nodes += j;
+	for(uint i = 1, j = 1; i <= depth; ++i, j *= 2) nodes += j;
 	
 	//std::cout << "size: " << sz << " height: " << height << " nodes: " << nodes << " bottom:"<<bottom << " blocks: " << total_blocks << std::endl; 
 	
 	tree_.resize(nodes);
-	tree_[0] = new TigerNode;
+	tree_[0] = new Node;
 	for(uint i = 1; i < nodes; ++i) 
 		tree_[i] = 0;
 	
@@ -133,41 +144,16 @@ void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
 		do
 		{
 			if(tree_[node] == INVALID_NODE)
-				tree_[node] = new TigerNode;
+				tree_[node] = new Node;
 			node = (node - 1) / 2;
 		} while(node);
 	}
-
-	/*tree[0] = new TigerNode;
-	
-	for(uint i = 0; i < total_blocks; i++) {
-		tree[bottom + i] = new TigerNode;
-		int parent = (bottom + i - 1) / 2;
-		while(parent && !tree[parent]) {
-			tree[parent] = new TigerNode;
-			parent = (parent - 1) / 2;
-		}
-	}
-	*/
-
 }
 
 TigerTree::TigerTree() 
 {
 	totalBlocks_ = 0;
 	blockSize_ = 0;
-}
-
-TigerNode& TigerNode::operator=(const TigerNode& tn)
-{
-	if(this != &tn) 
-		std::copy(tn.hash, tn.hash + TIGER_HASH_SIZE, hash);
-	
-	return *this;
-}
-TigerNode::TigerNode(const TigerNode& tn)
-{
-	std::copy(tn.hash, tn.hash + TIGER_HASH_SIZE, hash);
 }
 
 void TigerTree::CopyFrom(const TigerTree& tt)
@@ -177,13 +163,12 @@ void TigerTree::CopyFrom(const TigerTree& tt)
 	blockSize_ = tt.blockSize_;
 	tree_.reserve(tt.tree_.size());
 	for(size_t i = 0; i < tt.tree_.size(); ++i)
-		tree_.push_back(tt.tree_[i] != INVALID_NODE ? new TigerNode(*tt.tree_[i]) : 0);
+		tree_.push_back(tt.tree_[i] != INVALID_NODE ? new Node(*tt.tree_[i]) : 0);
 }
 
 TigerTree& TigerTree::operator=(const TigerTree& tt)
 {
-	if(this != &tt) 
-		CopyFrom(tt);
+	if(this != &tt) CopyFrom(tt);
 	return *this;
 }
 
@@ -195,8 +180,7 @@ TigerTree::TigerTree(const TigerTree& tt)
 void TigerTree::ToBytes(ByteVector& v)
 {
 	for(size_t i = 0; i < tree_.size(); i++)
-		if(tree_[i]) 
-			std::copy((char*)tree_[i]->hash, (char*)tree_[i]->hash + TIGER_SIZE, std::back_inserter(v));
+		if(tree_[i]) std::copy(tree_[i]->begin(), tree_[i]->end(), std::back_inserter(v));
 }
 
 TigerTree::~TigerTree()
@@ -227,8 +211,9 @@ bool TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
 	
 	uint offset = 0, nd = 0;
 	while(offset + TIGER_SIZE <= v.size() && nd < nodes) {
-		if(tree_[nd]) {
-			std::memcpy((char*)tree_[nd]->hash, &v[offset], TIGER_SIZE);
+		if(tree_[nd]) 
+		{
+			std::memcpy((char*)tree_[nd]->begin(), &v[offset], TIGER_SIZE);
 			offset += TIGER_SIZE;
 		}
 		++nd;
@@ -254,19 +239,19 @@ bool TigerTree::Validate()
 		if(left >= tree_.size() || tree_[left] == INVALID_NODE)
 			valid = false;
 		else if(right >= tree_.size() || tree_[right] == INVALID_NODE)
-			valid = std::memcmp(tree_[parent]->hash, tree_[left]->hash, TIGER_HASH_SIZE) == 0;
+			valid = std::memcmp(tree_[parent]->begin(), tree_[left]->begin(), TIGER_HASH_SIZE) == 0;
 		else
 		{
 			assert(left < tree_.size() && right < tree_.size());
 			assert(tree_[left] && tree_[right]);
 			char tmp[1 + 2 * TIGER_HASH_SIZE];
 			tmp[0] = 0x01;
-			std::copy(tree_[left]->hash, tree_[left]->hash + TIGER_HASH_SIZE, tmp + 1);
-			std::copy(tree_[right]->hash, tree_[right]->hash + TIGER_HASH_SIZE, tmp + 1 + TIGER_HASH_SIZE);
+			std::copy(tree_[left]->begin(), tree_[left]->end(), tmp + 1);
+			std::copy(tree_[right]->begin(), tree_[right]->end(), tmp + 1 + TIGER_HASH_SIZE);
 
 			char hash[TIGER_HASH_SIZE];
 			Tiger(tmp, 1 + 2 * TIGER_HASH_SIZE, hash);
-			valid = memcmp(tree_[parent]->hash, hash, TIGER_HASH_SIZE) == 0;
+			valid = memcmp(tree_[parent]->begin(), hash, TIGER_HASH_SIZE) == 0;
 		}
 	}
 
@@ -289,7 +274,7 @@ Hashes::TTR TigerTree::Root() const
 {
 	if(Empty()) throw std::logic_error("Tree is empty");
 
-	return Hashes::TTR(tree_[0]->hash);
+	return Hashes::TTR(tree_[0]->begin());
 }
 
 } //namespace Hashes
