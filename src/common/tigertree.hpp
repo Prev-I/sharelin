@@ -22,20 +22,14 @@
 #include <vector>
 #include "types.hpp"
 #include <stdexcept>
+#include <iterator>
 	
-namespace Hashes {
-
-const size_t TIGER_BLOCK_SIZE = 1024;
-const size_t TIGER_HASH_SIZE = 24;
-
-//struct tt_empty{};
-
-
-typedef std::vector<char> ByteVector; //temporary
-
 class TigerTree 
 {
 public:
+	enum { HASH_SIZE = 24 };
+	enum { BLOCK_SIZE = 1024 };
+
 	typedef file_offset_t size_type;
 	struct BadRange: public std::logic_error
 	{
@@ -57,11 +51,56 @@ public:
 	const char* Root() const;
 	const char* Get(size_type offset, size_type length) const;
 	void Clear();
-	void FromBytes(const ByteVector& v, file_offset_t size);
-	void ToBytes(ByteVector& v);
+
 	bool IsValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
 	bool Empty() const;
 	void CopyFrom(const TigerTree& tt);
+	std::size_t SizeInBytes() const;
+
+	template <typename T>
+	void ToBytes(T out)
+	{
+		for(size_t i = 0; i < tree_.size(); i++)
+			if(tree_[i]) std::copy(tree_[i]->begin(), tree_[i]->end(), out);
+	}
+
+	template <typename T>
+	void FromBytes(T begin, uint nbytes, size_type size)
+	{
+		if(nbytes % HASH_SIZE) throw Invalid();
+	
+		uint height = 1;
+		uint nodes = 1;
+		file_offset_t pwr = 1;
+		while(nodes < nbytes / HASH_SIZE) 
+		{
+			height ++;
+			pwr *= 2;
+			nodes += pwr;
+		}
+		Init(size, height);
+	
+		uint offset = 0, nd = 0;
+		while(offset + HASH_SIZE <= nbytes && nd < nodes) 
+		{
+			if(tree_[nd]) 
+			{
+				T next = begin;
+				std::advance(next, int(HASH_SIZE));
+				std::copy(begin, next, tree_[nd]->begin());
+				begin = next;	
+				offset += HASH_SIZE;
+			}
+			++nd;
+		}
+
+		if(!Valid())
+		{
+			Clear();
+			throw Invalid();
+		}
+	}
+
 
 private:
 	class Node
@@ -73,11 +112,11 @@ private:
 
 		const char* begin() const { return bytes_; }
 		char* begin() { return bytes_; }
-		const char* end() const { return bytes_ + TIGER_HASH_SIZE; }
-		char* end() { return bytes_ + TIGER_HASH_SIZE; }
+		const char* end() const { return bytes_ + HASH_SIZE; }
+		char* end() { return bytes_ + HASH_SIZE; }
 
 	private:
-		char bytes_[TIGER_HASH_SIZE];
+		char bytes_[HASH_SIZE];
 	};
 
 	bool Valid() const;
@@ -86,8 +125,6 @@ private:
 	uint totalBlocks_;
 	file_offset_t blockSize_;
 };
-
-} //namespace Hashes
 
 #endif //TIGERTREE_HPP
 

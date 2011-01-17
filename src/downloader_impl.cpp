@@ -209,13 +209,13 @@ void DownloaderImpl::TaskComplete()
 	}
 	else if(task_ == FETCH_TIGER)
 	{
-		Hashes::TigerTree t;
+		TigerTree t;
 		try
 		{
-			t.FromBytes(tigerBuffer_, download_.GetFileInfo().Size());
+			t.FromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo().Size());
 			download_.OnTiger(t);
 		}
-		catch(Hashes::TigerTree::Invalid&)
+		catch(TigerTree::Invalid&)
 		{
 			System::LogAdv() << "Can't compose tiger tree" << std::endl;
 		}

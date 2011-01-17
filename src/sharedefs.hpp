@@ -95,7 +95,7 @@ struct FileInfo
 	uint requests;
 	ID id;
 	ID partial;
-	Hashes::TigerTree tigerTree; 
+	TigerTree tigerTree; 
 };
 
 typedef boost::shared_ptr<FileInfo> FileInfoPtr;

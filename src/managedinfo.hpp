@@ -50,7 +50,7 @@ public:
 	uint Hits() const { return Ptr()->hits; }
 	uint Requests() const { return Ptr()->requests; }
 	ID Partial() const { return Ptr()->partial; }
-	const Hashes::TigerTree& TigerTreeHash() const { return Ptr()->tigerTree; }
+	const TigerTree& TigerTreeHash() const { return Ptr()->tigerTree; }
 	const FileInfo& Info() const { return *Ptr(); }
 	std::string Name() const 
 	{
@@ -110,7 +110,7 @@ public:
 		Update(); 
 	}
 
-	void TigerTreeHash(const Hashes::TigerTree& tt) 
+	void TigerTreeHash(const TigerTree& tt) 
 	{ 
 		if( !Ptr()->tigerTree.Empty() ) throw NotPermited("Tiger tree is already set");
 

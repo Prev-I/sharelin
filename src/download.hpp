@@ -83,7 +83,7 @@ public:
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();
-	void OnTiger(const Hashes::TigerTree& t);
+	void OnTiger(const TigerTree& t);
 
 	template <typename T> void Dump(T out) 
 	{ 

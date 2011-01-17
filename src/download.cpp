@@ -411,7 +411,7 @@ void Download::Hashed(const async_hash::Result& result)
 	FileUpdated();
 }
 
-void Download::OnTiger(const Hashes::TigerTree& t)
+void Download::OnTiger(const TigerTree& t)
 {
 	try
 	{
