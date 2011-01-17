@@ -20,9 +20,8 @@
 #define TIGERTREE_HPP
 
 #include <vector>
-#include <string>
 #include "types.hpp"
-#include "filerange.hpp"
+#include <stdexcept>
 	
 namespace Hashes {
 
@@ -37,22 +36,30 @@ typedef std::vector<char> ByteVector; //temporary
 class TigerTree 
 {
 public:
-	typedef unsigned long long int size_type;
+	typedef file_offset_t size_type;
+	struct BadRange: public std::logic_error
+	{
+		BadRange(const char* s): std::logic_error(s) {}
+	};
+
+	struct Invalid: public std::runtime_error
+	{
+		Invalid(): std::runtime_error("Tree is invalid") {}
+	};
 
 	TigerTree();
 	TigerTree(const TigerTree&);
 	TigerTree& operator=(const TigerTree& tt);
 	~TigerTree();
 
-	file_offset_t MinimalRange() const;
-	void Init(file_offset_t sz, uint h);
+	size_type MinimalRange() const;
+	void Init(size_type, uint);
 	const char* Root() const;
-	const char* Get(FileRange) const;
-	bool Validate();
+	const char* Get(size_type offset, size_type length) const;
 	void Clear();
-	bool FromBytes(const ByteVector& v, file_offset_t size);
+	void FromBytes(const ByteVector& v, file_offset_t size);
 	void ToBytes(ByteVector& v);
-	bool IsValidRange(file_offset_t offset, file_offset_t length, file_offset_t* p_hash);
+	bool IsValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
 	bool Empty() const;
 	void CopyFrom(const TigerTree& tt);
 
@@ -72,6 +79,8 @@ private:
 	private:
 		char bytes_[TIGER_HASH_SIZE];
 	};
+
+	bool Valid() const;
 
 	std::vector <Node*> tree_;
 	uint totalBlocks_;

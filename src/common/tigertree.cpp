@@ -17,17 +17,9 @@
 */
 
 #include "tigertree.hpp"
-#include <iostream>
 #include <assert.h>
 #include "hash/tiger.h"
-#include <unistd.h>
-#include <fcntl.h>
 #include "hash/ttr.h"
-#include <sys/stat.h>
-#include "hashes.hpp"
-#include <stdio.h>
-#include "stdexcept"
-#include <cstring>
 
 void Tiger(const char* buf, std::size_t len, char* hash)
 {
@@ -70,12 +62,14 @@ TigerTree::Node::Node(const TigerTree::Node& node)
 	std::copy(node.begin(), node.end(), begin());
 }
 
-const char* TigerTree::Get(FileRange r) const
+const char* TigerTree::Get(TigerTree::size_type offset, TigerTree::size_type length) const
 {
-	if(Empty()) throw std::logic_error("Tree is empty");
+	if(Empty()) throw BadRange("Tree is empty");
+	assert(blockSize_);
+	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
 
-	int64 parent = (tree_.size() / 2 + r.Offset() / blockSize_);
-	int64 len = r.Length() / blockSize_ + (r.Length() % blockSize_ ? 1 : 0);
+	int64 parent = (tree_.size() / 2 + offset / blockSize_);
+	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
 	while(len > 1) 
 	{
 		parent /= 2;
@@ -83,18 +77,21 @@ const char* TigerTree::Get(FileRange r) const
 	}
 	assert(tree_[parent]);
 	
-
 	return tree_[parent]->begin();
 	
 }
 
-file_offset_t TigerTree::MinimalRange() const
+TigerTree::size_type TigerTree::MinimalRange() const
 {
 	return blockSize_;
 }
 
-bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, file_offset_t* p_hash)
+bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, const char* p_hash)
 {
+	if(Empty()) throw BadRange("Tree is empty");
+	assert(blockSize_);
+	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
+
 	int64 parent = (tree_.size() / 2 + offset / blockSize_);
 	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
 	while(len > 1) {
@@ -103,7 +100,8 @@ bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, file_of
 	}
 	assert(tree_[parent]);
 	
-	return 0 == std::memcmp((char*)p_hash, (char*)tree_[parent]->begin(), 24);
+	//return 0 == std::memcmp((char*)p_hash, (char*)tree_[parent]->begin(), 24);
+	return std::equal(tree_[parent]->begin(), tree_[parent]->end(), p_hash);
 }
 
 TigerTree::Node& TigerTree::Node::operator=(const TigerTree::Node& node)
@@ -194,10 +192,9 @@ bool TigerTree::Empty() const
 	return tree_.empty();
 }
 
-bool TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
+void TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
 {
-	if(v.size() % TIGER_SIZE)
-		return false;
+	if(v.size() % TIGER_SIZE) throw Invalid();
 	
 	uint height = 1;
 	uint nodes = 1;
@@ -219,19 +216,21 @@ bool TigerTree::FromBytes(const ByteVector& v, file_offset_t size)
 		++nd;
 	}
 
-	return Validate();	
+	if(!Valid())
+	{
+		Clear();
+		throw Invalid();
+	}
 }
 
-bool TigerTree::Validate()
+bool TigerTree::Valid() const
 {
-	if(tree_.empty())
-		return false;
+	if(Empty()) throw BadRange("Tree is empty");
 
 	bool valid = true;
 	for(std::size_t parent = 0; valid && parent < tree_.size() / 2; ++parent)
 	{
-		if(tree_[parent] == INVALID_NODE)
-			continue;
+		if(tree_[parent] == INVALID_NODE) continue;
 
 		const std::size_t left = parent * 2 + 1;
 		const std::size_t right = parent * 2 + 2;
@@ -255,10 +254,7 @@ bool TigerTree::Validate()
 		}
 	}
 
-	if(!valid)
-		Clear();
 	return valid;
-
 }
 
 void TigerTree::Clear()

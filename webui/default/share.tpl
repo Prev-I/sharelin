@@ -10,7 +10,7 @@
 	#if $page_number = $page_current
 		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$page_number>$page_number</a>&nbsp;
+		<a href = /share?p=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next
@@ -58,7 +58,7 @@
 	#if $page_number = $page_current
 		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$page_number>$page_number</a>&nbsp;
+		<a href = /share?p=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next

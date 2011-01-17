@@ -6,11 +6,11 @@
 
 <h2 align = center>Local share ($total_files  files)</h2>
 <div align = center>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$pagen>$pagen</a>&ensp;
+		<a href = /share?p=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next
@@ -43,11 +43,11 @@
 </table>
 <br>
 <div align = center>
-#foreach pagen
-	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+#foreach page_number
+	#if $page_number = $page_current
+		<b>$page_number</b>&nbsp;
 	#else 
-		<a href = /share?page=$pagen>$pagen</a>&ensp;
+		<a href = /share?p=$page_number>$page_number</a>&nbsp;
 	#endif 
 
 #next

@@ -473,7 +473,14 @@ bool Manager::Load()
 		{
 			std::vector<char> v;
 			Conv::Base32::Decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
-			p->tigerTree.FromBytes(v, p->size);
+			try
+			{
+				p->tigerTree.FromBytes(v, p->size);
+			}
+			catch (Hashes::TigerTree::Invalid& e)
+			{
+				System::LogBas() << "Tiger tree for " << p->path << " is invalid." << std::endl;
+			}
 		}
 
 		p->id = idgen_.Get();
