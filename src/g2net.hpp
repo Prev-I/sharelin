@@ -21,6 +21,7 @@
 
 #include <stdexcept>
 #include <set>
+#include <list>
 #include <ctime>
 
 #include <boost/shared_ptr.hpp>
