@@ -30,7 +30,7 @@ namespace Ui {
 
 typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
-std::string HumanReadable(int64 x);
+std::string HumanReadable(uint64 x);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);

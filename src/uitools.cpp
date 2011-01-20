@@ -61,13 +61,49 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	return root;
 }
 
-std::string HumanReadable(int64 x)
+std::string HumanReadable(uint64 x)
 {
+	const uint64 kb = 1024;
+	const uint64 mb = 1024 * 1024;
+	const uint64 gb = 1024 * mb;
+	uint t = 1;
+	std::string prefix;
+
+	if(x >= gb)
+	{
+		prefix = "GB";
+		t = gb;
+	}
+	else if(x >= mb)
+	{
+		prefix = "MB";
+		t = mb;
+	}
+	else if(x >= kb)
+	{
+		prefix = "KB";
+		t = kb;
+	}
+	else
+		prefix = "B";
+
+	assert(t == 1 || t / 10);
+	uint f = t == 1 ? 0 : ( x / (t / 10) ) % 10;
+
+	/*
+	uint64 a = x;
+	uint64 t = 0;
+
 	std::stringstream s;
 	if (x < 1000) s << x << " B";
 	else if (x < 1024*1024) s << x / 1024 << " KB";
 	else if (x < 1024*1024*1024) s << x / (1024*1024) << " MB";
 	else s << x / (1024*1024*1024) << " GB";
+	*/
+	std::stringstream s;
+	s << x / t;
+	if(f) s << "." << f;
+	s << " " << prefix;
 	return s.str();
 }
 
