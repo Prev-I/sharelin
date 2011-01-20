@@ -32,7 +32,7 @@
 <div style = "margin-left:15;">
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
-		<td><b><a href=/srshow=?id$id&sort=sres&sortby=name>Name</a></b></td>
+		<td><b><a href=/srshow?id=$id&sort=sres&sortby=name>Name</a></b></td>
 		<td width=10></td>
 		
 		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=size>Size</a></b></td>
