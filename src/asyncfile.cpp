@@ -32,8 +32,7 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 
 	int flags = 0;
 
-	if(Opened()) 
-		throw AlreadyOpened();
+	if(Opened()) throw AlreadyOpened();
 
 	switch (mode)
 	{
@@ -50,7 +49,7 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 		mode_ = mode;
 		name_ = fileName;
 	}
-	else throw Error(errno);
+	else throw Error("open() failed", errno);
 }
 
 void AsyncFile::Sync()
@@ -61,13 +60,13 @@ void AsyncFile::Sync()
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
-		throw Error(errno);
+		throw Error("pread() failed", errno);
 }
 
 void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
 {
 	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
-		throw Error(errno);
+		throw Error("pwrite() failed", errno);
 }
 
 void AsyncFile::Close()

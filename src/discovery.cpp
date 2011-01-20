@@ -393,7 +393,7 @@ void Discovery::AddCache(const std::string& address)
 {
 	WebCache gwc;
 	gwc.address = address;
-	gwc.timestamp = System::Now();
+	//gwc.timestamp = System::Now();
 	AddCache(gwc);
 }
 

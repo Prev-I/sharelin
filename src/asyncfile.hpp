@@ -28,14 +28,13 @@
 class AsyncFile
 {
 public:
-	class Error: public std::exception
+	class Error: public std::runtime_error
 	{
 	public:
-		Error(int n): e(n, boost::system::system_category) {}
-		int value() const { return e.value(); }
-		const char* what() const throw () { return e.message().c_str(); }
+		Error(const char* s, int n): std::runtime_error(s), n_(n) {}
+		int value() const { return n_; }
 	private:
-		boost::system::error_code e;
+		int n_;
 	};
 
 	class AlreadyOpened: public std::runtime_error
