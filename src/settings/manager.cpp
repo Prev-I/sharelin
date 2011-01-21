@@ -108,14 +108,15 @@ void Manager::Start()
 	catch (std::exception& eload)
 	{
 		System::LogBas() << "Couldn't load settings: " 
-			<< eload.what()  << " Using default values." << std::endl;
-		System::LogBas() << "Saving settings to " << ConfigFile() << std::endl;
+			<< eload.what()  << ". Using default values." << std::endl;
 		try { Save(); }
 		catch(std::exception& esave)
 		{
 			System::LogBas() << "Couldn't save settings: "
 				<< esave.what() << std::endl;
 		}
+		System::LogBas() << "Please edit settings manually and restart application" << std::endl;
+		throw;
 	}
 }
 
