@@ -79,14 +79,12 @@ void Query::FromString(const std::string& sq, const std::string& sParams, char s
 		if(*p && *p == '=')
 		{
 			++p;
-			strVal = ReadStringItem(p, sep);
-			/*
+//			strVal = ReadStringItem(p, sep);
 			if(*p)
 			{
 				if(*p != sep) strVal = ReadStringItem(p, sep);
 				else ++p;
 			}
-			*/
 		}
 
 		container_[boost::to_lower_copy(strParam)] = Url::Decode(strVal);

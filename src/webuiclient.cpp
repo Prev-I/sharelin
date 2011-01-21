@@ -312,6 +312,7 @@ void WebUIClient::ProcessQuery()
 	if(qSepPos != std::string::npos)
 		object_[qSepPos] = '&';
 
+//	std::cout << object_ << std::endl;
 	q.FromString(object_, '&');
 
 //	const std::string root = System::GetWebui()->StyleRoot();
