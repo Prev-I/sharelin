@@ -142,8 +142,16 @@ SortOption GetSortOption(Tags::Type key) const
 void Server::Style(const std::string& style)
 {
 	if(style == style_) return;
+	std::string found = FindStyle(style, StylePrefix());
+	if(found.empty())
+	{
+		System::LogBas() << "Style not found. Looking for default style" << std::endl;
+		found = FindStyle("default", StylePrefix());
+	}
+	if(found.empty()) throw std::runtime_error("Style not found. Help!");
+
 	style_ = style;
-	styleRoot_ = FindStyle(style, StylePrefix());
+	styleRoot_ = found;
 	pReactor_->Root(styleRoot_);
 }
 
