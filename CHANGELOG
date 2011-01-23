@@ -1,3 +1,10 @@
+0.2.2	
+	(app) Fixed bug with tiger tree validation. The last chunk of file was incorrectly verified. This led to
+		invalidating of chunk, thus it's redownloading.
+	(app) Fixed some compiling errors
+	(ui)  Increased numbers precision
+	(wui) Fixed bugs in templates
+
 0.2.1
 	(app) Fixed crash when user tries to stop already stopped download 
 	(tui) Restored Telnet User Interface

@@ -70,15 +70,34 @@ bool FileMap::Validatable(const FilePart& part)
 
 FileRange FileMap::GetForValidation()
 {
-	FileRange range;
 	if(versize_ == 0) return FileRange();
 	if(ranges_.empty()) return FileRange();
 	
 	for(RangesContainer::iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-		if(i->Status() == Integrity::FULL && i->Length() >= versize_)
+	{
+		if(i->Status() == Integrity::FULL)
 		{	
+			file_offset_t offset = i->First();
+			if(offset % versize_) offset += versize_ - offset % versize_;
+			assert(offset % versize_ == 0);
+			if(offset > i->Last()) continue;
+
+			RangesContainer::iterator next = i;
+			++next;
+
+			file_offset_t length = (next == ranges_.end() ? i->Last() - offset + 1 : versize_);
+
+			if(offset + length - 1 <= i->Last())
+				return FileRange(offset, length);
+		}
+	}
+
+	/*
+
+			FileRange range;
 			range.Offset(i->First() - i->First() % versize_);
 			range.Length(versize_);
+
 			if(range.Offset() < i->Offset()) 
 				range.Offset(range.Offset() + versize_);
 			if(range.Offset() + versize_ - 1 <= i->Last()) 
@@ -88,9 +107,12 @@ FileRange FileMap::GetForValidation()
 			//else
 				//std::cout << "nothing";
 		}
+		*/
+/*
 	FileRangeEx lastRange = *ranges_.rbegin();
 	if(lastRange.Status() == Integrity::FULL && lastRange.Length() < versize_)
-		return FileRange(lastRange);
+		return FileRange(lastRange); //BUG here. Range offset is not multiplier of versize_
+		*/
 
 	//std::cout << "nothing";
 	return FileRange();
