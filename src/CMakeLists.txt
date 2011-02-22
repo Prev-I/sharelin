@@ -64,7 +64,6 @@ set (SHARELIN_SRC
 		webuiclient
 		webuiserver
 		io
-		tcpsocket
     )
 
 set(COMMON_SRC
