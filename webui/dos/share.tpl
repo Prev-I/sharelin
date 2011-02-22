@@ -4,7 +4,7 @@
 
 #include header.tpl
 
-<h2 align = center>Local share ($total_files  files)</h2>
+<h2 align = center>Local share ($page_container_size  files)</h2>
 <div align = center>
 #foreach page_number
 	#if $page_number = $page_current
