@@ -25,8 +25,8 @@ namespace Ident
 	const char name[] = "Sharelin";
 	const char tag[] = "0.2.2";
 	const char version[] = "0.2.2";
-	const char fullname[] = "Sharelin-0.2.2-rc1";
-	const unsigned int birthday = 20110124;
+	const char fullname[] = "Sharelin-0.2.2-rc2";
+	const unsigned int birthday = 20110222;
 	const char vendor[] = "SHLN";
 	const uint32 vid = uint32('S') << 24 | uint32('H') << 16 | uint32('L') << 8 | uint32('N');
 }
