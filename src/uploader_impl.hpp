@@ -29,6 +29,7 @@
 #include <boost/enable_shared_from_this.hpp>
 
 class Gatekeeper;
+class UploadBuffer;
 
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
@@ -50,6 +51,7 @@ public:
 
 private:
 	enum MethodType { GET, HEAD };
+	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
 
 	class Unhandled: public std::runtime_error
 	{
@@ -72,16 +74,13 @@ private:
 	TcpSocketPtr pSock_;
 	Ip::Endpoint endpoint_;
 	std::time_t timestamp_;
-	FileRange range_;
-	SharedFile file_;
 	boost::shared_ptr< FileMap > pMap_;
 	file_offset_t totalSent_;
-	file_offset_t offset_;
 	bool bwlimit_;
 	bool keepAlive_;
 	ba::streambuf request_;
 	ba::streambuf response_;
-	std::vector< char > buffer_;
+	std::vector< char > outData_;
 	MethodType method_;
 	StatusType status_;
 	std::string urn_;
@@ -93,6 +92,7 @@ private:
 	std::time_t queued_;
 	std::string path_;
 	std::string client_;
+	UploadBuffer* pBuffer_;
 };
 
 #endif //UPLOADER_IMP_HPP

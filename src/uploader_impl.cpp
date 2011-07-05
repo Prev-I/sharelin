@@ -31,6 +31,8 @@
 #include "gatekeeper.hpp"
 #include "trafmanager.hpp"
 #include "security.hpp"
+#include "uploadfilebuffer.hpp"
+#include "type2stream.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -49,7 +51,6 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
 	endpoint_(pGatekeeper->Address()),
 	totalSent_(0),
-	offset_(0),
 	bwlimit_(false),
 	keepAlive_(false),
 	request_(16 * 1024),
@@ -57,7 +58,8 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	transferStarted_(0),
 	queuePos_(0),
 	queueSize_(0),
-	queued_(0)
+	queued_(0),
+	pBuffer_(0)
 {
 	timestamp_ = time(0);
 	std::ostreambuf_iterator<char> out(&request_);
@@ -66,6 +68,7 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 
 UploaderImp::~UploaderImp()
 {
+	if(pBuffer_) delete pBuffer_;
 	assert(status_ == CLOSED);
 }
 
@@ -80,7 +83,8 @@ uint UploaderImp::AvrRate() const
 	if(status_ == TRANSFER)
 	{
 		const std::time_t duration = System::Now() - transferStarted_;
-		return duration == 0 ? offset_ : offset_ / duration;
+		const file_offset_t sent = pBuffer_->Offset() - pBuffer_->GetRange().Offset();
+		return duration == 0 ? sent : sent / duration;
 	}
 
 	return 0;
@@ -122,6 +126,10 @@ void UploaderImp::TranslateRequest()
 	urn_ = line.substr(line.find('?') + 1);
 
 	fileInfo_ = System::GetShareMgr()->GetByUrn( urn_ ); 
+	if( fileInfo_.Partial() ) 
+		throw Unhandled(500, "Partial uploads not implemented");
+
+	FileRange range;
 
 	if(last != urn_)
 	{
@@ -150,21 +158,24 @@ void UploaderImp::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - 1);
-			if( result == 2 ) range_.SetBoundary( first, last );
+			if( result == 1 ) range.SetBoundary( first, fileInfo_.Size() - 1);
+			if( result == 2 ) range.SetBoundary( first, last );
 		}
 	}
 
-	if( range_.Empty() ) throw std::range_error( "Range is empty" );
-//	std::cout << range_.Last() << " " << fileInfo.Size() << std::endl;
-	if( range_.Last() >= fileInfo_.Size() ) 
+	if( range.Empty() ) throw std::range_error( "Range is empty" );
+	if( range.Last() >= fileInfo_.Size() ) 
 		throw Unhandled(416, "Range is too large" );
+	SharedFile f = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
+	assert(pBuffer_ == 0);
+	pBuffer_ = new UploadFileBuffer(f, range);
+	pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 }
 
 void UploaderImp::HandleRequest()
 {
-	range_.Reset();
-	offset_ = 0;
+	//range_.Reset();
+//	offset_ = 0;
 	keepAlive_ = true;
 
 	std::ostream r( &response_ );
@@ -177,9 +188,6 @@ void UploaderImp::HandleRequest()
 				throw Unhandled(503, "Polling too often");
 
 			TranslateRequest(); 
-			if( fileInfo_.Partial() ) 
-				throw Unhandled(500, "Partial uploads not implemented");
-			file_ = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
 			path_ = fileInfo_.Path();
 		}
 		catch(Unhandled& e)
@@ -219,15 +227,16 @@ void UploaderImp::HandleRequest()
 	}
 	else
 	{
-		bool partial = range_.Length() < fileInfo_.Size();
+		const FileRange range = pBuffer_->GetRange();
+		bool partial = range.Length() < fileInfo_.Size();
 		if( !partial ) r << "HTTP/1.1 200 OK";
 		else r << "HTTP/1.1 206 Partial content";
 		r << "\r\n";
 
 		ComposeCommonHeaders( r );
 
-		if( partial ) r << "Content-Range: bytes=" << range_.First() << "-" << range_.Last() << "/" << fileInfo_.Size() << "\r\n"; 
-		r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
+		if( partial ) r << "Content-Range: bytes=" << range << "/" << fileInfo_.Size() << "\r\n"; 
+		r << "Content-Length: " << (method_ == GET ? range.Length() : 0) << "\r\n"; 
 		r << "\r\n";
 
 		status_ = TRANSFER;
@@ -245,8 +254,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER)
 		{
-			System::LogAdv() << "Sending range " 
-				<< range_.First() << "-" << range_.Last() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+			System::LogAdv() << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
 		}
 		else 
@@ -271,24 +279,24 @@ void UploaderImp::Transfer()
 {
 	timestamp_ = System::Now();
 
-	const file_offset_t want = std::min(range_.Length() - offset_, file_offset_t(BULK_SIZE)); 
+	assert(pBuffer_);
+	const file_offset_t want = std::min(pBuffer_->BytesLeft(), BULK_SIZE); 
 	const uint reserved = System::GetTraffOut()->Use(endpoint_, want);
 
 	if(reserved)
 	{
 		bwlimit_ = false;
-		buffer_.resize(reserved);
-		try{ file_.Read( &buffer_[0], buffer_.size(), range_.Offset() + offset_ ); }
+		outData_.resize(reserved);
+		try{ pBuffer_->Read(outData_.begin(), reserved); }
 		catch(AsyncFile::Error& err)
 		{
 			System::LogBas() << "File reading error in uploader: " << err.what() << std::endl;
 			throw;
 		}
 
-		offset_ += buffer_.size();
-		totalSent_ += buffer_.size();
+		totalSent_ += outData_.size();
 
-		ba::async_write( *pSock_, ba::buffer( buffer_ ), boost::bind( &UploaderImp::OnTransfer, shared_from_this(), ba::placeholders::error ) );
+		ba::async_write( *pSock_, ba::buffer( outData_ ), boost::bind( &UploaderImp::OnTransfer, shared_from_this(), ba::placeholders::error ) );
 	}
 	else bwlimit_ = true;
 }
@@ -300,12 +308,13 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	if(!err && fileInfo_.Lock())
 	{
 		timestamp_ = System::Now();
-		assert(offset_ <= range_.Length());
-		if( offset_ == range_.Length() ) 
+		assert(pBuffer_);
+		if(pBuffer_->AtEnd())
 		{
 			status_ = IDLE;
-			System::LogAdv() << "Range " << range_.First() << "-" << range_.Last() 
-				<< " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			System::LogAdv() << "Range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			delete pBuffer_;
+			pBuffer_ = 0;
 
 			if(!keepAlive_)
 			{
@@ -318,7 +327,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		}
 		else
 		{
-			assert( offset_ < range_.Length() );
+			//assert( offset_ < range_.Length() );
 			try { Transfer(); }
 			catch( std::exception& )
 			{
@@ -357,8 +366,12 @@ void UploaderImp::OnTimer( std::time_t now )
 		{
 			System::LogBas() 
 				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
-				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". "
-				<< "Range: " << range_.First() << "-" << range_.Last() << ". " << std::endl;;
+				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". ";
+			if(status_ == TRANSFER)
+			{
+				assert(pBuffer_);
+				System::LogBas() << "Range: " << pBuffer_->GetRange() << ". " << std::endl;
+			}
 			Close();
 			DetachMe();
 			return;
@@ -386,7 +399,7 @@ void UploaderImp::Close()
 	if(status_ != CLOSED)
 	{
 		if(pSock_->is_open()) pSock_->close();
-		if(!file_.IsClosed()) file_.Close();
+		//if(!file_.IsClosed()) file_.Close();
 		status_ = CLOSED;
 	}
 }

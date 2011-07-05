@@ -41,6 +41,8 @@ set (SHARELIN_SRC
 		queryhashtable
 		asyncfile
 		sharedfile
+		uploadbuffer
+		uploadfilebuffer
 		filemanager
 		filemap
 		uitools
