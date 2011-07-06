@@ -19,14 +19,17 @@
 #ifndef UPLOADER_IMP_HPP
 #define UPLOADER_IMP_HPP
 
+#include <vector>
 #include "io.hpp"
 #include "types.hpp"
 #include "filerange.hpp"
 #include "filemap.hpp"
 #include "sharedfile.hpp"
-#include <vector>
 #include "uploader.hpp"
 #include <boost/enable_shared_from_this.hpp>
+#include "trafmeter.hpp"
+#include "g2queueinfo.hpp"
+#include <boost/scoped_ptr.hpp>
 
 class Gatekeeper;
 class UploadBuffer;
@@ -38,11 +41,11 @@ public:
 	~UploaderImp();
 	Ip::Endpoint Address() const { return endpoint_; }
 	void OnTimer( std::time_t );
-	void SetQueue(unsigned pos, unsigned size ) { queuePos_ = pos; queueSize_ = size; }
+	void Enqueue(const G2::QueueInfo& q) { qinfo_ = q; }
 	void Close();
 	std::string Nick() const { return nick_; }
 	Share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
-	file_offset_t Sent() const { return totalSent_; }
+	uint64 Sent() const { return trafmet_.Transferred(); }
 	std::string Path() const { return path_; }
 	uint AvrRate() const;
 	StatusType Status() const { return status_; }
@@ -70,12 +73,12 @@ private:
 	void ComposeCommonHeaders( std::ostream& );
 	void Transfer();
 	void OnTransfer( const bs::error_code& );
+	void StartSession(std::ostream&);
 
 	TcpSocketPtr pSock_;
 	Ip::Endpoint endpoint_;
 	std::time_t timestamp_;
 	boost::shared_ptr< FileMap > pMap_;
-	file_offset_t totalSent_;
 	bool bwlimit_;
 	bool keepAlive_;
 	ba::streambuf request_;
@@ -87,12 +90,12 @@ private:
 	Share::ManagedInfo fileInfo_;
 	std::string nick_;
 	std::time_t transferStarted_;
-	uint queuePos_;
-	uint queueSize_;
-	std::time_t queued_;
+	G2::QueueInfo qinfo_;
 	std::string path_;
 	std::string client_;
-	UploadBuffer* pBuffer_;
+	boost::scoped_ptr<UploadBuffer> pBuffer_;
+	TrafMeter<uint64> trafmet_;
+	FileRange range_;
 };
 
 #endif //UPLOADER_IMP_HPP

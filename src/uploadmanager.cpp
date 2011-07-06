@@ -23,6 +23,7 @@
 #include "gatekeeper.hpp"
 #include "uploader_impl.hpp"
 #include "history.hpp"
+#include "g2queueinfo.hpp"
 
 UploadManager::UploadManager()
 {
@@ -93,11 +94,20 @@ void UploadManager::UpdateQueue()
 	const uint max = System::GetSettings()->net.maxUploads;
 	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;
 
+	G2::QueueInfo q;
+	q.id = "general";
+	q.limit = System::GetSettings()->net.maxUploads;
+	q.pollMin = System::GetSettings()->net.pollMin;
+	q.pollMax = System::GetSettings()->net.pollMax;
+	q.length = queueSize;
+
 	for(unsigned i = 0; i < uploaders_.size(); ++i)
 	{
 		Uploader::Ptr p = uploaders_[i];
-		if(i < max) p->SetQueue(0, queueSize);
-		else p->SetQueue(i + 1 - max, queueSize);	
+		q.position = i < max ? 0 : i + 1 - max;
+		p->Enqueue( q );
+		//if(i < max) p->SetQueue(0, queueSize);
+		//else p->SetQueue(i + 1 - max, queueSize);	
 	}
 
 }

@@ -26,6 +26,8 @@
 #include "managedinfo.hpp"
 #include "types.hpp"
 
+namespace G2 { class QueueInfo; }
+
 class Uploader
 {
 public:
@@ -34,7 +36,7 @@ public:
 
 	virtual Ip::Endpoint Address() const = 0;
 	virtual void OnTimer(std::time_t) = 0;
-	virtual void SetQueue(unsigned, unsigned) = 0;
+	virtual void Enqueue(const G2::QueueInfo&) = 0;
 	virtual void Close() = 0;
 	virtual std::string Nick() const = 0; 
 	virtual Share::ManagedInfo GetFileInfo() const = 0;

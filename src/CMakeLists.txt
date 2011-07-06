@@ -24,6 +24,7 @@ set (SHARELIN_SRC
 		searchmanager
 		searcher	
 		media
+		g2queueinfo
 		searchdefs
 		sourcehost
 		asynctaskserver

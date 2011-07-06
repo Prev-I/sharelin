@@ -162,7 +162,7 @@ void Gatekeeper::Handle()
 		System::GetUploadMgr()->Accept(this);
 	}
 	else
-		throw std::runtime_error("Unhandled");
+		throw std::runtime_error("Unhandled: " + s);
 
 }
 
