@@ -898,7 +898,7 @@ void DefaultReactor::QShare()
 			v.begin(), 
 			v.end(), 
 			Ui::ShareWriter(CurrentTemplate()), 
-			Ui::Comparers::SharedFiles(Ui::Tags::sfl)
+			Ui::Comparers::SharedFiles(GetSortOption(Ui::Tags::sfl))
 			);
 
 	/*
