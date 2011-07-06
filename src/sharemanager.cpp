@@ -229,12 +229,12 @@ void Manager::HashSomething()
 
 	if(!found)
 	{
+		nextTask_ = NOTASK;
 		qht_.Reset();
 		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 			UpdateQHT(i->pInfo);
 	}
 
-	nextTask_ = NOTASK;
 }
 
 void Manager::Rename(const std::string& from, const std::string& to)
