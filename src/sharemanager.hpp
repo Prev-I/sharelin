@@ -43,12 +43,10 @@ class Cache;
 class Manager
 {
 public:
+	enum Task {NOTASK, SYNC, HASH, RESCAN};
 	Manager();
 	~Manager();
 	void Start();
-	//SFInfoPtr GetInfo(ID id);
-//	void Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
-//	void Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber);
 	ManagedInfo Add(const FileInfo& info);
 	ManagedInfo Add(const std::string& path);
 	void Update(FileInfoPtr);
@@ -57,6 +55,7 @@ public:
 	void Remove(const std::string& path);
 	void Shutdown();
 	void OnTimer(std::time_t now);
+	void RequestSync() { nextTask_ = SYNC; }
 	std::time_t QhtTime() const { return qhtTime_; }
 	const QueryHashTable& Qht() const { return qht_; }
 
@@ -122,6 +121,7 @@ private:
 	QueryHashTable activeQht_;
 	std::time_t qhtTime_;
 	Time::Period periodSave_;
+	Task nextTask_;
 };
 
 } //namespace Share

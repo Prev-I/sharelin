@@ -184,6 +184,12 @@ void DefaultReactor::ProcessQuery()
 			QUnlink();
 			break;
 		}
+		case Tags::sync:
+		{
+			SelectTemplate("status");
+			QSyncShare();
+			break;
+		}
 		case Tags::kill:
 		{
 			System::Shutdown();
@@ -203,6 +209,12 @@ void DefaultReactor::QUiset()
 {
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		SetOption(i->first, i->second);
+}
+
+void DefaultReactor::QSyncShare()
+{
+	System::GetShareMgr()->RequestSync();
+	Put("status", "Share synchronization has been requested");
 }
 
 void DefaultReactor::QUnlink()

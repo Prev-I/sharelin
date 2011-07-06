@@ -44,7 +44,8 @@ namespace Share {
 Manager::Manager():
 	periodSync_(Time::Minutes(3 * 60)),
 	qhtTime_(0),
-	periodSave_(Time::Minutes(10))
+	periodSave_(Time::Minutes(10)),
+	nextTask_(SYNC)
 {
 }
 
@@ -136,6 +137,8 @@ void Manager::Sync()
 		if(p->partial == 0) t.Validate(p->path);
 
 	work_.Run(t);
+
+	nextTask_ = HASH;
 }
 
 void Manager::OnPathsSynced(const Sync::Result& result)
@@ -185,8 +188,6 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 	System::LogBas() << "Total: " << cache_.Size() << std::endl;
 
 	Save();
-
-	HashSomething();
 }
 
 void Manager::HashSomething()
@@ -232,6 +233,8 @@ void Manager::HashSomething()
 		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 			UpdateQHT(i->pInfo);
 	}
+
+	nextTask_ = NOTASK;
 }
 
 void Manager::Rename(const std::string& from, const std::string& to)
@@ -265,7 +268,6 @@ void Manager::OnHashed(const async_hash::Result& result)
 	{
 		std::cout << "NOT FOUND: " << result.path << std::endl;
 	}
-	HashSomething();
 }
 
 void Manager::UpdateQHT(FileInfoPtr p)
@@ -286,11 +288,23 @@ void Manager::UpdateQHT(FileInfoPtr p)
 
 void Manager::OnTimer(std::time_t now)
 {
+	if(periodSync_.Set()) nextTask_ = SYNC;
 	if(!work_.Busy() && periodSync_.Set())
 		Sync();
 
 	if( periodSave_.Set() )
 		Save();
+
+	if(work_.Busy()) return;
+
+	switch(nextTask_)
+	{
+		case NOTASK: break;
+		case SYNC: Sync(); break;
+		case HASH: HashSomething(); break;
+		case RESCAN: break;
+	}
+
 	/*
 	if(periodWatchPointers_.Set())
 	{

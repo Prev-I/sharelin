@@ -6,6 +6,8 @@
 
 <h2 align = center>Local share ($page_container_size  files)</h2>
 <div align = center>
+<a href = "/sync" target = "status">sync</a>
+<br><br>
 #foreach page_number
 	#if $page_number = $page_current
 		<b>$page_number</b>&nbsp;

@@ -60,6 +60,7 @@ protected:
 	virtual void QDownloadsHistory();
 	virtual void QUploadsHistory();
 	virtual void QUiset();
+	virtual void QSyncShare();
 	void DumpDownloaders(Ui::Template&, ID);
 
 	template <typename T, typename Writer>
