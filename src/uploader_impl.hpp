@@ -20,16 +20,18 @@
 #define UPLOADER_IMP_HPP
 
 #include <vector>
+#include <boost/scoped_ptr.hpp>
+#include <boost/enable_shared_from_this.hpp>
+
 #include "io.hpp"
 #include "types.hpp"
 #include "filerange.hpp"
 #include "filemap.hpp"
 #include "sharedfile.hpp"
 #include "uploader.hpp"
-#include <boost/enable_shared_from_this.hpp>
 #include "trafmeter.hpp"
 #include "g2queueinfo.hpp"
-#include <boost/scoped_ptr.hpp>
+#include "g2httprequest.hpp"
 
 class Gatekeeper;
 class UploadBuffer;
@@ -39,21 +41,22 @@ class UploaderImp: public Uploader, public boost::enable_shared_from_this<Upload
 public:
 	UploaderImp(const Gatekeeper*);
 	~UploaderImp();
-	Ip::Endpoint Address() const { return endpoint_; }
+
 	void OnTimer( std::time_t );
 	void Enqueue(const G2::QueueInfo& q) { qinfo_ = q; }
 	void Close();
-	std::string Nick() const { return nick_; }
-	Share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
-	uint64 Sent() const { return trafmet_.Transferred(); }
-	std::string Path() const { return path_; }
-	uint AvrRate() const;
-	StatusType Status() const { return status_; }
 	void Start();
-	std::string ClientName() const { return client_; }
+
+	std::string Nick() const 	{ return request_.nick; }
+	std::string Client() const 	{ return request_.client; }
+	Ip::Endpoint Address() const 	{ return endpoint_; }
+	StatusType Status() const 	{ return status_; }
+	uint AvrRate() const 		{ return trafmet_.Rate(); }
+	uint64 Sent() const 		{ return trafmet_.Transferred(); }
+	std::string Path() const 	{ return path_; }
+	Share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
 
 private:
-	enum MethodType { GET, HEAD };
 	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
 
 	class Unhandled: public std::runtime_error
@@ -80,22 +83,17 @@ private:
 	std::time_t timestamp_;
 	boost::shared_ptr< FileMap > pMap_;
 	bool bwlimit_;
-	bool keepAlive_;
-	ba::streambuf request_;
-	ba::streambuf response_;
+	ba::streambuf requestBuf_;
+	ba::streambuf responseBuf_;
 	std::vector< char > outData_;
-	MethodType method_;
 	StatusType status_;
-	std::string urn_;
 	Share::ManagedInfo fileInfo_;
-	std::string nick_;
 	std::time_t transferStarted_;
 	G2::QueueInfo qinfo_;
 	std::string path_;
-	std::string client_;
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
 	TrafMeter<uint64> trafmet_;
-	FileRange range_;
+	G2::HttpRequest request_;
 };
 
 #endif //UPLOADER_IMP_HPP

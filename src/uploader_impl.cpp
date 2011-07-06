@@ -51,13 +51,12 @@ UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
 	pSock_(pGatekeeper->GetSocketPtr()),
 	endpoint_(pGatekeeper->Address()),
 	bwlimit_(false),
-	keepAlive_(false),
-	request_(16 * 1024),
+	requestBuf_(16 * 1024),
 	status_(IDLE),
 	transferStarted_(0)
 {
 	timestamp_ = time(0);
-	std::ostreambuf_iterator<char> out(&request_);
+	std::ostreambuf_iterator<char> out(&requestBuf_);
 	pGatekeeper->CopyRequest(out);
 }
 
@@ -95,47 +94,47 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 
 void UploaderImp::TranslateRequest()
 {
-	std::istream s( &request_ );
+	std::istream s( &requestBuf_ );
 
 	std::string line;
 
 	s >> line; //method
 
-	if( line == "GET" ) method_ = GET;
-	else if( line == "HEAD" ) method_ = HEAD;
+	if( line == "GET" ) request_.method = G2::HttpRequest::GET;
+	else if( line == "HEAD" ) request_.method = G2::HttpRequest::HEAD;
 	else throw Unhandled(400, "Unknown method" );
 
 	s >> line; //object
 	if( !starts_with( line, "/uri-res/N2R?" ) ) 
 		throw Unhandled(400, "Requested uri type is not supported");
 
-	std::string last = urn_;
-	urn_ = line.substr(line.find('?') + 1);
+	std::string last = request_.urn;
+	request_.urn = line.substr(line.find('?') + 1);
 
-	fileInfo_ = System::GetShareMgr()->GetByUrn( urn_ ); 
+	fileInfo_ = System::GetShareMgr()->GetByUrn( request_.urn ); 
 	if( fileInfo_.Partial() ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
-	if(last != urn_)
+	if(last != request_.urn)
 	{
 		System::LogBas() << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
 		fileInfo_.IncreaseRequests();
 	}
 
-	range_.Reset();
+	request_.range.Reset();
 
 	while( std::getline( s, line ) && line != "\r" )
 	{
 		std::string value = boost::trim_copy( line.substr( line.find( ':' ) + 1 ) );
 	
 		if( istarts_with( line, "Connection:" ) ) 
-			keepAlive_ = iequals( value, "keep-alive" );
+			request_.keepAlive = iequals( value, "keep-alive" );
 		else if( istarts_with( line, "X-Nick:" ) ) 
-			nick_ = value;
-		else if(istarts_with(line, "User-Agent:") && client_ != value)
+			request_.nick = value;
+		else if(istarts_with(line, "User-Agent:") && request_.client != value)
 		{
-			client_ = value;
-			if(System::GetSecurity()->AgentRestricted(client_))
+			request_.client = value;
+			if(System::GetSecurity()->AgentRestricted(request_.client))
 				throw Unhandled(403, "Client software is restricted");
 		}
 		else if( istarts_with( line, "Range:" ) )
@@ -145,13 +144,13 @@ void UploaderImp::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) range_.SetBoundary( first, fileInfo_.Size() - 1);
-			if( result == 2 ) range_.SetBoundary( first, last );
+			if( result == 1 ) request_.range.SetBoundary( first, fileInfo_.Size() - 1);
+			if( result == 2 ) request_.range.SetBoundary( first, last );
 		}
 	}
 
-	if( range_.Empty() ) throw std::range_error( "Range is empty" );
-	if( range_.Last() >= fileInfo_.Size() ) 
+	if( request_.range.Empty() ) throw std::range_error( "Range is empty" );
+	if( request_.range.Last() >= fileInfo_.Size() ) 
 		throw Unhandled(416, "Range is too large" );
 }
 
@@ -172,22 +171,22 @@ void UploaderImp::StartSession(std::ostream& r)
 	else
 	{
 		status_ = TRANSFER;
-		if(method_ == GET)
+		if(request_.method == G2::HttpRequest::GET)
 		{
 			SharedFile f = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
-			pBuffer_.reset(new UploadFileBuffer(f, range_));
+			pBuffer_.reset(new UploadFileBuffer(f, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 		}
 
-		bool partial = range_.Length() < fileInfo_.Size();
+		bool partial = request_.range.Length() < fileInfo_.Size();
 		if( !partial ) r << "HTTP/1.1 200 OK";
 		else r << "HTTP/1.1 206 Partial content";
 		r << "\r\n";
 
 		ComposeCommonHeaders( r );
 
-		if( partial ) r << "Content-Range: bytes=" << range_ << "/" << fileInfo_.Size() << "\r\n"; 
-		r << "Content-Length: " << (method_ == GET ? range_.Length() : 0) << "\r\n"; 
+		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_.Size() << "\r\n"; 
+		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.Length() : 0) << "\r\n"; 
 
 		transferStarted_ = System::Now();
 	}
@@ -197,9 +196,9 @@ void UploaderImp::HandleRequest()
 {
 	//range_.Reset();
 //	offset_ = 0;
-	keepAlive_ = true;
+	request_.keepAlive = true;
 
-	std::ostream r( &response_ );
+	std::ostream r( &responseBuf_ );
 
 	try
 	{
@@ -230,7 +229,7 @@ void UploaderImp::HandleRequest()
 
 	r << "\r\n";
 
-	ba::async_write( *pSock_, response_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
+	ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 
 }
 
@@ -240,7 +239,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 	if(!err && status_ != CLOSING && fileInfo_.Lock())
 	{
-		if(status_ == TRANSFER && method_ == GET)
+		if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 		{
 			System::LogAdv() << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
@@ -250,13 +249,13 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 		{
 			if(status_ == TRANSFER)
 			{
-				assert(method_ == HEAD);
+				assert(request_.method == G2::HttpRequest::HEAD);
 				status_ = IDLE;
 				System::LogAdv() << "Uploader " << endpoint_ << " received HEAD reply containing range " 
-					<< pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+					<< request_.range << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
-			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
+			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 	}
 	else if(err != ba::error::operation_aborted)
@@ -309,17 +308,17 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		if(pBuffer_->AtEnd())
 		{
 			status_ = IDLE;
-			System::LogAdv() << "Range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			System::LogAdv() << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
 			pBuffer_.reset();
 
-			if(!keepAlive_)
+			if(!request_.keepAlive)
 			{
 				System::LogBas() << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
 				DetachMe();
 				return;
 			}
 
-			ba::async_read_until( *pSock_, request_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
+			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 		else
 		{
@@ -344,8 +343,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 {
 	r << "Host: " << endpoint_ << "\r\n";
-	if( keepAlive_ )
-		r << "Connection: Keep-Alive" << "\r\n";
+	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << Ident::fullname << "\r\n";
 	r << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
@@ -365,10 +363,10 @@ void UploaderImp::OnTimer( std::time_t now )
 			System::LogBas() 
 				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
 				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". ";
-			if(status_ == TRANSFER && method_ == GET)
+			if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 			{
 				assert(pBuffer_);
-				System::LogBas() << "Range: " << pBuffer_->GetRange() << ". " << std::endl;
+				System::LogBas() << "Range: " << request_.range << ". " << std::endl;
 			}
 			Close();
 			DetachMe();

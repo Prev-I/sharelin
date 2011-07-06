@@ -49,12 +49,13 @@ void UploadManager::Detach( Uploader::Ptr p )
 		if( uploaders_[i] == p )
 		{
 			System::LogDev() << "Detaching uploader " << p->Address() << std::endl;
+
 			History::Upload u;
 			u.path = p->Path();
 			u.sent = p->Sent();
 			u.addr = p->Address();
 			u.nick = p->Nick();
-			u.client = p->ClientName();
+			u.client = p->Client();
 			if(!u.path.empty() && u.sent)
 				System::GetHistory()->Add(u);
 			uploaders_.erase( uploaders_.begin() + i );

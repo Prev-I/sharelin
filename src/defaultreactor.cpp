@@ -775,7 +775,7 @@ void DefaultReactor::QUploads()
 			Put("a_address", p->Address().address.ToString());
 			Put("a_nick", Url::Decode(p->Nick()));
 			Put("a_type", Ui::FileType(inf.Name()));
-			Put("a_client", Ui::AdaptString(p->ClientName()));
+			Put("a_client", Ui::AdaptString(p->Client()));
 		}
 		else
 		{
@@ -783,7 +783,7 @@ void DefaultReactor::QUploads()
 			Put("q_address", p->Address().address.ToString());
 			Put("q_nick", Url::Decode(p->Nick()));
 			Put("q_type", Ui::FileType(inf.Name()));
-			Put("q_client", Ui::AdaptString(p->ClientName()));
+			Put("q_client", Ui::AdaptString(p->Client()));
 		}
 	}
 }
