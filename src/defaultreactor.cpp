@@ -657,13 +657,13 @@ void DefaultReactor::QUploadsHistory()
 	file_offset_t sz = 0;
 	foreach(const History::Upload& u, System::GetHistory()->GetUploads())
 	{
-		sz += u.sent;
+		sz += u.transferred;
 
-		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.path)));
-		Put("uplhist_size", Ui::HumanReadable(u.sent));
-		Put("uplhist_address", u.addr.address.ToString());
+		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.object)));
+		Put("uplhist_size", Ui::HumanReadable(u.transferred));
+		Put("uplhist_address", u.endpoint.address.ToString());
 		Put("uplhist_nick", Url::Decode(u.nick));
-		Put("uplhist_type", Ui::FileType(u.path));
+		Put("uplhist_type", Ui::FileType(u.object));
 		Put("uplhist_client", Ui::AdaptString(u.client));
 	}
 

@@ -71,6 +71,7 @@ private:
 	void DetachMe();
 	void OnRequest( const bs::error_code& );
 	void HandleRequest();
+	void ProcessRequest();
 	void TranslateRequest();
 	void OnResponseSent( const bs::error_code& );
 	void ComposeCommonHeaders( std::ostream& );

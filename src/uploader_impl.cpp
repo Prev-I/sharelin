@@ -33,6 +33,7 @@
 #include "security.hpp"
 #include "uploadfilebuffer.hpp"
 #include "type2stream.hpp"
+#include "history.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -71,11 +72,6 @@ void UploaderImp::Start()
 	HandleRequest();
 }
 
-uint UploaderImp::AvrRate() const
-{
-	return status_ == TRANSFER ? trafmet_.Rate() : 0;
-}
-
 void UploaderImp::OnRequest( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
@@ -94,6 +90,8 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 
 void UploaderImp::TranslateRequest()
 {
+	request_.range.Reset();
+
 	std::istream s( &requestBuf_ );
 
 	std::string line;
@@ -108,20 +106,7 @@ void UploaderImp::TranslateRequest()
 	if( !starts_with( line, "/uri-res/N2R?" ) ) 
 		throw Unhandled(400, "Requested uri type is not supported");
 
-	std::string last = request_.urn;
 	request_.urn = line.substr(line.find('?') + 1);
-
-	fileInfo_ = System::GetShareMgr()->GetByUrn( request_.urn ); 
-	if( fileInfo_.Partial() ) 
-		throw Unhandled(500, "Partial uploads not implemented");
-
-	if(last != request_.urn)
-	{
-		System::LogBas() << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
-		fileInfo_.IncreaseRequests();
-	}
-
-	request_.range.Reset();
 
 	while( std::getline( s, line ) && line != "\r" )
 	{
@@ -150,8 +135,6 @@ void UploaderImp::TranslateRequest()
 	}
 
 	if( request_.range.Empty() ) throw std::range_error( "Range is empty" );
-	if( request_.range.Last() >= fileInfo_.Size() ) 
-		throw Unhandled(416, "Range is too large" );
 }
 
 void UploaderImp::StartSession(std::ostream& r)
@@ -192,6 +175,33 @@ void UploaderImp::StartSession(std::ostream& r)
 	}
 }
 
+void UploaderImp::ProcessRequest()
+{
+	const G2::HttpRequest lastRequest = request_;
+	const std::string lastFile = fileInfo_.Lock() ? fileInfo_.Path() : std::string();
+
+	TranslateRequest(); 
+
+	fileInfo_ = System::GetShareMgr()->GetByUrn( request_.urn ); 
+	if( fileInfo_.Partial() ) 
+		throw Unhandled(500, "Partial uploads not implemented");
+
+	if(lastRequest.urn != request_.urn)
+	{
+		System::LogBas() << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
+
+		trafmet_.Reset();
+
+		if(!lastFile.empty() && trafmet_.Transferred())
+			System::GetHistory()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
+
+		fileInfo_.IncreaseRequests();
+	}
+
+	if( request_.range.Last() >= fileInfo_.Size() ) 
+		throw Unhandled(416, "Range is too large" );
+}
+
 void UploaderImp::HandleRequest()
 {
 	//range_.Reset();
@@ -207,7 +217,8 @@ void UploaderImp::HandleRequest()
 			if(status_ == QUEUED && System::Now() - timestamp_ < std::time_t(qinfo_.pollMin))
 				throw Unhandled(503, "Polling too often");
 
-			TranslateRequest(); 
+
+			ProcessRequest();
 			StartSession( r );
 		}
 		catch(Unhandled& e)
