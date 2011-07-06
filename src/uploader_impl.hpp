@@ -53,7 +53,6 @@ public:
 	StatusType Status() const 	{ return status_; }
 	uint AvrRate() const 		{ return trafmet_.Rate(); }
 	uint64 Sent() const 		{ return trafmet_.Transferred(); }
-	std::string Path() const 	{ return path_; }
 	Share::ManagedInfo GetFileInfo() const { return  fileInfo_; }
 
 private:
@@ -91,7 +90,6 @@ private:
 	Share::ManagedInfo fileInfo_;
 	std::time_t transferStarted_;
 	G2::QueueInfo qinfo_;
-	std::string path_;
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
 	TrafMeter<uint64> trafmet_;
 	G2::HttpRequest request_;

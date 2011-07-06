@@ -42,7 +42,6 @@ public:
 	virtual file_offset_t Sent() const = 0;
 	virtual uint AvrRate() const = 0;
 	virtual StatusType Status() const = 0;
-	virtual std::string Path() const = 0;
 	virtual void Start() = 0;
 	virtual std::string Nick() const = 0;
 	virtual std::string Client() const = 0;

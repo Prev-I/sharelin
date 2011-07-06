@@ -139,7 +139,6 @@ void UploaderImp::TranslateRequest()
 
 void UploaderImp::StartSession(std::ostream& r)
 {
-	path_ = fileInfo_.Path();
 	assert(!pBuffer_);
 
 	if( qinfo_.Enqueued() )
@@ -403,6 +402,9 @@ void UploaderImp::DetachMe()
 
 void UploaderImp::Close()
 {
+	if(fileInfo_.Lock() && trafmet_.Transferred())
+		System::GetHistory()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
+
 	if(status_ != CLOSED)
 	{
 		if(pSock_->is_open()) pSock_->close();
