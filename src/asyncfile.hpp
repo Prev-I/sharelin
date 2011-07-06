@@ -56,12 +56,10 @@ public:
 	void Write(const char* buffer, int64 length, int64 offset);
 	bool Opened() const;
 	fio::Mode GetMode() const { return mode_; }
-	std::string PathName() const { return name_; }
 	void Sync();
 
 private:
 	int fd_;
-	std::string name_;
 	fio::Mode mode_;
 };
 

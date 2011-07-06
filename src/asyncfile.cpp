@@ -45,10 +45,8 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 	fd_ = open(fileName.c_str(), flags);
 
 	if(fd_ != -1)
-	{
 		mode_ = mode;
-		name_ = fileName;
-	}
+
 	else throw Error("open() failed", errno);
 }
 

@@ -67,11 +67,12 @@ SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
 
 void FileManager::Close(AsyncFilePtr& pFile)
 {
-	if(!pFile) return;
-
-	Pointers::iterator i = pointers_.find(pFile->PathName());
 	pFile.reset();
-	if(i != pointers_.end() && i->second.unique())
-		pointers_.erase(i);
+	for(Pointers::iterator i = pointers_.begin(); i != pointers_.end(); ++i)
+		if(i->second.unique())
+		{
+			pointers_.erase(i);
+			break;
+		}
 }
 
