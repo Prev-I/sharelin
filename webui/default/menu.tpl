@@ -1,4 +1,4 @@
-<table cellspacing = 0 align = left cellpadding = 0 border = 0>
+<table cellspacing = 0 align = center cellpadding = 0 border = 0>
 <tr>
 	<td align = center valign = bottom>
 		<a href = "/home">
