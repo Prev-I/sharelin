@@ -288,7 +288,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			case G2::URN:
 			{
 				searchUrn = true;
-				G2::ExtractUrn(r, criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
+				G2::ExtractUrn(r.Child(), criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
 				break;
 			}
 		}
@@ -306,7 +306,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
-			System::LogAdv() << "Successful hit: " << inf.Name() << std::endl;
+			System::LogBas() << "Successful hit: " << inf.Name() << std::endl;
 		}
 		catch (Share::NotFound&) {}
 	}
