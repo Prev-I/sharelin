@@ -80,6 +80,7 @@ public:
 
 
 	std::time_t now;
+	std::time_t started;
 	GUID guid;
 	std::string home;
 	std::string logFile;
@@ -118,6 +119,7 @@ namespace System
 	void Shutdown();
 	void UpdateSettings();
 	std::time_t Now();
+	std::time_t Started();
 	std::time_t Since(std::time_t);
 	GUID Guid();
 	Ip::Endpoint SelfEndpoint();

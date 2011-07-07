@@ -149,6 +149,7 @@ void SystemImpl::LoadHubs()
 
 void SystemImpl::Init()
 {
+	started = std::time(0);
 	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
 	logFile = home + "/sharelin.log";
@@ -284,6 +285,7 @@ namespace System
 
 	GUID Guid() { return pSystem->guid; }
 	std::time_t Now() { return pSystem->now; }
+	std::time_t Started() { return pSystem->started; }
 	std::time_t Since(std::time_t t)
 	{
 		const std::time_t now = Now();
