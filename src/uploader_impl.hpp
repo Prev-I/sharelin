@@ -80,18 +80,21 @@ private:
 
 	TcpSocketPtr pSock_;
 	Ip::Endpoint endpoint_;
-	std::time_t timestamp_;
-	boost::shared_ptr< FileMap > pMap_;
-	bool bwlimit_;
+	TrafMeter<uint64> trafmet_;
+
 	ba::streambuf requestBuf_;
 	ba::streambuf responseBuf_;
 	std::vector< char > outData_;
-	StatusType status_;
-	Share::ManagedInfo fileInfo_;
-	std::time_t transferStarted_;
-	G2::QueueInfo qinfo_;
+
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
-	TrafMeter<uint64> trafmet_;
+	boost::shared_ptr< FileMap > pMap_;
+	Share::ManagedInfo fileInfo_;
+
+	std::time_t timestamp_;
+	std::time_t transferStarted_;
+	bool bwlimit_;
+	StatusType status_;
+	G2::QueueInfo qinfo_;
 	G2::HttpRequest request_;
 };
 
