@@ -174,12 +174,12 @@ void SystemImpl::Init()
 	LoadHubs();
 	pShareManager->Start();
 	pNet->Start();
-	pDownloadManager->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
 	pUpdates->Start();
 	StartWebui();
 	StartTelnet();
+	pDownloadManager->Start();
 }
 
 int SystemImpl::Run()
