@@ -38,13 +38,15 @@ class G2Handshake;
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
 public:
+
 	G2Node(G2Handshake*);
 	~G2Node();
-	G2::NodeInfo Info();
 	void Close();
 	void Send(const G2::Packet& pk);
 	void OnTimer();
 	void Start();
+	G2::NodeStats Stats() const { return stats_; }
+	G2::NodeInfo Info() const { return myInfo_; }
 
 private:
 	void UpdateLNI();
@@ -76,6 +78,7 @@ private:
 	Time::Period periodQHT_;
 	std::time_t qhtTime_;
 	bool closed_;
+	G2::NodeStats stats_;
 };
 
 #endif //G2NODE_HPP

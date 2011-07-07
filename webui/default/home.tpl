@@ -35,26 +35,51 @@
 		<tr><td>Firewalled</td> <td>&nbsp;&nbsp;</td> <td><b>$firewalled</b></td></tr>
 	</table>
 	<br>
-	<b>Neighbors</b>
-	<div style = "margin-left:15;">
+
+<h3 align = center>Neighboring hubs</h3>
 	<table cellspacing = 0 cellpadding = 3 border = 0>
 
-#foreach num address connection_status
+#foreach h_num h_address h_good_packets h_bad_packets h_sent_packets h_connected_time
 
 #include fancydark.tpl
 	<tr bgcolor=$color>
-	<td>$num</td>
+	<td>$h_num</td>
 	<td width=10></td>
 
-	<td>$address</td>
+	<td>$h_address</td> 
 	<td width=10></td>
 
-	<td>$connection_status</td>
+	<td title = "Sent packets">$h_sent_packets</td>
+      	<td title = "Received packets"><span style="color: blue;">$h_good_packets</span></td>
+       	<td title = "Received bad packets"><span style="color: red;">$h_bad_packets</span></td>
+	<td width=10></td>
+	<td title = "Time connected">$h_connected_time</td>
+
 	</tr>
 #next	
 	</table>
-</div>
 
+#if $hs_num
+<h3 align = center>Connecting to hosts</h3>
+	<table cellspacing = 0 cellpadding = 3 border = 0>
+
+#foreach hs_num hs_address hs_connection_status
+
+#include fancydark.tpl
+	<tr bgcolor=$color>
+	<td>$hs_num</td>
+	<td width=10></td>
+
+	<td>$hs_address</td> 
+	<td width=10></td>
+
+	<td width=10></td>
+	<td>$hs_connection_status</td>
+
+	</tr>
+#next	
+	</table>
+#endif 
 <br><br><div align = right> <a href = /kill>kill core</a></div>
 	
 </td></tr></table>

@@ -27,7 +27,7 @@ void Reader::SkipTrivialRoot()
 {
 	//if offset_ == 0 we asume that this packet has no children and advancing to payload
 	if(offset_ == 0) Next();
-	//assert(!AtPacket()); //For debugging
+	assert(!AtPacket()); //For debugging
 	if(AtPacket()) throw std::runtime_error("Unexpected child packet");
 }
 

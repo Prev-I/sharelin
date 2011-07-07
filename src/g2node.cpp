@@ -75,6 +75,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 
 	if(!err)
 	{
+		stats_.sentPackets++;
 		packetBuf_.clear();
 		dispatchQueue_.pop();
 		if(!dispatchQueue_.empty()) SendPackets();
@@ -101,6 +102,7 @@ void G2Node::Ping()
 void G2Node::Start()
 {
 	timestamp_ = System::Now();
+	stats_.startTime = System::Now();
 	UpdateQHT();
 	ReadPacket();
 }
@@ -209,11 +211,14 @@ void G2Node::HandlePacket()
 
 		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
 
+		stats_.goodPackets++;
+
 		timestamp_ = System::Now();
 	}
 	catch(std::exception& e)
 	{
-		System::LogAdv() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		stats_.badPackets++;
 	}
 
 	ReadPacket();
@@ -339,11 +344,6 @@ void G2Node::OnTimer()
 	if(periodQHT_.Set()) UpdateQHT();
 
 	if(periodPing_.Set()) Ping();
-}
-
-G2::NodeInfo G2Node::Info()
-{
-	return myInfo_;
 }
 
 void G2Node::Close()

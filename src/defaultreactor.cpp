@@ -961,21 +961,25 @@ void DefaultReactor::QNeighbors()
 	System::GetNetwork()->CopyHubs(std::back_inserter(hubs));
 	foreach(NodePtr p, hubs)
 	{
-		Put("num", ++counter);
-		Put("address", p->Info().endpoint.ToString());
-		Put("connection_status", "connected");
+		Put("h_num", ++counter);
+		Put("h_address", p->Info().endpoint.ToString());
+		Put("h_good_packets", p->Stats().goodPackets);
+		Put("h_bad_packets", p->Stats().badPackets);
+		Put("h_sent_packets", p->Stats().sentPackets);
+		Put("h_connected_time", Ui::TimeRange(System::Now() - p->Stats().startTime));
 	}
 
 	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
 	typedef std::vector < HandshakePtr > Handshakes;
 	Handshakes handshakes;
 	System::GetNetwork()->CopyHandshakes(std::back_inserter(handshakes));
+	counter = 0;
 	foreach(HandshakePtr p, handshakes)
 	{
-		Put("num", ++counter);
-		Put("address", p->GetEndpoint().ToString());
-		if(p->Connecting()) Put("connection_status", "connecting");
-		else Put("connection_status", "handshaking");
+		Put("hs_num", ++counter);
+		Put("hs_address", p->GetEndpoint().ToString());
+		if(p->Connecting()) Put("hs_connection_status", "connecting");
+		else Put("hs_connection_status", "handshaking");
 	}
 }
 

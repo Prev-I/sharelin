@@ -19,18 +19,22 @@
 #ifndef UICONTROLTOOLS_HPP
 #define UICONTROLTOOLS_HPP
 
+#include <ctime>
+
+#include <boost/bind.hpp>
+
 #include "searcher.hpp"
 #include "ui/template.hpp"
 #include "managedinfo.hpp"
 #include "netfwd.hpp"
 #include "ui/sortoption.hpp"
-#include <boost/bind.hpp>
 
 namespace Ui {
 
 typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 
 std::string HumanReadable(uint64 x);
+std::string TimeRange(std::time_t);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);

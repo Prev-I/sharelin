@@ -61,6 +61,22 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	return root;
 }
 
+std::string TimeRange(std::time_t r)
+{
+	const int s = r % 60;
+	const int m = (r / 60) % 60;
+	const int h = (r / (60 * 60)) % 24;
+	const int d = (r / (24 * 60 * 60)) % 365;
+
+	std::stringstream out;
+	if(d) out << d << "d ";
+	if(h || d) out << h << "h ";
+	if(m || h || d) out << m << "m ";
+	out << s << "s";
+
+	return out.str();
+}
+
 std::string HumanReadable(uint64 x)
 {
 	const uint64 kb = 1024;

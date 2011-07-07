@@ -118,6 +118,15 @@ struct NodeInfo
 	uint32 vendor;
 };
 
+struct NodeStats
+{
+	NodeStats(): goodPackets(0), badPackets(0), sentPackets(0), startTime(0) {}
+	uint goodPackets;
+	uint badPackets;
+	uint sentPackets;
+	std::time_t startTime;
+};
+
 } //namespace G2
 
 bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
