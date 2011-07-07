@@ -646,7 +646,10 @@ void Download::Resume()
 		status_ = ERROR;
 		return;
 	}
+
 	status_ = TRANSFER;
+
+	FileUpdated();
 }
 
 void Download::Stop()

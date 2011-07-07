@@ -217,7 +217,7 @@ void G2Node::HandlePacket()
 	}
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		System::LogAdv() << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
 		stats_.badPackets++;
 	}
 
