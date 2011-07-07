@@ -23,6 +23,7 @@
 #include "g2net.hpp"
 #include "system.hpp"
 #include "settings.hpp"
+#include "debug.hpp"
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
@@ -86,15 +87,16 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			departure_.Put(ackHeader, endpoint);
 		}
 
+			G2::Packet pk;
 		try
 		{
-			G2::Packet pk;
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
 				System::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{
 			System::LogBas() << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
+	//		Debug::PrintHex(pk.GetBuffer()->begin(), pk.GetBuffer()->end());
 		}
 	}
 

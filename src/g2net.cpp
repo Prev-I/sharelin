@@ -126,7 +126,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	while(r.Next())
 	{
 		if(r.Type() == G2::TO)
-			r.Read(guid.Bytes(), 16);
+			r.Child().Read(guid.Bytes(), 16);
 	}
 
 	if(guid != System::Guid())
@@ -279,11 +279,12 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		{
 			case G2::DN: 
 			{
-				dn.resize(r.BytesLeft());
-				r.Read(&dn[0], dn.size());
+				G2::Reader rdn( r.Child() );
+				dn.resize(rdn.BytesLeft());
+				rdn.Read(&dn[0], dn.size());
 				break;
 			}
-			case G2::UDP: returnEndpoint = Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)); break;
+			case G2::UDP: returnEndpoint = Ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)); break;
 			case G2::URN:
 			{
 				searchUrn = true;

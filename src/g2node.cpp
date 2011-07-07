@@ -62,7 +62,7 @@ void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
 	G2::Packet& pk = dispatchQueue_.front();
-	G2::Reader r(pk);
+	//G2::Reader r(pk);
 	//System::LogBas() << "Node " << myInfo_.endpoint << " is sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
@@ -200,7 +200,7 @@ void G2Node::HandlePacket()
 				switch(r.Type())
 				{
 					case G2::GU:
-						r.Read(myInfo_.guid.Bytes(), 16);
+						r.Child().Read(myInfo_.guid.Bytes(), 16);
 						break;
 				}
 			}

@@ -35,20 +35,21 @@ public:
 	}
 
 	bool Next();
+	void SkipTrivialRoot();
 
-	const char* Data(); 
+	const char* Data() const; 
 	uint BytesLeft();
 
 	void Skip(uint length);
-	void Read(char* out, uint length, uint off = 0);
+	void Read(char* out, uint length, uint skip = 0);
 	bool Contains(PacketType) const;
 
 	template <typename T>
-	T Pod(uint off = 0)
+	T Pod( uint skip = 0 )
 	{
 		T val;
 		//BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
-		Read(reinterpret_cast<char*>(&val), sizeof(T), off);
+		Read(reinterpret_cast<char*>(&val), sizeof(T), skip);
 		return val;
 	}
 
@@ -59,13 +60,13 @@ public:
 		return header_.type;
 	}
 
-	Reader Follow();
+	Reader Child() const;
 
 	void Assign(const char* data, uint length);
 	bool AtPacket() const { return compound_ && offset_ && offset_ < size_; }
 	void SkipPackets();
 
-protected:
+public:
 	inline void Advance(unsigned int n)
 	{
 		if(offset_ + n > size_) throw BadPacket("offset > size");

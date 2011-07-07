@@ -23,10 +23,18 @@
 namespace G2
 {
 
-const char* Reader::Data()
+void Reader::SkipTrivialRoot()
 {
-	if(AtPacket()) return Follow().Data();
-	SkipPackets();
+	//if offset_ == 0 we asume that this packet has no children and advancing to payload
+	if(offset_ == 0) Next();
+	//assert(!AtPacket()); //For debugging
+	if(AtPacket()) throw std::runtime_error("Unexpected child packet");
+}
+
+const char* Reader::Data() const
+{
+	if(AtPacket()) throw std::runtime_error("Unexpected child packet");
+
 	return data_ + offset_;
 }
 
@@ -37,8 +45,7 @@ void Reader::SkipPackets()
 
 uint Reader::BytesLeft()
 {
-	if(AtPacket()) return Follow().BytesLeft();
-	SkipPackets();
+	SkipTrivialRoot();
 	return size_ - offset_;
 }
 
@@ -73,33 +80,25 @@ bool Reader::Contains(PacketType type) const
 
 void Reader::Skip(uint length)
 {
-	SkipPackets();
-	if(BytesLeft() < length) 
-	{
-//		std::cout << BytesLeft() << " " << length << std::endl;
-		throw std::range_error("bad range");
-	}
-
+	SkipTrivialRoot();
 	Advance(length);
 }
 
-void Reader::Read(char* out, uint length, uint off)
+void Reader::Read(char* out, uint length, uint skip)
 {
-	if(AtPacket()) Follow().Read(out, length, off);
-	else
-	{
-		Skip(off);
-		if(BytesLeft() < length) 
-			throw std::range_error("bad range");
+	Skip(skip);
 
-		std::memcpy(out, Data(), length);
-		Advance(length);
-	}
+	if(BytesLeft() < length) 
+		throw std::range_error("bad range");
+
+	std::memcpy(out, Data(), length);
+	Advance(length);
 }
 
-Reader Reader::Follow()
+Reader Reader::Child() const
 {
-	if(offset_ == 0) Next();
+//	if(offset_ == 0) Next();
+	if(offset_ == 0) throw std::runtime_error("Following self packet");
 	if(!compound_) throw std::runtime_error("Not a packet");
 
 	Reader r;

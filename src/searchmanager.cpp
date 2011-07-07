@@ -26,6 +26,7 @@
 #include "system.hpp"
 #include "searchdefs.hpp"
 #include <functional>
+#include <iostream>
 
 namespace {
 
@@ -97,7 +98,7 @@ void Manager::OnQA(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Ty
 		{
 			case G2::D:
 			{
-				Ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
+				Ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
 				
 				G2::HubInfo hub = System::GetHubCache()->Find(ep.address);
 				if(hub.Empty()) hub.SetEndpoint(ep);
@@ -109,18 +110,20 @@ void Manager::OnQA(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Ty
 			}
 			case G2::S:
 			{
-				Ip::Endpoint ep(r.Pod<uint32>(), r.Pod<uint16>(4));
+				Ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
 				System::GetHubCache()->Touch(ep);
 				break;
 			}
 			case G2::FR:
 			{
-				remote = Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4));
+				G2::Reader rfr( r.Child() );
+				remote = Ip::Endpoint(rfr.Pod<uint32>());
+				if( rfr.BytesLeft() ) remote.port = rfr.Pod<uint16>();
 				break;
 			}
 			case G2::RA:
 			{
-				tryAfter = r.BytesLeft() == 2 ? r.Pod<uint16>() : r.Pod<uint32>();
+				tryAfter = r.Child().BytesLeft() == 2 ? r.Child().Pod<uint16>() : r.Child().Pod<uint32>();
 				break;
 			}
 		}
@@ -140,6 +143,7 @@ void Manager::OnQH2(const G2::Packet& qh2, Ip::Endpoint endpoint, Ip::Protocol::
 {
 	GUID guid;
 	G2::Reader r(qh2);
+	r.SkipPackets();
 	r.Skip(1);
 	r.Read(guid.Bytes(), 16);
 
@@ -169,18 +173,18 @@ void Manager::OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::
 	{
 		switch(r.Type())
 		{
-			case G2::QK: qkey = r.Follow().Pod<uint32>(); break;
+			case G2::QK: qkey = r.Child().Pod<uint32>(); break;
 			case G2::SNA: 
 			{
 				Ip::Address addr;
-				addr.value = r.Pod<uint32>();
+				addr.value = r.Child().Pod<uint32>();
 				break;
 			}
 			case G2::QNA: 
 			{
-				remote.address.value = r.Pod<uint32>();
-				if(r.BytesLeft() == 6)
-					remote.port = r.Pod<uint16>(4);
+				G2::Reader rqna( r.Child() );
+				remote.address.value = rqna.Pod<uint32>();
+				if(rqna.BytesLeft()) remote.port = rqna.Pod<uint16>();
 			}
 		}
 	}

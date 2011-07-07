@@ -22,6 +22,8 @@ namespace G2 {
 
 void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
 {
+	r.SkipPackets();
+
 	if(r.BytesLeft() < 5) return;
 
 	const char* p = r.Data();

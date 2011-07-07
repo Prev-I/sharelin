@@ -181,22 +181,18 @@ void TranslateHit(G2::Reader r, Hit& hit)
 		switch(r.Type())
 		{
 		case G2::URN:
-			G2::ExtractUrn(r.Follow(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+			G2::ExtractUrn(r.Child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
 			break;
 		case G2::DN:
 		{
-			int offset = 0;
-			if(!r.Contains(G2::SZ)) 
-			{
-				hit.size = r.Pod<uint32>();
-				offset = 4;
-			}
-			hit.dn.resize(r.BytesLeft() - offset);
-			r.Read(&hit.dn[0], hit.dn.size(), offset);
+			G2::Reader rdn( r.Child() );
+			if(!r.Contains(G2::SZ)) hit.size = rdn.Pod<uint32>();
+			hit.dn.resize(rdn.BytesLeft());
+			rdn.Read(&hit.dn[0], hit.dn.size());
 			break;
 		}
 		case G2::SZ:
-			hit.size = r.BytesLeft() == 8 ? r.Pod<int64>() : r.Pod<int32>();
+			hit.size = r.Child().BytesLeft() == 8 ? r.Child().Pod<int64>() : r.Child().Pod<int32>();
 			break;
 		}
 	}
@@ -380,34 +376,37 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 		{
 			case G2::GU:
 			{
-				r.Read(senderGuid.Bytes(), 16);
+				r.Child().Read(senderGuid.Bytes(), 16);
 				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
 					return;
 				if(senderGuid == System::Guid()) return;
 				break;
 			}
 			case G2::NA:
-				senderEndpoint = Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4));
+				senderEndpoint = Ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
 				break;
 			case G2::H:
 			{
 				Hit hit;
-				TranslateHit(r.Follow(), hit);
-				if(ValidateHit(hit, criteria_))
-					hits.push_back(hit);				
+				TranslateHit(r.Child(), hit);
+				if(ValidateHit(hit, criteria_)) hits.push_back(hit);				
 				break;
 			}
 
 			case G2::NH:
-				hubs.push_back(Ip::Endpoint(r.Pod<uint32>(), r.Pod<uint16>(4)));
+				hubs.push_back(Ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)));
 				break;
 			case G2::UPRO:
 			{
-				G2::Reader rUpro = r.Follow();
-				while(rUpro.Next())
+				G2::Reader rUpro( r.Child() );
+				while( rUpro.Next() )
 				{
 					if(rUpro.Type() == G2::NICK)
-						nick = std::string(rUpro.Data(), rUpro.BytesLeft());
+					{
+						G2::Reader rnick( rUpro.Child() );
+						rnick.SkipPackets();
+						nick = std::string(rnick.Data(), rnick.BytesLeft());
+					}
 				}
 			break;
 			}
