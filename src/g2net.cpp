@@ -306,7 +306,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
-			System::LogBas() << "Successful hit: " << inf.Name() << std::endl;
+			System::LogAdv() << "Successful hit: " << inf.Name() << std::endl;
 		}
 		catch (Share::NotFound&) {}
 	}
