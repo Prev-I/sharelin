@@ -106,12 +106,12 @@ void DownloadManager::Detach(DownloadPtr p)
 	Update();
 }
 
-void DownloadManager::OnTimer()
+void DownloadManager::OnTimer( std::time_t now )
 {
 	DownloadsContainer::iterator i = downloads_.begin();
 	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && System::GetTraffIn()->Amount())
 	{
-		(*i)->OnTimer();
+		(*i)->OnTimer( now );
 		++i;
 	}
 }

@@ -19,6 +19,7 @@
 #ifndef DOWNLOADMANAGER_HPP
 #define DOWNLOADMANAGER_HPP
 
+#include <ctime>
 #include <vector>
 
 #include "types.hpp"
@@ -35,7 +36,7 @@ public:
 	void Start();
 	void Shutdown();
 	void Update();
-	void OnTimer();
+	void OnTimer( std::time_t );
 	void Detach(DownloadPtr);
 	bool AllowDownloader();
 	unsigned Count() const { return downloads_.size(); }

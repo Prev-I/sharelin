@@ -78,7 +78,6 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(false),
-	received_(0),
 	status_(CONNECT),
 	pHost_(pHost),
 	tasksCount_(0)
@@ -94,7 +93,6 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSocket, SourceHostEx:
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(true),
-	received_(0),
 	status_(CONNECT),
 	pHost_(pHost),
 	tasksCount_(0)
@@ -135,8 +133,9 @@ void DownloaderImpl::Push()
 }
 */
 
-void DownloaderImpl::OnTimer()
+void DownloaderImpl::OnTimer( std::time_t now )
 {
+	trafmet_.Update( now );
 	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && System::Since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
@@ -230,7 +229,7 @@ void DownloaderImpl::TaskComplete()
 void DownloaderImpl::OnData()
 {
 	timestamp_ = System::Now();
-	received_ += buffer_.size();
+	trafmet_.Add(buffer_.size());
 
 	if(task_ == FETCH_FILE)
 		file_.Write(&buffer_[0], buffer_.size(), myRange_.Offset() + offset_);
@@ -249,6 +248,7 @@ void DownloaderImpl::OnData()
 	}
 }
 
+/*
 uint DownloaderImpl::AvrRate() const 
 {
 	if(status_ == TRANSFER)
@@ -258,6 +258,7 @@ uint DownloaderImpl::AvrRate() const
 	}
 	return 0;
 }
+*/
 
 
 void DownloaderImpl::OnTransfer(const bs::error_code& err)

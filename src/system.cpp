@@ -203,7 +203,7 @@ void SystemImpl::OnTimer(std::time_t n)
 	now = n;
 	pSearchMgr->OnTimer();
 	pNet->OnTimer();
-	pDownloadManager->OnTimer();
+	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
 	pUploadTraf->OnTimer(now);
 	pShareManager->OnTimer( now );

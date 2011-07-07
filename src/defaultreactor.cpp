@@ -759,7 +759,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
 		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->GetRange().First(), SpaceString()));
 		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->GetRange().Last(), SpaceString()));
 		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->GetRange().Length(), SpaceString()));
-		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Received()));
+		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Transferred()));
 		tpl.Put("dlr_qnum", pDlr->QueuePos());
 		tpl.Put("dlr_qsize", pDlr->QueueTotal());;
 		tpl.Put("dlr_rate", Ui::HumanReadable(pDlr->AvrRate()));

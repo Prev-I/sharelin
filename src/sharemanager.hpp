@@ -44,8 +44,10 @@ class Manager
 {
 public:
 	enum Task {NOTASK, SYNC, HASH, RESCAN};
+
 	Manager();
 	~Manager();
+
 	void Start();
 	ManagedInfo Add(const FileInfo& info);
 	ManagedInfo Add(const std::string& path);
@@ -56,8 +58,12 @@ public:
 	void Shutdown();
 	void OnTimer(std::time_t now);
 	void RequestSync() { nextTask_ = SYNC; }
-	std::time_t QhtTime() const { return qhtTime_; }
+	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
+	ManagedInfo GetByUrn( const std::string& );
+	void Rename(const std::string&, const std::string&);
+
 	const QueryHashTable& Qht() const { return qht_; }
+	std::time_t QhtTime() const { return qhtTime_; }
 
 	template <typename Tag, typename Key>
 	ManagedInfo Get(Key key)
@@ -65,9 +71,6 @@ public:
 		return ManagedInfo(cache_.Get<Tag>(key), this);
 	}
 
-	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
-	ManagedInfo GetByUrn( const std::string& );
-	void Rename(const std::string&, const std::string&);
 	template <class T>
 	void FindByDn(const std::string& dn, T out)
 	{
@@ -86,14 +89,10 @@ public:
 	}
 
 private:
-	//typedef std::set <EventsSubscriber*> SubscribersPtrs;
-	//typedef std::map <FileInfoPtr, SubscribersPtrs> SubscribersContainer; 
-
 	void Add(FileInfoPtr);
 	void Remove(FileInfoPtr);
 	bool Load();
 	bool Save();
-	//void Notify(FileInfoPtr p, int event);
 	void Sync();
 	void OnPathsSynced(const Sync::Result& result);
 	void HashSomething();

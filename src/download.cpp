@@ -425,7 +425,7 @@ void Download::OnTiger(const TigerTree& t)
 	}
 }
 
-void Download::OnTimer()
+void Download::OnTimer( std::time_t now )
 {
 	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
@@ -433,7 +433,7 @@ void Download::OnTimer()
 		std::vector<DownloaderPtr> ptrs;
 		ptrs.reserve(downloaders_.size());
 		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
-		foreach(DownloaderPtr p, ptrs) p->OnTimer();
+		foreach(DownloaderPtr p, ptrs) p->OnTimer( now );
 
 		assert(pSearcher_);
 		std::vector<Search::Result> results;

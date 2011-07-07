@@ -30,6 +30,7 @@
 #include "filerange.hpp"
 #include "sourcehost.hpp"
 #include "downloader.hpp"
+#include "trafmeter.hpp"
 
 class TrafManager;
 
@@ -40,7 +41,7 @@ public:
 	DownloaderImpl(Download& dl, TcpSocketPtr, SourceHostEx::Ptr);	
 	~DownloaderImpl();
 
-	uint AvrRate() const;
+	uint AvrRate() const { return trafmet_.Rate(); }
 	bool Pushed() const { return pushed_; }
 	TaskType Task() const { return task_; }
 	uint QueuePos() const { return queue_.pos; }
@@ -48,13 +49,13 @@ public:
 	FileRange GetRange() const { return myRange_; }
        	uint QueueTotal() const { return queue_.total; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
-	file_offset_t Received() const { return received_; }
+	uint64 Transferred() const { return trafmet_.Transferred(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
 	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();
 
 	void Close();
-	void OnTimer();
+	void OnTimer( std::time_t );
 	void FetchTiger();
 	void FetchFile(std::string, SharedFile, FileMapPtr);
 
@@ -113,6 +114,7 @@ private:
 	SourceHostEx::Ptr pHost_;
 	TaskType task_;
 	uint tasksCount_;
+	TrafMeter<uint64> trafmet_;
 	
 	static uint instanceCount_;
 };

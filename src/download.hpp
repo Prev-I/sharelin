@@ -22,6 +22,7 @@
 #include <set>
 #include <map>
 #include <stdexcept>
+#include <ctime>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
@@ -75,7 +76,7 @@ public:
 	void Resume();
 	void Stop();
 	void Pause();
-	void OnTimer();
+	void OnTimer( std::time_t now );
 	void Detach(DownloaderPtr);
 	void OnIdle(DownloaderPtr);
 	void Cancel();

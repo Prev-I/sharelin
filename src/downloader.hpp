@@ -26,6 +26,7 @@
 #include "filerange.hpp"
 #include "sourcehost.hpp"
 #include "sharedfile.hpp"
+#include <ctime>
 
 class Download;
 
@@ -38,7 +39,7 @@ public:
 	virtual ~Downloader() = 0;
 	virtual void Connect() = 0;
 	virtual void Close() = 0;
-	virtual void OnTimer() = 0;
+	virtual void OnTimer( std::time_t ) = 0;
 	virtual void FetchTiger() = 0;
 	virtual void FetchFile(std::string, SharedFile, FileMapPtr) = 0;
 
@@ -50,7 +51,7 @@ public:
 	virtual FileRange GetRange() const = 0;
        	virtual uint QueueTotal() const = 0;	
 	virtual bool HasTiger() const = 0;
-	virtual file_offset_t Received() const = 0;
+	virtual uint64 Transferred() const = 0;
 	virtual SourceHostEx::Ptr HostInfo() const = 0;
 	virtual uint CompletedTasks() const = 0;
 };
