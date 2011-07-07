@@ -28,7 +28,9 @@ struct QueueInfo
 {
 	QueueInfo(): position(0), length(0), limit(0), pollMin(0), pollMax(0) {}
 	std::string Header() const;
+	void FromString( const std::string& );
 	bool Enqueued() const { return position; }
+	void Reset();
 
 	unsigned int position;
 	unsigned int length;

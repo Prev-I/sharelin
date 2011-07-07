@@ -31,6 +31,7 @@
 #include "sourcehost.hpp"
 #include "downloader.hpp"
 #include "trafmeter.hpp"
+#include "g2queueinfo.hpp"
 
 class TrafManager;
 
@@ -44,10 +45,10 @@ public:
 	uint AvrRate() const { return trafmet_.Rate(); }
 	bool Pushed() const { return pushed_; }
 	TaskType Task() const { return task_; }
-	uint QueuePos() const { return queue_.pos; }
+	uint QueuePos() const { return qinfo_.position; }
 	StatusType Status() const { return status_; }
 	FileRange GetRange() const { return myRange_; }
-       	uint QueueTotal() const { return queue_.total; }	
+       	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	uint64 Transferred() const { return trafmet_.Transferred(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
@@ -62,17 +63,6 @@ public:
 	static uint Count() { return instanceCount_; }
 	
 private:
-	struct Queue
-	{
-		Queue(): pollMin(0), pollMax(0), pos(0), total(0), timestamp(0) {}
-		std::time_t pollMin;
-		std::time_t pollMax;
-		std::string name;
-		uint pos;
-		uint total;
-		std::time_t timestamp;
-	};
-
 	typedef std::vector<char> BytesContainer;
 	typedef FileRange DataRange;
 	enum {CONNECT_EXPIRED = 10};
@@ -107,7 +97,7 @@ private:
 	bool active_;
 	std::time_t transferStart_;
 	file_offset_t offset_;
-	Queue queue_;
+	G2::QueueInfo qinfo_;
 	bool pushed_;
 	file_offset_t received_;
 	StatusType status_;

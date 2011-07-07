@@ -152,7 +152,7 @@ void DownloaderImpl::OnTimer( std::time_t now )
 	}
 	else if( status_ == QUEUE )
 	{
-		if(System::Since(queue_.timestamp) > queue_.pollMin + 3)
+		if(uint(System::Since(timestamp_)) > qinfo_.pollMin + 3)
 		{
 			status_ = IDLE;
 			download_.OnIdle( shared_from_this() );
@@ -363,7 +363,7 @@ void DownloaderImpl::HandleResponse()
 			{
 				CancelTask();
 				status_ = QUEUE;
-				UpdateQueue(value);
+				qinfo_.FromString( value );
 			}
 		}
 		else if(istarts_with(header, "Content-Range:"))
@@ -402,7 +402,6 @@ void DownloaderImpl::HandleResponse()
 			}
 			status_ = TRANSFER;
 			offset_ = 0;
-			timestamp_ = System::Now();
 			transferStart_ = System::Now();
 			buffer_.clear();
 
@@ -420,7 +419,7 @@ void DownloaderImpl::HandleResponse()
 		case 503:
  		{
 			System::LogAdv() << "Host " << pHost_->endpoint << " busy to upload.";
-			if(status_ == QUEUE) System::Log() << " Waiting in queue " << queue_.pos << " of " << queue_.total;
+			if(status_ == QUEUE) System::Log() << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
 			System::Log() << std::endl;
 			if(status_ != QUEUE) throw std::runtime_error("Refused");
 			break;
@@ -429,6 +428,7 @@ void DownloaderImpl::HandleResponse()
 	}
 }
 
+/*
 void DownloaderImpl::UpdateQueue(const std::string& info)
 {
 	int pollMin = 0;
@@ -447,6 +447,7 @@ void DownloaderImpl::UpdateQueue(const std::string& info)
 		queue_.pollMax = pollMax;
 	}
 }
+*/
 
 void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 {
@@ -454,6 +455,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 
 	if(!err)
 	{
+		timestamp_ = System::Now();
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{

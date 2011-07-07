@@ -18,7 +18,15 @@
 
 #include <sstream>
 
+#include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+
 #include "g2queueinfo.hpp"
+#include "stringalgo.hpp"
+
+using StringAlgo::Split2;
+using boost::iequals;
+using boost::lexical_cast;
 
 namespace G2 {
 
@@ -32,6 +40,35 @@ std::string QueueInfo::Header() const
 		<< ",pollMax=" << pollMax
 		<< ",id=" << id;
 	return s.str();
+}
+
+void QueueInfo::FromString( const std::string& str )
+{
+	Reset();
+
+	std::stringstream s(str);
+	std::string part;
+	while(std::getline(s, part, ','))
+	{
+		std::string left, right;
+		Split2(part, "=", left, right);
+		if(iequals(left, "position")) position = lexical_cast<unsigned int>(right);
+		else if(iequals(left, "length")) length = lexical_cast<unsigned int>(right);
+		if(iequals(left, "limit")) limit = lexical_cast<unsigned int>(right);
+		if(iequals(left, "pollmin")) pollMin = lexical_cast<unsigned int>(right);
+		if(iequals(left, "pollmax")) pollMax = lexical_cast<unsigned int>(right);
+		if(iequals(left, "id")) id = right;
+	}
+}
+
+void QueueInfo::Reset()
+{
+	position = 0;
+	length = 0;
+	limit = 0;
+	pollMin = 0;
+	pollMax = 0;
+	id.clear();
 }
 
 } //namespace G2
