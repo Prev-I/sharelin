@@ -376,8 +376,10 @@ void UploaderImp::OnTimer( std::time_t now )
 			if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 			{
 				assert(pBuffer_);
-				System::LogBas() << "Range: " << request_.range << ". " << std::endl;
+				System::LogBas() << "Range: " << request_.range << ". ";
 			}
+			System::LogBas() << std::endl;
+
 			Close();
 			DetachMe();
 			return;
