@@ -39,11 +39,11 @@ void G2StatsWatch::OnFinished(const HttpAnt::Error& err)
 {
 	if(err)
 	{
-		System::LogBas() << "Couldn't get G2 stats ==> " << err.Message() << std::endl;
+		System::LogBas() << "Couldn't get G2 statistics ==> " << err.Message() << std::endl;
 		return;
 	}
 
-	System::LogBas() << "Successfuly fetched G2 stats" << std::endl;
+	System::LogBas() << "Successfuly fetched G2 statistics" << std::endl;
 	std::stringstream s;
 	std::ostream_iterator<char> i(s);
 	pAnt_->CopyContent(i);
@@ -62,7 +62,7 @@ void G2StatsWatch::OnFinished(const HttpAnt::Error& err)
 		}
 		catch (std::exception& e)
 		{
-			System::LogBas() << "Error during parsing of G2 stats ==> " << e.what() << std::endl;
+			System::LogBas() << "Error during parsing of G2 statistics ==> " << e.what() << std::endl;
 		}
 	}
 }
@@ -71,7 +71,7 @@ void G2StatsWatch::OnTimer()
 {
 	if(periodFetch_.Set())
 	{
-		System::LogBas() << "Fetching G2 stats" << std::endl;
+		System::LogBas() << "Fetching G2 statistics" << std::endl;
 		pAnt_->Run("http://crawler.trillinux.org/export/network.txt", bind(&G2StatsWatch::OnFinished, this, _1));
 	}
 }

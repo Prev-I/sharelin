@@ -46,11 +46,13 @@ void WebuiReactor::ProcessQuery()
 	switch(CurrentQuery().GetType())
 	{
 		case Tags::home:
+		case Tags::g2stats:
 		{
 			SelectTemplate("home");
 			QStatus();
 			QNeighbors();
 			QVersion();
+			QG2Stats();
 			break;
 		}
 		case Tags::sr:
