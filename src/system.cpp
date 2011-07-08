@@ -43,6 +43,7 @@
 #include "security.hpp"
 #include "telnetserver.hpp"
 #include "settings.hpp"
+#include "g2statswatch.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -67,6 +68,7 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pUploadTraf(new TrafManager),
 	pHistory(new History::Keeper),
 	pSecurity(new Security),
+	pG2Stats(new G2StatsWatch(io)),
 	pUpdates(new UpdatesWatch(io)),
 	pDiscovery(new Discovery(io))
 {
@@ -209,6 +211,7 @@ void SystemImpl::OnTimer(std::time_t n)
 	pUploadTraf->OnTimer(now);
 	pShareManager->OnTimer( now );
 	pUploadManager->OnTimer( now );
+	pG2Stats->OnTimer();
 }
 
 void SystemImpl::Shutdown()
@@ -240,6 +243,7 @@ void SystemImpl::Stop()
 	pShareManager->Shutdown();
 
 	pUpdates->Shutdown();
+	pG2Stats->Shutdown();
 	pDiscovery->Shutdown();
 
 	System::LogBas() << "Saving hubs list" << std::endl;
@@ -271,6 +275,7 @@ namespace System
 	TelnetServer* GetTelnet() { return pSystem->pTelnet.get(); }
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
+	G2StatsWatch* GetG2StatsWatch() { return pSystem->pG2Stats.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
 
 	Logger& Log() { return pSystem->logger; }

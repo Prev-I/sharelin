@@ -16,6 +16,7 @@ set (SHARELIN_SRC
 		security
 		hubcache
 		updateswatch
+		httpant
 		uicomparers
 		downloadrequest
 		logger
@@ -27,6 +28,7 @@ set (SHARELIN_SRC
 		g2queueinfo
 		searchdefs
 		sourcehost
+		g2statswatch
 		asynctaskserver
 		asynctask
 		asynchash

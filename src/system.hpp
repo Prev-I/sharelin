@@ -44,6 +44,7 @@ class UpdatesWatch;
 class Security;
 class WebuiServer;
 class TelnetServer;
+class G2StatsWatch;
 
 class SystemImpl
 {
@@ -72,6 +73,7 @@ public:
 	boost::scoped_ptr <TrafManager> pUploadTraf;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
+	boost::scoped_ptr <G2StatsWatch> pG2Stats;
 
 	boost::shared_ptr <UpdatesWatch> pUpdates;
 	boost::shared_ptr <Discovery> pDiscovery;
@@ -114,6 +116,7 @@ namespace System
 	TelnetServer* GetTelnet();
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
+	G2StatsWatch* GetG2StatsWatch();
 	Security* GetSecurity();
 
 	void Shutdown();
