@@ -74,8 +74,8 @@ public:
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <G2StatsWatch> pG2Stats;
+	boost::scoped_ptr <UpdatesWatch> pUpdates;
 
-	boost::shared_ptr <UpdatesWatch> pUpdates;
 	boost::shared_ptr <Discovery> pDiscovery;
 
 	Logger logger;

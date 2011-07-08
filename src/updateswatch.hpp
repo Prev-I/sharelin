@@ -20,13 +20,14 @@
 #define UPDATESWATCH_HPP
 
 #include "io.hpp"
-#include <ctime>
+#include "httpant.hpp"
+#include "period.hpp"
 
-class UpdatesWatch: public boost::enable_shared_from_this<UpdatesWatch>
+class UpdatesWatch
 {
 public:
 	UpdatesWatch(ba::io_service&);
-	void Start();
+	void OnTimer();
 	void Shutdown();
 
 	uint Birthday() const { return birthday_; }
@@ -35,19 +36,10 @@ public:
 	std::string Text() const { return text_; }
 	bool NewVersion() const;
 private:
-	void Run(const bs::error_code& err);
-	void ScheduleRun();
-	void Timeout(const bs::error_code& err);
-	void OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iep);
-	void OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iep);
-	void OnWrite(const bs::error_code& err);
-	void OnReply(const bs::error_code& err, std::size_t nbytes);
+	boost::shared_ptr<HttpAnt> pAnt_;
+	void OnFinished(const HttpAnt::Error&);
+	Time::Period periodFetch_;
 
-	ba::ip::tcp::socket socket_;
-	ba::ip::tcp::resolver resolver_;
-	ba::deadline_timer timer_;
-	ba::streambuf buffer_;
-	bool closed_;
 	uint birthday_;
 	std::string tag_;
 	std::string link_;

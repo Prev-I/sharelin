@@ -39,7 +39,7 @@ void G2StatsWatch::OnFinished(const HttpAnt::Error& err)
 {
 	if(err)
 	{
-		System::LogBas() << "Couldn't get G2 statistics ==> " << err.Message() << std::endl;
+		System::LogBas() << "Couldn't fetch G2 statistics ==> " << err.Message() << std::endl;
 		return;
 	}
 

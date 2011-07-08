@@ -22,22 +22,9 @@
 #include "identity.hpp"
 #include "system.hpp"
 
-using boost::posix_time::seconds;
-using boost::posix_time::hours;
-
-namespace {
-
-const std::size_t BUFFER_SIZE = 32 * 1024;
-const char updatesHost[] = "sharelin.sourceforge.net";
-
-} //namespace 
-
 UpdatesWatch::UpdatesWatch(ba::io_service& io):
-	socket_(io),
-	resolver_(io),
-	timer_(io),
-	buffer_(BUFFER_SIZE),
-	closed_(false),
+	pAnt_(new HttpAnt(io, 16 * 1024)),
+	periodFetch_(Time::Hours(3)),
 	birthday_(0)
 {
 }
@@ -47,154 +34,43 @@ bool UpdatesWatch::NewVersion() const
 	return birthday_ > Ident::birthday;
 }
 
-void UpdatesWatch::Start()
+void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 {
-	timer_.expires_from_now(seconds(1));
-	timer_.async_wait(boost::bind(&UpdatesWatch::Run, shared_from_this(), _1));
-}
-
-void UpdatesWatch::ScheduleRun()
-{
-	timer_.expires_from_now(hours(1));
-	timer_.async_wait(boost::bind(&UpdatesWatch::Run, shared_from_this(), _1));
-}
-
-void UpdatesWatch::Run(const bs::error_code& err)
-{
-	if(closed_) return;
-
-	if(!err)
+	if(err)
 	{
-		ba::ip::tcp::resolver::query query(updatesHost, "80");
-		resolver_.async_resolve(query, boost::bind(&UpdatesWatch::OnResolved, shared_from_this(), ba::placeholders::error, ba::placeholders::iterator));
-		timer_.expires_from_now(seconds(10));
-		timer_.async_wait(boost::bind(&UpdatesWatch::Timeout, shared_from_this(), _1));
-
+		System::LogBas() << "Couldn't fetch latest version info ==> " << err.Message() << std::endl;
+		return;
 	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogDev() << "UpdatesWatch::Run error => " << err.message() << std::endl;
-	}
-}
 
-void UpdatesWatch::Timeout(const bs::error_code& err)
-{
-	if(closed_) return;
+	System::LogBas() << "Successfuly fetched latest version info" << std::endl;
+	std::stringstream s;
+	std::ostream_iterator<char> i(s);
+	pAnt_->CopyContent(i);
 
-	if(!err)
+	std::string line;
+	if(s >> birthday_ >> tag_ >> link_)
 	{
-		resolver_.cancel();
-		socket_.close();
-		ScheduleRun();
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogDev() << "UpdatesWatch::Timeout error" << std::endl;
-	}
-}
-
-void UpdatesWatch::OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iep)
-{
-	if(closed_) return;
-	
-	if(!err)
-	{
-		ba::ip::tcp::endpoint endpoint = *iep;
-		System::LogDev() << "Resolved updates host: " << endpoint << std::endl;
-		socket_.async_connect(endpoint, boost::bind(&UpdatesWatch::OnConnected, shared_from_this(), ba::placeholders::error, ++iep));
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogBas() << "Couldn't resolve " << updatesHost << std::endl;
-		timer_.cancel();
-		ScheduleRun();
-	}
-}
-
-void UpdatesWatch::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iep)
-{
-	if(closed_) return;
-
-	if(!err)
-	{
-		System::LogAdv() << "Connected to updates host. Requesting information." << std::endl;
-		std::ostream r(&buffer_);
-		r << "GET /version.dat HTTP/1.0\r\n";
-		r << "User-Agent: " << Ident::fullname << "\r\n";
-		r << "Accept: */*\r\n";
-		r << "Host: " << updatesHost << "\r\n";
-		r << "Connection: close" << "\r\n";
-		r << "\r\n";
-		ba::async_write(socket_, buffer_, boost::bind(&UpdatesWatch::OnWrite, shared_from_this(), _1));
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogAdv() << "Couldn't connect to updates host => " << err.message() << std::endl;
-		timer_.cancel();
-		ScheduleRun();
-	}
-}
-
-void UpdatesWatch::OnWrite(const bs::error_code& err)
-{
-	if(!err)
-	{
-		ba::async_read(socket_, buffer_, ba::transfer_all(), boost::bind(&UpdatesWatch::OnReply, shared_from_this(), _1, _2));
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogDev() << "UpdatesWatch::OnWrite error => " << err.message() << std::endl;
-		timer_.cancel();
-		ScheduleRun();
-	}
-}
-
-void UpdatesWatch::OnReply(const bs::error_code& err, std::size_t nbytes)
-{
-	if(!err || err == ba::error::eof)
-	{
-		System::LogDev() << "Got reply from update server" << std::endl;
-
-		std::istream r(&buffer_);
-		std::string line;
-		r >> line;
-		r >> line;
-		if(line == "200")
+		System::LogBas() << "Latest version tag: " << Tag() << std::endl;
+		while(std::getline(s, line))
 		{
-			birthday_ = 0;
-			tag_.clear();
-			link_.clear();
-			text_.clear();
-
-			while(std::getline(r, line) && line != "\r");
-			if(r >> birthday_ >> tag_ >> link_)
-			{
-				if(NewVersion()) System::LogBas() << "New version is available: " << Tag() << std::endl;
-				while(std::getline(r, line))
-				{
-					if(line.empty()) continue;
-					if(NewVersion()) System::LogBas() << line << std::endl;
-					text_ += line + '\n';
-				}
-			}
+			if(line.empty()) continue;
+			text_ += line + '\n';
 		}
-		else System::LogAdv() << "Bad reply from update server: " << line << std::endl;
-
-		if(socket_.is_open()) socket_.close();
-		timer_.cancel();
-		ScheduleRun();
 	}
-	else if(err != ba::error::operation_aborted)
+	else System::LogBas() << "Couldn't parse updates host output" << std::endl;
+}
+
+void UpdatesWatch::OnTimer()
+{
+	if(periodFetch_.Set())
 	{
-		System::LogBas() << "Couldn't get reply from updates server => " << err.message() << std::endl;
-		timer_.cancel();
-		ScheduleRun();
+		System::LogBas() << "Fetching latest version info" << std::endl;
+		pAnt_->Run("http://sharelin.sourceforge.net/version.dat", bind(&UpdatesWatch::OnFinished, this, _1));
 	}
 }
 
 void UpdatesWatch::Shutdown()
 {
-	socket_.close();
-	timer_.cancel();
+	if(!pAnt_->Closed()) pAnt_->Cancel();
 }
 

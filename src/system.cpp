@@ -179,7 +179,6 @@ void SystemImpl::Init()
 	pNet->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
-	pUpdates->Start();
 	StartWebui();
 	StartTelnet();
 	pDownloadManager->Start();
@@ -211,6 +210,7 @@ void SystemImpl::OnTimer(std::time_t n)
 	pUploadTraf->OnTimer(now);
 	pShareManager->OnTimer( now );
 	pUploadManager->OnTimer( now );
+	pUpdates->OnTimer();
 	pG2Stats->OnTimer();
 }
 

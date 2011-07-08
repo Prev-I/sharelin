@@ -34,30 +34,10 @@ public:
 	static const char* Provider() { return "http://crawler.trillinux.org"; }
 
 private:
-	enum {PERIOD = 10 * 60};
 	boost::shared_ptr<HttpAnt> pAnt_;
 	void OnFinished(const HttpAnt::Error&);
 	Time::Period periodFetch_;
 	G2::Statistics stats_;
-
-
-/*
-	void OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
-	void OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint);
-	void OnMessageSent(const bs::error_code& err);
-	void OnResponse(const bs::error_code& err, std::size_t);
-	void OnFile(const bs::error_code& err);
-	void OnFileReceived();
-	void AddCache(const std::string& address);
-	void AddCache(const WebCache& gwc);
-	void SessionFailed();
-	void OnData(const bs::error_code&, std::size_t);
-	void HandleMessage();
-	bool SelectGwc();
-
-	ba::ip::tcp::socket socket_;
-	ba::ip::tcp::resolver resolver_;
-	*/
 };
 
 #endif //G2STATSWATCH_HPP
