@@ -263,7 +263,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 	while(std::getline(s, line, '&'))
 	{
 		line = Url::Decode(line);
-		std::cout << line << std::endl;
+		//std::cout << line << std::endl;
 		if(istarts_with(line, "xt=urn:ed2k:")) 
 			req.ed2k.FromString(line.substr(12));
 		else if(istarts_with(line, "xt=urn:ed2khash:")) 
