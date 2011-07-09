@@ -31,37 +31,46 @@
 #include "settings.hpp"
 #include "system.hpp"
 
-using boost::posix_time::seconds;
-
 Discovery::Discovery(ba::io_service& io):
-	socket_(io), 
-	resolver_(io), 
-	message_(RESPONSE_MAX_SIZE),
-	timer_(io),
-	closed_(false)
+	pAnt_(new HttpAnt(io, 64 * 1024)),
+	period_(Time::Seconds(1))
 {
 }
 
 void Discovery::Shutdown()
 {
-	if(!closed_)
-	{
-		timer_.cancel();
-		if(socket_.is_open()) socket_.close();
-		closed_ = true;
-	}
+	if(!pAnt_->Closed()) pAnt_->Cancel();
 }
 
 void Discovery::Start()
 {
-	Load();
-	ScheduleRun();
-}
+	std::ifstream f((System::Home() + "/discovery.dat").c_str());
+	std::string line;
+	int goodCount = 0;
+	while(std::getline(f, line))
+	{
+		if(line.empty() || line[0] == '#') continue;
+		
+		char prefix;
+		WebCache gwc;
+		std::stringstream s(line);
 
-void Discovery::ScheduleRun()
-{
-	timer_.expires_from_now(seconds(1));
-	timer_.async_wait(boost::bind(&Discovery::Run, shared_from_this(), _1));
+		if(s >> prefix >> gwc.address)
+		{
+			if(!(s >> gwc.timestamp) && prefix == 'A') gwc.timestamp = std::time(0);
+			else if(prefix == 'B' || prefix == 'X') gwc.banned = true;
+
+			if(!gwc.banned) ++goodCount;
+
+			AddCache(gwc);
+		}
+	}
+
+	if(goodCount == 0)
+	{
+		caches_.clear();
+		LoadDefaults();
+	}
 }
 
 bool Discovery::SelectGwc()
@@ -82,23 +91,10 @@ bool Discovery::SelectGwc()
 	return !address_.empty();
 }
 
-void Discovery::Run(const bs::error_code& err)
+void Discovery::OnTimer()
 {
-	if(closed_ || err == ba::error::operation_aborted) return;
-
-	if(err)
-	{
-		System::LogBas() << "Error in Discovery timer: " << err.message() << std::endl;
-		System::LogBas() << "Discovery service will be disabled." << std::endl;
-		closed_ = true;
-		return;
-	}
-
-	if(System::GetHubCache()->Size() > 10)
-	{
-		ScheduleRun();
-		return;
-	}
+	
+	if(!period_.Set() || System::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
 
 	if(!SelectGwc())
 	{
@@ -107,153 +103,40 @@ void Discovery::Run(const bs::error_code& err)
 	}
 
 	assert(!address_.empty());
-	Url::Locator loc;
-	assert(loc.FromString(address_));
-	if(loc.port == 0) loc.port = 80;
-	loc.query = "net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + "&version=" + Ident::version;
+	const std::string url = address_ + "?net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + "&version=" + Ident::version;
+	//std::string url = "http://silvers.zyns.com/gwc/dkac.php?net=gnutella2&support=1&get=1&client=SHLN&version=0.2.2";
 
-	message_.consume(message_.size());
-	assert(message_.size() == 0);
-	std::ostream r(&message_);
-	r << "GET " << loc.FormatQuery() << " HTTP/1.1\r\n";
-	r << "Host: " << loc.host << "\r\n";
-	r << "User-Agent: " << Ident::fullname << "\r\n";
-	r << "Conection: close\r\n";
-	r << "\r\n";
+	pAnt_->Run(url, bind(&Discovery::OnFinished, this, _1));
 
-	System::LogBas() << "Discovery started for: " << loc.host << std::endl;
-	ba::ip::tcp::resolver::query query(loc.host, boost::lexical_cast<std::string>(loc.port));
-	resolver_.async_resolve(query, boost::bind(&Discovery::OnResolved, shared_from_this(), ba::placeholders::error, ba::placeholders::iterator));
-	timer_.expires_from_now(seconds(20));
-	timer_.async_wait(boost::bind(&Discovery::Timeout, shared_from_this(), _1));
+	System::LogBas() << "Discovery started for: " << address_ << std::endl;
 }
 
-void Discovery::Timeout(const bs::error_code& err)
+void Discovery::OnFinished(const HttpAnt::Error& err)
 {
-	if(closed_) return;
-
-	socket_.close();
-	resolver_.cancel();
-
-	if(!err)
-	{
-		System::LogBas() << "Timeout during discovery " << address_ << std::endl;
-		ScheduleRun();
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogBas() << "Discovery timer failed" << std::endl;
-		closed_ = true;
-	}
-}
-
-void Discovery::OnResolved(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint)
-{
-	if(closed_ || err == ba::error::operation_aborted) return;
-
 	if(err)
 	{
-		System::LogBas() << "Error resolving " << address_ << std::endl;
-		SessionFailed();
+		System::LogBas() << "Couldn't fetch info from GWC ( " << address_ << ") reply => " << err.Message() << std::endl;
+		caches_[address_].banned = true;
+		return;
 	}
-	else
+
+	System::LogBas() << "Parsing GWC reply" << std::endl;
+
+	std::string s;
+	pAnt_->CopyContent(std::back_inserter(s));
+	try { HandleGwcReply(); }
+	catch(std::exception& e)
 	{
-		ba::ip::tcp::endpoint endpoint = *iEndpoint;
-		System::LogBas() << "Resolved GWebCache ( " << address_ << " ) endpoint: " << endpoint << std::endl;
-		socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
+		System::LogBas() << "GWC reply => " << e.what() << std::endl;
+		caches_[address_].banned = true;
 	}
 }
 
-void Discovery::OnConnected(const bs::error_code& err, ba::ip::tcp::resolver::iterator iEndpoint)
+void Discovery::HandleGwcReply()
 {
-	if(closed_ || err == ba::error::operation_aborted) return;
-
-	if(err)
-	{
-		socket_.close();
-
-		if(iEndpoint != ba::ip::tcp::resolver::iterator())
-		{
-			ba::ip::tcp::endpoint endpoint = *iEndpoint;
-			socket_.async_connect(endpoint, boost::bind(&Discovery::OnConnected, shared_from_this(), ba::placeholders::error, ++iEndpoint));
-		}
-		else
-		{
-			System::LogBas() << "Couldn't connect to web cache: " << address_ << std::endl;
-			SessionFailed();
-		}
-	}
-	else
-	{
-		System::LogBas() << "Connected to gwc " << address_ << std::endl;
-		ba::async_write(socket_, message_, boost::bind(&Discovery::OnMessageSent, shared_from_this(), ba::placeholders::error));
-	}
-}
-
-void Discovery::SessionFailed()
-{
-	caches_[address_].banned = true;
-	timer_.cancel();
-	ScheduleRun();
-}
-
-void Discovery::OnMessageSent(const bs::error_code& err)
-{
-	if(closed_) return;
-	
-	if(!err)
-	{
-		ba::async_read(socket_, message_, ba::transfer_all(), boost::bind(&Discovery::OnResponse, shared_from_this(), _1, _2)); 
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		System::LogBas() << "Web cache ( " << address_ << " ) send error: " << err.message() << std::endl;
-		SessionFailed();
-	}
-}
-
-void Discovery::OnResponse(const bs::error_code& err, std::size_t length)
-{
-	if(closed_ || err == ba::error::operation_aborted) return;
-
-	if(!err || err == ba::error::eof)
-	{
-		timer_.cancel();
-
-		System::LogBas() << "Got reply from gwc " << address_ << std::endl;
-		try { HandleMessage(); }
-		catch(std::exception& r)
-		{
-			System::LogBas() << "Couldn't handle web cache ( " << address_ << ") reply => " << r.what() << std::endl;
-			caches_[address_].banned = true;
-		}
-
-		if(!err) socket_.close();
-
-		ScheduleRun();
-
-	}
-	else
-	{
-		System::LogBas() << "Data receive error from web cache ( " << address_ << " Error: " << err.message() << std::endl;
-		SessionFailed();
-	}
-}
-
-void Discovery::HandleMessage()
-{
-	std::istream r(&message_);
-	std::string line;
-	r >> line; //skip version
-	r >> line; //code
-	if(line != "200")
-	{
-		std::string comment;
-		std::getline(r, comment);
-		throw std::runtime_error("Bad reply code: " + line + " " + comment);
-	}
-
-	while(std::getline(r, line) && line != "\r") /* =) */ ;
+	std::stringstream r;
+	std::ostream_iterator<char> ir(r);
+	pAnt_->CopyContent(ir);
 
 	typedef std::map<Ip::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
@@ -263,6 +146,7 @@ void Discovery::HandleMessage()
 
 	bool g2support = false;
 	uint32 period = 0;
+	std::string line;
 	while(std::getline(r, line))
 	{
 		boost::replace_all(line, "|", " ");
@@ -354,39 +238,6 @@ void Discovery::LoadDefaults()
 	AddCache("http://cache.ce3c.be/");
 	AddCache("http://gwc.lame.net/gwcii.php");
 	AddCache("http://cache.leite.us/");
-}
-
-void Discovery::Load()
-{
-	
-	std::ifstream f((System::Home() + "/discovery.dat").c_str());
-	std::string line;
-	int goodCount = 0;
-	while(std::getline(f, line))
-	{
-		if(line.empty() || line[0] == '#') 
-			continue;
-		
-		char prefix;
-		WebCache gwc;
-		std::stringstream s(line);
-
-		if(s >> prefix >> gwc.address)
-		{
-			if(!(s >> gwc.timestamp) && prefix == 'A')
-				gwc.timestamp = time(0);
-			else if(prefix == 'B' || prefix == 'X')
-				gwc.banned = true;
-			if(!gwc.banned)
-				++goodCount;
-			AddCache(gwc);
-		}
-	}
-	if(goodCount == 0)
-	{
-		caches_.clear();
-		LoadDefaults();
-	}
 }
 
 void Discovery::AddCache(const std::string& address)

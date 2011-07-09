@@ -28,6 +28,7 @@ struct Locator
 	void Clear();
 	std::string Format() const;
 	std::string FormatQuery() const;
+	std::string Protocol() const;
 	bool FromString(std::string str);
 
 	std::string proto;

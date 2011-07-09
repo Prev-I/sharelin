@@ -28,7 +28,6 @@ set (SHARELIN_SRC
 		g2queueinfo
 		searchdefs
 		sourcehost
-		g2statswatch
 		asynctaskserver
 		asynctask
 		asynchash

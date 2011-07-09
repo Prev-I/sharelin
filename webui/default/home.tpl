@@ -26,7 +26,7 @@
 <div align = center>
 	<table cellspacing = 0 cellpadding = 0 border = 0 align = center><tr>
 	<td valign = top width = 50%>
-	<h3 align = left>Client status</h3>
+	<h3 align = center>Client status</h3>
 	<table cellspacing = 0 cellpadding = 0 border = 0>
 		<tr><td>Downloads</td> <td>&nbsp;&nbsp;</td> <td><b>$total_downloads</b></td></tr>
 		<tr><td>Uploads</td> <td>&nbsp;&nbsp;</td> <td><b>$total_uploads</b></td></tr>
@@ -36,16 +36,6 @@
 		<tr><td>Firewalled</td> <td>&nbsp;&nbsp;</td> <td><b>$firewalled</b></td></tr>
 		<tr><td>Uptime</td> <td>&nbsp;&nbsp;</td> <td><b>$uptime</b></td></tr>
 	</table>
-	</td>
-	<td width = 20></td>
-	<td valign=top>
-	<h3 align = left>G2 statistics</h3>
-	<table cellspacing = 0 cellpadding = 0 border = 0>
-		<tr><td>Hubs</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_hubs</b></td></tr>
-		<tr><td>Leaves</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_leaves</b></td></tr>
-		<tr><td>Uniques</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_uniques</b></td></tr>
-	</table>
-	Provided by <a target = "_blank" href=$g2_stats_provider>$g2_stats_provider</a>
 	</td>
 	</tr>
 

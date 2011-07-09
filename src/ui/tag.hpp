@@ -93,7 +93,6 @@ namespace Ui
 		const Type uival = StaticName::Encoder<'u', 'i', 'v', 'a', 'l'>::result;
 		const Type redirect = StaticName::Encoder<'r', 'e', 'd', 'i', 'r', 'e', 'c', 't'>::result;
 		const Type sync = StaticName::Encoder<'s', 'y', 'n', 'c'>::result;
-		const Type g2stats = StaticName::Encoder<'g', '2', 's', 't', 'a', 't', 's'>::result;
 	}
 }
 

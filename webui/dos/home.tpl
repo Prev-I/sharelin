@@ -38,19 +38,6 @@
 		<tr><td>Uptime</td> <td>&nbsp;&nbsp;</td> <td><b>$uptime</b></td></tr>
 	</table>
 </div>
-<td width = 20></td>
-<td valign=top>
-<h3>G2 statistics<br>===========</h3>
-	<div style = "margin-left:15;">
-
-	<table cellspacing = 0 cellpadding = 0 border = 0>
-		<tr><td>Hubs</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_hubs</b></td></tr>
-		<tr><td>Leaves</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_leaves</b></td></tr>
-		<tr><td>Uniques</td> <td>&nbsp;&nbsp;</td> <td><b>$g2_uniques</b></td></tr>
-	</table>
-	Provided by <a target = "_blank" href=$g2_stats_provider>$g2_stats_provider</a>
-</div>
-</td>
 </td></tr></table>
 	<br>
 	<h3>Neighboring hubs<br>==============</h3>

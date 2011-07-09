@@ -42,7 +42,6 @@
 #include "sharemanager.hpp"
 #include <stdexcept>
 #include "downloadrequest.hpp"
-#include "g2statswatch.hpp"
 
 using namespace Ui;
 using boost::istarts_with;
@@ -202,12 +201,6 @@ void DefaultReactor::ProcessQuery()
 			QUiset();
 			break;
 		}
-		case Tags::g2stats:
-		{
-			SelectTemplate("g2stats");
-			QG2Stats();
-			break;
-		}
 		default: throw std::runtime_error("Handler not found");
 	};
 }
@@ -231,17 +224,6 @@ void DefaultReactor::QUnlink()
 		throw std::runtime_error("Restricted char sequence");
 	Unlink(System::GetSettings()->general.complete + "/" + name);
 	Put("status", "done");
-}
-
-void DefaultReactor::QG2Stats()
-{
-	const G2::Statistics s = System::GetG2StatsWatch()->GetStats();
-	const std::string prov = System::GetG2StatsWatch()->Provider();
-	Put("g2_hubs", s.hubs);
-	Put("g2_leaves", s.leaves);
-	Put("g2_uniques", s.uniques);
-	Put("g2_stats_provider", prov);
-
 }
 
 void DefaultReactor::QSet()

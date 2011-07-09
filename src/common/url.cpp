@@ -72,9 +72,17 @@ std::string Locator::FormatQuery() const
 	return out.str();
 }
 
+std::string Locator::Protocol() const
+{
+	std::stringstream s;
+	s << port;
+	return s.str();
+}
+
 bool Locator::FromString(std::string str)
 {
 	Clear();
+	port = 80;
 	
 	typedef std::string::size_type StrPos; 
 	const StrPos npos = std::string::npos;
