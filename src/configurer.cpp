@@ -113,11 +113,12 @@ void LoadOptions(Options& opts)
 	}
 }
 
+
 std::string GetMessage(const std::string& m)
 {
 	using namespace Settings::Options;
-	if(iequals(m, userName)) return "User name";
-	else return m;
+
+	return m;
 }
 
 void Setup(Options& opts)
