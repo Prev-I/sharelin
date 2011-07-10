@@ -17,6 +17,8 @@
 */
 
 #include <iostream>
+#include <string>
+#include <fstream>
 
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
@@ -26,7 +28,8 @@
 #include "manager.hpp"
 #include "storage.hpp"
 #include "defs.hpp"
-#include "../system.hpp"
+#include "stringalgo.hpp"
+#include "identity.hpp"
 
 using boost::lexical_cast;
 using boost::trim;
@@ -35,20 +38,18 @@ using boost::iequals;
 using boost::is_any_of;
 using boost::split;
 using boost::trim_right_if;
+using StringAlgo::Split2;
 
 namespace {
 
-inline std::string ConfigFile() 
+inline std::string Home()
 {
-	return System::Home() + "/sharelin.conf";
+	return Env::HomeFolder() + "/" + std::string(Ident::homeFolder);
 }
 
-void SplitValues(const std::string& s, std::string& name, std::string& value, char delim)
+inline std::string ConfigFile() 
 {
-	const std::string::size_type i = s.find(delim);
-	if(i == std::string::npos) throw std::runtime_error("Delimiter not found");
-	name = trim_copy(s.substr(0, i));
-	value = trim_copy(s.substr(i + 1));
+	return Home() + "/sharelin.conf";
 }
 
 } //namespace 
@@ -65,12 +66,17 @@ Manager::~Manager()
 	delete pStorage_;
 }
 
+void Manager::SetStorage(const Storage& s)
+{
+	*pStorage_ = s;
+}
+
 void Manager::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
 	pStorage_->general.statisticsFile = 	"";
-	pStorage_->general.incomplete = 	System::Home() + "/incomplete";
-	pStorage_->general.complete = 		System::Home() + "/complete";
+	pStorage_->general.incomplete = 	Home() + "/incomplete";
+	pStorage_->general.complete = 		Home() + "/complete";
 	pStorage_->general.logSize = 		5;
 
 	pStorage_->net.queueSize =		10;
@@ -107,22 +113,19 @@ void Manager::Start()
 	try { Load(); }
 	catch (std::exception& eload)
 	{
-		System::LogBas() << "Couldn't load settings: " 
-			<< eload.what()  << ". Using default values." << std::endl;
+		std::cout << "Couldn't load settings: " << eload.what()  << ". Using default values." << std::endl;
 		try { Save(); }
 		catch(std::exception& esave)
 		{
-			System::LogBas() << "Couldn't save settings: "
-				<< esave.what() << std::endl;
+			std::cout << "Couldn't save settings: " << esave.what() << std::endl;
 		}
-		System::LogBas() << "Please edit settings manually and restart application" << std::endl;
 		throw;
 	}
 }
 
 void Manager::Load()
 {
-	System::LogBas() << "Loading settings from " << ConfigFile() << std::endl;
+	std::cout << "Loading settings from " << ConfigFile() << std::endl;
 	std::ifstream f(ConfigFile().c_str());
 
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
@@ -138,21 +141,18 @@ void Manager::Load()
 		std::string value;
 		try
 		{
-			SplitValues(line, name, value, '=');
+			Split2(line, "=", name, value);
 			SetOption(name, value);
 		}
 		catch (std::exception& e)
 		{
-			System::LogBas() << "Bad option on line " 
-				<< lineNumber << " What: " << e.what() << std::endl;
+			std::cout << "Bad option on line " << lineNumber << " What: " << e.what() << std::endl;
 		}
 	}
 }
 
 void Manager::Save()
 {
-	System::LogBas() << "Saving settings to " << ConfigFile() << std::endl;
-
 	std::ofstream f(ConfigFile().c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
@@ -216,7 +216,7 @@ void Manager::SetOptionFirewalled(const std::string& value)
 void Manager::SetOptionComplete(const std::string& value)
 {
 	pStorage_->general.complete = value;
-	if(pStorage_->general.complete.empty()) pStorage_->general.complete = System::Home() + "/complete";
+	if(pStorage_->general.complete.empty()) pStorage_->general.complete = Home() + "/complete";
 	if(pStorage_->general.complete[0] == '~')
 		pStorage_->general.complete.replace(0, 1, Env::HomeFolder());
 }
@@ -224,7 +224,7 @@ void Manager::SetOptionComplete(const std::string& value)
 void Manager::SetOptionIncomplete(const std::string& value)
 {
 	pStorage_->general.incomplete = value;
-	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = System::Home() + "/incomplete";
+	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = Home() + "/incomplete";
 	if(pStorage_->general.incomplete[0] == '~')
 		pStorage_->general.incomplete.replace(0, 1, Env::HomeFolder());
 }

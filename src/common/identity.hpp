@@ -23,6 +23,7 @@
 namespace Ident
 {
 	const char name[] = "Sharelin";
+	const char homeFolder[] = ".sharelin";
 	const char tag[] = "0.2.2";
 	const char version[] = "0.2.2";
 	const char fullname[] = "Sharelin-0.2.2";

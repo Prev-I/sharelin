@@ -26,6 +26,7 @@
 
 #include "debug.hpp"
 #include "system.hpp"
+#include "configurer.hpp"
 
 void OnShutdown(int n)
 {
@@ -60,7 +61,6 @@ int main(int argc, char *argv[])
 {
 	int verbLevel = 1;
 
-	std::srand(time(0));
 	bool daemon = false;
 	for (int i = 1; i < argc; ++i) 
 	{
@@ -69,6 +69,7 @@ int main(int argc, char *argv[])
 			std::cout << "List of options:" << std::endl;
 			std::cout << "-h, --help           This help list" << std::endl;
 			std::cout << "-d, --daemon         Daemon mode (work in background)" << std::endl;
+			std::cout << "-c, --configure      Configure Sharelin and exit" << std::endl;
 			std::cout << "-v n, --verbose n    Set verbose level to n" << std::endl;
 			return 0;
 			
@@ -77,6 +78,11 @@ int main(int argc, char *argv[])
 		{
 			daemon = true;
 			verbLevel = 0;
+		}
+		else if(std::strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--configure") == 0 ) 
+		{
+			Configurer::Run();
+			return 0;
 		}
 		if(std::strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) 
 		{
@@ -90,6 +96,8 @@ int main(int argc, char *argv[])
 	}
 
 	if(daemon && fork() > 0) return 0;
+
+	std::srand(time(0));
 
 	boost::asio::io_service io;
 	SystemImpl sys(io);

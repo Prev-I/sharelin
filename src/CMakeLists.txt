@@ -21,6 +21,7 @@ set (SHARELIN_SRC
 		downloadrequest
 		logger
 		settings
+		configurer
 		filesystem
 		searchmanager
 		searcher	

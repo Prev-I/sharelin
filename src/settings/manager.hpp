@@ -35,6 +35,7 @@ public:
 	void Start();
 	void SetOption(const std::string&, const std::string&);
 	const Storage* GetStorage() const { return pStorage_; }
+	void SetStorage(const Storage&);
 
 private:
 	void SetDefaultValues();
