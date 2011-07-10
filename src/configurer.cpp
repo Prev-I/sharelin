@@ -21,6 +21,7 @@
 #include <string>
 #include <stdexcept>
 #include <map>
+#include <vector>
 
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
@@ -41,53 +42,15 @@ using StringAlgo::Split2;
 
 namespace Configurer
 {
-typedef std::map<std::string, std::string> Options;
-	/*
+typedef std::vector< std::pair<std::string, std::string> > Options;
+typedef std::map<std::string, std::string> Messages;
 
-template <typename T> 
-void Set(T& opt, const std::string& message)
+std::string Input(const std::string& message, const std::string& value)
 {
-	opt = Input(message, opt);
-}
-
-void Configurer::Start()
-{
-	try
-	{
-
-	
-	std::ifstream
-	Settings::Storage s = *mgr.GetStorage();
-	SetupOptions(s);
-	mgr.SetStorage(s);
-	mgr.Save();
-}
-
-void Configurer::SetupOptions(Settings::Storage& s)
-{
-	std::cout << "General settings" << std::endl;
-	Set(s.general.userName, "User name");
-}
-*/
-template <typename T> 
-T Input(const std::string& message, const T& def)
-{
-	for(;;)
-	{
-		try
-		{
-			std::string s;
-			std::cout << message << " [" << def << "]: ";
-			std::getline(std::cin, s);
-			if(s.empty()) return def;
-			const T r = lexical_cast<T>(trim_copy(s));
-			return r;
-		}
-		catch(bad_lexical_cast&)
-		{
-			std::cout << "Type mismatch. Please enter again." << std::endl;
-		}
-	}
+	std::string s;
+	std::cout << message << " [" << value << "]: ";
+	std::getline(std::cin, s);
+	return s.empty() ? value : s;
 }
 
 void LoadOptions(Options& opts)
@@ -105,7 +68,8 @@ void LoadOptions(Options& opts)
 			std::string left;
 			std::string right;
 			Split2(line, "=", left, right);
-			opts[left] = right;
+			opts.push_back(std::make_pair(left, right));
+			//opts[left] = right;
 		}
 		catch(std::exception&)
 		{
@@ -114,36 +78,85 @@ void LoadOptions(Options& opts)
 }
 
 
-std::string GetMessage(const std::string& m)
+void PopulateMessages(Messages& m)
 {
 	using namespace Settings::Options;
-
-	return m;
+	m[userName] = "User name";
+	m[maxHubs]  = "Maximum number of hubs (2 or 3 is reasonable value)";
+	m[maxBwIn] = "Maximum download rate in kilobytes";
+	m[maxBwOut] = "Maximum upload rate in kilobytes";
+	m[listenPort] = "Listen port";
+	m[maxUploads] = "Maximum number of active uploads";
+	m[maxDownloads] = "Maximum number of download connections";
+	m[maxFiles] = "Maximum number of concurrent downloaded files";
+	m[firewalled] = "Is this host firewalled (0 - auto determine, 1 - yes, 2 - no)";
+	m[share] = "Shared folders separated by semicolons (example: /home/jey/music; /home/jey/video)";
+	m[telnetPort] = "Telnet port (0 to disable telnet)";
+	m[uploadsPerHost] = "Maximum number of uploads per host";
+	m[webuiPort] = "Web interface port (0 to disable web user interface)";
+	m[remoteRanges] = "Ip ranges of hosts who allowed to control Sharelin via telnet or web ui separated by semicolon(example 192.168.1.1; 10.16.32.5-10.16.32.10)";
+	m[webuiStyle] = "Web interface style (preinstalled styles: default, dos)";
+	m[telnetStyle] = "Telnet interface style (preinstalled styles: default)";
+	m[complete] = "Folder to store complete files";
+	m[incomplete] = "Folder to store incomplete files";
 }
 
-void Setup(Options& opts)
+void Setup(Options& opts, Settings::Manager& mgr)
 {
+	Messages msgs;
+	PopulateMessages(msgs);
+
 	for(Options::iterator i = opts.begin(); i != opts.end(); ++i)
 	{
-		i->second = Input(GetMessage(i->first), i->second);
-	}
+		const std::string& key = i->first;
+		const std::string& value = i->second;
+		std::string m;
+		for(Messages::iterator im = msgs.begin(); im != msgs.end(); ++im)
+			if(iequals(im->first, key))
+			{
+				m = im->second;
+				break;
+			}
 
+		if(m.empty()) continue;
+		for(;;)
+		{
+			try
+			{
+				mgr.SetOption(key, Input(m, value));
+				break;
+			}
+			catch(bad_lexical_cast&)
+			{
+				std::cout << "Type mismatch. Please try again." << std::endl;
+			}
+			catch(std::exception& e)
+			{
+				std::cout << "Bad value (" << e.what() << "). Please try again." << std::endl;
+			}
+		}
+
+	}
 }
 
 void Run()
 {
 	try
 	{
-		std::cout << "Please set the following options. The value in square brackets is default." << std::endl; 
-		std::cout << "Accept it by pressing enter or enter new value." << std::endl;
-
 		Settings::Manager mgr;
 		mgr.Start();
 		mgr.Save();
 
+		std::cout << "Please set the following options. The value in square brackets is default." << std::endl; 
+		std::cout << "Accept it by pressing enter or enter new value." << std::endl;
+		std::cout << "Only essential options will be shown. To alter some specific options, edit sharelin.conf file manually." << std::endl;
+
+
 		Options opts;
 		LoadOptions(opts);
-		Setup(opts);
+		Setup(opts, mgr);
+		std::cout << "Saving settings" << std::cout;
+		mgr.Save();
 	}
 	catch (std::exception& e)
 	{

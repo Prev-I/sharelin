@@ -26,7 +26,7 @@ enum {YES, NO, AUTO};
 namespace Options {
 	const char userName[] = 		"UserName";
 	const char maxHubs[] =			"MaxHubs";
-	const char statisticsFile[] = 		"Statistics";
+//	const char statisticsFile[] = 		"Statistics";
 	const char maxBwIn[] = 			"MaxBWin";
 	const char maxBwOut[] = 		"MaxBWout";
 	const char listenPort[] = 		"ListenPort";
@@ -40,8 +40,8 @@ namespace Options {
 	const char queueSize[] =	 	"QueueSize";
 	const char uploadsPerHost[] = 		"UploadsPerHost";
 	const char webuiPort[] = 		"WebUIPort";
-	const char webuiAllowIp[] = 		"WebUIAllowIP";
-	const char remotePort[] = 		"RemotePort";
+//	const char webuiAllowIp[] = 		"WebUIAllowIP";
+//	const char remotePort[] = 		"RemotePort";
 	const char remoteRanges[] = 		"RemoteRanges";
 	const char complete[] = 		"Complete";
 	const char incomplete[] = 		"Incomplete";
