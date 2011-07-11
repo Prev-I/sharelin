@@ -25,8 +25,10 @@
 #include <boost/bind.hpp>
 
 #include "debug.hpp"
+#include "app.hpp"
 #include "system.hpp"
 #include "configurer.hpp"
+#include "filesystem.hpp"
 
 void OnShutdown(int n)
 {
@@ -62,6 +64,8 @@ int main(int argc, char *argv[])
 	int verbLevel = 1;
 
 	bool daemon = false;
+	bool configure = false;
+
 	for (int i = 1; i < argc; ++i) 
 	{
 		if(std::strcmp(argv[i], "-h") == 0 || strcmp(argv[i], "--help") == 0 ) 
@@ -80,10 +84,8 @@ int main(int argc, char *argv[])
 			verbLevel = 0;
 		}
 		else if(std::strcmp(argv[i], "-c") == 0 || strcmp(argv[i], "--configure") == 0 ) 
-		{
-			Configurer::Run();
-			return 0;
-		}
+			configure = true;
+
 		if(std::strcmp(argv[i], "-v") == 0 || strcmp(argv[i], "--verbose") == 0 ) 
 		{
 			if( i == argc - 1 ) 
@@ -94,6 +96,10 @@ int main(int argc, char *argv[])
 			verbLevel = std::atoi(argv[++i]);
 		}
 	}
+
+	FileSystem::PrepareFolder(App::Home());
+
+	if(configure) return Configurer::Run();
 
 	if(daemon && fork() > 0) return 0;
 

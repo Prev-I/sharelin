@@ -113,8 +113,8 @@ void Manager::Start()
 		catch(std::exception& esave)
 		{
 			std::cout << "Couldn't save settings: " << esave.what() << std::endl;
+			throw;
 		}
-		throw;
 	}
 }
 

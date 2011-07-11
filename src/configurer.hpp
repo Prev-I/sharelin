@@ -21,7 +21,7 @@
 
 namespace Configurer
 {
-	void Run();
+	int Run();
 } //namespace Configurer
 
 #endif //CONFIGURER_HPP

@@ -153,8 +153,6 @@ void SystemImpl::Init()
 	guid.Generate();
 	logFile = App::Home() + "/sharelin.log";
 
-	FileSystem::PrepareFolder(App::Home());
-
 	logger.Open(logFile, 1024 * 1024);
 
 	System::LogBas() << "Starting " << App::name << std::endl;

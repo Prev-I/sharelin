@@ -88,7 +88,7 @@ void PopulateMessages(Messages& m)
 	m[maxUploads] = "Maximum number of active uploads";
 	m[maxDownloads] = "Maximum number of download connections";
 	m[maxFiles] = "Maximum number of concurrent downloaded files";
-	m[firewalled] = "Is this host firewalled (0 - auto determine, 1 - yes, 2 - no)";
+	m[firewalled] = "Is this host firewalled and can not accept incomming connections? (yes, no, auto)";
 	m[share] = "Shared folders separated by semicolons (example: /home/jey/music; /home/jey/video)";
 	m[telnetPort] = "Telnet port (0 to disable telnet)";
 	m[uploadsPerHost] = "Maximum number of uploads per host";
@@ -141,7 +141,7 @@ void Setup(Options& opts, Settings::Manager& mgr)
 	}
 }
 
-void Run()
+int Run()
 {
 	try
 	{
@@ -164,7 +164,9 @@ void Run()
 	catch (std::exception& e)
 	{
 		std::cout << "Couldn't configure because of error: " << e.what() << std::endl;
+		return 1;
 	}
+	return 0;
 }
 
 } //namespace Configurer
