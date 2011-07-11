@@ -56,9 +56,12 @@ std::string Input(const std::string& message, const std::string& value)
 void LoadOptions(Options& opts)
 {
 	const std::string config = Env::HomeFolder() + "/" + std::string(Ident::homeFolder) + "/sharelin.conf";
+
 	std::ifstream f(config.c_str());
-	if(!f) throw std::runtime_error("Couldn't open configuration file: " + config);
 	std::string line;
+
+	if(!f) throw std::runtime_error("Couldn't open configuration file: " + config);
+
 	while(std::getline(f, line))
 	{
 		trim(line);
@@ -69,11 +72,8 @@ void LoadOptions(Options& opts)
 			std::string right;
 			Split2(line, "=", left, right);
 			opts.push_back(std::make_pair(left, right));
-			//opts[left] = right;
 		}
-		catch(std::exception&)
-		{
-		}
+		catch(std::exception&) { }
 	}
 }
 
@@ -110,7 +110,9 @@ void Setup(Options& opts, Settings::Manager& mgr)
 	{
 		const std::string& key = i->first;
 		const std::string& value = i->second;
+
 		std::string m;
+
 		for(Messages::iterator im = msgs.begin(); im != msgs.end(); ++im)
 			if(iequals(im->first, key))
 			{
@@ -119,6 +121,7 @@ void Setup(Options& opts, Settings::Manager& mgr)
 			}
 
 		if(m.empty()) continue;
+
 		for(;;)
 		{
 			try
@@ -151,10 +154,11 @@ void Run()
 		std::cout << "Accept it by pressing enter or enter new value." << std::endl;
 		std::cout << "Only essential options will be shown. To alter some specific options, edit sharelin.conf file manually." << std::endl;
 
-
 		Options opts;
 		LoadOptions(opts);
+
 		Setup(opts, mgr);
+
 		std::cout << "Saving settings" << std::cout;
 		mgr.Save();
 	}
