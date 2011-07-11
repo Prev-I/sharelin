@@ -152,25 +152,7 @@ void Manager::Save()
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
 	f << Options::userName << " = " << pStorage_->general.userName << std::endl;
-	f << Options::logSize << " = " << pStorage_->general.logSize << std::endl;
-	f << Options::maxHubs << " = " << pStorage_->net.maxHubs << std::endl;
-	f << Options::maxBwIn << " = " << pStorage_->net.maxBwIn / 1024 << std::endl;
-	f << Options::maxBwOut << " = " << pStorage_->net.maxBwOut / 1024 << std::endl;
 	f << Options::listenPort << " = " << pStorage_->net.listenPort << std::endl;
-	f << Options::maxUploads << " = " << pStorage_->net.maxUploads << std::endl;
-	f << Options::maxDownloads << " = " << pStorage_->net.maxDownloads << std::endl;
-	f << Options::maxFiles << " = " << pStorage_->net.maxFiles << std::endl;
-	f << Options::hashRate << " = " << pStorage_->share.hashRate << std::endl;
-	f << Options::complete << " = " << pStorage_->general.complete << std::endl;
-	f << Options::incomplete << " = " << pStorage_->general.incomplete << std::endl;
-	f << Options::uploadsPerHost << " = " << pStorage_->net.uploadsPerHost << std::endl;
-	f << Options::queueSize << " = " << pStorage_->net.queueSize << std::endl;
-	f << Options::webuiPort << " = " << pStorage_->webui.port << std::endl;
-	f << Options::webuiStyle << " = " << pStorage_->webui.style << std::endl;
-	f << Options::webuiPageSize << " = " << pStorage_->webui.pageSize << std::endl;
-	f << Options::telnetStyle << " = " << pStorage_->telnet.style << std::endl;
-	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
-	f << Options::telnetPort << " = " << pStorage_->telnet.port << std::endl;
 
 	//firewalled
 	f << Options::firewalled << " = ";
@@ -182,12 +164,27 @@ void Manager::Save()
 	}
 	f << std::endl;
 
+	f << Options::complete << " = " << pStorage_->general.complete << std::endl;
+	f << Options::incomplete << " = " << pStorage_->general.incomplete << std::endl;
+
 	//share
 	f << Options::share << " = ";
 	foreach(const std::string& folder, pStorage_->share.folders)
 		f << folder << ";";
 	f << std::endl;
-	
+
+	f << Options::maxHubs << " = " << pStorage_->net.maxHubs << std::endl;
+	f << Options::maxBwIn << " = " << pStorage_->net.maxBwIn / 1024 << std::endl;
+	f << Options::maxBwOut << " = " << pStorage_->net.maxBwOut / 1024 << std::endl;
+	f << Options::maxFiles << " = " << pStorage_->net.maxFiles << std::endl;
+	f << Options::maxDownloads << " = " << pStorage_->net.maxDownloads << std::endl;
+	f << Options::maxUploads << " = " << pStorage_->net.maxUploads << std::endl;
+	f << Options::hashRate << " = " << pStorage_->share.hashRate << std::endl;
+	f << Options::webuiPort << " = " << pStorage_->webui.port << std::endl;
+	f << Options::webuiStyle << " = " << pStorage_->webui.style << std::endl;
+	f << Options::telnetPort << " = " << pStorage_->telnet.port << std::endl;
+	f << Options::telnetStyle << " = " << pStorage_->telnet.style << std::endl;
+
 	//remote ranges
 	f << Options::remoteRanges << " = ";
 	foreach(IpSegment s, pStorage_->general.uisegments)
@@ -199,6 +196,12 @@ void Manager::Save()
 		f << "; ";
 	}
 	f << std::endl;
+
+	f << Options::uploadsPerHost << " = " << pStorage_->net.uploadsPerHost << std::endl;
+	f << Options::queueSize << " = " << pStorage_->net.queueSize << std::endl;
+	f << Options::logSize << " = " << pStorage_->general.logSize << std::endl;
+	f << Options::webuiPageSize << " = " << pStorage_->webui.pageSize << std::endl;
+	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
 }
 
 void Manager::SetOptionFirewalled(const std::string& value)
