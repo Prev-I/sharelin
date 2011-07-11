@@ -48,7 +48,6 @@ void WebuiReactor::ProcessQuery()
 		case Tags::home:
 		{
 			SelectTemplate("home");
-			QStatus();
 			QNeighbors();
 			QVersion();
 			break;
@@ -154,6 +153,8 @@ void WebuiReactor::ProcessQuery()
 		default: DefaultReactor::ProcessQuery();
 	};
 	
+	QStatus();
+
 	Put("query", StaticName::ToString(CurrentQuery().GetType()));
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
 }

@@ -71,6 +71,7 @@ table {font-size:12px;}
 	<table cellspacing = 0 cellpadding = 0 width = 100%>
 		<tr><td>
 			#include menu.tpl
+			#include statusbar.tpl
 		</td>
 		<td valign=top>
 			#include pageprefs.tpl

@@ -625,7 +625,6 @@ void DefaultReactor::QNewSearch()
 
 void DefaultReactor::QStatus()
 {
-
 	Put("full_name", App::fullname);
 	Put("total_downloads", System::GetDownloadMgr()->Count());
 	Put("total_uploads", System::GetUploadMgr()->Count());
