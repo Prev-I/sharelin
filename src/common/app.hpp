@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -18,12 +18,16 @@
 
 #ifndef APP_HPP
 #define APP_HPP
+
+#include <string>
+
 #include "types.hpp"
 
 namespace App
 {
+	std::string HomeFolder();
+
 	const char name[] = "Sharelin";
-	const char homeFolder[] = ".sharelin";
 	const char tag[] = "0.2.2";
 	const char version[] = "0.2.2";
 	const char fullname[] = "Sharelin-0.2.2";

@@ -24,12 +24,12 @@
 #include <boost/algorithm/string.hpp>
 
 #include <foreach.hpp>
-#include <env.hpp>
 #include "manager.hpp"
 #include "storage.hpp"
 #include "defs.hpp"
 #include "stringalgo.hpp"
 #include "app.hpp"
+#include "env.hpp"
 
 using boost::lexical_cast;
 using boost::trim;
@@ -42,14 +42,9 @@ using StringAlgo::Split2;
 
 namespace {
 
-inline std::string Home()
-{
-	return Env::HomeFolder() + "/" + std::string(App::homeFolder);
-}
-
 inline std::string ConfigFile() 
 {
-	return Home() + "/sharelin.conf";
+	return App::HomeFolder() + "/sharelin.conf";
 }
 
 } //namespace 
@@ -75,8 +70,8 @@ void Manager::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
 	pStorage_->general.statisticsFile = 	"";
-	pStorage_->general.incomplete = 	Home() + "/incomplete";
-	pStorage_->general.complete = 		Home() + "/complete";
+	pStorage_->general.incomplete = 	App::HomeFolder() + "/incomplete";
+	pStorage_->general.complete = 		App::HomeFolder() + "/complete";
 	pStorage_->general.logSize = 		5;
 
 	pStorage_->net.queueSize =		10;
@@ -216,7 +211,7 @@ void Manager::SetOptionFirewalled(const std::string& value)
 void Manager::SetOptionComplete(const std::string& value)
 {
 	pStorage_->general.complete = value;
-	if(pStorage_->general.complete.empty()) pStorage_->general.complete = Home() + "/complete";
+	if(pStorage_->general.complete.empty()) pStorage_->general.complete = App::HomeFolder() + "/complete";
 	if(pStorage_->general.complete[0] == '~')
 		pStorage_->general.complete.replace(0, 1, Env::HomeFolder());
 }
@@ -224,7 +219,7 @@ void Manager::SetOptionComplete(const std::string& value)
 void Manager::SetOptionIncomplete(const std::string& value)
 {
 	pStorage_->general.incomplete = value;
-	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = Home() + "/incomplete";
+	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = App::HomeFolder() + "/incomplete";
 	if(pStorage_->general.incomplete[0] == '~')
 		pStorage_->general.incomplete.replace(0, 1, Env::HomeFolder());
 }

@@ -29,7 +29,6 @@
 #include "settings/manager.hpp"
 #include "settings/defs.hpp"
 #include "configurer.hpp"
-#include "env.hpp"
 #include "app.hpp"
 #include "stringalgo.hpp"
 
@@ -55,7 +54,7 @@ std::string Input(const std::string& message, const std::string& value)
 
 void LoadOptions(Options& opts)
 {
-	const std::string config = Env::HomeFolder() + "/" + std::string(App::homeFolder) + "/sharelin.conf";
+	const std::string config = App::HomeFolder() + "/sharelin.conf";
 
 	std::ifstream f(config.c_str());
 	std::string line;

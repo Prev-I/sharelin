@@ -78,6 +78,7 @@ set(COMMON_SRC
 		common/ipsegment
 		common/filerange
 		common/buffer
+		common/app
 		common/types
 		common/staticname
 		common/debug
