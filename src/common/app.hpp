@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef IDENTITY_HPP
-#define IDENTITY_HPP
+#ifndef APP_HPP
+#define APP_HPP
 #include "types.hpp"
 
 namespace App
@@ -32,4 +32,4 @@ namespace App
 	const uint32 vid = uint32('S') << 24 | uint32('H') << 16 | uint32('L') << 8 | uint32('N');
 }
 
-#endif //IDENTITY_HPP
+#endif //APP_HPP
