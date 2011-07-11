@@ -82,8 +82,8 @@ void PopulateMessages(Messages& m)
 	using namespace Settings::Options;
 	m[userName] = "User name";
 	m[maxHubs]  = "Maximum number of hubs (2 or 3 is reasonable value)";
-	m[maxBwIn] = "Maximum download rate in kilobytes";
-	m[maxBwOut] = "Maximum upload rate in kilobytes";
+	m[maxBwIn] = "Maximum download rate in kilobytes per second";
+	m[maxBwOut] = "Maximum upload rate in kilobytes per second";
 	m[listenPort] = "Listen port";
 	m[maxUploads] = "Maximum number of active uploads";
 	m[maxDownloads] = "Maximum number of download connections";
