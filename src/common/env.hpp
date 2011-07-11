@@ -24,7 +24,7 @@
 namespace Env
 {
 	std::string Get(const std::string& var);
-	std::string HomeFolder();
+	std::string Home();
 }
 
 

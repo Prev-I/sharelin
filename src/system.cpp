@@ -131,14 +131,14 @@ void SystemImpl::LoadSettings()
 
 void SystemImpl::LoadHubs()
 {
-	const std::string hubsFile = home + "/hubs.dat";
+	const std::string hubsFile = App::Home() + "/hubs.dat";
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
 	System::LogBas() << "Loading hubs list" << std::endl;
 	try 
 	{ 
-		pHubCache->Load(home + "/hubs.dat"); 
+		pHubCache->Load(App::Home() + "/hubs.dat"); 
 		System::LogBas() << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
@@ -150,11 +150,10 @@ void SystemImpl::LoadHubs()
 void SystemImpl::Init()
 {
 	started = std::time(0);
-	home = Env::HomeFolder() + "/.sharelin";
 	guid.Generate();
-	logFile = home + "/sharelin.log";
+	logFile = App::Home() + "/sharelin.log";
 
-	FileSystem::PrepareFolder(home);
+	FileSystem::PrepareFolder(App::Home());
 
 	logger.Open(logFile, 1024 * 1024);
 
@@ -244,7 +243,7 @@ void SystemImpl::Stop()
 	pDiscovery->Shutdown();
 
 	System::LogBas() << "Saving hubs list" << std::endl;
-	try { pHubCache->Save(home + "/hubs.dat"); }
+	try { pHubCache->Save(App::Home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
 		System::LogBas() << "Couldn't save hubs list: " << e.what() << std::endl;
@@ -279,7 +278,6 @@ namespace System
 	Logger& LogAdv() { return pSystem->logger.Log(2); }
 	Logger& LogDev() { return pSystem->logger.Log(3); }
 
-	std::string Home() { return pSystem->home; }
 	void Shutdown() { return pSystem->Shutdown(); }
 	std::string LogFileName() { return pSystem->logFile; }
 	void UpdateSettings() { pSystem->UpdateSettings(); }

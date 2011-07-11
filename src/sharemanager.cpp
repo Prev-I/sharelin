@@ -32,6 +32,7 @@
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
 #include "system.hpp"
+#include "app.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -426,7 +427,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 
 bool Manager::Load()
 {
-	const std::string fname = System::Home() + "/share.dat";
+	const std::string fname = App::Home() + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -508,7 +509,7 @@ bool Manager::Load()
 
 bool Manager::Save()
 {
-	const std::string fname = System::Home() + "/share.dat";
+	const std::string fname = App::Home() + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));

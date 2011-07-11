@@ -26,6 +26,7 @@
 #include "filesystem.hpp"
 #include "foreach.hpp"
 #include "uireactor.hpp"
+#include "app.hpp"
 
 using FileSystem::Exists;
 
@@ -35,7 +36,7 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 {
 	const std::string path = parent + "/" + style;
 	std::set<std::string> paths;
-	paths.insert(System::Home());
+	paths.insert(App::Home());
 	paths.insert("/usr/local/share/sharelin");
 	paths.insert("/usr/share/sharelin");
 #ifdef DEFAULT_ROOT

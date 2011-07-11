@@ -28,7 +28,7 @@ std::string Env::Get(const std::string& var)
 	return value;
 }
 
-std::string Env::HomeFolder()
+std::string Env::Home()
 {
 	return Env::Get("HOME");
 }

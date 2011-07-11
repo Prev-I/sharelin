@@ -82,7 +82,6 @@ public:
 	std::time_t now;
 	std::time_t started;
 	GUID guid;
-	std::string home;
 	std::string logFile;
 	std::string confFile;
 
@@ -128,7 +127,6 @@ namespace System
 	Logger& LogBas();
 	Logger& LogAdv();
 	Logger& LogDev();
-	std::string Home();
 	std::string LogFileName();
 }
 

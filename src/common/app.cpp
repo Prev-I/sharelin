@@ -21,9 +21,9 @@
 
 namespace App {
 
-std::string HomeFolder()
+std::string Home()
 {
-	return Env::HomeFolder() + "/.sharelin";
+	return Env::Home() + "/.sharelin";
 }
 
 

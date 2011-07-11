@@ -44,7 +44,7 @@ namespace {
 
 inline std::string ConfigFile() 
 {
-	return App::HomeFolder() + "/sharelin.conf";
+	return App::Home() + "/sharelin.conf";
 }
 
 } //namespace 
@@ -70,8 +70,8 @@ void Manager::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
 	pStorage_->general.statisticsFile = 	"";
-	pStorage_->general.incomplete = 	App::HomeFolder() + "/incomplete";
-	pStorage_->general.complete = 		App::HomeFolder() + "/complete";
+	pStorage_->general.incomplete = 	App::Home() + "/incomplete";
+	pStorage_->general.complete = 		App::Home() + "/complete";
 	pStorage_->general.logSize = 		5;
 
 	pStorage_->net.queueSize =		10;
@@ -211,17 +211,17 @@ void Manager::SetOptionFirewalled(const std::string& value)
 void Manager::SetOptionComplete(const std::string& value)
 {
 	pStorage_->general.complete = value;
-	if(pStorage_->general.complete.empty()) pStorage_->general.complete = App::HomeFolder() + "/complete";
+	if(pStorage_->general.complete.empty()) pStorage_->general.complete = App::Home() + "/complete";
 	if(pStorage_->general.complete[0] == '~')
-		pStorage_->general.complete.replace(0, 1, Env::HomeFolder());
+		pStorage_->general.complete.replace(0, 1, Env::Home());
 }
 
 void Manager::SetOptionIncomplete(const std::string& value)
 {
 	pStorage_->general.incomplete = value;
-	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = App::HomeFolder() + "/incomplete";
+	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = App::Home() + "/incomplete";
 	if(pStorage_->general.incomplete[0] == '~')
-		pStorage_->general.incomplete.replace(0, 1, Env::HomeFolder());
+		pStorage_->general.incomplete.replace(0, 1, Env::Home());
 }
 
 void Manager::SetOptionShare(const std::string& value)
@@ -233,7 +233,7 @@ void Manager::SetOptionShare(const std::string& value)
 	{
 		trim(f);
 		if(f.empty()) continue;
-		if(f[0] == '~') f.replace(0, 1, Env::HomeFolder());
+		if(f[0] == '~') f.replace(0, 1, Env::Home());
 		trim_right_if(f, is_any_of("/"));
 		if(!f.empty()) pStorage_->share.folders.push_back(f);
 	}
