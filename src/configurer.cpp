@@ -159,7 +159,7 @@ void Run()
 
 		Setup(opts, mgr);
 
-		std::cout << "Saving settings" << std::cout;
+		std::cout << "Saving settings" << std::endl;
 		mgr.Save();
 	}
 	catch (std::exception& e)
