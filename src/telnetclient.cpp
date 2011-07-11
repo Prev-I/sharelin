@@ -30,7 +30,7 @@
 #include "system.hpp"
 #include "ipsegment.hpp"
 #include "foreach.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "telnettools.hpp"
 
 using boost::iequals; 
@@ -48,7 +48,7 @@ TelnetClient::TelnetClient(TelnetServer* pServer):
 std::string TelnetClient::GetPromt() const
 {
 	Ui::Template t;
-	std::string promt = std::string(Ident::name) + ": ";
+	std::string promt = std::string(App::name) + ": ";
 	t.Load(pServer_->StyleRoot() + "/promt.tpl");
 	t.Format(promt);
 	FormatAscii(promt);

@@ -29,7 +29,7 @@
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"
@@ -158,7 +158,7 @@ void SystemImpl::Init()
 
 	logger.Open(logFile, 1024 * 1024);
 
-	System::LogBas() << "Starting " << Ident::name << std::endl;
+	System::LogBas() << "Starting " << App::name << std::endl;
 
 	pSettingsMgr->Start();
 	//LoadSettings();

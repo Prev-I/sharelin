@@ -28,7 +28,6 @@
 #include "settings.hpp"
 #include "g2node.hpp"
 #include "g2packet.hpp"
-#include "identity.hpp"
 #include "transceiver.hpp"
 #include "system.hpp"
 #include "hubcache.hpp"

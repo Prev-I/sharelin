@@ -20,7 +20,7 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
-#include "identity.hpp"
+#include "app.hpp"
 #include <assert.h>
 #include "download.hpp"
 #include "system.hpp"
@@ -477,7 +477,7 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Host: " << pHost_->endpoint.ToString() << "\r\n";
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
-	ostr << "User-Agent: " << Ident::fullname << "\r\n";
+	ostr << "User-Agent: " << App::fullname << "\r\n";
 	ostr << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";

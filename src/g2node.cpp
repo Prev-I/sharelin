@@ -24,9 +24,8 @@
 
 #include "g2node.hpp"
 #include "g2net.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "g2packet.hpp"
-#include "identity.hpp"
 #include "staticname.hpp"
 #include "system.hpp"
 #include "hubcache.hpp"
@@ -242,7 +241,7 @@ void G2Node::UpdateLNI()
 	w.Close(G2::GU);
 
 	w.Begin(G2::V);
-	w.Pod(Ident::vid);
+	w.Pod(App::vid);
 	w.Close(G2::V);
 
 	w.Close(G2::LNI);

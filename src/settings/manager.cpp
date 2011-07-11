@@ -29,7 +29,7 @@
 #include "storage.hpp"
 #include "defs.hpp"
 #include "stringalgo.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 
 using boost::lexical_cast;
 using boost::trim;
@@ -44,7 +44,7 @@ namespace {
 
 inline std::string Home()
 {
-	return Env::HomeFolder() + "/" + std::string(Ident::homeFolder);
+	return Env::HomeFolder() + "/" + std::string(App::homeFolder);
 }
 
 inline std::string ConfigFile() 

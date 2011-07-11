@@ -26,7 +26,7 @@
 #include "uploadmanager.hpp"
 #include "sharemanager.hpp"
 #include "filemanager.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "trafmanager.hpp"
@@ -355,7 +355,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "Host: " << endpoint_ << "\r\n";
 	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
-	r << "User-Agent: " << Ident::fullname << "\r\n";
+	r << "User-Agent: " << App::fullname << "\r\n";
 	r << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
 	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
 }

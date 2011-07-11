@@ -24,7 +24,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "discovery.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "hubcache.hpp"
 #include "url.hpp"
 #include "ip.hpp"
@@ -103,7 +103,7 @@ void Discovery::OnTimer()
 	}
 
 	assert(!address_.empty());
-	const std::string url = address_ + "?net=gnutella2&support=1&get=1&client=" + std::string(Ident::vendor) + "&version=" + Ident::version;
+	const std::string url = address_ + "?net=gnutella2&support=1&get=1&client=" + std::string(App::vendor) + "&version=" + App::version;
 	//std::string url = "http://silvers.zyns.com/gwc/dkac.php?net=gnutella2&support=1&get=1&client=SHLN&version=0.2.2";
 
 	pAnt_->Run(url, bind(&Discovery::OnFinished, this, _1));

@@ -17,7 +17,7 @@
 */
 
 #include "defaultreactor.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "system.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"
@@ -626,7 +626,7 @@ void DefaultReactor::QNewSearch()
 void DefaultReactor::QStatus()
 {
 
-	Put("full_name", Ident::fullname);
+	Put("full_name", App::fullname);
 	Put("total_downloads", System::GetDownloadMgr()->Count());
 	Put("total_uploads", System::GetUploadMgr()->Count());
 	Put("total_searches", System::GetSearchMgr()->CountUserSearches());

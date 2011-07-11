@@ -20,7 +20,7 @@
 #define IDENTITY_HPP
 #include "types.hpp"
 
-namespace Ident
+namespace App
 {
 	const char name[] = "Sharelin";
 	const char homeFolder[] = ".sharelin";

@@ -22,7 +22,7 @@
 #include "g2handshake.hpp"
 #include "system.hpp"
 #include "hubcache.hpp"
-#include "identity.hpp"
+#include "app.hpp"
 #include "g2net.hpp"
 
 using boost::iequals;
@@ -90,7 +90,7 @@ void G2Handshake::OnConnected(const bs::error_code& err)
 		if(!self.Empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";
-		r << "User-Agent: " << Ident::fullname << "\r\n";
+		r << "User-Agent: " << App::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "X-Hub-Needed: True\r\n";
