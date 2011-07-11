@@ -1,9 +1,22 @@
+0.2.3	
+	(app) Added interactive settings configurer. It can be started with -c option
+	(net) Reduced HDD usage during file uploads
+	(ui) Added manual share synchronization function
+		See Share section in web interface, or use sync command in telnet
+	(ui) Fixed Share sorting
+	(ui) Added connection time and packet counters (good, bad, sent) to hub lists
+	(ui) More accurate data rate reporting
+	(webui) Added app uptime information
+	(webui) Menu in default style moved to center
+	(bugfix) Fixed bug with invalidating of downloaded files when they have already been downloaded
+	(bugfix) Fixed bug with detecting completion of 100% downloaded file
+	
 0.2.2	
 	(app) Fixed bug with tiger tree validation. The last chunk of file was incorrectly verified. This led to
 		invalidating of chunk, thus it's redownloading.
 	(app) Fixed some compiling errors
 	(ui)  Increased numbers precision
-	(wui) Fixed bugs in templates
+	(webui) Fixed bugs in templates
 
 0.2.1
 	(app) Fixed crash when user tries to stop already stopped download 
@@ -23,11 +36,11 @@
 	(net) Improved firewall detection in auto mode
 	(net) Fixed crash on timeout when connecting by push request
 	(net) Restored search in local library by descriptive names
-	(wui) Restored Dos template
-	(wui) Added preferences for pages (see page menu in the upper right corner for Default template or under the menu in Dos)
-	(wui) Page reload (Proposed by Datz)
-	(wui) UTF-8 supported
-	(wui) Fixed menu highlight
+	(webui) Restored Dos template
+	(webui) Added preferences for pages (see page menu in the upper right corner for Default template or under the menu in Dos)
+	(webui) Page reload (Proposed by Datz)
+	(webui) UTF-8 supported
+	(webui) Fixed menu highlight
 
 0.2.0-alpha
 	Almost everything has been rewritten.

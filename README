@@ -45,6 +45,7 @@
 	-h, --help          display help
 	-d, --daemon        run in background
 	-v n, --verbose n   set verbose level to n
+	-c, --configure	    start configurer to set the options
 
 4.2 Configuration file (~/.sharelin/sharelin.conf)
 	If sharelin.conf doesn't exist, Sharelin will create it on the first run.
@@ -82,6 +83,7 @@
 	ups - list current uploads
 	dlhist - list downloads history
 	uplhist - list upload history
+	sync - request share synchronization
 
 5. BUGS
 	There are bugs. If you've seen one, please notify me: savthe@gmail.com . 
