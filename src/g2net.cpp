@@ -215,7 +215,10 @@ void G2Net::OnTimer()
 	{
 		Nodes tmp = hubs_;
 		for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
-			i->second->OnTimer();
+		{
+			NodePtr p = i->second;
+			p->OnTimer();
+		}
 	}
 }
 

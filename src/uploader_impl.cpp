@@ -68,6 +68,7 @@ UploaderImp::~UploaderImp()
 
 void UploaderImp::Start()
 {
+	System::LogDev() << "Starting uploader " << endpoint_ << std::endl;
 	timestamp_ = System::Now();
 	HandleRequest();
 }
@@ -152,6 +153,7 @@ void UploaderImp::StartSession(std::ostream& r)
 	}
 	else
 	{
+		System::LogDev() << "Starting data transfer to " << endpoint_ << std::endl;
 		status_ = TRANSFER;
 		if(request_.method == G2::HttpRequest::GET)
 		{
@@ -178,7 +180,8 @@ void UploaderImp::ProcessRequest()
 {
 	const G2::HttpRequest lastRequest = request_;
 	const std::string lastFile = fileInfo_.Lock() ? fileInfo_.Path() : std::string();
-
+	System::LogDev() << "Processing uploading request from " << endpoint_ << std::endl;
+ 
 	TranslateRequest(); 
 
 	fileInfo_ = System::GetShareMgr()->GetByUrn( request_.urn ); 

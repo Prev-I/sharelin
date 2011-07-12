@@ -217,7 +217,9 @@ void G2Handshake::Close()
 {
 	if(!closed_)
 	{	
-		if(pSocket_->is_open()) pSocket_->close();
+		bs::error_code err;
+		if(pSocket_->is_open()) pSocket_->close(err);
+		if(err) System::LogAdv() << "There was an error closing socket of G2Handshake " << endpoint_ << std::endl;
 		timer_.cancel();
 		closed_ = true;
 	}

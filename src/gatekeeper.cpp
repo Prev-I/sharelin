@@ -139,8 +139,11 @@ void Gatekeeper::Handle()
 
 	r >> s;
 
+	System::LogBas() << "Selecting handler for incomming connection from " << endpoint_ << std::endl;
+
 	if( iequals( s, "GIV" ) )
 	{
+		System::LogBas() << "Incomming connection from " << endpoint_ << " is GIV reply" << std::endl;
 		std::getline(r, s);
 		const std::size_t pos = s.find(':');
 		std::string hex = s.substr(pos + 1, 2 * 16);
@@ -157,12 +160,16 @@ void Gatekeeper::Handle()
 	}
 	else if(iequals(s, "GET"))
 	{
+		System::LogBas() << "Incomming connection from " << endpoint_ << " is a HTTP request" << std::endl;
 		if(message_.find("\r\n\r\n") == std::string::npos)
 			throw MessageIncomplete();
 		System::GetUploadMgr()->Accept(this);
 	}
 	else
+	{
+		System::LogBas() << "Unknown request from " << endpoint_ << ": " << s << std::endl;
 		throw std::runtime_error("Unhandled: " + s);
+	}
 
 }
 

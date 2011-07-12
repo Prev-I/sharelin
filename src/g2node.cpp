@@ -88,7 +88,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 
 void G2Node::Ping()
 {
-	System::LogDev() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
+	//System::LogDev() << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
 
 	G2::Packet pi;
 	G2::Writer w(pi);
@@ -349,8 +349,8 @@ void G2Node::Close()
 {
 	if(!closed_)
 	{
-		if(pSocket_->is_open()) pSocket_->close();
 		closed_ = true;
+		if(pSocket_->is_open()) pSocket_->close();
 	}
 }
 	
