@@ -32,6 +32,7 @@
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
+#include "gatekeeper.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
@@ -105,6 +106,23 @@ void DownloadManager::Detach(DownloadPtr p)
 			break;
 		}
 	Update();
+}
+
+void DownloadManager::AcceptGiv(Gatekeeper* p)
+{
+	std::string r;
+	p->CopyRequest(std::back_inserter(r));
+	const std::string::size_type sep = r.find(":");
+	if(sep == std::string::npos) throw std::range_error("GIV separator not found");
+
+	const std::string hex = r.substr(sep + 1, 32);
+	if(hex.size() != 32) throw std::runtime_error("Bad hex code in GIV request");
+
+	GUID guid;
+	Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
+
+	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
+		if((*i)->AcceptGiv(p, guid)) return;
 }
 
 void DownloadManager::OnTimer( std::time_t now )

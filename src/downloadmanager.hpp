@@ -26,7 +26,9 @@
 #include "idgen.hpp"
 #include "netfwd.hpp"
 
+
 class DownloadRequest;
+class Gatekeeper;
 
 class DownloadManager
 {
@@ -40,6 +42,7 @@ public:
 	void Detach(DownloadPtr);
 	bool AllowDownloader();
 	unsigned Count() const { return downloads_.size(); }
+	void AcceptGiv(Gatekeeper*);
 
 	DownloadPtr Get(ID);
 

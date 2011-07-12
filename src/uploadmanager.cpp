@@ -56,7 +56,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
-void UploadManager::Accept(const Gatekeeper* pGatekeeper)
+void UploadManager::Accept(Gatekeeper* pGatekeeper)
 {
 	Log::bas << "Got upload request from " << pGatekeeper->Address() << std::endl;
 

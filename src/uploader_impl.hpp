@@ -39,7 +39,7 @@ class UploadBuffer;
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
 public:
-	UploaderImp(const Gatekeeper*);
+	UploaderImp(Gatekeeper*);
 	~UploaderImp();
 
 	void OnTimer( std::time_t );

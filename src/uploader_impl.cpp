@@ -49,14 +49,14 @@ const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
 }
 
-UploaderImp::UploaderImp(const Gatekeeper* pGatekeeper):
-	pSock_(pGatekeeper->GetSocketPtr()),
+UploaderImp::UploaderImp(Gatekeeper* pGatekeeper):
 	endpoint_(pGatekeeper->Address()),
 	requestBuf_(16 * 1024),
 	transferStarted_(0),
 	bwlimit_(false),
 	status_(IDLE)
 {
+	pGatekeeper->ReleaseSocket(pSock_);
 	timestamp_ = time(0);
 	std::ostreambuf_iterator<char> out(&requestBuf_);
 	pGatekeeper->CopyRequest(out);

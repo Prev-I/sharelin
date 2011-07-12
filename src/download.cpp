@@ -179,7 +179,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	System::GetNetwork()->Send(push, hub, Ip::Protocol::UDP);
 }
 
-bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
+bool Download::AcceptGiv(Gatekeeper* pgk, GUID guid)
 {
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
@@ -188,12 +188,12 @@ bool Download::HandleGIV(Gatekeeper* pGatekeeper, GUID guid)
 		{
 			if(AllowDownloader() && p->connections <= p->maxConnections)
 			{
-				DownloaderPtr pDownloader(new DownloaderImpl(*this, pGatekeeper->GetSocketPtr(), p));
+				DownloaderPtr pDownloader(new DownloaderImpl(*this, pgk, p));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
 				++momentDlrs_;
+				return true;
 			}
-			return true;
 		}
 	}
 	/*

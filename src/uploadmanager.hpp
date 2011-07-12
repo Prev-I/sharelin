@@ -34,7 +34,7 @@ public:
 	void OnTimer(std::time_t);
 	void Accept(TcpSocketPtr, Ip::Endpoint);
 	void Detach(Uploader::Ptr);
-	void Accept(const Gatekeeper*);
+	void Accept(Gatekeeper*);
 	void Shutdown();
 	unsigned Count() const { return uploaders_.size(); }
 

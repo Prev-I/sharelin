@@ -29,7 +29,8 @@ class G2Handshake: public boost::enable_shared_from_this<G2Handshake>
 public:
 	G2Handshake();
 	void Connect(Ip::Endpoint);
-	TcpSocketPtr GetSocket() const { return pSocket_; }
+//	ba::ip::tcp::socket& GetSocket() const { return *pSocket_; }
+	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSocket_; }
 	Ip::Address SelfAddress() const { return selfAddress_; }
 	Ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }

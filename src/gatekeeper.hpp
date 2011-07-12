@@ -34,14 +34,15 @@ public:
 	Gatekeeper();
 	void Push(Ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
-	TcpSocketPtr GetSocketPtr() const { return pSock_; }
 	Ip::Endpoint Address() const { return endpoint_; }
+	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSock_; }
 	void Start();
 	void Close(); 
+
 	template<typename T>
-	void CopyRequest(T& out) const
+	void CopyRequest(T begin) const
 	{
-		std::copy(message_.begin(), message_.end(), out);
+		std::copy(message_.begin(), message_.end(), begin);
 	}
 
 private:

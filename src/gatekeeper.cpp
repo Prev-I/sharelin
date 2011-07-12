@@ -144,6 +144,9 @@ void Gatekeeper::Handle()
 
 	if( iequals( s, "GIV" ) )
 	{
+		Log::bas << s << std::endl;
+		System::GetDownloadMgr()->AcceptGiv(this); 
+		/*
 		Log::bas << "Incomming connection from " << endpoint_ << " is GIV reply" << std::endl;
 		std::getline(r, s);
 		const std::size_t pos = s.find(':');
@@ -152,12 +155,14 @@ void Gatekeeper::Handle()
 		assert(hex.size() == 32);
 		Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
 
+
 		std::vector< DownloadPtr > v;
 		System::GetDownloadMgr()->Dump(std::back_inserter(v));
 		for(uint i = 0; i < v.size(); ++i)
-			if(v[i]->HandleGIV(this, guid)) 
+			if(v[i]->HandleGIV(pSock_, guid)) 
 				break;
 		return;
+		*/
 	}
 	else if(iequals(s, "GET"))
 	{

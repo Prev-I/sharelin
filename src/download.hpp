@@ -43,6 +43,7 @@
 #include "managedinfo.hpp"
 #include "searchdefs.hpp"
 #include "sourcehost.hpp"
+#include "io.hpp"
 
 namespace Search { class Searcher; }
 
@@ -71,7 +72,7 @@ public:
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
 
-	bool HandleGIV(Gatekeeper*, GUID);
+	bool AcceptGiv(Gatekeeper*, GUID);
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();

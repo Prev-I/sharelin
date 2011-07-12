@@ -40,7 +40,6 @@ namespace {
 }
 
 G2Node::G2Node(G2Handshake* pHandshake):
-	pSocket_(pHandshake->GetSocket()), 
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
 	periodPing_(Time::Seconds(15)),
@@ -48,6 +47,7 @@ G2Node::G2Node(G2Handshake* pHandshake):
 	qhtTime_(0),
 	closed_(false)
 {
+	pHandshake->ReleaseSocket(pSocket_);
 	myInfo_.endpoint = pHandshake->GetEndpoint();
 }
 	
