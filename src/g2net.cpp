@@ -35,6 +35,7 @@
 #include "g2misc.hpp"
 #include "searchdefs.hpp"
 #include "searchmanager.hpp"
+#include "log.hpp"
 
 namespace {
 
@@ -102,15 +103,15 @@ void G2Net::Start()
 
 			Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
 			acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
-			System::LogBas() << "Accepting connections on port: " << port << std::endl;
+			Log::bas << "Accepting connections on port: " << port << std::endl;
 		}
 		catch(std::exception& e)
 		{
-			System::LogBas() << "Couldn't bind to port " << port << ". Check if no other application is using it." << std::endl;
+			Log::bas << "Couldn't bind to port " << port << ". Check if no other application is using it." << std::endl;
 			throw;
 		}
 	}
-	else System::LogBas() << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
+	else Log::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 
 	pTransceiver_->Start(port);
 
@@ -119,7 +120,7 @@ void G2Net::Start()
 
 void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
 {
-	System::LogAdv() << "Got push from " << endpoint << std::endl;
+	Log::adv << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
 	GUID guid;
 	while(r.Next())
@@ -130,7 +131,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 
 	if(guid != System::Guid())
 	{
-		System::LogAdv() << "Pushed wrong guid from " << endpoint << std::endl;
+		Log::adv << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
 	}
 
@@ -152,14 +153,14 @@ G2Net::~G2Net()
 void G2Net::Detach(NodePtr p)
 {
 	Ip::Address addr = p->Info().endpoint.address;
-	System::LogAdv() << "Terminating connection to hub " << addr << std::endl;
+	Log::adv << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
 
 void G2Net::Detach(HandshakePtr p)
 {
 	Ip::Address addr = p->GetEndpoint().address;
-	System::LogAdv() << "Terminating handshake " << addr << std::endl;
+	Log::adv << "Terminating handshake " << addr << std::endl;
 	if(!p->Alive()) System::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
 }
@@ -181,7 +182,7 @@ Ip::Endpoint G2Net::RandomNeighbor() const
 
 void G2Net::CheckFirewall(Ip::Address addr)
 {
-	System::LogAdv() << "Checking if we are firewalled via " << addr << std::endl;
+	Log::adv << "Checking if we are firewalled via " << addr << std::endl;
 	G2::Packet pi;
 	G2::Writer w(pi);
 
@@ -251,7 +252,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::
 			if(r.Contains(G2::RELAY) && proto == Ip::Protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
-					System::LogAdv() << "Yoopy! I'm not firewalled." << std::endl;
+					Log::adv << "Yoopy! I'm not firewalled." << std::endl;
 				extcount_ = 100;
 			}
 			break;
@@ -308,7 +309,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
-			System::LogAdv() << "Successful hit: " << inf.Name() << std::endl;
+			Log::adv << "Successful hit: " << inf.Name() << std::endl;
 		}
 		catch (Share::NotFound&) {}
 	}
@@ -426,7 +427,7 @@ void G2Net::ConnectRandomHub()
 
 void G2Net::OnHubConnected(G2Handshake* pHandshake)
 {
-	System::LogBas() << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
+	Log::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
 
 	const Ip::Endpoint endpoint = pHandshake->GetEndpoint();
 	const Ip::Address address = endpoint.address;
@@ -450,7 +451,7 @@ void G2Net::OnHubConnected(G2Handshake* pHandshake)
 	const Ip::Address self = pHandshake->SelfAddress();
 	if(!self.Empty())
 	{
-		System::LogAdv() << "Resolved self IP: " << self << std::endl;
+		Log::adv << "Resolved self IP: " << self << std::endl;
 		endpoint_.address = self;
 	}
 

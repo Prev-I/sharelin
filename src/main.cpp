@@ -29,6 +29,15 @@
 #include "system.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
+#include "logger.hpp"
+#include "streamlog.hpp"
+
+namespace Log
+{
+	StreamLog<1> bas;
+	StreamLog<2> adv;
+	StreamLog<3> dev;
+}
 
 void OnShutdown(int n)
 {
@@ -61,6 +70,8 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 
 int main(int argc, char *argv[])
 {
+
+
 	int verbLevel = 1;
 
 	bool daemon = false;
@@ -105,15 +116,18 @@ int main(int argc, char *argv[])
 
 	std::srand(time(0));
 
+	Logger::Instance()->Init(App::Home() + "/sharelin.log", 5 * 1024 * 1024, verbLevel);
+
 	boost::asio::io_service io;
 	SystemImpl sys(io);
-	sys.VerboseLevel(verbLevel);
 
 	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
 	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &sys));
 	InitSignalHandler();
 
 	sys.Run();
+
+	Logger::Instance()->Shutdown();
 
 	return 0;
 }

@@ -24,6 +24,7 @@
 #include "hubcache.hpp"
 #include "app.hpp"
 #include "g2net.hpp"
+#include "log.hpp"
 
 using boost::iequals;
 
@@ -61,7 +62,7 @@ G2Handshake::G2Handshake():
 
 void G2Handshake::Connect(Ip::Endpoint endpoint)
 {
-	System::LogAdv() << "Connecting to hub " << endpoint << std::endl;
+	Log::adv << "Connecting to hub " << endpoint << std::endl;
 
 	connecting_ = true;
 	endpoint_ = endpoint;
@@ -81,7 +82,7 @@ void G2Handshake::OnConnected(const bs::error_code& err)
 	{
 		connecting_ = false;
 
-		System::LogAdv() << "Connected to " << endpoint_ << std::endl;
+		Log::adv << "Connected to " << endpoint_ << std::endl;
 
 		std::ostream r(&buffer_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
@@ -100,7 +101,7 @@ void G2Handshake::OnConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogDev() << "G2Handshake::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2Handshake::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -116,7 +117,7 @@ void G2Handshake::OnGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogDev() << "G2Handshake::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2Handshake::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -129,7 +130,7 @@ void G2Handshake::OnGreetingResponse(const bs::error_code& err)
 	{
 		if(err == ba::error::operation_aborted) return;
 
-		System::LogDev() << "G2Handshake::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2Handshake::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -137,7 +138,7 @@ void G2Handshake::OnGreetingResponse(const bs::error_code& err)
 	try { HandleReply(); }
 	catch(std::exception& e)
 	{
-		System::LogAdv() << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
+		Log::adv << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -202,14 +203,14 @@ void G2Handshake::OnTimeout(const bs::error_code& err)
 
 	if(!err)
 	{
-		System::LogAdv() << "Connection to hub " << endpoint_ << " timed out" << std::endl;
+		Log::adv << "Connection to hub " << endpoint_ << " timed out" << std::endl;
 		pSocket_->close();
 		closed_ = true;
 		DetachMe();
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogDev() << "G2Handshake::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2Handshake::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
 	}
 }
 
@@ -219,7 +220,7 @@ void G2Handshake::Close()
 	{	
 		bs::error_code err;
 		if(pSocket_->is_open()) pSocket_->close(err);
-		if(err) System::LogAdv() << "There was an error closing socket of G2Handshake " << endpoint_ << std::endl;
+		if(err) Log::adv << "There was an error closing socket of G2Handshake " << endpoint_ << std::endl;
 		timer_.cancel();
 		closed_ = true;
 	}

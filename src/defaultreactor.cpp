@@ -42,6 +42,7 @@
 #include "sharemanager.hpp"
 #include <stdexcept>
 #include "downloadrequest.hpp"
+#include "log.hpp"
 
 using namespace Ui;
 using boost::istarts_with;
@@ -296,7 +297,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 			}
 			catch(std::exception& e)
 			{
-				System::LogBas() 
+				Log::bas 
 					<< "Couldn't parse magnet xs tag: " 
 					<< e.what() << std::endl;
 			}
@@ -827,7 +828,6 @@ void DefaultReactor::QSettings()
 	Put(telnetPort, p->telnet.port);
 	Put(webuiPageSize, p->webui.pageSize);
 	Put(telnetPageSize, p->telnet.pageSize);
-	Put(logSize, p->general.logSize);
 	
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
@@ -871,7 +871,7 @@ void DefaultReactor::QSettings()
 void DefaultReactor::QLog()
 {
 	const unsigned int MAX = CurrentQuery().Has(Tags::ps) ? CurrentQuery().Get<unsigned int>(Tags::ps) : PageSize();
-	const std::string log = System::LogFileName();
+	const std::string log = App::Home() + "/sharelin.log";
 
 	std::ifstream f(log.c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open log file: " + log);

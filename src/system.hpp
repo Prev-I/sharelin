@@ -25,7 +25,6 @@
 #include <boost/shared_ptr.hpp>
 #include "ip.hpp"
 #include "guid.hpp"
-#include "logger.hpp"
 
 class G2Net;
 class DownloadManager;
@@ -52,7 +51,6 @@ public:
 	int Run();
 	void Shutdown();
 	void OnTimer(std::time_t);
-	void VerboseLevel(unsigned int);
 	void UpdateSettings();
 	~SystemImpl();
 
@@ -75,14 +73,9 @@ public:
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	boost::scoped_ptr <Discovery> pDiscovery;
 
-
-	Logger logger;
-
-
 	std::time_t now;
 	std::time_t started;
 	GUID guid;
-	std::string logFile;
 	std::string confFile;
 
 private:
@@ -123,11 +116,6 @@ namespace System
 	GUID Guid();
 	Ip::Endpoint SelfEndpoint();
 	bool IsFirewalled();
-	Logger& Log();
-	Logger& LogBas();
-	Logger& LogAdv();
-	Logger& LogDev();
-	std::string LogFileName();
 }
 
 #endif //SYSTEM_HPP

@@ -20,47 +20,37 @@
 #define LOGGER_HPP
 
 #include <fstream>
-#include <iostream>
-#include <ostream>
-#include <ctime>
 #include <string>
+#include <boost/noncopyable.hpp>
 
-class Logger
+class Logger: public boost::noncopyable
 {
 public:
-	Logger(): level_(0), verb_(0) {}
-	Logger(unsigned int n): level_(0), verb_(n) {}
+	static Logger* Instance() 
+	{
+		if(!pSelf_) pSelf_ = new Logger;
+		return pSelf_;
+	}
 
-	bool Open(const std::string&, unsigned int);
-	bool IsOpen() const;
-	void Close();
-	void VerboseLevel(unsigned int n) { verb_ = n; }
-	void MaxSize(unsigned int sz) { maxSize_ = sz; }
-	Logger& Log(unsigned int level = 0);
-	void Update();
-
-	template <typename T> friend Logger& operator<<(Logger&, const T&);
-	friend Logger& operator<<(Logger& log, std::ostream& (*fn)(std::ostream&));
+	bool Init(const std::string&, unsigned int, unsigned int v = 0);
+	void Verbose(unsigned int v) { verb_ = v; };
+	void Shutdown();
+	void Log(unsigned int, const std::string&);
 
 private:
+	Logger() {}
+
+	bool InitFile();
+	void UpdateFile();
+
+	std::string name_;
 	unsigned int maxSize_;
-	unsigned int level_;
 	unsigned int verb_;
 	std::fstream file_;
-	std::time_t tsFile_;
-	std::string name_;
+
+	static Logger* pSelf_;
 };
 
-Logger& operator<<(Logger& log, std::ostream& (*f)(std::ostream&));
-
-template<typename T>
-Logger& operator<<(Logger& log, const T& data)
-{
-	if(log.level_ <= log.verb_) std::cout << data; 
-	if(log.file_.is_open()) log.file_ << data;
-
-	return log;
-}
 
 #endif //LOGGER_HPP
 

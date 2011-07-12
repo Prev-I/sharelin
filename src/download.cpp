@@ -41,6 +41,7 @@
 #include "g2net.hpp"
 #include "gatekeeper.hpp"
 #include "history.hpp"
+#include "log.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -104,7 +105,7 @@ void Download::Open(const std::string& path)
 	try { fileInfo_ = System::GetShareMgr()->Get<Share::tags::path>(path); }
 	catch (Share::NotFound& )
 	{
-		System::LogBas() << "No shared info for " << path << " creating" << std::endl;
+		Log::bas << "No shared info for " << path << " creating" << std::endl;
 		Share::FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
@@ -154,7 +155,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 
 	const Ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
-	System::LogAdv() << "Pushing via " << hub << std::endl;
+	Log::adv << "Pushing via " << hub << std::endl;
 	Ip::Endpoint self = System::SelfEndpoint();
 	G2::Packet push;
 	G2::Writer w(push);
@@ -224,7 +225,7 @@ void Download::OnFileSize(file_offset_t size)
 		}
 		catch(AsyncFile::Error&)
 		{
-			System::LogBas() << "Can't resize file: " << fileInfo_.Path() << " to " << size << " bytes" << std::endl;
+			Log::bas << "Can't resize file: " << fileInfo_.Path() << " to " << size << " bytes" << std::endl;
 			status_ = ERROR;
 			return;
 		}
@@ -257,7 +258,7 @@ void Download::ConnectSource()
 
 	if(!pSource) return;
 
-	System::LogAdv() << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
+	Log::adv << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
 
 	++momentDlrs_;
 	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
@@ -314,19 +315,19 @@ void Download::FileComplete()
 	if(name.empty()) name = DefaultURN();
 	if(pFileMap_->Status() == Integrity::INVALID)
 	{
-		System::LogBas() << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
+		Log::bas << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
 		assert(pFileMap_->Status() == Integrity::VALID);
-		System::LogBas() << "File " << name << " has been successfully downloaded. Moving." << std::endl;
+		Log::bas << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(System::GetSettings()->general.complete + "/" + name);
-	System::LogBas() << "Copying file " << fileInfo_.Path() << " to " << newName << std::endl;
+	Log::bas << "Copying file " << fileInfo_.Path() << " to " << newName << std::endl;
 	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
@@ -346,13 +347,13 @@ void Download::Copied(const async_copy::Result& result)
 			History::Download hist(result.to, fileInfo_.Size());
 			System::GetHistory()->Add(hist);
 
-			System::LogBas() << "File " << result.to << " is ready to use" << std::endl;
+			Log::bas << "File " << result.to << " is ready to use" << std::endl;
 
 			Unlink(result.from);
 		}
 		catch ( std::exception& e )
 		{
-			System::LogBas() << "File moving error. Transfer problem: " << e.what() << std::endl;
+			Log::bas << "File moving error. Transfer problem: " << e.what() << std::endl;
 			DetachMe();
 		}
 		//fileInfo_.Path(result.to);
@@ -360,7 +361,7 @@ void Download::Copied(const async_copy::Result& result)
 	}
 	else
 	{
-		System::LogBas() << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
+		Log::bas << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
 		status_ = ERROR;
 	}
 }
@@ -372,7 +373,7 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-		System::LogBas() << "ERROR during part hash " << r.First() << "-" << r.Last() << std::endl;
+		Log::bas << "ERROR during part hash " << r.First() << "-" << r.Last() << std::endl;
 		return;
 	}
 
@@ -402,7 +403,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		System::LogAdv() << "Invalidating " << fileInfo_.Name() << " Range: " << r.First() << "-" << r.Last() << std::endl;
+		Log::adv << "Invalidating " << fileInfo_.Name() << " Range: " << r.First() << "-" << r.Last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -416,12 +417,12 @@ void Download::OnTiger(const TigerTree& t)
 	try
 	{
 		fileInfo_.TigerTreeHash(t);
-		System::LogAdv() << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
+		Log::adv << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.MinimalRange());
 	}
 	catch (Share::NotPermited& err)
 	{
-		System::LogAdv() << "Failed to import tiger tree: " << err.what() << std::endl;
+		Log::adv << "Failed to import tiger tree: " << err.what() << std::endl;
 	}
 }
 
@@ -536,19 +537,19 @@ void Download::LoadParams()
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
-				System::LogBas() << "Filemap load error from " << InfPath() << std::endl;
+				Log::bas << "Filemap load error from " << InfPath() << std::endl;
 				continue;
 			}
 
 			if(!pFileMap_)
 			{
-				System::LogBas() << "Loaded file map. File is not ready. Fixing." << std::endl;
+				Log::bas << "Loaded file map. File is not ready. Fixing." << std::endl;
 				OnFileSize(fmap.FileSize());
 			}
 
 			if(fmap.FileSize() != pFileMap_->FileSize())
 			{
-				System::LogBas() << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
+				Log::bas << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
 				continue;
 			}
 
@@ -574,7 +575,7 @@ void Download::SaveParams()
 
 	if(!f.good())
 	{
-		System::LogBas() << "Can't open file for writing: " << InfPath() << std::endl;
+		Log::bas << "Can't open file for writing: " << InfPath() << std::endl;
 		return;
 	}
 
@@ -642,7 +643,7 @@ void Download::Resume()
 	}
 	catch (std::exception& e)
 	{
-		System::LogBas() << "Download resume error: " << e.what() << std::endl;
+		Log::bas << "Download resume error: " << e.what() << std::endl;
 		status_ = ERROR;
 		return;
 	}

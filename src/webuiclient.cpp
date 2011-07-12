@@ -32,6 +32,7 @@
 #include "contenttype.hpp"
 #include "foreach.hpp"
 #include "webuiserver.hpp"
+#include "log.hpp"
 
 using boost::iequals;
 using boost::starts_with;
@@ -89,14 +90,14 @@ void WebUIClient::OnHeadersReceived(const bs::error_code& err)
 		try { TranslateHeaders(); }
 		catch(std::exception& e)
 		{
-			System::LogBas() << "Webui client " << GetEndpoint() << " couldn't handle request => " << e.what() << std::endl;
+			Log::bas << "Webui client " << GetEndpoint() << " couldn't handle request => " << e.what() << std::endl;
 			DetachMe();
 			return;
 		}
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogBas() << "Webui client " << GetEndpoint() << " => " << err.message() << std::endl;
+		Log::bas << "Webui client " << GetEndpoint() << " => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -205,7 +206,7 @@ void WebUIClient::OnContent(const bs::error_code& err)
 
 void WebUIClient::HandleRequest()
 {
-	System::LogAdv() << "WebUI request: " << object_ << std::endl;
+	Log::adv << "WebUI request: " << object_ << std::endl;
 
 	try
 	{
@@ -224,7 +225,7 @@ void WebUIClient::HandleRequest()
 	}
 	catch(std::exception& e)
 	{
-		System::LogBas() << "WebUI error: " << e.what() << std::endl;
+		Log::bas << "WebUI error: " << e.what() << std::endl;
 		std::ostream r(&message_);
 		r << "503 Internal Error\r\n\r\n";
 		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, shared_from_this(), ba::placeholders::error));
@@ -242,7 +243,7 @@ void WebUIClient::ServeFile()
 
 	if(notFound)
 	{
-		System::LogBas() << "Webui requested object has not been found: " << object_ << std::endl;
+		Log::bas << "Webui requested object has not been found: " << object_ << std::endl;
 		r << "404 Not Found\r\n";
 		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, this, ba::placeholders::error));
 		return;
@@ -275,7 +276,7 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 	if(err == ba::error::operation_aborted) return;
 	if(err)
 	{
-		System::LogBas() << "Webui error during file upload => " << err.message() << std::endl;
+		Log::bas << "Webui error during file upload => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}

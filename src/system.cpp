@@ -43,6 +43,7 @@
 #include "security.hpp"
 #include "telnetserver.hpp"
 #include "settings.hpp"
+#include "log.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -77,15 +78,9 @@ SystemImpl::~SystemImpl()
 {
 }
 
-void SystemImpl::VerboseLevel(unsigned int n)
-{
-	logger.VerboseLevel(n);
-}
-
 void SystemImpl::UpdateSettings()
 {
 	pSettingsMgr->Save();
-	logger.MaxSize(System::GetSettings()->general.logSize * 1024 * 1024);
 	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
@@ -96,7 +91,7 @@ void SystemImpl::StartWebui()
 	const uint port = System::GetSettings()->webui.port;
 	if(port == 0) return;
 
-	System::LogBas() << "Starting web ui on port " << port << std::endl;
+	Log::bas << "Starting web ui on port " << port << std::endl;
 	pWebui->Start();
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -106,7 +101,7 @@ void SystemImpl::StartTelnet()
 	const uint port = System::GetSettings()->telnet.port;
 	if(port == 0) return;
 
-	System::LogBas() << "Starting telnet on port " << port << std::endl;
+	Log::bas << "Starting telnet on port " << port << std::endl;
 	pTelnet->Start();
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -114,18 +109,18 @@ void SystemImpl::StartTelnet()
 /*
 void SystemImpl::LoadSettings()
 {
-	System::LogBas() << "Loading settings" << std::endl;
+	Log::bas << "Loading settings" << std::endl;
 	pSettings->Init(home);
 	if(FileSystem::Exists(confFile))
 	{
 		try{ pSettings->Load(confFile); }
 		catch(std::exception& e)
 		{
-			System::LogBas() << "Couldn't load settings: " << e.what() << std::endl;
+			Log::bas << "Couldn't load settings: " << e.what() << std::endl;
 		}
 	}
 	else 
-		System::LogBas() << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
+		Log::bas << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
 }
 */
 
@@ -135,15 +130,15 @@ void SystemImpl::LoadHubs()
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
-	System::LogBas() << "Loading hubs list" << std::endl;
+	Log::bas << "Loading hubs list" << std::endl;
 	try 
 	{ 
 		pHubCache->Load(App::Home() + "/hubs.dat"); 
-		System::LogBas() << "Hub cache size: " << pHubCache->Size() << std::endl;
+		Log::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
 	{
-		System::LogBas() << "Couldn't load hubs list: " << e.what() << std::endl;
+		Log::bas << "Couldn't load hubs list: " << e.what() << std::endl;
 	}
 }
 
@@ -151,15 +146,10 @@ void SystemImpl::Init()
 {
 	started = std::time(0);
 	guid.Generate();
-	logFile = App::Home() + "/sharelin.log";
 
-	logger.Open(logFile, 1024 * 1024);
-
-	System::LogBas() << "Starting " << App::name << std::endl;
+	Log::bas << "Starting " << App::name << std::endl;
 
 	pSettingsMgr->Start();
-	//LoadSettings();
-	logger.MaxSize(System::GetSettings()->general.logSize * 1024 * 1024);
 
 	FileSystem::PrepareFolder(System::GetSettings()->general.complete);
 	FileSystem::PrepareFolder(System::GetSettings()->general.incomplete);
@@ -184,11 +174,11 @@ int SystemImpl::Run()
 	try { Init(); }
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Couldn't start because of error: " << e.what() << std::endl;
+		Log::bas << "Couldn't start because of error: " << e.what() << std::endl;
 		return 1;
 	}
 	
-	System::LogBas() << "Running io" << std::endl;
+	Log::bas << "Running io" << std::endl;
 
 	io.run();
 
@@ -216,38 +206,38 @@ void SystemImpl::Shutdown()
 
 void SystemImpl::Stop()
 {
-	System::LogBas() << "Stopping io" << std::endl;
+	Log::bas << "Stopping io" << std::endl;
 	io.stop();
 
-	System::LogBas() << "Saving settings" << std::endl;
+	Log::bas << "Saving settings" << std::endl;
 	pSettingsMgr->Save();
 
-	System::LogBas() << "Aborting async tasks" << std::endl;
+	Log::bas << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
 
-	System::LogBas() << "Shutting down G2 network" << std::endl;
+	Log::bas << "Shutting down G2 network" << std::endl;
 	pNet->Shutdown();
 
-	System::LogBas() << "Shutting down download manager" << std::endl;
+	Log::bas << "Shutting down download manager" << std::endl;
 	pDownloadManager->Shutdown();
 
-	System::LogBas() << "Shutting down upload manager" << std::endl;
+	Log::bas << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();
 
-	System::LogBas() << "Shutting down share manager" << std::endl;
+	Log::bas << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
 
 	pUpdates->Shutdown();
 	pDiscovery->Shutdown();
 
-	System::LogBas() << "Saving hubs list" << std::endl;
+	Log::bas << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(App::Home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
-		System::LogBas() << "Couldn't save hubs list: " << e.what() << std::endl;
+		Log::bas << "Couldn't save hubs list: " << e.what() << std::endl;
 	}
 
-	System::LogBas() << "Bye!" << std::endl;
+	Log::bas << "Bye!" << std::endl;
 }
 
 namespace System
@@ -271,13 +261,7 @@ namespace System
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
 
-	Logger& Log() { return pSystem->logger; }
-	Logger& LogBas() { return pSystem->logger.Log(1); }
-	Logger& LogAdv() { return pSystem->logger.Log(2); }
-	Logger& LogDev() { return pSystem->logger.Log(3); }
-
 	void Shutdown() { return pSystem->Shutdown(); }
-	std::string LogFileName() { return pSystem->logFile; }
 	void UpdateSettings() { pSystem->UpdateSettings(); }
 
 	GUID Guid() { return pSystem->guid; }

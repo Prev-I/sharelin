@@ -24,6 +24,7 @@
 #include "uploader_impl.hpp"
 #include "history.hpp"
 #include "g2queueinfo.hpp"
+#include "log.hpp"
 
 UploadManager::UploadManager()
 {
@@ -48,7 +49,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	for( uint i = 0; i < uploaders_.size(); ++i )
 		if( uploaders_[i] == p )
 		{
-			System::LogDev() << "Detaching uploader " << p->Address() << std::endl;
+			Log::dev << "Detaching uploader " << p->Address() << std::endl;
 			uploaders_.erase( uploaders_.begin() + i );
 			break;
 		}
@@ -57,7 +58,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 
 void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 {
-	System::LogBas() << "Got upload request from " << pGatekeeper->Address() << std::endl;
+	Log::bas << "Got upload request from " << pGatekeeper->Address() << std::endl;
 
 	uint count = 0;
 	foreach( Uploader::Ptr p, uploaders_ )
@@ -65,13 +66,13 @@ void UploadManager::Accept(const Gatekeeper* pGatekeeper)
 
 	if( count >= System::GetSettings()->net.uploadsPerHost ) 
 	{
-		System::LogAdv() << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
+		Log::adv << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
 		return;
 	}
 
 	if( uploaders_.size() > System::GetSettings()->net.queueSize + System::GetSettings()->net.maxUploads)
 	{
-		System::LogAdv() << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
+		Log::adv << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
 		return;
 	}
 

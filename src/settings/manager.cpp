@@ -69,10 +69,8 @@ void Manager::SetStorage(const Storage& s)
 void Manager::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
-	pStorage_->general.statisticsFile = 	"";
 	pStorage_->general.incomplete = 	App::Home() + "/incomplete";
 	pStorage_->general.complete = 		App::Home() + "/complete";
-	pStorage_->general.logSize = 		5;
 
 	pStorage_->net.queueSize =		10;
 	pStorage_->net.maxHubs = 		2;
@@ -199,7 +197,6 @@ void Manager::Save()
 
 	f << Options::uploadsPerHost << " = " << pStorage_->net.uploadsPerHost << std::endl;
 	f << Options::queueSize << " = " << pStorage_->net.queueSize << std::endl;
-	f << Options::logSize << " = " << pStorage_->general.logSize << std::endl;
 	f << Options::webuiPageSize << " = " << pStorage_->webui.pageSize << std::endl;
 	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
 }
@@ -283,7 +280,6 @@ void Manager::SetOption(const std::string& name, const std::string& value)
 	else if(iequals(name, Options::maxDownloads)) pStorage_->net.maxDownloads = lexical_cast<uint>(value);
 	else if(iequals(name, Options::maxFiles)) pStorage_->net.maxFiles = lexical_cast<uint>(value);
 	else if(iequals(name, Options::uploadsPerHost)) pStorage_->net.uploadsPerHost = lexical_cast<uint>(value);
-	else if(iequals(name, Options::logSize)) pStorage_->general.logSize = lexical_cast<uint>(value);
 	else if(iequals(name, Options::telnetPort)) pStorage_->telnet.port = lexical_cast<uint>(value);
 	else if(iequals(name, Options::webuiPort)) pStorage_->webui.port = lexical_cast<uint>(value);
 	else if(iequals(name, Options::hashRate)) pStorage_->share.hashRate = lexical_cast<uint>(value);

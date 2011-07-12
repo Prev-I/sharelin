@@ -30,11 +30,9 @@ struct Storage
 	struct 
 	{
 		std::string userName;
-		std::string statisticsFile;
 		std::string incomplete;
 		std::string complete;
 		std::vector<IpSegment> uisegments;
-		uint logSize; //mb
 	} general;
 	
 	struct  

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,34 +16,37 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "logger.hpp"
+#include <iostream>
 #include <string>
 #include <ctime>
+
 #include "filesystem.hpp"
+#include "logger.hpp"
 
 using FileSystem::CopyFile;
 using FileSystem::Exists;
 using FileSystem::Unlink;
 
+Logger* Logger::pSelf_ = 0;
+
 namespace {
 
-template <typename T>
-T& Timestamp(T& out)
+const char* Timestamp()
 {
 	std::time_t rawtime;
   	struct tm * timeinfo;
-  	char buffer [80];
+  	static char buffer[80];
 
   	time ( &rawtime );
   	timeinfo = localtime ( &rawtime );
 
   	strftime (buffer, 80, "[%H:%M:%S]", timeinfo);
-	out << buffer;
-	return out;
+	return buffer;
 }
 
 } //namespace 
 
+/*
 Logger& operator<<(Logger& log, std::ostream& (*f)(std::ostream&))
 {
 	if(log.level_ <= log.verb_) f(std::cout);
@@ -52,48 +55,43 @@ Logger& operator<<(Logger& log, std::ostream& (*f)(std::ostream&))
 
 	return log;
 }
+*/
 
-void Logger::Update()
+void Logger::UpdateFile()
 {
-	if(file_.is_open() && file_.tellg() > maxSize_)
-	{
-		file_.close();
-		const std::string bak = name_ + ".bak";
-		if(Exists(bak)) Unlink(bak); 
-		CopyFile(name_, name_ + ".bak");
-	}
+	if(!file_) return;
+	if(file_.tellg() < maxSize_) return;
 
-	if(!file_.is_open() && maxSize_ > 0 && !name_.empty())
-		Open(name_, maxSize_);
+	file_.close();
+	const std::string bak = name_ + ".bak";
+	if(Exists(bak)) Unlink(bak); 
+	CopyFile(name_, name_ + ".bak");
+
+	InitFile();
 }
 
-Logger& Logger::Log(unsigned int level)
+bool Logger::Init(const std::string& fn, unsigned int sz, unsigned int v)
 {
-	level_ = level;
-
-	file_ << level_ << " ";
-	Timestamp(file_);
-	if(level_ <= verb_) Timestamp(std::cout);
-
-	*this << " ";
-
-	return *this;
+	name_ = fn;
+	maxSize_ = sz;
+	verb_ = v;
+	return InitFile();
 }
 
-bool Logger::Open(const std::string& fname, unsigned int max)
+bool Logger::InitFile()
 {
-	name_ = fname;
-	maxSize_ = max;
-	file_.open(fname.c_str(), std::fstream::out);
+	file_.open(name_.c_str(), std::fstream::out);
 	return file_.good();
 }
 
-void Logger::Close()
+void Logger::Log(unsigned int level, const std::string& msg)
 {
-	if(file_.is_open()) file_.close();
+	file_ << level << " " << Timestamp() << " " << msg << std::endl;
+	if(!file_) std::cout << "Logging error. File is broken." << std::endl;
+	if(level <= verb_) std::cout << Timestamp() << " " << msg << std::endl;
 }
 
-bool Logger::IsOpen() const 
+void Logger::Shutdown()
 {
-	return file_.is_open();
+	if(file_.is_open()) file_.close();
 }

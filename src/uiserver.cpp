@@ -27,6 +27,7 @@
 #include "foreach.hpp"
 #include "uireactor.hpp"
 #include "app.hpp"
+#include "log.hpp"
 
 using FileSystem::Exists;
 
@@ -48,14 +49,14 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
 	{
 		const std::string s = *i + "/" + path;
-		System::LogBas() << "Searching style '" << style << "' in " << s << " => ";
+		Log::bas << "Searching style '" << style << "' in " << s << " => ";
 		if(Exists(s))
 		{
-			System::Log() << "Found" << std::endl;
+			Log::bas << "Found" << std::endl;
 			root = s;
 			break;
 		}
-		else System::Log() << "Not found" << std::endl;
+		else Log::bas << "Not found" << std::endl;
 	}
 
 	return root;
@@ -115,7 +116,7 @@ void Server::Accept(ClientPtr p, const bs::error_code& err)
 		}
 		else
 		{
-			System::LogBas() << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
+			Log::bas << "Dropping webui client connection " << addr << " (Ip not allowed)" << std::endl;
 		}
 		*/
 
@@ -146,7 +147,7 @@ void Server::Style(const std::string& style)
 	std::string found = FindStyle(style, StylePrefix());
 	if(found.empty())
 	{
-		System::LogBas() << "Style not found. Looking for default style" << std::endl;
+		Log::bas << "Style not found. Looking for default style" << std::endl;
 		found = FindStyle("default", StylePrefix());
 	}
 	if(found.empty()) throw std::runtime_error("Style not found. Help!");

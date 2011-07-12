@@ -28,6 +28,7 @@
 #include <boost/lexical_cast.hpp>
 #include "downloadmanager.hpp"
 #include "download.hpp"
+#include "log.hpp"
 
 using boost::istarts_with;
 using boost::lexical_cast;
@@ -202,7 +203,7 @@ void WebuiReactor::QGroupAction() const
 		}
 		catch(std::exception& e) 
 		{ 
-			System::LogAdv() << "Got exception in download group operation: " << e.what() << std::endl;
+			Log::adv << "Got exception in download group operation: " << e.what() << std::endl;
 		}
 
 	}

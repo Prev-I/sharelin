@@ -26,6 +26,7 @@
 #include "uploadmanager.hpp"
 #include <sstream>
 #include "g2net.hpp"
+#include "log.hpp"
 
 using boost::iequals;
 
@@ -49,11 +50,11 @@ void Gatekeeper::Start()
 		endpoint_.address.Reverse();
 		endpoint_.port = ep.port();
 		pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
-		System::LogAdv() << "Accepted incomming connection from " << endpoint_ << std::endl;
+		Log::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
 	}
 	catch(std::exception& e)
 	{
-		System::LogAdv() << "Couldn't start gatekeeper session => " << e.what() << std::endl;
+		Log::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
 		System::GetNetwork()->Detach(shared_from_this());
 	}
@@ -66,7 +67,7 @@ void Gatekeeper::Push(Ip::Endpoint endpoint)
 	endpoint_ = endpoint;
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
 	pSock_->async_connect(asioEndpoint, boost::bind(&Gatekeeper::OnConnected, shared_from_this(), ba::placeholders::error));
-	System::LogAdv() << "Connecting by push request to " << endpoint_ << std::endl;
+	Log::adv << "Connecting by push request to " << endpoint_ << std::endl;
 }
 
 void Gatekeeper::OnConnected(const bs::error_code& err)
@@ -75,7 +76,7 @@ void Gatekeeper::OnConnected(const bs::error_code& err)
 
 	if(!err) 
 	{
-		System::LogBas() << "Connected by push to " << endpoint_ << std::endl;
+		Log::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::string greet = "GIV 0:";
 		const GUID guid = System::Guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::back_inserter(greet));
@@ -85,7 +86,7 @@ void Gatekeeper::OnConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogDev() << "Gatekeeper::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "Gatekeeper::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -100,7 +101,7 @@ void Gatekeeper::OnGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		System::LogDev() << "Gatekeeper::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "Gatekeeper::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -119,7 +120,7 @@ void Gatekeeper::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
 	{
-		System::LogAdv() << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
+		Log::adv << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
 		System::GetNetwork()->Detach(shared_from_this());
@@ -139,11 +140,11 @@ void Gatekeeper::Handle()
 
 	r >> s;
 
-	System::LogBas() << "Selecting handler for incomming connection from " << endpoint_ << std::endl;
+	Log::bas << "Selecting handler for incomming connection from " << endpoint_ << std::endl;
 
 	if( iequals( s, "GIV" ) )
 	{
-		System::LogBas() << "Incomming connection from " << endpoint_ << " is GIV reply" << std::endl;
+		Log::bas << "Incomming connection from " << endpoint_ << " is GIV reply" << std::endl;
 		std::getline(r, s);
 		const std::size_t pos = s.find(':');
 		std::string hex = s.substr(pos + 1, 2 * 16);
@@ -160,14 +161,14 @@ void Gatekeeper::Handle()
 	}
 	else if(iequals(s, "GET"))
 	{
-		System::LogBas() << "Incomming connection from " << endpoint_ << " is a HTTP request" << std::endl;
+		Log::bas << "Incomming connection from " << endpoint_ << " is a HTTP request" << std::endl;
 		if(message_.find("\r\n\r\n") == std::string::npos)
 			throw MessageIncomplete();
 		System::GetUploadMgr()->Accept(this);
 	}
 	else
 	{
-		System::LogBas() << "Unknown request from " << endpoint_ << ": " << s << std::endl;
+		Log::bas << "Unknown request from " << endpoint_ << ": " << s << std::endl;
 		throw std::runtime_error("Unhandled: " + s);
 	}
 
@@ -188,7 +189,7 @@ void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
 		}
 		catch( std::exception& e ) 
 		{
-			System::LogBas() << "Problem in gatekeeper " << endpoint_ << " => " << e.what() << std::endl;
+			Log::bas << "Problem in gatekeeper " << endpoint_ << " => " << e.what() << std::endl;
 		}
 
 	}
