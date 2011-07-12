@@ -26,15 +26,6 @@
 <INPUT type="text" value = "$remoteranges" class="texta" name="remoteranges" size="50" maxlen="250">
 		</td>
 	</tr>
-	<tr>
-		<td>
-			Log file size
-		</td>
-		<td>
-<INPUT type="text" value = "$logsize" class="texta" name="logsize" size="15" maxlen="50">
-<i>in Mb, 0 to disable</i>
-		</td>
-	</tr>
 
 <tr><td><br><h3 align = left>Telnet</h3></td><td></td></tr>
 	<tr>

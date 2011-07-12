@@ -6,8 +6,6 @@
 
   RemoteRanges		^[bold white]$remoteranges^[]
 
-  LogSize		^[bold white]$logsize^[]
-
 ^[bold blue]Telnet^[]
 
   TelnetPort*		^[bold white]$telnetport^[]
