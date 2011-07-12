@@ -88,6 +88,7 @@ set(COMMON_SRC
 		common/zlib
 		common/period
 		common/url
+		common/time
 		common/increment
 		common/idgen
 		common/foreach
