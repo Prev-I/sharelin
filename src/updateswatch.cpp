@@ -48,6 +48,7 @@ void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 	std::ostream_iterator<char> i(s);
 	pAnt_->CopyContent(i);
 
+	text_.clear();
 	std::string line;
 	if(s >> birthday_ >> tag_ >> link_)
 	{
