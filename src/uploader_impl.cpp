@@ -255,7 +255,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 		{
-			Log::adv << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+			Log::dev << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
 
 		}
@@ -265,7 +265,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 			{
 				assert(request_.method == G2::HttpRequest::HEAD);
 				status_ = IDLE;
-				Log::adv << "Uploader " << endpoint_ << " received HEAD reply containing range " 
+				Log::dev << "Uploader " << endpoint_ << " received HEAD reply containing range " 
 					<< request_.range << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
@@ -322,7 +322,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		if(pBuffer_->AtEnd())
 		{
 			status_ = IDLE;
-			Log::adv << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			Log::dev << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
 			pBuffer_.reset();
 
 			if(!request_.keepAlive)
