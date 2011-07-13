@@ -46,18 +46,16 @@ public:
 	}
 
 private:
-	class MessageIncomplete: public std::exception
-	{
-	public:
-		MessageIncomplete(): std::exception() {}
-	};
-
 	void OnData(const bs::error_code& err, std::size_t);
 	void OnConnected(const bs::error_code& err);
 	void OnGreetingSent(const bs::error_code& err);
 	void Timeout(const bs::error_code& err);
 	void DetachMe();
 	void Handle();
+	void BufferToMessage();
+	void Dispatch();
+	void ReadUntil(const std::string&);
+	void OnMessageReceived(const bs::error_code& err);
 
 	enum {BUFFER_SIZE = 16 * 1024};
 
@@ -65,7 +63,7 @@ private:
 	ba::deadline_timer timer_;
 	std::string message_;
 	Ip::Endpoint endpoint_;
-	std::vector<char> buffer_;
+	ba::streambuf buffer_;
 	bool closed_;
 };
 

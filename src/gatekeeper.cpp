@@ -29,6 +29,7 @@
 #include "log.hpp"
 
 using boost::iequals;
+using boost::istarts_with;
 
 Gatekeeper::Gatekeeper():
 	pSock_(new ba::ip::tcp::socket(System::GetIo())),
@@ -49,7 +50,7 @@ void Gatekeeper::Start()
 		endpoint_.address.value = ep.address().to_v4().to_ulong();
 		endpoint_.address.Reverse();
 		endpoint_.port = ep.port();
-		pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+		ba::async_read(*pSock_, buffer_, ba::transfer_at_least(3),  boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
 		Log::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
 	}
 	catch(std::exception& e)
@@ -77,12 +78,12 @@ void Gatekeeper::OnConnected(const bs::error_code& err)
 	if(!err) 
 	{
 		Log::bas << "Connected by push to " << endpoint_ << std::endl;
-		std::string greet = "GIV 0:";
+		std::ostream r(&buffer_);
+		r << "GIV 0:";
 		const GUID guid = System::Guid();
-		Conv::Hex::Encode(guid.begin(), guid.end(), std::back_inserter(greet));
-		greet += "/\r\n";
-		buffer_.assign(greet.begin(), greet.end());
-		ba::async_write(*pSock_, ba::buffer(buffer_), boost::bind(&Gatekeeper::OnGreetingSent, shared_from_this(), _1));
+		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
+		r << "/\r\n";
+		ba::async_write(*pSock_, buffer_, boost::bind(&Gatekeeper::OnGreetingSent, shared_from_this(), _1));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -97,7 +98,7 @@ void Gatekeeper::OnGreetingSent(const bs::error_code& err)
 
 	if(!err)
 	{
-		pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+		ba::async_read(*pSock_, buffer_, ba::transfer_at_least(3), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -129,54 +130,50 @@ void Gatekeeper::Timeout(const bs::error_code& err)
 
 void Gatekeeper::DetachMe()
 {
+	closed_ = true;
 	timer_.cancel();
 	System::GetNetwork()->Detach(shared_from_this());
 }
 
-void Gatekeeper::Handle()
+void Gatekeeper::Dispatch()
 {
-	std::stringstream r(message_);
-	std::string s;
+	if(istarts_with(message_, "GIV")) System::GetDownloadMgr()->AcceptGiv(this); 
+	else if(istarts_with(message_, "GET")) System::GetUploadMgr()->Accept(this);
+	else assert(!"can't be here");
 
-	r >> s;
+	DetachMe();
+}
 
-	Log::bas << "Selecting handler for incomming connection from " << endpoint_ << std::endl;
+void Gatekeeper::ReadUntil(const std::string& s)
+{
+	if(message_.find(s) != std::string::npos) Dispatch();
+	else ba::async_read_until(*pSock_, buffer_, s, bind(&Gatekeeper::OnMessageReceived, shared_from_this(), ba::placeholders::error));
+}
 
-	if( iequals( s, "GIV" ) )
-	{
-		Log::bas << s << std::endl;
-		System::GetDownloadMgr()->AcceptGiv(this); 
-		/*
-		Log::bas << "Incomming connection from " << endpoint_ << " is GIV reply" << std::endl;
-		std::getline(r, s);
-		const std::size_t pos = s.find(':');
-		std::string hex = s.substr(pos + 1, 2 * 16);
-		GUID guid;
-		assert(hex.size() == 32);
-		Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
+void Gatekeeper::OnMessageReceived(const bs::error_code& err)
+{
+	if(closed_) return;
 
-
-		std::vector< DownloadPtr > v;
-		System::GetDownloadMgr()->Dump(std::back_inserter(v));
-		for(uint i = 0; i < v.size(); ++i)
-			if(v[i]->HandleGIV(pSock_, guid)) 
-				break;
-		return;
-		*/
+	if(!err)
+	{	
+		BufferToMessage();
+		Dispatch();
 	}
-	else if(iequals(s, "GET"))
+	else if(err != ba::error::operation_aborted)
 	{
-		Log::bas << "Incomming connection from " << endpoint_ << " is a HTTP request" << std::endl;
-		if(message_.find("\r\n\r\n") == std::string::npos)
-			throw MessageIncomplete();
-		System::GetUploadMgr()->Accept(this);
+		Log::dev << "Gatekeeper::OnMessageReceived " << endpoint_ << " error => " << err.message() << std::endl;
+		DetachMe();
 	}
-	else
-	{
-		Log::bas << "Unknown request from " << endpoint_ << ": " << s << std::endl;
-		throw std::runtime_error("Unhandled: " + s);
-	}
+}
 
+void Gatekeeper::BufferToMessage()
+{
+	std::istream r(&buffer_);
+	while(r.good())
+	{
+		const char c = r.get();
+		if(r.good()) message_.push_back(c);
+	}
 }
 
 void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
@@ -185,21 +182,21 @@ void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
 
 	if(!err) 
 	{
-		std::copy(buffer_.begin(), buffer_.begin() + length, std::back_inserter(message_));
-		try { Handle(); }
-		catch(MessageIncomplete& )
-		{
-			pSock_->async_read_some(ba::buffer(buffer_), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
-			return;
-		}
-		catch( std::exception& e ) 
-		{
-			Log::bas << "Problem in gatekeeper " << endpoint_ << " => " << e.what() << std::endl;
-		}
+		BufferToMessage();
 
+		if(istarts_with(message_, "GIV")) ReadUntil("\r\n");
+		else if(istarts_with(message_, "GET")) ReadUntil("\r\n\r\n");
+		else
+		{
+			Log::adv << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
+			DetachMe();
+		}
 	}
 
 	if(err != ba::error::operation_aborted)
+	{
+		Log::dev << "Gatekeeper::OnData " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
+	}
 }
 
