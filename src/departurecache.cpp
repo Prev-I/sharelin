@@ -94,9 +94,14 @@ void DepartureCache::Put(const G2::Packet& packet, Ip::Endpoint endpoint, bool a
 		pk.header = hd;
 		pk.header.partNumber++;
 		pk.endpoint = endpoint;
+		const uint len = (buf.size() - i >= PAYLOAD_SIZE) ? PAYLOAD_SIZE : (buf.size() - i);
+		assert(len);
+		/*
 		pk.payload.assign(buf.begin() + i, 
 				buf.begin() + (buf.size() - i > PAYLOAD_SIZE ? PAYLOAD_SIZE : buf.size() - i));
+				*/
 
+		pk.payload.assign(buf.begin() + i, buf.begin() + i + len);
 		cache_.push_back(pk);
 	}
 }

@@ -74,13 +74,13 @@ void FileManager::Close(AsyncFilePtr& pFile)
 	pFile.reset();
 	for(Pointers::iterator i = pointers_.begin(); i != pointers_.end(); ++i)
 	{
-		PRINT2(i->first, i->second.use_count());
 		if(i->second.unique())
 		{
 			pointers_.erase(i);
 			break;
 		}
 	}
+
 	PRINT("Close finished");
 }
 
