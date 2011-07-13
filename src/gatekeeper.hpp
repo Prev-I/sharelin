@@ -53,9 +53,8 @@ private:
 	void DetachMe();
 	void Handle();
 	void BufferToMessage();
-	void Dispatch();
-	void ReadUntil(const std::string&);
-	void OnMessageReceived(const bs::error_code& err);
+	void ReadSome();
+	void HandleMessage();
 
 	enum {BUFFER_SIZE = 16 * 1024};
 

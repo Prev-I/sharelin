@@ -1,10 +1,14 @@
 #ifndef DEBUG_HPP
 #define DEBUG_HPP
 
-#include <iostream>
 #include <assert.h>
 
-namespace Debug {
+#ifdef DEBUG
+#include <iostream>
+
+#define PRINT(s) std::cout << s << std::endl;
+#define PRINT2(s1, s2) std::cout << s1 << " " << s2 << std::endl;
+#define PRINT3(s1, s2, s3) std::cout << s1 << " " << s2 << " " << s3 << std::endl;
 
 template <typename T> 
 void PrintHex(T begin, T end)
@@ -26,8 +30,13 @@ void PrintStream(T& s)
 	while(is) std::cout << char(is.get());
 	is.seekg(pos);
 }
+#else //DEBUG
 
-} //namespace Debug
+#define PRINT(s)
+#define PRINT2(s1, s2)
+#define PRINT3(s1, s2, s3)
+
+#endif //DEBUG
 
 #endif //DEBUG_HPP
 
