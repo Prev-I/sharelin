@@ -36,6 +36,7 @@ class UploadBuffer
 	bool AtEnd() const { return Offset() == range_.Offset() + range_.Length(); }
 	uint BytesLeft() const { return range_.Offset() + range_.Length() - globalOffset_ - localOffset_; }
 	void Reserve(unsigned int reserved) { reserved_ = reserved; }
+	virtual ~UploadBuffer() {}
 
 	template <typename T>
 	void Read(T begin, uint len)

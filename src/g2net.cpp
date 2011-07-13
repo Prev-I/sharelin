@@ -36,6 +36,7 @@
 #include "searchdefs.hpp"
 #include "searchmanager.hpp"
 #include "log.hpp"
+#include "debug.hpp"
 
 namespace {
 
@@ -472,6 +473,7 @@ bool G2Net::IsFirewalled() const
 void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 {
 	gatekeepers_.insert(p);
+	Log::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.size() << std::endl;
 	p->Start();
 	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper);
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));

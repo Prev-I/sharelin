@@ -26,6 +26,7 @@ class UploadFileBuffer: public UploadBuffer
 {
 	public:
 	UploadFileBuffer(SharedFile f, FileRange r): UploadBuffer(r), file_(f) {}
+	virtual ~UploadFileBuffer() {}
 	
 	protected:
 	virtual void PopulateBuffer(char*, uint, file_offset_t);
