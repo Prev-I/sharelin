@@ -13,7 +13,7 @@ SET(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -g -O0 -Wall -ansi")
 #add_definitions(-DTIXML_USE_STL)
 add_definitions(-DDEFAULT_ROOT="${CMAKE_INSTALL_PREFIX}")
 add_definitions(-D_FILE_OFFSET_BITS=64)
-add_definitions(-DDEBUG)
+#add_definitions(-DDEBUG)
 
 add_subdirectory (src sharelin)
 
