@@ -1,3 +1,12 @@
+0.2.4	
+	(app) Removed deprecated settings
+	(app) Default log file size set to 1mb
+	(webui) Added status bar to all pages
+	(bugfix) Fixed rare crash during G2 handshake
+	(bugfix) Fixed memory (and file descriptors) leak during file closing
+	(bugfix) Fixed memory leak in updates watching code
+	(bugfix) Fixed outgoing packet corruption in transceiver.
+
 0.2.3	
 	(app) Added interactive settings configurer. It can be started with -c option
 	(net) Reduced HDD usage during file uploads

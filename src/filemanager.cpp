@@ -70,7 +70,7 @@ SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
 
 void FileManager::Close(AsyncFilePtr& pFile)
 {
-	PRINT2("Closing shared file with refs:", pFile.use_count());
+	//PRINT2("Closing shared file with refs:", pFile.use_count());
 	pFile.reset();
 	for(Pointers::iterator i = pointers_.begin(); i != pointers_.end(); ++i)
 	{
@@ -81,6 +81,6 @@ void FileManager::Close(AsyncFilePtr& pFile)
 		}
 	}
 
-	PRINT("Close finished");
+	//PRINT("Close finished");
 }
 

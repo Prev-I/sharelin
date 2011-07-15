@@ -413,7 +413,9 @@ void UploaderImp::Close()
 
 	if(status_ != CLOSED)
 	{
-		if(pSock_->is_open()) pSock_->close();
+		bs::error_code e;
+		if(pSock_->is_open()) pSock_->close(e);
+		if(e) Log::bas << "Error during closing socket in uploader" << std::endl;
 		//if(!file_.IsClosed()) file_.Close();
 		status_ = CLOSED;
 	}
