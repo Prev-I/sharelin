@@ -28,6 +28,7 @@
 class DefaultReactor: public Ui::Reactor
 {
 protected:
+	DefaultReactor();
 //	virtual void Query(const Ui::Command&, std::string&);
 	virtual void ProcessQuery();
 	virtual void QNewSearch();
@@ -82,7 +83,10 @@ protected:
 		for(uint i = 1; i <= pagesCount; ++i) w.Put("page_number", i);
 
 		for(uint i = 0; i < pageSize && begin != end; ++i)
+		{
 			w(*begin++);
+			w.Put("number", i + 1);
+		}
 	}
 
 	template <typename T, typename Writer, typename Comparer>

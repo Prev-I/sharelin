@@ -22,13 +22,25 @@
 	<br>
 #foreach pagen
 	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+		<b>$page_number</b>&ensp;
 	#else 
-		<a href = /srshow?id=$id&p=$pagen_number>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$pagen_number>$page_number</a>&ensp;
 	#endif 
 
 #next
 <br>
+#foreach sha1 ttr ed2k md5 sources number rate actual_size
+	<div id="info$number" class="xstooltip" align =left>
+	<b>Size:</b> $actual_size  bytes<br>
+	<b>Sources:</b> $sources<br>
+	<b>Rate:</b> $rate ps
+	<br><br>
+	<b>SHA1:</b> $sha1<br>
+	<b>ED2K:</b> $ed2k<br>
+	<b>TTR:</b> $ttr<br>
+	<b>MD5:</b> $md5
+	</div> 
+#next
 <div style = "margin-left:15;">
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
@@ -40,9 +52,13 @@
 		
 		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
-#foreach type name size sources
+#foreach type name size sources number
 	<tr>
-		<td>$name</td>
+		<td>
+		<span id="act$number" onmouseover="xstooltip_show('info$number', 'act$number', 0, 50);" onmouseout="xstooltip_hide('info$number');">
+		$name
+		</span>
+		</td>
 		<td width=10></td>
 		
 		<td align=right><nobr>$size</nobr></td>
@@ -54,9 +70,9 @@
 </table>
 #foreach pagen
 	#if $pagen = $page_cur
-		<b>$pagen</b>&ensp;
+		<b>$page_number</b>&ensp;
 	#else 
-		<a href = /srshow?id=$id&p=$page_number>$pagen</a>&ensp;
+		<a href = /srshow?id=$id&p=$page_number>$page_number</a>&ensp;
 	#endif 
 
 #next

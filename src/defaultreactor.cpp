@@ -16,6 +16,9 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+
 #include "defaultreactor.hpp"
 #include "app.hpp"
 #include "system.hpp"
@@ -28,10 +31,7 @@
 #include "foreach.hpp"
 #include "g2node.hpp"
 #include "g2handshake.hpp"
-#include "ui/tag.hpp"
 #include "updateswatch.hpp"
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
 #include "uicomparers.hpp"
 #include "download.hpp"
 #include "history.hpp"
@@ -44,10 +44,18 @@
 #include "downloadrequest.hpp"
 #include "log.hpp"
 
+#include "ui/srgroup.hpp"
+#include "ui/tag.hpp"
+
 using namespace Ui;
 using boost::istarts_with;
 using boost::lexical_cast;
 using FileSystem::Unlink;
+
+DefaultReactor::DefaultReactor()
+{
+	InitSortOption(Ui::Tags::sres, Ui::Tags::sources, false);
+}
 
 void DefaultReactor::ProcessQuery()
 {
@@ -525,10 +533,7 @@ void DefaultReactor::QSearchResults()
 	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	pSearcher = System::GetSearchMgr()->Get(id);
 
-	typedef std::vector<Search::Result> ResultsContainer;
-	ResultsContainer results;
-	pSearcher->DumpResults(std::back_inserter(results));
-
+	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
 	Search::Criteria criteria = pSearcher->GetCriteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
@@ -540,8 +545,15 @@ void DefaultReactor::QSearchResults()
 	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
 
-	Ui::SRGroupContainer groups;
-	Ui::CreateOrderedSRGroups(results.begin(), results.end(), groups, GetSortOption(Ui::Tags::sres));
+	typedef std::vector<Search::Result> ResultsContainer;
+	ResultsContainer results;
+	pSearcher->DumpResults(std::back_inserter(results));
+	std::vector<Ui::SearchResultGroup> groups;
+	Ui::CreateOrderedSRGroups(results.begin(), results.end(), std::back_inserter(groups));
+	const SortOption sopt = GetSortOption(Ui::Tags::sres);
+	std::sort(groups.begin(), groups.end(), Ui::SRGSortPredicate(sopt.SortBy()));
+	if(!sopt.Forward()) std::reverse(groups.begin(), groups.end());
+	//Ui::SRGSort(groups.begin(), groups.end(), GetSortOption(Ui::Tags::sres));
 
 	WritePage(
 			groups.begin(), 

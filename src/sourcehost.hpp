@@ -30,12 +30,14 @@ struct SourceHost
 {
 	typedef std::vector<Ip::Endpoint> HubsContainer;
 	bool FromUri(std::string);
+	SourceHost(): rate(0) {}
 
 	Ip::Endpoint endpoint;
 	std::string uri;
 	GUID guid;
 	HubsContainer hubs;
 	std::string nick;
+	uint rate;
 };
 
 struct SourceHostEx: public SourceHost

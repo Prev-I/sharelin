@@ -58,6 +58,8 @@ namespace G2
 	const PacketType RA = 		StaticName::Encoder<'R', 'A'>::result;
 	const PacketType RELAY = 	StaticName::Encoder<'R', 'E', 'L', 'A', 'Y'>::result;
 	const PacketType V = 		StaticName::Encoder<'V'>::result;
+	const PacketType HG = 		StaticName::Encoder<'H', 'G'>::result;
+	const PacketType SS = 		StaticName::Encoder<'S', 'S'>::result;
 
 } //namespace G2
 

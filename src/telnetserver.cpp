@@ -25,7 +25,6 @@
 TelnetServer::TelnetServer(ba::io_service& io):
 	Ui::Server(io, new TelnetReactor())
 {
-	pReactor_->InitSortOption(Ui::Tags::sres, Ui::Tags::sources, true);
 }
 
 void TelnetServer::Start()

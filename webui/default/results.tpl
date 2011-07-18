@@ -29,6 +29,19 @@
 
 #next
 	<br>
+#foreach sha1 ttr ed2k md5 sources number rate actual_size
+	<div id="info$number" class="xstooltip" align =left>
+	<b>Size:</b> $actual_size  bytes<br>
+	<b>Sources:</b> $sources<br>
+	<b>Rate:</b> $rate ps
+	<br><br>
+	<b>SHA1:</b> $sha1<br>
+	<b>ED2K:</b> $ed2k<br>
+	<b>TTR:</b> $ttr<br>
+	<b>MD5:</b> $md5
+	</div> 
+#next
+
 <table align = center border=0 cellpadding=3 cellspacing=0 >
 	<tr>
 		<td></td>
@@ -40,11 +53,18 @@
 		
 		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
-#foreach type name size sources
+#foreach type name size sources sha1 number
 	#include fancydark.tpl
+	</script>
 	<tr bgcolor = "$color">
-		<td><img src="/img/ext-$type.png"></td>
-		<td>$name</td>
+		<td>
+		<img src="/img/ext-$type.png">
+		</td>
+		<td>
+		<span id="act$number" onmouseover="xstooltip_show('info$number', 'act$number', 0, 50);" onmouseout="xstooltip_hide('info$number');">
+		$name
+		</span>
+		</td>
 		<td width=10></td>
 		
 		<td align=right>$size</td>

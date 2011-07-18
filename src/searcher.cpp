@@ -369,6 +369,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 	Ip::Endpoint senderEndpoint = fromEndpoint;
 	GUID senderGuid;
 	std::string nick;
+	uint rate = 0;
 	G2::Reader r(qh2);
 	while(r.Next())
 	{
@@ -408,10 +409,22 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 						nick = std::string(rnick.Data(), rnick.BytesLeft());
 					}
 				}
-			break;
+				break;
 			}
-
-
+			case G2::HG:
+			{
+				G2::Reader rHg(r.Child());
+				while(rHg.Next())
+				{
+					if(rHg.Type() == G2::SS)
+					{
+						G2::Reader rSs(rHg.Child());
+						rSs.SkipPackets();
+						rate = rSs.Pod<uint32>(3);
+					}
+				}
+				break;
+			}
 
 		}
 	}
@@ -458,6 +471,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
 		Result sr;
+		sr.host.rate = rate;
 		sr.id = results_.size();
 		sr.host.guid = senderGuid;
 		sr.host.nick = nick;

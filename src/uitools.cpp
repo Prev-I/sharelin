@@ -125,10 +125,6 @@ std::string HumanReadable(uint64 x)
 	return s.str();
 }
 
-bool operator< (const TempRankName& r1, const TempRankName& r2)
-{
-	return r1.counter > r2.counter;
-}
 
 uint64 GetSizeValue(const std::string& s) 
 {
