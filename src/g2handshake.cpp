@@ -50,19 +50,19 @@ void ExtractHubs(const std::string& line)
 
 }
 
-G2Handshake::G2Handshake(Ip::Endpoint e):
+G2Handshake::G2Handshake():
 	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
 	timer_(System::GetIo()),
 	buffer_(64 * 1024),
 	connecting_(false),
 	closed_(false),
-	endpoint_(e),
 	alive_(false)
 {
 }
 
-void G2Handshake::Start()
+void G2Handshake::Start(Ip::Endpoint e)
 {
+	endpoint_ = e;
 	Log::adv << "Connecting to hub " << endpoint_ << std::endl;
 
 	connecting_ = true;

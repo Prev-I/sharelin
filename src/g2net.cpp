@@ -427,8 +427,8 @@ void G2Net::ConnectRandomHub()
 
 		if(!connected)
 		{
-			G2Handshake::Ptr p(new G2Handshake(e));
-			p->Start();
+			G2Handshake::Ptr p(new G2Handshake);
+			p->Start(e);
 			pConnectors_->Attach(p);
 			break;
 		}
