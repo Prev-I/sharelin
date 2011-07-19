@@ -23,6 +23,7 @@
 #include <set>
 #include <list>
 #include <ctime>
+#include <memory>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
@@ -33,6 +34,8 @@
 #include "io.hpp"
 #include "g2packet/packettype.hpp"
 #include "netfwd.hpp"
+#include "connectionmanager.hpp"
+#include "g2handshake.hpp"
 
 class Transceiver;
 
@@ -47,8 +50,8 @@ public:
 	~G2Net();
 
 	void Start();
-	void OnHubConnected(G2Handshake*);
-	void Detach(HandshakePtr);
+	void OnHubConnected(G2Handshake::Ptr);
+	void Detach(G2Handshake::Ptr);
 	void Detach(NodePtr);
 	void Detach(GatekeeperPtr);
 	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
@@ -70,19 +73,18 @@ public:
 	}
 
 	template <typename T>
-	void CopyHandshakes(T iOut) const
+	void CopyHandshakes(T begin) const
 	{
-		for(Handshakes::const_iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
-			*iOut++ = i->second;
+		pConnectors_->Dump(begin);
 
 	}
 
 private:
 	typedef std::map<Ip::Address, NodePtr> Nodes;
-	typedef std::map<Ip::Address, HandshakePtr> Handshakes;
 	typedef std::set<GatekeeperPtr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
+	typedef ConnectionManager<G2Handshake> G2Connectors;
 
 	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
@@ -93,7 +95,7 @@ private:
 	void CheckFirewall(Ip::Address);
 
 	Nodes hubs_;
-	Handshakes handshakes_;
+	//Handshakes handshakes_;
 	Gatekeepers gatekeepers_;
 	ba::ip::tcp::acceptor acceptor_;
 	ba::streambuf request_;
@@ -105,6 +107,7 @@ private:
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
 	Time::Period periodConnect_;
+	std::auto_ptr<G2Connectors> pConnectors_;
 };
 
 #endif //G2NET_HPP

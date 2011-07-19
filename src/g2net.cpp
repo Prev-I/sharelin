@@ -23,7 +23,6 @@
 #include "g2net.hpp"
 #include "foreach.hpp"
 #include "gatekeeper.hpp"
-#include "g2handshake.hpp"
 #include "discovery.hpp"
 #include "settings.hpp"
 #include "g2node.hpp"
@@ -37,6 +36,7 @@
 #include "searchmanager.hpp"
 #include "log.hpp"
 #include "debug.hpp"
+#include "connectionmanager.hpp"
 
 namespace {
 
@@ -60,7 +60,8 @@ G2Net::G2Net(ba::io_service& io):
 	extcount_(0),
 	tsFirewall_(0),
 	periodNodesTimer_(Time::Seconds(5)),
-	periodConnect_(Time::Milliseconds(250))
+	periodConnect_(Time::Milliseconds(250)),
+	pConnectors_(new G2Connectors)
 {
 }
 
@@ -75,9 +76,12 @@ void G2Net::Shutdown()
 		i->second->Close();
 	hubs_.clear();
 
+	pConnectors_->CloseAll();
+	/*
 	for(Handshakes::iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
 		i->second->Close();
 	handshakes_.clear();
+	*/
 
 	foreach(GatekeeperPtr p, gatekeepers_) p->Close();
 	gatekeepers_.clear();
@@ -158,12 +162,16 @@ void G2Net::Detach(NodePtr p)
 	hubs_.erase(addr);
 }
 
-void G2Net::Detach(HandshakePtr p)
+void G2Net::Detach(G2Handshake::Ptr p)
 {
+	pConnectors_->Detach(p);
+
+	/*
 	Ip::Address addr = p->GetEndpoint().address;
 	Log::adv << "Terminating handshake " << addr << std::endl;
 	if(!p->Alive()) System::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
+	*/
 }
 
 void G2Net::Detach(GatekeeperPtr p)
@@ -205,7 +213,7 @@ void G2Net::OnTimer()
 {
 	const bool mayConnect = 
 		hubs_.size() < System::GetSettings()->net.maxHubs &&
-		handshakes_.size() < 10 &&
+		pConnectors_->Count() < 10 &&
 		periodConnect_.Set();
 
 	if(mayConnect) ConnectRandomHub();
@@ -411,43 +419,49 @@ void G2Net::ConnectRandomHub()
 		const G2::HubInfo hub = System::GetHubCache()->GetRandomHub();
 		if(hub.Empty()) break;
 
-		const Ip::Endpoint endpoint = hub.GetEndpoint();
+		const Ip::Endpoint e = hub.GetEndpoint();
+		const Ip::Address addr = e.address;
 
-		const bool connected = hubs_.find(endpoint.address) != hubs_.end() || 
-			handshakes_.find(endpoint.address) != handshakes_.end();
+		const bool connected = hubs_.find(e.address) != hubs_.end() || 
+			pConnectors_->IsConnected(addr);
 
 		if(!connected)
 		{
-			HandshakePtr p(new G2Handshake);
-			handshakes_[endpoint.address] = p;
-			p->Connect(endpoint);
+			G2Handshake::Ptr p(new G2Handshake(e));
+			p->Start();
+			pConnectors_->Attach(p);
 			break;
 		}
 	}
 }
 
-void G2Net::OnHubConnected(G2Handshake* pHandshake)
+void G2Net::OnHubConnected(G2Handshake::Ptr pHandshake)
 {
 	Log::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
 
 	const Ip::Endpoint endpoint = pHandshake->GetEndpoint();
 	const Ip::Address address = endpoint.address;
 	
-	assert(hubs_.find(address) == hubs_.end());
-	assert(handshakes_.find(address) != handshakes_.end());
+	pConnectors_->Detach(pHandshake);
 
-	NodePtr p(new G2Node(pHandshake));
+	assert(hubs_.find(address) == hubs_.end());
+	assert(!pConnectors_->IsConnected(address));
+
+	NodePtr p(new G2Node(pHandshake.get()));
 	hubs_[address] = p;
 	p->Start();
 
-	handshakes_.erase(address);
+//	handshakes_.erase(address);
 
 	if(hubs_.size() == System::GetSettings()->net.maxHubs)
+		pConnectors_->CloseAll();
+	/*
 	{
 		for(Handshakes::iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
 			i->second->Close();
 		handshakes_.clear();
 	}
+	*/
 
 	const Ip::Address self = pHandshake->SelfAddress();
 	if(!self.Empty())

@@ -981,12 +981,11 @@ void DefaultReactor::QNeighbors()
 		Put("h_connected_time", Ui::TimeRange(System::Now() - p->Stats().startTime));
 	}
 
-	typedef boost::shared_ptr<G2Handshake> HandshakePtr;
-	typedef std::vector < HandshakePtr > Handshakes;
+	typedef std::vector <G2Handshake::Ptr > Handshakes;
 	Handshakes handshakes;
 	System::GetNetwork()->CopyHandshakes(std::back_inserter(handshakes));
 	counter = 0;
-	foreach(HandshakePtr p, handshakes)
+	foreach(G2Handshake::Ptr p, handshakes)
 	{
 		Put("hs_num", ++counter);
 		Put("hs_address", p->GetEndpoint().ToString());

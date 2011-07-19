@@ -19,6 +19,7 @@
 #ifndef G2HANDSHAKE_HPP
 #define G2HANDSHAKE_HPP
 
+#include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
 #include "io.hpp"
@@ -27,8 +28,9 @@
 class G2Handshake: public boost::enable_shared_from_this<G2Handshake>
 {
 public:
-	G2Handshake();
-	void Connect(Ip::Endpoint);
+	typedef boost::shared_ptr<G2Handshake> Ptr;
+	G2Handshake(Ip::Endpoint);
+	void Start();
 //	ba::ip::tcp::socket& GetSocket() const { return *pSocket_; }
 	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSocket_; }
 	Ip::Address SelfAddress() const { return selfAddress_; }

@@ -32,7 +32,7 @@ typedef boost::shared_ptr<Download> DownloadPtr;
 typedef boost::shared_ptr<Downloader> DownloaderPtr;
 typedef boost::shared_ptr<NetClient> NetClientPtr;
 typedef boost::shared_ptr<G2Node> NodePtr;
-typedef boost::shared_ptr<G2Handshake> HandshakePtr;
+//typedef boost::shared_ptr<G2Handshake> HandshakePtr;
 typedef boost::shared_ptr<Gatekeeper> GatekeeperPtr;
 
 #endif //G2NETDEFS_HPP

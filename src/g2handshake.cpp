@@ -50,27 +50,27 @@ void ExtractHubs(const std::string& line)
 
 }
 
-G2Handshake::G2Handshake():
+G2Handshake::G2Handshake(Ip::Endpoint e):
 	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
 	timer_(System::GetIo()),
 	buffer_(64 * 1024),
 	connecting_(false),
 	closed_(false),
+	endpoint_(e),
 	alive_(false)
 {
 }
 
-void G2Handshake::Connect(Ip::Endpoint endpoint)
+void G2Handshake::Start()
 {
-	Log::adv << "Connecting to hub " << endpoint << std::endl;
+	Log::adv << "Connecting to hub " << endpoint_ << std::endl;
 
 	connecting_ = true;
-	endpoint_ = endpoint;
 
 	timer_.expires_from_now(boost::posix_time::seconds(5));
 	timer_.async_wait(boost::bind(&G2Handshake::OnTimeout, shared_from_this(), ba::placeholders::error));
 
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
 	pSocket_->async_connect(asioEndpoint, boost::bind(&G2Handshake::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
@@ -193,7 +193,7 @@ void G2Handshake::OnG2Connected(const bs::error_code& err)
 	if(!err)
 	{
 		timer_.cancel();
-		System::GetNetwork()->OnHubConnected(this);
+		System::GetNetwork()->OnHubConnected(shared_from_this());
 	}
 }
 
