@@ -110,8 +110,8 @@ void DownloadManager::Detach(DownloadPtr p)
 
 void DownloadManager::AcceptGiv(Gatekeeper* p)
 {
-	std::string r;
-	p->CopyRequest(std::back_inserter(r));
+	std::string r = p->Message();;
+	//p->CopyRequest(std::back_inserter(r));
 	const std::string::size_type sep = r.find(":");
 	if(sep == std::string::npos) throw std::range_error("GIV separator not found");
 

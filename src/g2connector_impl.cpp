@@ -69,16 +69,17 @@ void G2ConnectorImpl::Start(Ip::Endpoint e)
 	timer_.expires_from_now(boost::posix_time::seconds(5));
 	timer_.async_wait(boost::bind(&G2ConnectorImpl::OnTimeout, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
-	pSocket_->async_connect(asioEndpoint, boost::bind(&G2ConnectorImpl::OnConnected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
+	ba::ip::tcp::endpoint ep(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
+	pSocket_->async_connect(ep, boost::bind(&G2ConnectorImpl::OnConnected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 }
 
 void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 {
-	if(closed_) return;
+	//if(closed_) return;
 
 	if(!err)
 	{
+		assert(!closed_);
 		connecting_ = false;
 
 		Log::adv << "Connected to " << endpoint_ << std::endl;
@@ -110,10 +111,11 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 {
-	if(closed_) return;
+//	if(closed_) return;
 
 	if(!err)
 	{
+		assert(!closed_);
 		ba::async_read_until(*pSocket_, buffer_, "\r\n\r\n", 
 				boost::bind(&G2ConnectorImpl::OnGreetingResponse, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 	}
@@ -126,7 +128,7 @@ void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 {
-	if(closed_) return;
+//	if(closed_) return;
 	
 	if(err)
 	{
@@ -136,6 +138,8 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 		DetachMe();
 		return;
 	}
+
+	assert(!closed_);
 
 	try { HandleReply(); }
 	catch(std::exception& e)
@@ -189,21 +193,27 @@ void G2ConnectorImpl::HandleReply()
 
 void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 {
-	if(closed_) return;
+//	if(closed_) return;
 
 	if(!err)
 	{
+		assert(!closed_);
 		timer_.cancel();
 		System::GetNetwork()->OnHubConnected(shared_from_this());
+	}
+	else if(err != ba::error::operation_aborted)
+	{
+		DetachMe();
 	}
 }
 
 void G2ConnectorImpl::OnTimeout(const bs::error_code& err)
 {
-	if(closed_) return;
+//	if(closed_) return;
 
 	if(!err)
 	{
+		assert(!closed_);
 		Log::adv << "Connection to hub " << endpoint_ << " timed out" << std::endl;
 		pSocket_->close();
 		closed_ = true;

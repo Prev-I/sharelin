@@ -63,7 +63,7 @@ set (SHARELIN_SRC
 		g2net
 		g2node
 		main
-		gatekeeper
+		gatekeeper_impl
 		transceiver
 		uiserver
 		webuiclient

@@ -19,51 +19,27 @@
 #ifndef GATEKEEPER_HPP
 #define GATEKEEPER_HPP
 
-#include "io.hpp"
-#include "boost/enable_shared_from_this.hpp"
 #include <string>
-#include <vector>
+
+#include <boost/shared_ptr.hpp>
+#include "boost/enable_shared_from_this.hpp"
+
+#include "io.hpp"
 #include "ip.hpp"
-#include <iostream>
-#include <stdexcept>
 
 class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
 {
 public:
-	typedef boost::shared_ptr< Gatekeeper > Ptr;
-	Gatekeeper();
-	void Push(Ip::Endpoint);
-	ba::ip::tcp::socket& Socket() { return *pSock_; }
-	Ip::Endpoint Address() const { return endpoint_; }
-	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSock_; }
-	void Start();
-	void Close(); 
+	typedef boost::shared_ptr<Gatekeeper> Ptr;
 
-	template<typename T>
-	void CopyRequest(T begin) const
-	{
-		std::copy(message_.begin(), message_.end(), begin);
-	}
-
-private:
-	void OnData(const bs::error_code& err, std::size_t);
-	void OnConnected(const bs::error_code& err);
-	void OnGreetingSent(const bs::error_code& err);
-	void Timeout(const bs::error_code& err);
-	void DetachMe();
-	void Handle();
-	void BufferToMessage();
-	void ReadSome();
-	void HandleMessage();
-
-	enum {BUFFER_SIZE = 16 * 1024};
-
-	TcpSocketPtr pSock_;
-	ba::deadline_timer timer_;
-	std::string message_;
-	Ip::Endpoint endpoint_;
-	ba::streambuf buffer_;
-	bool closed_;
+	virtual void Push(Ip::Endpoint) = 0;
+	virtual TcpSocket& Socket() = 0;
+	virtual Ip::Endpoint GetEndpoint() const = 0;
+	virtual void ReleaseSocket(TcpSocketPtr&) = 0;
+	virtual void Start() = 0;
+	virtual void Close() = 0; 
+	virtual const std::string& Message() const = 0;
+	virtual ~Gatekeeper() {}
 };
 
 #endif //GATEKEEPER_HPP

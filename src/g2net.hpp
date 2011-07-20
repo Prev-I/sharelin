@@ -36,6 +36,7 @@
 #include "netfwd.hpp"
 #include "connectionmanager.hpp"
 #include "g2connector.hpp"
+#include "gatekeeper.hpp"
 
 class Transceiver;
 
@@ -53,7 +54,7 @@ public:
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
 	void Detach(NodePtr);
-	void Detach(GatekeeperPtr);
+	void Detach(Gatekeeper::Ptr);
 	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
 	void Send(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
@@ -81,7 +82,7 @@ public:
 
 private:
 	typedef std::map<Ip::Address, NodePtr> Nodes;
-	typedef std::set<GatekeeperPtr> Gatekeepers;
+	typedef std::set<Gatekeeper::Ptr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
@@ -89,7 +90,7 @@ private:
 	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnPacketPUSH(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
-	void OnAccept(GatekeeperPtr, const bs::error_code& error);
+	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(Ip::Endpoint);
 	void CheckFirewall(Ip::Address);

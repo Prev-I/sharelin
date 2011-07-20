@@ -58,21 +58,21 @@ void UploadManager::Detach( Uploader::Ptr p )
 
 void UploadManager::Accept(Gatekeeper* pGatekeeper)
 {
-	Log::bas << "Got upload request from " << pGatekeeper->Address() << std::endl;
+	Log::bas << "Got upload request from " << pGatekeeper->GetEndpoint() << std::endl;
 
 	uint count = 0;
 	foreach( Uploader::Ptr p, uploaders_ )
-		if( pGatekeeper->Address() == p->Address() ) ++count;
+		if( pGatekeeper->GetEndpoint() == p->Address() ) ++count;
 
 	if( count >= System::GetSettings()->net.uploadsPerHost ) 
 	{
-		Log::adv << "Refusing uploader connection " << pGatekeeper->Address() << " (per host max)" << std::endl;
+		Log::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (per host max)" << std::endl;
 		return;
 	}
 
 	if( uploaders_.size() > System::GetSettings()->net.queueSize + System::GetSettings()->net.maxUploads)
 	{
-		Log::adv << "Refusing uploader connection " << pGatekeeper->Address() << " (max possible uploads)" << std::endl;
+		Log::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (max possible uploads)" << std::endl;
 		return;
 	}
 

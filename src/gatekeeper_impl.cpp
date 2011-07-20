@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "gatekeeper.hpp"
+#include "gatekeeper_impl.hpp"
 #include "system.hpp"
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
@@ -31,7 +31,7 @@
 using boost::iequals;
 using boost::istarts_with;
 
-Gatekeeper::Gatekeeper():
+GatekeeperImpl::GatekeeperImpl():
 	pSock_(new ba::ip::tcp::socket(System::GetIo())),
 	timer_(System::GetIo()),
 	buffer_(BUFFER_SIZE),
@@ -40,12 +40,12 @@ Gatekeeper::Gatekeeper():
 	message_.reserve(BUFFER_SIZE);
 }
 
-void Gatekeeper::Start()
+void GatekeeperImpl::Start()
 {
 	try
 	{
 		timer_.expires_from_now(boost::posix_time::seconds(5));
-		timer_.async_wait(boost::bind(&Gatekeeper::Timeout, shared_from_this(), ba::placeholders::error));
+		timer_.async_wait(boost::bind(&GatekeeperImpl::Timeout, boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), ba::placeholders::error));
 		ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
 		endpoint_.address.value = ep.address().to_v4().to_ulong();
 		endpoint_.address.Reverse();
@@ -61,17 +61,26 @@ void Gatekeeper::Start()
 	}
 }
 
-void Gatekeeper::Push(Ip::Endpoint endpoint)
+void GatekeeperImpl::Push(Ip::Endpoint endpoint)
 {
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&Gatekeeper::Timeout, shared_from_this(), ba::placeholders::error));
+	timer_.async_wait( boost::bind (
+				&GatekeeperImpl::Timeout, 
+				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
+				ba::placeholders::error));
+
 	endpoint_ = endpoint;
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
-	pSock_->async_connect(asioEndpoint, boost::bind(&Gatekeeper::OnConnected, shared_from_this(), ba::placeholders::error));
+
+	pSock_->async_connect(asioEndpoint, boost::bind(
+				&GatekeeperImpl::OnConnected, 
+				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
+				ba::placeholders::error));
+
 	Log::adv << "Connecting by push request to " << endpoint_ << std::endl;
 }
 
-void Gatekeeper::OnConnected(const bs::error_code& err)
+void GatekeeperImpl::OnConnected(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -83,16 +92,19 @@ void Gatekeeper::OnConnected(const bs::error_code& err)
 		const GUID guid = System::Guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
-		ba::async_write(*pSock_, buffer_, boost::bind(&Gatekeeper::OnGreetingSent, shared_from_this(), _1));
+		ba::async_write(*pSock_, buffer_, boost::bind(
+					&GatekeeperImpl::OnGreetingSent, 
+					boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), _1
+					));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "Gatekeeper::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "GatekeeperImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void Gatekeeper::OnGreetingSent(const bs::error_code& err)
+void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -102,12 +114,12 @@ void Gatekeeper::OnGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "Gatekeeper::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "GatekeeperImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void Gatekeeper::Close()
+void GatekeeperImpl::Close()
 {
 	if(!closed_)
 	{
@@ -117,25 +129,25 @@ void Gatekeeper::Close()
 	}
 }
 
-void Gatekeeper::Timeout(const bs::error_code& err)
+void GatekeeperImpl::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
 	{
-		Log::adv << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
+		Log::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
 		System::GetNetwork()->Detach(shared_from_this());
 	}
 }
 
-void Gatekeeper::DetachMe()
+void GatekeeperImpl::DetachMe()
 {
 	closed_ = true;
 	timer_.cancel();
 	System::GetNetwork()->Detach(shared_from_this());
 }
 
-void Gatekeeper::BufferToMessage()
+void GatekeeperImpl::BufferToMessage()
 {
 	std::istream r(&buffer_);
 	while(r.good())
@@ -145,12 +157,15 @@ void Gatekeeper::BufferToMessage()
 	}
 }
 
-void Gatekeeper::ReadSome()
+void GatekeeperImpl::ReadSome()
 {
-	ba::async_read(*pSock_, buffer_, ba::transfer_at_least(1), boost::bind(&Gatekeeper::OnData, shared_from_this(), _1, _2));
+	ba::async_read(*pSock_, buffer_, ba::transfer_at_least(1), boost::bind(
+				&GatekeeperImpl::OnData, 
+				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
+				_1, _2));
 }
 
-void Gatekeeper::HandleMessage()
+void GatekeeperImpl::HandleMessage()
 {
 	const std::string::size_type npos = std::string::npos;
 	
@@ -181,7 +196,7 @@ void Gatekeeper::HandleMessage()
 	}
 }
 
-void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
+void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 {
 	if(closed_) return;
 
@@ -199,7 +214,7 @@ void Gatekeeper::OnData(const bs::error_code& err, std::size_t length)
 	} 
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "Gatekeeper::OnData " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "GatekeeperImpl::OnData " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }

@@ -38,6 +38,7 @@
 #include "debug.hpp"
 #include "connectionmanager.hpp"
 #include "g2connector_impl.hpp"
+#include "gatekeeper_impl.hpp"
 
 namespace {
 
@@ -84,7 +85,7 @@ void G2Net::Shutdown()
 	handshakes_.clear();
 	*/
 
-	foreach(GatekeeperPtr p, gatekeepers_) p->Close();
+	foreach(Gatekeeper::Ptr p, gatekeepers_) p->Close();
 	gatekeepers_.clear();
 }
 
@@ -107,7 +108,7 @@ void G2Net::Start()
 			acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 			acceptor_.listen();
 
-			Gatekeeper::Ptr pGatekeeper = GatekeeperPtr(new Gatekeeper);
+			Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl);
 			acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 			Log::bas << "Accepting connections on port: " << port << std::endl;
 		}
@@ -145,7 +146,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	GatekeeperPtr p(new Gatekeeper);
+	Gatekeeper::Ptr p(new GatekeeperImpl);
 	gatekeepers_.insert(p);
 	p->Push(e);
 }
@@ -175,7 +176,7 @@ void G2Net::Detach(G2Connector::Ptr p)
 	*/
 }
 
-void G2Net::Detach(GatekeeperPtr p)
+void G2Net::Detach(Gatekeeper::Ptr p)
 {
 	gatekeepers_.erase(p);
 }
@@ -490,7 +491,7 @@ void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 	gatekeepers_.insert(p);
 	Log::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.size() << std::endl;
 	p->Start();
-	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new Gatekeeper);
+	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new GatekeeperImpl);
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 }
 
