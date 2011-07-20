@@ -30,7 +30,7 @@
 #include "uitools.hpp"
 #include "foreach.hpp"
 #include "g2node.hpp"
-#include "g2handshake.hpp"
+#include "g2connector.hpp"
 #include "updateswatch.hpp"
 #include "uicomparers.hpp"
 #include "download.hpp"
@@ -981,11 +981,11 @@ void DefaultReactor::QNeighbors()
 		Put("h_connected_time", Ui::TimeRange(System::Now() - p->Stats().startTime));
 	}
 
-	typedef std::vector <G2Handshake::Ptr > Handshakes;
+	typedef std::vector <G2Connector::Ptr > Handshakes;
 	Handshakes handshakes;
 	System::GetNetwork()->CopyHandshakes(std::back_inserter(handshakes));
 	counter = 0;
-	foreach(G2Handshake::Ptr p, handshakes)
+	foreach(G2Connector::Ptr p, handshakes)
 	{
 		Put("hs_num", ++counter);
 		Put("hs_address", p->GetEndpoint().ToString());

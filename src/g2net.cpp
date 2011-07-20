@@ -37,6 +37,7 @@
 #include "log.hpp"
 #include "debug.hpp"
 #include "connectionmanager.hpp"
+#include "g2connector_impl.hpp"
 
 namespace {
 
@@ -162,7 +163,7 @@ void G2Net::Detach(NodePtr p)
 	hubs_.erase(addr);
 }
 
-void G2Net::Detach(G2Handshake::Ptr p)
+void G2Net::Detach(G2Connector::Ptr p)
 {
 	pConnectors_->Detach(p);
 
@@ -427,7 +428,7 @@ void G2Net::ConnectRandomHub()
 
 		if(!connected)
 		{
-			G2Handshake::Ptr p(new G2Handshake);
+			G2Connector::Ptr p(new G2ConnectorImpl);
 			p->Start(e);
 			pConnectors_->Attach(p);
 			break;
@@ -435,7 +436,7 @@ void G2Net::ConnectRandomHub()
 	}
 }
 
-void G2Net::OnHubConnected(G2Handshake::Ptr pHandshake)
+void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 {
 	Log::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
 
@@ -447,7 +448,7 @@ void G2Net::OnHubConnected(G2Handshake::Ptr pHandshake)
 	assert(hubs_.find(address) == hubs_.end());
 	assert(!pConnectors_->IsConnected(address));
 
-	NodePtr p(new G2Node(pHandshake.get()));
+	NodePtr p(new G2Node(pHandshake));
 	hubs_[address] = p;
 	p->Start();
 

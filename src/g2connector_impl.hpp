@@ -22,22 +22,20 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
+#include "g2connector.hpp"
 #include "io.hpp"
 #include "ip.hpp"
 
-class G2Handshake: public boost::enable_shared_from_this<G2Handshake>
+class G2ConnectorImpl: public G2Connector
 {
 public:
-	typedef boost::shared_ptr<G2Handshake> Ptr;
-	G2Handshake();
+	G2ConnectorImpl();
 	void Start(Ip::Endpoint);
-//	ba::ip::tcp::socket& GetSocket() const { return *pSocket_; }
 	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSocket_; }
 	Ip::Address SelfAddress() const { return selfAddress_; }
 	Ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
-	bool Alive() const { return alive_; }
 
 private:
 	void OnConnected(const bs::error_code& err);
@@ -55,7 +53,6 @@ private:
 	bool closed_;
 	Ip::Endpoint endpoint_;
 	Ip::Address selfAddress_;
-	bool alive_;
 };
 
 #endif //G2HANDSHAKE_HPP

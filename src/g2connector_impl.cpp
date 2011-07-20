@@ -19,7 +19,7 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "g2handshake.hpp"
+#include "g2connector_impl.hpp"
 #include "system.hpp"
 #include "hubcache.hpp"
 #include "app.hpp"
@@ -50,17 +50,16 @@ void ExtractHubs(const std::string& line)
 
 }
 
-G2Handshake::G2Handshake():
+G2ConnectorImpl::G2ConnectorImpl():
 	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
 	timer_(System::GetIo()),
 	buffer_(64 * 1024),
 	connecting_(false),
-	closed_(false),
-	alive_(false)
+	closed_(false)
 {
 }
 
-void G2Handshake::Start(Ip::Endpoint e)
+void G2ConnectorImpl::Start(Ip::Endpoint e)
 {
 	endpoint_ = e;
 	Log::adv << "Connecting to hub " << endpoint_ << std::endl;
@@ -68,13 +67,13 @@ void G2Handshake::Start(Ip::Endpoint e)
 	connecting_ = true;
 
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&G2Handshake::OnTimeout, shared_from_this(), ba::placeholders::error));
+	timer_.async_wait(boost::bind(&G2ConnectorImpl::OnTimeout, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
-	pSocket_->async_connect(asioEndpoint, boost::bind(&G2Handshake::OnConnected, shared_from_this(), ba::placeholders::error));
+	pSocket_->async_connect(asioEndpoint, boost::bind(&G2ConnectorImpl::OnConnected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 }
 
-void G2Handshake::OnConnected(const bs::error_code& err)
+void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -97,32 +96,35 @@ void G2Handshake::OnConnected(const bs::error_code& err)
 		r << "X-Hub-Needed: True\r\n";
 		r << "\r\n";
 
-		ba::async_write(*pSocket_, buffer_, boost::bind(&G2Handshake::OnGreetingSent, shared_from_this(), ba::placeholders::error));
+		ba::async_write(*pSocket_, buffer_, 
+				boost::bind(
+					&G2ConnectorImpl::OnGreetingSent, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error)
+				);
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "G2Handshake::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2ConnectorImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void G2Handshake::OnGreetingSent(const bs::error_code& err)
+void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 {
 	if(closed_) return;
 
 	if(!err)
 	{
 		ba::async_read_until(*pSocket_, buffer_, "\r\n\r\n", 
-				boost::bind(&G2Handshake::OnGreetingResponse, shared_from_this(), ba::placeholders::error));
+				boost::bind(&G2ConnectorImpl::OnGreetingResponse, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "G2Handshake::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2ConnectorImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void G2Handshake::OnGreetingResponse(const bs::error_code& err)
+void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 {
 	if(closed_) return;
 	
@@ -130,7 +132,7 @@ void G2Handshake::OnGreetingResponse(const bs::error_code& err)
 	{
 		if(err == ba::error::operation_aborted) return;
 
-		Log::dev << "G2Handshake::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -144,7 +146,7 @@ void G2Handshake::OnGreetingResponse(const bs::error_code& err)
 	}
 }
 	
-void G2Handshake::HandleReply()
+void G2ConnectorImpl::HandleReply()
 {
 	std::istream r(&buffer_);
 	std::string line;
@@ -155,7 +157,6 @@ void G2Handshake::HandleReply()
 		throw std::runtime_error("First line parsing error");
 	if(!iequals(line, "GNUTELLA/0.6"))
 		throw std::runtime_error("Not G2 host");
-	alive_ = true;
 	std::getline(r, message);
 
 	while(std::getline(r, line) && line != "\r")
@@ -181,12 +182,12 @@ void G2Handshake::HandleReply()
 		r << "Content-Type: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "\r\n";
-		ba::async_write(*pSocket_, buffer_, boost::bind(&G2Handshake::OnG2Connected, shared_from_this(), ba::placeholders::error));
+		ba::async_write(*pSocket_, buffer_, boost::bind(&G2ConnectorImpl::OnG2Connected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
 	}
 	else throw std::runtime_error(message);
 }
 
-void G2Handshake::OnG2Connected(const bs::error_code& err)
+void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -197,7 +198,7 @@ void G2Handshake::OnG2Connected(const bs::error_code& err)
 	}
 }
 
-void G2Handshake::OnTimeout(const bs::error_code& err)
+void G2ConnectorImpl::OnTimeout(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -210,26 +211,26 @@ void G2Handshake::OnTimeout(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "G2Handshake::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
+		Log::dev << "G2ConnectorImpl::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
 	}
 }
 
-void G2Handshake::Close()
+void G2ConnectorImpl::Close()
 {
 	if(!closed_)
 	{	
 		bs::error_code err;
 		if(pSocket_->is_open()) pSocket_->close(err);
-		if(err) Log::adv << "There was an error closing socket of G2Handshake " << endpoint_ << std::endl;
+		if(err) Log::adv << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
 		timer_.cancel();
 		closed_ = true;
 	}
 }
 
-void G2Handshake::DetachMe()
+void G2ConnectorImpl::DetachMe()
 {
 	Close();
-	boost::shared_ptr<G2Handshake> me = shared_from_this();
+	boost::shared_ptr<G2Connector> me = shared_from_this();
 	System::GetNetwork()->Detach(me);
 }
 

@@ -32,14 +32,14 @@
 #include "sharemanager.hpp"
 #include "queryhashtable.hpp"
 #include "zlib.hpp"
-#include "g2handshake.hpp"
+#include "g2connector.hpp"
 #include "log.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2Node::G2Node(G2Handshake* pHandshake):
+G2Node::G2Node(G2Connector::Ptr pHandshake):
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
 	periodPing_(Time::Seconds(15)),

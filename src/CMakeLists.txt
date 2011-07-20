@@ -12,7 +12,7 @@ set (SHARELIN_SRC
 		g2nodeinfo
 		g2packet
 		g2misc
-		g2handshake
+		g2connector_impl
 		security
 		hubcache
 		updateswatch

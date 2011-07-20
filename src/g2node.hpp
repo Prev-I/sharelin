@@ -32,14 +32,13 @@
 #include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
-
-class G2Handshake;
+#include "g2connector.hpp"
 
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
 public:
 
-	G2Node(G2Handshake*);
+	G2Node(G2Connector::Ptr);
 	~G2Node();
 	void Close();
 	void Send(const G2::Packet& pk);

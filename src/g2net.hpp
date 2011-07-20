@@ -35,7 +35,7 @@
 #include "g2packet/packettype.hpp"
 #include "netfwd.hpp"
 #include "connectionmanager.hpp"
-#include "g2handshake.hpp"
+#include "g2connector.hpp"
 
 class Transceiver;
 
@@ -50,8 +50,8 @@ public:
 	~G2Net();
 
 	void Start();
-	void OnHubConnected(G2Handshake::Ptr);
-	void Detach(G2Handshake::Ptr);
+	void OnHubConnected(G2Connector::Ptr);
+	void Detach(G2Connector::Ptr);
 	void Detach(NodePtr);
 	void Detach(GatekeeperPtr);
 	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
@@ -84,7 +84,7 @@ private:
 	typedef std::set<GatekeeperPtr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
-	typedef ConnectionManager<G2Handshake> G2Connectors;
+	typedef ConnectionManager<G2Connector> G2Connectors;
 
 	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);

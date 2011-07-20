@@ -27,6 +27,7 @@
 namespace ba = boost::asio;
 namespace bs = boost::system;
 
-typedef std::auto_ptr< ba::ip::tcp::socket > TcpSocketPtr;
+typedef ba::ip::tcp::socket TcpSocket;
+typedef std::auto_ptr<TcpSocket> TcpSocketPtr;
 
 #endif //IO_HPP
