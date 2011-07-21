@@ -428,7 +428,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 
 bool Manager::Load()
 {
-	const std::string fname = app::Home() + "/share.dat";
+	const std::string fname = app::home() + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -510,7 +510,7 @@ bool Manager::Load()
 
 bool Manager::Save()
 {
-	const std::string fname = app::Home() + "/share.dat";
+	const std::string fname = app::home() + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));

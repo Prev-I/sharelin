@@ -883,7 +883,7 @@ void DefaultReactor::QSettings()
 void DefaultReactor::QLog()
 {
 	const unsigned int MAX = CurrentQuery().Has(Tags::ps) ? CurrentQuery().Get<unsigned int>(Tags::ps) : PageSize();
-	const std::string log = app::Home() + "/sharelin.log";
+	const std::string log = app::home() + "/sharelin.log";
 
 	std::ifstream f(log.c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open log file: " + log);

@@ -25,7 +25,7 @@
 
 namespace app
 {
-	std::string Home();
+	std::string home();
 
 	const char name[] = "Sharelin";
 	const char version[] = "0.2.4";

@@ -19,16 +19,16 @@
 #include <iostream>
 #include <string>
 #include <fstream>
+#include <foreach.hpp>
 
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include <foreach.hpp>
 #include "manager.hpp"
 #include "storage.hpp"
 #include "defs.hpp"
 #include "stringalgo.hpp"
-#include "appdefs.hpp"
+#include "../appdefs.hpp"
 #include "env.hpp"
 
 using boost::lexical_cast;
@@ -44,7 +44,7 @@ namespace {
 
 inline std::string ConfigFile() 
 {
-	return app::Home() + "/sharelin.conf";
+	return app::home() + "/sharelin.conf";
 }
 
 } //namespace 
@@ -69,8 +69,8 @@ void Manager::SetStorage(const Storage& s)
 void Manager::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
-	pStorage_->general.incomplete = 	app::Home() + "/incomplete";
-	pStorage_->general.complete = 		app::Home() + "/complete";
+	pStorage_->general.incomplete = 	app::home() + "/incomplete";
+	pStorage_->general.complete = 		app::home() + "/complete";
 
 	pStorage_->net.queueSize =		10;
 	pStorage_->net.maxHubs = 		2;
@@ -211,7 +211,7 @@ void Manager::SetOptionFirewalled(const std::string& value)
 void Manager::SetOptionComplete(const std::string& value)
 {
 	pStorage_->general.complete = value;
-	if(pStorage_->general.complete.empty()) pStorage_->general.complete = app::Home() + "/complete";
+	if(pStorage_->general.complete.empty()) pStorage_->general.complete = app::home() + "/complete";
 	if(pStorage_->general.complete[0] == '~')
 		pStorage_->general.complete.replace(0, 1, Env::Home());
 }
@@ -219,7 +219,7 @@ void Manager::SetOptionComplete(const std::string& value)
 void Manager::SetOptionIncomplete(const std::string& value)
 {
 	pStorage_->general.incomplete = value;
-	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = app::Home() + "/incomplete";
+	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = app::home() + "/incomplete";
 	if(pStorage_->general.incomplete[0] == '~')
 		pStorage_->general.incomplete.replace(0, 1, Env::Home());
 }

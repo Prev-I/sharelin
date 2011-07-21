@@ -45,7 +45,7 @@ void Discovery::Shutdown()
 
 void Discovery::Start()
 {
-	std::ifstream f((app::Home() + "/discovery.dat").c_str());
+	std::ifstream f((app::home() + "/discovery.dat").c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))
@@ -261,7 +261,7 @@ void Discovery::AddCache(const Discovery::WebCache& gwc)
 
 void Discovery::Save()
 {
-	std::ofstream f((app::Home() + "/discovery.dat").c_str());
+	std::ofstream f((app::home() + "/discovery.dat").c_str());
 	f << "#Web caches. To add a cache use A prefix followed by space and cache address. For example:" << std::endl;
 	f << "#A http://some_site/gwc.php" << std::endl;
 	f << "#Third parameter is a timestamp. Don't change it manually." << std::endl;

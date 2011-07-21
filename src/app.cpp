@@ -110,14 +110,14 @@ void Application::StartTelnet()
 
 void Application::LoadHubs()
 {
-	const std::string hubsFile = app::Home() + "/hubs.dat";
+	const std::string hubsFile = app::home() + "/hubs.dat";
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
 	logger::bas << "Loading hubs list" << std::endl;
 	try 
 	{ 
-		pHubCache->Load(app::Home() + "/hubs.dat"); 
+		pHubCache->Load(app::home() + "/hubs.dat"); 
 		logger::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
@@ -220,7 +220,7 @@ void Application::Stop()
 	pDiscovery->Shutdown();
 
 	logger::bas << "Saving hubs list" << std::endl;
-	try { pHubCache->Save(app::Home() + "/hubs.dat"); }
+	try { pHubCache->Save(app::home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
 		logger::bas << "Couldn't save hubs list: " << e.what() << std::endl;
