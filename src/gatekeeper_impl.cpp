@@ -34,8 +34,8 @@ using boost::iequals;
 using boost::istarts_with;
 
 GatekeeperImpl::GatekeeperImpl():
-	pSock_(new ba::ip::tcp::socket(app::GetIo())),
-	timer_(app::GetIo()),
+	pSock_(new TcpSocket(app::io())),
+	timer_(app::io()),
 	buffer_(BUFFER_SIZE),
 	closed_(false)
 {

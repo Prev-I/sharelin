@@ -92,7 +92,7 @@ private:
 
 namespace app
 {
-	ba::io_service& GetIo();
+	ba::io_service& io();
 	const Settings::Storage* GetSettings();
 	Settings::Manager* GetSettingsMgr();
 	G2Net* GetNetwork();

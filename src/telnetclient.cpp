@@ -39,7 +39,7 @@ using boost::trim;
 using TelnetTools::FormatAscii;
 
 TelnetClient::TelnetClient(TelnetServer* pServer):
-	socket_(app::GetIo()), 
+	socket_(app::io()), 
 	message_(64 * 1024),
 	closed_(false),
 	pServer_(pServer)

@@ -51,8 +51,8 @@ void ExtractHubs(const std::string& line)
 }
 
 G2ConnectorImpl::G2ConnectorImpl():
-	pSocket_(new ba::ip::tcp::socket(app::GetIo())),
-	timer_(app::GetIo()),
+	pSocket_(new ba::ip::tcp::socket(app::io())),
+	timer_(app::io()),
 	buffer_(64 * 1024),
 	connecting_(false),
 	closed_(false)

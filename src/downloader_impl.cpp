@@ -78,7 +78,7 @@ void ExtractAltLocation(const std::string& value, Download& download)
 
 
 DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
-	pSocket_(new ba::ip::tcp::socket(app::GetIo())),
+	pSocket_(new ba::ip::tcp::socket(app::io())),
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(false),

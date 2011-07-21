@@ -51,7 +51,7 @@ const std::time_t ALIVE_TIME = 180;
 }
 
 WebUIClient::WebUIClient(WebuiServer* pServer):
-	socket_(app::GetIo()), 
+	socket_(app::io()), 
 	message_(64 * 1024),
 	closed_(false),
 	pServer_(pServer)

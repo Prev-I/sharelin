@@ -247,7 +247,7 @@ void Application::stop()
 
 namespace app
 {
-	ba::io_service& GetIo() { return pApplication->io; }
+	ba::io_service& io() { return pApplication->io; }
 	Settings::Manager* GetSettingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* GetSettings() { return GetSettingsMgr()->GetStorage(); }
 	G2Net* GetNetwork() { return pApplication->pNet.get(); }
