@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef APPINFO_HPP
-#define APPINFO_HPP
+#ifndef APPDEFS_HPP
+#define APPDEFS_HPP
 
 #include <string>
 
@@ -35,4 +35,4 @@ namespace app
 	const uint32 vid = uint32('S') << 24 | uint32('H') << 16 | uint32('L') << 8 | uint32('N');
 }
 
-#endif //APPINFO_HPP
+#endif //APPDEFS_HPP

@@ -16,15 +16,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "uitools.hpp"
-#include <sstream>
-#include "hashes.hpp"
-#include <boost/lexical_cast.hpp>
 #include <cctype>
+#include <sstream>
+
+#include <boost/lexical_cast.hpp>
+
+#include "uitools.hpp"
+#include "hashes.hpp"
 #include "download.hpp"
 #include "app.hpp"
 #include "filesystem.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "log.hpp"
 
 using FileSystem::Exists;

@@ -26,7 +26,7 @@
 #include "filesystem.hpp"
 #include "foreach.hpp"
 #include "uireactor.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "log.hpp"
 
 using FileSystem::Exists;

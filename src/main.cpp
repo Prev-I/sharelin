@@ -25,7 +25,7 @@
 #include <boost/bind.hpp>
 
 #include "debug.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "app.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"

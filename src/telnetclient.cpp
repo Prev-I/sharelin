@@ -30,7 +30,7 @@
 #include "app.hpp"
 #include "ipsegment.hpp"
 #include "foreach.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "telnettools.hpp"
 #include "log.hpp"
 

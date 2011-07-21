@@ -24,7 +24,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "discovery.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "hubcache.hpp"
 #include "url.hpp"
 #include "ip.hpp"

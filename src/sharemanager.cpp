@@ -32,7 +32,7 @@
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
 #include "app.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "log.hpp"
 
 using boost::lexical_cast;

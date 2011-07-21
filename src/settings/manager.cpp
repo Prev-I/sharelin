@@ -28,7 +28,7 @@
 #include "storage.hpp"
 #include "defs.hpp"
 #include "stringalgo.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "env.hpp"
 
 using boost::lexical_cast;

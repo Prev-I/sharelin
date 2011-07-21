@@ -24,7 +24,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "httpant.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 
 using boost::posix_time::seconds;
 using boost::posix_time::hours;

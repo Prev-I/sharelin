@@ -26,7 +26,7 @@
 #include "uploadmanager.hpp"
 #include "sharemanager.hpp"
 #include "filemanager.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "trafmanager.hpp"

@@ -29,7 +29,7 @@
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"

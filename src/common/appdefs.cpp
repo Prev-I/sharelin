@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "env.hpp"
 
 namespace app {

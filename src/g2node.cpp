@@ -24,7 +24,7 @@
 
 #include "g2node.hpp"
 #include "g2net.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "g2packet.hpp"
 #include "staticname.hpp"
 #include "app.hpp"

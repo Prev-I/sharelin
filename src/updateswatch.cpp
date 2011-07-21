@@ -19,7 +19,7 @@
 #include <boost/bind.hpp>
 
 #include "updateswatch.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "app.hpp"
 #include "log.hpp"
 

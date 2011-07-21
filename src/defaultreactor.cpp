@@ -21,7 +21,7 @@
 #include <stdexcept>
 
 #include "defaultreactor.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "app.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"

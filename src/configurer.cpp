@@ -29,7 +29,7 @@
 #include "settings/manager.hpp"
 #include "settings/defs.hpp"
 #include "configurer.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "stringalgo.hpp"
 
 using boost::lexical_cast;

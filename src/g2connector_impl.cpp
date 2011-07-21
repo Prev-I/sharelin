@@ -22,7 +22,7 @@
 #include "g2connector_impl.hpp"
 #include "app.hpp"
 #include "hubcache.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "g2net.hpp"
 #include "log.hpp"
 

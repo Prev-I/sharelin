@@ -23,7 +23,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "downloader_impl.hpp"
-#include "appinfo.hpp"
+#include "appdefs.hpp"
 #include "download.hpp"
 #include "app.hpp"
 #include "settings.hpp"
