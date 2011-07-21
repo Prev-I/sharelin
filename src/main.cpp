@@ -41,7 +41,7 @@ namespace logger
 
 void OnShutdown(int n)
 {
-	app::Shutdown();
+	app::shutdown();
 }
 
 void InitSignalHandler()

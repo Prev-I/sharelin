@@ -201,7 +201,7 @@ void DefaultReactor::ProcessQuery()
 		}
 		case Tags::kill:
 		{
-			app::Shutdown();
+			app::shutdown();
 			break;
 		}
 		case Tags::uiset:

@@ -112,7 +112,7 @@ namespace app
 	Security* GetSecurity();
 	Gate* gate();
 
-	void Shutdown();
+	void shutdown();
 	void UpdateSettings();
 	std::time_t Now();
 	std::time_t Started();

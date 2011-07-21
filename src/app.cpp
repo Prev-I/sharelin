@@ -251,7 +251,7 @@ namespace app
 	Security* GetSecurity() { return pApplication->pSecurity.get(); }
 	Gate* gate() { return pApplication->pGate.get(); }
 
-	void Shutdown() { return pApplication->shutdown(); }
+	void shutdown() { return pApplication->shutdown(); }
 	void UpdateSettings() { pApplication->updateSettings(); }
 
 	GUID Guid() { return pApplication->guid; }
