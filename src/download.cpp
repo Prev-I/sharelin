@@ -152,14 +152,14 @@ void Download::Cancel()
 
 void Download::Push(SourceHostEx::Ptr pHost)
 {
-	if(app::IsFirewalled()) return;
+	if(app::isFirewalled()) return;
 	if(pHost->guid.Empty()) return;
 	if(pHost->hubs.empty()) return;
 
 	const Ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
 	logger::adv << "Pushing via " << hub << std::endl;
-	Ip::Endpoint self = app::SelfEndpoint();
+	Ip::Endpoint self = app::selfEndpoint();
 	G2::Packet push;
 	G2::Writer w(push);
 
@@ -252,7 +252,7 @@ void Download::ConnectSource()
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
-		if(app::Now() < p->connectAfter) continue;
+		if(app::now() < p->connectAfter) continue;
 		if(p->connections >= p->maxConnections) continue;
 
 		pSource = p;
@@ -446,9 +446,9 @@ void Download::OnTimer( std::time_t now )
 		foreach(const Search::Result& r, results)
 			AddSource(r.host);
 
-		if(moment_ != app::Now())
+		if(moment_ != app::now())
 		{
-			moment_ = app::Now();
+			moment_ = app::now();
 			momentDlrs_ = 0;
 		}
 
@@ -463,7 +463,7 @@ void Download::Detach(DownloaderPtr p)
 	if(p->CompletedTasks() == 0)
 	{
 		SourceHostEx::Ptr pHost = p->HostInfo();
-		pHost->connectAfter = app::Now() + SOURCE_REST_TIME;
+		pHost->connectAfter = app::now() + SOURCE_REST_TIME;
 
 		if(!p->Pushed()) Push(pHost);
 	}

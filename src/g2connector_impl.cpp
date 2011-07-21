@@ -87,7 +87,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		std::ostream r(&buffer_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
-		const Ip::Endpoint self = app::SelfEndpoint();
+		const Ip::Endpoint self = app::selfEndpoint();
 		if(!self.Empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";

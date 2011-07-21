@@ -71,7 +71,7 @@ UploaderImp::~UploaderImp()
 void UploaderImp::Start()
 {
 	logger::dev << "Starting uploader " << endpoint_ << std::endl;
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 	HandleRequest();
 }
 
@@ -82,7 +82,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	if( !err )
 	{
 		HandleRequest();
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -174,7 +174,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_.Size() << "\r\n"; 
 		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.Length() : 0) << "\r\n"; 
 
-		transferStarted_ = app::Now();
+		transferStarted_ = app::now();
 	}
 }
 
@@ -218,7 +218,7 @@ void UploaderImp::HandleRequest()
 	{
 		try
 		{ 
-			if(status_ == QUEUED && app::Now() - timestamp_ < std::time_t(qinfo_.pollMin))
+			if(status_ == QUEUED && app::now() - timestamp_ < std::time_t(qinfo_.pollMin))
 				throw Unhandled(503, "Polling too often");
 
 
@@ -287,7 +287,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 void UploaderImp::Transfer()
 {
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 
 	assert(pBuffer_);
 	const file_offset_t want = std::min(pBuffer_->BytesLeft(), BULK_SIZE); 
@@ -318,7 +318,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 
 	if(!err && fileInfo_.Lock())
 	{
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 		assert(pBuffer_);
 		if(pBuffer_->AtEnd())
 		{
@@ -361,7 +361,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << app::fullname << "\r\n";
-	r << "Listen-IP: " << app::SelfEndpoint() << "\r\n";
+	r << "Listen-IP: " << app::selfEndpoint() << "\r\n";
 	r << "X-Nick: " << app::GetSettings()->general.userName << "\r\n";
 }
 

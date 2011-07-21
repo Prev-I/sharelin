@@ -113,13 +113,13 @@ namespace app
 	Gate* gate();
 
 	void shutdown();
-	void UpdateSettings();
-	std::time_t Now();
-	std::time_t Started();
-	std::time_t Since(std::time_t);
-	GUID Guid();
-	Ip::Endpoint SelfEndpoint();
-	bool IsFirewalled();
+	void updateSettings();
+	std::time_t now();
+	std::time_t started();
+	std::time_t since(std::time_t);
+	GUID guid();
+	Ip::Endpoint selfEndpoint();
+	bool isFirewalled();
 } //namespace app
 
 #endif //APP_HPP

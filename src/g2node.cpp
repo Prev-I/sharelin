@@ -101,8 +101,8 @@ void G2Node::Ping()
 
 void G2Node::Start()
 {
-	timestamp_ = app::Now();
-	stats_.startTime = app::Now();
+	timestamp_ = app::now();
+	stats_.startTime = app::now();
 	UpdateQHT();
 	ReadPacket();
 }
@@ -213,7 +213,7 @@ void G2Node::HandlePacket()
 
 		stats_.goodPackets++;
 
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 	}
 	catch(std::exception& e)
 	{
@@ -232,13 +232,13 @@ void G2Node::UpdateLNI()
 	w.Begin(G2::LNI);
 
 	w.Begin(G2::NA);
-	const Ip::Endpoint self = app::SelfEndpoint();
+	const Ip::Endpoint self = app::selfEndpoint();
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 	w.Close(G2::NA);
 
 	w.Begin(G2::GU);
-	w.Write(app::Guid().Get(), 16);
+	w.Write(app::guid().Get(), 16);
 	w.Close(G2::GU);
 
 	w.Begin(G2::V);
@@ -331,7 +331,7 @@ void G2Node::UpdateQHT()
 
 void G2Node::OnTimer()
 {
-	if(app::Since(timestamp_) > ALIVE_TIMEOUT)
+	if(app::since(timestamp_) > ALIVE_TIMEOUT)
 	{
 		logger::bas << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		Close();

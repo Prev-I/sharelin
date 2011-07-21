@@ -89,7 +89,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	++instanceCount_;
 
 	pHost_->connections++;
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 }
 
 DownloaderImpl::DownloaderImpl(Download& dl, Gatekeeper* pgk, SourceHostEx::Ptr pHost):
@@ -104,7 +104,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, Gatekeeper* pgk, SourceHostEx::Ptr 
 
 	pgk->ReleaseSocket(pSocket_);
 	pHost_->connections++;
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 }
 
 DownloaderImpl::~DownloaderImpl()
@@ -140,7 +140,7 @@ void DownloaderImpl::Push()
 void DownloaderImpl::OnTimer( std::time_t now )
 {
 	trafmet_.Update( now );
-	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && app::Since(timestamp_) > 10 ) 
+	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && app::since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
 			logger::adv << "Download connection timeout: " << pHost_->endpoint << std::endl;
@@ -156,7 +156,7 @@ void DownloaderImpl::OnTimer( std::time_t now )
 	}
 	else if( status_ == QUEUE )
 	{
-		if(uint(app::Since(timestamp_)) > qinfo_.pollMin + 3)
+		if(uint(app::since(timestamp_)) > qinfo_.pollMin + 3)
 		{
 			status_ = IDLE;
 			download_.OnIdle( shared_from_this() );
@@ -170,7 +170,7 @@ void DownloaderImpl::OnConnected(const bs::error_code& err)
 
 	if(!err)
 	{
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 		status_ = IDLE;
 		download_.OnIdle(shared_from_this());
 	}
@@ -232,7 +232,7 @@ void DownloaderImpl::TaskComplete()
 
 void DownloaderImpl::OnData()
 {
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 	trafmet_.Add(buffer_.size());
 
 	if(task_ == FETCH_FILE)
@@ -257,7 +257,7 @@ uint DownloaderImpl::AvrRate() const
 {
 	if(status_ == TRANSFER)
 	{
-		std::time_t duration = app::Now() - transferStart_;
+		std::time_t duration = app::now() - transferStart_;
 		return duration == 0 ? offset_ : offset_ / duration;
 	}
 	return 0;
@@ -299,7 +299,7 @@ void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
 
 	if(!err) 
 	{
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 		ba::async_read_until(*pSocket_, response_, "\r\n\r\n", 
 				boost::bind(&DownloaderImpl::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
 	}
@@ -356,7 +356,7 @@ void DownloaderImpl::HandleResponse()
 		}
 		else if(istarts_with(header, "Retry-After:"))
 		{
-			//pHost_->connectAfter = app::Now() + lexical_cast<uint>(value);
+			//pHost_->connectAfter = app::now() + lexical_cast<uint>(value);
 			//handled in downloader
 		}
 		else if(istarts_with(header, "Content-Length:"))
@@ -406,7 +406,7 @@ void DownloaderImpl::HandleResponse()
 			}
 			status_ = TRANSFER;
 			offset_ = 0;
-			transferStart_ = app::Now();
+			transferStart_ = app::now();
 			buffer_.clear();
 
 			if(response_.size() > 0)
@@ -437,7 +437,7 @@ void DownloaderImpl::UpdateQueue(const std::string& info)
 {
 	int pollMin = 0;
 	int pollMax = 0;
-	queue_.timestamp = app::Now();
+	queue_.timestamp = app::now();
 	std::vector< std::string > v;
 	boost::split(v, info, boost::is_any_of(","));
 	for(uint i = 0; i < v.size(); ++i)
@@ -459,7 +459,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 
 	if(!err)
 	{
-		timestamp_ = app::Now();
+		timestamp_ = app::now();
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{
@@ -482,7 +482,7 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << app::fullname << "\r\n";
-	ostr << "Listen-IP: " << app::SelfEndpoint() << "\r\n";
+	ostr << "Listen-IP: " << app::selfEndpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "X-Nick: " << app::GetSettings()->general.userName << "\r\n";
 }
@@ -492,7 +492,7 @@ void DownloaderImpl::FetchTiger()
 	task_ = FETCH_TIGER;
 	tigerBuffer_.clear();
 	assert(HasTiger());
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 	logger::adv << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
@@ -510,7 +510,7 @@ void DownloaderImpl::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	file_ = file;
 	pFileMap_ = p;
 	myRange_ = pFileMap_->GetEmptyRange(ranges_.begin(), ranges_.end());
-	timestamp_ = app::Now();
+	timestamp_ = app::now();
 //	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())

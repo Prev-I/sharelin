@@ -128,7 +128,7 @@ void Transceiver::OnTimer()
 
 	arrival_.PurgeOld();
 
-	traffin_.OnTimer(app::Now());
+	traffin_.OnTimer(app::now());
 
 	timer_.expires_from_now(boost::posix_time::seconds(1));
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));

@@ -239,7 +239,7 @@ void DefaultReactor::QSet()
 {
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		app::GetSettingsMgr()->SetOption(i->first, i->second);
-	app::UpdateSettings();
+	app::updateSettings();
 	Put("status", "done");
 }
 
@@ -520,8 +520,8 @@ void DefaultReactor::QDownloadInfo()
 		Put("source_connections", host.connections);
 		Put("source_max", host.maxConnections);
 		const std::time_t after = 
-			app::Now() < host.connectAfter ? 
-			host.connectAfter - app::Now() : 0;
+			app::now() < host.connectAfter ? 
+			host.connectAfter - app::now() : 0;
 		Put("source_after", after);
 		Put("source_nick", Url::Encode(host.nick));
 	}
@@ -644,8 +644,8 @@ void DefaultReactor::QStatus()
 	Put("total_searches", app::GetSearchMgr()->CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->Usage()));
-	Put("firewalled", (app::IsFirewalled() ? "yes" : "no"));
-	Put("uptime", Ui::TimeRange(app::Now() - app::Started()));
+	Put("firewalled", (app::isFirewalled() ? "yes" : "no"));
+	Put("uptime", Ui::TimeRange(app::now() - app::started()));
 }
 
 void DefaultReactor::QVersion()
@@ -978,7 +978,7 @@ void DefaultReactor::QNeighbors()
 		Put("h_good_packets", p->Stats().goodPackets);
 		Put("h_bad_packets", p->Stats().badPackets);
 		Put("h_sent_packets", p->Stats().sentPackets);
-		Put("h_connected_time", Ui::TimeRange(app::Now() - p->Stats().startTime));
+		Put("h_connected_time", Ui::TimeRange(app::now() - p->Stats().startTime));
 	}
 
 	typedef std::vector <G2Connector::Ptr > Handshakes;

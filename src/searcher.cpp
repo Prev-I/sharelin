@@ -233,14 +233,14 @@ void TranslateHit(G2::Reader r, Hit& hit)
 bool Searcher::Searched(Ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
-	return i != searchedHubs_.end() && app::Now() - i->second < 60 * 60;
+	return i != searchedHubs_.end() && app::now() - i->second < 60 * 60;
 }
 
 bool Searcher::AddSearched(Ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
-	if(success) searchedHubs_[addr] = app::Now();
+	if(success) searchedHubs_[addr] = app::now();
 
 	return success;
 }
@@ -380,7 +380,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 				r.Child().Read(senderGuid.Bytes(), 16);
 				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
 					return;
-				if(senderGuid == app::Guid()) return;
+				if(senderGuid == app::guid()) return;
 				break;
 			}
 			case G2::NA:

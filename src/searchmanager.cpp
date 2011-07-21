@@ -105,8 +105,8 @@ void Manager::OnQA(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Ty
 				G2::HubInfo hub = app::GetHubCache()->Find(ep.address);
 				if(hub.Empty()) hub.SetEndpoint(ep);
 
-				hub.Seen(app::Now());
-				hub.SearchAfter(app::Now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+				hub.Seen(app::now());
+				hub.SearchAfter(app::now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
 				app::GetHubCache()->Update(hub);
 				break;
 			}
@@ -135,8 +135,8 @@ void Manager::OnQA(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Ty
 	{
 		G2::HubInfo hub = app::GetHubCache()->Find(remote.address);
 		if(hub.Empty()) hub.SetEndpoint(remote);
-		if(tryAfter) hub.SearchAfter(app::Now() + tryAfter);
-		hub.Seen(app::Now());
+		if(tryAfter) hub.SearchAfter(app::now() + tryAfter);
+		hub.Seen(app::now());
 		app::GetHubCache()->Update(hub);
 	}
 }
@@ -166,7 +166,7 @@ void Manager::OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::
 	if(proto == Ip::Protocol::UDP)
 	{	
 		remote = endpoint;
-		proxy = app::SelfEndpoint();
+		proxy = app::selfEndpoint();
 	}
 	else proxy = endpoint;
 
@@ -200,8 +200,8 @@ void Manager::OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::
 		hub.Proxy(proxy);
 	}
 
-	hub.Seen(app::Now());
-	hub.QueryKey(qkey, app::Now());
+	hub.Seen(app::now());
+	hub.QueryKey(qkey, app::now());
 	app::GetHubCache()->Update(hub);
 
 	if(hub.Proxy().Empty())
@@ -216,7 +216,7 @@ Manager::SearcherPtr Manager::SelectSearcher()
 {
 	if(searchers_.empty()) return SearcherPtr();
 
-	const std::time_t now = app::Now();
+	const std::time_t now = app::now();
 	SearchersContainer::iterator imax = searchers_.begin();
 
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
@@ -231,7 +231,7 @@ Manager::SearcherPtr Manager::SelectSearcher()
 
 bool Manager::LocalSearch(SearcherPtr p)
 {
-	const std::time_t now = app::Now();
+	const std::time_t now = app::now();
 
 	Ip::Endpoint endpoint;
 	for(NeighborsContainer::iterator i = neighbors_.begin(); i != neighbors_.end(); ++i)
@@ -261,20 +261,20 @@ bool Manager::ForeignSearch(SearcherPtr p)
 {
 	G2::HubInfo hub = app::GetHubCache()->GetSearchableHub(NotSearched(p));
 	if(hub.Empty()) return false;
-	if(!hub.IsKeyValid(app::Now())) 
+	if(!hub.IsKeyValid(app::now())) 
 	{
 		hub.DiscardKey();
 		app::GetHubCache()->Update(hub);
 		return false;
 	}
 
-	hub.SearchAfter(app::Now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+	hub.SearchAfter(app::now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
 	p->AddSearched(hub.GetAddress());
 
 	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	G2::Packet q2;
-	Ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? app::SelfEndpoint() : hub.Proxy();
+	Ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? app::selfEndpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
 	app::GetNetwork()->Send(q2, hub.GetEndpoint(), Ip::Protocol::UDP);
 	app::GetHubCache()->Update(hub);
@@ -285,7 +285,7 @@ void Manager::DoSearch()
 {
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
-	p->SetSearchedTime(app::Now());
+	p->SetSearchedTime(app::now());
 
 	if(LocalSearch(p) || ForeignSearch(p))
 		p->SetRate(p->Rate() / 2 + 1);
@@ -312,7 +312,7 @@ void Manager::RequestMoreKeys()
 	G2::Packet qkr;
 	G2::Writer w(qkr);
 
-	if(app::IsFirewalled())
+	if(app::isFirewalled())
 	{
 		const Ip::Endpoint proxy = app::GetNetwork()->RandomNeighbor();
 		if(proxy.Empty()) return;
@@ -333,7 +333,7 @@ void Manager::RequestMoreKeys()
 	}
 	else
 	{
-		const Ip::Endpoint self = app::SelfEndpoint();
+		const Ip::Endpoint self = app::selfEndpoint();
 		assert(!self.Empty());
 
 		w.Begin(G2::QKR);
@@ -349,7 +349,7 @@ void Manager::RequestMoreKeys()
 		app::GetNetwork()->Send(qkr, hub.GetEndpoint(), Ip::Protocol::UDP);
 	}
 
-	hub.KeyIssued(app::Now());
+	hub.KeyIssued(app::now());
 	app::GetHubCache()->Update(hub);
 }
 

@@ -196,7 +196,7 @@ void Manager::HashSomething()
 {
 	if( work_.Busy() ) return;
 
-	const std::time_t now = app::Now();
+	const std::time_t now = app::now();
 	bool found = false;
 	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
 	{
@@ -259,7 +259,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->ttr = result.ttr;
 		p->ed2k = result.ed2k;
 		p->md5 = result.md5;
-		p->hashed = app::Now();
+		p->hashed = app::now();
 		p->size = result.range.Length();
 
 		cache_.Update(p);
@@ -274,7 +274,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 
 void Manager::UpdateQHT(FileInfoPtr p)
 {
-	qhtTime_ = app::Now();
+	qhtTime_ = app::now();
 
 	qht_.Add("urn:sha1:" + p->sha1.ToString()); 
 	qht_.Add("urn:ttr:" + p->ttr.ToString()); 

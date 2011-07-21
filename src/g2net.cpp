@@ -114,7 +114,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 			r.Child().Read(guid.Bytes(), 16);
 	}
 
-	if(guid != app::Guid())
+	if(guid != app::guid())
 	{
 		logger::adv << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
@@ -179,7 +179,7 @@ void G2Net::CheckFirewall(Ip::Address addr)
 
 	Send(pi, addr, Ip::Protocol::TCP);
 
-	tsFirewall_ = app::Now();
+	tsFirewall_ = app::now();
 }
 
 void G2Net::OnTimer()
@@ -191,7 +191,7 @@ void G2Net::OnTimer()
 
 	if(mayConnect) ConnectRandomHub();
 
-	if(!hubs_.empty() && app::Now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
+	if(!hubs_.empty() && app::now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
 		CheckFirewall(RandomNeighbor().address);
 
 	if(periodNodesTimer_.Set())
@@ -214,7 +214,7 @@ void G2Net::Dispatch(const G2::Packet& packet)
 void G2Net::OnPacket(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
 	if(proto == Ip::Protocol::TCP)
-		app::GetHubCache()->Touch(ep.address, app::Now());
+		app::GetHubCache()->Touch(ep.address, app::now());
 	G2::Reader r(packet);
 	//std::cout << "GOT " << (proto == Ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
@@ -312,7 +312,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		w.Close( G2::NA );
 
 		w.Begin( G2::GU );
-			w.Write( app::Guid().Bytes(), 16 );
+			w.Write( app::guid().Bytes(), 16 );
 		w.Close( G2::GU );
 
 		for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)

@@ -133,7 +133,7 @@ void WebUIClient::TranslateHeaders()
 			std::string value;
 			s >> value;
 			if(iequals(value, "keep-alive"))
-			keepAlive_ = app::Now() + ALIVE_TIME + 1;
+			keepAlive_ = app::now() + ALIVE_TIME + 1;
 		}
 		else if(iequals(header, "Content-length:"))
 		{
@@ -369,7 +369,7 @@ void WebUIClient::OnTransferCompleted(const bs::error_code& err)
 
 	if(!err)
 	{
-		if(app::Now() > keepAlive_)
+		if(app::now() > keepAlive_)
 		{
 			DetachMe();
 			return;

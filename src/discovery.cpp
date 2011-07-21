@@ -83,7 +83,7 @@ bool Discovery::SelectGwc()
 	for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
 	{
 		const WebCache& c = i->second;
-		if(!c.banned && app::Now() - c.timestamp > REST_TIME)
+		if(!c.banned && app::now() - c.timestamp > REST_TIME)
 			v.push_back(c.address);
 	}
 
@@ -176,10 +176,10 @@ void Discovery::HandleGwcReply()
 				if(s >> address)
 				{
 					s >> seen;
-					seen = seen <= app::Now() ? seen : app::Now();
+					seen = seen <= app::now() ? seen : app::now();
 					Ip::Endpoint ep;
 					if(ep.FromString(address))
-						hubs[ep] = app::Since(seen);
+						hubs[ep] = app::since(seen);
 
 				}
 				break;
@@ -191,7 +191,7 @@ void Discovery::HandleGwcReply()
 				if(s >> address)
 				{
 					s >> seen;
-					webcaches[address] =  app::Now() - seen;
+					webcaches[address] =  app::now() - seen;
 				}
 			}
 		}
@@ -245,7 +245,7 @@ void Discovery::AddCache(const std::string& address)
 {
 	WebCache gwc;
 	gwc.address = address;
-	//gwc.timestamp = app::Now();
+	//gwc.timestamp = app::now();
 	AddCache(gwc);
 }
 
@@ -272,7 +272,7 @@ void Discovery::Save()
 		WebCache gwc = i->second;
 		
 		if(gwc.banned) f << "B ";
-		else if(app::Now() - gwc.timestamp  > too_old) f << "U ";
+		else if(app::now() - gwc.timestamp  > too_old) f << "U ";
 		else f<< "A ";
 		
 		f << gwc.address << " ";

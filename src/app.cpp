@@ -268,19 +268,18 @@ namespace app
 	Gate* gate() { return pApplication->pGate.get(); }
 
 	void shutdown() { return pApplication->shutdown(); }
-	void UpdateSettings() { pApplication->updateSettings(); }
+	void updateSettings() { pApplication->updateSettings(); }
 
-	GUID Guid() { return pApplication->guid; }
-	std::time_t Now() { return pApplication->now; }
-	std::time_t Started() { return pApplication->started; }
-	std::time_t Since(std::time_t t)
+	GUID guid() { return pApplication->guid; }
+	std::time_t now() { return pApplication->now; }
+	std::time_t started() { return pApplication->started; }
+	std::time_t since(std::time_t t)
 	{
-		const std::time_t now = Now();
-		if(now < t) throw std::logic_error("Timestamp from the future!");
-		return now - t;
+		if(now() < t) throw std::logic_error("Timestamp from the future!");
+		return now() - t;
 	}
 
-	Ip::Endpoint SelfEndpoint() { return GetNetwork()->SelfEndpoint(); }
-	bool IsFirewalled() { return GetNetwork()->IsFirewalled(); }
+	Ip::Endpoint selfEndpoint() { return GetNetwork()->SelfEndpoint(); }
+	bool isFirewalled() { return GetNetwork()->IsFirewalled(); }
 }
 
