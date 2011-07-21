@@ -70,7 +70,7 @@ UploaderImp::~UploaderImp()
 
 void UploaderImp::Start()
 {
-	Log::dev << "Starting uploader " << endpoint_ << std::endl;
+	logger::dev << "Starting uploader " << endpoint_ << std::endl;
 	timestamp_ = System::Now();
 	HandleRequest();
 }
@@ -86,7 +86,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		Log::dev << "Uploader::OnRequest " << endpoint_ << " error => " << err.message() << std::endl;
+		logger::dev << "Uploader::OnRequest " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -147,7 +147,7 @@ void UploaderImp::StartSession(std::ostream& r)
 	if( qinfo_.Enqueued() )
 	{
 		status_ = QUEUED;
-		Log::adv << "Queuing uploader " << endpoint_ << ": " << qinfo_.position << " of " << qinfo_.length << std::endl;
+		logger::adv << "Queuing uploader " << endpoint_ << ": " << qinfo_.position << " of " << qinfo_.length << std::endl;
 		r << "HTTP/1.1 503 Busy queued\r\n";
 		ComposeCommonHeaders(r);
 		r << qinfo_.Header() << "\r\n";
@@ -155,7 +155,7 @@ void UploaderImp::StartSession(std::ostream& r)
 	}
 	else
 	{
-		Log::dev << "Starting data transfer to " << endpoint_ << std::endl;
+		logger::dev << "Starting data transfer to " << endpoint_ << std::endl;
 		status_ = TRANSFER;
 		if(request_.method == G2::HttpRequest::GET)
 		{
@@ -182,7 +182,7 @@ void UploaderImp::ProcessRequest()
 {
 	const G2::HttpRequest lastRequest = request_;
 	const std::string lastFile = fileInfo_.Lock() ? fileInfo_.Path() : std::string();
-	Log::dev << "Processing uploading request from " << endpoint_ << std::endl;
+	logger::dev << "Processing uploading request from " << endpoint_ << std::endl;
  
 	TranslateRequest(); 
 
@@ -192,7 +192,7 @@ void UploaderImp::ProcessRequest()
 
 	if(lastRequest.urn != request_.urn)
 	{
-		Log::bas << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
+		logger::bas << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
 
 		trafmet_.Reset();
 
@@ -238,7 +238,7 @@ void UploaderImp::HandleRequest()
 	}
 	catch(std::exception& e)
 	{
-		Log::bas << "Request error in uploader " << endpoint_ << " " << e.what() << std::endl;
+		logger::bas << "Request error in uploader " << endpoint_ << " " << e.what() << std::endl;
 		status_ = CLOSING;
 	}
 
@@ -256,7 +256,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 		{
-			Log::dev << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+			logger::dev << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			Transfer();
 
 		}
@@ -266,7 +266,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 			{
 				assert(request_.method == G2::HttpRequest::HEAD);
 				status_ = IDLE;
-				Log::dev << "Uploader " << endpoint_ << " received HEAD reply containing range " 
+				logger::dev << "Uploader " << endpoint_ << " received HEAD reply containing range " 
 					<< request_.range << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
@@ -278,8 +278,8 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 		if( status_ != CLOSING )
 		{
 			if(!fileInfo_.Lock()) 
-				Log::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
-			else Log::dev << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
+				logger::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
+			else logger::dev << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
 		}
 		DetachMe();
 	}
@@ -300,7 +300,7 @@ void UploaderImp::Transfer()
 		try{ pBuffer_->Read(outData_.begin(), reserved); }
 		catch(AsyncFile::Error& err)
 		{
-			Log::bas << "File reading error in uploader: " << err.what() << std::endl;
+			logger::bas << "File reading error in uploader: " << err.what() << std::endl;
 			throw;
 		}
 
@@ -323,12 +323,12 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 		if(pBuffer_->AtEnd())
 		{
 			status_ = IDLE;
-			Log::dev << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			logger::dev << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
 			pBuffer_.reset();
 
 			if(!request_.keepAlive)
 			{
-				Log::bas << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
+				logger::bas << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
 				DetachMe();
 				return;
 			}
@@ -349,8 +349,8 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	else if( err != ba::error::operation_aborted )
 	{
 		if(!fileInfo_.Lock()) 
-			Log::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
-		else Log::bas << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
+			logger::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
+		else logger::bas << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -375,15 +375,15 @@ void UploaderImp::OnTimer( std::time_t now )
 
 		if( now - timestamp_ > timeout )
 		{
-			Log::bas 
+			logger::bas 
 				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
 				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". ";
 			if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 			{
 				assert(pBuffer_);
-				Log::bas << "Range: " << request_.range << ". ";
+				logger::bas << "Range: " << request_.range << ". ";
 			}
-			Log::bas << std::endl;
+			logger::bas << std::endl;
 
 			Close();
 			DetachMe();
@@ -394,7 +394,7 @@ void UploaderImp::OnTimer( std::time_t now )
 	}
 	catch(std::exception& err)
 	{
-		Log::bas << "Exception in uploader " << endpoint_ << " => " << err.what() << std::endl;
+		logger::bas << "Exception in uploader " << endpoint_ << " => " << err.what() << std::endl;
 		Close();
 		DetachMe();
 	}
@@ -416,7 +416,7 @@ void UploaderImp::Close()
 	{
 		bs::error_code e;
 		if(pSock_->is_open()) pSock_->close(e);
-		if(e) Log::bas << "Error during closing socket in uploader" << std::endl;
+		if(e) logger::bas << "Error during closing socket in uploader" << std::endl;
 		//if(!file_.IsClosed()) file_.Close();
 		status_ = CLOSED;
 	}

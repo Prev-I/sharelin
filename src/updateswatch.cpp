@@ -39,11 +39,11 @@ void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 {
 	if(err)
 	{
-		Log::bas << "Couldn't fetch latest version info ==> " << err.Message() << std::endl;
+		logger::bas << "Couldn't fetch latest version info ==> " << err.Message() << std::endl;
 		return;
 	}
 
-	Log::bas << "Successfuly fetched latest version info" << std::endl;
+	logger::bas << "Successfuly fetched latest version info" << std::endl;
 	std::stringstream s;
 	std::ostream_iterator<char> i(s);
 	pAnt_->CopyContent(i);
@@ -52,21 +52,21 @@ void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 	std::string line;
 	if(s >> birthday_ >> tag_ >> link_)
 	{
-		Log::bas << "Latest version tag: " << Tag() << std::endl;
+		logger::bas << "Latest version tag: " << Tag() << std::endl;
 		while(std::getline(s, line))
 		{
 			if(line.empty()) continue;
 			text_ += line + '\n';
 		}
 	}
-	else Log::bas << "Couldn't parse updates host output" << std::endl;
+	else logger::bas << "Couldn't parse updates host output" << std::endl;
 }
 
 void UpdatesWatch::OnTimer()
 {
 	if(periodFetch_.Set())
 	{
-		Log::bas << "Fetching latest version info" << std::endl;
+		logger::bas << "Fetching latest version info" << std::endl;
 		pAnt_->Run("http://sharelin.sourceforge.net/version.dat", bind(&UpdatesWatch::OnFinished, this, _1));
 	}
 }

@@ -109,26 +109,26 @@ void Discovery::OnTimer()
 
 	pAnt_->Run(url, bind(&Discovery::OnFinished, this, _1));
 
-	Log::bas << "Discovery started for: " << address_ << std::endl;
+	logger::bas << "Discovery started for: " << address_ << std::endl;
 }
 
 void Discovery::OnFinished(const HttpAnt::Error& err)
 {
 	if(err)
 	{
-		Log::bas << "Couldn't fetch info from GWC ( " << address_ << ") reply => " << err.Message() << std::endl;
+		logger::bas << "Couldn't fetch info from GWC ( " << address_ << ") reply => " << err.Message() << std::endl;
 		caches_[address_].banned = true;
 		return;
 	}
 
-	Log::bas << "Parsing GWC reply" << std::endl;
+	logger::bas << "Parsing GWC reply" << std::endl;
 
 	std::string s;
 	pAnt_->CopyContent(std::back_inserter(s));
 	try { HandleGwcReply(); }
 	catch(std::exception& e)
 	{
-		Log::bas << "GWC reply => " << e.what() << std::endl;
+		logger::bas << "GWC reply => " << e.what() << std::endl;
 		caches_[address_].banned = true;
 	}
 }
@@ -199,7 +199,7 @@ void Discovery::HandleGwcReply()
 
 	if(g2support)
 	{
-		Log::bas << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
+		logger::bas << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
 			System::GetHubCache()->Touch(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
@@ -211,7 +211,7 @@ void Discovery::HandleGwcReply()
 
 void Discovery::LoadDefaults()
 {
-	Log::adv << "Loading default webcaches" << std::endl;
+	logger::adv << "Loading default webcaches" << std::endl;
 
 	caches_.clear();
 

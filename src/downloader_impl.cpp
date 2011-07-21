@@ -141,9 +141,9 @@ void DownloaderImpl::OnTimer( std::time_t now )
 	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && System::Since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
-			Log::adv << "Download connection timeout: " << pHost_->endpoint << std::endl;
+			logger::adv << "Download connection timeout: " << pHost_->endpoint << std::endl;
 		else 
-			Log::adv << "Download connection stalled: " << pHost_->endpoint << std::endl;
+			logger::adv << "Download connection stalled: " << pHost_->endpoint << std::endl;
 		DetachMe();
 		return;
 	}
@@ -175,7 +175,7 @@ void DownloaderImpl::OnConnected(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		Log::adv << "Error connecting to " << pHost_->endpoint << " " << err.message() << std::endl;
+		logger::adv << "Error connecting to " << pHost_->endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -218,7 +218,7 @@ void DownloaderImpl::TaskComplete()
 		}
 		catch(TigerTree::Invalid&)
 		{
-			Log::adv << "Can't compose tiger tree" << std::endl;
+			logger::adv << "Can't compose tiger tree" << std::endl;
 		}
 	}
 	else assert(!"we shouldn't be there");
@@ -276,7 +276,7 @@ void DownloaderImpl::OnTransfer(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		Log::adv << "Downloader::OnTransfer " << pHost_->endpoint << " error => " << err.message() << std::endl;;
+		logger::adv << "Downloader::OnTransfer " << pHost_->endpoint << " error => " << err.message() << std::endl;;
 		DetachMe();
 	}
 }
@@ -304,7 +304,7 @@ void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
 	else if(err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		Log::adv << "DownloaderImpl::OnHeadersSent " << pHost_->endpoint << " error => " << err.message() << std::endl;
+		logger::adv << "DownloaderImpl::OnHeadersSent " << pHost_->endpoint << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -386,7 +386,7 @@ void DownloaderImpl::HandleResponse()
 			{
 				if(myRange_.First() != first || myRange_.Last() != last)
 				{
-					Log::adv << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
+					logger::adv << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
 						" instead of " << myRange_.First() << "-" << myRange_.Last() << std::endl;
 					throw std::range_error("Forced ranges are not allowed");
 				}
@@ -399,7 +399,7 @@ void DownloaderImpl::HandleResponse()
 				if(contentLength == 0) throw std::range_error("Length of tiger tree is 0");
 				if(contentLength >= 24 * 1024) throw std::range_error("Tiger tree is too large");
 				myRange_.Set(0, contentLength);
-				Log::adv << "Getting tiger tree from " << pHost_->endpoint << std::endl;
+				logger::adv << "Getting tiger tree from " << pHost_->endpoint << std::endl;
 
 			}
 			status_ = TRANSFER;
@@ -420,9 +420,9 @@ void DownloaderImpl::HandleResponse()
 		}
 		case 503:
  		{
-			Log::adv << "Host " << pHost_->endpoint << " busy to upload.";
-			if(status_ == QUEUE) Log::adv << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
-			Log::adv << std::endl;
+			logger::adv << "Host " << pHost_->endpoint << " busy to upload.";
+			if(status_ == QUEUE) logger::adv << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
+			logger::adv << std::endl;
 			if(status_ != QUEUE) throw std::runtime_error("Refused");
 			break;
 		}
@@ -461,7 +461,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{
-			Log::adv << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
+			logger::adv << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
 			status_ = ERROR;
 			DetachMe();
 		}
@@ -469,7 +469,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 	else if (err != ba::error::operation_aborted)
 	{
 		status_ = ERROR;
-		Log::dev << "Downloader::OnHeadersReceived " << pHost_->endpoint << " error => " << err.message() << std::endl;
+		logger::dev << "Downloader::OnHeadersReceived " << pHost_->endpoint << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -491,7 +491,7 @@ void DownloaderImpl::FetchTiger()
 	tigerBuffer_.clear();
 	assert(HasTiger());
 	timestamp_ = System::Now();
-	Log::adv << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
+	logger::adv << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
 	r << "Accept: application/tigertree-breadthfirst" << "\r\n";
@@ -513,7 +513,7 @@ void DownloaderImpl::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	if(myRange_.Empty())
 	{
-		Log::adv << "Downloader " << pHost_->endpoint << " has no work." << std::endl;
+		logger::adv << "Downloader " << pHost_->endpoint << " has no work." << std::endl;
 		DetachMe();
 	}
 	else

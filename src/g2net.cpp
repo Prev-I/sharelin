@@ -105,7 +105,7 @@ void G2Net::Start()
 
 void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protocol::Type proto)
 {
-	Log::adv << "Got push from " << endpoint << std::endl;
+	logger::adv << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
 	GUID guid;
 	while(r.Next())
@@ -116,7 +116,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 
 	if(guid != System::Guid())
 	{
-		Log::adv << "Pushed wrong guid from " << endpoint << std::endl;
+		logger::adv << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
 	}
 
@@ -124,7 +124,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	System::GetGate()->Push(e);
+	System::gate()->Push(e);
 }
 
 G2Net::~G2Net()
@@ -136,7 +136,7 @@ G2Net::~G2Net()
 void G2Net::Detach(NodePtr p)
 {
 	Ip::Address addr = p->Info().endpoint.address;
-	Log::adv << "Terminating connection to hub " << addr << std::endl;
+	logger::adv << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
 
@@ -146,7 +146,7 @@ void G2Net::Detach(G2Connector::Ptr p)
 
 	/*
 	Ip::Address addr = p->GetEndpoint().address;
-	Log::adv << "Terminating handshake " << addr << std::endl;
+	logger::adv << "Terminating handshake " << addr << std::endl;
 	if(!p->Alive()) System::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
 	*/
@@ -164,7 +164,7 @@ Ip::Endpoint G2Net::RandomNeighbor() const
 
 void G2Net::CheckFirewall(Ip::Address addr)
 {
-	Log::adv << "Checking if we are firewalled via " << addr << std::endl;
+	logger::adv << "Checking if we are firewalled via " << addr << std::endl;
 	G2::Packet pi;
 	G2::Writer w(pi);
 
@@ -234,7 +234,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint ep, Ip::
 			if(r.Contains(G2::RELAY) && proto == Ip::Protocol::UDP && extcount_ < 100) 
 			{
 				if(extcount_ == 0) 
-					Log::adv << "Yoopy! I'm not firewalled." << std::endl;
+					logger::adv << "Yoopy! I'm not firewalled." << std::endl;
 				extcount_ = 100;
 			}
 			break;
@@ -291,7 +291,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
-			Log::adv << "Successful hit: " << inf.Name() << std::endl;
+			logger::adv << "Successful hit: " << inf.Name() << std::endl;
 		}
 		catch (Share::NotFound&) {}
 	}
@@ -410,7 +410,7 @@ void G2Net::ConnectRandomHub()
 
 void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 {
-	Log::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
+	logger::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
 
 	const Ip::Endpoint endpoint = pHandshake->GetEndpoint();
 	const Ip::Address address = endpoint.address;
@@ -439,7 +439,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 	const Ip::Address self = pHandshake->SelfAddress();
 	if(!self.Empty())
 	{
-		Log::adv << "Resolved self IP: " << self << std::endl;
+		logger::adv << "Resolved self IP: " << self << std::endl;
 		endpoint_.address = self;
 	}
 

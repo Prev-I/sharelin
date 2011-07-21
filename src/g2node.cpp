@@ -63,7 +63,7 @@ void G2Node::SendPackets()
 	assert(packetBuf_.empty());
 	G2::Packet& pk = dispatchQueue_.front();
 	//G2::Reader r(pk);
-	//Log::bas << "Node " << myInfo_.endpoint << " is sending " << StaticName::ToString(r.Type()) << std::endl;
+	//logger::bas << "Node " << myInfo_.endpoint << " is sending " << StaticName::ToString(r.Type()) << std::endl;
 	packetBuf_.resize(pk.Size());
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
 	ba::async_write(*pSocket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, shared_from_this(), ba::placeholders::error));
@@ -82,14 +82,14 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		Log::dev << "G2Node::OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
 void G2Node::Ping()
 {
-	//Log::dev << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
+	//logger::dev << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
 
 	G2::Packet pi;
 	G2::Writer w(pi);
@@ -133,7 +133,7 @@ void G2Node::OnControlByte(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		Log::dev << "G2Node::OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -164,7 +164,7 @@ void G2Node::OnPacketHeader(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		Log::dev << "G2Node::OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -180,7 +180,7 @@ void G2Node::OnPayload(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		Log::dev << "G2Node::OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -217,7 +217,7 @@ void G2Node::HandlePacket()
 	}
 	catch(std::exception& e)
 	{
-		Log::adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+		logger::adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
 		stats_.badPackets++;
 	}
 
@@ -284,7 +284,7 @@ void G2Node::SendQHT()
 	try { compressedSize = ZLib::Compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
 	catch (std::exception& err)
 	{
-		Log::bas << "QHT compression error: " << err.what() << std::endl;
+		logger::bas << "QHT compression error: " << err.what() << std::endl;
 		return;
 	}
 	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
@@ -333,7 +333,7 @@ void G2Node::OnTimer()
 {
 	if(System::Since(timestamp_) > ALIVE_TIMEOUT)
 	{
-		Log::bas << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
+		logger::bas << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		Close();
 		DetachMe();
 		return;

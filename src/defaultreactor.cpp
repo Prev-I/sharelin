@@ -305,7 +305,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 			}
 			catch(std::exception& e)
 			{
-				Log::bas 
+				logger::bas 
 					<< "Couldn't parse magnet xs tag: " 
 					<< e.what() << std::endl;
 			}

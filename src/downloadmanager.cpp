@@ -203,7 +203,7 @@ DownloadPtr DownloadManager::Get(ID id)
 
 void DownloadManager::Start()
 {
-	Log::bas << "Loading downloads" << std::endl;
+	logger::bas << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
 	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
@@ -215,7 +215,7 @@ void DownloadManager::Start()
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{
-			Log::bas << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
+			logger::bas << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
 			continue;
 		}
 		pDownload->GetFileInfo().Partial(id);
@@ -224,7 +224,7 @@ void DownloadManager::Start()
 
 	Update();
 
-	Log::bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << std::endl;
+	logger::bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << std::endl;
 }
 
 void DownloadManager::Update()

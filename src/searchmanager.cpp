@@ -204,9 +204,9 @@ void Manager::OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::
 	System::GetHubCache()->Update(hub);
 
 	if(hub.Proxy().Empty())
-		Log::adv << "Got query key for " << hub.GetEndpoint() << " Issued for self" << std::endl;
+		logger::adv << "Got query key for " << hub.GetEndpoint() << " Issued for self" << std::endl;
 	else 
-		Log::adv << "Got query key for " << hub.GetEndpoint() << " Issued for " << hub.Proxy() << std::endl;
+		logger::adv << "Got query key for " << hub.GetEndpoint() << " Issued for " << hub.Proxy() << std::endl;
 
 	--needKeys_;
 }
@@ -248,7 +248,7 @@ bool Manager::LocalSearch(SearcherPtr p)
 
 	if(endpoint.Empty()) return false;
 
-	Log::adv << "Sending search request to neighboring hub: " << endpoint << std::endl;
+	logger::adv << "Sending search request to neighboring hub: " << endpoint << std::endl;
 	G2::Packet q2;
 	p->BuildQuery(q2);
 	System::GetNetwork()->Send(q2, endpoint, Ip::Protocol::TCP);
@@ -270,7 +270,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	hub.SearchAfter(System::Now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
 	p->AddSearched(hub.GetAddress());
 
-	Log::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
+	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	G2::Packet q2;
 	Ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? System::SelfEndpoint() : hub.Proxy();
@@ -325,7 +325,7 @@ void Manager::RequestMoreKeys()
 		w.Close(G2::QNA);
 		w.Close(G2::QKR);
 
-		Log::adv << "Requesting query key from " << hub.GetEndpoint() << 
+		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Using " << hub.Proxy() << " as proxy. Want keys: " << needKeys_ << std::endl;
 
 		System::GetNetwork()->Send(qkr, hub.Proxy(), Ip::Protocol::TCP);
@@ -342,7 +342,7 @@ void Manager::RequestMoreKeys()
 		w.Close(G2::RNA);
 		w.Close(G2::QKR);
 
-		Log::adv << "Requesting query key from " << hub.GetEndpoint() << 
+		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
 
 		System::GetNetwork()->Send(qkr, hub.GetEndpoint(), Ip::Protocol::UDP);

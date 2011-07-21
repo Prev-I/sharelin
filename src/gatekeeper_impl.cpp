@@ -51,13 +51,13 @@ void GatekeeperImpl::Start()
 		endpoint_.address.Reverse();
 		endpoint_.port = ep.port();
 		ReadSome();
-		Log::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
+		logger::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
 	}
 	catch(std::exception& e)
 	{
-		Log::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
+		logger::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
-		System::GetGate()->Detach(shared_from_this());
+		System::gate()->Detach(shared_from_this());
 	}
 }
 
@@ -77,7 +77,7 @@ void GatekeeperImpl::Push(Ip::Endpoint endpoint)
 				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
 				ba::placeholders::error));
 
-	Log::adv << "Connecting by push request to " << endpoint_ << std::endl;
+	logger::adv << "Connecting by push request to " << endpoint_ << std::endl;
 }
 
 void GatekeeperImpl::OnConnected(const bs::error_code& err)
@@ -86,7 +86,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 
 	if(!err) 
 	{
-		Log::bas << "Connected by push to " << endpoint_ << std::endl;
+		logger::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
 		const GUID guid = System::Guid();
@@ -99,7 +99,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "GatekeeperImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		logger::dev << "GatekeeperImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -114,7 +114,7 @@ void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "GatekeeperImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		logger::dev << "GatekeeperImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -133,10 +133,10 @@ void GatekeeperImpl::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
 	{
-		Log::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
+		logger::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
-		System::GetGate()->Detach(shared_from_this());
+		System::gate()->Detach(shared_from_this());
 	}
 }
 
@@ -144,7 +144,7 @@ void GatekeeperImpl::DetachMe()
 {
 	closed_ = true;
 	timer_.cancel();
-	System::GetGate()->Detach(shared_from_this());
+	System::gate()->Detach(shared_from_this());
 }
 
 void GatekeeperImpl::BufferToMessage()
@@ -173,7 +173,7 @@ void GatekeeperImpl::HandleMessage()
 	{
 		if(message_.size() >= 6 + 32) 
 		{
-			Log::adv << "Accepting GIV request from " << endpoint_ << std::endl;
+			logger::adv << "Accepting GIV request from " << endpoint_ << std::endl;
 			System::GetDownloadMgr()->AcceptGiv(this); 
 			DetachMe();
 		}
@@ -183,7 +183,7 @@ void GatekeeperImpl::HandleMessage()
 	{
 		if(message_.find("\r\n\r\n") != npos) 
 		{
-			Log::adv << "Accepting GET request from " << endpoint_ << std::endl;
+			logger::adv << "Accepting GET request from " << endpoint_ << std::endl;
 			System::GetUploadMgr()->Accept(this);
 			DetachMe();
 		}
@@ -191,7 +191,7 @@ void GatekeeperImpl::HandleMessage()
 	}
 	else
 	{
-		Log::adv << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
+		logger::adv << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
 		DetachMe();
 	}
 }
@@ -207,14 +207,14 @@ void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 		try { HandleMessage(); }
 		catch(std::exception& e)
 		{
-			Log::adv << "Can't handle incomming request from " << endpoint_ << ". Error in handler " << e.what() << std::endl;
+			logger::adv << "Can't handle incomming request from " << endpoint_ << ". Error in handler " << e.what() << std::endl;
 			DetachMe();
 		}
 			
 	} 
 	else if(err != ba::error::operation_aborted)
 	{
-		Log::dev << "GatekeeperImpl::OnData " << endpoint_ << " error => " << err.message() << std::endl;
+		logger::dev << "GatekeeperImpl::OnData " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }

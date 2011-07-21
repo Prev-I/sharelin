@@ -58,11 +58,11 @@ Manager::~Manager()
 void Manager::Start()
 {
 	work_.Attach(System::GetTaskServer());
-	Log::bas << "Starting share manager" << std::endl;
+	logger::bas << "Starting share manager" << std::endl;
 	Load();
-	Log::bas << "We have " << cache_.Size() << " file(s) in share." << std::endl;
+	logger::bas << "We have " << cache_.Size() << " file(s) in share." << std::endl;
 	if(cache_.Empty())
-		Log::bas << "We should share something to support the G2 network." << std::endl; 
+		logger::bas << "We should share something to support the G2 network." << std::endl; 
 }
 
 ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
@@ -122,7 +122,7 @@ ManagedInfo Manager::GetByUrn( const std::string& urn )
 
 void Manager::Sync()
 {
-	Log::bas << "Scanning shared folders" << std::endl;
+	logger::bas << "Scanning shared folders" << std::endl;
 	Sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, System::GetSettings()->share.folders)
@@ -130,7 +130,7 @@ void Manager::Sync()
 		if(FileSystem::Exists(path))
 			t.Scan(path);
 		else
-			Log::bas << "Shared path doesn't exist: " << path << std::endl;
+			logger::bas << "Shared path doesn't exist: " << path << std::endl;
 	}
 
 	std::vector<FileInfoPtr> ptrs;
@@ -145,13 +145,13 @@ void Manager::Sync()
 
 void Manager::OnPathsSynced(const Sync::Result& result)
 {
-	Log::bas << "Shared folders scanned. Applying changes." << std::endl;
+	logger::bas << "Shared folders scanned. Applying changes." << std::endl;
 
 	if(!result.errors.empty())
 	{
-		Log::bas << "There were following errors during folders scan: " << std::endl;
+		logger::bas << "There were following errors during folders scan: " << std::endl;
 		foreach(const Sync::Error& e, result.errors)
-			Log::bas << e.path << " => " << e.message << std::endl;
+			logger::bas << e.path << " => " << e.message << std::endl;
 	}
 
 	uint removedCounter = 0;
@@ -181,13 +181,13 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 		}
 		catch(std::exception& e)
 		{
-			Log::bas << "There was a problem while adding " << s << " to the share => " << e.what() << std::endl;
+			logger::bas << "There was a problem while adding " << s << " to the share => " << e.what() << std::endl;
 		}
 	}
 
-	Log::bas << "New: " << createdCounter << std::endl;
-	Log::bas << "Removed: " << removedCounter << std::endl;
-	Log::bas << "Total: " << cache_.Size() << std::endl;
+	logger::bas << "New: " << createdCounter << std::endl;
+	logger::bas << "Removed: " << removedCounter << std::endl;
+	logger::bas << "Total: " << cache_.Size() << std::endl;
 
 	Save();
 }
@@ -212,7 +212,7 @@ void Manager::HashSomething()
 			if(now - p->hashed > HASH_VALID_TIME)
 			{
 				found = true;
-				Log::bas << "Hashing file: " << p->path << std::endl;
+				logger::bas << "Hashing file: " << p->path << std::endl;
 				FileRange range(0, FileSystem::FileSize(p->path));
 				const uint rate = System::GetSettings()->share.hashRate * 1024 * 1024;
 				work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
@@ -222,7 +222,7 @@ void Manager::HashSomething()
 		}
 		catch(std::exception& e)
 		{
-			Log::bas << "Removing shared item: " << p->path << " Reason: " << e.what() << std::endl;
+			logger::bas << "Removing shared item: " << p->path << " Reason: " << e.what() << std::endl;
 			Remove(p);
 			i = cache_.begin();
 		}
@@ -250,7 +250,7 @@ void Manager::Rename(const std::string& from, const std::string& to)
 
 void Manager::OnHashed(const async_hash::Result& result)
 {
-	Log::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
+	logger::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
 	try
 	{
 		FileInfoPtr p = cache_.Get<tags::path>(result.path);
@@ -475,11 +475,11 @@ bool Manager::Load()
 				else if(iequals(first, "tigertree"))
 					strTiger = second;
 				else 
-					Log::bas << "Unknown field: " << first << std::endl;
+					logger::bas << "Unknown field: " << first << std::endl;
 			}
 			catch(std::exception& err)
 			{
-				Log::bas << "share.dat: " << lineNum << ": " << err.what() << std::endl;
+				logger::bas << "share.dat: " << lineNum << ": " << err.what() << std::endl;
 			}
 		}
 
@@ -495,7 +495,7 @@ bool Manager::Load()
 			}
 			catch (TigerTree::Invalid& e)
 			{
-				Log::bas << "Tiger tree for " << p->path << " is invalid." << std::endl;
+				logger::bas << "Tiger tree for " << p->path << " is invalid." << std::endl;
 			}
 		}
 

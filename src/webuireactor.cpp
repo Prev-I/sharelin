@@ -203,7 +203,7 @@ void WebuiReactor::QGroupAction() const
 		}
 		catch(std::exception& e) 
 		{ 
-			Log::adv << "Got exception in download group operation: " << e.what() << std::endl;
+			logger::adv << "Got exception in download group operation: " << e.what() << std::endl;
 		}
 
 	}

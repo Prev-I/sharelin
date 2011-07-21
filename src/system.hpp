@@ -109,7 +109,7 @@ namespace System
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();
-	Gate* GetGate();
+	Gate* gate();
 
 	void Shutdown();
 	void UpdateSettings();

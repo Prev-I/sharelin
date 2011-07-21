@@ -50,14 +50,14 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
 	{
 		const std::string s = *i + "/" + path;
-		Log::bas << "Searching style '" << style << "' in " << s << " => ";
+		logger::bas << "Searching style '" << style << "' in " << s << " => ";
 		if(Exists(s))
 		{
-			Log::bas << "Found" << std::endl;
+			logger::bas << "Found" << std::endl;
 			root = s;
 			break;
 		}
-		else Log::bas << "Not found" << std::endl;
+		else logger::bas << "Not found" << std::endl;
 	}
 
 	return root;

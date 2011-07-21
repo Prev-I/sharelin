@@ -93,7 +93,7 @@ void SystemImpl::StartWebui()
 	const uint port = System::GetSettings()->webui.port;
 	if(port == 0) return;
 
-	Log::bas << "Starting web ui on port " << port << std::endl;
+	logger::bas << "Starting web ui on port " << port << std::endl;
 	pWebui->Start();
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -103,7 +103,7 @@ void SystemImpl::StartTelnet()
 	const uint port = System::GetSettings()->telnet.port;
 	if(port == 0) return;
 
-	Log::bas << "Starting telnet on port " << port << std::endl;
+	logger::bas << "Starting telnet on port " << port << std::endl;
 	pTelnet->Start();
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -111,18 +111,18 @@ void SystemImpl::StartTelnet()
 /*
 void SystemImpl::LoadSettings()
 {
-	Log::bas << "Loading settings" << std::endl;
+	logger::bas << "Loading settings" << std::endl;
 	pSettings->Init(home);
 	if(FileSystem::Exists(confFile))
 	{
 		try{ pSettings->Load(confFile); }
 		catch(std::exception& e)
 		{
-			Log::bas << "Couldn't load settings: " << e.what() << std::endl;
+			logger::bas << "Couldn't load settings: " << e.what() << std::endl;
 		}
 	}
 	else 
-		Log::bas << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
+		logger::bas << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
 }
 */
 
@@ -132,15 +132,15 @@ void SystemImpl::LoadHubs()
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
-	Log::bas << "Loading hubs list" << std::endl;
+	logger::bas << "Loading hubs list" << std::endl;
 	try 
 	{ 
 		pHubCache->Load(App::Home() + "/hubs.dat"); 
-		Log::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
+		logger::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
 	{
-		Log::bas << "Couldn't load hubs list: " << e.what() << std::endl;
+		logger::bas << "Couldn't load hubs list: " << e.what() << std::endl;
 	}
 }
 
@@ -149,7 +149,7 @@ void SystemImpl::Init()
 	started = std::time(0);
 	guid.Generate();
 
-	Log::bas << "Starting " << App::name << std::endl;
+	logger::bas << "Starting " << App::name << std::endl;
 
 	pSettingsMgr->Start();
 
@@ -165,7 +165,7 @@ void SystemImpl::Init()
 	pShareManager->Start();
 
 	if(System::GetSettings()->net.firewalled == Settings::YES)
-		Log::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
+		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->Start(System::GetSettings()->net.listenPort);
 
 	pNet->Start();
@@ -181,11 +181,11 @@ int SystemImpl::Run()
 	try { Init(); }
 	catch(std::exception& e)
 	{
-		Log::bas << "Couldn't start because of error: " << e.what() << std::endl;
+		logger::bas << "Couldn't start because of error: " << e.what() << std::endl;
 		return 1;
 	}
 	
-	Log::bas << "Running io" << std::endl;
+	logger::bas << "Running io" << std::endl;
 
 	io.run();
 
@@ -213,38 +213,38 @@ void SystemImpl::Shutdown()
 
 void SystemImpl::Stop()
 {
-	Log::bas << "Stopping io" << std::endl;
+	logger::bas << "Stopping io" << std::endl;
 	io.stop();
 
-	Log::bas << "Saving settings" << std::endl;
+	logger::bas << "Saving settings" << std::endl;
 	pSettingsMgr->Save();
 
-	Log::bas << "Aborting async tasks" << std::endl;
+	logger::bas << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
 
-	Log::bas << "Shutting down G2 network" << std::endl;
+	logger::bas << "Shutting down G2 network" << std::endl;
 	pNet->Shutdown();
 
-	Log::bas << "Shutting down download manager" << std::endl;
+	logger::bas << "Shutting down download manager" << std::endl;
 	pDownloadManager->Shutdown();
 
-	Log::bas << "Shutting down upload manager" << std::endl;
+	logger::bas << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();
 
-	Log::bas << "Shutting down share manager" << std::endl;
+	logger::bas << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
 
 	pUpdates->Shutdown();
 	pDiscovery->Shutdown();
 
-	Log::bas << "Saving hubs list" << std::endl;
+	logger::bas << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(App::Home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
-		Log::bas << "Couldn't save hubs list: " << e.what() << std::endl;
+		logger::bas << "Couldn't save hubs list: " << e.what() << std::endl;
 	}
 
-	Log::bas << "Bye!" << std::endl;
+	logger::bas << "Bye!" << std::endl;
 }
 
 namespace System
@@ -267,7 +267,7 @@ namespace System
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
-	Gate* GetGate() { return pSystem->pGate.get(); }
+	Gate* gate() { return pSystem->pGate.get(); }
 
 	void Shutdown() { return pSystem->Shutdown(); }
 	void UpdateSettings() { pSystem->UpdateSettings(); }

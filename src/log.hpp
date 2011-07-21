@@ -21,12 +21,12 @@
 
 #include "streamlog.hpp"
 
-namespace Log
+namespace logger
 {
 extern StreamLog<1> bas;
 extern StreamLog<2> adv;
 extern StreamLog<3> dev;
-}
+} //namespace log
 
 #endif //LOG_HPP
 

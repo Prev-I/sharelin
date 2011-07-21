@@ -35,7 +35,7 @@ Gate::~Gate()
 
 void Gate::Start(unsigned int port)
 {
-	Log::bas << "Starting connection acceptor on port " << port << std::endl;
+	logger::bas << "Starting connection acceptor on port " << port << std::endl;
 
 	ba::socket_base::reuse_address reuse(true);
 
@@ -45,7 +45,7 @@ void Gate::Start(unsigned int port)
 
 	StartAccept();
 
-	Log::bas << "Accepting connections on port: " << port << std::endl;
+	logger::bas << "Accepting connections on port: " << port << std::endl;
 }
 
 void Gate::Push(Ip::Endpoint e)
@@ -74,7 +74,7 @@ void Gate::Shutdown()
 void Gate::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 {
 	gatekeepers_.Attach(p);
-	Log::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
+	logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
 	p->Start();
 	StartAccept();
 }

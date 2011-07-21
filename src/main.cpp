@@ -32,7 +32,7 @@
 #include "logger.hpp"
 #include "streamlog.hpp"
 
-namespace Log
+namespace logger
 {
 	StreamLog<1> bas;
 	StreamLog<2> adv;
