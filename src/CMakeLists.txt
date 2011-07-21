@@ -3,6 +3,7 @@ link_directories ( ${Boost_LIBRARY_DIRS} )
 set (SHARELIN_SRC
 		app
 		trafmanager
+		appdefs
 		history
 		udp
 		contenttype
@@ -79,7 +80,6 @@ set(COMMON_SRC
 		common/ipsegment
 		common/filerange
 		common/buffer
-		common/appdefs
 		common/types
 		common/staticname
 		common/debug
