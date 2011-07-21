@@ -39,6 +39,7 @@
 #include "connectionmanager.hpp"
 #include "g2connector_impl.hpp"
 #include "gatekeeper_impl.hpp"
+#include "gate.hpp"
 
 namespace {
 
@@ -55,9 +56,7 @@ void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 
 }
 
-
 G2Net::G2Net(ba::io_service& io):
-	acceptor_(io, ba::ip::tcp::v4()), 
 	pTransceiver_(new Transceiver(io)),
 	extcount_(0),
 	tsFirewall_(0),
@@ -85,8 +84,8 @@ void G2Net::Shutdown()
 	handshakes_.clear();
 	*/
 
-	foreach(Gatekeeper::Ptr p, gatekeepers_) p->Close();
-	gatekeepers_.clear();
+	//foreach(Gatekeeper::Ptr p, gatekeepers_) p->Close();
+	//gatekeepers_.clear();
 }
 
 bool G2Net::IsNeighbor(Ip::Address addr) const
@@ -98,27 +97,6 @@ void G2Net::Start()
 {
 	const uint port = System::GetSettings()->net.listenPort;
 	endpoint_.port = port;
-
-	ba::socket_base::reuse_address reuse(true);
-	if(System::GetSettings()->net.firewalled != Settings::YES)
-	{
-		try
-		{
-			acceptor_.set_option(reuse);
-			acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-			acceptor_.listen();
-
-			Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl);
-			acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
-			Log::bas << "Accepting connections on port: " << port << std::endl;
-		}
-		catch(std::exception& e)
-		{
-			Log::bas << "Couldn't bind to port " << port << ". Check if no other application is using it." << std::endl;
-			throw;
-		}
-	}
-	else Log::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 
 	pTransceiver_->Start(port);
 
@@ -146,9 +124,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	Gatekeeper::Ptr p(new GatekeeperImpl);
-	gatekeepers_.insert(p);
-	p->Push(e);
+	System::GetGate()->Push(e);
 }
 
 G2Net::~G2Net()
@@ -174,11 +150,6 @@ void G2Net::Detach(G2Connector::Ptr p)
 	if(!p->Alive()) System::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
 	*/
-}
-
-void G2Net::Detach(Gatekeeper::Ptr p)
-{
-	gatekeepers_.erase(p);
 }
 
 Ip::Endpoint G2Net::RandomNeighbor() const
@@ -484,14 +455,5 @@ bool G2Net::IsFirewalled() const
 
 	return (p->net.firewalled == Settings::YES || 
 			(p->net.firewalled == Settings::AUTO && extcount_ == 0));
-}
-
-void G2Net::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
-{
-	gatekeepers_.insert(p);
-	Log::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.size() << std::endl;
-	p->Start();
-	Gatekeeper::Ptr pGatekeeper = Gatekeeper::Ptr(new GatekeeperImpl);
-	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&G2Net::OnAccept, this, pGatekeeper, ba::placeholders::error));
 }
 

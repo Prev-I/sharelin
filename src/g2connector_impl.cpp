@@ -139,6 +139,17 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 		return;
 	}
 
+	assert(!err);
+	if(closed_)
+	{
+		Log::bas << "G2ConnectorImpl is closed! " << endpoint_ << " error => " << err.message() << std::endl;
+		if(pSocket_->is_open()) 
+			Log::bas << "Socket is opened " << endpoint_ << std::endl;
+		else
+			Log::bas << "Socket is closed " << endpoint_ << std::endl;
+		assert(0);
+	}
+
 	assert(!closed_);
 
 	try { HandleReply(); }
@@ -215,7 +226,11 @@ void G2ConnectorImpl::OnTimeout(const bs::error_code& err)
 	{
 		assert(!closed_);
 		Log::adv << "Connection to hub " << endpoint_ << " timed out" << std::endl;
-		pSocket_->close();
+		boost::system::error_code ignored_ec;
+	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, ignored_ec);	
+		if(ignored_ec) Log::bas << "1: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
+		pSocket_->close(ignored_ec);
+		if(ignored_ec) Log::bas << "2: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
 		closed_ = true;
 		DetachMe();
 	}
@@ -229,6 +244,7 @@ void G2ConnectorImpl::Close()
 {
 	if(!closed_)
 	{	
+		Log::dev << "Closing socket " << endpoint_ << std::endl;
 		bs::error_code err;
 		if(pSocket_->is_open()) pSocket_->close(err);
 		if(err) Log::adv << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
@@ -239,6 +255,7 @@ void G2ConnectorImpl::Close()
 
 void G2ConnectorImpl::DetachMe()
 {
+	Log::dev << "Detaching socket " << endpoint_ << std::endl;
 	Close();
 	boost::shared_ptr<G2Connector> me = shared_from_this();
 	System::GetNetwork()->Detach(me);

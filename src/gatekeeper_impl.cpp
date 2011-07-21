@@ -25,7 +25,7 @@
 #include "download.hpp"
 #include "uploadmanager.hpp"
 #include <sstream>
-#include "g2net.hpp"
+#include "gate.hpp"
 #include "log.hpp"
 
 using boost::iequals;
@@ -57,7 +57,7 @@ void GatekeeperImpl::Start()
 	{
 		Log::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
-		System::GetNetwork()->Detach(shared_from_this());
+		System::GetGate()->Detach(shared_from_this());
 	}
 }
 
@@ -136,7 +136,7 @@ void GatekeeperImpl::Timeout(const bs::error_code& err)
 		Log::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
-		System::GetNetwork()->Detach(shared_from_this());
+		System::GetGate()->Detach(shared_from_this());
 	}
 }
 
@@ -144,7 +144,7 @@ void GatekeeperImpl::DetachMe()
 {
 	closed_ = true;
 	timer_.cancel();
-	System::GetNetwork()->Detach(shared_from_this());
+	System::GetGate()->Detach(shared_from_this());
 }
 
 void GatekeeperImpl::BufferToMessage()

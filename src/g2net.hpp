@@ -54,7 +54,6 @@ public:
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
 	void Detach(NodePtr);
-	void Detach(Gatekeeper::Ptr);
 	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
 	void Send(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
@@ -82,7 +81,6 @@ public:
 
 private:
 	typedef std::map<Ip::Address, NodePtr> Nodes;
-	typedef std::set<Gatekeeper::Ptr> Gatekeepers;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
@@ -97,8 +95,6 @@ private:
 
 	Nodes hubs_;
 	//Handshakes handshakes_;
-	Gatekeepers gatekeepers_;
-	ba::ip::tcp::acceptor acceptor_;
 	ba::streambuf request_;
 	ba::streambuf response_;
 	Transceiver* pTransceiver_;

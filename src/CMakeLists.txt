@@ -22,6 +22,7 @@ set (SHARELIN_SRC
 		logger
 		settings
 		configurer
+		gate
 		filesystem
 		searchmanager
 		searcher	

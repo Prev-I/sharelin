@@ -43,6 +43,7 @@ class UpdatesWatch;
 class Security;
 class WebuiServer;
 class TelnetServer;
+class Gate;
 
 class SystemImpl
 {
@@ -72,6 +73,7 @@ public:
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	boost::scoped_ptr <Discovery> pDiscovery;
+	boost::scoped_ptr <Gate> pGate;
 
 	std::time_t now;
 	std::time_t started;
@@ -107,6 +109,7 @@ namespace System
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();
+	Gate* GetGate();
 
 	void Shutdown();
 	void UpdateSettings();

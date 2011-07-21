@@ -44,6 +44,7 @@
 #include "telnetserver.hpp"
 #include "settings.hpp"
 #include "log.hpp"
+#include "gate.hpp"
 
 namespace {
 	SystemImpl* pSystem = 0;
@@ -69,7 +70,8 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pHistory(new History::Keeper),
 	pSecurity(new Security),
 	pUpdates(new UpdatesWatch(io)),
-	pDiscovery(new Discovery(io))
+	pDiscovery(new Discovery(io)),
+	pGate(new Gate(io))
 {
 	pSystem = this;
 }
@@ -161,6 +163,11 @@ void SystemImpl::Init()
 	pSecurity->Start();
 	LoadHubs();
 	pShareManager->Start();
+
+	if(System::GetSettings()->net.firewalled == Settings::YES)
+		Log::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
+	else pGate->Start(System::GetSettings()->net.listenPort);
+
 	pNet->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
@@ -260,6 +267,7 @@ namespace System
 	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
 	Security* GetSecurity() { return pSystem->pSecurity.get(); }
+	Gate* GetGate() { return pSystem->pGate.get(); }
 
 	void Shutdown() { return pSystem->Shutdown(); }
 	void UpdateSettings() { pSystem->UpdateSettings(); }
