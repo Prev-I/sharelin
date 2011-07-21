@@ -26,7 +26,7 @@
 class BytePool: public ObjectsPool<ByteVector>
 {
 public:
-	virtual void Release(ByteVector* p)
+	virtual void release(ByteVector* p)
 	{
 		p->clear();
 		ObjectsPool<ByteVector>::Release(p);
