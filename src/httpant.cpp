@@ -24,7 +24,7 @@
 #include <boost/lexical_cast.hpp>
 
 #include "httpant.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 
 using boost::posix_time::seconds;
 using boost::posix_time::hours;
@@ -56,7 +56,7 @@ void HttpAnt::Run(const std::string& url, HttpAnt::CompletionFunctor f)
 
 	std::ostream r(&request_);
 	r << "GET " << loc.FormatQuery() << " HTTP/1.0\r\n";
-	r << "User-Agent: " << App::fullname << "\r\n";
+	r << "User-Agent: " << app::fullname << "\r\n";
 	r << "Accept: */*\r\n";
 	r << "Host: " << loc.host << "\r\n";
 	r << "Connection: close" << "\r\n";

@@ -19,7 +19,7 @@
 #include "searcher.hpp"
 #include "g2packet.hpp"
 #include <limits>
-#include "system.hpp"
+#include "app.hpp"
 #include "g2misc.hpp"
 #include <iostream>
 #include "filesystem.hpp"
@@ -233,14 +233,14 @@ void TranslateHit(G2::Reader r, Hit& hit)
 bool Searcher::Searched(Ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
-	return i != searchedHubs_.end() && System::Now() - i->second < 60 * 60;
+	return i != searchedHubs_.end() && app::Now() - i->second < 60 * 60;
 }
 
 bool Searcher::AddSearched(Ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
-	if(success) searchedHubs_[addr] = System::Now();
+	if(success) searchedHubs_[addr] = app::Now();
 
 	return success;
 }
@@ -380,7 +380,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 				r.Child().Read(senderGuid.Bytes(), 16);
 				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
 					return;
-				if(senderGuid == System::Guid()) return;
+				if(senderGuid == app::Guid()) return;
 				break;
 			}
 			case G2::NA:

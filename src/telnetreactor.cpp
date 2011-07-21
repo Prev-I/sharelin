@@ -17,12 +17,12 @@
 */
 
 #include "telnetreactor.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 
 uint TelnetReactor::PageSize() const
 {
-	const uint n = System::GetSettings()->telnet.pageSize;
+	const uint n = app::GetSettings()->telnet.pageSize;
 	return n ? n : 20;
 }
 

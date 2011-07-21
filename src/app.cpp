@@ -21,7 +21,7 @@
 
 #include <boost/bind.hpp>
 
-#include "system.hpp"
+#include "app.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"
@@ -29,7 +29,7 @@
 #include "filemanager.hpp"
 #include "sharemanager.hpp"
 #include "settings.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"
@@ -47,12 +47,12 @@
 #include "gate.hpp"
 
 namespace {
-	SystemImpl* pSystem = 0;
+	Application* pApplication = 0;
 
 	const std::time_t HANDLE_LOG_PERIOD = 60;
 }
 
-SystemImpl::SystemImpl(ba::io_service& ioref):
+Application::Application(ba::io_service& ioref):
 	io(ioref),
 	pSettingsMgr(new Settings::Manager),
 	pNet(new G2Net(io)),
@@ -73,24 +73,24 @@ SystemImpl::SystemImpl(ba::io_service& ioref):
 	pDiscovery(new Discovery(io)),
 	pGate(new Gate(io))
 {
-	pSystem = this;
+	pApplication = this;
 }
 
-SystemImpl::~SystemImpl()
+Application::~Application()
 {
 }
 
-void SystemImpl::UpdateSettings()
+void Application::UpdateSettings()
 {
 	pSettingsMgr->Save();
-	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(app::GetSettings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
 }
 
-void SystemImpl::StartWebui()
+void Application::StartWebui()
 {
-	const uint port = System::GetSettings()->webui.port;
+	const uint port = app::GetSettings()->webui.port;
 	if(port == 0) return;
 
 	logger::bas << "Starting web ui on port " << port << std::endl;
@@ -98,9 +98,9 @@ void SystemImpl::StartWebui()
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-void SystemImpl::StartTelnet()
+void Application::StartTelnet()
 {
-	const uint port = System::GetSettings()->telnet.port;
+	const uint port = app::GetSettings()->telnet.port;
 	if(port == 0) return;
 
 	logger::bas << "Starting telnet on port " << port << std::endl;
@@ -108,34 +108,16 @@ void SystemImpl::StartTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-/*
-void SystemImpl::LoadSettings()
+void Application::LoadHubs()
 {
-	logger::bas << "Loading settings" << std::endl;
-	pSettings->Init(home);
-	if(FileSystem::Exists(confFile))
-	{
-		try{ pSettings->Load(confFile); }
-		catch(std::exception& e)
-		{
-			logger::bas << "Couldn't load settings: " << e.what() << std::endl;
-		}
-	}
-	else 
-		logger::bas << "Config (" << confFile << ") not found. Default settings loaded" << std::endl;
-}
-*/
-
-void SystemImpl::LoadHubs()
-{
-	const std::string hubsFile = App::Home() + "/hubs.dat";
+	const std::string hubsFile = app::Home() + "/hubs.dat";
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
 	logger::bas << "Loading hubs list" << std::endl;
 	try 
 	{ 
-		pHubCache->Load(App::Home() + "/hubs.dat"); 
+		pHubCache->Load(app::Home() + "/hubs.dat"); 
 		logger::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
@@ -144,29 +126,29 @@ void SystemImpl::LoadHubs()
 	}
 }
 
-void SystemImpl::Init()
+void Application::Init()
 {
 	started = std::time(0);
 	guid.Generate();
 
-	logger::bas << "Starting " << App::name << std::endl;
+	logger::bas << "Starting " << app::name << std::endl;
 
 	pSettingsMgr->Start();
 
-	FileSystem::PrepareFolder(System::GetSettings()->general.complete);
-	FileSystem::PrepareFolder(System::GetSettings()->general.incomplete);
-	FileSystem::PrepareFolder(System::GetSettings()->general.incomplete + "/inf");
+	FileSystem::PrepareFolder(app::GetSettings()->general.complete);
+	FileSystem::PrepareFolder(app::GetSettings()->general.incomplete);
+	FileSystem::PrepareFolder(app::GetSettings()->general.incomplete + "/inf");
 
-	pDownloadTraf->SetShare(System::GetSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(System::GetSettings()->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(app::GetSettings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	LoadHubs();
 	pShareManager->Start();
 
-	if(System::GetSettings()->net.firewalled == Settings::YES)
+	if(app::GetSettings()->net.firewalled == Settings::YES)
 		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
-	else pGate->Start(System::GetSettings()->net.listenPort);
+	else pGate->Start(app::GetSettings()->net.listenPort);
 
 	pNet->Start();
 	pSearchMgr->Start();
@@ -176,7 +158,7 @@ void SystemImpl::Init()
 	pDownloadManager->Start();
 }
 
-int SystemImpl::Run()
+int Application::Run()
 {
 	try { Init(); }
 	catch(std::exception& e)
@@ -192,7 +174,7 @@ int SystemImpl::Run()
 	return 0;
 }
 
-void SystemImpl::OnTimer(std::time_t n)
+void Application::OnTimer(std::time_t n)
 {
 	now = n;
 	pSearchMgr->OnTimer();
@@ -206,12 +188,12 @@ void SystemImpl::OnTimer(std::time_t n)
 	pDiscovery->OnTimer();
 }
 
-void SystemImpl::Shutdown()
+void Application::Shutdown()
 {
-	io.post(boost::bind(&SystemImpl::Stop, this));
+	io.post(boost::bind(&Application::Stop, this));
 }
 
-void SystemImpl::Stop()
+void Application::Stop()
 {
 	logger::bas << "Stopping io" << std::endl;
 	io.stop();
@@ -238,7 +220,7 @@ void SystemImpl::Stop()
 	pDiscovery->Shutdown();
 
 	logger::bas << "Saving hubs list" << std::endl;
-	try { pHubCache->Save(App::Home() + "/hubs.dat"); }
+	try { pHubCache->Save(app::Home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
 		logger::bas << "Couldn't save hubs list: " << e.what() << std::endl;
@@ -247,34 +229,34 @@ void SystemImpl::Stop()
 	logger::bas << "Bye!" << std::endl;
 }
 
-namespace System
+namespace app
 {
-	ba::io_service& GetIo() { return pSystem->io; }
-	Settings::Manager* GetSettingsMgr() { return pSystem->pSettingsMgr.get(); }
+	ba::io_service& GetIo() { return pApplication->io; }
+	Settings::Manager* GetSettingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* GetSettings() { return GetSettingsMgr()->GetStorage(); }
-	G2Net* GetNetwork() { return pSystem->pNet.get(); }
-	DownloadManager* GetDownloadMgr() { return pSystem->pDownloadManager.get(); }
-	HubCache* GetHubCache() { return pSystem->pHubCache.get(); }
-	async_task::Server* GetTaskServer() { return pSystem->pTaskServer.get(); }
-	TrafManager* GetTraffIn() { return pSystem->pDownloadTraf.get(); }
-	TrafManager* GetTraffOut() { return pSystem->pUploadTraf.get(); }
-	Share::Manager* GetShareMgr() { return pSystem->pShareManager.get(); }
-	FileManager* GetFileMgr() { return pSystem->pFileManager.get(); }
-	Search::Manager* GetSearchMgr() { return pSystem->pSearchMgr.get(); }
-	UploadManager* GetUploadMgr() { return pSystem->pUploadManager.get(); }
-	WebuiServer* GetWebui() { return pSystem->pWebui.get(); }
-	TelnetServer* GetTelnet() { return pSystem->pTelnet.get(); }
-	History::Keeper* GetHistory() { return pSystem->pHistory.get(); }
-	UpdatesWatch* GetUpdatesWatch() { return pSystem->pUpdates.get(); }
-	Security* GetSecurity() { return pSystem->pSecurity.get(); }
-	Gate* gate() { return pSystem->pGate.get(); }
+	G2Net* GetNetwork() { return pApplication->pNet.get(); }
+	DownloadManager* GetDownloadMgr() { return pApplication->pDownloadManager.get(); }
+	HubCache* GetHubCache() { return pApplication->pHubCache.get(); }
+	async_task::Server* GetTaskServer() { return pApplication->pTaskServer.get(); }
+	TrafManager* GetTraffIn() { return pApplication->pDownloadTraf.get(); }
+	TrafManager* GetTraffOut() { return pApplication->pUploadTraf.get(); }
+	Share::Manager* GetShareMgr() { return pApplication->pShareManager.get(); }
+	FileManager* GetFileMgr() { return pApplication->pFileManager.get(); }
+	Search::Manager* GetSearchMgr() { return pApplication->pSearchMgr.get(); }
+	UploadManager* GetUploadMgr() { return pApplication->pUploadManager.get(); }
+	WebuiServer* GetWebui() { return pApplication->pWebui.get(); }
+	TelnetServer* GetTelnet() { return pApplication->pTelnet.get(); }
+	History::Keeper* GetHistory() { return pApplication->pHistory.get(); }
+	UpdatesWatch* GetUpdatesWatch() { return pApplication->pUpdates.get(); }
+	Security* GetSecurity() { return pApplication->pSecurity.get(); }
+	Gate* gate() { return pApplication->pGate.get(); }
 
-	void Shutdown() { return pSystem->Shutdown(); }
-	void UpdateSettings() { pSystem->UpdateSettings(); }
+	void Shutdown() { return pApplication->Shutdown(); }
+	void UpdateSettings() { pApplication->UpdateSettings(); }
 
-	GUID Guid() { return pSystem->guid; }
-	std::time_t Now() { return pSystem->now; }
-	std::time_t Started() { return pSystem->started; }
+	GUID Guid() { return pApplication->guid; }
+	std::time_t Now() { return pApplication->now; }
+	std::time_t Started() { return pApplication->started; }
 	std::time_t Since(std::time_t t)
 	{
 		const std::time_t now = Now();
@@ -284,6 +266,5 @@ namespace System
 
 	Ip::Endpoint SelfEndpoint() { return GetNetwork()->SelfEndpoint(); }
 	bool IsFirewalled() { return GetNetwork()->IsFirewalled(); }
-
 }
 

@@ -18,7 +18,7 @@
 
 #include "webuiserver.hpp"
 #include "webuireactor.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "webuiclient.hpp"
 
@@ -35,13 +35,13 @@ WebuiServer::~WebuiServer()
 
 void WebuiServer::Start()
 {
-	Style(System::GetSettings()->webui.style);
-	Ui::Server::Start(System::GetSettings()->webui.port);
+	Style(app::GetSettings()->webui.style);
+	Ui::Server::Start(app::GetSettings()->webui.port);
 }
 
 void WebuiServer::UpdateSettings()
 {
-	Style(System::GetSettings()->webui.style);
+	Style(app::GetSettings()->webui.style);
 }
 
 Ui::Server::ClientPtr WebuiServer::CreateClient()

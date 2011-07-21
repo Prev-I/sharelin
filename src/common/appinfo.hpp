@@ -16,14 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef APP_HPP
-#define APP_HPP
+#ifndef APPINFO_HPP
+#define APPINFO_HPP
 
 #include <string>
 
 #include "types.hpp"
 
-namespace App
+namespace app
 {
 	std::string Home();
 
@@ -35,4 +35,4 @@ namespace App
 	const uint32 vid = uint32('S') << 24 | uint32('H') << 16 | uint32('L') << 8 | uint32('N');
 }
 
-#endif //APP_HPP
+#endif //APPINFO_HPP

@@ -28,7 +28,7 @@
 #include "g2node.hpp"
 #include "g2packet.hpp"
 #include "transceiver.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "g2misc.hpp"
@@ -95,7 +95,7 @@ bool G2Net::IsNeighbor(Ip::Address addr) const
 
 void G2Net::Start()
 {
-	const uint port = System::GetSettings()->net.listenPort;
+	const uint port = app::GetSettings()->net.listenPort;
 	endpoint_.port = port;
 
 	pTransceiver_->Start(port);
@@ -114,7 +114,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 			r.Child().Read(guid.Bytes(), 16);
 	}
 
-	if(guid != System::Guid())
+	if(guid != app::Guid())
 	{
 		logger::adv << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
@@ -124,7 +124,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	System::gate()->Push(e);
+	app::gate()->Push(e);
 }
 
 G2Net::~G2Net()
@@ -147,7 +147,7 @@ void G2Net::Detach(G2Connector::Ptr p)
 	/*
 	Ip::Address addr = p->GetEndpoint().address;
 	logger::adv << "Terminating handshake " << addr << std::endl;
-	if(!p->Alive()) System::GetHubCache()->Remove(addr);
+	if(!p->Alive()) app::GetHubCache()->Remove(addr);
 	handshakes_.erase(addr);
 	*/
 }
@@ -179,19 +179,19 @@ void G2Net::CheckFirewall(Ip::Address addr)
 
 	Send(pi, addr, Ip::Protocol::TCP);
 
-	tsFirewall_ = System::Now();
+	tsFirewall_ = app::Now();
 }
 
 void G2Net::OnTimer()
 {
 	const bool mayConnect = 
-		hubs_.size() < System::GetSettings()->net.maxHubs &&
+		hubs_.size() < app::GetSettings()->net.maxHubs &&
 		pConnectors_->Count() < 10 &&
 		periodConnect_.Set();
 
 	if(mayConnect) ConnectRandomHub();
 
-	if(!hubs_.empty() && System::Now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
+	if(!hubs_.empty() && app::Now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
 		CheckFirewall(RandomNeighbor().address);
 
 	if(periodNodesTimer_.Set())
@@ -214,7 +214,7 @@ void G2Net::Dispatch(const G2::Packet& packet)
 void G2Net::OnPacket(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::Type proto)
 {
 	if(proto == Ip::Protocol::TCP)
-		System::GetHubCache()->Touch(ep.address, System::Now());
+		app::GetHubCache()->Touch(ep.address, app::Now());
 	G2::Reader r(packet);
 	//std::cout << "GOT " << (proto == Ip::Protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
 	DefaultPacketHandler(packet, ep, proto);
@@ -288,7 +288,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		//std::cout << "." << std::flush;
 		try 
 		{ 
-			Share::ManagedInfo inf = System::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+			Share::ManagedInfo inf = app::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
 			logger::adv << "Successful hit: " << inf.Name() << std::endl;
@@ -296,7 +296,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		catch (Share::NotFound&) {}
 	}
 	else if(!dn.empty())
-		System::GetShareMgr()->FindByDn(dn, std::back_inserter(results));
+		app::GetShareMgr()->FindByDn(dn, std::back_inserter(results));
 
 
 	if( results.empty() ) return;
@@ -312,7 +312,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		w.Close( G2::NA );
 
 		w.Begin( G2::GU );
-			w.Write( System::Guid().Bytes(), 16 );
+			w.Write( app::Guid().Bytes(), 16 );
 		w.Close( G2::GU );
 
 		for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
@@ -326,7 +326,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 
 		w.Begin( G2::UPRO );
 			w.Begin( G2::NICK );
-				w.Write( System::GetSettings()->general.userName );
+				w.Write( app::GetSettings()->general.userName );
 			w.Close( G2::NICK );
 		w.Close( G2::UPRO );	
 
@@ -389,7 +389,7 @@ void G2Net::ConnectRandomHub()
 	uint tries = 5;
 	while(tries --> 0)
 	{
-		const G2::HubInfo hub = System::GetHubCache()->GetRandomHub();
+		const G2::HubInfo hub = app::GetHubCache()->GetRandomHub();
 		if(hub.Empty()) break;
 
 		const Ip::Endpoint e = hub.GetEndpoint();
@@ -426,7 +426,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 
 //	handshakes_.erase(address);
 
-	if(hubs_.size() == System::GetSettings()->net.maxHubs)
+	if(hubs_.size() == app::GetSettings()->net.maxHubs)
 		pConnectors_->CloseAll();
 	/*
 	{
@@ -445,13 +445,13 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 
 	CheckFirewall(address);
 
-	System::GetSearchMgr()->HubConnected(endpoint);
+	app::GetSearchMgr()->HubConnected(endpoint);
 }
 
 bool G2Net::IsFirewalled() const
 {
 	if(endpoint_.Empty()) return true;
-	const Settings::Storage* p = System::GetSettings();
+	const Settings::Storage* p = app::GetSettings();
 
 	return (p->net.firewalled == Settings::YES || 
 			(p->net.firewalled == Settings::AUTO && extcount_ == 0));

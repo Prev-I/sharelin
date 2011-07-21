@@ -16,10 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "env.hpp"
 
-namespace App {
+namespace app {
 
 std::string Home()
 {
@@ -27,5 +27,5 @@ std::string Home()
 }
 
 
-} // namespace App
+} // namespace app
 

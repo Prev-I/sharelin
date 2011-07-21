@@ -17,7 +17,7 @@
 */
 
 #include "uploadmanager.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
@@ -64,13 +64,13 @@ void UploadManager::Accept(Gatekeeper* pGatekeeper)
 	foreach( Uploader::Ptr p, uploaders_ )
 		if( pGatekeeper->GetEndpoint() == p->Address() ) ++count;
 
-	if( count >= System::GetSettings()->net.uploadsPerHost ) 
+	if( count >= app::GetSettings()->net.uploadsPerHost ) 
 	{
 		logger::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (per host max)" << std::endl;
 		return;
 	}
 
-	if( uploaders_.size() > System::GetSettings()->net.queueSize + System::GetSettings()->net.maxUploads)
+	if( uploaders_.size() > app::GetSettings()->net.queueSize + app::GetSettings()->net.maxUploads)
 	{
 		logger::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (max possible uploads)" << std::endl;
 		return;
@@ -84,14 +84,14 @@ void UploadManager::Accept(Gatekeeper* pGatekeeper)
 
 void UploadManager::UpdateQueue()
 {
-	const uint max = System::GetSettings()->net.maxUploads;
+	const uint max = app::GetSettings()->net.maxUploads;
 	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;
 
 	G2::QueueInfo q;
 	q.id = "general";
-	q.limit = System::GetSettings()->net.maxUploads;
-	q.pollMin = System::GetSettings()->net.pollMin;
-	q.pollMax = System::GetSettings()->net.pollMax;
+	q.limit = app::GetSettings()->net.maxUploads;
+	q.pollMin = app::GetSettings()->net.pollMin;
+	q.pollMax = app::GetSettings()->net.pollMax;
 	q.length = queueSize;
 
 	for(unsigned i = 0; i < uploaders_.size(); ++i)

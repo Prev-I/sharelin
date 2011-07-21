@@ -23,16 +23,17 @@
 #include "webuiclient.hpp"
 #include "uiserver.hpp"
 #include "settings.hpp"
-#include "ui/query.hpp"
-#include "ui/template.hpp"
 #include "filesystem.hpp"
 #include "asyncfile.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
 #include "foreach.hpp"
 #include "webuiserver.hpp"
 #include "log.hpp"
+
+#include "ui/query.hpp"
+#include "ui/template.hpp"
 
 using boost::iequals;
 using boost::starts_with;
@@ -50,7 +51,7 @@ const std::time_t ALIVE_TIME = 180;
 }
 
 WebUIClient::WebUIClient(WebuiServer* pServer):
-	socket_(System::GetIo()), 
+	socket_(app::GetIo()), 
 	message_(64 * 1024),
 	closed_(false),
 	pServer_(pServer)
@@ -69,7 +70,7 @@ void WebUIClient::Start()
 	const Ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, System::GetSettings()->general.uisegments)
+	foreach(IpSegment s, app::GetSettings()->general.uisegments)
 		found |= s.Contains(addr);
 
 	if(!found)
@@ -132,7 +133,7 @@ void WebUIClient::TranslateHeaders()
 			std::string value;
 			s >> value;
 			if(iequals(value, "keep-alive"))
-			keepAlive_ = System::Now() + ALIVE_TIME + 1;
+			keepAlive_ = app::Now() + ALIVE_TIME + 1;
 		}
 		else if(iequals(header, "Content-length:"))
 		{
@@ -188,7 +189,7 @@ void WebUIClient::DetachMe()
 {
 	boost::shared_ptr<WebUIClient> me(shared_from_this());
 	Close();
-	System::GetWebui()->Detach(me);
+	app::GetWebui()->Detach(me);
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -212,12 +213,12 @@ void WebUIClient::HandleRequest()
 	{
 		if(method_ == GET && starts_with(object_, "/img"))
 		{
-			object_.insert(0, System::GetWebui()->StyleRoot());
+			object_.insert(0, app::GetWebui()->StyleRoot());
 			ServeFile();
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
 		{
-			object_ = System::GetSettings()->general.complete + Url::Decode(object_.substr(6));
+			object_ = app::GetSettings()->general.complete + Url::Decode(object_.substr(6));
 			ServeFile();
 		}
 		else ProcessQuery();
@@ -368,7 +369,7 @@ void WebUIClient::OnTransferCompleted(const bs::error_code& err)
 
 	if(!err)
 	{
-		if(System::Now() > keepAlive_)
+		if(app::Now() > keepAlive_)
 		{
 			DetachMe();
 			return;

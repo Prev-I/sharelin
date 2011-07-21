@@ -21,7 +21,7 @@
 #include "transceiver.hpp"
 #include "g2packet.hpp"
 #include "g2net.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "debug.hpp"
 #include "log.hpp"
@@ -36,9 +36,9 @@ Transceiver::Transceiver(ba::io_service& io):
 
 void Transceiver::Start(uint16 port)
 {
-	traffin_.SetShare(System::GetSettings()->net.maxBwIn * 0.05);
+	traffin_.SetShare(app::GetSettings()->net.maxBwIn * 0.05);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
-	if(System::GetSettings()->net.firewalled != Settings::YES)
+	if(app::GetSettings()->net.firewalled != Settings::YES)
 	{
 		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
@@ -92,7 +92,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-				System::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
+				app::GetNetwork()->OnPacket(pk, endpoint, Ip::Protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{
@@ -102,7 +102,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	}
 
 	if(traffin_.Use(Ip::Endpoint(), bytesReceived) == 0)
-		System::GetTraffIn()->Use(Ip::Endpoint(), bytesReceived);
+		app::GetTraffIn()->Use(Ip::Endpoint(), bytesReceived);
 
 	StartReceive();
 }
@@ -110,7 +110,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	if(traffin_.Use(Ip::Endpoint(), 1) || System::GetTraffIn()->Use(Ip::Endpoint(), 1))
+	if(traffin_.Use(Ip::Endpoint(), 1) || app::GetTraffIn()->Use(Ip::Endpoint(), 1))
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	else throttle_ = true;
@@ -128,7 +128,7 @@ void Transceiver::OnTimer()
 
 	arrival_.PurgeOld();
 
-	traffin_.OnTimer(System::Now());
+	traffin_.OnTimer(app::Now());
 
 	timer_.expires_from_now(boost::posix_time::seconds(1));
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));

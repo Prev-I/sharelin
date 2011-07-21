@@ -21,7 +21,7 @@
 #include <url.hpp>
 #include "webuireactor.hpp"
 #include "ui/query.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
 #include <boost/algorithm/string.hpp>
@@ -174,7 +174,7 @@ void WebuiReactor::QUiset()
 
 uint WebuiReactor::PageSize() const
 {
-	const uint n = System::GetSettings()->webui.pageSize;
+	const uint n = app::GetSettings()->webui.pageSize;
 	return n ? n : 500;
 }
 
@@ -189,7 +189,7 @@ void WebuiReactor::QGroupAction() const
 		try
 		{
 			const ID id = lexical_cast<ID>(i->first.substr(2));
-			DownloadPtr pdl = System::GetDownloadMgr()->Get(id);
+			DownloadPtr pdl = app::GetDownloadMgr()->Get(id);
 
 			if(iequals(q, "pause")) pdl->Pause();
 			else if(iequals(q, "resume")) pdl->Resume();
@@ -199,7 +199,7 @@ void WebuiReactor::QGroupAction() const
 			else if(iequals(q, "priorityn")) pdl->Priority(2);
 			else if(iequals(q, "prioritya")) pdl->Priority(3);
 			else if(iequals(q, "priorityh")) pdl->Priority(4);
-			System::GetDownloadMgr()->Update();
+			app::GetDownloadMgr()->Update();
 		}
 		catch(std::exception& e) 
 		{ 

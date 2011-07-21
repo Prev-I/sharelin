@@ -27,10 +27,10 @@
 #include "ui/query.hpp"
 //#include "uicontrol.hpp"
 #include "ui/template.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "ipsegment.hpp"
 #include "foreach.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "telnettools.hpp"
 #include "log.hpp"
 
@@ -39,7 +39,7 @@ using boost::trim;
 using TelnetTools::FormatAscii;
 
 TelnetClient::TelnetClient(TelnetServer* pServer):
-	socket_(System::GetIo()), 
+	socket_(app::GetIo()), 
 	message_(64 * 1024),
 	closed_(false),
 	pServer_(pServer)
@@ -49,7 +49,7 @@ TelnetClient::TelnetClient(TelnetServer* pServer):
 std::string TelnetClient::GetPromt() const
 {
 	Ui::Template t;
-	std::string promt = std::string(App::name) + ": ";
+	std::string promt = std::string(app::name) + ": ";
 	t.Load(pServer_->StyleRoot() + "/promt.tpl");
 	t.Format(promt);
 	FormatAscii(promt);
@@ -69,7 +69,7 @@ void TelnetClient::Start()
 	const Ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, System::GetSettings()->general.uisegments)
+	foreach(IpSegment s, app::GetSettings()->general.uisegments)
 		found |= s.Contains(addr);
 
 	if(!found)
@@ -141,7 +141,7 @@ void TelnetClient::DetachMe()
 {
 	boost::shared_ptr<TelnetClient> me(shared_from_this());
 	Close();
-	System::GetTelnet()->Detach(me);
+	app::GetTelnet()->Detach(me);
 }
 
 void TelnetClient::ProcessQuery(const std::string& sq)
@@ -155,10 +155,10 @@ void TelnetClient::ProcessQuery(const std::string& sq)
 	{ 
 		query.FromString(sq, ' ');
 		pServer_->ProcessQuery(query, result);
-		//const std::string root = System::GetTelnet()->GetStyleRoot();
+		//const std::string root = app::GetTelnet()->GetStyleRoot();
 		//if(root.empty()) throw std::runtime_error("Couldn't find telnet style folder. Please set valid style name in sharelin.conf");
 		//cmd.FromString(scmd, ' '); 
-	//	UiControl cnt(root, System::GetWebui()->GetPrefs());
+	//	UiControl cnt(root, app::GetWebui()->GetPrefs());
 	//	cnt.Run(cmd, result);
 	}
 	catch(std::exception& e)

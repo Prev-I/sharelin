@@ -22,9 +22,9 @@
 #include <boost/lexical_cast.hpp>
 #include <cctype>
 #include "download.hpp"
-#include "system.hpp"
-#include "filesystem.hpp"
 #include "app.hpp"
+#include "filesystem.hpp"
+#include "appinfo.hpp"
 #include "log.hpp"
 
 using FileSystem::Exists;
@@ -38,7 +38,7 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 {
 	const std::string path = parent + "/" + style;
 	std::set<std::string> paths;
-	paths.insert(App::Home());
+	paths.insert(app::Home());
 	paths.insert("/usr/local/share/sharelin");
 	paths.insert("/usr/share/sharelin");
 #ifdef DEFAULT_ROOT

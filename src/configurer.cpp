@@ -29,7 +29,7 @@
 #include "settings/manager.hpp"
 #include "settings/defs.hpp"
 #include "configurer.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "stringalgo.hpp"
 
 using boost::lexical_cast;
@@ -54,7 +54,7 @@ std::string Input(const std::string& message, const std::string& value)
 
 void LoadOptions(Options& opts)
 {
-	const std::string config = App::Home() + "/sharelin.conf";
+	const std::string config = app::Home() + "/sharelin.conf";
 
 	std::ifstream f(config.c_str());
 	std::string line;

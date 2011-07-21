@@ -18,7 +18,7 @@
 
 #include "telnetclient.hpp"
 #include "settings.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "telnetreactor.hpp"
 #include "telnetserver.hpp"
 
@@ -29,8 +29,8 @@ TelnetServer::TelnetServer(ba::io_service& io):
 
 void TelnetServer::Start()
 {
-	Style(System::GetSettings()->telnet.style);
-	Ui::Server::Start(System::GetSettings()->telnet.port);
+	Style(app::GetSettings()->telnet.style);
+	Ui::Server::Start(app::GetSettings()->telnet.port);
 }
 
 std::string TelnetServer::StylePrefix() const

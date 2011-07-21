@@ -25,8 +25,8 @@
 #include <boost/bind.hpp>
 
 #include "debug.hpp"
+#include "appinfo.hpp"
 #include "app.hpp"
-#include "system.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
 #include "logger.hpp"
@@ -41,7 +41,7 @@ namespace logger
 
 void OnShutdown(int n)
 {
-	System::Shutdown();
+	app::Shutdown();
 }
 
 void InitSignalHandler()
@@ -58,13 +58,13 @@ void InitSignalHandler()
 	sigaction(SIGTERM, &sa, 0);
 }
 
-void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, SystemImpl* pSys)
+void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, Application* pApp)
 {
 	if(!err)
 	{
-		pSys->OnTimer(std::time(0));
+		pApp->OnTimer(std::time(0));
 		pTimer->expires_from_now(boost::posix_time::milliseconds(100));
-		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pSys));
+		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
 	}
 }
 
@@ -108,7 +108,7 @@ int main(int argc, char *argv[])
 		}
 	}
 
-	FileSystem::PrepareFolder(App::Home());
+	FileSystem::PrepareFolder(app::Home());
 
 	if(configure) return Configurer::Run();
 
@@ -116,16 +116,16 @@ int main(int argc, char *argv[])
 
 	std::srand(time(0));
 
-	Logger::Instance()->Init(App::Home() + "/sharelin.log", 1024 * 1024, verbLevel);
+	Logger::Instance()->Init(app::Home() + "/sharelin.log", 1024 * 1024, verbLevel);
 
 	boost::asio::io_service io;
-	SystemImpl sys(io);
+	Application application(io);
 
 	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
-	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &sys));
+	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &application));
 	InitSignalHandler();
 
-	sys.Run();
+	application.Run();
 
 	Logger::Instance()->Shutdown();
 

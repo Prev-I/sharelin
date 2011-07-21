@@ -24,10 +24,10 @@
 
 #include "g2node.hpp"
 #include "g2net.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "g2packet.hpp"
 #include "staticname.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "queryhashtable.hpp"
@@ -101,8 +101,8 @@ void G2Node::Ping()
 
 void G2Node::Start()
 {
-	timestamp_ = System::Now();
-	stats_.startTime = System::Now();
+	timestamp_ = app::Now();
+	stats_.startTime = app::Now();
 	UpdateQHT();
 	ReadPacket();
 }
@@ -209,11 +209,11 @@ void G2Node::HandlePacket()
 
 		}
 
-		System::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
+		app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
 
 		stats_.goodPackets++;
 
-		timestamp_ = System::Now();
+		timestamp_ = app::Now();
 	}
 	catch(std::exception& e)
 	{
@@ -232,17 +232,17 @@ void G2Node::UpdateLNI()
 	w.Begin(G2::LNI);
 
 	w.Begin(G2::NA);
-	const Ip::Endpoint self = System::SelfEndpoint();
+	const Ip::Endpoint self = app::SelfEndpoint();
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 	w.Close(G2::NA);
 
 	w.Begin(G2::GU);
-	w.Write(System::Guid().Get(), 16);
+	w.Write(app::Guid().Get(), 16);
 	w.Close(G2::GU);
 
 	w.Begin(G2::V);
-	w.Pod(App::vid);
+	w.Pod(app::vid);
 	w.Close(G2::V);
 
 	w.Close(G2::LNI);
@@ -252,7 +252,7 @@ void G2Node::UpdateLNI()
 
 void G2Node::ResetQHT()
 {
-	const Share::QueryHashTable& qht = System::GetShareMgr()->Qht();
+	const Share::QueryHashTable& qht = app::GetShareMgr()->Qht();
 
 	G2::Packet pk;
 	G2::Writer w(pk);
@@ -267,7 +267,7 @@ void G2Node::ResetQHT()
 
 void G2Node::SendQHT()
 {
-	const Share::QueryHashTable& qht = System::GetShareMgr()->Qht();
+	const Share::QueryHashTable& qht = app::GetShareMgr()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
@@ -320,7 +320,7 @@ void G2Node::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
-	if(qhtTime_ == System::GetShareMgr()->QhtTime()) return;
+	if(qhtTime_ == app::GetShareMgr()->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	ResetQHT();
@@ -331,7 +331,7 @@ void G2Node::UpdateQHT()
 
 void G2Node::OnTimer()
 {
-	if(System::Since(timestamp_) > ALIVE_TIMEOUT)
+	if(app::Since(timestamp_) > ALIVE_TIMEOUT)
 	{
 		logger::bas << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		Close();
@@ -359,5 +359,5 @@ void G2Node::DetachMe()
 {
 	Close();
 	boost::shared_ptr< G2Node > me = shared_from_this();
-	System::GetNetwork()->Detach(me);
+	app::GetNetwork()->Detach(me);
 }

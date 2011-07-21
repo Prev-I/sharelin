@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SYSTEM_HPP
-#define SYSTEM_HPP
+#ifndef APP_HPP
+#define APP_HPP
 
 #include "ioforward.hpp"
 #include <ctime>
@@ -45,15 +45,15 @@ class WebuiServer;
 class TelnetServer;
 class Gate;
 
-class SystemImpl
+class Application
 {
 public:
-	SystemImpl(ba::io_service& ioref);
+	Application(ba::io_service& ioref);
 	int Run();
 	void Shutdown();
 	void OnTimer(std::time_t);
 	void UpdateSettings();
-	~SystemImpl();
+	~Application();
 
 	ba::io_service& io;
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
@@ -89,7 +89,7 @@ private:
 	void LoadHubs();
 };
 
-namespace System
+namespace app
 {
 	ba::io_service& GetIo();
 	const Settings::Storage* GetSettings();
@@ -119,7 +119,7 @@ namespace System
 	GUID Guid();
 	Ip::Endpoint SelfEndpoint();
 	bool IsFirewalled();
-}
+} //namespace app
 
-#endif //SYSTEM_HPP
+#endif //APP_HPP
 

@@ -16,15 +16,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "gatekeeper_impl.hpp"
-#include "system.hpp"
+#include <sstream>
+
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
+
+#include "gatekeeper_impl.hpp"
+#include "app.hpp"
 #include "ip.hpp"
 #include "downloadmanager.hpp"
 #include "download.hpp"
 #include "uploadmanager.hpp"
-#include <sstream>
 #include "gate.hpp"
 #include "log.hpp"
 
@@ -32,8 +34,8 @@ using boost::iequals;
 using boost::istarts_with;
 
 GatekeeperImpl::GatekeeperImpl():
-	pSock_(new ba::ip::tcp::socket(System::GetIo())),
-	timer_(System::GetIo()),
+	pSock_(new ba::ip::tcp::socket(app::GetIo())),
+	timer_(app::GetIo()),
 	buffer_(BUFFER_SIZE),
 	closed_(false)
 {
@@ -57,7 +59,7 @@ void GatekeeperImpl::Start()
 	{
 		logger::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
-		System::gate()->Detach(shared_from_this());
+		app::gate()->Detach(shared_from_this());
 	}
 }
 
@@ -89,7 +91,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 		logger::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
-		const GUID guid = System::Guid();
+		const GUID guid = app::Guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
 		ba::async_write(*pSock_, buffer_, boost::bind(
@@ -136,7 +138,7 @@ void GatekeeperImpl::Timeout(const bs::error_code& err)
 		logger::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
-		System::gate()->Detach(shared_from_this());
+		app::gate()->Detach(shared_from_this());
 	}
 }
 
@@ -144,7 +146,7 @@ void GatekeeperImpl::DetachMe()
 {
 	closed_ = true;
 	timer_.cancel();
-	System::gate()->Detach(shared_from_this());
+	app::gate()->Detach(shared_from_this());
 }
 
 void GatekeeperImpl::BufferToMessage()
@@ -174,7 +176,7 @@ void GatekeeperImpl::HandleMessage()
 		if(message_.size() >= 6 + 32) 
 		{
 			logger::adv << "Accepting GIV request from " << endpoint_ << std::endl;
-			System::GetDownloadMgr()->AcceptGiv(this); 
+			app::GetDownloadMgr()->AcceptGiv(this); 
 			DetachMe();
 		}
 		else ReadSome();
@@ -184,7 +186,7 @@ void GatekeeperImpl::HandleMessage()
 		if(message_.find("\r\n\r\n") != npos) 
 		{
 			logger::adv << "Accepting GET request from " << endpoint_ << std::endl;
-			System::GetUploadMgr()->Accept(this);
+			app::GetUploadMgr()->Accept(this);
 			DetachMe();
 		}
 		else ReadSome();

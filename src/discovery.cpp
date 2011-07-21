@@ -24,12 +24,12 @@
 #include <boost/lexical_cast.hpp>
 
 #include "discovery.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "hubcache.hpp"
 #include "url.hpp"
 #include "ip.hpp"
 #include "settings.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "log.hpp"
 
 Discovery::Discovery(ba::io_service& io):
@@ -45,7 +45,7 @@ void Discovery::Shutdown()
 
 void Discovery::Start()
 {
-	std::ifstream f((App::Home() + "/discovery.dat").c_str());
+	std::ifstream f((app::Home() + "/discovery.dat").c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))
@@ -83,7 +83,7 @@ bool Discovery::SelectGwc()
 	for(Caches::iterator i = caches_.begin(); i != caches_.end(); ++i)
 	{
 		const WebCache& c = i->second;
-		if(!c.banned && System::Now() - c.timestamp > REST_TIME)
+		if(!c.banned && app::Now() - c.timestamp > REST_TIME)
 			v.push_back(c.address);
 	}
 
@@ -95,7 +95,7 @@ bool Discovery::SelectGwc()
 void Discovery::OnTimer()
 {
 	
-	if(!period_.Set() || System::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
+	if(!period_.Set() || app::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
 
 	if(!SelectGwc())
 	{
@@ -104,7 +104,7 @@ void Discovery::OnTimer()
 	}
 
 	assert(!address_.empty());
-	const std::string url = address_ + "?net=gnutella2&support=1&get=1&client=" + std::string(App::vendor) + "&version=" + App::version;
+	const std::string url = address_ + "?net=gnutella2&support=1&get=1&client=" + std::string(app::vendor) + "&version=" + app::version;
 	//std::string url = "http://silvers.zyns.com/gwc/dkac.php?net=gnutella2&support=1&get=1&client=SHLN&version=0.2.2";
 
 	pAnt_->Run(url, bind(&Discovery::OnFinished, this, _1));
@@ -176,10 +176,10 @@ void Discovery::HandleGwcReply()
 				if(s >> address)
 				{
 					s >> seen;
-					seen = seen <= System::Now() ? seen : System::Now();
+					seen = seen <= app::Now() ? seen : app::Now();
 					Ip::Endpoint ep;
 					if(ep.FromString(address))
-						hubs[ep] = System::Since(seen);
+						hubs[ep] = app::Since(seen);
 
 				}
 				break;
@@ -191,7 +191,7 @@ void Discovery::HandleGwcReply()
 				if(s >> address)
 				{
 					s >> seen;
-					webcaches[address] =  System::Now() - seen;
+					webcaches[address] =  app::Now() - seen;
 				}
 			}
 		}
@@ -201,7 +201,7 @@ void Discovery::HandleGwcReply()
 	{
 		logger::bas << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			System::GetHubCache()->Touch(i->first, i->second);
+			app::GetHubCache()->Touch(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 	}
@@ -245,7 +245,7 @@ void Discovery::AddCache(const std::string& address)
 {
 	WebCache gwc;
 	gwc.address = address;
-	//gwc.timestamp = System::Now();
+	//gwc.timestamp = app::Now();
 	AddCache(gwc);
 }
 
@@ -261,7 +261,7 @@ void Discovery::AddCache(const Discovery::WebCache& gwc)
 
 void Discovery::Save()
 {
-	std::ofstream f((App::Home() + "/discovery.dat").c_str());
+	std::ofstream f((app::Home() + "/discovery.dat").c_str());
 	f << "#Web caches. To add a cache use A prefix followed by space and cache address. For example:" << std::endl;
 	f << "#A http://some_site/gwc.php" << std::endl;
 	f << "#Third parameter is a timestamp. Don't change it manually." << std::endl;
@@ -272,7 +272,7 @@ void Discovery::Save()
 		WebCache gwc = i->second;
 		
 		if(gwc.banned) f << "B ";
-		else if(System::Now() - gwc.timestamp  > too_old) f << "U ";
+		else if(app::Now() - gwc.timestamp  > too_old) f << "U ";
 		else f<< "A ";
 		
 		f << gwc.address << " ";

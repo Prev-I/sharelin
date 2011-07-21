@@ -19,8 +19,8 @@
 #include <boost/bind.hpp>
 
 #include "updateswatch.hpp"
+#include "appinfo.hpp"
 #include "app.hpp"
-#include "system.hpp"
 #include "log.hpp"
 
 UpdatesWatch::UpdatesWatch(ba::io_service& io):
@@ -32,7 +32,7 @@ UpdatesWatch::UpdatesWatch(ba::io_service& io):
 
 bool UpdatesWatch::NewVersion() const
 {
-	return birthday_ > App::birthday;
+	return birthday_ > app::birthday;
 }
 
 void UpdatesWatch::OnFinished(const HttpAnt::Error& err)

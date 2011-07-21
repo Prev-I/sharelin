@@ -16,19 +16,21 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <set>
+#include <algorithm>
+#include <assert.h>
+#include <stdexcept>
+
+#include <boost/lexical_cast.hpp>
+
+#include "app.hpp"
 #include "downloadmanager.hpp"
 #include "settings.hpp"
-#include <set>
-#include <assert.h>
-#include <boost/lexical_cast.hpp>
 #include "filesystem.hpp"
-#include <algorithm>
 #include "sharemanager.hpp"
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
-#include <stdexcept>
-#include "system.hpp"
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
@@ -128,7 +130,7 @@ void DownloadManager::AcceptGiv(Gatekeeper* p)
 void DownloadManager::OnTimer( std::time_t now )
 {
 	DownloadsContainer::iterator i = downloads_.begin();
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && System::GetTraffIn()->Amount())
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
 	{
 		(*i)->OnTimer( now );
 		++i;
@@ -164,7 +166,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	Share::FileInfo info;
 	info.partial = idgen_.Get();
 	info.name = req.name.empty() ? name : req.name;
-	info.path = System::GetSettings()->general.incomplete + "/" + name;
+	info.path = app::GetSettings()->general.incomplete + "/" + name;
 	info.size = req.size;
 	info.sha1 = req.sha1;
 	info.ttr = req.ttr;
@@ -177,7 +179,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { System::GetShareMgr()->Add(info); }
+	try { app::GetShareMgr()->Add(info); }
 	catch (Share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);
@@ -206,7 +208,7 @@ void DownloadManager::Start()
 	logger::bas << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
-	ScanDirectory(System::GetSettings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
+	ScanDirectory(app::GetSettings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
@@ -230,7 +232,7 @@ void DownloadManager::Start()
 void DownloadManager::Update()
 {
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
-	uint active = System::GetSettings()->net.maxFiles;
+	uint active = app::GetSettings()->net.maxFiles;
 
 	std::size_t i = 0;
 	for(i = 0; i < downloads_.size() && active; ++i)

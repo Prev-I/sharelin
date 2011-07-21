@@ -22,11 +22,11 @@
 #include <boost/algorithm/string.hpp>
 
 #include "uploader_impl.hpp"
-#include "system.hpp"
+#include "app.hpp"
 #include "uploadmanager.hpp"
 #include "sharemanager.hpp"
 #include "filemanager.hpp"
-#include "app.hpp"
+#include "appinfo.hpp"
 #include "settings.hpp"
 #include "gatekeeper.hpp"
 #include "trafmanager.hpp"
@@ -71,7 +71,7 @@ UploaderImp::~UploaderImp()
 void UploaderImp::Start()
 {
 	logger::dev << "Starting uploader " << endpoint_ << std::endl;
-	timestamp_ = System::Now();
+	timestamp_ = app::Now();
 	HandleRequest();
 }
 
@@ -82,7 +82,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	if( !err )
 	{
 		HandleRequest();
-		timestamp_ = System::Now();
+		timestamp_ = app::Now();
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -122,7 +122,7 @@ void UploaderImp::TranslateRequest()
 		else if(istarts_with(line, "User-Agent:") && request_.client != value)
 		{
 			request_.client = value;
-			if(System::GetSecurity()->AgentRestricted(request_.client))
+			if(app::GetSecurity()->AgentRestricted(request_.client))
 				throw Unhandled(403, "Client software is restricted");
 		}
 		else if( istarts_with( line, "Range:" ) )
@@ -159,7 +159,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		status_ = TRANSFER;
 		if(request_.method == G2::HttpRequest::GET)
 		{
-			SharedFile f = System::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
+			SharedFile f = app::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
 			pBuffer_.reset(new UploadFileBuffer(f, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 		}
@@ -174,7 +174,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_.Size() << "\r\n"; 
 		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.Length() : 0) << "\r\n"; 
 
-		transferStarted_ = System::Now();
+		transferStarted_ = app::Now();
 	}
 }
 
@@ -186,7 +186,7 @@ void UploaderImp::ProcessRequest()
  
 	TranslateRequest(); 
 
-	fileInfo_ = System::GetShareMgr()->GetByUrn( request_.urn ); 
+	fileInfo_ = app::GetShareMgr()->GetByUrn( request_.urn ); 
 	if( fileInfo_.Partial() ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
@@ -197,7 +197,7 @@ void UploaderImp::ProcessRequest()
 		trafmet_.Reset();
 
 		if(!lastFile.empty() && trafmet_.Transferred())
-			System::GetHistory()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
+			app::GetHistory()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
 
 		fileInfo_.IncreaseRequests();
 	}
@@ -218,7 +218,7 @@ void UploaderImp::HandleRequest()
 	{
 		try
 		{ 
-			if(status_ == QUEUED && System::Now() - timestamp_ < std::time_t(qinfo_.pollMin))
+			if(status_ == QUEUED && app::Now() - timestamp_ < std::time_t(qinfo_.pollMin))
 				throw Unhandled(503, "Polling too often");
 
 
@@ -287,11 +287,11 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 void UploaderImp::Transfer()
 {
-	timestamp_ = System::Now();
+	timestamp_ = app::Now();
 
 	assert(pBuffer_);
 	const file_offset_t want = std::min(pBuffer_->BytesLeft(), BULK_SIZE); 
-	const uint reserved = System::GetTraffOut()->Use(endpoint_, want);
+	const uint reserved = app::GetTraffOut()->Use(endpoint_, want);
 
 	if(reserved)
 	{
@@ -318,7 +318,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 
 	if(!err && fileInfo_.Lock())
 	{
-		timestamp_ = System::Now();
+		timestamp_ = app::Now();
 		assert(pBuffer_);
 		if(pBuffer_->AtEnd())
 		{
@@ -360,9 +360,9 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "Host: " << endpoint_ << "\r\n";
 	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
-	r << "User-Agent: " << App::fullname << "\r\n";
-	r << "Listen-IP: " << System::SelfEndpoint() << "\r\n";
-	r << "X-Nick: " << System::GetSettings()->general.userName << "\r\n";
+	r << "User-Agent: " << app::fullname << "\r\n";
+	r << "Listen-IP: " << app::SelfEndpoint() << "\r\n";
+	r << "X-Nick: " << app::GetSettings()->general.userName << "\r\n";
 }
 
 void UploaderImp::OnTimer( std::time_t now )
@@ -371,7 +371,7 @@ void UploaderImp::OnTimer( std::time_t now )
 
 	try
 	{
-		const std::time_t timeout = (status_ == QUEUED ? System::GetSettings()->net.pollMax : TRANSFER_TIMEOUT);
+		const std::time_t timeout = (status_ == QUEUED ? app::GetSettings()->net.pollMax : TRANSFER_TIMEOUT);
 
 		if( now - timestamp_ > timeout )
 		{
@@ -404,13 +404,13 @@ void UploaderImp::DetachMe()
 {
 	Close();
 	Ptr me = shared_from_this();
-	System::GetUploadMgr()->Detach( me );
+	app::GetUploadMgr()->Detach( me );
 }
 
 void UploaderImp::Close()
 {
 	if(fileInfo_.Lock() && trafmet_.Transferred())
-		System::GetHistory()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
+		app::GetHistory()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
 
 	if(status_ != CLOSED)
 	{

@@ -31,8 +31,8 @@
 #include "sharecache.hpp"
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
-#include "system.hpp"
 #include "app.hpp"
+#include "appinfo.hpp"
 #include "log.hpp"
 
 using boost::lexical_cast;
@@ -57,7 +57,7 @@ Manager::~Manager()
 
 void Manager::Start()
 {
-	work_.Attach(System::GetTaskServer());
+	work_.Attach(app::GetTaskServer());
 	logger::bas << "Starting share manager" << std::endl;
 	Load();
 	logger::bas << "We have " << cache_.Size() << " file(s) in share." << std::endl;
@@ -125,7 +125,7 @@ void Manager::Sync()
 	logger::bas << "Scanning shared folders" << std::endl;
 	Sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
-	foreach(const std::string& path, System::GetSettings()->share.folders)
+	foreach(const std::string& path, app::GetSettings()->share.folders)
 	{
 		if(FileSystem::Exists(path))
 			t.Scan(path);
@@ -196,12 +196,12 @@ void Manager::HashSomething()
 {
 	if( work_.Busy() ) return;
 
-	const std::time_t now = System::Now();
+	const std::time_t now = app::Now();
 	bool found = false;
 	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
 	{
 		FileInfoPtr p = i->pInfo;
-		if(boost::starts_with(p->path, System::GetSettings()->general.incomplete))
+		if(boost::starts_with(p->path, app::GetSettings()->general.incomplete))
 		{
 			++i;
 			continue;
@@ -214,7 +214,7 @@ void Manager::HashSomething()
 				found = true;
 				logger::bas << "Hashing file: " << p->path << std::endl;
 				FileRange range(0, FileSystem::FileSize(p->path));
-				const uint rate = System::GetSettings()->share.hashRate * 1024 * 1024;
+				const uint rate = app::GetSettings()->share.hashRate * 1024 * 1024;
 				work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
 				break;
 			}
@@ -259,7 +259,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->ttr = result.ttr;
 		p->ed2k = result.ed2k;
 		p->md5 = result.md5;
-		p->hashed = System::Now();
+		p->hashed = app::Now();
 		p->size = result.range.Length();
 
 		cache_.Update(p);
@@ -274,7 +274,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 
 void Manager::UpdateQHT(FileInfoPtr p)
 {
-	qhtTime_ = System::Now();
+	qhtTime_ = app::Now();
 
 	qht_.Add("urn:sha1:" + p->sha1.ToString()); 
 	qht_.Add("urn:ttr:" + p->ttr.ToString()); 
@@ -428,7 +428,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 
 bool Manager::Load()
 {
-	const std::string fname = App::Home() + "/share.dat";
+	const std::string fname = app::Home() + "/share.dat";
 
 	std::ifstream f(fname.c_str());
 	if(!f) return false;
@@ -510,7 +510,7 @@ bool Manager::Load()
 
 bool Manager::Save()
 {
-	const std::string fname = App::Home() + "/share.dat";
+	const std::string fname = app::Home() + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
 	cache_.Dump(std::back_inserter(ptrs));

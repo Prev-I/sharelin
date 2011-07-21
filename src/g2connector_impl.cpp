@@ -20,9 +20,9 @@
 #include <boost/algorithm/string.hpp>
 
 #include "g2connector_impl.hpp"
-#include "system.hpp"
-#include "hubcache.hpp"
 #include "app.hpp"
+#include "hubcache.hpp"
+#include "appinfo.hpp"
 #include "g2net.hpp"
 #include "log.hpp"
 
@@ -42,7 +42,7 @@ void ExtractHubs(const std::string& line)
 		Ip::Endpoint endpoint;
 		if(endpoint.FromString(hub.substr(0, pos)))
 		{
-			System::GetHubCache()->Touch(endpoint);
+			app::GetHubCache()->Touch(endpoint);
 		}
 		//FIXME timestamp
 	}
@@ -51,8 +51,8 @@ void ExtractHubs(const std::string& line)
 }
 
 G2ConnectorImpl::G2ConnectorImpl():
-	pSocket_(new ba::ip::tcp::socket(System::GetIo())),
-	timer_(System::GetIo()),
+	pSocket_(new ba::ip::tcp::socket(app::GetIo())),
+	timer_(app::GetIo()),
 	buffer_(64 * 1024),
 	connecting_(false),
 	closed_(false)
@@ -87,11 +87,11 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		std::ostream r(&buffer_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
-		const Ip::Endpoint self = System::SelfEndpoint();
+		const Ip::Endpoint self = app::SelfEndpoint();
 		if(!self.Empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";
-		r << "User-Agent: " << App::fullname << "\r\n";
+		r << "User-Agent: " << app::fullname << "\r\n";
 		r << "Accept: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "X-Hub-Needed: True\r\n";
@@ -210,7 +210,7 @@ void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 	{
 		assert(!closed_);
 		timer_.cancel();
-		System::GetNetwork()->OnHubConnected(shared_from_this());
+		app::GetNetwork()->OnHubConnected(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -258,6 +258,6 @@ void G2ConnectorImpl::DetachMe()
 	logger::dev << "Detaching socket " << endpoint_ << std::endl;
 	Close();
 	boost::shared_ptr<G2Connector> me = shared_from_this();
-	System::GetNetwork()->Detach(me);
+	app::GetNetwork()->Detach(me);
 }
 
