@@ -80,7 +80,7 @@ Application::~Application()
 {
 }
 
-void Application::UpdateSettings()
+void Application::updateSettings()
 {
 	pSettingsMgr->Save();
 	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
@@ -88,7 +88,7 @@ void Application::UpdateSettings()
 	pWebui->UpdateSettings();
 }
 
-void Application::StartWebui()
+void Application::startWebui()
 {
 	const uint port = app::GetSettings()->webui.port;
 	if(port == 0) return;
@@ -98,7 +98,7 @@ void Application::StartWebui()
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-void Application::StartTelnet()
+void Application::startTelnet()
 {
 	const uint port = app::GetSettings()->telnet.port;
 	if(port == 0) return;
@@ -108,7 +108,7 @@ void Application::StartTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-void Application::LoadHubs()
+void Application::loadHubs()
 {
 	const std::string hubsFile = app::home() + "/hubs.dat";
 
@@ -126,7 +126,7 @@ void Application::LoadHubs()
 	}
 }
 
-void Application::Init()
+void Application::init()
 {
 	started = std::time(0);
 	guid.Generate();
@@ -143,7 +143,7 @@ void Application::Init()
 	pUploadTraf->SetShare(app::GetSettings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
-	LoadHubs();
+	loadHubs();
 	pShareManager->Start();
 
 	if(app::GetSettings()->net.firewalled == Settings::YES)
@@ -153,14 +153,14 @@ void Application::Init()
 	pNet->Start();
 	pSearchMgr->Start();
 	pDiscovery->Start();
-	StartWebui();
-	StartTelnet();
+	startWebui();
+	startTelnet();
 	pDownloadManager->Start();
 }
 
-int Application::Run()
+int Application::run()
 {
-	try { Init(); }
+	try { init(); }
 	catch(std::exception& e)
 	{
 		logger::bas << "Couldn't start because of error: " << e.what() << std::endl;
@@ -174,7 +174,7 @@ int Application::Run()
 	return 0;
 }
 
-void Application::OnTimer(std::time_t n)
+void Application::onTimer(std::time_t n)
 {
 	now = n;
 	pSearchMgr->OnTimer();
@@ -188,12 +188,12 @@ void Application::OnTimer(std::time_t n)
 	pDiscovery->OnTimer();
 }
 
-void Application::Shutdown()
+void Application::shutdown()
 {
-	io.post(boost::bind(&Application::Stop, this));
+	io.post(boost::bind(&Application::stop, this));
 }
 
-void Application::Stop()
+void Application::stop()
 {
 	logger::bas << "Stopping io" << std::endl;
 	io.stop();
@@ -251,8 +251,8 @@ namespace app
 	Security* GetSecurity() { return pApplication->pSecurity.get(); }
 	Gate* gate() { return pApplication->pGate.get(); }
 
-	void Shutdown() { return pApplication->Shutdown(); }
-	void UpdateSettings() { pApplication->UpdateSettings(); }
+	void Shutdown() { return pApplication->shutdown(); }
+	void UpdateSettings() { pApplication->updateSettings(); }
 
 	GUID Guid() { return pApplication->guid; }
 	std::time_t Now() { return pApplication->now; }

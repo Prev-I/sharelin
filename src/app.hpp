@@ -19,10 +19,12 @@
 #ifndef APP_HPP
 #define APP_HPP
 
-#include "ioforward.hpp"
 #include <ctime>
+
 #include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
+
+#include "ioforward.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 
@@ -49,10 +51,10 @@ class Application
 {
 public:
 	Application(ba::io_service& ioref);
-	int Run();
-	void Shutdown();
-	void OnTimer(std::time_t);
-	void UpdateSettings();
+	int run();
+	void shutdown();
+	void onTimer(std::time_t);
+	void updateSettings();
 	~Application();
 
 	ba::io_service& io;
@@ -78,15 +80,14 @@ public:
 	std::time_t now;
 	std::time_t started;
 	GUID guid;
-	std::string confFile;
 
 private:
-	void Init();
-	void StartWebui();
-	void StartTelnet();
-	void Stop();
+	void init();
+	void startWebui();
+	void startTelnet();
+	void stop();
 	//void LoadSettings();
-	void LoadHubs();
+	void loadHubs();
 };
 
 namespace app

@@ -62,7 +62,7 @@ void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* 
 {
 	if(!err)
 	{
-		pApp->OnTimer(std::time(0));
+		pApp->onTimer(std::time(0));
 		pTimer->expires_from_now(boost::posix_time::milliseconds(100));
 		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
 	}
@@ -125,7 +125,7 @@ int main(int argc, char *argv[])
 	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &application));
 	InitSignalHandler();
 
-	application.Run();
+	application.run();
 
 	Logger::Instance()->Shutdown();
 
