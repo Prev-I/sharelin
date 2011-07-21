@@ -54,12 +54,10 @@ std::string Input(const std::string& message, const std::string& value)
 
 void LoadOptions(Options& opts)
 {
-	const std::string config = app::home() + "/sharelin.conf";
-
-	std::ifstream f(config.c_str());
+	std::ifstream f(app::configFile().c_str());
 	std::string line;
 
-	if(!f) throw std::runtime_error("Couldn't open configuration file: " + config);
+	if(!f) throw std::runtime_error("Couldn't open configuration file: " + app::configFile());
 
 	while(std::getline(f, line))
 	{

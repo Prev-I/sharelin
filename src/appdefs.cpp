@@ -26,6 +26,20 @@ std::string home()
 	return Env::Home() + "/.sharelin";
 }
 
+std::string logFile()
+{
+	return home() + "/sharelin.log";
+}
+
+std::string configFile()
+{
+	return home() + "/sharelin.conf";
+}
+
+std::string discoveryFile()
+{
+	return home() + "/discovery.dat";
+}
 
 } // namespace app
 

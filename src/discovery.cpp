@@ -45,7 +45,7 @@ void Discovery::Shutdown()
 
 void Discovery::Start()
 {
-	std::ifstream f((app::home() + "/discovery.dat").c_str());
+	std::ifstream f(app::discoveryFile().c_str());
 	std::string line;
 	int goodCount = 0;
 	while(std::getline(f, line))

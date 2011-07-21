@@ -40,15 +40,6 @@ using boost::split;
 using boost::trim_right_if;
 using StringAlgo::Split2;
 
-namespace {
-
-inline std::string ConfigFile() 
-{
-	return app::home() + "/sharelin.conf";
-}
-
-} //namespace 
-
 namespace Settings {
 
 Manager::Manager()
@@ -118,8 +109,8 @@ void Manager::Start()
 
 void Manager::Load()
 {
-	std::cout << "Loading settings from " << ConfigFile() << std::endl;
-	std::ifstream f(ConfigFile().c_str());
+	std::cout << "Loading settings from " << app::configFile() << std::endl;
+	std::ifstream f(app::configFile().c_str());
 
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
@@ -146,7 +137,7 @@ void Manager::Load()
 
 void Manager::Save()
 {
-	std::ofstream f(ConfigFile().c_str());
+	std::ofstream f(app::configFile().c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
 	f << Options::userName << " = " << pStorage_->general.userName << std::endl;

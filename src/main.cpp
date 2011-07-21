@@ -116,7 +116,7 @@ int main(int argc, char *argv[])
 
 	std::srand(time(0));
 
-	Logger::Instance()->Init(app::home() + "/sharelin.log", 1024 * 1024, verbLevel);
+	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
 	boost::asio::io_service io;
 	Application application(io);
