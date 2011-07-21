@@ -67,10 +67,10 @@ void G2ConnectorImpl::Start(Ip::Endpoint e)
 	connecting_ = true;
 
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&G2ConnectorImpl::OnTimeout, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
+	timer_.async_wait(boost::bind(&G2ConnectorImpl::OnTimeout, shared_from_this(), ba::placeholders::error));
 
 	ba::ip::tcp::endpoint ep(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
-	pSocket_->async_connect(ep, boost::bind(&G2ConnectorImpl::OnConnected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
+	pSocket_->async_connect(ep, boost::bind(&G2ConnectorImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
 void G2ConnectorImpl::OnConnected(const bs::error_code& err)
@@ -99,7 +99,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 
 		ba::async_write(*pSocket_, buffer_, 
 				boost::bind(
-					&G2ConnectorImpl::OnGreetingSent, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error)
+					&G2ConnectorImpl::OnGreetingSent, shared_from_this(), ba::placeholders::error)
 				);
 	}
 	else if(err != ba::error::operation_aborted)
@@ -117,7 +117,7 @@ void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 	{
 		assert(!closed_);
 		ba::async_read_until(*pSocket_, buffer_, "\r\n\r\n", 
-				boost::bind(&G2ConnectorImpl::OnGreetingResponse, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
+				boost::bind(&G2ConnectorImpl::OnGreetingResponse, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -197,7 +197,7 @@ void G2ConnectorImpl::HandleReply()
 		r << "Content-Type: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "\r\n";
-		ba::async_write(*pSocket_, buffer_, boost::bind(&G2ConnectorImpl::OnG2Connected, boost::static_pointer_cast<G2ConnectorImpl>(shared_from_this()), ba::placeholders::error));
+		ba::async_write(*pSocket_, buffer_, boost::bind(&G2ConnectorImpl::OnG2Connected, shared_from_this(), ba::placeholders::error));
 	}
 	else throw std::runtime_error(message);
 }

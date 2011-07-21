@@ -47,7 +47,7 @@ void GatekeeperImpl::Start()
 	try
 	{
 		timer_.expires_from_now(boost::posix_time::seconds(5));
-		timer_.async_wait(boost::bind(&GatekeeperImpl::Timeout, boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), ba::placeholders::error));
+		timer_.async_wait(boost::bind(&GatekeeperImpl::Timeout, shared_from_this(), ba::placeholders::error));
 		ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
 		endpoint_.address.value = ep.address().to_v4().to_ulong();
 		endpoint_.address.Reverse();
@@ -66,18 +66,12 @@ void GatekeeperImpl::Start()
 void GatekeeperImpl::Push(Ip::Endpoint endpoint)
 {
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait( boost::bind (
-				&GatekeeperImpl::Timeout, 
-				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
-				ba::placeholders::error));
+	timer_.async_wait( boost::bind ( &GatekeeperImpl::Timeout, shared_from_this(), ba::placeholders::error));
 
 	endpoint_ = endpoint;
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
 
-	pSock_->async_connect(asioEndpoint, boost::bind(
-				&GatekeeperImpl::OnConnected, 
-				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
-				ba::placeholders::error));
+	pSock_->async_connect(asioEndpoint, boost::bind( &GatekeeperImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 
 	logger::adv << "Connecting by push request to " << endpoint_ << std::endl;
 }
@@ -94,10 +88,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 		const GUID guid = app::guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
-		ba::async_write(*pSock_, buffer_, boost::bind(
-					&GatekeeperImpl::OnGreetingSent, 
-					boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), _1
-					));
+		ba::async_write(*pSock_, buffer_, boost::bind( &GatekeeperImpl::OnGreetingSent, shared_from_this(), _1));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -161,10 +152,7 @@ void GatekeeperImpl::BufferToMessage()
 
 void GatekeeperImpl::ReadSome()
 {
-	ba::async_read(*pSock_, buffer_, ba::transfer_at_least(1), boost::bind(
-				&GatekeeperImpl::OnData, 
-				boost::static_pointer_cast<GatekeeperImpl>(shared_from_this()), 
-				_1, _2));
+	ba::async_read(*pSock_, buffer_, ba::transfer_at_least(1), boost::bind( &GatekeeperImpl::OnData, shared_from_this(), _1, _2));
 }
 
 void GatekeeperImpl::HandleMessage()

@@ -23,7 +23,7 @@
 
 #include "gatekeeper.hpp"
 
-class GatekeeperImpl: public Gatekeeper
+class GatekeeperImpl: public Gatekeeper, public boost::enable_shared_from_this<GatekeeperImpl>
 {
 public:
 	GatekeeperImpl();

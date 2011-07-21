@@ -20,12 +20,11 @@
 #define G2CONNECTOR_HPP
 
 #include <boost/shared_ptr.hpp>
-#include <boost/enable_shared_from_this.hpp>
 
 #include "io.hpp"
 #include "ip.hpp"
 
-class G2Connector: public boost::enable_shared_from_this<G2Connector>
+class G2Connector
 {
 public:
 	typedef boost::shared_ptr<G2Connector> Ptr;

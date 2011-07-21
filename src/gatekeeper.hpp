@@ -22,12 +22,11 @@
 #include <string>
 
 #include <boost/shared_ptr.hpp>
-#include "boost/enable_shared_from_this.hpp"
 
 #include "io.hpp"
 #include "ip.hpp"
 
-class Gatekeeper: public boost::enable_shared_from_this<Gatekeeper>
+class Gatekeeper
 {
 public:
 	typedef boost::shared_ptr<Gatekeeper> Ptr;
