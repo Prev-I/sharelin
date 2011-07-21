@@ -47,10 +47,26 @@
 #include "gate.hpp"
 
 namespace {
-	Application* pApplication = 0;
+Application* pApplication = 0;
 
-	const std::time_t HANDLE_LOG_PERIOD = 60;
+const std::time_t HANDLE_LOG_PERIOD = 60;
+
+template <typename T>
+void startService(T& s, const std::string& name)
+{
+	logger::bas << "Starting " << name << std::endl;
+	try
+	{
+		s->start();
+	}
+	catch(std::exception& e)
+	{
+		logger::bas << "Couldn't start " << name << " because of error: " << e.what() << std::endl;
+		throw;
+	}
 }
+
+} //namespace
 
 Application::Application(ba::io_service& ioref):
 	io(ioref),
