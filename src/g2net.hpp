@@ -95,9 +95,7 @@ private:
 
 	Nodes hubs_;
 	//Handshakes handshakes_;
-	ba::streambuf request_;
-	ba::streambuf response_;
-	Transceiver* pTransceiver_;
+	std::auto_ptr<Transceiver> pTransceiver_;
 	Handlers handlers_;
 	unsigned int extcount_;
 	Ip::Endpoint endpoint_;

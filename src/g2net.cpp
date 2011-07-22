@@ -129,8 +129,6 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 
 G2Net::~G2Net()
 {
-	delete pTransceiver_;
-	pTransceiver_ = 0;
 }
 
 void G2Net::Detach(NodePtr p)
