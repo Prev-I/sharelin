@@ -78,7 +78,7 @@ void G2ConnectorImpl::Start(Ip::Endpoint e)
 
 void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 {
-	//if(closed_) return;
+	if(closed_) return;
 
 	if(!err)
 	{
@@ -114,7 +114,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 {
-//	if(closed_) return;
+	if(closed_) return;
 
 	if(!err)
 	{
@@ -132,7 +132,7 @@ void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 {
-//	if(closed_) return;
+	if(closed_) return;
 	
 	if(err)
 	{
@@ -218,7 +218,7 @@ void G2ConnectorImpl::HandleReply()
 
 void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 {
-//	if(closed_) return;
+	if(closed_) return;
 
 	if(!err)
 	{
@@ -234,7 +234,7 @@ void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 
 void G2ConnectorImpl::OnTimeout(const bs::error_code& err)
 {
-//	if(closed_) return;
+	if(closed_) return;
 
 	if(!err)
 	{

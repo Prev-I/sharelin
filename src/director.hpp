@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef APP_HPP
-#define APP_HPP
+#ifndef DIRECTOR_HPP
+#define DIRECTOR_HPP
 
 #include <ctime>
 
@@ -47,17 +47,19 @@ class WebuiServer;
 class TelnetServer;
 class Gate;
 
-class Application
+class Director
 {
+	ba::io_service& io_;
 public:
-	Application(ba::io_service& ioref);
+	Director(ba::io_service& ioref);
 	int run();
 	void shutdown();
 	void onTimer(std::time_t);
 	void updateSettings();
-	~Application();
+	~Director();
+	const Settings::Storage* GetSettings();
 
-	ba::io_service& io;
+	ba::io_service& io();
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
@@ -77,9 +79,13 @@ public:
 	boost::scoped_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <Gate> pGate;
 
-	std::time_t now;
-	std::time_t started;
-	GUID guid;
+	std::time_t since(std::time_t);
+
+	std::time_t now();
+	std::time_t started();
+	GUID guid();
+	Ip::Endpoint selfEndpoint();
+	bool isFirewalled();
 
 private:
 	void init();
@@ -88,39 +94,12 @@ private:
 	void stop();
 	//void LoadSettings();
 	void loadHubs();
+
+
+	std::time_t now_;
+	std::time_t started_;
+	GUID guid_;
 };
 
-namespace app
-{
-	ba::io_service& io();
-	const Settings::Storage* GetSettings();
-	Settings::Manager* GetSettingsMgr();
-	G2Net* GetNetwork();
-	DownloadManager* GetDownloadMgr();
-	UploadManager* GetUploadMgr();
-	Search::Manager* GetSearchMgr();
-	Share::Manager* GetShareMgr();
-	HubCache* GetHubCache();
-	async_task::Server* GetTaskServer();
-	TrafManager* GetTraffIn();
-	TrafManager* GetTraffOut();
-	FileManager* GetFileMgr();
-	WebuiServer* GetWebui();
-	TelnetServer* GetTelnet();
-	History::Keeper* GetHistory();
-	UpdatesWatch* GetUpdatesWatch();
-	Security* GetSecurity();
-	Gate* gate();
-
-	void shutdown();
-	void updateSettings();
-	std::time_t now();
-	std::time_t started();
-	std::time_t since(std::time_t);
-	GUID guid();
-	Ip::Endpoint selfEndpoint();
-	bool isFirewalled();
-} //namespace app
-
-#endif //APP_HPP
+#endif //DIRECTOR_HPP
 
