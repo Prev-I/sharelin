@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <iostream>
+
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
@@ -132,6 +134,7 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 	
 	if(err)
 	{
+		logger::bas << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		if(err == ba::error::operation_aborted) return;
 
 		logger::dev << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
@@ -147,6 +150,15 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 			logger::bas << "Socket is opened " << endpoint_ << std::endl;
 		else
 			logger::bas << "Socket is closed " << endpoint_ << std::endl;
+
+		std::cout << "Buffer size: " << buffer_.size() << std::endl;
+		std::istream r(&buffer_);
+		while(r.good())
+		{
+			char c = r.get();
+			if(r.good()) std::cout << c;
+		}
+		std::cout << std::endl;
 		assert(0);
 	}
 

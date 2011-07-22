@@ -31,7 +31,7 @@ class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this
 public:
 	G2ConnectorImpl();
 	void Start(Ip::Endpoint);
-	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSocket_; }
+	TcpSocketPtr ReleaseSocket() { return pSocket_; }
 	Ip::Address SelfAddress() const { return selfAddress_; }
 	Ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }

@@ -30,7 +30,7 @@ public:
 	typedef boost::shared_ptr<G2Connector> Ptr;
 
 	virtual void Start(Ip::Endpoint) = 0;
-	virtual void ReleaseSocket(TcpSocketPtr&) = 0;
+	virtual TcpSocketPtr ReleaseSocket() = 0;
 	virtual Ip::Address SelfAddress() const  = 0;
 	virtual Ip::Endpoint GetEndpoint() const = 0;
 	virtual bool Connecting() const = 0;

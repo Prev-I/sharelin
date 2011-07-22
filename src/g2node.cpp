@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -40,24 +40,27 @@ namespace {
 }
 
 G2Node::G2Node(G2Connector::Ptr pHandshake):
+	pSocket_(pHandshake->ReleaseSocket()),
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
 	periodPing_(Time::Seconds(15)),
 	periodQHT_(Time::Minutes(5)),
 	qhtTime_(0),
-	closed_(false)
+	closed_(false),
+	sender_(*pSocket_)
 {
-	pHandshake->ReleaseSocket(pSocket_);
 	myInfo_.endpoint = pHandshake->GetEndpoint();
 }
 	
 void G2Node::Send(const G2::Packet& packet)
 {
-	dispatchQueue_.push(packet);
-	if(packetBuf_.empty())
-		SendPackets();
+	if(sender_.active()) 
+		dispatchQueue_.push(packet);
+	else 
+		sender_.send(packet, boost::bind(&G2Node::onSent, shared_from_this(), ba::placeholders::error));
 }
 
+/*
 void G2Node::SendPackets()
 {
 	assert(packetBuf_.empty());
@@ -68,9 +71,28 @@ void G2Node::SendPackets()
 	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
 	ba::async_write(*pSocket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, shared_from_this(), ba::placeholders::error));
 }
+*/
 
-void G2Node::OnPacketSent(const bs::error_code& err)
+void G2Node::onSent(const bs::error_code& err)
 {
+	if(closed_) return;
+
+	if(!err)
+	{
+		stats_.sentPackets++;
+		if(!dispatchQueue_.empty())
+		{
+			sender_.send(dispatchQueue_.front(), boost::bind(&G2Node::onSent, shared_from_this(), ba::placeholders::error));
+			dispatchQueue_.pop();
+		}
+	}
+	else if(err != ba::error::operation_aborted) 
+	{
+		logger::dev << "G2Node::onSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		DetachMe();
+	}
+
+	/*
 	if(closed_) return;
 
 	if(!err)
@@ -85,6 +107,7 @@ void G2Node::OnPacketSent(const bs::error_code& err)
 		logger::dev << "G2Node::OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
+	*/
 }
 
 void G2Node::Ping()

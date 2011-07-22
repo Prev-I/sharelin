@@ -33,6 +33,7 @@
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
 #include "g2connector.hpp"
+#include "g2packetsender.hpp"
 
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
@@ -56,7 +57,7 @@ private:
 	void HandlePacket();
 	void ReadPacket();
 	void ExtractHubs(const std::string& strHubs);
-	void OnPacketSent(const bs::error_code& err);
+	void onSent(const bs::error_code& err);
 	void SendPackets();
 	void UpdateQHT();
 	void ResetQHT();
@@ -78,6 +79,7 @@ private:
 	std::time_t qhtTime_;
 	bool closed_;
 	G2::NodeStats stats_;
+	G2PacketSender sender_;
 };
 
 #endif //G2NODE_HPP
