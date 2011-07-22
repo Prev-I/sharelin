@@ -48,7 +48,8 @@ private:
 
 	TcpSocketPtr pSocket_;
 	ba::deadline_timer timer_;
-	ba::streambuf buffer_;
+	ba::streambuf request_;
+	ba::streambuf reply_;
 	bool connecting_;
 	bool closed_;
 	Ip::Endpoint endpoint_;

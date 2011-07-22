@@ -55,7 +55,8 @@ void ExtractHubs(const std::string& line)
 G2ConnectorImpl::G2ConnectorImpl():
 	pSocket_(new ba::ip::tcp::socket(app::io())),
 	timer_(app::io()),
-	buffer_(64 * 1024),
+	request_(64 * 1024),
+	reply_(64 * 1024),
 	connecting_(false),
 	closed_(false)
 {
@@ -86,7 +87,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 
 		logger::adv << "Connected to " << endpoint_ << std::endl;
 
-		std::ostream r(&buffer_);
+		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
 		const Ip::Endpoint self = app::selfEndpoint();
@@ -99,7 +100,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		r << "X-Hub-Needed: True\r\n";
 		r << "\r\n";
 
-		ba::async_write(*pSocket_, buffer_, 
+		ba::async_write(*pSocket_, request_, 
 				boost::bind(
 					&G2ConnectorImpl::OnGreetingSent, shared_from_this(), ba::placeholders::error)
 				);
@@ -118,7 +119,8 @@ void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 	if(!err)
 	{
 		assert(!closed_);
-		ba::async_read_until(*pSocket_, buffer_, "\r\n\r\n", 
+		assert(request_.size() == 0);
+		ba::async_read_until(*pSocket_, reply_, "\r\n\r\n", 
 				boost::bind(&G2ConnectorImpl::OnGreetingResponse, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
@@ -151,8 +153,8 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 		else
 			logger::bas << "Socket is closed " << endpoint_ << std::endl;
 
-		std::cout << "Buffer size: " << buffer_.size() << std::endl;
-		std::istream r(&buffer_);
+		std::cout << "Buffer size: " << reply_.size() << std::endl;
+		std::istream r(&reply_);
 		while(r.good())
 		{
 			char c = r.get();
@@ -175,7 +177,7 @@ void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 	
 void G2ConnectorImpl::HandleReply()
 {
-	std::istream r(&buffer_);
+	std::istream r(&reply_);
 	std::string line;
 	uint code;
 	std::string message;
@@ -204,12 +206,12 @@ void G2ConnectorImpl::HandleReply()
 
 	if(code == 200)
 	{
-		std::ostream r(&buffer_);
+		std::ostream r(&request_);
 		r << "GNUTELLA/0.6 200 OK\r\n";
 		r << "Content-Type: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "\r\n";
-		ba::async_write(*pSocket_, buffer_, boost::bind(&G2ConnectorImpl::OnG2Connected, shared_from_this(), ba::placeholders::error));
+		ba::async_write(*pSocket_, request_, boost::bind(&G2ConnectorImpl::OnG2Connected, shared_from_this(), ba::placeholders::error));
 	}
 	else throw std::runtime_error(message);
 }
@@ -257,6 +259,9 @@ void G2ConnectorImpl::Close()
 	if(!closed_)
 	{	
 		logger::dev << "Closing socket " << endpoint_ << std::endl;
+		boost::system::error_code ignored_ec;
+	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, ignored_ec);	
+		if(ignored_ec) logger::bas << "1: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
 		bs::error_code err;
 		if(pSocket_->is_open()) pSocket_->close(err);
 		if(err) logger::adv << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
