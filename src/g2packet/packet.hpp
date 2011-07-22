@@ -26,11 +26,16 @@ namespace G2 {
 class Packet
 {
 public:
-	typedef ByteVector Buffer;
+	typedef std::vector<char> Buffer;
+	typedef ObjectsPool<Buffer> Pool;
+
 	Packet();
 	Packet(const Packet& pk);
 	Packet& operator=(const Packet& pk);
 	~Packet();
+
+	inline void swap(Packet& pk) { swap(*pk.pBuffer_); }
+	inline void swap(Buffer& b) { pBuffer_->swap(b); }
 
 	const char* Bytes() const;
 	unsigned int Size() const;
@@ -38,7 +43,7 @@ public:
 
 private:
 	Buffer* pBuffer_;
-	static BytePool pool_;
+	static Pool pool_;
 };
 
 } //namespace G2

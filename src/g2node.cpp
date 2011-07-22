@@ -213,7 +213,7 @@ void G2Node::HandlePacket()
 	try
 	{
 		G2::Packet pk;
-		pk.GetBuffer()->assign(&rawPacket_[0], rawPacket_.size());
+		pk.GetBuffer()->swap(rawPacket_);//assign(&rawPacket_[0], rawPacket_.size());
 		//std::vector<byte> test;
 		//pk.Pack(test);
 

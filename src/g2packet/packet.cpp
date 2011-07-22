@@ -19,11 +19,10 @@
 #include <cassert>
 
 #include "packet.hpp"
-#include "bytevector.hpp"
 
 namespace G2 {
 
-BytePool Packet::pool_ = BytePool();
+Packet::Pool Packet::pool_ = Packet::Pool();
 
 Packet::Packet()
 {
@@ -33,25 +32,27 @@ Packet::Packet()
 Packet::Packet(const Packet& pk)
 {
 	pBuffer_ = pool_.Get();
-	pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
+	*pBuffer_ = *pk.pBuffer_;
+//	pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
 }
 
 Packet& Packet::operator=(const Packet& pk)
 {
 	if(&pk != this)
-		pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
+		*pBuffer_ = *pk.pBuffer_;
 
 	return *this;
 }
 
 Packet::~Packet() 
 { 
+	pBuffer_->clear();
 	pool_.Release(pBuffer_); 
 }
 
 const char* Packet::Bytes() const 
 { 
-	return pBuffer_->data(); 
+	return &((*pBuffer_)[0]); 
 }
 
 unsigned int Packet::Size() const 

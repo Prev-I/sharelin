@@ -99,7 +99,8 @@ bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, G2::Packet& g2pk)
 			return false;
 		}
 	}
-	else g2pk.GetBuffer()->assign(zbuf_.data(), zbuf_.size());
+	else g2pk.GetBuffer()->swap(zbuf_);//assign(zbuf_.data(), zbuf_.size());
+	//else g2pk.GetBuffer()->assign(zbuf_.data(), zbuf_.size());
 
 	return true;
 }
