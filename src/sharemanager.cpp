@@ -31,7 +31,7 @@
 #include "sharecache.hpp"
 #include "asynctaskserver.hpp"
 #include "filesystem.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "appdefs.hpp"
 #include "log.hpp"
 

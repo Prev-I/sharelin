@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "gatekeeper_impl.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "ip.hpp"
 #include "downloadmanager.hpp"
 #include "download.hpp"

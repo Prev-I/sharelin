@@ -38,7 +38,7 @@
 #include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "gatekeeper.hpp"

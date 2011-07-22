@@ -27,7 +27,7 @@
 #include "ui/query.hpp"
 //#include "uicontrol.hpp"
 #include "ui/template.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "ipsegment.hpp"
 #include "foreach.hpp"
 #include "appdefs.hpp"

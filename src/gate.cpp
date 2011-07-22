@@ -19,7 +19,7 @@
 #include <boost/bind.hpp>
 
 #include "gate.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "log.hpp"
 #include "gatekeeper_impl.hpp"
 

@@ -28,7 +28,7 @@
 #include "g2node.hpp"
 #include "g2packet.hpp"
 #include "transceiver.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "g2misc.hpp"

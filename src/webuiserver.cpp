@@ -18,7 +18,7 @@
 
 #include "webuiserver.hpp"
 #include "webuireactor.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "settings.hpp"
 #include "webuiclient.hpp"
 

@@ -20,7 +20,7 @@
 
 #include "updateswatch.hpp"
 #include "appdefs.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "log.hpp"
 
 UpdatesWatch::UpdatesWatch(ba::io_service& io):

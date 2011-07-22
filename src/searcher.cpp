@@ -19,7 +19,7 @@
 #include "searcher.hpp"
 #include "g2packet.hpp"
 #include <limits>
-#include "app.hpp"
+#include "director.hpp"
 #include "g2misc.hpp"
 #include <iostream>
 #include "filesystem.hpp"

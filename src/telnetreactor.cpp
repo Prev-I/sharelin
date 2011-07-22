@@ -17,7 +17,7 @@
 */
 
 #include "telnetreactor.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "settings.hpp"
 
 uint TelnetReactor::PageSize() const

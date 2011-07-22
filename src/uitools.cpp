@@ -24,7 +24,7 @@
 #include "uitools.hpp"
 #include "hashes.hpp"
 #include "download.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "filesystem.hpp"
 #include "appdefs.hpp"
 #include "log.hpp"

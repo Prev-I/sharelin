@@ -47,19 +47,17 @@ class WebuiServer;
 class TelnetServer;
 class Gate;
 
-class Director
+class Application
 {
-	ba::io_service& io_;
 public:
-	Director(ba::io_service& ioref);
+	Application(ba::io_service& ioref);
 	int run();
 	void shutdown();
 	void onTimer(std::time_t);
 	void updateSettings();
-	~Director();
-	const Settings::Storage* GetSettings();
+	~Application();
 
-	ba::io_service& io();
+	ba::io_service& io;
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
@@ -79,13 +77,9 @@ public:
 	boost::scoped_ptr <Discovery> pDiscovery;
 	boost::scoped_ptr <Gate> pGate;
 
-	std::time_t since(std::time_t);
-
-	std::time_t now();
-	std::time_t started();
-	GUID guid();
-	Ip::Endpoint selfEndpoint();
-	bool isFirewalled();
+	std::time_t now;
+	std::time_t started;
+	GUID guid;
 
 private:
 	void init();
@@ -94,12 +88,39 @@ private:
 	void stop();
 	//void LoadSettings();
 	void loadHubs();
-
-
-	std::time_t now_;
-	std::time_t started_;
-	GUID guid_;
 };
+
+namespace app
+{
+	ba::io_service& io();
+	const Settings::Storage* GetSettings();
+	Settings::Manager* GetSettingsMgr();
+	G2Net* GetNetwork();
+	DownloadManager* GetDownloadMgr();
+	UploadManager* GetUploadMgr();
+	Search::Manager* GetSearchMgr();
+	Share::Manager* GetShareMgr();
+	HubCache* GetHubCache();
+	async_task::Server* GetTaskServer();
+	TrafManager* GetTraffIn();
+	TrafManager* GetTraffOut();
+	FileManager* GetFileMgr();
+	WebuiServer* GetWebui();
+	TelnetServer* GetTelnet();
+	History::Keeper* GetHistory();
+	UpdatesWatch* GetUpdatesWatch();
+	Security* GetSecurity();
+	Gate* gate();
+
+	void shutdown();
+	void updateSettings();
+	std::time_t now();
+	std::time_t started();
+	std::time_t since(std::time_t);
+	GUID guid();
+	Ip::Endpoint selfEndpoint();
+	bool isFirewalled();
+} //namespace app
 
 #endif //DIRECTOR_HPP
 

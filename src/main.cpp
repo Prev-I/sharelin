@@ -26,7 +26,7 @@
 
 #include "debug.hpp"
 #include "appdefs.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
 #include "logger.hpp"

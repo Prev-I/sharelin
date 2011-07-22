@@ -27,7 +27,7 @@
 #include "appdefs.hpp"
 #include "g2packet.hpp"
 #include "staticname.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "hubcache.hpp"
 #include "sharemanager.hpp"
 #include "queryhashtable.hpp"

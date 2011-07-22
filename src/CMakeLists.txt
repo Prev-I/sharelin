@@ -1,7 +1,7 @@
 link_directories ( ${Boost_LIBRARY_DIRS} )
 
 set (SHARELIN_SRC
-		app
+		director
 		trafmanager
 		appdefs
 		history

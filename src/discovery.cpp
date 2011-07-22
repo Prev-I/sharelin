@@ -29,7 +29,7 @@
 #include "url.hpp"
 #include "ip.hpp"
 #include "settings.hpp"
-#include "app.hpp"
+#include "director.hpp"
 #include "log.hpp"
 
 Discovery::Discovery(ba::io_service& io):
