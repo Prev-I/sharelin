@@ -47,7 +47,8 @@ G2Node::G2Node(G2Connector::Ptr pHandshake):
 	periodQHT_(Time::Minutes(5)),
 	qhtTime_(0),
 	closed_(false),
-	sender_(*pSocket_)
+	sender_(*pSocket_),
+	receiver_(*pSocket_)
 {
 	myInfo_.endpoint = pHandshake->GetEndpoint();
 }
@@ -60,18 +61,30 @@ void G2Node::Send(const G2::Packet& packet)
 		sender_.send(packet, boost::bind(&G2Node::onSent, shared_from_this(), ba::placeholders::error));
 }
 
-/*
-void G2Node::SendPackets()
+void G2Node::onPacket(const G2::Packet& pk, const bs::error_code& err)
 {
-	assert(packetBuf_.empty());
-	G2::Packet& pk = dispatchQueue_.front();
-	//G2::Reader r(pk);
-	//logger::bas << "Node " << myInfo_.endpoint << " is sending " << StaticName::ToString(r.Type()) << std::endl;
-	packetBuf_.resize(pk.Size());
-	std::memcpy(&packetBuf_[0], pk.Bytes(), pk.Size());
-	ba::async_write(*pSocket_, ba::buffer(packetBuf_), boost::bind(&G2Node::OnPacketSent, shared_from_this(), ba::placeholders::error));
+	if(closed_) return;
+
+	if(!err)
+	{
+		try 
+		{ 
+			HandlePacket(pk);
+		}
+		catch(std::exception& e)
+		{
+			logger::adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+			stats_.badPackets++;
+		}
+
+		receiver_.receive(boost::bind(&G2Node::onPacket, shared_from_this(), _1, _2));
+	}
+	else if(err != ba::error::operation_aborted) 
+	{
+		logger::dev << "G2Node::onPacket " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		DetachMe();
+	}
 }
-*/
 
 void G2Node::onSent(const bs::error_code& err)
 {
@@ -91,23 +104,6 @@ void G2Node::onSent(const bs::error_code& err)
 		logger::dev << "G2Node::onSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
 		DetachMe();
 	}
-
-	/*
-	if(closed_) return;
-
-	if(!err)
-	{
-		stats_.sentPackets++;
-		packetBuf_.clear();
-		dispatchQueue_.pop();
-		if(!dispatchQueue_.empty()) SendPackets();
-	}
-	else if(err != ba::error::operation_aborted) 
-	{
-		logger::dev << "G2Node::OnPacketSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
-		DetachMe();
-	}
-	*/
 }
 
 void G2Node::Ping()
@@ -127,124 +123,34 @@ void G2Node::Start()
 	timestamp_ = app::now();
 	stats_.startTime = app::now();
 	UpdateQHT();
-	ReadPacket();
-}
-
-void G2Node::ReadPacket()
-{
-	g2buffer_.resize(1);
-	rawPacket_.clear();
-	ba::async_read(*pSocket_, ba::buffer(g2buffer_), ba::transfer_all(), boost::bind(&G2Node::OnControlByte, shared_from_this(), ba::placeholders::error));
+	receiver_.receive(boost::bind(&G2Node::onPacket, shared_from_this(), _1, _2));
 }
 
 G2Node::~G2Node()
 {
 }
 
-void G2Node::OnControlByte(const bs::error_code& err)
+void G2Node::HandlePacket(const G2::Packet& pk)
 {
-	if(closed_) return;
-
-	assert(g2buffer_.size() == 1);
-	if(!err)
+	G2::Reader r(pk);
+	if(r.Type() == G2::LNI)
 	{
-		rawPacket_.push_back(g2buffer_[0]);
-		G2::ControlByte cb(g2buffer_[0]);
-		g2buffer_.resize(cb.lengthSize + cb.nameSize);
-		ba::async_read(*pSocket_, ba::buffer(g2buffer_), ba::transfer_all(), 
-				boost::bind(&G2Node::OnPacketHeader, shared_from_this(), ba::placeholders::error));
-	}
-	else if(err != ba::error::operation_aborted) 
-	{
-		logger::dev << "G2Node::OnControlByte " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
-		DetachMe();
-	}
-}
-
-void G2Node::OnPacketHeader(const bs::error_code& err)
-{
-	if(closed_) return;
-
-	if(!err)
-	{
-		assert(g2buffer_.size() > 0);
-		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
-		G2::Header hd;
-		try{ hd.Decode(&rawPacket_[0], rawPacket_.size()); }
-		catch( std::exception& e)
+		while(r.Next())
 		{
-			ReadPacket();
-			return;
-		}
-
-		if(hd.dataSize > 0)
-		{
-			g2buffer_.resize(hd.dataSize);
-			ba::async_read(*pSocket_, ba::buffer(g2buffer_), ba::transfer_all(), 
-					boost::bind(&G2Node::OnPayload, shared_from_this(), ba::placeholders::error));
-		}
-		else HandlePacket();
-	}
-	else if(err != ba::error::operation_aborted) 
-	{
-		logger::dev << "G2Node::OnPacketHeader " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
-		DetachMe();
-	}
-}
-
-void G2Node::OnPayload(const bs::error_code& err)
-{
-	if(closed_) return;
-
-	if(!err)
-	{
-		rawPacket_.insert(rawPacket_.end(), g2buffer_.begin(), g2buffer_.end());
-		HandlePacket();
-	}
-	else if(err != ba::error::operation_aborted) 
-	{
-		logger::dev << "G2Node::OnPayload " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
-		DetachMe();
-	}
-}
-
-void G2Node::HandlePacket()
-{
-	try
-	{
-		G2::Packet pk;
-		pk.GetBuffer()->swap(rawPacket_);//assign(&rawPacket_[0], rawPacket_.size());
-		//std::vector<byte> test;
-		//pk.Pack(test);
-
-		G2::Reader r(pk);
-		if(r.Type() == G2::LNI)
-		{
-			while(r.Next())
+			switch(r.Type())
 			{
-				switch(r.Type())
-				{
-					case G2::GU:
-						r.Child().Read(myInfo_.guid.Bytes(), 16);
-						break;
-				}
+				case G2::GU:
+					r.Child().Read(myInfo_.guid.Bytes(), 16);
+					break;
 			}
-
 		}
 
-		app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
-
-		stats_.goodPackets++;
-
-		timestamp_ = app::now();
-	}
-	catch(std::exception& e)
-	{
-		logger::adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
-		stats_.badPackets++;
 	}
 
-	ReadPacket();
+	app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, Ip::Protocol::TCP);
+
+	stats_.goodPackets++;
+	timestamp_ = app::now();
 }
 
 void G2Node::UpdateLNI()

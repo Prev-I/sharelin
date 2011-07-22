@@ -15,6 +15,7 @@ set (SHARELIN_SRC
 		g2misc
 		g2connector_impl
 		g2packetsender
+		g2packetreceiver
 		security
 		hubcache
 		updateswatch

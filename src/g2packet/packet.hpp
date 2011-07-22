@@ -39,7 +39,7 @@ public:
 
 	const char* Bytes() const;
 	unsigned int Size() const;
-	Buffer* GetBuffer() const;
+	Buffer* GetBuffer();
 
 private:
 	Buffer* pBuffer_;

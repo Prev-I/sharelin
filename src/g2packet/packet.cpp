@@ -60,7 +60,7 @@ unsigned int Packet::Size() const
 	return pBuffer_->size(); 
 }
 
-Packet::Buffer* Packet::GetBuffer() const
+Packet::Buffer* Packet::GetBuffer()
 { 
 	return pBuffer_; 
 }

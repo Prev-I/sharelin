@@ -34,6 +34,7 @@
 #include "g2nodeinfo.hpp"
 #include "g2connector.hpp"
 #include "g2packetsender.hpp"
+#include "g2packetreceiver.hpp"
 
 class G2Node: public boost::enable_shared_from_this<G2Node>
 {
@@ -51,35 +52,29 @@ public:
 private:
 	void UpdateLNI();
 	void DetachMe();
-	void OnControlByte(const bs::error_code& err);
-	void OnPacketHeader(const bs::error_code& err);
-	void OnPayload(const bs::error_code& err);
-	void HandlePacket();
-	void ReadPacket();
+	void HandlePacket(const G2::Packet&);
 	void ExtractHubs(const std::string& strHubs);
 	void onSent(const bs::error_code& err);
-	void SendPackets();
 	void UpdateQHT();
 	void ResetQHT();
 	void SendQHT();
 	void OnPacketPO(const G2::Packet&);
 	void Ping();
+	void onPacket(const G2::Packet&, const bs::error_code&);
 
 	TcpSocketPtr pSocket_;
-	std::vector<char> g2buffer_;
-	std::vector<char> rawPacket_;
 	std::time_t timestamp_;
 	std::time_t startTime_;
 	Time::Period periodLNI_;
 	Time::Period periodPing_;
 	G2::NodeInfo myInfo_;
 	std::queue<G2::Packet> dispatchQueue_;
-	std::vector<byte> packetBuf_;
 	Time::Period periodQHT_;
 	std::time_t qhtTime_;
 	bool closed_;
 	G2::NodeStats stats_;
 	G2PacketSender sender_;
+	G2PacketReceiver receiver_;
 };
 
 #endif //G2NODE_HPP
