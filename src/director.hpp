@@ -28,6 +28,7 @@
 #include "io.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
+#include "settings/storage.hpp"
 
 class Gate;
 class G2Net;
@@ -47,7 +48,7 @@ class DownloadManager;
 namespace Share 	{ class Manager; }
 namespace Search 	{ class Manager; }
 namespace History 	{ class Keeper; }
-namespace Settings 	{ class Storage; class Manager; }
+namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
 
 class Director
@@ -66,6 +67,7 @@ public:
 	void onTimer(std::time_t);
 
 	Guid guid() const;
+	const Settings::Storage* getSettings() const;
 
 	void updateSettings();
 

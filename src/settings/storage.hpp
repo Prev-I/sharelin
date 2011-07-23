@@ -20,6 +20,7 @@
 #define SETTINGSSTORAGE_HPP
 
 #include <vector>
+
 #include <ipsegment.hpp>
 #include <types.hpp>
 

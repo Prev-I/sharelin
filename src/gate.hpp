@@ -38,7 +38,7 @@ public:
 	Gate(Director*);
 	~Gate();
 
-	void start(unsigned int);
+	void start();
 	void detach(Gatekeeper::Ptr);
 	void onGiv(Gatekeeper::Ptr);
 	void onGet(Gatekeeper::Ptr);

@@ -44,8 +44,10 @@ Guid Gate::guid() const
 	return pDirector_->guid();
 }
 
-void Gate::start(unsigned int port)
+void Gate::start()
 {
+	const uint port = pDirector_->getSettings()->net.listenPort;
+
 	logger::bas << "Starting connection acceptor on port " << port << std::endl;
 
 	ba::socket_base::reuse_address reuse(true);

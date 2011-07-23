@@ -103,6 +103,11 @@ Guid Director::guid() const
 	return guid_;
 }
 
+const Settings::Storage* Director::getSettings() const
+{ 
+	return pSettingsMgr->GetStorage(); 
+}
+
 void Director::push(Ip::Endpoint endpoint)
 {
 	pGate_->push(endpoint);
@@ -203,7 +208,7 @@ void Director::init()
 
 	if(app::GetSettings()->net.firewalled == Settings::YES)
 		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
-	else pGate_->start(app::GetSettings()->net.listenPort);
+	else pGate_->start();
 
 	pNet->Start();
 	pSearchMgr->Start();
