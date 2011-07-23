@@ -148,7 +148,7 @@ public:
 	BP() {} 
 	BP(const BP& bp)
 	{
-		Assign(bp.begin());
+		assign(bp.begin());
 	}
 
 	BP(const SHA1& sha1, const TTR& ttr)
@@ -159,8 +159,8 @@ public:
 
 	void Split(SHA1& sha1, TTR& ttr) const
 	{
-		sha1.Assign(hash_);
-		ttr.Assign(hash_ + SHA1_SIZE);
+		sha1.assign(hash_);
+		ttr.assign(hash_ + SHA1_SIZE);
 	}
 
 	SHA1 GetSHA1() const 

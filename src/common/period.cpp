@@ -37,7 +37,7 @@ Period::Period(const Duration& duration, InitWait w)
 
 void Period::Set(const Duration& duration, InitWait w)
 {
-	unsigned int ms = duration.Get();
+	unsigned int ms = duration.get();
 	sec_ = ms / 1000;
 	usec_ = (ms % 1000) * 1000;
 	nextSec_ = nextUsec_ = 0;

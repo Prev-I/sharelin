@@ -56,15 +56,15 @@ public:
 
 	bool Add(const Search::Result& r)
 	{
-		if(!sha1_.Empty() && !r.hit.sha1.Empty() && sha1_ != r.hit.sha1) return false;
-		if(!ttr_.Empty() && !r.hit.ttr.Empty() && ttr_ != r.hit.ttr) return false;
-		if(!ed2k_.Empty() && !r.hit.ed2k.Empty() && ed2k_ != r.hit.ed2k) return false;
-		if(!md5_.Empty() && !r.hit.md5.Empty() && md5_ != r.hit.md5) return false;
+		if(!sha1_.empty() && !r.hit.sha1.empty() && sha1_ != r.hit.sha1) return false;
+		if(!ttr_.empty() && !r.hit.ttr.empty() && ttr_ != r.hit.ttr) return false;
+		if(!ed2k_.empty() && !r.hit.ed2k.empty() && ed2k_ != r.hit.ed2k) return false;
+		if(!md5_.empty() && !r.hit.md5.empty() && md5_ != r.hit.md5) return false;
 
-		if(sha1_.Empty()) sha1_ = r.hit.sha1;
-		if(ttr_.Empty()) ttr_ = r.hit.ttr;
-		if(ed2k_.Empty()) ed2k_ = r.hit.ed2k;
-		if(md5_.Empty()) md5_ = r.hit.md5;
+		if(sha1_.empty()) sha1_ = r.hit.sha1;
+		if(ttr_.empty()) ttr_ = r.hit.ttr;
+		if(ed2k_.empty()) ed2k_ = r.hit.ed2k;
+		if(md5_.empty()) md5_ = r.hit.md5;
 
 		if(fileSize_ == 0) fileSize_ = r.hit.size;
 		rate_ += (1024 / 8) * r.host.rate;

@@ -25,7 +25,7 @@ class Duration
 {
 public:
 	Duration(unsigned int ms): milliseconds(ms) {}
-	unsigned int Get() const { return milliseconds; }
+	unsigned int get() const { return milliseconds; }
 protected:
 	unsigned int milliseconds;
 };

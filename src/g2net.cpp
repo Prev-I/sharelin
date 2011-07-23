@@ -333,20 +333,20 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 			const Share::ManagedInfo& inf = results[i];
 
 			w.Begin( G2::H );
-			if( !inf.Sha1().Empty() && !inf.Ttr().Empty() )
+			if( !inf.Sha1().empty() && !inf.Ttr().empty() )
 			{
 				Hashes::BP bp( inf.Sha1(), inf.Ttr() );
-				AddUrn( w, "bp", bp.Bytes(), Hashes::BP::Size() );
+				AddUrn( w, "bp", bp.bytes(), Hashes::BP::size() );
 			}
-			else if( !inf.Sha1().Empty() )
-				AddUrn( w, "sha1", inf.Sha1().Bytes(), Hashes::SHA1::Size() );
-			else if( !inf.Ttr().Empty() )
-				AddUrn( w, "ttr", inf.Ttr().Bytes(), Hashes::TTR::Size() );
+			else if( !inf.Sha1().empty() )
+				AddUrn( w, "sha1", inf.Sha1().bytes(), Hashes::SHA1::size() );
+			else if( !inf.Ttr().empty() )
+				AddUrn( w, "ttr", inf.Ttr().bytes(), Hashes::TTR::size() );
 
-			if( !inf.Ed2k().Empty() )
-				AddUrn( w, "ed2k", inf.Ed2k().Bytes(), Hashes::ED2K::Size() );
-			if( !inf.Md5().Empty() )
-				AddUrn( w, "md5", inf.Md5().Bytes(), Hashes::MD5::Size() );
+			if( !inf.Ed2k().empty() )
+				AddUrn( w, "ed2k", inf.Ed2k().bytes(), Hashes::ED2K::size() );
+			if( !inf.Md5().empty() )
+				AddUrn( w, "md5", inf.Md5().bytes(), Hashes::MD5::size() );
 
 			w.Begin( G2::URL );
 			w.Close( G2::URL );

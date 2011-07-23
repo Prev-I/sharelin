@@ -204,7 +204,7 @@ void Manager::SetOptionComplete(const std::string& value)
 	pStorage_->general.complete = value;
 	if(pStorage_->general.complete.empty()) pStorage_->general.complete = app::home() + "/complete";
 	if(pStorage_->general.complete[0] == '~')
-		pStorage_->general.complete.replace(0, 1, Env::Home());
+		pStorage_->general.complete.replace(0, 1, env::home());
 }
 
 void Manager::SetOptionIncomplete(const std::string& value)
@@ -212,7 +212,7 @@ void Manager::SetOptionIncomplete(const std::string& value)
 	pStorage_->general.incomplete = value;
 	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = app::home() + "/incomplete";
 	if(pStorage_->general.incomplete[0] == '~')
-		pStorage_->general.incomplete.replace(0, 1, Env::Home());
+		pStorage_->general.incomplete.replace(0, 1, env::home());
 }
 
 void Manager::SetOptionShare(const std::string& value)
@@ -224,7 +224,7 @@ void Manager::SetOptionShare(const std::string& value)
 	{
 		trim(f);
 		if(f.empty()) continue;
-		if(f[0] == '~') f.replace(0, 1, Env::Home());
+		if(f[0] == '~') f.replace(0, 1, env::home());
 		trim_right_if(f, is_any_of("/"));
 		if(!f.empty()) pStorage_->share.folders.push_back(f);
 	}

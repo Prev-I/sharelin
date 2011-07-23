@@ -16,10 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "env.hpp"
 #include <cstdlib>
 
-std::string Env::Get(const std::string& var)
+#include "env.hpp"
+
+namespace env {
+
+std::string get(const std::string& var)
 {
 	std::string value;
 	const char* s = std::getenv(var.c_str());
@@ -28,7 +31,9 @@ std::string Env::Get(const std::string& var)
 	return value;
 }
 
-std::string Env::Home()
+std::string home()
 {
-	return Env::Get("HOME");
+	return get("HOME");
 }
+
+} //namespace env

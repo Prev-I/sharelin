@@ -146,24 +146,24 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	{
 		Share::ManagedInfo inf = (*i)->GetFileInfo();
 		if(
-			(!req.sha1.Empty() && req.sha1 == inf.Sha1()) ||
-			(!req.ttr.Empty() && req.ttr == inf.Ttr()) ||
-			(!req.md5.Empty() && req.md5 == inf.Md5()) ||
-			(!req.ed2k.Empty() && req.ed2k == inf.Ed2k()) 
+			(!req.sha1.empty() && req.sha1 == inf.Sha1()) ||
+			(!req.ttr.empty() && req.ttr == inf.Ttr()) ||
+			(!req.md5.empty() && req.md5 == inf.Md5()) ||
+			(!req.ed2k.empty() && req.ed2k == inf.Ed2k()) 
 		  )
 		{
 			throw std::runtime_error("Alredy downloaded");
 		}
 	}
 
-	if(req.sha1.Empty() && req.ttr.Empty() && req.md5.Empty() && req.ed2k.Empty())
+	if(req.sha1.empty() && req.ttr.empty() && req.md5.empty() && req.ed2k.empty())
 		assert(!"Can't be so");
 
 	std::string name;
-	if(!req.sha1.Empty()) name = "sha1_" + req.sha1.ToString();
-	else if(!req.ttr.Empty()) name = "ttr_" + req.ttr.ToString();
-	else if(!req.md5.Empty()) name = "md5_" + req.md5.ToString();
-	else if(!req.ed2k.Empty()) name = "ed2k_" + req.ed2k.ToString();
+	if(!req.sha1.empty()) name = "sha1_" + req.sha1.ToString();
+	else if(!req.ttr.empty()) name = "ttr_" + req.ttr.ToString();
+	else if(!req.md5.empty()) name = "md5_" + req.md5.ToString();
+	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.ToString();
 	else throw std::runtime_error("No hash");
 
 	Share::FileInfo info;

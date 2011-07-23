@@ -98,21 +98,19 @@ bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
 			return false;
 	}
 
-	if(hit.sha1.Empty() && hit.ttr.Empty() && 
-		hit.md5.Empty() && hit.ed2k.Empty()) 
+	if(hit.sha1.empty() && hit.ttr.empty() && hit.md5.empty() && hit.ed2k.empty()) 
 		return false;
 				
 	if(min && hit.size < min) return false;
 	if(max && hit.size > max) return false;
 				
-	if( !(criteria.sha1.Empty() && criteria.ttr.Empty() && 
-		criteria.md5.Empty() && criteria.ed2k.Empty()) )
+	if( !(criteria.sha1.empty() && criteria.ttr.empty() && criteria.md5.empty() && criteria.ed2k.empty()) )
 	{
 		const bool match = 
-		(!criteria.sha1.Empty() && criteria.sha1 == hit.sha1) ||
-		(!criteria.ttr.Empty() && criteria.ttr == hit.ttr) ||
-		(!criteria.md5.Empty() && criteria.md5 == hit.md5) ||
-		(!criteria.ed2k.Empty() && criteria.ed2k == hit.ed2k);
+		(!criteria.sha1.empty() && criteria.sha1 == hit.sha1) ||
+		(!criteria.ttr.empty() && criteria.ttr == hit.ttr) ||
+		(!criteria.md5.empty() && criteria.md5 == hit.md5) ||
+		(!criteria.ed2k.empty() && criteria.ed2k == hit.ed2k);
 
 		if(!match) return false;;
 	}
@@ -133,7 +131,7 @@ void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 	w.Begin(G2::URN);
 	w.Write(prefix.c_str(), prefix.size());
 	w.Pod(char(0));
-	w.Write(hash.Bytes(), hash.Size());
+	w.Write(hash.bytes(), hash.size());
 	w.Close(G2::URN);
 }
 
@@ -314,20 +312,20 @@ void Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 		w.Close(G2::DN);
 	}
 
-	if(!criteria_.sha1.Empty() && !criteria_.ttr.Empty())
+	if(!criteria_.sha1.empty() && !criteria_.ttr.empty())
 		InsertHash(w, Hashes::BP(criteria_.sha1, criteria_.ttr), "bp");
 	else
 	{
-		if(!criteria_.sha1.Empty())
+		if(!criteria_.sha1.empty())
    			InsertHash(w, criteria_.sha1, "sha1");
-		if(!criteria_.ttr.Empty())
+		if(!criteria_.ttr.empty())
    			InsertHash(w, criteria_.ttr, "ttr");
 	}
 
-	if(!criteria_.md5.Empty())
+	if(!criteria_.md5.empty())
 		InsertHash(w, criteria_.md5, "md5");
 
-	if(!criteria_.ed2k.Empty())
+	if(!criteria_.ed2k.empty())
 		InsertHash(w, criteria_.ed2k, "ed2k");
 
 	w.Write(guid_.get(), Guid::size());

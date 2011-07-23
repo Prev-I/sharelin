@@ -96,22 +96,22 @@ void Task::Run()
 
 	f.Close();
 
-	assert(Hashes::SHA1::Size() <= BUF_SIZE);
-	assert(Hashes::TTR::Size() <= BUF_SIZE);
-	assert(Hashes::MD5::Size() <= BUF_SIZE);
-	assert(Hashes::ED2K::Size() <= BUF_SIZE);
+	assert(Hashes::SHA1::size() <= BUF_SIZE);
+	assert(Hashes::TTR::size() <= BUF_SIZE);
+	assert(Hashes::MD5::size() <= BUF_SIZE);
+	assert(Hashes::ED2K::size() <= BUF_SIZE);
 
 	SHA1Result(&ctx_sha1, (uint8_t*)buf);
-	if(doSHA1) result_.sha1.Assign(buf);
+	if(doSHA1) result_.sha1.assign(buf);
  
 	md5_finish(&ctx_md5, (md5_byte_t*)buf);
- 	if(doMD5) result_.md5.Assign(buf);
+ 	if(doMD5) result_.md5.assign(buf);
  
 	tt_digest(&ctx_ttr, (byte*)buf);
-	if(doTTR) result_.ttr.Assign(buf);
+	if(doTTR) result_.ttr.assign(buf);
  
  	ed2k_finish(&ctx_ed2k, (byte*)buf);
-	if(doED2K) result_.ed2k.Assign(buf);
+	if(doED2K) result_.ed2k.assign(buf);
 
 	result_.status = GOOD;
 }

@@ -67,25 +67,25 @@ void Manager::Start()
 
 ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
 {
-	if( !sha1.Empty() )
+	if( !sha1.empty() )
 	{
 		try { return Get<tags::sha1>(sha1); } 
 		catch(NotFound&) {}
 	}
 
-	if( !ttr.Empty() )
+	if( !ttr.empty() )
 	{
 		try { return Get<tags::ttr>(ttr); } 
 		catch(NotFound&) {}
 	}
 	
-	if( !ed2k.Empty() )
+	if( !ed2k.empty() )
 	{
 		try { return Get<tags::ed2k>(ed2k); } 
 		catch(NotFound&) {}
 	}
 
-	if( !md5.Empty() )
+	if( !md5.empty() )
 	{
 		try { return Get<tags::md5>(md5); } 
 		catch(NotFound&) {}

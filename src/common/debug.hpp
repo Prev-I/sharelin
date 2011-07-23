@@ -11,7 +11,7 @@
 #define PRINT3(s1, s2, s3) std::cout << s1 << " " << s2 << " " << s3 << std::endl;
 
 template <typename T> 
-void PrintHex(T begin, T end)
+void printHex(T begin, T end)
 {
 	for(T i = begin; i != end; ++i)
 	{
@@ -23,7 +23,7 @@ void PrintHex(T begin, T end)
 }
 
 template <typename T>
-void PrintStream(T& s)
+void printStream(T& s)
 {
 	std::istream is(&s);
 	std::streampos pos = is.tellg();

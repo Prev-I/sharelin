@@ -312,7 +312,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		}
 	}
 
-	if(req.sha1.Empty() && req.ed2k.Empty() && req.ttr.Empty() && req.md5.Empty()) 
+	if(req.sha1.empty() && req.ed2k.empty() && req.ttr.empty() && req.md5.empty()) 
 		throw std::runtime_error("Link has no hash");
 
 	DownloadPtr pDownload;
@@ -410,10 +410,10 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	{
 		const Search::Hit& tmp = results[i].hit;
 		if(
-			(!tmp.sha1.Empty() && tmp.sha1 == req.sha1) || 
-			(!tmp.ttr.Empty() && tmp.ttr == req.ttr) || 
-			(!tmp.md5.Empty() && tmp.md5 == req.md5) || 
-			(!tmp.ed2k.Empty() && tmp.ed2k == req.ed2k)
+			(!tmp.sha1.empty() && tmp.sha1 == req.sha1) || 
+			(!tmp.ttr.empty() && tmp.ttr == req.ttr) || 
+			(!tmp.md5.empty() && tmp.md5 == req.md5) || 
+			(!tmp.ed2k.empty() && tmp.ed2k == req.ed2k)
 		  )
 		{
 			pDownload->AddSource(results[i].host);
@@ -464,11 +464,11 @@ void DefaultReactor::QDownloadInfo()
 	Put("progress", Ui::Progress(pdl->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), pdl->GetFileMap()->CountBytes()));
 	Put("downloaders", pdl->CountSources());
 	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
-	Put("sha1", inf.sha1.Empty() ? "n/a" : inf.sha1.ToString());
-	Put("ttr", inf.ttr.Empty() ? "n/a" : inf.ttr.ToString());
-	Put("md5", inf.md5.Empty() ? "n/a" : inf.md5.ToString());
-	Put("ed2k", inf.ed2k.Empty() ? "n/a" : inf.ed2k.ToString());
-	Put("bp", (inf.sha1.Empty() || inf.ttr.Empty()) ? "n/a" : inf.sha1.ToString() + "." + inf.ttr.ToString());
+	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.ToString());
+	Put("ttr", inf.ttr.empty() ? "n/a" : inf.ttr.ToString());
+	Put("md5", inf.md5.empty() ? "n/a" : inf.md5.ToString());
+	Put("ed2k", inf.ed2k.empty() ? "n/a" : inf.ed2k.ToString());
+	Put("bp", (inf.sha1.empty() || inf.ttr.empty()) ? "n/a" : inf.sha1.ToString() + "." + inf.ttr.ToString());
 	Put("tiger_min", inf.tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.MinimalRange()));
 	
 

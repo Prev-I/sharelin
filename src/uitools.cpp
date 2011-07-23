@@ -218,13 +218,13 @@ uint CountPages(uint elements, uint perPage)
 std::string NameFromCriteria(const Search::Criteria& criteria)
 {
 	std::string dn = criteria.dn;
-	if(!criteria.sha1.Empty())
+	if(!criteria.sha1.empty())
 		dn = "SHA1 hash: " + criteria.sha1.ToString();
-	else if(!criteria.ttr.Empty())
+	else if(!criteria.ttr.empty())
 		dn = "TTR hash: " + criteria.ttr.ToString();
-	else if(!criteria.ed2k.Empty())
+	else if(!criteria.ed2k.empty())
 		dn = "ED2K hash: " + criteria.ed2k.ToString();
-	else if(!criteria.md5.Empty())
+	else if(!criteria.md5.empty())
 		dn = "MD5 hash: " + criteria.md5.ToString();
 	return dn;
 }

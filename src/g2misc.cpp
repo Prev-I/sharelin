@@ -29,27 +29,27 @@ void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
 	const char* p = r.Data();
 	const uint sz = r.BytesLeft();
 
-	if(std::memcmp(p, "sha1\0", 5) == 0 && sz == 5 + Hashes::SHA1::Size())
- 		sha1.Assign(p + 5);
+	if(std::memcmp(p, "sha1\0", 5) == 0 && sz == 5 + Hashes::SHA1::size())
+ 		sha1.assign(p + 5);
 
-	else if(std::memcmp(p, "ttr\0", 4) == 0 && sz == 4 + Hashes::TTR::Size())
- 		ttr.Assign(p + 4);
+	else if(std::memcmp(p, "ttr\0", 4) == 0 && sz == 4 + Hashes::TTR::size())
+ 		ttr.assign(p + 4);
 
-	else if(std::memcmp(p, "tree:tiger/\0", 12) == 0 && sz == 12 + Hashes::TTR::Size())
- 		ttr.Assign(p + 12);
+	else if(std::memcmp(p, "tree:tiger/\0", 12) == 0 && sz == 12 + Hashes::TTR::size())
+ 		ttr.assign(p + 12);
 
-	else if(std::memcmp(p, "bp\0", 3) == 0 && sz == 3 + Hashes::BP::Size())
+	else if(std::memcmp(p, "bp\0", 3) == 0 && sz == 3 + Hashes::BP::size())
 	{
 		Hashes::BP bp;
-		bp.Assign(p + 3);
+		bp.assign(p + 3);
 		bp.Split(sha1, ttr);
 	}
 
-	else if(std::memcmp(p, "md5\0", 4) == 0 && sz == 4 + Hashes::MD5::Size())
- 		md5.Assign(p + 4);
+	else if(std::memcmp(p, "md5\0", 4) == 0 && sz == 4 + Hashes::MD5::size())
+ 		md5.assign(p + 4);
 
-	else if(std::memcmp(p, "ed2k\0", 5) == 0 && sz == 5 + Hashes::ED2K::Size())
- 		ed2k.Assign(p + 5);
+	else if(std::memcmp(p, "ed2k\0", 5) == 0 && sz == 5 + Hashes::ED2K::size())
+ 		ed2k.assign(p + 5);
 }
 
 

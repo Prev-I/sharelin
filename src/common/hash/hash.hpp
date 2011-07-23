@@ -1,3 +1,21 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
 #ifndef HASH_HPP
 #define HASH_HPP
 
@@ -7,9 +25,8 @@
 #include <vector>
 
 
-class HashConversionError: public std::runtime_error
+struct HashConversionError: public std::runtime_error
 {
-public:
 	HashConversionError(): std::runtime_error("Hash conversion error") {}
 };
 
@@ -35,11 +52,11 @@ public:
 	typedef char* iterator;
 	typedef const char* const_iterator;
 
-	Hash() { Clear(); }
+	Hash() { clear(); }
 
 	template <typename InputIterator>
-	Hash(InputIterator iBegin) { Assign(iBegin); }
-	Hash(const Hash<HashType, hash_size, Converter>& h) { Assign(h.begin()); }
+	Hash(InputIterator iBegin) { assign(iBegin); }
+	Hash(const Hash<HashType, hash_size, Converter>& h) { assign(h.begin()); }
 	Hash( const std::string& s ) { FromString( s ); }
 
 	iterator begin() { return hash_; }
@@ -47,7 +64,7 @@ public:
 	iterator end() { return hash_ + hash_size; }
 	const_iterator end() const { return hash_ + hash_size; }
 
-	bool Empty() const 
+	bool empty() const 
 	{ 
 		for(std::size_t i = 0; i < hash_size; ++i)
 			if(hash_[i])
@@ -55,16 +72,16 @@ public:
 		return true;
 	}
 
-	void Clear() 
+	void clear() 
 	{ 
 		std::fill(hash_, hash_ + hash_size, 0);
 	}
 
-	static std::size_t Size() { return hash_size; }
-	const char* Bytes() const { return hash_; }
+	static std::size_t size() { return hash_size; }
+	const char* bytes() const { return hash_; }
 	
 	template <typename T>
-	void Assign(T iBegin)
+	void assign(T iBegin)
 	{
 		for(int i = 0; i < hash_size; ++i, ++iBegin)
 			hash_[i] = *iBegin;
@@ -73,7 +90,7 @@ public:
 	Hash<HashType, hash_size, Converter>& operator= (const Hash<HashType, hash_size, Converter>& h) 
 	{
 		if(this != &h) 
-			Assign(h.begin());
+			assign(h.begin());
 		
 		return *this;	
 	}
@@ -106,7 +123,7 @@ public:
 		
 		if(v.size() != hash_size) throw HashConversionError();
 
-		Assign(v.begin());
+		assign(v.begin());
 	}
 	
 	

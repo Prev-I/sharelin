@@ -20,7 +20,9 @@
 #define FILEMAPPTR_HPP
 
 #include <boost/shared_ptr.hpp>
+
 class FileMap;
+
 typedef boost::shared_ptr<FileMap> FileMapPtr;
 
 #endif //FILEMAPPTR_HPP

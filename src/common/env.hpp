@@ -21,10 +21,10 @@
 
 #include <string>
 
-namespace Env
+namespace env
 {
-	std::string Get(const std::string& var);
-	std::string Home();
+	std::string get(const std::string& var);
+	std::string home();
 }
 
 

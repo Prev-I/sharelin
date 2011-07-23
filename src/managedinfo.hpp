@@ -65,28 +65,28 @@ public:
 
 	void Sha1(const Hashes::SHA1& hash) 
 	{ 
-		if( !Ptr()->sha1.Empty() ) throw NotPermited("Sha1 is already set");
+		if( !Ptr()->sha1.empty() ) throw NotPermited("Sha1 is already set");
 		Ptr()->sha1 = hash; 
 		Recache(); 
 	}
 
 	void Ttr(const Hashes::TTR& hash) 
 	{ 
-		if( !Ptr()->ttr.Empty() ) throw NotPermited("Ttr is already set");
+		if( !Ptr()->ttr.empty() ) throw NotPermited("Ttr is already set");
 		Ptr()->ttr = hash; 
 		Recache(); 
 	}
 
 	void Ed2k(const Hashes::ED2K& hash) 
 	{ 
-		if( !Ptr()->ed2k.Empty() ) throw NotPermited("Ed2k is already set");
+		if( !Ptr()->ed2k.empty() ) throw NotPermited("Ed2k is already set");
 		Ptr()->ed2k = hash; 
 		Recache(); 
 	}
 
 	void Md5(const Hashes::MD5& hash) 
 	{ 
-		if( !Ptr()->md5.Empty() ) throw NotPermited("Md5 is already set");
+		if( !Ptr()->md5.empty() ) throw NotPermited("Md5 is already set");
 		Ptr()->md5 = hash; 
 		Recache(); 
 	}
@@ -114,7 +114,7 @@ public:
 	{ 
 		if( !Ptr()->tigerTree.Empty() ) throw NotPermited("Tiger tree is already set");
 
-		if( Ptr()->ttr.Empty() ) Ptr()->ttr = tt.Root();
+		if( Ptr()->ttr.empty() ) Ptr()->ttr = tt.Root();
 		else if ( Ptr()->ttr != Hashes::TTR(tt.Root()) ) throw NotPermited("Tiger tree root mismatch");
 
 		Ptr()->tigerTree = tt; 

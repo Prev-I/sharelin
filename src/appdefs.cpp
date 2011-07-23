@@ -23,7 +23,7 @@ namespace app {
 
 std::string home()
 {
-	return Env::Home() + "/.sharelin";
+	return env::home() + "/.sharelin";
 }
 
 std::string logFile()

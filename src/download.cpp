@@ -100,7 +100,7 @@ void Download::Open(const std::string& path)
 		throw std::runtime_error("temp file name conversion");
 	}
 
-	assert( !(sha1.Empty() && ttr.Empty() && md5.Empty() && ed2k.Empty()) );
+	assert( !(sha1.empty() && ttr.empty() && md5.empty() && ed2k.empty()) );
 
 	const file_offset_t fileSize = FileSize(path);
 
@@ -396,15 +396,15 @@ void Download::Hashed(const async_hash::Result& result)
 	{
 		assert(r.Offset() == 0);
 
-		match |= !result.sha1.Empty() && result.sha1 == fileInfo_.Sha1(); 
-		match |= !result.ttr.Empty() && result.ttr == fileInfo_.Ttr(); 
-		match |= !result.md5.Empty() && result.md5 == fileInfo_.Md5(); 
-		match |= !result.ed2k.Empty() && result.ed2k == fileInfo_.Ed2k(); 
+		match |= !result.sha1.empty() && result.sha1 == fileInfo_.Sha1(); 
+		match |= !result.ttr.empty() && result.ttr == fileInfo_.Ttr(); 
+		match |= !result.md5.empty() && result.md5 == fileInfo_.Md5(); 
+		match |= !result.ed2k.empty() && result.ed2k == fileInfo_.Ed2k(); 
 
 	}
 	else
 	{
-		assert(!result.ttr.Empty());
+		assert(!result.ttr.empty());
 		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().Get(r.Offset(), r.Length()));
 	}
 
@@ -507,13 +507,13 @@ void Download::OnIdle(DownloaderPtr p)
 
 std::string Download::DefaultURN() const
 {
-	if( !fileInfo_.Sha1().Empty() )
+	if( !fileInfo_.Sha1().empty() )
 		return "sha1:" + fileInfo_.Sha1().ToString();
-	if( !fileInfo_.Ed2k().Empty())
+	if( !fileInfo_.Ed2k().empty())
 		return "ed2k:" + fileInfo_.Ed2k().ToString();
-	if(!fileInfo_.Ttr().Empty())
+	if(!fileInfo_.Ttr().empty())
 		return "ttr:" + fileInfo_.Ttr().ToString();
-	if(!fileInfo_.Md5().Empty())
+	if(!fileInfo_.Md5().empty())
 		return "md5:" + fileInfo_.Md5().ToString();
 	return std::string();
 }
