@@ -29,25 +29,26 @@
 #include "ip.hpp"
 #include "guid.hpp"
 
-class G2Net;
-class DownloadManager;
-namespace Search {class Manager;}
-class FileManager;
-class HubCache;
-class UploadManager;
-namespace async_task { class Server; }
-namespace Share { class Manager; }
-namespace History { class Keeper; }
-namespace Settings { class Storage; class Manager; }
-class TrafLimit;
-class TrafManager;
-class Discovery;
-class UpdatesWatch;
-class Security;
-class WebuiServer;
-class TelnetServer;
 class Gate;
+class G2Net;
+class HubCache;
+class Security;
+class TrafLimit;
+class Discovery;
 class Heartbeat;
+class WebuiServer;
+class FileManager;
+class TrafManager;
+class UpdatesWatch;
+class TelnetServer;
+class UploadManager;
+class DownloadManager;
+
+namespace Share 	{ class Manager; }
+namespace Search 	{ class Manager; }
+namespace History 	{ class Keeper; }
+namespace Settings 	{ class Storage; class Manager; }
+namespace async_task 	{ class Server; }
 
 class Director
 {
