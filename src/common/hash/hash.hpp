@@ -57,7 +57,7 @@ public:
 	template <typename InputIterator>
 	Hash(InputIterator iBegin) { assign(iBegin); }
 	Hash(const Hash<HashType, hash_size, Converter>& h) { assign(h.begin()); }
-	Hash( const std::string& s ) { FromString( s ); }
+	Hash( const std::string& s ) { fromString( s ); }
 
 	iterator begin() { return hash_; }
 	const_iterator begin() const { return hash_; }
@@ -95,7 +95,7 @@ public:
 		return *this;	
 	}
 	
-	std::string ToString() const
+	std::string toString() const
 	{
 		std::string result;
 		try
@@ -109,7 +109,7 @@ public:
 		return result;
 	}
 
-	void FromString(const std::string& str)
+	void fromString(const std::string& str)
 	{
 		std::vector <char> v;
 		try

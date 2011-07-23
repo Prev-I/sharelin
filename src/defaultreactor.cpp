@@ -274,19 +274,19 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		line = Url::Decode(line);
 		//std::cout << line << std::endl;
 		if(istarts_with(line, "xt=urn:ed2k:")) 
-			req.ed2k.FromString(line.substr(12));
+			req.ed2k.fromString(line.substr(12));
 		else if(istarts_with(line, "xt=urn:ed2khash:")) 
-			req.ed2k.FromString(line.substr(16));
+			req.ed2k.fromString(line.substr(16));
 		else if(istarts_with(line, "xt=urn:bitprint:"))
 		{
 			Hashes::BP bp;
-			bp.FromString(line.substr(16)); 
+			bp.fromString(line.substr(16)); 
 			bp.Split(req.sha1, req.ttr);
 		}
 		else if(istarts_with(line, "xt=urn:sha1:")) 
-			req.sha1.FromString(line.substr(12));
+			req.sha1.fromString(line.substr(12));
 		else if(istarts_with(line, "xt=urn:md5:")) 
-			req.md5.FromString(line.substr(11));
+			req.md5.fromString(line.substr(11));
 		else if(istarts_with(line, "xl=")) 
 			req.size = lexical_cast<file_offset_t>(line.substr(3));
 		else if(istarts_with(line, "dn=")) req.name = line.substr(3);
@@ -351,7 +351,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	req.size = lexical_cast<file_offset_t>(part);
 
 	std::getline(s, part, '|');
-	req.ed2k.FromString(part);
+	req.ed2k.fromString(part);
 
 	DownloadPtr pDownload;
 	try { pDownload = app::GetDownloadMgr()->Create(req); }
@@ -464,11 +464,11 @@ void DefaultReactor::QDownloadInfo()
 	Put("progress", Ui::Progress(pdl->GetFileMap()->CountBytes(Integrity::FULL | Integrity::VALID), pdl->GetFileMap()->CountBytes()));
 	Put("downloaders", pdl->CountSources());
 	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
-	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.ToString());
-	Put("ttr", inf.ttr.empty() ? "n/a" : inf.ttr.ToString());
-	Put("md5", inf.md5.empty() ? "n/a" : inf.md5.ToString());
-	Put("ed2k", inf.ed2k.empty() ? "n/a" : inf.ed2k.ToString());
-	Put("bp", (inf.sha1.empty() || inf.ttr.empty()) ? "n/a" : inf.sha1.ToString() + "." + inf.ttr.ToString());
+	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.toString());
+	Put("ttr", inf.ttr.empty() ? "n/a" : inf.ttr.toString());
+	Put("md5", inf.md5.empty() ? "n/a" : inf.md5.toString());
+	Put("ed2k", inf.ed2k.empty() ? "n/a" : inf.ed2k.toString());
+	Put("bp", (inf.sha1.empty() || inf.ttr.empty()) ? "n/a" : inf.sha1.toString() + "." + inf.ttr.toString());
 	Put("tiger_min", inf.tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.MinimalRange()));
 	
 
@@ -603,10 +603,10 @@ void DefaultReactor::QNewSearch()
 	const Ui::Query& q = CurrentQuery();
 
 	const std::string dn = q.Get<std::string>(Ui::Tags::dn);
-	if(istarts_with(dn, "urn:sha1:")) criteria.sha1.FromString(dn.substr(9));
-	else if(istarts_with(dn, "urn:ttr:")) criteria.ttr.FromString(dn.substr(8));
-	else if(istarts_with(dn, "urn:ed2k:")) criteria.ed2k.FromString(dn.substr(9));
-	else if(istarts_with(dn, "urn:md5:")) criteria.md5.FromString(dn.substr(8));
+	if(istarts_with(dn, "urn:sha1:")) criteria.sha1.fromString(dn.substr(9));
+	else if(istarts_with(dn, "urn:ttr:")) criteria.ttr.fromString(dn.substr(8));
+	else if(istarts_with(dn, "urn:ed2k:")) criteria.ed2k.fromString(dn.substr(9));
+	else if(istarts_with(dn, "urn:md5:")) criteria.md5.fromString(dn.substr(8));
 	else criteria.dn = dn;
 
 	if(q.Has(Ui::Tags::min))

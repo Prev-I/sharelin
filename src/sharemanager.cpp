@@ -276,11 +276,11 @@ void Manager::UpdateQHT(FileInfoPtr p)
 {
 	qhtTime_ = app::now();
 
-	qht_.Add("urn:sha1:" + p->sha1.ToString()); 
-	qht_.Add("urn:ttr:" + p->ttr.ToString()); 
-	qht_.Add("urn:tree:tiger/:" + p->ttr.ToString()); 
-	qht_.Add("urn:ed2k:" + p->ed2k.ToString()); 
-	qht_.Add("urn:md5:" + p->md5.ToString()); 
+	qht_.Add("urn:sha1:" + p->sha1.toString()); 
+	qht_.Add("urn:ttr:" + p->ttr.toString()); 
+	qht_.Add("urn:tree:tiger/:" + p->ttr.toString()); 
+	qht_.Add("urn:ed2k:" + p->ed2k.toString()); 
+	qht_.Add("urn:md5:" + p->md5.toString()); 
 
 	std::set<std::string> kws;
 	G2::ExtractKeywords(p->name, std::inserter(kws, kws.begin()));
@@ -457,13 +457,13 @@ bool Manager::Load()
 				else if(iequals(first, "name"))
 					p->name = second;
 				else if(iequals(first, "sha1"))
-					p->sha1.FromString(second);
+					p->sha1.fromString(second);
 				else if(iequals(first, "ttr"))
-					p->ttr.FromString(second);
+					p->ttr.fromString(second);
 				else if(iequals(first, "md5"))
-					p->md5.FromString(second);
+					p->md5.fromString(second);
 				else if(iequals(first, "ed2k"))
-					p->ed2k.FromString(second);
+					p->ed2k.fromString(second);
 				else if(iequals(first, "hits"))
 					p->hits = lexical_cast<uint>(second);
 				else if(iequals(first, "size"))
@@ -524,10 +524,10 @@ bool Manager::Save()
 		f << "[file]" << std::endl;
 		f << "path: " << p->path << std::endl;
 		f << "name: " << p->name << std::endl;
-		f << "sha1: " << p->sha1.ToString() << std::endl;
-		f << "ttr: " << p->ttr.ToString() << std::endl;
-		f << "md5: " << p->md5.ToString() << std::endl;
-		f << "ed2k: " << p->ed2k.ToString() << std::endl;
+		f << "sha1: " << p->sha1.toString() << std::endl;
+		f << "ttr: " << p->ttr.toString() << std::endl;
+		f << "md5: " << p->md5.toString() << std::endl;
+		f << "ed2k: " << p->ed2k.toString() << std::endl;
 		f << "size: " << p->size << std::endl;
 		f << "hashed: " << p->hashed << std::endl;
 		f << "hits: " << p->hits << std::endl;

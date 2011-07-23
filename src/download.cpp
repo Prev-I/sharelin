@@ -86,13 +86,13 @@ void Download::Open(const std::string& path)
 	try
 	{
 		if(starts_with(fileName, "sha1_"))
-			sha1.FromString(fileName.substr(5));
+			sha1.fromString(fileName.substr(5));
 		else if(starts_with(fileName, "ttr_"))
-			ttr.FromString(fileName.substr(4));
+			ttr.fromString(fileName.substr(4));
 		else if(starts_with(fileName, "md5_"))
-			md5.FromString(fileName.substr(4));
+			md5.fromString(fileName.substr(4));
 		else if(starts_with(fileName, "ed2k_"))
-			ed2k.FromString(fileName.substr(5));
+			ed2k.fromString(fileName.substr(5));
 		else throw std::runtime_error("temp file name");
 	}
 	catch (HashConversionError&)
@@ -508,13 +508,13 @@ void Download::OnIdle(DownloaderPtr p)
 std::string Download::DefaultURN() const
 {
 	if( !fileInfo_.Sha1().empty() )
-		return "sha1:" + fileInfo_.Sha1().ToString();
+		return "sha1:" + fileInfo_.Sha1().toString();
 	if( !fileInfo_.Ed2k().empty())
-		return "ed2k:" + fileInfo_.Ed2k().ToString();
+		return "ed2k:" + fileInfo_.Ed2k().toString();
 	if(!fileInfo_.Ttr().empty())
-		return "ttr:" + fileInfo_.Ttr().ToString();
+		return "ttr:" + fileInfo_.Ttr().toString();
 	if(!fileInfo_.Md5().empty())
-		return "md5:" + fileInfo_.Md5().ToString();
+		return "md5:" + fileInfo_.Md5().toString();
 	return std::string();
 }
 

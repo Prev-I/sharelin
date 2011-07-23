@@ -160,10 +160,10 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		assert(!"Can't be so");
 
 	std::string name;
-	if(!req.sha1.empty()) name = "sha1_" + req.sha1.ToString();
-	else if(!req.ttr.empty()) name = "ttr_" + req.ttr.ToString();
-	else if(!req.md5.empty()) name = "md5_" + req.md5.ToString();
-	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.ToString();
+	if(!req.sha1.empty()) name = "sha1_" + req.sha1.toString();
+	else if(!req.ttr.empty()) name = "ttr_" + req.ttr.toString();
+	else if(!req.md5.empty()) name = "md5_" + req.md5.toString();
+	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.toString();
 	else throw std::runtime_error("No hash");
 
 	Share::FileInfo info;

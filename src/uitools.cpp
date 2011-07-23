@@ -219,13 +219,13 @@ std::string NameFromCriteria(const Search::Criteria& criteria)
 {
 	std::string dn = criteria.dn;
 	if(!criteria.sha1.empty())
-		dn = "SHA1 hash: " + criteria.sha1.ToString();
+		dn = "SHA1 hash: " + criteria.sha1.toString();
 	else if(!criteria.ttr.empty())
-		dn = "TTR hash: " + criteria.ttr.ToString();
+		dn = "TTR hash: " + criteria.ttr.toString();
 	else if(!criteria.ed2k.empty())
-		dn = "ED2K hash: " + criteria.ed2k.ToString();
+		dn = "ED2K hash: " + criteria.ed2k.toString();
 	else if(!criteria.md5.empty())
-		dn = "MD5 hash: " + criteria.md5.ToString();
+		dn = "MD5 hash: " + criteria.md5.toString();
 	return dn;
 }
 } //namespace UiTools

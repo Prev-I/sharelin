@@ -213,10 +213,10 @@ struct SearchResultWriter: public Writer
  		Put("type", fileType);
 		Put("sources", g.Sources());
 		Put("rate", Ui::HumanReadable(g.Rate()));
-		Put("sha1", g.Sha1().ToString());
-		Put("ttr", g.Ttr().ToString());
-		Put("ed2k", g.Ed2k().ToString());
-		Put("md5", g.Md5().ToString());
+		Put("sha1", g.Sha1().toString());
+		Put("ttr", g.Ttr().toString());
+		Put("ed2k", g.Ed2k().toString());
+		Put("md5", g.Md5().toString());
 	}
 
 	Ui::Template tplGroup_;
