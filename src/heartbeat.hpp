@@ -19,11 +19,13 @@
 #ifndef HEARTBEAT_HPP
 #define HEARTBEAT_HPP
 
+#include <boost/noncopyable.hpp>
+
 #include "io.hpp"
 
 class Director;
 
-class Heartbeat
+class Heartbeat: public boost::noncopyable
 {
 public:
 	Heartbeat(Director*, unsigned int);
