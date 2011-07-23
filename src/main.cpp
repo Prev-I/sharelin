@@ -22,7 +22,6 @@
 #include <iostream>
 
 #include <boost/asio.hpp>
-#include <boost/bind.hpp>
 
 #include "debug.hpp"
 #include "appdefs.hpp"
@@ -56,16 +55,6 @@ void InitSignalHandler()
 
 	sigaction(SIGINT, &sa, 0);
 	sigaction(SIGTERM, &sa, 0);
-}
-
-void OnTimer(const boost::system::error_code& err, boost::asio::deadline_timer* pTimer, Application* pApp)
-{
-	if(!err)
-	{
-		pApp->onTimer(std::time(0));
-		pTimer->expires_from_now(boost::posix_time::milliseconds(100));
-		pTimer->async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, pTimer, pApp));
-	}
 }
 
 int main(int argc, char *argv[])
@@ -119,13 +108,11 @@ int main(int argc, char *argv[])
 	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
 	boost::asio::io_service io;
-	Application application(io);
+	Director director(io);
 
-	boost::asio::deadline_timer timer(io, boost::posix_time::milliseconds(10));
-	timer.async_wait(boost::bind(OnTimer, boost::asio::placeholders::error, &timer, &application));
 	InitSignalHandler();
 
-	application.run();
+	director.run();
 
 	Logger::Instance()->Shutdown();
 

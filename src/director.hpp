@@ -20,6 +20,7 @@
 #define DIRECTOR_HPP
 
 #include <ctime>
+#include <memory>
 
 #include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
@@ -46,18 +47,22 @@ class Security;
 class WebuiServer;
 class TelnetServer;
 class Gate;
+class Heartbeat;
 
-class Application
+class Director
 {
+private:
+	ba::io_service& io_;
+
 public:
-	Application(ba::io_service& ioref);
+	Director(ba::io_service&);
 	int run();
 	void shutdown();
 	void onTimer(std::time_t);
 	void updateSettings();
-	~Application();
+	ba::io_service& io();
+	~Director();
 
-	ba::io_service& io;
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
@@ -88,6 +93,8 @@ private:
 	void stop();
 	//void LoadSettings();
 	void loadHubs();
+
+	std::auto_ptr<Heartbeat> pHeartbeat_;
 };
 
 namespace app
