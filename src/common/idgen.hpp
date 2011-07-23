@@ -29,10 +29,10 @@ class IDGenerator
 public:
 	IDGenerator(): gen_(1) {}
 	IDGenerator(ID id): gen_(id) {}
-	ID Get() 
+	ID get() 
 	{
 		ID id;
-		while((id = gen_.Get()) == 0);
+		while((id = gen_.get()) == 0);
 		return id;
 	}
 
@@ -40,7 +40,7 @@ private:
 	Increment<ID> gen_;
 };
 
-ID GenID();
+ID genID();
 
 } //namespace Misc
 

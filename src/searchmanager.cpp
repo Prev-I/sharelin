@@ -369,7 +369,7 @@ Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, 
 	Guid guid;
 	guid.generate();
 
-	SearcherPtr p = SearcherPtr(new Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.Get() : 0));
+	SearcherPtr p = SearcherPtr(new Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.get() : 0));
 	searchers_[guid] = p;
 	return p;
 }

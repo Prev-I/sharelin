@@ -17,9 +17,11 @@
 */
 
 #include "idgen.hpp"
-ID Misc::GenID()
+
+ID Misc::genID()
 {
 	static Misc::IDGenerator idgen;
-	return idgen.Get();
+
+	return idgen.get();
 }
 

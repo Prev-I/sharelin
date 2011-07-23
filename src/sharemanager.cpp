@@ -353,7 +353,7 @@ void Manager::Remove(FileInfoPtr p)
 ManagedInfo Manager::Add(const FileInfo& info)
 {
 	FileInfoPtr p(new FileInfo(info));
-	p->id = idgen_.Get();
+	p->id = idgen_.get();
 	Add(p);
 	return ManagedInfo(p, this);
 }
@@ -499,7 +499,7 @@ bool Manager::Load()
 			}
 		}
 
-		p->id = idgen_.Get();
+		p->id = idgen_.get();
 		Add(p);
 		UpdateQHT(p);
 	}

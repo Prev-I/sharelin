@@ -167,7 +167,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	else throw std::runtime_error("No hash");
 
 	Share::FileInfo info;
-	info.partial = idgen_.Get();
+	info.partial = idgen_.get();
 	info.name = req.name.empty() ? name : req.name;
 	info.path = app::GetSettings()->general.incomplete + "/" + name;
 	info.size = req.size;
@@ -215,7 +215,7 @@ void DownloadManager::Start()
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
-		ID id = idgen_.Get();
+		ID id = idgen_.get();
 		DownloadPtr pDownload(new Download(id));
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)

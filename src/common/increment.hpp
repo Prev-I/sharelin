@@ -27,7 +27,7 @@ namespace Misc
 	public:
 		Increment(): i_() {}
 		Increment(T val): i_(val) {};
-		T Get() { return i_++; }
+		T get() { return i_++; }
 	public:
 		T i_;
 	};
