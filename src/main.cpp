@@ -40,12 +40,12 @@ namespace logger
 
 Director* pDirector = 0;
 
-void OnShutdown(int n)
+void onShutdown(int n)
 {
 	pDirector->shutdown();
 }
 
-void InitSignalHandler()
+void initSignalHandler()
 {
 	struct sigaction sa;
 
@@ -53,7 +53,7 @@ void InitSignalHandler()
 	sigemptyset(&sigset);
 	sigaddset(&sigset, SIGHUP);
 	sigprocmask(SIG_BLOCK, &sigset, 0);
-	sa.sa_handler = OnShutdown;
+	sa.sa_handler = onShutdown;
 
 	sigaction(SIGINT, &sa, 0);
 	sigaction(SIGTERM, &sa, 0);
@@ -111,7 +111,7 @@ int main(int argc, char *argv[])
 
 	boost::asio::io_service io;
 	pDirector = new Director(io);
-	InitSignalHandler();
+	initSignalHandler();
 	pDirector->run();
 	delete pDirector;
 
