@@ -181,7 +181,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	app::GetNetwork()->Send(push, hub, Ip::Protocol::UDP);
 }
 
-bool Download::hasSource(GUID guid)
+bool Download::hasSource(Guid guid)
 {
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{

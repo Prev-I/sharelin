@@ -98,7 +98,7 @@ Director::~Director()
 {
 }
 
-GUID Director::guid() const 
+Guid Director::guid() const 
 {
 	return guid_;
 }
@@ -314,7 +314,7 @@ namespace app
 	void shutdown() { return pDirector->shutdown(); }
 	void updateSettings() { pDirector->updateSettings(); }
 
-	GUID guid() { return pDirector->guid(); }
+	Guid guid() { return pDirector->guid(); }
 	std::time_t now() { return pDirector->now; }
 	std::time_t started() { return pDirector->started; }
 	std::time_t since(std::time_t t)

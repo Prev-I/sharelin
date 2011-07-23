@@ -34,7 +34,7 @@ struct SourceHost
 
 	Ip::Endpoint endpoint;
 	std::string uri;
-	GUID guid;
+	Guid guid;
 	HubsContainer hubs;
 	std::string nick;
 	uint rate;

@@ -16,20 +16,20 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef GUID_HPP
-#define GUID_HPP
+#ifndef Guid_HPP
+#define Guid_HPP
 
-class GUID
+class Guid
 {
 public:
 	typedef char* iterator;
 	typedef const char* const_iterator;
-	GUID() { Clear(); }
-	GUID(const GUID& g) { CopyFrom(g); }
-	GUID(const char*);
-	GUID& operator= (const GUID&);
+	Guid() { Clear(); }
+	Guid(const Guid& g) { CopyFrom(g); }
+	Guid(const char*);
+	Guid& operator= (const Guid&);
 	void Generate();
-	void CopyFrom(const GUID& g);
+	void CopyFrom(const Guid& g);
 	bool Empty() const;
 	void Clear();
 	const char* Get() const { return bytes; }
@@ -49,8 +49,8 @@ private:
 	char bytes[16];
 };
 
-bool operator< (const GUID&, const GUID&);
-bool operator== (const GUID&, const GUID&);
-bool operator!= (const GUID&, const GUID&);
+bool operator< (const Guid&, const Guid&);
+bool operator== (const Guid&, const Guid&);
+bool operator!= (const Guid&, const Guid&);
 
-#endif //GUID_HPP
+#endif //Guid_HPP

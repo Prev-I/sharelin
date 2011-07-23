@@ -70,7 +70,7 @@ public:
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
 
-	bool hasSource(GUID guid);
+	bool hasSource(Guid guid);
 	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint);
 	void Open(const std::string& path);
 	void Resume();

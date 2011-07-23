@@ -16,41 +16,42 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "guid.hpp"
 #include <cstdlib>
 #include <algorithm>
 
-GUID& GUID::operator=(const GUID& g)
+#include "guid.hpp"
+
+Guid& Guid::operator=(const Guid& g)
 {
 	if(&g != this) CopyFrom(g);
 
 	return *this;
 }
 
-void GUID::Clear()
+void Guid::Clear()
 {
 	for(int i = 0; i < 16; ++i)
 		bytes[i] = 0;
 }
 
-GUID::GUID(const char* p)
+Guid::Guid(const char* p)
 {
 	Assign(p);
 }
 
-void GUID::Generate()
+void Guid::Generate()
 {
 	for(int i = 0; i < 16; ++i)
 		bytes[i] = std::rand() & 0xFF;
 }
 
-void GUID::CopyFrom(const GUID& g)
+void Guid::CopyFrom(const Guid& g)
 {
 	for(int i = 0; i < 16; ++i)
 		bytes[i] = g.bytes[i];
 }
 
-bool GUID::Empty() const 
+bool Guid::Empty() const 
 {
 	return !(
 			bytes[0] || bytes[1] || bytes[2] || bytes[3] ||
@@ -60,17 +61,17 @@ bool GUID::Empty() const
 		);
 }	
 
-bool operator< (const GUID& g1, const GUID& g2)
+bool operator< (const Guid& g1, const Guid& g2)
 {
 	return std::lexicographical_compare(g1.Get(), g1.Get() + 16, g2.Get(), g2.Get() + 16);
 }
 
-bool operator== (const GUID& g1, const GUID& g2)
+bool operator== (const Guid& g1, const Guid& g2)
 {
 	return std::equal(g1.Get(), g1.Get() + 16, g2.Get());
 }
 
-bool operator!= (const GUID& g1, const GUID& g2)
+bool operator!= (const Guid& g1, const Guid& g2)
 {
 	return !(g1 == g2);
 }

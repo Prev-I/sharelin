@@ -40,7 +40,7 @@ class Manager
 {
 public:
 	typedef boost::shared_ptr<Searcher> SearcherPtr;
-	typedef std::map<GUID, SearcherPtr> SearchersContainer;
+	typedef std::map<Guid, SearcherPtr> SearchersContainer;
 	enum Type {USER, AUTO};
 
 	class Error: public std::runtime_error
@@ -61,7 +61,7 @@ public:
 	void Start();
 	SearcherPtr Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
 	void Detach(SearcherPtr pSearcher);
-	SearcherPtr Get(GUID guid);
+	SearcherPtr Get(Guid guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
 	void OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::Type proto);
@@ -75,7 +75,7 @@ public:
 private:
 	typedef std::map<Ip::Endpoint, std::time_t> NeighborsContainer;
 
-	SearchersContainer::iterator Find(GUID guid);
+	SearchersContainer::iterator Find(Guid guid);
 	SearcherPtr SelectSearcher();
 	bool LocalSearch(SearcherPtr);
 	bool ForeignSearch(SearcherPtr);

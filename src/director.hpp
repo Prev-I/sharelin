@@ -64,7 +64,7 @@ public:
 	void shutdown();
 	void onTimer(std::time_t);
 
-	GUID guid() const;
+	Guid guid() const;
 
 	void updateSettings();
 
@@ -106,7 +106,7 @@ private:
 	boost::scoped_ptr <Gate> pGate_;
 	std::auto_ptr<Heartbeat> pHeartbeat_;
 
-	GUID guid_;
+	Guid guid_;
 };
 
 namespace app
@@ -135,7 +135,7 @@ namespace app
 	std::time_t now();
 	std::time_t started();
 	std::time_t since(std::time_t);
-	GUID guid();
+	Guid guid();
 	Ip::Endpoint selfEndpoint();
 	bool isFirewalled();
 } //namespace app

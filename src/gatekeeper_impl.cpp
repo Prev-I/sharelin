@@ -84,7 +84,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 		logger::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
-		const GUID guid = pGate_->guid();
+		const Guid guid = pGate_->guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
 		ba::async_write(*pSock_, buffer_, boost::bind( &GatekeeperImpl::OnGreetingSent, shared_from_this(), _1));

@@ -117,7 +117,7 @@ void DownloadManager::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std
 	const std::string hex = message.substr(sep + 1, 32);
 	if(hex.size() != 32) throw std::runtime_error("Bad hex code in GIV request");
 
-	GUID guid;
+	Guid guid;
 	Conv::Hex::Decode(hex.begin(), hex.end(), guid.begin());
 
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)

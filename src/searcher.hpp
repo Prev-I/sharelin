@@ -37,7 +37,7 @@ namespace Search {
 class Searcher
 {
 public:
-	Searcher(const Search::Criteria& criteria, uint rate, GUID guid, ID id);
+	Searcher(const Search::Criteria& criteria, uint rate, Guid guid, ID id);
 	void OnHit(const G2::Packet& pk, Ip::Endpoint fromEndpoint);
 	bool Searched(Ip::Address);
 	bool AddSearched(Ip::Address);
@@ -68,12 +68,12 @@ public:
 private:
 	Criteria criteria_;
 	uint rate_;
-	GUID guid_;
+	Guid guid_;
 	ID id_;
 	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;
-	std::set<GUID> searchedGuids_;
+	std::set<Guid> searchedGuids_;
 };
 
 } //namespace Search

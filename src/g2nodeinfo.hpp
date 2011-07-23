@@ -114,7 +114,7 @@ private:
 struct NodeInfo
 {
 	Ip::Endpoint endpoint;
-	GUID guid;
+	Guid guid;
 	uint32 vendor;
 };
 

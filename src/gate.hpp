@@ -43,7 +43,7 @@ public:
 	void onGiv(Gatekeeper::Ptr);
 	void onGet(Gatekeeper::Ptr);
 	void push(Ip::Endpoint);
-	GUID guid() const;
+	Guid guid() const;
 	void shutdown();
 	ba::io_service& io();
 

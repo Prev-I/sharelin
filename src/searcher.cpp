@@ -137,7 +137,7 @@ void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(G2::URN);
 }
 
-Searcher::Searcher(const Criteria& criteria, uint rate, GUID guid, ID id):
+Searcher::Searcher(const Criteria& criteria, uint rate, Guid guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
 	guid_(guid),
@@ -250,7 +250,7 @@ bool Searcher::AddSearched(Ip::Address addr)
 
 	/*
 	q2.type = G2::PacketType::Q2;
-	q2.payload.write(guid_.Get(), guid_.Get() + GUID::Size());
+	q2.payload.write(guid_.Get(), guid_.Get() + Guid::Size());
 	if(criteria_.min || criteria_.max)
 	{
 		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
@@ -330,7 +330,7 @@ void Searcher::BuildQuery(G2::Packet& q2, Ip::Endpoint endpoint, uint32 qkey)
 	if(!criteria_.ed2k.Empty())
 		InsertHash(w, criteria_.ed2k, "ed2k");
 
-	w.Write(guid_.Get(), GUID::Size());
+	w.Write(guid_.Get(), Guid::Size());
 	w.Close(G2::Q2);
 
 	/*
@@ -367,7 +367,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 	std::vector <Hit> hits;
 	std::vector <Ip::Endpoint> hubs;
 	Ip::Endpoint senderEndpoint = fromEndpoint;
-	GUID senderGuid;
+	Guid senderGuid;
 	std::string nick;
 	uint rate = 0;
 	G2::Reader r(qh2);

@@ -107,7 +107,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 {
 	logger::adv << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
-	GUID guid;
+	Guid guid;
 	while(r.Next())
 	{
 		if(r.Type() == G2::TO)
@@ -250,7 +250,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 {
 	Search::Criteria criteria;
 	Ip::Endpoint returnEndpoint;
-	GUID guid;
+	Guid guid;
 	std::string dn;
 
 	G2::Reader r(packet);

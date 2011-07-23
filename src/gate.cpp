@@ -39,7 +39,7 @@ ba::io_service& Gate::io()
 	return pDirector_->io();
 }
 
-GUID Gate::guid() const
+Guid Gate::guid() const
 {
 	return pDirector_->guid();
 }
