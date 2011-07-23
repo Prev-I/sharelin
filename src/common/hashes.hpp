@@ -45,17 +45,17 @@ class BPConverter
 {
 public:
 	template <typename InputIterator, typename OutputIterator>
-	static void Encode(InputIterator begin, InputIterator end, OutputIterator out)
+	static void encode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		InputIterator sep;
 		for(std::size_t i = 0; sep != end && i < SHA1_SIZE; ++i, ++sep);
 		assert(sep != end);
 
-		Conv::Base32::Encode(begin, sep, out);
+		conv::Base32::encode(begin, sep, out);
 		for(std::size_t i = 0; i < SHA1_SIZE; ++i, ++out);
 		*out++ = '.';
 
-		Conv::Base32::Encode(sep, end, out);
+		conv::Base32::encode(sep, end, out);
 
 #ifdef DEBUG
 		for(std::size_t i = 0; i < BP_SIZE; ++i, ++begin)
@@ -64,7 +64,7 @@ public:
 	}
 
 	template <typename InputIterator, typename OutputIterator>
-	static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
+	static void decode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		InputIterator sep = begin;
 		while(sep != end && *sep != '.') ++sep;
@@ -73,9 +73,9 @@ public:
 
 		std::vector<char> sha1;
 		std::vector<char> ttr;
-		Conv::Base32::Decode(begin, sep, std::back_inserter(sha1));
+		conv::Base32::decode(begin, sep, std::back_inserter(sha1));
 		++sep;
-		Conv::Base32::Decode(sep, end, std::back_inserter(ttr));
+		conv::Base32::decode(sep, end, std::back_inserter(ttr));
 
 		for(std::size_t i = 0; i < sha1.size(); ++i)
 			*out++ = sha1[i];
@@ -119,15 +119,15 @@ class Base32HashConverter
 {
 public:
 	template <typename InputIterator, typename OutputIterator>
-	static void Encode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
+	static void encode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
 	{
-		Conv::Base32::Encode(ibegin, iend, iout, Conv::Base32::compact);
+		conv::Base32::encode(ibegin, iend, iout, conv::Base32::compact);
 	}
 
 	template <typename InputIterator, typename OutputIterator>
-	static void Decode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
+	static void decode(InputIterator ibegin, InputIterator iend, OutputIterator iout)
 	{
-		Conv::Base32::Decode(ibegin, iend, iout);
+		conv::Base32::decode(ibegin, iend, iout);
 	}
 };
 	
@@ -137,8 +137,8 @@ struct type_ttr{};
 struct type_bp{};
 struct type_ed2k{};
 
-typedef Hash<type_md5, MD5_SIZE, Conv::Hex> MD5;
-typedef Hash<type_ed2k, ED2K_SIZE, Conv::Hex> ED2K;
+typedef Hash<type_md5, MD5_SIZE, conv::Hex> MD5;
+typedef Hash<type_ed2k, ED2K_SIZE, conv::Hex> ED2K;
 typedef Hash<type_sha1, SHA1_SIZE, Base32HashConverter> SHA1;
 typedef Hash<type_ttr, TTR_SIZE, Base32HashConverter> TTR;
 

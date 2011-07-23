@@ -22,16 +22,15 @@
 #include <stdexcept>
 #include <iostream>
 
-namespace Conv {
+namespace conv {
 
 typedef unsigned char byte;
 
-class Error: public std::runtime_error
+struct Error: public std::runtime_error
 {
-public:
 	Error(const std::string& err): std::runtime_error(err) {}
 };
 
-} //namespace Conv
+} //namespace conv
 
 #endif //CONVCOMMON_HPP

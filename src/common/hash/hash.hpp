@@ -83,7 +83,7 @@ public:
 		std::string result;
 		try
 		{
-			Converter::Encode(begin(), end(), std::back_inserter(result));
+			Converter::encode(begin(), end(), std::back_inserter(result));
 		}
 		catch(...)
 		{
@@ -97,7 +97,7 @@ public:
 		std::vector <char> v;
 		try
 		{
-			Converter::Decode(str.begin(), str.end(), std::back_inserter(v));
+			Converter::decode(str.begin(), str.end(), std::back_inserter(v));
 		}
 		catch(...)
 		{

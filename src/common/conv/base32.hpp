@@ -36,18 +36,18 @@
 #ifndef CONVBASE32_HPP
 #define CONVBASE32_HPP
 
-#include "common.hpp"
 #include <assert.h>
-#include <iostream>
 
-namespace Conv {
+#include "common.hpp"
+
+namespace conv {
 
 class Base32 
 {
 public:
 
 template <typename InputIterator, typename OutputIterator>
-static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
+static void decode(InputIterator begin, InputIterator end, OutputIterator out)
 {
 	const std::size_t SIZE = 8;
 	char buffer[SIZE];
@@ -59,7 +59,7 @@ static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
 		{
 			byte b = 32;
 		        if(i != end)
-				b = Base32ToDecimal(*i++);
+				b = base32ToDecimal(*i++);
 
 			padding += b == 32 ? 1 : 0;
 			if(padding && b != 32) throw Error("format");
@@ -77,7 +77,7 @@ static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
 enum EncodeType {standart, compact};
 
 template <typename InputIterator, typename OutputIterator>
-static void Encode(InputIterator begin, InputIterator end, OutputIterator out, EncodeType etype = standart)
+static void encode(InputIterator begin, InputIterator end, OutputIterator out, EncodeType etype = standart)
 {
 	const std::size_t SIZE = 5;
 	char buffer[SIZE];
@@ -143,7 +143,7 @@ static void Encode(InputIterator begin, InputIterator end, OutputIterator out, E
 
 private:
 
-static inline byte Base32ToDecimal(byte b)
+static inline byte base32ToDecimal(byte b)
 {
 	if(b >= 'A' && b <= 'Z') b -= 'A';
 	else if(b >= 'a' && b <= 'z') b -= 'a';
@@ -310,7 +310,7 @@ typedef GenericEncoder<Standart> Encoder;
 
 }; //class Base32
 
-} //namespace Conv 
+} //namespace conv 
 
 #endif //CONVBASE32_HPP
 

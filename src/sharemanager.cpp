@@ -488,7 +488,7 @@ bool Manager::Load()
 		if(p->size > 0 && !strTiger.empty())
 		{
 			std::vector<char> v;
-			Conv::Base32::Decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
+			conv::Base32::decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
 			try
 			{
 				p->tigerTree.FromBytes(v.begin(), v.size(), p->size);
@@ -536,7 +536,7 @@ bool Manager::Save()
 		v.reserve(p->tigerTree.SizeInBytes());
 		p->tigerTree.ToBytes(std::back_inserter(v));
 		std::string s;
-		Conv::Base32::Encode(v.begin(), v.end(), std::back_inserter(s));
+		conv::Base32::encode(v.begin(), v.end(), std::back_inserter(s));
 		f << "tigertree: " << s << std::endl;
 		f << "[/file]" << std::endl;
 	}

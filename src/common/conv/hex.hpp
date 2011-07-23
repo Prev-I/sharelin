@@ -21,18 +21,18 @@
 
 #include "common.hpp"
 
-namespace Conv {
+namespace conv {
 
 class Hex 
 {
 public:
 
-	static std::size_t EncodeSize(std::size_t source)
+	static std::size_t encodeSize(std::size_t source)
 	{
 		return source * 2;
 	}
 
-	static std::size_t DecodeSize(std::size_t source)
+	static std::size_t decodeSize(std::size_t source)
 	{
 		if(source % 2 != 0) 
 			throw Error("Input size");
@@ -40,7 +40,7 @@ public:
 	}
 
 	template <typename InputIterator, typename OutputIterator>
-	static void Encode(InputIterator begin, InputIterator end, OutputIterator out)
+	static void encode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		static const char* digits = "0123456789abcdef";
 		for(InputIterator i = begin; i != end; ++i)
@@ -52,19 +52,19 @@ public:
 
 
 	template <typename InputIterator, typename OutputIterator>
-	static void Decode(InputIterator begin, InputIterator end, OutputIterator out)
+	static void decode(InputIterator begin, InputIterator end, OutputIterator out)
 	{
 		for(InputIterator i = begin; i != end;)
 		{
-			const byte b1 = HexByte(*i++);
+			const byte b1 = hexByte(*i++);
 			if(i == end) throw Error("Input size");
-			const byte b2 = HexByte(*i++);
+			const byte b2 = hexByte(*i++);
 			*out++ = (b1 << 4) | b2;
 		}
 	}
 
 private:
-	static inline byte HexByte(char c)
+	static inline byte hexByte(char c)
 	{
 		switch(c)
 		{
@@ -90,7 +90,7 @@ private:
 
 };
 
-} //namespace Conv 
+} //namespace conv 
 
 #endif //CONVHEX_HPP
 
