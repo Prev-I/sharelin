@@ -157,19 +157,19 @@ public:
 		std::copy(ttr.begin(), ttr.end(), hash_ + SHA1_SIZE);
 	}
 
-	void Split(SHA1& sha1, TTR& ttr) const
+	void split(SHA1& sha1, TTR& ttr) const
 	{
 		sha1.assign(hash_);
 		ttr.assign(hash_ + SHA1_SIZE);
 	}
 
-	SHA1 GetSHA1() const 
+	SHA1 getSHA1() const 
 	{
 		SHA1 h(hash_);
 		return h;
 	}
 
-	TTR GetTTR() const
+	TTR getTTR() const
 	{
 		TTR h(hash_ + SHA1_SIZE);
 		return h;

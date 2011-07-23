@@ -42,7 +42,7 @@ void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
 	{
 		Hashes::BP bp;
 		bp.assign(p + 3);
-		bp.Split(sha1, ttr);
+		bp.split(sha1, ttr);
 	}
 
 	else if(std::memcmp(p, "md5\0", 4) == 0 && sz == 4 + Hashes::MD5::size())

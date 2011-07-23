@@ -281,7 +281,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		{
 			Hashes::BP bp;
 			bp.fromString(line.substr(16)); 
-			bp.Split(req.sha1, req.ttr);
+			bp.split(req.sha1, req.ttr);
 		}
 		else if(istarts_with(line, "xt=urn:sha1:")) 
 			req.sha1.fromString(line.substr(12));
