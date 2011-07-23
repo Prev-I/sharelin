@@ -48,7 +48,7 @@ const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
 }
 
-UploaderImp::UploaderImp(TcpSocketPtr pSock, Ip::Endpoint endpoint):
+UploaderImp::UploaderImp(TcpSocketPtr pSock, ip::Endpoint endpoint):
 	pSock_(pSock),
 	endpoint_(endpoint),
 	requestBuf_(16 * 1024),

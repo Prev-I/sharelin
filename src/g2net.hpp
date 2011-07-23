@@ -46,7 +46,7 @@ namespace G2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::function3<void, const G2::Packet&, Ip::Endpoint, Ip::Protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::Protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(Director* pDirector);
@@ -56,14 +56,14 @@ public:
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
 	void Detach(NodePtr);
-	void OnPacket(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
+	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
-	void Send(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
+	void Send(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
-	Ip::Endpoint RandomNeighbor() const;
-	Ip::Endpoint SelfEndpoint() const { return endpoint_; }
-	bool IsNeighbor(Ip::Address) const;
+	ip::Endpoint RandomNeighbor() const;
+	ip::Endpoint SelfEndpoint() const { return endpoint_; }
+	bool IsNeighbor(ip::Address) const;
 	bool IsFirewalled() const;
 	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);
 
@@ -82,18 +82,18 @@ public:
 	}
 
 private:
-	typedef std::map<Ip::Address, NodePtr> Nodes;
+	typedef std::map<ip::Address, NodePtr> Nodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
 
-	void DefaultPacketHandler(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
-	void OnPacketQ2(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
-	void OnPacketPUSH(const G2::Packet& packet, Ip::Endpoint, Ip::Protocol::Type proto);
+	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
+	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
+	void OnPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
-	void PingHost(Ip::Endpoint);
-	void CheckFirewall(Ip::Address);
+	void PingHost(ip::Endpoint);
+	void CheckFirewall(ip::Address);
 
 	Director* pDirector_;
 	Nodes hubs_;
@@ -101,7 +101,7 @@ private:
 	std::auto_ptr<Transceiver> pTransceiver_;
 	Handlers handlers_;
 	unsigned int extcount_;
-	Ip::Endpoint endpoint_;
+	ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;
 	Time::Period periodConnect_;

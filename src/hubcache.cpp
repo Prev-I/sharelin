@@ -69,14 +69,14 @@ void HubCache::Load(const std::string& fname)
 		std::string strEndpoint;
 		uint32 ts = 0;
 		s >> strEndpoint >> ts;	
-		Ip::Endpoint ep;
+		ip::Endpoint ep;
 		if(ep.FromString(strEndpoint)) 
 			Touch(ep, ts);
 	}
 	f.close();
 }
 
-void HubCache::Touch(Ip::Endpoint endpoint, std::time_t ts)
+void HubCache::Touch(ip::Endpoint endpoint, std::time_t ts)
 {
 	if(endpoint.Empty()) throw std::runtime_error("Hub endpoint is empty");
 
@@ -171,12 +171,12 @@ G2::HubInfo HubCache::GetHubWithoutKey() const
 	return i->Info();
 }
 
-void HubCache::Remove(Ip::Address addr)
+void HubCache::Remove(ip::Address addr)
 {
 	cache_.get<tagAddress>().erase(addr);
 }
 
-void HubCache::DiscardProxy(Ip::Address addr)
+void HubCache::DiscardProxy(ip::Address addr)
 {
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
 	{
@@ -189,7 +189,7 @@ void HubCache::DiscardProxy(Ip::Address addr)
 	}
 }
 
-G2::HubInfo HubCache::Find(Ip::Address addr) const
+G2::HubInfo HubCache::Find(ip::Address addr) const
 {
 	G2::HubInfo hub;
 

@@ -30,10 +30,10 @@ class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this
 {
 public:
 	G2ConnectorImpl();
-	void Start(Ip::Endpoint);
+	void Start(ip::Endpoint);
 	TcpSocketPtr ReleaseSocket() { return pSocket_; }
-	Ip::Address SelfAddress() const { return selfAddress_; }
-	Ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Address SelfAddress() const { return selfAddress_; }
+	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
 
@@ -52,8 +52,8 @@ private:
 	ba::streambuf reply_;
 	bool connecting_;
 	bool closed_;
-	Ip::Endpoint endpoint_;
-	Ip::Address selfAddress_;
+	ip::Endpoint endpoint_;
+	ip::Address selfAddress_;
 };
 
 #endif //G2HANDSHAKE_HPP

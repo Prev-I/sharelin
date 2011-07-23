@@ -35,7 +35,7 @@ public:
 	WebUIClient(WebuiServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
-	Ip::Endpoint GetEndpoint();
+	ip::Endpoint GetEndpoint();
 
 private:
 	enum Method {GET, POST};

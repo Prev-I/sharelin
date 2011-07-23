@@ -58,16 +58,16 @@ WebUIClient::WebUIClient(WebuiServer* pServer):
 {
 }
 
-Ip::Endpoint WebUIClient::GetEndpoint()
+ip::Endpoint WebUIClient::GetEndpoint()
 {
-	Ip::Endpoint e(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
+	ip::Endpoint e(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
 	e.address.Reverse();
 	return e;
 }
 
 void WebUIClient::Start()
 {
-	const Ip::Address addr = GetEndpoint().address;
+	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
 	foreach(IpSegment s, app::GetSettings()->general.uisegments)

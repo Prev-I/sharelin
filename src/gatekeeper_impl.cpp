@@ -62,7 +62,7 @@ void GatekeeperImpl::Start()
 	}
 }
 
-void GatekeeperImpl::Push(Ip::Endpoint endpoint)
+void GatekeeperImpl::Push(ip::Endpoint endpoint)
 {
 	timer_.expires_from_now(boost::posix_time::seconds(5));
 	timer_.async_wait( boost::bind ( &GatekeeperImpl::Timeout, shared_from_this(), ba::placeholders::error));

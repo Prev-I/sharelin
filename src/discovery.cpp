@@ -139,7 +139,7 @@ void Discovery::HandleGwcReply()
 	std::ostream_iterator<char> ir(r);
 	pAnt_->CopyContent(ir);
 
-	typedef std::map<Ip::Endpoint, uint> Endpoints;
+	typedef std::map<ip::Endpoint, uint> Endpoints;
 	typedef std::map<std::string, uint> WebCaches;
 
 	Endpoints hubs;
@@ -177,7 +177,7 @@ void Discovery::HandleGwcReply()
 				{
 					s >> seen;
 					seen = seen <= app::now() ? seen : app::now();
-					Ip::Endpoint ep;
+					ip::Endpoint ep;
 					if(ep.FromString(address))
 						hubs[ep] = app::since(seen);
 

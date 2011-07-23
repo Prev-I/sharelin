@@ -155,10 +155,10 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	if(pHost->guid.empty()) return;
 	if(pHost->hubs.empty()) return;
 
-	const Ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
+	const ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
 	logger::adv << "Pushing via " << hub << std::endl;
-	Ip::Endpoint self = app::selfEndpoint();
+	ip::Endpoint self = app::selfEndpoint();
 	G2::Packet push;
 	G2::Writer w(push);
 
@@ -178,7 +178,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app::GetNetwork()->Send(push, hub, Ip::Protocol::UDP);
+	app::GetNetwork()->Send(push, hub, ip::Protocol::UDP);
 }
 
 bool Download::hasSource(Guid guid)
@@ -193,7 +193,7 @@ bool Download::hasSource(Guid guid)
 	return false;
 }
 
-void Download::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint)
+void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{

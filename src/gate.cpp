@@ -71,7 +71,7 @@ void Gate::onGet(Gatekeeper::Ptr p)
 	pDirector_->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
 }
 
-void Gate::push(Ip::Endpoint e)
+void Gate::push(ip::Endpoint e)
 {
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
 	gatekeepers_.Attach(p);

@@ -55,7 +55,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
-void UploadManager::onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	logger::bas << "Got upload request from " << endpoint << std::endl;
 

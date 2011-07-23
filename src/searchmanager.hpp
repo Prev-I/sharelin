@@ -64,16 +64,16 @@ public:
 	SearcherPtr Get(Guid guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
-	void OnQKA(const G2::Packet& qka, Ip::Endpoint endpoint, Ip::Protocol::Type proto);
-	void OnQH2(const G2::Packet& qh2, Ip::Endpoint endpoint, Ip::Protocol::Type proto);
-	void OnQA(const G2::Packet& qh2, Ip::Endpoint endpoint, Ip::Protocol::Type proto);
+	void OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::Protocol::Type proto);
+	void OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::Protocol::Type proto);
+	void OnQA(const G2::Packet& qh2, ip::Endpoint endpoint, ip::Protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 	unsigned CountUserSearches() const;
-	void HubConnected(Ip::Endpoint);
-	void HubDisconnected(Ip::Endpoint);
+	void HubConnected(ip::Endpoint);
+	void HubDisconnected(ip::Endpoint);
 
 private:
-	typedef std::map<Ip::Endpoint, std::time_t> NeighborsContainer;
+	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
 
 	SearchersContainer::iterator Find(Guid guid);
 	SearcherPtr SelectSearcher();

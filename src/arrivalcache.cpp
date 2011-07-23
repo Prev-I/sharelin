@@ -23,7 +23,7 @@
 #include "arrivalcache.hpp"
 #include <cassert>
 
-bool ArrivalCache::Put(const char* buffer, uint length, Ip::Endpoint endpoint, G2::Packet& pk)
+bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, G2::Packet& pk)
 {
 	udp::Header header;
 	if(!header.Unpack(buffer, length)) 

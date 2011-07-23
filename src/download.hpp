@@ -71,7 +71,7 @@ public:
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
-	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint);
+	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint);
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();
@@ -99,7 +99,7 @@ public:
 
 private:
 	typedef std::set<DownloaderPtr> DownloadersContainer;
-	typedef std::map<Ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
 	void FileComplete();

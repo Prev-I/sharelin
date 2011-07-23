@@ -268,7 +268,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 	std::stringstream s(link.substr(8));
 	std::string line;
 	DownloadRequest req;
-	std::map<Ip::Endpoint, std::string> sources;
+	std::map<ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
 		line = Url::Decode(line);
@@ -299,7 +299,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 				pos = line.find("/");
 				const std::string ep = line.substr(0, pos);
 				const std::string uri = line.substr(pos);
-				Ip::Endpoint endpoint;
+				ip::Endpoint endpoint;
 				endpoint.FromString(ep);
 				sources[endpoint] = uri;
 			}
@@ -323,7 +323,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		return; 
 	}
 	
-	for(std::map<Ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
+	for(std::map<ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
 	{
 		SourceHost src;
 		src.endpoint = i->first;

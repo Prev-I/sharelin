@@ -16,12 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "ip.hpp"
 #include <assert.h>
 #include <sstream>
 #include <iostream>
 
-namespace Ip {
+#include "ip.hpp"
+
+namespace ip {
 
 bool Address::FromString(const std::string& sip)
 {
@@ -115,4 +116,4 @@ bool operator!= (const Endpoint& ep1, const Endpoint& ep2)
 	return !(ep1 == ep2);
 }
 
-} //namespace Ip
+} //namespace ip

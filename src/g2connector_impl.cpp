@@ -41,7 +41,7 @@ void ExtractHubs(const std::string& line)
 		std::size_t pos = hub.find(' ');
 		if(pos == std::string::npos) continue;
 
-		Ip::Endpoint endpoint;
+		ip::Endpoint endpoint;
 		if(endpoint.FromString(hub.substr(0, pos)))
 		{
 			app::GetHubCache()->Touch(endpoint);
@@ -62,7 +62,7 @@ G2ConnectorImpl::G2ConnectorImpl():
 {
 }
 
-void G2ConnectorImpl::Start(Ip::Endpoint e)
+void G2ConnectorImpl::Start(ip::Endpoint e)
 {
 	endpoint_ = e;
 	logger::adv << "Connecting to hub " << endpoint_ << std::endl;
@@ -90,7 +90,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
-		const Ip::Endpoint self = app::selfEndpoint();
+		const ip::Endpoint self = app::selfEndpoint();
 		if(!self.Empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";

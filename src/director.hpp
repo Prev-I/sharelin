@@ -71,10 +71,10 @@ public:
 
 	void updateSettings();
 
-	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
-	void onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
+	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
+	void onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 
-	void push(Ip::Endpoint endpoint);
+	void push(ip::Endpoint endpoint);
 
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
@@ -139,7 +139,7 @@ namespace app
 	std::time_t started();
 	std::time_t since(std::time_t);
 	Guid guid();
-	Ip::Endpoint selfEndpoint();
+	ip::Endpoint selfEndpoint();
 	bool isFirewalled();
 } //namespace app
 

@@ -34,20 +34,20 @@ class DepartureCache
 public:
 	typedef std::vector<char> Payload;
 	void Acknowlege(udp::PacketID id, uint8 number);
-	void Put(const G2::Packet& packet, Ip::Endpoint ep, bool acknowledge = false);
-	void Put(udp::Header header, Ip::Endpoint ep);
-	uint Get(char* buffer, Ip::Endpoint& endpoint);
+	void Put(const G2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
+	void Put(udp::Header header, ip::Endpoint ep);
+	uint Get(char* buffer, ip::Endpoint& endpoint);
 		
 private:
 	struct Packet
 	{
 		Packet(): timestamp(0), attempts(0) {}
-		Packet(udp::Header h, Ip::Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
+		Packet(udp::Header h, ip::Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
 		udp::Header header;
 		std::time_t timestamp;
 		uint8 attempts;
 		Payload payload;
-		Ip::Endpoint endpoint;
+		ip::Endpoint endpoint;
 	};
 
 	typedef std::list<Packet> Cache;

@@ -59,7 +59,7 @@ uint TrafManager::Usage() const
 	return (usage0_ + usage1_ + usage2_) / 3;
 }
 
-uint TrafManager::Use(Ip::Endpoint endpoint, uint want)
+uint TrafManager::Use(ip::Endpoint endpoint, uint want)
 {
 	Quota& q = clients_[endpoint];
 	q.timestamp = now_;

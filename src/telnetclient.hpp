@@ -35,7 +35,7 @@ public:
 	TelnetClient(TelnetServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
-	Ip::Endpoint GetEndpoint();
+	ip::Endpoint GetEndpoint();
 
 private:
 	void OnReplySent(const bs::error_code&);

@@ -230,13 +230,13 @@ void TranslateHit(G2::Reader r, Hit& hit)
 	*/
 }
 
-bool Searcher::Searched(Ip::Address addr)
+bool Searcher::Searched(ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
 	return i != searchedHubs_.end() && app::now() - i->second < 60 * 60;
 }
 
-bool Searcher::AddSearched(Ip::Address addr)
+bool Searcher::AddSearched(ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
@@ -281,10 +281,10 @@ bool Searcher::AddSearched(Ip::Address addr)
 
 void Searcher::BuildQuery(G2::Packet& q2)
 {
-	BuildQuery(q2, Ip::Endpoint(), 0);
+	BuildQuery(q2, ip::Endpoint(), 0);
 }
 
-void Searcher::BuildQuery(G2::Packet& q2, Ip::Endpoint endpoint, uint32 qkey)
+void Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
 	G2::Writer w(q2);
 
@@ -359,14 +359,14 @@ void fun(const G2::Packet& pk)
 }
 */
 
-void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
+void Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 //	fun(qh2);
 	if(rate_ == 0) return;
 
 	std::vector <Hit> hits;
-	std::vector <Ip::Endpoint> hubs;
-	Ip::Endpoint senderEndpoint = fromEndpoint;
+	std::vector <ip::Endpoint> hubs;
+	ip::Endpoint senderEndpoint = fromEndpoint;
 	Guid senderGuid;
 	std::string nick;
 	uint rate = 0;
@@ -384,7 +384,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 				break;
 			}
 			case G2::NA:
-				senderEndpoint = Ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
+				senderEndpoint = ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
 				break;
 			case G2::H:
 			{
@@ -395,7 +395,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 			}
 
 			case G2::NH:
-				hubs.push_back(Ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)));
+				hubs.push_back(ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)));
 				break;
 			case G2::UPRO:
 			{
@@ -441,7 +441,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 
 			case G2::PacketType::NA:
 				senderEndpoint = 
-					Ip::Endpoint(i->payload.read_pod<uint32>(), 
+					ip::Endpoint(i->payload.read_pod<uint32>(), 
 						i->payload.read_pod<uint16>(4));
 				break;
 
@@ -457,7 +457,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 			}
 
 			case G2::PacketType::NH: 
-				hubs.push_back(Ip::Endpoint(i->payload.read_pod<uint32>(), 
+				hubs.push_back(ip::Endpoint(i->payload.read_pod<uint32>(), 
 							i->payload.read_pod<uint16>(4))); 
 				break;
 		}

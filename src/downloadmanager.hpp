@@ -41,7 +41,7 @@ public:
 	void Detach(DownloadPtr);
 	bool AllowDownloader();
 	unsigned Count() const { return downloads_.size(); }
-	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
+	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 
 	DownloadPtr Get(ID);
 

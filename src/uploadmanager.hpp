@@ -31,9 +31,9 @@ class UploadManager
 public:
 	UploadManager();
 	void OnTimer(std::time_t);
-	void Accept(TcpSocketPtr, Ip::Endpoint);
+	void Accept(TcpSocketPtr, ip::Endpoint);
 	void Detach(Uploader::Ptr);
-	void onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
+	void onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 	void Shutdown();
 	unsigned Count() const { return uploaders_.size(); }
 

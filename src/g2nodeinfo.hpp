@@ -30,8 +30,8 @@ namespace G2 {
 struct HubInfo 
 {
 	HubInfo(): key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
-	HubInfo(Ip::Endpoint ep): endpoint_(ep), key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
-	HubInfo(Ip::Endpoint ep, std::time_t t): endpoint_(ep), key_(0), seen_(t), tsKey_(0), searchAfter_(0) {}
+	HubInfo(ip::Endpoint ep): endpoint_(ep), key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
+	HubInfo(ip::Endpoint ep, std::time_t t): endpoint_(ep), key_(0), seen_(t), tsKey_(0), searchAfter_(0) {}
 
 	void Clear()
 	{
@@ -43,7 +43,7 @@ struct HubInfo
 		searchAfter_ = 0;
 	}
 
-	void SetEndpoint(Ip::Endpoint endpoint)
+	void SetEndpoint(ip::Endpoint endpoint)
 	{
 		if(endpoint_ != endpoint)
 		{
@@ -58,7 +58,7 @@ struct HubInfo
 		tsKey_ = now;
 	}
 
-	void Proxy(Ip::Endpoint proxy)
+	void Proxy(ip::Endpoint proxy)
 	{
 		key_ = 0;
 		tsKey_ = 0;
@@ -75,12 +75,12 @@ struct HubInfo
 		key_ = 0;
 	}
 
-	Ip::Endpoint GetEndpoint() const { return endpoint_; }
-	Ip::Address GetAddress() const { return endpoint_.address; }
+	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Address GetAddress() const { return endpoint_.address; }
 	uint16 GetPort() const { return endpoint_.port; }
 
-	Ip::Endpoint Proxy() const { return proxy_; }
-	void DiscardProxy() { Proxy(Ip::Endpoint()); }
+	ip::Endpoint Proxy() const { return proxy_; }
+	void DiscardProxy() { Proxy(ip::Endpoint()); }
 
 	bool Empty() const { return endpoint_.Empty(); }
 
@@ -103,8 +103,8 @@ struct HubInfo
 
 
 private:
-	Ip::Endpoint endpoint_;
-	Ip::Endpoint proxy_;
+	ip::Endpoint endpoint_;
+	ip::Endpoint proxy_;
 	uint32 key_;
 	std::time_t seen_;
 	std::time_t tsKey_;
@@ -113,7 +113,7 @@ private:
 
 struct NodeInfo
 {
-	Ip::Endpoint endpoint;
+	ip::Endpoint endpoint;
 	Guid guid;
 	uint32 vendor;
 };

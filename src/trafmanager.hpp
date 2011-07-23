@@ -29,7 +29,7 @@ class TrafManager
 public:
 	TrafManager(uint maxShare = 0);
 	void OnTimer(std::time_t);
-	uint Use(Ip::Endpoint, uint);
+	uint Use(ip::Endpoint, uint);
 	void SetShare(uint max) { maxShare_ = max; }
 	uint Usage() const; 
 	uint Amount() const { return share_; }
@@ -44,7 +44,7 @@ private:
 		uint amount;
 		std::time_t timestamp;
 	};
-	typedef std::map<Ip::Endpoint, Quota> Container;
+	typedef std::map<ip::Endpoint, Quota> Container;
 
 	void Sweep();
 

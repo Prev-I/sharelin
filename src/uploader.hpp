@@ -36,7 +36,7 @@ public:
 	enum StatusType{IDLE, QUEUED, TRANSFER, CLOSING, CLOSED};
 	typedef boost::shared_ptr< Uploader > Ptr;
 
-	virtual Ip::Endpoint Address() const = 0;
+	virtual ip::Endpoint Address() const = 0;
 	virtual void OnTimer(std::time_t) = 0;
 	virtual void Enqueue(const G2::QueueInfo&) = 0;
 	virtual void Close() = 0;

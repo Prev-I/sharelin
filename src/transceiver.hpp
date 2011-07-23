@@ -31,7 +31,7 @@ class Transceiver
 public:
 	Transceiver(ba::io_service&);
 	void Start(uint16 port);
-	void Send(const G2::Packet& packet, Ip::Endpoint endpoint);
+	void Send(const G2::Packet& packet, ip::Endpoint endpoint);
 
 private:
 	void OnTimer();

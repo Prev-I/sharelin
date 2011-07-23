@@ -42,7 +42,7 @@ public:
 	void detach(Gatekeeper::Ptr);
 	void onGiv(Gatekeeper::Ptr);
 	void onGet(Gatekeeper::Ptr);
-	void push(Ip::Endpoint);
+	void push(ip::Endpoint);
 	Guid guid() const;
 	void shutdown();
 	ba::io_service& io();

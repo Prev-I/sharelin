@@ -34,7 +34,7 @@ void DepartureCache::Acknowlege(udp::PacketID id, uint8 number)
 	}
 }
 	
-uint DepartureCache::Get(char* buffer, Ip::Endpoint& endpoint)
+uint DepartureCache::Get(char* buffer, ip::Endpoint& endpoint)
 {
 	uint size = 0;
 	if(!cache_.empty() && cache_.begin()->timestamp + DELAY < time(0))
@@ -57,12 +57,12 @@ uint DepartureCache::Get(char* buffer, Ip::Endpoint& endpoint)
 	return size;
 }
 
-void DepartureCache::Put(udp::Header header, Ip::Endpoint endpoint)
+void DepartureCache::Put(udp::Header header, ip::Endpoint endpoint)
 {
 	cache_.push_back(Packet(header, endpoint));
 }
 
-void DepartureCache::Put(const G2::Packet& packet, Ip::Endpoint endpoint, bool acknowledge)
+void DepartureCache::Put(const G2::Packet& packet, ip::Endpoint endpoint, bool acknowledge)
 {
 	Buffer buf;
 	buf.assign(packet.Bytes(), packet.Bytes() + packet.Size());

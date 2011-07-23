@@ -40,7 +40,7 @@ class UploadBuffer;
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
 public:
-	UploaderImp(TcpSocketPtr pSock, Ip::Endpoint endpoint);
+	UploaderImp(TcpSocketPtr pSock, ip::Endpoint endpoint);
 	~UploaderImp();
 
 	void OnTimer( std::time_t );
@@ -50,7 +50,7 @@ public:
 
 	std::string Nick() const 	{ return request_.nick; }
 	std::string Client() const 	{ return request_.client; }
-	Ip::Endpoint Address() const 	{ return endpoint_; }
+	ip::Endpoint Address() const 	{ return endpoint_; }
 	StatusType Status() const 	{ return status_; }
 	uint AvrRate() const 		{ return trafmet_.Rate(); }
 	uint64 Sent() const 		{ return trafmet_.Transferred(); }
@@ -80,7 +80,7 @@ private:
 	void StartSession(std::ostream&);
 
 	TcpSocketPtr pSock_;
-	Ip::Endpoint endpoint_;
+	ip::Endpoint endpoint_;
 	TrafMeter<uint64> trafmet_;
 
 	ba::streambuf requestBuf_;

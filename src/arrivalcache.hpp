@@ -32,24 +32,24 @@ namespace G2{ class Packet; }
 class ArrivalCache
 {
 public:
-	bool Put(const char* buf, uint length, Ip::Endpoint, G2::Packet& pk);
+	bool Put(const char* buf, uint length, ip::Endpoint, G2::Packet& pk);
 	void PurgeOld();
 
 private:
 	typedef std::vector <ByteVector*> PartsContainer;
 	struct Packet
 	{
-		Packet(Ip::Endpoint e, udp::Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
+		Packet(ip::Endpoint e, udp::Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
 		udp::Header header;
 		PartsContainer parts;
 		std::time_t created;
 		uint validParts;
 		bool deflate_;
-		Ip::Endpoint endpoint;
+		ip::Endpoint endpoint;
 	};
 
 	typedef std::map<udp::PacketID, Packet> Cache;
-	typedef std::pair<G2::Packet, Ip::Endpoint> AddressedPacket;
+	typedef std::pair<G2::Packet, ip::Endpoint> AddressedPacket;
 
 	bool OnCompleted(const Packet& pk, G2::Packet& g2pk);
 	void ErasePacket(Cache::iterator);

@@ -37,14 +37,14 @@ struct Upload
 {
 	Upload() {}
 	Upload(const std::string& nick_, const std::string& object_, 
-			const std::string& client_, uint64 transferred_, Ip::Endpoint endpoint_):
+			const std::string& client_, uint64 transferred_, ip::Endpoint endpoint_):
 		nick(nick_), object(object_), client(client_), transferred(transferred_), endpoint(endpoint_) {}
 
 	std::string nick;
 	std::string object;
 	std::string client;
 	uint64 transferred;
-	Ip::Endpoint endpoint;
+	ip::Endpoint endpoint;
 };
 
 } //namespace History

@@ -240,7 +240,7 @@ void Manager::SetOptionRemoteRanges(const std::string& value)
 		trim(strRange);
 		if(strRange.empty()) continue;
 
-		Ip::Address ip1, ip2;
+		ip::Address ip1, ip2;
 		const std::size_t pos = strRange.find('-');
 
 		if(pos == std::string::npos)

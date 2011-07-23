@@ -109,7 +109,7 @@ void DownloadManager::Detach(DownloadPtr p)
 	Update();
 }
 
-void DownloadManager::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+void DownloadManager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	const std::string::size_type sep = message.find(":");
 	if(sep == std::string::npos) throw std::range_error("GIV separator not found");

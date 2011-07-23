@@ -22,7 +22,7 @@
 #include <string>
 #include "types.hpp"
 
-namespace Ip
+namespace ip
 {
 
 namespace Protocol
@@ -77,17 +77,17 @@ bool operator!= (const Address& ip1, const Address& ip2);
 bool operator== (const Endpoint& ep1, const Endpoint& ep2);
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
 
-} //namespace Ip 
+} //namespace ip 
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const Ip::Address& addr )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Address& addr )
 {
 	os << addr.ToString();
 	return os;
 }
 
 template< typename Elem, typename Traits>
-std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const Ip::Endpoint& ep )
+std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Endpoint& ep )
 {
 	os << ep.ToString();
 	return os;

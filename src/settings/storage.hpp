@@ -42,7 +42,7 @@ struct Storage
 		uint maxBwIn;
 		uint maxBwOut;
 		uint16 listenPort;
-		Ip::Address listenIp;
+		ip::Address listenIp;
 		uint maxUploads;
 		uint maxDownloads;
 		uint maxFiles;

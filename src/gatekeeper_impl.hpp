@@ -29,9 +29,9 @@ class GatekeeperImpl: public Gatekeeper, public boost::enable_shared_from_this<G
 {
 public:
 	GatekeeperImpl(Gate*);
-	void Push(Ip::Endpoint);
+	void Push(ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
-	Ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	TcpSocketPtr ReleaseSocket() { return pSock_; }
 	void Start();
 	void Close(); 
@@ -54,7 +54,7 @@ private:
 	TcpSocketPtr pSock_;
 	ba::deadline_timer timer_;
 	std::string message_;
-	Ip::Endpoint endpoint_;
+	ip::Endpoint endpoint_;
 	ba::streambuf buffer_;
 	bool closed_;
 };

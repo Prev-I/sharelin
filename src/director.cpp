@@ -108,12 +108,12 @@ const Settings::Storage* Director::getSettings() const
 	return pSettingsMgr->GetStorage(); 
 }
 
-void Director::push(Ip::Endpoint endpoint)
+void Director::push(ip::Endpoint endpoint)
 {
 	pGate_->push(endpoint);
 }
 
-void Director::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+void Director::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	logger::adv << "Got GIV request from " << endpoint << std::endl;
 	try
@@ -127,7 +127,7 @@ void Director::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::strin
 	}
 }
 
-void Director::onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+void Director::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	logger::adv << "Got GET request from " << endpoint << std::endl;
 	try
@@ -328,7 +328,7 @@ namespace app
 		return now() - t;
 	}
 
-	Ip::Endpoint selfEndpoint() { return GetNetwork()->SelfEndpoint(); }
+	ip::Endpoint selfEndpoint() { return GetNetwork()->SelfEndpoint(); }
 	bool isFirewalled() { return GetNetwork()->IsFirewalled(); }
 }
 
