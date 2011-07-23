@@ -106,7 +106,7 @@ void WebUIClient::OnHeadersReceived(const bs::error_code& err)
 
 void WebUIClient::TranslateHeaders()
 {
-	fileRange_.Reset();
+	fileRange_.reset();
 	keepAlive_ = 0;
 	unsigned int length = 0;
 	content_.clear();
@@ -150,10 +150,10 @@ void WebUIClient::TranslateHeaders()
 			if( result == 0 ) throw std::runtime_error( "Can't parse range" );
 			if( result == 1 ) 
 			{
-				fileRange_.Offset(first);
-				fileRange_.Length(0);
+				fileRange_.offset(first);
+				fileRange_.length(0);
 			}
-			if( result == 2 ) fileRange_.SetBoundary( first, last );
+			if( result == 2 ) fileRange_.setBoundary( first, last );
 		}
 	}
 
@@ -256,15 +256,15 @@ void WebUIClient::ServeFile()
 
 	const file_offset_t fileSize = FileSize(object_);
 
-	if(fileRange_.Length() == 0) 
-		fileRange_.Length(fileSize - fileRange_.Offset());
+	if(fileRange_.length() == 0) 
+		fileRange_.length(fileSize - fileRange_.offset());
 
-	const bool partial = fileRange_.Length() != fileSize;
+	const bool partial = fileRange_.length() != fileSize;
 
 	if(partial) r << "HTTP/1.1 206 Partial content\r\n";
 	else r << "HTTP/1.1 200 OK\r\n";
 	r << "Content-Type: " << ContentType::Resolve(Extension(object_)) << "\r\n";
-	r << "Content-Length: " << fileRange_.Length() << "\r\n";
+	r << "Content-Length: " << fileRange_.length() << "\r\n";
 	if(keepAlive_) r << "Keep-Alive: " << ALIVE_TIME << "\r\n";
 	r << "\r\n";
 	
@@ -282,7 +282,7 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 		return;
 	}
 
-	const file_offset_t length = std::min(fileRange_.Length(), file_offset_t(16 * 1024));
+	const file_offset_t length = std::min(fileRange_.length(), file_offset_t(16 * 1024));
 	if(length == 0)
 	{
 		OnTransferCompleted(err);
@@ -290,10 +290,10 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 	}
 
 	buffer_.resize(length);
-	file_.Read(&buffer_[0], buffer_.size(), fileRange_.Offset());
+	file_.Read(&buffer_[0], buffer_.size(), fileRange_.offset());
 	ba::async_write(socket_, ba::buffer(buffer_), boost::bind( &WebUIClient::OnFileTransfer, shared_from_this(), ba::placeholders::error));
-	fileRange_.Offset(fileRange_.Offset() + length);
-	fileRange_.Length(fileRange_.Length() - length);
+	fileRange_.offset(fileRange_.offset() + length);
+	fileRange_.length(fileRange_.length() - length);
 }
 
 void WebUIClient::ProcessQuery()

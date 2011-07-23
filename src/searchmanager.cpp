@@ -299,8 +299,8 @@ void Manager::NeedMoreKeys()
 
 void Manager::OnTimer()
 {
-	if(!searchers_.empty() && periodSearch_.Set()) DoSearch();
-	if(needKeys_ && periodQueryKey_.Set()) RequestMoreKeys();
+	if(!searchers_.empty() && periodSearch_.set()) DoSearch();
+	if(needKeys_ && periodQueryKey_.set()) RequestMoreKeys();
 }
 
 void Manager::RequestMoreKeys()

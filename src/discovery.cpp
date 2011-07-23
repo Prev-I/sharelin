@@ -95,7 +95,7 @@ bool Discovery::SelectGwc()
 void Discovery::OnTimer()
 {
 	
-	if(!period_.Set() || app::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
+	if(!period_.set() || app::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
 
 	if(!SelectGwc())
 	{

@@ -60,13 +60,13 @@ void Task::Run()
 	std::time_t now = std::time(0);
 	std::time_t startTime = std::time(0);
  
-	for(file_offset_t i = 0; i < range_.Length();)
+	for(file_offset_t i = 0; i < range_.length();)
 	{
 		if(Aborted()) return;
 
-		const file_offset_t n = std::min(BUF_SIZE, range_.Length() - i);
+		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.Read(buf, n, range_.Offset() + i); }
+		try { f.Read(buf, n, range_.offset() + i); }
 		catch (std::exception& e)
 		{
 			result_.message = e.what();
@@ -92,7 +92,7 @@ void Task::Run()
 	}
 
 	const std::time_t duration = std::time(0) - startTime;
-	result_.rate = range_.Length() / (duration + 1);
+	result_.rate = range_.length() / (duration + 1);
 
 	f.Close();
 

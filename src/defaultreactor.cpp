@@ -476,7 +476,7 @@ void DefaultReactor::QDownloadInfo()
 	pdl->GetFileMap()->Dump(std::back_inserter(ranges));
 	foreach(FileRangeEx r, ranges)
 	{
-		uint percent = 100 * double(double(r.Length()) / inf.size);
+		uint percent = 100 * double(double(r.length()) / inf.size);
 		Put("chunk_size", percent);
 		switch(r.Status())
 		{
@@ -493,7 +493,7 @@ void DefaultReactor::QDownloadInfo()
 	foreach(FileRangeEx r, ranges)
 	{
 		table[r.Status()].first++;
-		table[r.Status()].second += r.Length();
+		table[r.Status()].second += r.length();
 	}
 
 	Put("parts_empty", table[Integrity::EMPTY].first);
@@ -769,9 +769,9 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
 			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
 		};
 			
-		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->GetRange().First(), SpaceString()));
-		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->GetRange().Last(), SpaceString()));
-		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->GetRange().Length(), SpaceString()));
+		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->GetRange().first(), SpaceString()));
+		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->GetRange().last(), SpaceString()));
+		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->GetRange().length(), SpaceString()));
 		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Transferred()));
 		tpl.Put("dlr_qnum", pDlr->QueuePos());
 		tpl.Put("dlr_qsize", pDlr->QueueTotal());;

@@ -268,11 +268,11 @@ void G2Node::OnTimer()
 		return;
 	}
 
-	if(periodLNI_.Set()) UpdateLNI();
+	if(periodLNI_.set()) UpdateLNI();
 
-	if(periodQHT_.Set()) UpdateQHT();
+	if(periodQHT_.set()) UpdateQHT();
 
-	if(periodPing_.Set()) Ping();
+	if(periodPing_.set()) Ping();
 }
 
 void G2Node::Close()

@@ -305,7 +305,7 @@ void Download::FileUpdated()
 		if(!fileInfo_.TigerTreeHash().Empty())
 		{
 			FileRange r = pFileMap_->GetForValidation();
-			if( !r.Empty() )
+			if( !r.empty() )
 			{
 				file_.Sync();
 				work_.Run(async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
@@ -385,16 +385,16 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-		logger::bas << "ERROR during part hash " << r.First() << "-" << r.Last() << std::endl;
+		logger::bas << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
 		return;
 	}
 
 	assert(result.status == async_hash::GOOD);
 
 	bool match = false;
-	if(r.Length() == fileInfo_.Size())
+	if(r.length() == fileInfo_.Size())
 	{
-		assert(r.Offset() == 0);
+		assert(r.offset() == 0);
 
 		match |= !result.sha1.empty() && result.sha1 == fileInfo_.Sha1(); 
 		match |= !result.ttr.empty() && result.ttr == fileInfo_.Ttr(); 
@@ -405,7 +405,7 @@ void Download::Hashed(const async_hash::Result& result)
 	else
 	{
 		assert(!result.ttr.empty());
-		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().Get(r.Offset(), r.Length()));
+		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().Get(r.offset(), r.length()));
 	}
 
 	if(match)
@@ -415,7 +415,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		logger::adv << "Invalidating " << fileInfo_.Name() << " Range: " << r.First() << "-" << r.Last() << std::endl;
+		logger::adv << "Invalidating " << fileInfo_.Name() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -463,7 +463,7 @@ void Download::OnTimer( std::time_t now )
 
 		if(AllowDownloader()) ConnectSource();
 
-		if(periodSave_.Set()) SaveParams();
+		if(periodSave_.set()) SaveParams();
 	}
 }
 

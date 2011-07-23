@@ -17,10 +17,11 @@
 */
 
 #include <sys/time.h>
-#include "period.hpp"
 #include <stdlib.h>
 #include <ctime>
 #include <assert.h>
+
+#include "period.hpp"
 
 using namespace Time;
 
@@ -32,10 +33,10 @@ Period::Period()
 
 Period::Period(const Duration& duration, InitWait w)
 {
-	Set(duration, w);
+	set(duration, w);
 }
 
-void Period::Set(const Duration& duration, InitWait w)
+void Period::set(const Duration& duration, InitWait w)
 {
 	unsigned int ms = duration.get();
 	sec_ = ms / 1000;
@@ -43,16 +44,16 @@ void Period::Set(const Duration& duration, InitWait w)
 	nextSec_ = nextUsec_ = 0;
 	
 	if(w == LONG_WAIT)
-		Update();
+		update();
 	else if(w == RAND_WAIT)
 	{
-		Update();
+		update();
 		nextSec_ -= sec_ > 0 ? rand() % sec_ : 0;
 		nextUsec_ -= nextUsec_ > 0 ? rand() % nextUsec_ : 0;
 	}
 }
 
-void Period::Update()
+void Period::update()
 {
 	timeval tv;
 	gettimeofday(&tv, 0);
@@ -61,7 +62,7 @@ void Period::Update()
 	nextUsec_ = x % (1000*1000);
 }
 
-bool Period::Set()
+bool Period::set()
 {
 	timeval tv;
 	if(gettimeofday(&tv, 0) == -1)
@@ -72,7 +73,7 @@ bool Period::Set()
 		return false;
 	if(unsigned(tv.tv_sec) > nextSec_ || unsigned(tv.tv_usec) > nextUsec_)
 	{
-		Update();
+		update();
 		return true;
 	}
 	return false;

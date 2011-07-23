@@ -28,18 +28,18 @@ public:
 	Range(const T& off, const T& len): offset_(off), length_(len) {} 
 
 	template <class Compatible> 
-	Range(const Compatible& r): offset_(r.Offset()), length_(r.Length()) {}
+	Range(const Compatible& r): offset_(r.offset()), length_(r.length()) {}
 
-	void Reset() { Set(T(), T()); }
-	bool Empty() const { return length_ == T(); }
+	void reset() { set(T(), T()); }
+	bool empty() const { return length_ == T(); }
 
-	void Set(const T& off, const T& len)
+	void set(const T& off, const T& len)
 	{
 		offset_ = off;
 		length_ = len;
 	}
 
-	void SetBoundary(const T& first, const T& last)
+	void setBoundary(const T& first, const T& last)
 	{
 		if(first > last) throw std::range_error("first > last");
 
@@ -48,29 +48,29 @@ public:
 	}
 
 	template <class Compatible>
-	bool Intersects(const Range<Compatible>& r) const
+	bool intersects(const Range<Compatible>& r) const
 	{
-		return !(Offset() + Length() <= r.Offset() || Offset() >= r.Offset() + r.Length());
+		return !(offset() + length() <= r.offset() || offset() >= r.offset() + r.length());
 	}
 
 	template <class Compatible>
-	bool Includes(const Range<Compatible>& r) const
+	bool includes(const Range<Compatible>& r) const
 	{
-		return First() <= r.First() && Last() >= r.Last();
+		return first() <= r.first() && last() >= r.last();
 	}
 
-	bool Includes(const T& v)
+	bool includes(const T& v)
 	{
 		return offset_ <= v && v < offset_ + length_;
 	}
 
-	T Offset() const { return offset_; }
-	T Length() const { return length_; }
-	T First() const { return offset_; }
-	T Last() const { return offset_ + length_ - 1; }
+	T offset() const { return offset_; }
+	T length() const { return length_; }
+	T first() const { return offset_; }
+	T last() const { return offset_ + length_ - 1; }
 
-	void Offset(const T& val) { offset_ = val; }
-	void Length(const T& val) { length_ = val; }
+	void offset(const T& val) { offset_ = val; }
+	void length(const T& val) { length_ = val; }
 
 private:
 	T offset_;
@@ -80,19 +80,19 @@ private:
 template <class T1, class T2>
 bool operator< (const Range<T1>& r1, const Range<T2>& r2)
 {
-	return r1.Offset() < r2.Offset();
+	return r1.offset() < r2.offset();
 }
 
 template <class T1, class T2>
 bool operator== (const Range<T1>& r1, const Range<T2>& r2)
 {
-	return r1.Offset() == r2.Offset() && r1.Length() == r2.Length();
+	return r1.offset() == r2.offset() && r1.length() == r2.length();
 }
 
 template <class T1, class T2>
 bool operator!= (const Range<T1>& r1, const Range<T2>& r2)
 {
-	return !(r1.Offset() == r2.Offset());
+	return !(r1.offset() == r2.offset());
 }
 
 #endif //RANGE_HPP

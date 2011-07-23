@@ -24,7 +24,7 @@
 template <typename Elem, typename Traits, typename T>
 std::basic_ostream <Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, Range<T> r)
 {
-	os << r.First() << "-" << r.Last();
+	os << r.first() << "-" << r.last();
 	return os;
 }
 

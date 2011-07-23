@@ -64,7 +64,7 @@ void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 
 void UpdatesWatch::OnTimer()
 {
-	if(periodFetch_.Set())
+	if(periodFetch_.set())
 	{
 		logger::bas << "Fetching latest version info" << std::endl;
 		pAnt_->Run("http://sharelin.sourceforge.net/version.dat", bind(&UpdatesWatch::OnFinished, this, _1));

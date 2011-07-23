@@ -88,18 +88,18 @@ public:
 
 			for(AvailIter avit = avBegin; avit != avEnd; ++avit)
 			{
-				if(avit->Intersects(*i)) 
+				if(avit->intersects(*i)) 
 				{
 					//std::cout << "FileMap: ir: " << irange->first_byte << "-" 
 					//<< irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
 
-					const file_offset_t offset = std::max(avit->Offset(), i->Offset());
-					assert(std::min(avit->Last(), i->Last()) >= offset);
+					const file_offset_t offset = std::max(avit->offset(), i->offset());
+					assert(std::min(avit->last(), i->last()) >= offset);
 
-					file_offset_t length = std::min(avit->Last(), i->Last()) - offset + 1;
+					file_offset_t length = std::min(avit->last(), i->last()) - offset + 1;
 					length = std::min(max, length);
 					//length = std::min(max - offset % max, length);
-					range.Set(offset, length);
+					range.set(offset, length);
 
 
 					//range.Offset(std::max(avit->Offset(), i->Offset()));
@@ -134,7 +134,7 @@ public:
 	void FromStream(std::istream& s);
 	void ToStream(std::ostream& s) const;
 	//std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
-	file_offset_t FileSize() const { return ranges_.empty() ? 0 : ranges_.rbegin()->Last() + 1; }
+	file_offset_t FileSize() const { return ranges_.empty() ? 0 : ranges_.rbegin()->last() + 1; }
 
 
 private:

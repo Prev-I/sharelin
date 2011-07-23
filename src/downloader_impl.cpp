@@ -54,7 +54,7 @@ void ExtractAvailableRanges(std::string value, T out)
 	while((s >> first >> last) && first <= last)
 	{
 		FileRange r;
-		r.SetBoundary(first, last);
+		r.setBoundary(first, last);
 		*out++ = r;
 	}
 }
@@ -120,10 +120,10 @@ void DownloaderImpl::Connect()
 
 void DownloaderImpl::CancelTask()
 {
-	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.Empty())
+	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.empty())
 	{
 		pFileMap_->SetEmpty(myRange_);
-		myRange_.Reset();
+		myRange_.reset();
 	}
 }
 
@@ -190,7 +190,7 @@ void DownloaderImpl::DetachMe()
 
 void DownloaderImpl::Transfer()
 {
-	const file_offset_t want = std::min(myRange_.Length() - offset_, file_offset_t(16 * 1024));
+	const file_offset_t want = std::min(myRange_.length() - offset_, file_offset_t(16 * 1024));
 	const uint reserved = app::GetTraffIn()->Use(pHost_->endpoint, want);
 	if(reserved)
 	{
@@ -224,7 +224,7 @@ void DownloaderImpl::TaskComplete()
 	}
 	else assert(!"we shouldn't be there");
 
-	myRange_.Reset();
+	myRange_.reset();
 	status_ = IDLE;
 	download_.OnIdle(shared_from_this());
 }
@@ -235,18 +235,18 @@ void DownloaderImpl::OnData()
 	trafmet_.Add(buffer_.size());
 
 	if(task_ == FETCH_FILE)
-		file_.Write(&buffer_[0], buffer_.size(), myRange_.Offset() + offset_);
+		file_.Write(&buffer_[0], buffer_.size(), myRange_.offset() + offset_);
 	else if(task_ == FETCH_TIGER)
 		tigerBuffer_.insert(tigerBuffer_.end(), buffer_.begin(), buffer_.end());
 	else assert(0);
 
 	offset_ += buffer_.size();
 	//if(task_ == FETCH_TIGER) std::cout << offset_ << "/" << myRange_.Length() << std::endl;
-	if(offset_ == myRange_.Length())
+	if(offset_ == myRange_.length())
 		TaskComplete();
 	else 
 	{
-		assert(offset_ < myRange_.Length());
+		assert(offset_ < myRange_.length());
 		Transfer();
 	}
 }
@@ -385,10 +385,10 @@ void DownloaderImpl::HandleResponse()
 		{
 			if(task_ == FETCH_FILE)
 			{
-				if(myRange_.First() != first || myRange_.Last() != last)
+				if(myRange_.first() != first || myRange_.last() != last)
 				{
 					logger::adv << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
-						" instead of " << myRange_.First() << "-" << myRange_.Last() << std::endl;
+						" instead of " << myRange_.first() << "-" << myRange_.last() << std::endl;
 					throw std::range_error("Forced ranges are not allowed");
 				}
 				//std::cout << "Getting range " << myRange_.First() << "-" << myRange_.Last() << 
@@ -399,7 +399,7 @@ void DownloaderImpl::HandleResponse()
 				assert(task_ == FETCH_TIGER);
 				if(contentLength == 0) throw std::range_error("Length of tiger tree is 0");
 				if(contentLength >= 24 * 1024) throw std::range_error("Tiger tree is too large");
-				myRange_.Set(0, contentLength);
+				myRange_.set(0, contentLength);
 				logger::adv << "Getting tiger tree from " << pHost_->endpoint << std::endl;
 
 			}
@@ -512,7 +512,7 @@ void DownloaderImpl::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 	timestamp_ = app::now();
 //	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
-	if(myRange_.Empty())
+	if(myRange_.empty())
 	{
 		logger::adv << "Downloader " << pHost_->endpoint << " has no work." << std::endl;
 		DetachMe();
@@ -523,7 +523,7 @@ void DownloaderImpl::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
 		pFileMap_->SetActive(myRange_);
 		std::ostream r(&request_);
 		r << "GET " << uri << " HTTP/1.1" << "\r\n";
-		r << "Range: bytes=" << myRange_.First() << "-" << myRange_.Last() << "\r\n";
+		r << "Range: bytes=" << myRange_.first() << "-" << myRange_.last() << "\r\n";
 		ComposeCommonHeaders(r);
 		r << "\r\n";
 

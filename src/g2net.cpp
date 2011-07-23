@@ -185,14 +185,14 @@ void G2Net::OnTimer()
 	const bool mayConnect = 
 		hubs_.size() < app::GetSettings()->net.maxHubs &&
 		pConnectors_->Count() < 10 &&
-		periodConnect_.Set();
+		periodConnect_.set();
 
 	if(mayConnect) ConnectRandomHub();
 
 	if(!hubs_.empty() && app::now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
 		CheckFirewall(RandomNeighbor().address);
 
-	if(periodNodesTimer_.Set())
+	if(periodNodesTimer_.set())
 	{
 		Nodes tmp = hubs_;
 		for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)

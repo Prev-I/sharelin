@@ -260,7 +260,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->ed2k = result.ed2k;
 		p->md5 = result.md5;
 		p->hashed = app::now();
-		p->size = result.range.Length();
+		p->size = result.range.length();
 
 		cache_.Update(p);
 		UpdateQHT(p);
@@ -290,11 +290,11 @@ void Manager::UpdateQHT(FileInfoPtr p)
 
 void Manager::OnTimer(std::time_t now)
 {
-	if(periodSync_.Set()) nextTask_ = SYNC;
-	if(!work_.Busy() && periodSync_.Set())
+	if(periodSync_.set()) nextTask_ = SYNC;
+	if(!work_.Busy() && periodSync_.set())
 		Sync();
 
-	if( periodSave_.Set() )
+	if( periodSave_.set() )
 		Save();
 
 	if(work_.Busy()) return;

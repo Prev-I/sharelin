@@ -30,11 +30,11 @@ class UploadBuffer
 {
 	public:
 	typedef std::vector<char> Container;
-	UploadBuffer(FileRange r): range_(r), globalOffset_(r.Offset()), localOffset_(0), reserved_(0) {}
+	UploadBuffer(FileRange r): range_(r), globalOffset_(r.offset()), localOffset_(0), reserved_(0) {}
 	FileRange GetRange() const { return range_; }
 	file_offset_t Offset() const { return globalOffset_ + localOffset_; }
-	bool AtEnd() const { return Offset() == range_.Offset() + range_.Length(); }
-	uint BytesLeft() const { return range_.Offset() + range_.Length() - globalOffset_ - localOffset_; }
+	bool AtEnd() const { return Offset() == range_.offset() + range_.length(); }
+	uint BytesLeft() const { return range_.offset() + range_.length() - globalOffset_ - localOffset_; }
 	void Reserve(unsigned int reserved) { reserved_ = reserved; }
 	virtual ~UploadBuffer() {}
 

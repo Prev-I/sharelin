@@ -92,7 +92,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 
 void UploaderImp::TranslateRequest()
 {
-	request_.range.Reset();
+	request_.range.reset();
 
 	std::istream s( &requestBuf_ );
 
@@ -131,12 +131,12 @@ void UploaderImp::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) request_.range.SetBoundary( first, fileInfo_.Size() - 1);
-			if( result == 2 ) request_.range.SetBoundary( first, last );
+			if( result == 1 ) request_.range.setBoundary( first, fileInfo_.Size() - 1);
+			if( result == 2 ) request_.range.setBoundary( first, last );
 		}
 	}
 
-	if( request_.range.Empty() ) throw std::range_error( "Range is empty" );
+	if( request_.range.empty() ) throw std::range_error( "Range is empty" );
 }
 
 void UploaderImp::StartSession(std::ostream& r)
@@ -163,7 +163,7 @@ void UploaderImp::StartSession(std::ostream& r)
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 		}
 
-		bool partial = request_.range.Length() < fileInfo_.Size();
+		bool partial = request_.range.length() < fileInfo_.Size();
 		if( !partial ) r << "HTTP/1.1 200 OK";
 		else r << "HTTP/1.1 206 Partial content";
 		r << "\r\n";
@@ -171,7 +171,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		ComposeCommonHeaders( r );
 
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_.Size() << "\r\n"; 
-		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.Length() : 0) << "\r\n"; 
+		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
 
 		transferStarted_ = app::now();
 	}
@@ -201,7 +201,7 @@ void UploaderImp::ProcessRequest()
 		fileInfo_.IncreaseRequests();
 	}
 
-	if( request_.range.Last() >= fileInfo_.Size() ) 
+	if( request_.range.last() >= fileInfo_.Size() ) 
 		throw Unhandled(416, "Range is too large" );
 }
 

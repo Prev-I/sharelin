@@ -31,19 +31,18 @@ enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
 class Period
 {
 public:
-	class GetTimeError: public std::runtime_error
+	struct GetTimeError: public std::runtime_error
 	{
-	public:
 		GetTimeError(): std::runtime_error("Can't get time of day") {}
 	};
 
 	Period();
 	Period(const Duration& duration, InitWait w = DONT_WAIT);
-	void Set(const Duration& duration, InitWait w = DONT_WAIT);
-	bool Set();
+	void set(const Duration& duration, InitWait w = DONT_WAIT);
+	bool set();
 
 private:
-	void Update();
+	void update();
 
 	unsigned int sec_;
 	unsigned int usec_;
