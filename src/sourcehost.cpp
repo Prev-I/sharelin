@@ -25,7 +25,7 @@ bool SourceHost::FromUri(std::string u)
 		if(u.substr(0, 7) != "http://") return false;
 		u.erase(0,7);
 		const std::size_t i = u.find('/');
-		if(!endpoint.FromString(u.substr(0, i))) return false;
+		if(!endpoint.fromString(u.substr(0, i))) return false;
 		uri = u.substr(i);
 	}
 	catch(std::exception&)

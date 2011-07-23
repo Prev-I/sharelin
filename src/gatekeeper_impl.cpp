@@ -49,7 +49,7 @@ void GatekeeperImpl::Start()
 		timer_.async_wait(boost::bind(&GatekeeperImpl::Timeout, shared_from_this(), ba::placeholders::error));
 		ba::ip::tcp::endpoint ep = pSock_->remote_endpoint();
 		endpoint_.address.value = ep.address().to_v4().to_ulong();
-		endpoint_.address.Reverse();
+		endpoint_.address.reverse();
 		endpoint_.port = ep.port();
 		ReadSome();
 		logger::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
@@ -68,7 +68,7 @@ void GatekeeperImpl::Push(ip::Endpoint endpoint)
 	timer_.async_wait( boost::bind ( &GatekeeperImpl::Timeout, shared_from_this(), ba::placeholders::error));
 
 	endpoint_ = endpoint;
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint.address.reversed()), endpoint.port);
 
 	pSock_->async_connect(asioEndpoint, boost::bind( &GatekeeperImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 

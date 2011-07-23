@@ -46,7 +46,7 @@ namespace G2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::Protocol::Type> PacketHandlerFunction;
+	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net(Director* pDirector);
@@ -56,9 +56,9 @@ public:
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
 	void Detach(NodePtr);
-	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
+	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
-	void Send(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
+	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
@@ -87,9 +87,9 @@ private:
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
 
-	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
-	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
-	void OnPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::Protocol::Type proto);
+	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);

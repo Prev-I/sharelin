@@ -114,7 +114,7 @@ DownloaderImpl::~DownloaderImpl()
 
 void DownloaderImpl::Connect()
 {
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.Reversed()), pHost_->endpoint.port);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.reversed()), pHost_->endpoint.port);
 	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
@@ -477,7 +477,7 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 
 void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 {
-	ostr << "Host: " << pHost_->endpoint.ToString() << "\r\n";
+	ostr << "Host: " << pHost_->endpoint << "\r\n";
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << app::fullname << "\r\n";

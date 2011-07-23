@@ -178,7 +178,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app::GetNetwork()->Send(push, hub, ip::Protocol::UDP);
+	app::GetNetwork()->Send(push, hub, ip::protocol::UDP);
 }
 
 bool Download::hasSource(Guid guid)
@@ -575,7 +575,7 @@ void Download::LoadParams()
 			std::string addr;
 			ss >> addr;
 			SourceHost src;
-			if(src.endpoint.FromString(addr))
+			if(src.endpoint.fromString(addr))
 				AddSource(src);
 		}
 	}

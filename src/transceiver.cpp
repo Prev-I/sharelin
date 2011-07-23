@@ -55,7 +55,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	else
 	{
 		endpoint = ip::Endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
-		endpoint.address.Reverse();
+		endpoint.address.reverse();
 	}
 
 	udp::Header header;
@@ -67,7 +67,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	catch (std::exception& e)
 	{
 		logger::adv << "Error in transceiver ";
-		if(!endpoint.Empty()) logger::adv << "from " << endpoint << " ";
+		if(!endpoint.empty()) logger::adv << "from " << endpoint << " ";
 		logger::adv << "=> " << e.what() << std::endl;
 
 		StartReceive();
@@ -92,7 +92,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-				app::GetNetwork()->OnPacket(pk, endpoint, ip::Protocol::UDP);
+				app::GetNetwork()->OnPacket(pk, endpoint, ip::protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{
@@ -143,7 +143,7 @@ void Transceiver::Dispatch()
 	if(size > 0)
 	{
 		sending_ = true;
-		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.address.Reversed()), endpoint.port), 
+		socket_.async_send_to(ba::buffer(sendBuffer_, size), ba::ip::udp::endpoint(ba::ip::address_v4(endpoint.address.reversed()), endpoint.port), 
 				boost::bind(&Transceiver::OnSent, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	}
 }

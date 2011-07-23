@@ -85,10 +85,10 @@ unsigned Manager::CountUserSearches() const
 	return n;
 }
 
-void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::Protocol::Type proto)
+void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	ip::Endpoint remote;
-	if(proto == ip::Protocol::UDP)
+	if(proto == ip::protocol::UDP)
 		remote = endpoint;
 
 	uint tryAfter = 0;
@@ -131,7 +131,7 @@ void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::Protocol::Ty
 		}
 	}
 
-	if(!remote.Empty())
+	if(!remote.empty())
 	{
 		G2::HubInfo hub = app::GetHubCache()->Find(remote.address);
 		if(hub.Empty()) hub.SetEndpoint(remote);
@@ -141,7 +141,7 @@ void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::Protocol::Ty
 	}
 }
 
-void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::Protocol::Type proto)
+void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	Guid guid;
 	G2::Reader r(qh2);
@@ -154,7 +154,7 @@ void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::Protocol::
 		i->second->OnHit(qh2, endpoint);
 }
 
-void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::Protocol::Type proto)
+void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(needKeys_ == 0) return;
@@ -163,7 +163,7 @@ void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::Protocol::
 	ip::Endpoint proxy;
 	ip::Endpoint remote;
 
-	if(proto == ip::Protocol::UDP)
+	if(proto == ip::protocol::UDP)
 	{	
 		remote = endpoint;
 		proxy = app::selfEndpoint();
@@ -204,7 +204,7 @@ void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::Protocol::
 	hub.QueryKey(qkey, app::now());
 	app::GetHubCache()->Update(hub);
 
-	if(hub.Proxy().Empty())
+	if(hub.Proxy().empty())
 		logger::adv << "Got query key for " << hub.GetEndpoint() << " Issued for self" << std::endl;
 	else 
 		logger::adv << "Got query key for " << hub.GetEndpoint() << " Issued for " << hub.Proxy() << std::endl;
@@ -247,12 +247,12 @@ bool Manager::LocalSearch(SearcherPtr p)
 		}
 	}
 
-	if(endpoint.Empty()) return false;
+	if(endpoint.empty()) return false;
 
 	logger::adv << "Sending search request to neighboring hub: " << endpoint << std::endl;
 	G2::Packet q2;
 	p->BuildQuery(q2);
-	app::GetNetwork()->Send(q2, endpoint, ip::Protocol::TCP);
+	app::GetNetwork()->Send(q2, endpoint, ip::protocol::TCP);
 
 	return true;
 }
@@ -274,9 +274,9 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	G2::Packet q2;
-	ip::Endpoint returnEndpoint = hub.Proxy().Empty() ? app::selfEndpoint() : hub.Proxy();
+	ip::Endpoint returnEndpoint = hub.Proxy().empty() ? app::selfEndpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
-	app::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::Protocol::UDP);
+	app::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
 	app::GetHubCache()->Update(hub);
 	return true;
 }
@@ -315,7 +315,7 @@ void Manager::RequestMoreKeys()
 	if(app::isFirewalled())
 	{
 		const ip::Endpoint proxy = app::GetNetwork()->RandomNeighbor();
-		if(proxy.Empty()) return;
+		if(proxy.empty()) return;
 
 		hub.Proxy(proxy);
 
@@ -329,12 +329,12 @@ void Manager::RequestMoreKeys()
 		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Using " << hub.Proxy() << " as proxy. Want keys: " << needKeys_ << std::endl;
 
-		app::GetNetwork()->Send(qkr, hub.Proxy(), ip::Protocol::TCP);
+		app::GetNetwork()->Send(qkr, hub.Proxy(), ip::protocol::TCP);
 	}
 	else
 	{
 		const ip::Endpoint self = app::selfEndpoint();
-		assert(!self.Empty());
+		assert(!self.empty());
 
 		w.Begin(G2::QKR);
 		w.Begin(G2::RNA);
@@ -346,7 +346,7 @@ void Manager::RequestMoreKeys()
 		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
 
-		app::GetNetwork()->Send(qkr, hub.GetEndpoint(), ip::Protocol::UDP);
+		app::GetNetwork()->Send(qkr, hub.GetEndpoint(), ip::protocol::UDP);
 	}
 
 	hub.KeyIssued(app::now());

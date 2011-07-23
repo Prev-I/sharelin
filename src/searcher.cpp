@@ -290,7 +290,7 @@ void Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 
 	w.Begin(G2::Q2);
 
-	if(!endpoint.Empty())
+	if(!endpoint.empty())
 	{
 		w.Begin(G2::UDP);
 		w.Pod(endpoint.address.value);

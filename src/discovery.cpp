@@ -178,7 +178,7 @@ void Discovery::HandleGwcReply()
 					s >> seen;
 					seen = seen <= app::now() ? seen : app::now();
 					ip::Endpoint ep;
-					if(ep.FromString(address))
+					if(ep.fromString(address))
 						hubs[ep] = app::since(seen);
 
 				}

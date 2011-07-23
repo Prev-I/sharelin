@@ -35,8 +35,8 @@ struct HubInfo
 
 	void Clear()
 	{
-		endpoint_.Clear();
-		proxy_.Clear();
+		endpoint_.clear();
+		proxy_.clear();
 		key_ = 0;
 		seen_ = 0;
 		tsKey_ = 0;
@@ -82,7 +82,7 @@ struct HubInfo
 	ip::Endpoint Proxy() const { return proxy_; }
 	void DiscardProxy() { Proxy(ip::Endpoint()); }
 
-	bool Empty() const { return endpoint_.Empty(); }
+	bool Empty() const { return endpoint_.empty(); }
 
 	void SearchAfter(std::time_t t) { searchAfter_ = t; }
 	std::time_t SearchAfter() const { return searchAfter_; }

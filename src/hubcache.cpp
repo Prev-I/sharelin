@@ -70,7 +70,7 @@ void HubCache::Load(const std::string& fname)
 		uint32 ts = 0;
 		s >> strEndpoint >> ts;	
 		ip::Endpoint ep;
-		if(ep.FromString(strEndpoint)) 
+		if(ep.fromString(strEndpoint)) 
 			Touch(ep, ts);
 	}
 	f.close();
@@ -78,7 +78,7 @@ void HubCache::Load(const std::string& fname)
 
 void HubCache::Touch(ip::Endpoint endpoint, std::time_t ts)
 {
-	if(endpoint.Empty()) throw std::runtime_error("Hub endpoint is empty");
+	if(endpoint.empty()) throw std::runtime_error("Hub endpoint is empty");
 
 	if(ts == 0 || ts > std::time(0)) ts = std::time(0);
 

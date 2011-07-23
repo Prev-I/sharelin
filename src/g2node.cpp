@@ -73,7 +73,7 @@ void G2Node::onPacket(const G2::Packet& pk, const bs::error_code& err)
 		}
 		catch(std::exception& e)
 		{
-			logger::adv << "Host " << myInfo_.endpoint.ToString() << " sent a corrupted packet: " << e.what() << std::endl;
+			logger::adv << "Host " << myInfo_.endpoint << " sent a corrupted packet: " << e.what() << std::endl;
 			stats_.badPackets++;
 		}
 
@@ -81,7 +81,7 @@ void G2Node::onPacket(const G2::Packet& pk, const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2Node::onPacket " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::onPacket " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -101,7 +101,7 @@ void G2Node::onSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2Node::onSent " << myInfo_.endpoint.ToString() << " " << err.message() << std::endl;
+		logger::dev << "G2Node::onSent " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -147,7 +147,7 @@ void G2Node::HandlePacket(const G2::Packet& pk)
 
 	}
 
-	app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::Protocol::TCP);
+	app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
 
 	stats_.goodPackets++;
 	timestamp_ = app::now();

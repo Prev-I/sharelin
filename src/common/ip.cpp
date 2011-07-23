@@ -24,14 +24,14 @@
 
 namespace ip {
 
-bool Address::FromString(const std::string& sip)
+bool Address::fromString(const std::string& sip)
 {
 	std::string tmpStr(sip);
 
 	for(std::size_t i = 0; i < tmpStr.size(); ++i)
                 if(tmpStr[i] == '.') tmpStr[i] = ' ';
 
-	Clear();
+	clear();
 
         std::stringstream s(tmpStr);
         uint a, b, c, d;
@@ -46,24 +46,24 @@ bool Address::FromString(const std::string& sip)
 	return false;
 }
 
-std::string Address::ToString() const
+std::string Address::toString() const
 {
         std::stringstream s;
 	s << (value & 0x000000FF) << "." << ((value & 0x0000FF00) >> 8) << "." << ((value & 0x00FF0000) >> 16) << "." << (value >> 24);
         return s.str();
 }
 
-uint32 Address::Reversed() const
+uint32 Address::reversed() const
 {
 	return ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-void Address::Reverse()
+void Address::reverse()
 {
 	value = ((value << 24) & 0xFF000000) + ((value << 8) & 0x00FF0000) + ((value >> 8) & 0x0000FF00) + (value >> 24);
 }
 
-bool Endpoint::FromString(const std::string& ep)
+bool Endpoint::fromString(const std::string& ep)
 {
 	std::string tmpStr(ep);
 	std::string::size_type i = tmpStr.find(':');
@@ -73,16 +73,16 @@ bool Endpoint::FromString(const std::string& ep)
                 std::stringstream s(tmpStr);       
                 std::string strIp;
                 if(s >> strIp >> port)
-			return address.FromString(strIp); 
+			return address.fromString(strIp); 
 	}
 
         return false; 
 }
 
-std::string Endpoint::ToString() const
+std::string Endpoint::toString() const
 {
 	std::stringstream s;
-        s << address.ToString() << ":" << port;
+        s << address.toString() << ":" << port;
 	return s.str();
 }
 

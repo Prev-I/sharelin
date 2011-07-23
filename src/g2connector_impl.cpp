@@ -42,7 +42,7 @@ void ExtractHubs(const std::string& line)
 		if(pos == std::string::npos) continue;
 
 		ip::Endpoint endpoint;
-		if(endpoint.FromString(hub.substr(0, pos)))
+		if(endpoint.fromString(hub.substr(0, pos)))
 		{
 			app::GetHubCache()->Touch(endpoint);
 		}
@@ -72,7 +72,7 @@ void G2ConnectorImpl::Start(ip::Endpoint e)
 	timer_.expires_from_now(boost::posix_time::seconds(5));
 	timer_.async_wait(boost::bind(&G2ConnectorImpl::OnTimeout, shared_from_this(), ba::placeholders::error));
 
-	ba::ip::tcp::endpoint ep(ba::ip::address_v4(endpoint_.address.Reversed()), endpoint_.port);
+	ba::ip::tcp::endpoint ep(ba::ip::address_v4(endpoint_.address.reversed()), endpoint_.port);
 	pSocket_->async_connect(ep, boost::bind(&G2ConnectorImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
@@ -91,7 +91,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
 		const ip::Endpoint self = app::selfEndpoint();
-		if(!self.Empty()) r << "Listen-IP: " << self << "\r\n";
+		if(!self.empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";
 		r << "User-Agent: " << app::fullname << "\r\n";
@@ -198,7 +198,7 @@ void G2ConnectorImpl::HandleReply()
 
 		if(iequals(header, "Remote-IP:"))
 		{
-			selfAddress_.FromString(value);
+			selfAddress_.fromString(value);
 		}
 		else if(iequals(header, "X-Try-Hubs:"))
 			ExtractHubs(value);

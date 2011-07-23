@@ -60,7 +60,7 @@ std::string TelnetClient::GetPromt() const
 ip::Endpoint TelnetClient::GetEndpoint()
 {
 	ip::Endpoint e(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
-	e.address.Reverse();
+	e.address.reverse();
 	return e;
 }
 

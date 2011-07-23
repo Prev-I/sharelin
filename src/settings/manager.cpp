@@ -245,13 +245,13 @@ void Manager::SetOptionRemoteRanges(const std::string& value)
 
 		if(pos == std::string::npos)
 		{
-			if(!ip1.FromString(strRange)) 
+			if(!ip1.fromString(strRange)) 
 				throw std::runtime_error("Bad ip range: " + strRange);
 			ip2 = ip1;
 		}
 		else
 		{
-			if(!ip1.FromString(strRange.substr(0, pos)) || !ip2.FromString(strRange.substr(pos + 1)))
+			if(!ip1.fromString(strRange.substr(0, pos)) || !ip2.fromString(strRange.substr(pos + 1)))
 				throw std::runtime_error("Bad ip range: " + strRange);
 		}
 

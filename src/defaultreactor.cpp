@@ -300,7 +300,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 				const std::string ep = line.substr(0, pos);
 				const std::string uri = line.substr(pos);
 				ip::Endpoint endpoint;
-				endpoint.FromString(ep);
+				endpoint.fromString(ep);
 				sources[endpoint] = uri;
 			}
 			catch(std::exception& e)
@@ -516,7 +516,7 @@ void DefaultReactor::QDownloadInfo()
 	{
 		++nsource;
 		Put("source_number", nsource);
-		Put("source_endpoint", host.endpoint.ToString());
+		Put("source_endpoint", host.endpoint.toString());
 		Put("source_connections", host.connections);
 		Put("source_max", host.maxConnections);
 		const std::time_t after = 
@@ -686,7 +686,7 @@ void DefaultReactor::QUploadsHistory()
 
 		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.object)));
 		Put("uplhist_size", Ui::HumanReadable(u.transferred));
-		Put("uplhist_address", u.endpoint.address.ToString());
+		Put("uplhist_address", u.endpoint.address.toString());
 		Put("uplhist_nick", Url::Decode(u.nick));
 		Put("uplhist_type", Ui::FileType(u.object));
 		Put("uplhist_client", Ui::AdaptString(u.client));
@@ -755,7 +755,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
 
 	foreach(DownloaderPtr pDlr, downloaders)
 	{
-		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.ToString());
+		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.toString());
 		tpl.Put("dlr_pushed", pDlr->Pushed());
 		
 		switch (pDlr->Status()) 
@@ -797,7 +797,7 @@ void DefaultReactor::QUploads()
 			Put("a_name", Ui::AdaptString(inf.Name()));
 			Put("a_size", Ui::HumanReadable(p->Sent()));
 			Put("a_rate", p->AvrRate() / 1024);
-			Put("a_address", p->Address().address.ToString());
+			Put("a_address", p->Address().address.toString());
 			Put("a_nick", Url::Decode(p->Nick()));
 			Put("a_type", Ui::FileType(inf.Name()));
 			Put("a_client", Ui::AdaptString(p->Client()));
@@ -805,7 +805,7 @@ void DefaultReactor::QUploads()
 		else
 		{
 			Put("q_name", Ui::AdaptString(inf.Name()));
-			Put("q_address", p->Address().address.ToString());
+			Put("q_address", p->Address().address.toString());
 			Put("q_nick", Url::Decode(p->Nick()));
 			Put("q_type", Ui::FileType(inf.Name()));
 			Put("q_client", Ui::AdaptString(p->Client()));
@@ -844,9 +844,9 @@ void DefaultReactor::QSettings()
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
 	{
-		s += seg.First().ToString();
+		s += seg.First().toString();
 		if(seg.First() != seg.Last())
-			s += "-" + seg.Last().ToString();
+			s += "-" + seg.Last().toString();
 		s += "; ";
 	}
 	Put(remoteRanges, s);
@@ -974,7 +974,7 @@ void DefaultReactor::QNeighbors()
 	foreach(NodePtr p, hubs)
 	{
 		Put("h_num", ++counter);
-		Put("h_address", p->Info().endpoint.ToString());
+		Put("h_address", p->Info().endpoint.toString());
 		Put("h_good_packets", p->Stats().goodPackets);
 		Put("h_bad_packets", p->Stats().badPackets);
 		Put("h_sent_packets", p->Stats().sentPackets);
@@ -988,7 +988,7 @@ void DefaultReactor::QNeighbors()
 	foreach(G2Connector::Ptr p, handshakes)
 	{
 		Put("hs_num", ++counter);
-		Put("hs_address", p->GetEndpoint().ToString());
+		Put("hs_address", p->GetEndpoint().toString());
 		if(p->Connecting()) Put("hs_connection_status", "connecting");
 		else Put("hs_connection_status", "handshaking");
 	}

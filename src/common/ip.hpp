@@ -25,7 +25,7 @@
 namespace ip
 {
 
-namespace Protocol
+namespace protocol
 {
 	typedef unsigned char Type;
 	const Type TCP = 1;
@@ -37,13 +37,13 @@ struct Address
 	Address(): value(0) {} 
 	Address(uint32 v): value(v) {};
 
-	bool Empty() const { return value == 0; }
-	void Clear() { value = 0; }
+	bool empty() const { return value == 0; }
+	void clear() { value = 0; }
 
-	bool FromString(const std::string& s);
-	std::string ToString() const;
-	uint32 Reversed() const;
-	void Reverse();
+	bool fromString(const std::string& s);
+	std::string toString() const;
+	uint32 reversed() const;
+	void reverse();
 
 	uint32 value;
 };
@@ -54,13 +54,13 @@ struct Endpoint
 	Endpoint(Address addr): address(addr), port(0) {}
 	Endpoint(Address addr, uint16 pp): address(addr), port(pp) {}
 
-	bool Empty() const { return address.Empty(); }
-	bool FromString(const std::string& s);
-	std::string ToString() const;
+	bool empty() const { return address.empty(); }
+	bool fromString(const std::string& s);
+	std::string toString() const;
 
-	void Clear()
+	void clear()
 	{
-		address.Clear();
+		address.clear();
 		port = 0;
 	}
 
@@ -82,14 +82,14 @@ bool operator!= (const Endpoint& ep1, const Endpoint& ep2);
 template< typename Elem, typename Traits>
 std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Address& addr )
 {
-	os << addr.ToString();
+	os << addr.toString();
 	return os;
 }
 
 template< typename Elem, typename Traits>
 std::basic_ostream < Elem, Traits >& operator<<( std::basic_ostream< Elem, Traits >& os, const ip::Endpoint& ep )
 {
-	os << ep.ToString();
+	os << ep.toString();
 	return os;
 }
 
