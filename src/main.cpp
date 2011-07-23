@@ -38,9 +38,11 @@ namespace logger
 	StreamLog<3> dev;
 }
 
+Director* pDirector = 0;
+
 void OnShutdown(int n)
 {
-	app::shutdown();
+	pDirector->shutdown();
 }
 
 void InitSignalHandler()
@@ -108,11 +110,10 @@ int main(int argc, char *argv[])
 	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
 	boost::asio::io_service io;
-	Director director(io);
-
+	pDirector = new Director(io);
 	InitSignalHandler();
-
-	director.run();
+	pDirector->run();
+	delete pDirector;
 
 	Logger::Instance()->Shutdown();
 
