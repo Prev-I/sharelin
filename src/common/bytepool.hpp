@@ -29,7 +29,7 @@ public:
 	virtual void release(ByteVector* p)
 	{
 		p->clear();
-		ObjectsPool<ByteVector>::Release(p);
+		ObjectsPool<ByteVector>::release(p);
 	}
 };
 

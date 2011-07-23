@@ -45,7 +45,7 @@ bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, G
 		itPacket = cache_.insert(std::make_pair(header.id, Packet(endpoint, header))).first; 
 		for(uint i = 0; i < itPacket->second.parts.size(); ++i)
 		{
-			itPacket->second.parts[i] = pool_.Get();
+			itPacket->second.parts[i] = pool_.get();
 			assert( itPacket->second.parts[i]);
 		}
 	}
@@ -125,7 +125,7 @@ void ArrivalCache::PurgeOld()
 void ArrivalCache::ErasePacket(ArrivalCache::Cache::iterator itPacket)
 {
 	for(uint i = 0; i < itPacket->second.parts.size(); ++i)
-		pool_.Release(itPacket->second.parts[i]);
+		pool_.release(itPacket->second.parts[i]);
 	cache_.erase(itPacket);
 }
 

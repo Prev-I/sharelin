@@ -26,12 +26,12 @@ Packet::Pool Packet::pool_ = Packet::Pool();
 
 Packet::Packet()
 {
-	pBuffer_ = pool_.Get(); 
+	pBuffer_ = pool_.get(); 
 }
 
 Packet::Packet(const Packet& pk)
 {
-	pBuffer_ = pool_.Get();
+	pBuffer_ = pool_.get();
 	*pBuffer_ = *pk.pBuffer_;
 //	pBuffer_->assign(pk.pBuffer_->data(), pk.pBuffer_->size());
 }
@@ -47,7 +47,7 @@ Packet& Packet::operator=(const Packet& pk)
 Packet::~Packet() 
 { 
 	pBuffer_->clear();
-	pool_.Release(pBuffer_); 
+	pool_.release(pBuffer_); 
 }
 
 const char* Packet::Bytes() const 

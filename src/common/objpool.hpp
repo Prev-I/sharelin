@@ -32,7 +32,7 @@ public:
 			delete *i;
 	}
 
-	virtual T* Get()
+	virtual T* get()
 	{
 		if(pool_.empty()) 
 		{
@@ -45,7 +45,7 @@ public:
 		return p;
 	}
 
-	virtual void Release(T* p)
+	virtual void release(T* p)
 	{
 		pool_.push_back(p);
 		//std::cout << "released. Buffers: " << pool_.size() << std::endl;
