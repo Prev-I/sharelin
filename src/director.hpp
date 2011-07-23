@@ -25,7 +25,7 @@
 #include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
 
-#include "ioforward.hpp"
+#include "io.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 
@@ -56,12 +56,22 @@ private:
 
 public:
 	Director(ba::io_service&);
+	~Director();
+
+	ba::io_service& io();
+
 	int run();
 	void shutdown();
 	void onTimer(std::time_t);
+
+	GUID guid() const;
+
 	void updateSettings();
-	ba::io_service& io();
-	~Director();
+
+	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
+	void onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
+
+	void push(Ip::Endpoint endpoint);
 
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
@@ -80,11 +90,10 @@ public:
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	boost::scoped_ptr <Discovery> pDiscovery;
-	boost::scoped_ptr <Gate> pGate;
 
 	std::time_t now;
 	std::time_t started;
-	GUID guid;
+
 
 private:
 	void init();
@@ -94,7 +103,10 @@ private:
 	//void LoadSettings();
 	void loadHubs();
 
+	boost::scoped_ptr <Gate> pGate_;
 	std::auto_ptr<Heartbeat> pHeartbeat_;
+
+	GUID guid_;
 };
 
 namespace app
@@ -117,7 +129,6 @@ namespace app
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();
-	Gate* gate();
 
 	void shutdown();
 	void updateSettings();

@@ -28,22 +28,30 @@
 #include "ip.hpp"
 #include "connectionmanager.hpp"
 #include "gatekeeper.hpp"
+#include "guid.hpp"
+
+class Director;
 
 class Gate: public boost::noncopyable
 {
 public:
-	Gate(ba::io_service&);
+	Gate(Director*);
 	~Gate();
 
-	void Start(unsigned int);
-	void Detach(Gatekeeper::Ptr);
-	void Push(Ip::Endpoint);
-	void Shutdown();
+	void start(unsigned int);
+	void detach(Gatekeeper::Ptr);
+	void onGiv(Gatekeeper::Ptr);
+	void onGet(Gatekeeper::Ptr);
+	void push(Ip::Endpoint);
+	GUID guid() const;
+	void shutdown();
+	ba::io_service& io();
 
 private:
-	void StartAccept();
-	void OnAccept(Gatekeeper::Ptr, const bs::error_code&);
+	void startAccept();
+	void onAccept(Gatekeeper::Ptr, const bs::error_code&);
 
+	Director* pDirector_;
 	ba::ip::tcp::acceptor acceptor_;
 	ConnectionManager<Gatekeeper> gatekeepers_;
 };

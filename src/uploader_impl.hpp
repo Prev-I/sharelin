@@ -20,6 +20,8 @@
 #define UPLOADER_IMP_HPP
 
 #include <vector>
+#include <string>
+
 #include <boost/scoped_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
@@ -33,19 +35,18 @@
 #include "g2queueinfo.hpp"
 #include "g2httprequest.hpp"
 
-class Gatekeeper;
 class UploadBuffer;
 
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
 public:
-	UploaderImp(Gatekeeper*);
+	UploaderImp(TcpSocketPtr pSock, Ip::Endpoint endpoint);
 	~UploaderImp();
 
 	void OnTimer( std::time_t );
 	void Enqueue(const G2::QueueInfo& q) { qinfo_ = q; }
 	void Close();
-	void Start();
+	void Start(const std::string& message);
 
 	std::string Nick() const 	{ return request_.nick; }
 	std::string Client() const 	{ return request_.client; }

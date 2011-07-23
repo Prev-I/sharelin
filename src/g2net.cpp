@@ -38,8 +38,7 @@
 #include "debug.hpp"
 #include "connectionmanager.hpp"
 #include "g2connector_impl.hpp"
-#include "gatekeeper_impl.hpp"
-#include "gate.hpp"
+#include "director.hpp"
 
 namespace {
 
@@ -56,8 +55,9 @@ void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 
 }
 
-G2Net::G2Net(ba::io_service& io):
-	pTransceiver_(new Transceiver(io)),
+G2Net::G2Net(Director* pDirector):
+	pDirector_(pDirector),
+	pTransceiver_(new Transceiver(pDirector_->io())),
 	extcount_(0),
 	tsFirewall_(0),
 	periodNodesTimer_(Time::Seconds(5)),
@@ -124,7 +124,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	e.address.value = r.Pod<uint32>();
 	e.port = r.Pod<uint16>();
 
-	app::gate()->Push(e);
+	pDirector_->push(e);
 }
 
 G2Net::~G2Net()

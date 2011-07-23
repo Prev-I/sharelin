@@ -41,7 +41,6 @@
 #include "director.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
-#include "gatekeeper.hpp"
 #include "history.hpp"
 #include "log.hpp"
 
@@ -182,20 +181,31 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	app::GetNetwork()->Send(push, hub, Ip::Protocol::UDP);
 }
 
-bool Download::AcceptGiv(Gatekeeper* pgk, GUID guid)
+bool Download::hasSource(GUID guid)
 {
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
 		if(p->guid == guid)
+			return true;
+	}
+
+	return false;
+}
+
+void Download::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint)
+{
+	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	{
+		SourceHostEx::Ptr p = i->second;
+		if(p->endpoint == endpoint)
 		{
 			if(AllowDownloader() && p->connections <= p->maxConnections)
 			{
-				DownloaderPtr pDownloader(new DownloaderImpl(*this, pgk, p));
+				DownloaderPtr pDownloader(new DownloaderImpl(*this, pSock, p));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
 				++momentDlrs_;
-				return true;
 			}
 		}
 	}
@@ -212,7 +222,6 @@ bool Download::AcceptGiv(Gatekeeper* pgk, GUID guid)
 		return true;
 	}
 	*/
-	return false;
 }
 
 void Download::OnFileSize(file_offset_t size)

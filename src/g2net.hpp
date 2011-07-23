@@ -37,7 +37,9 @@
 #include "connectionmanager.hpp"
 #include "g2connector.hpp"
 #include "gatekeeper.hpp"
+#include "director.hpp"
 
+class Director;
 class Transceiver;
 
 namespace G2 { class Packet; }
@@ -47,7 +49,7 @@ class G2Net
 	typedef boost::function3<void, const G2::Packet&, Ip::Endpoint, Ip::Protocol::Type> PacketHandlerFunction;
 
 public:
-	G2Net(ba::io_service&);
+	G2Net(Director* pDirector);
 	~G2Net();
 
 	void Start();
@@ -93,6 +95,7 @@ private:
 	void PingHost(Ip::Endpoint);
 	void CheckFirewall(Ip::Address);
 
+	Director* pDirector_;
 	Nodes hubs_;
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;

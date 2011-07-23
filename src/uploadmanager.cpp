@@ -20,7 +20,6 @@
 #include "director.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
-#include "gatekeeper.hpp"
 #include "uploader_impl.hpp"
 #include "history.hpp"
 #include "g2queueinfo.hpp"
@@ -56,30 +55,30 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
-void UploadManager::Accept(Gatekeeper* pGatekeeper)
+void UploadManager::onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
 {
-	logger::bas << "Got upload request from " << pGatekeeper->GetEndpoint() << std::endl;
+	logger::bas << "Got upload request from " << endpoint << std::endl;
 
 	uint count = 0;
 	foreach( Uploader::Ptr p, uploaders_ )
-		if( pGatekeeper->GetEndpoint() == p->Address() ) ++count;
+		if(endpoint == p->Address()) ++count;
 
 	if( count >= app::GetSettings()->net.uploadsPerHost ) 
 	{
-		logger::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (per host max)" << std::endl;
+		logger::adv << "Refusing uploader connection " << endpoint << " (per host max)" << std::endl;
 		return;
 	}
 
 	if( uploaders_.size() > app::GetSettings()->net.queueSize + app::GetSettings()->net.maxUploads)
 	{
-		logger::adv << "Refusing uploader connection " << pGatekeeper->GetEndpoint() << " (max possible uploads)" << std::endl;
+		logger::adv << "Refusing uploader connection " << endpoint << " (max possible uploads)" << std::endl;
 		return;
 	}
 
-	Uploader::Ptr p( new UploaderImp(pGatekeeper) );
+	Uploader::Ptr p(new UploaderImp(pSock, endpoint));
 	uploaders_.push_back( p );
 	UpdateQueue();
-	p->Start();
+	p->Start(message);
 }
 
 void UploadManager::UpdateQueue()

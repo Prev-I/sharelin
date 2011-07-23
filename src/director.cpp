@@ -72,7 +72,7 @@ void startService(T& s, const std::string& name)
 Director::Director(ba::io_service& io):
 	io_(io),
 	pSettingsMgr(new Settings::Manager),
-	pNet(new G2Net(io_)),
+	pNet(new G2Net(this)),
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
@@ -88,7 +88,7 @@ Director::Director(ba::io_service& io):
 	pSecurity(new Security),
 	pUpdates(new UpdatesWatch(io_)),
 	pDiscovery(new Discovery(io_)),
-	pGate(new Gate(io_)),
+	pGate_(new Gate(this)),
 	pHeartbeat_(new Heartbeat(this, 100))
 {
 	pDirector = this;
@@ -96,6 +96,43 @@ Director::Director(ba::io_service& io):
 
 Director::~Director()
 {
+}
+
+GUID Director::guid() const 
+{
+	return guid_;
+}
+
+void Director::push(Ip::Endpoint endpoint)
+{
+	pGate_->push(endpoint);
+}
+
+void Director::onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+{
+	logger::adv << "Got GIV request from " << endpoint << std::endl;
+	try
+	{
+		pDownloadManager->onGiv(pSock, endpoint, message);
+		logger::adv << "Accepted GIV request from " << endpoint << std::endl;
+	}
+	catch(std::exception& e)
+	{
+		logger::adv << "Couldn't accept GIV request from " << endpoint << " => " << e.what() << std::endl;
+	}
+}
+
+void Director::onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message)
+{
+	logger::adv << "Got GET request from " << endpoint << std::endl;
+	try
+	{
+		pUploadManager->onGet(pSock, endpoint, message);
+	}
+	catch(std::exception& e)
+	{
+		logger::adv << "Couldn't accept GET request from " << endpoint << " => " << e.what() << std::endl;
+	}
 }
 
 void Director::updateSettings()
@@ -147,7 +184,7 @@ void Director::loadHubs()
 void Director::init()
 {
 	started = std::time(0);
-	guid.Generate();
+	guid_.Generate();
 
 	logger::bas << "Starting " << app::name << std::endl;
 
@@ -166,7 +203,7 @@ void Director::init()
 
 	if(app::GetSettings()->net.firewalled == Settings::YES)
 		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
-	else pGate->Start(app::GetSettings()->net.listenPort);
+	else pGate_->start(app::GetSettings()->net.listenPort);
 
 	pNet->Start();
 	pSearchMgr->Start();
@@ -273,12 +310,11 @@ namespace app
 	History::Keeper* GetHistory() { return pDirector->pHistory.get(); }
 	UpdatesWatch* GetUpdatesWatch() { return pDirector->pUpdates.get(); }
 	Security* GetSecurity() { return pDirector->pSecurity.get(); }
-	Gate* gate() { return pDirector->pGate.get(); }
 
 	void shutdown() { return pDirector->shutdown(); }
 	void updateSettings() { pDirector->updateSettings(); }
 
-	GUID guid() { return pDirector->guid; }
+	GUID guid() { return pDirector->guid(); }
 	std::time_t now() { return pDirector->now; }
 	std::time_t started() { return pDirector->started; }
 	std::time_t since(std::time_t t)

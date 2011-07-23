@@ -34,13 +34,12 @@
 #include "g2queueinfo.hpp"
 
 class TrafManager;
-class Gatekeeper;
 
 class DownloaderImpl: public Downloader, public boost::enable_shared_from_this<DownloaderImpl>
 {
 public:
 	DownloaderImpl(Download& dl, SourceHostEx::Ptr);	
-	DownloaderImpl(Download& dl, Gatekeeper*, SourceHostEx::Ptr);	
+	DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr);	
 	~DownloaderImpl();
 
 	uint AvrRate() const { return trafmet_.Rate(); }

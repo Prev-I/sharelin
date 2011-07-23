@@ -34,7 +34,7 @@ public:
 	virtual void Push(Ip::Endpoint) = 0;
 	virtual TcpSocket& Socket() = 0;
 	virtual Ip::Endpoint GetEndpoint() const = 0;
-	virtual void ReleaseSocket(TcpSocketPtr&) = 0;
+	virtual TcpSocketPtr ReleaseSocket() = 0;
 	virtual void Start() = 0;
 	virtual void Close() = 0; 
 	virtual const std::string& Message() const = 0;

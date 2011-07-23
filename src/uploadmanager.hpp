@@ -20,12 +20,11 @@
 #define UPLOADMANAGER_HPP
 
 #include <ctime>
+#include <vector>
+
 #include "io.hpp"
 #include "ip.hpp"
 #include "uploader.hpp"
-#include <vector>
-
-class Gatekeeper;
 
 class UploadManager
 {
@@ -34,7 +33,7 @@ public:
 	void OnTimer(std::time_t);
 	void Accept(TcpSocketPtr, Ip::Endpoint);
 	void Detach(Uploader::Ptr);
-	void Accept(Gatekeeper*);
+	void onGet(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
 	void Shutdown();
 	unsigned Count() const { return uploaders_.size(); }
 

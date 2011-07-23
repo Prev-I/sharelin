@@ -47,8 +47,6 @@
 
 namespace Search { class Searcher; }
 
-class Gatekeeper;
-
 class Download: public boost::enable_shared_from_this<Download>
 {
 public:
@@ -72,7 +70,8 @@ public:
 	uint CountDownloaders() const { return downloaders_.size(); }
 	std::string DefaultURN() const;
 
-	bool AcceptGiv(Gatekeeper*, GUID);
+	bool hasSource(GUID guid);
+	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint);
 	void Open(const std::string& path);
 	void Resume();
 	void Stop();

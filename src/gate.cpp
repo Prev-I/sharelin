@@ -23,17 +23,28 @@
 #include "log.hpp"
 #include "gatekeeper_impl.hpp"
 
-Gate::Gate(ba::io_service& io):
-	acceptor_(io, ba::ip::tcp::v4())
+Gate::Gate(Director* pDirector):
+	pDirector_(pDirector),
+	acceptor_(pDirector_->io(), ba::ip::tcp::v4())
 {
 }
 
 Gate::~Gate()
 {
-	Shutdown();
+	shutdown();
 }
 
-void Gate::Start(unsigned int port)
+ba::io_service& Gate::io()
+{
+	return pDirector_->io();
+}
+
+GUID Gate::guid() const
+{
+	return pDirector_->guid();
+}
+
+void Gate::start(unsigned int port)
 {
 	logger::bas << "Starting connection acceptor on port " << port << std::endl;
 
@@ -43,39 +54,49 @@ void Gate::Start(unsigned int port)
 	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
 	acceptor_.listen();
 
-	StartAccept();
+	startAccept();
 
 	logger::bas << "Accepting connections on port: " << port << std::endl;
 }
 
-void Gate::Push(Ip::Endpoint e)
+void Gate::onGiv(Gatekeeper::Ptr p)
 {
-	Gatekeeper::Ptr p(new GatekeeperImpl);
+	pDirector_->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+}
+
+void Gate::onGet(Gatekeeper::Ptr p)
+{
+	pDirector_->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+}
+
+void Gate::push(Ip::Endpoint e)
+{
+	Gatekeeper::Ptr p(new GatekeeperImpl(this));
 	gatekeepers_.Attach(p);
 	p->Push(e);
 }
 
-void Gate::Detach(Gatekeeper::Ptr p)
+void Gate::detach(Gatekeeper::Ptr p)
 {
 	gatekeepers_.Detach(p);
 }
 
-void Gate::StartAccept()
+void Gate::startAccept()
 {
-	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl);
-	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&Gate::OnAccept, this, pGatekeeper, ba::placeholders::error));
+	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl(this));
+	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
 }
 
-void Gate::Shutdown()
+void Gate::shutdown()
 {
 	gatekeepers_.CloseAll();
 }
 
-void Gate::OnAccept(Gatekeeper::Ptr p, const bs::error_code& error)
+void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& error)
 {
 	gatekeepers_.Attach(p);
 	logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
 	p->Start();
-	StartAccept();
+	startAccept();
 }
 

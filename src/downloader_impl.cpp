@@ -31,7 +31,6 @@
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "log.hpp"
-#include "gatekeeper.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -92,7 +91,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	timestamp_ = app::now();
 }
 
-DownloaderImpl::DownloaderImpl(Download& dl, Gatekeeper* pgk, SourceHostEx::Ptr pHost):
+DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr pHost):
+	pSocket_(pSock),
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(true),
@@ -102,7 +102,6 @@ DownloaderImpl::DownloaderImpl(Download& dl, Gatekeeper* pgk, SourceHostEx::Ptr 
 {
 	++instanceCount_;
 
-	pgk->ReleaseSocket(pSocket_);
 	pHost_->connections++;
 	timestamp_ = app::now();
 }

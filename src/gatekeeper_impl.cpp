@@ -22,20 +22,19 @@
 #include <boost/algorithm/string.hpp>
 
 #include "gatekeeper_impl.hpp"
-#include "director.hpp"
+#include "conv/conv.hpp"
+#include "guid.hpp"
 #include "ip.hpp"
-#include "downloadmanager.hpp"
-#include "download.hpp"
-#include "uploadmanager.hpp"
-#include "gate.hpp"
 #include "log.hpp"
+#include "gate.hpp"
 
 using boost::iequals;
 using boost::istarts_with;
 
-GatekeeperImpl::GatekeeperImpl():
-	pSock_(new TcpSocket(app::io())),
-	timer_(app::io()),
+GatekeeperImpl::GatekeeperImpl(Gate* pGate):
+	pGate_(pGate),
+	pSock_(new TcpSocket(pGate_->io())),
+	timer_(pGate_->io()),
 	buffer_(BUFFER_SIZE),
 	closed_(false)
 {
@@ -59,7 +58,7 @@ void GatekeeperImpl::Start()
 	{
 		logger::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
-		app::gate()->Detach(shared_from_this());
+		pGate_->detach(shared_from_this());
 	}
 }
 
@@ -85,7 +84,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 		logger::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
-		const GUID guid = app::guid();
+		const GUID guid = pGate_->guid();
 		Conv::Hex::Encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
 		ba::async_write(*pSock_, buffer_, boost::bind( &GatekeeperImpl::OnGreetingSent, shared_from_this(), _1));
@@ -129,7 +128,7 @@ void GatekeeperImpl::Timeout(const bs::error_code& err)
 		logger::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
-		app::gate()->Detach(shared_from_this());
+		pGate_->detach(shared_from_this());
 	}
 }
 
@@ -137,7 +136,7 @@ void GatekeeperImpl::DetachMe()
 {
 	closed_ = true;
 	timer_.cancel();
-	app::gate()->Detach(shared_from_this());
+	pGate_->detach(shared_from_this());
 }
 
 void GatekeeperImpl::BufferToMessage()
@@ -164,7 +163,7 @@ void GatekeeperImpl::HandleMessage()
 		if(message_.size() >= 6 + 32) 
 		{
 			logger::adv << "Accepting GIV request from " << endpoint_ << std::endl;
-			app::GetDownloadMgr()->AcceptGiv(this); 
+			pGate_->onGiv(shared_from_this());
 			DetachMe();
 		}
 		else ReadSome();
@@ -174,7 +173,7 @@ void GatekeeperImpl::HandleMessage()
 		if(message_.find("\r\n\r\n") != npos) 
 		{
 			logger::adv << "Accepting GET request from " << endpoint_ << std::endl;
-			app::GetUploadMgr()->Accept(this);
+			pGate_->onGet(shared_from_this());
 			DetachMe();
 		}
 		else ReadSome();

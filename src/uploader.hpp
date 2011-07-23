@@ -19,10 +19,12 @@
 #ifndef UPLOADER_HPP
 #define UPLOADER_HPP
 
-#include "ip.hpp"
 #include <ctime>
-#include <boost/shared_ptr.hpp>
 #include <string>
+
+#include <boost/shared_ptr.hpp>
+
+#include "ip.hpp"
 #include "managedinfo.hpp"
 #include "types.hpp"
 
@@ -42,7 +44,7 @@ public:
 	virtual file_offset_t Sent() const = 0;
 	virtual uint AvrRate() const = 0;
 	virtual StatusType Status() const = 0;
-	virtual void Start() = 0;
+	virtual void Start(const std::string& message) = 0;
 	virtual std::string Nick() const = 0;
 	virtual std::string Client() const = 0;
 

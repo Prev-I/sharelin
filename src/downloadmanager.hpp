@@ -28,7 +28,6 @@
 
 
 class DownloadRequest;
-class Gatekeeper;
 
 class DownloadManager
 {
@@ -42,7 +41,7 @@ public:
 	void Detach(DownloadPtr);
 	bool AllowDownloader();
 	unsigned Count() const { return downloads_.size(); }
-	void AcceptGiv(Gatekeeper*);
+	void onGiv(TcpSocketPtr pSock, Ip::Endpoint endpoint, const std::string& message);
 
 	DownloadPtr Get(ID);
 

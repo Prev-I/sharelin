@@ -28,7 +28,6 @@
 #include "filemanager.hpp"
 #include "appdefs.hpp"
 #include "settings.hpp"
-#include "gatekeeper.hpp"
 #include "trafmanager.hpp"
 #include "security.hpp"
 #include "uploadfilebuffer.hpp"
@@ -49,17 +48,15 @@ const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
 }
 
-UploaderImp::UploaderImp(Gatekeeper* pGatekeeper):
-	endpoint_(pGatekeeper->GetEndpoint()),
+UploaderImp::UploaderImp(TcpSocketPtr pSock, Ip::Endpoint endpoint):
+	pSock_(pSock),
+	endpoint_(endpoint),
 	requestBuf_(16 * 1024),
 	transferStarted_(0),
 	bwlimit_(false),
 	status_(IDLE)
 {
-	pGatekeeper->ReleaseSocket(pSock_);
 	timestamp_ = time(0);
-	std::ostreambuf_iterator<char> out(&requestBuf_);
-	std::copy(pGatekeeper->Message().begin(), pGatekeeper->Message().end(), out);
 	//pGatekeeper->CopyRequest(out);
 }
 
@@ -68,10 +65,12 @@ UploaderImp::~UploaderImp()
 	assert(status_ == CLOSED);
 }
 
-void UploaderImp::Start()
+void UploaderImp::Start(const std::string& message)
 {
 	logger::dev << "Starting uploader " << endpoint_ << std::endl;
 	timestamp_ = app::now();
+	std::ostreambuf_iterator<char> out(&requestBuf_);
+	std::copy(message.begin(), message.end(), out);
 	HandleRequest();
 }
 

@@ -23,14 +23,16 @@
 
 #include "gatekeeper.hpp"
 
+class Gate;
+
 class GatekeeperImpl: public Gatekeeper, public boost::enable_shared_from_this<GatekeeperImpl>
 {
 public:
-	GatekeeperImpl();
+	GatekeeperImpl(Gate*);
 	void Push(Ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	Ip::Endpoint GetEndpoint() const { return endpoint_; }
-	void ReleaseSocket(TcpSocketPtr& pSock) { pSock = pSock_; }
+	TcpSocketPtr ReleaseSocket() { return pSock_; }
 	void Start();
 	void Close(); 
 	const std::string& Message() const { return message_; }
@@ -48,6 +50,7 @@ private:
 
 	enum {BUFFER_SIZE = 16 * 1024};
 
+	Gate* pGate_;
 	TcpSocketPtr pSock_;
 	ba::deadline_timer timer_;
 	std::string message_;
