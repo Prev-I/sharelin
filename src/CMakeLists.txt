@@ -77,12 +77,12 @@ set (SHARELIN_SRC
     )
 
 set(COMMON_SRC
-		common/stringalgo
 		common/range
 		common/segment
 		common/ipsegment
 		common/filerange
 		common/buffer
+		common/util
 		common/types
 		common/staticname
 		common/debug
@@ -92,7 +92,6 @@ set(COMMON_SRC
 		common/zlib
 		common/period
 		common/url
-		common/time
 		common/increment
 		common/idgen
 		common/foreach

@@ -30,14 +30,14 @@
 #include "settings/defs.hpp"
 #include "configurer.hpp"
 #include "appdefs.hpp"
-#include "stringalgo.hpp"
+#include "util.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::trim_copy;
 using boost::trim;
 using boost::iequals;
-using StringAlgo::Split2;
+using util::split2;
 
 namespace Configurer
 {
@@ -67,7 +67,7 @@ void LoadOptions(Options& opts)
 		{
 			std::string left;
 			std::string right;
-			Split2(line, "=", left, right);
+			split2(line, "=", left, right);
 			opts.push_back(std::make_pair(left, right));
 		}
 		catch(std::exception&) { }

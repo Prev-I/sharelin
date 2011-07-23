@@ -27,7 +27,7 @@
 #include "manager.hpp"
 #include "storage.hpp"
 #include "defs.hpp"
-#include "stringalgo.hpp"
+#include "util.hpp"
 #include "../appdefs.hpp"
 #include "env.hpp"
 
@@ -38,7 +38,7 @@ using boost::iequals;
 using boost::is_any_of;
 using boost::split;
 using boost::trim_right_if;
-using StringAlgo::Split2;
+using util::split2;
 
 namespace Settings {
 
@@ -125,7 +125,7 @@ void Manager::Load()
 		std::string value;
 		try
 		{
-			Split2(line, "=", name, value);
+			split2(line, "=", name, value);
 			SetOption(name, value);
 		}
 		catch (std::exception& e)

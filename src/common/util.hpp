@@ -16,23 +16,36 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#ifndef UTIL_HPP
+#define UTIL_HPP
+
+#include <ctime>
+#include <string>
 #include <stdexcept>
 
-#include <time.hpp>
+namespace util {
 
-namespace Time {
-
-std::time_t Now()
+inline std::time_t now()
 {
 	return std::time(0);
-
 }
 
-std::time_t Since(std::time_t t)
+inline std::time_t since(std::time_t n, std::time_t p)
 {
-	const std::time_t now = Now();
-	if(t > now) throw std::runtime_error("Since() argument points to future");
-	return now - t;
+	if(p > n) 
+		throw std::runtime_error("Since() argument points to future");
+
+	return n - p;
 }
 
-} //namespace Time
+inline std::time_t since(std::time_t p)
+{
+	return since(now(), p);
+}
+
+void split2( const std::string& base, const std::string& separator, std::string& left, std::string& right);
+
+} //namespace util
+
+#endif //UTIL_HPP
+

@@ -22,9 +22,9 @@
 #include <boost/lexical_cast.hpp>
 
 #include "g2queueinfo.hpp"
-#include "stringalgo.hpp"
+#include "util.hpp"
 
-using StringAlgo::Split2;
+using util::split2;
 using boost::iequals;
 using boost::lexical_cast;
 
@@ -51,7 +51,7 @@ void QueueInfo::FromString( const std::string& str )
 	while(std::getline(s, part, ','))
 	{
 		std::string left, right;
-		Split2(part, "=", left, right);
+		split2(part, "=", left, right);
 		if(iequals(left, "position")) position = lexical_cast<unsigned int>(right);
 		else if(iequals(left, "length")) length = lexical_cast<unsigned int>(right);
 		if(iequals(left, "limit")) limit = lexical_cast<unsigned int>(right);
