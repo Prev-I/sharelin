@@ -111,7 +111,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, Ip::Endpoint endpoint, Ip::Protoc
 	while(r.Next())
 	{
 		if(r.Type() == G2::TO)
-			r.Child().Read(guid.Bytes(), 16);
+			r.Child().Read(guid.bytes(), 16);
 	}
 
 	if(guid != app::guid())
@@ -277,7 +277,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		}
 	}
 
-	r.Read(guid.Bytes(), 16);
+	r.Read(guid.bytes(), 16);
 
 	std::vector< Share::ManagedInfo > results;
 
@@ -310,7 +310,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		w.Close( G2::NA );
 
 		w.Begin( G2::GU );
-			w.Write( app::guid().Bytes(), 16 );
+			w.Write( app::guid().bytes(), 16 );
 		w.Close( G2::GU );
 
 		for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
@@ -363,7 +363,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, Ip::Endpoint ep, Ip::Protocol::
 		}
 				
 		w.Pod( char(0) );
-		w.Write( guid.Bytes(), 16 );
+		w.Write( guid.bytes(), 16 );
 	w.Close( G2::QH2 );
 
 	if( returnEndpoint.Empty() ) Send( qh, ep, Ip::Protocol::TCP );

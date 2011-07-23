@@ -184,7 +184,7 @@ void Director::loadHubs()
 void Director::init()
 {
 	started = std::time(0);
-	guid_.Generate();
+	guid_.generate();
 
 	logger::bas << "Starting " << app::name << std::endl;
 

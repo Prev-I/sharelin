@@ -140,7 +140,7 @@ void G2Node::HandlePacket(const G2::Packet& pk)
 			switch(r.Type())
 			{
 				case G2::GU:
-					r.Child().Read(myInfo_.guid.Bytes(), 16);
+					r.Child().Read(myInfo_.guid.bytes(), 16);
 					break;
 			}
 		}
@@ -167,7 +167,7 @@ void G2Node::UpdateLNI()
 	w.Close(G2::NA);
 
 	w.Begin(G2::GU);
-	w.Write(app::guid().Get(), 16);
+	w.Write(app::guid().get(), 16);
 	w.Close(G2::GU);
 
 	w.Begin(G2::V);

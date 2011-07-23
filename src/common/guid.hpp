@@ -24,29 +24,30 @@ class Guid
 public:
 	typedef char* iterator;
 	typedef const char* const_iterator;
-	Guid() { Clear(); }
-	Guid(const Guid& g) { CopyFrom(g); }
+	Guid() { clear(); }
+	Guid(const Guid& g) { copyFrom(g); }
 	Guid(const char*);
 	Guid& operator= (const Guid&);
-	void Generate();
-	void CopyFrom(const Guid& g);
-	bool Empty() const;
-	void Clear();
-	const char* Get() const { return bytes; }
-	char* Bytes() { return bytes; }
-	static unsigned int Size() { return 16; }
-	iterator begin() { return bytes; }
-	iterator end() { return bytes + 16; };
-	const_iterator begin() const { return bytes; }
-	const_iterator end() const { return bytes + 16; };
+	void generate();
+	void copyFrom(const Guid& g);
+	bool empty() const;
+	void clear();
+	const char* get() const { return bytes_; }
+	char* bytes() { return bytes_; }
+	static unsigned int size() { return 16; }
+	iterator begin() { return bytes_; }
+	iterator end() { return bytes_ + 16; };
+	const_iterator begin() const { return bytes_; }
+	const_iterator end() const { return bytes_ + 16; };
 
 	template <typename T> 
-	void Assign(T from) {
+	void assign(T from) {
 		for(int i = 0; i < 16; ++i) 
-			bytes[i] = *from++;
+			bytes_[i] = *from++;
 	}
+
 private:
-	char bytes[16];
+	char bytes_[16];
 };
 
 bool operator< (const Guid&, const Guid&);

@@ -330,7 +330,7 @@ void Searcher::BuildQuery(G2::Packet& q2, Ip::Endpoint endpoint, uint32 qkey)
 	if(!criteria_.ed2k.Empty())
 		InsertHash(w, criteria_.ed2k, "ed2k");
 
-	w.Write(guid_.Get(), Guid::Size());
+	w.Write(guid_.get(), Guid::size());
 	w.Close(G2::Q2);
 
 	/*
@@ -377,7 +377,7 @@ void Searcher::OnHit(const G2::Packet& qh2, Ip::Endpoint fromEndpoint)
 		{
 			case G2::GU:
 			{
-				r.Child().Read(senderGuid.Bytes(), 16);
+				r.Child().Read(senderGuid.bytes(), 16);
 				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
 					return;
 				if(senderGuid == app::guid()) return;

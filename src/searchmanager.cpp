@@ -147,7 +147,7 @@ void Manager::OnQH2(const G2::Packet& qh2, Ip::Endpoint endpoint, Ip::Protocol::
 	G2::Reader r(qh2);
 	r.SkipPackets();
 	r.Skip(1);
-	r.Read(guid.Bytes(), 16);
+	r.Read(guid.bytes(), 16);
 
 	SearchersContainer::iterator i = searchers_.find(guid);
 	if(i != searchers_.end())
@@ -367,7 +367,7 @@ void Manager::HubDisconnected(Ip::Endpoint ep)
 Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
 {
 	Guid guid;
-	guid.Generate();
+	guid.generate();
 
 	SearcherPtr p = SearcherPtr(new Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.Get() : 0));
 	searchers_[guid] = p;

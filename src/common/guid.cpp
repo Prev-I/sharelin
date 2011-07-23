@@ -23,52 +23,52 @@
 
 Guid& Guid::operator=(const Guid& g)
 {
-	if(&g != this) CopyFrom(g);
+	if(&g != this) copyFrom(g);
 
 	return *this;
 }
 
-void Guid::Clear()
+void Guid::clear()
 {
 	for(int i = 0; i < 16; ++i)
-		bytes[i] = 0;
+		bytes_[i] = 0;
 }
 
 Guid::Guid(const char* p)
 {
-	Assign(p);
+	assign(p);
 }
 
-void Guid::Generate()
+void Guid::generate()
 {
 	for(int i = 0; i < 16; ++i)
-		bytes[i] = std::rand() & 0xFF;
+		bytes_[i] = std::rand() & 0xFF;
 }
 
-void Guid::CopyFrom(const Guid& g)
+void Guid::copyFrom(const Guid& g)
 {
 	for(int i = 0; i < 16; ++i)
-		bytes[i] = g.bytes[i];
+		bytes_[i] = g.bytes_[i];
 }
 
-bool Guid::Empty() const 
+bool Guid::empty() const 
 {
 	return !(
-			bytes[0] || bytes[1] || bytes[2] || bytes[3] ||
-			bytes[4] || bytes[5] || bytes[6] || bytes[7] ||
-			bytes[8] || bytes[9] || bytes[10] || bytes[11] ||
-			bytes[12] || bytes[13] || bytes[14] || bytes[15]
+			bytes_[0] || bytes_[1] || bytes_[2] || bytes_[3] ||
+			bytes_[4] || bytes_[5] || bytes_[6] || bytes_[7] ||
+			bytes_[8] || bytes_[9] || bytes_[10] || bytes_[11] ||
+			bytes_[12] || bytes_[13] || bytes_[14] || bytes_[15]
 		);
 }	
 
 bool operator< (const Guid& g1, const Guid& g2)
 {
-	return std::lexicographical_compare(g1.Get(), g1.Get() + 16, g2.Get(), g2.Get() + 16);
+	return std::lexicographical_compare(g1.get(), g1.get() + 16, g2.get(), g2.get() + 16);
 }
 
 bool operator== (const Guid& g1, const Guid& g2)
 {
-	return std::equal(g1.Get(), g1.Get() + 16, g2.Get());
+	return std::equal(g1.get(), g1.get() + 16, g2.get());
 }
 
 bool operator!= (const Guid& g1, const Guid& g2)
