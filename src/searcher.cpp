@@ -77,7 +77,7 @@ bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
 
-	const std::string dn = Url::Decode(hit.dn);
+	const std::string dn = Url::decode(hit.dn);
 	if(dn.find('\\') != std::string::npos) return false; 
 	if(dn.find('/') != std::string::npos) return false; 
 	if(dn.find('\0') != std::string::npos) return false; 

@@ -255,7 +255,7 @@ void Discovery::AddCache(const Discovery::WebCache& gwc)
 	if(i != caches_.end() && i->second.banned) 
 		return;
 	Url::Locator loc;
-	if(loc.FromString(gwc.address))
+	if(loc.fromString(gwc.address))
 		caches_[gwc.address] = gwc;
 }
 

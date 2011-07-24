@@ -302,7 +302,7 @@ void Download::FileUpdated()
 	}
 	else if(s & Integrity::FULL)
 	{
-		if(!fileInfo_.TigerTreeHash().Empty())
+		if(!fileInfo_.TigerTreeHash().empty())
 		{
 			FileRange r = pFileMap_->GetForValidation();
 			if( !r.empty() )
@@ -405,7 +405,7 @@ void Download::Hashed(const async_hash::Result& result)
 	else
 	{
 		assert(!result.ttr.empty());
-		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().Get(r.offset(), r.length()));
+		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().get(r.offset(), r.length()));
 	}
 
 	if(match)
@@ -429,8 +429,8 @@ void Download::OnTiger(const TigerTree& t)
 	try
 	{
 		fileInfo_.TigerTreeHash(t);
-		logger::adv << "Got valid tiger tree. Minimal range: " << t.MinimalRange() << std::endl;
-		pFileMap_->SetVerificationSize(t.MinimalRange());
+		logger::adv << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
+		pFileMap_->SetVerificationSize(t.minimalRange());
 	}
 	catch (Share::NotPermited& err)
 	{
@@ -488,7 +488,7 @@ void Download::OnIdle(DownloaderPtr p)
 
 	if(status_ == TRANSFER)
 	{
-		if(p->HasTiger() && fileInfo_.TigerTreeHash().Empty())
+		if(p->HasTiger() && fileInfo_.TigerTreeHash().empty())
 			p->FetchTiger();
 		else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
 		{
@@ -567,8 +567,8 @@ void Download::LoadParams()
 
 			*pFileMap_ = fmap;
 
-			if(!fileInfo_.TigerTreeHash().Empty())
-				pFileMap_->SetVerificationSize(fileInfo_.TigerTreeHash().MinimalRange());
+			if(!fileInfo_.TigerTreeHash().empty())
+				pFileMap_->SetVerificationSize(fileInfo_.TigerTreeHash().minimalRange());
 		}
 		else if(iequals(first, "source"))
 		{

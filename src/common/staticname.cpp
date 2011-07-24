@@ -18,7 +18,7 @@
 
 #include "staticname.hpp"
 
-uint64 StaticName::FromString(const std::string& str)
+uint64 StaticName::fromString(const std::string& str)
 {
 	uint64 x = 0;
 
@@ -28,7 +28,7 @@ uint64 StaticName::FromString(const std::string& str)
        	return x;
 }
  
-std::string StaticName::ToString(uint64 nm)
+std::string StaticName::toString(uint64 nm)
 {
 	char c;
        	std::string s;

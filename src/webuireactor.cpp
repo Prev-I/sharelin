@@ -38,7 +38,7 @@ void WebuiReactor::ProcessQuery()
 {
 	using namespace Ui;
 
-	const std::string strQuery = StaticName::ToString(CurrentQuery().GetType());
+	const std::string strQuery = StaticName::toString(CurrentQuery().GetType());
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
 
@@ -156,7 +156,7 @@ void WebuiReactor::ProcessQuery()
 	
 	QStatus();
 
-	Put("query", StaticName::ToString(CurrentQuery().GetType()));
+	Put("query", StaticName::toString(CurrentQuery().GetType()));
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
 }
 
@@ -168,7 +168,7 @@ void WebuiReactor::QUiset()
 			SetOption(i->first, i->second);
 	}
 
-	const std::string& redirect = Url::Decode(CurrentQuery().Get<std::string>(Ui::Tags::redirect));
+	const std::string& redirect = Url::decode(CurrentQuery().Get<std::string>(Ui::Tags::redirect));
 	Put("redirect", redirect);
 }
 

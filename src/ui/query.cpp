@@ -64,7 +64,7 @@ void Query::FromString(const std::string& sq, const std::string& sParams, char s
 	if(sq.empty()) throw std::runtime_error("Query is empty");
 	if(sq.size() > 8) throw std::runtime_error("Query name is too large: " + sq);
 
-	query_ = StaticName::FromString(boost::to_lower_copy(sq));
+	query_ = StaticName::fromString(boost::to_lower_copy(sq));
 
 	container_.clear();
 
@@ -87,7 +87,7 @@ void Query::FromString(const std::string& sq, const std::string& sParams, char s
 			}
 		}
 
-		container_[boost::to_lower_copy(strParam)] = Url::Decode(strVal);
+		container_[boost::to_lower_copy(strParam)] = Url::decode(strVal);
 	}
 }
 
@@ -105,7 +105,7 @@ void Query::Remove(const std::string& key)
 
 void Query::Remove(const Tags::Type key)
 {
-	Remove(StaticName::ToString(key));
+	Remove(StaticName::toString(key));
 }
 
 void Query::Reset()
@@ -125,7 +125,7 @@ void Query::FromString(const std::string& s, char sep)
 	else 
 	{
 		if(s.size() > 8) throw std::runtime_error("Query type is too large");
-		query_ = StaticName::FromString(boost::to_lower_copy(s));
+		query_ = StaticName::fromString(boost::to_lower_copy(s));
 	}
 }
 
@@ -136,7 +136,7 @@ bool Query::Has(const std::string& key) const
 
 bool Query::Has(Tags::Type tag) const
 {
-	return Has(StaticName::ToString(tag));
+	return Has(StaticName::toString(tag));
 }
 
 bool Query::IsFlag(const std::string& key) const
@@ -146,7 +146,7 @@ bool Query::IsFlag(const std::string& key) const
 
 bool Query::IsFlag(Tags::Type tag) const
 {
-	return IsFlag(StaticName::ToString(tag));
+	return IsFlag(StaticName::toString(tag));
 }
 
 } //namespace ui

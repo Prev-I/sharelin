@@ -112,10 +112,10 @@ public:
 
 	void TigerTreeHash(const TigerTree& tt) 
 	{ 
-		if( !Ptr()->tigerTree.Empty() ) throw NotPermited("Tiger tree is already set");
+		if( !Ptr()->tigerTree.empty() ) throw NotPermited("Tiger tree is already set");
 
-		if( Ptr()->ttr.empty() ) Ptr()->ttr = tt.Root();
-		else if ( Ptr()->ttr != Hashes::TTR(tt.Root()) ) throw NotPermited("Tiger tree root mismatch");
+		if( Ptr()->ttr.empty() ) Ptr()->ttr = tt.root();
+		else if ( Ptr()->ttr != Hashes::TTR(tt.root()) ) throw NotPermited("Tiger tree root mismatch");
 
 		Ptr()->tigerTree = tt; 
 		Update(); 

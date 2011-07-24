@@ -35,8 +35,8 @@ namespace StaticName
 		};
 	};
 
-	uint64 FromString(const std::string& str);
-	std::string ToString(uint64 nm);
+	uint64 fromString(const std::string& str);
+	std::string toString(uint64 nm);
 }
 
 #endif //STATICNAME_HPP

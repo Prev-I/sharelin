@@ -52,10 +52,10 @@ void HttpAnt::Run(const std::string& url, HttpAnt::CompletionFunctor f)
 	closed_ = false;
 
 	Url::Locator loc;
-	if(!loc.FromString(url)) throw std::runtime_error("Bad url. And btw throw from FromString, not from here.");
+	if(!loc.fromString(url)) throw std::runtime_error("Bad url. And btw throw from FromString, not from here.");
 
 	std::ostream r(&request_);
-	r << "GET " << loc.FormatQuery() << " HTTP/1.0\r\n";
+	r << "GET " << loc.formatQuery() << " HTTP/1.0\r\n";
 	r << "User-Agent: " << app::fullname << "\r\n";
 	r << "Accept: */*\r\n";
 	r << "Host: " << loc.host << "\r\n";
@@ -64,7 +64,7 @@ void HttpAnt::Run(const std::string& url, HttpAnt::CompletionFunctor f)
 
 	completer_ = f;
 
-	ba::ip::tcp::resolver::query query(loc.host, loc.Protocol());
+	ba::ip::tcp::resolver::query query(loc.host, loc.protocol());
 	resolver_.async_resolve(query, bind(&HttpAnt::OnResolved, shared_from_this(), ba::placeholders::error, ba::placeholders::iterator));
 	timer_.expires_from_now(seconds(waitTime_));
 	timer_.async_wait(bind(&HttpAnt::Timeout, shared_from_this(), _1));

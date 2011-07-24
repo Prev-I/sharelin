@@ -70,7 +70,7 @@ void TelnetClient::Start()
 
 	bool found = false;
 	foreach(IpSegment s, app::GetSettings()->general.uisegments)
-		found |= s.Contains(addr);
+		found |= s.contains(addr);
 
 	if(!found)
 	{

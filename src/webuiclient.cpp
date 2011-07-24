@@ -71,7 +71,7 @@ void WebUIClient::Start()
 
 	bool found = false;
 	foreach(IpSegment s, app::GetSettings()->general.uisegments)
-		found |= s.Contains(addr);
+		found |= s.contains(addr);
 
 	if(!found)
 	{
@@ -218,7 +218,7 @@ void WebUIClient::HandleRequest()
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
 		{
-			object_ = app::GetSettings()->general.complete + Url::Decode(object_.substr(6));
+			object_ = app::GetSettings()->general.complete + Url::decode(object_.substr(6));
 			ServeFile();
 		}
 		else ProcessQuery();
@@ -306,7 +306,7 @@ void WebUIClient::ProcessQuery()
 
 	if(!object_.empty()) object_.erase(0, 1);
 
-	if(object_.empty()) object_ = StaticName::ToString(Ui::Tags::home);
+	if(object_.empty()) object_ = StaticName::toString(Ui::Tags::home);
 
 	Ui::Query q;
 	

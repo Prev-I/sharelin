@@ -68,7 +68,7 @@ public:
 	template <class T>
 	T Get(Tags::Type tag) const
 	{
-		return Get<T>(StaticName::ToString(tag));
+		return Get<T>(StaticName::toString(tag));
 	}
 
 private:

@@ -25,11 +25,11 @@ namespace Url {
 
 struct Locator 
 {
-	void Clear();
-	std::string Format() const;
-	std::string FormatQuery() const;
-	std::string Protocol() const;
-	bool FromString(std::string str);
+	void clear();
+	std::string format() const;
+	std::string formatQuery() const;
+	std::string protocol() const;
+	bool fromString(std::string str);
 
 	std::string proto;
 	std::string host;
@@ -38,8 +38,8 @@ struct Locator
 	unsigned int port;
 };
 
-std::string Encode(const std::string& str);
-std::string Decode(const std::string& str);
+std::string encode(const std::string& str);
+std::string decode(const std::string& str);
 
 } //namespace Url
 

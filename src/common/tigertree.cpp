@@ -24,7 +24,7 @@
 namespace {
 	const int INVALID_NODE = 0;
 
-void Tiger(const char* buf, std::size_t len, char* hash)
+void tiger(const char* buf, std::size_t len, char* hash)
 {
 	::tiger((word64*)buf, len, (word64*)hash);
 }
@@ -36,7 +36,7 @@ TigerTree::Node::Node(const TigerTree::Node& node)
 	std::copy(node.begin(), node.end(), begin());
 }
 
-std::size_t TigerTree::SizeInBytes() const
+std::size_t TigerTree::sizeInBytes() const
 {
 	std::size_t sz = 0;
 	for(uint i = 0; i < tree_.size(); ++i)
@@ -44,9 +44,9 @@ std::size_t TigerTree::SizeInBytes() const
 	return sz;
 }
 
-const char* TigerTree::Get(TigerTree::size_type offset, TigerTree::size_type length) const
+const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type length) const
 {
-	if(Empty()) throw BadRange("Tree is empty");
+	if(empty()) throw BadRange("Tree is empty");
 	assert(blockSize_);
 	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
 
@@ -63,14 +63,14 @@ const char* TigerTree::Get(TigerTree::size_type offset, TigerTree::size_type len
 	
 }
 
-TigerTree::size_type TigerTree::MinimalRange() const
+TigerTree::size_type TigerTree::minimalRange() const
 {
 	return blockSize_;
 }
 
-bool TigerTree::IsValidRange(file_offset_t offset, file_offset_t length, const char* p_hash)
+bool TigerTree::isValidRange(file_offset_t offset, file_offset_t length, const char* p_hash)
 {
-	if(Empty()) throw BadRange("Tree is empty");
+	if(empty()) throw BadRange("Tree is empty");
 	assert(blockSize_);
 	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
 
@@ -92,7 +92,7 @@ TigerTree::Node& TigerTree::Node::operator=(const TigerTree::Node& node)
 	return *this;
 }
 
-void TigerTree::Init(file_offset_t fileSize, uint maxDepth)
+void TigerTree::init(file_offset_t fileSize, uint maxDepth)
 {
 	totalBlocks_ = (fileSize % BLOCK_SIZE) ? fileSize / BLOCK_SIZE + 1 : fileSize / BLOCK_SIZE;
 	
@@ -136,9 +136,9 @@ TigerTree::TigerTree()
 	blockSize_ = 0;
 }
 
-void TigerTree::CopyFrom(const TigerTree& tt)
+void TigerTree::copyFrom(const TigerTree& tt)
 {
-	Clear();
+	clear();
 	totalBlocks_ = tt.totalBlocks_;
 	blockSize_ = tt.blockSize_;
 	tree_.reserve(tt.tree_.size());
@@ -148,29 +148,29 @@ void TigerTree::CopyFrom(const TigerTree& tt)
 
 TigerTree& TigerTree::operator=(const TigerTree& tt)
 {
-	if(this != &tt) CopyFrom(tt);
+	if(this != &tt) copyFrom(tt);
 	return *this;
 }
 
 TigerTree::TigerTree(const TigerTree& tt)
 {
-	CopyFrom(tt);
+	copyFrom(tt);
 }
 
 TigerTree::~TigerTree()
 {
-	Clear();
+	clear();
 }
 
 
-bool TigerTree::Empty() const
+bool TigerTree::empty() const
 {
 	return tree_.empty();
 }
 
-bool TigerTree::Valid() const
+bool TigerTree::valid() const
 {
-	if(Empty()) throw BadRange("Tree is empty");
+	if(empty()) throw BadRange("Tree is empty");
 
 	bool valid = true;
 	for(std::size_t parent = 0; valid && parent < tree_.size() / 2; ++parent)
@@ -194,7 +194,7 @@ bool TigerTree::Valid() const
 			std::copy(tree_[right]->begin(), tree_[right]->end(), tmp + 1 + HASH_SIZE);
 
 			char hash[HASH_SIZE];
-			Tiger(tmp, 1 + 2 * HASH_SIZE, hash);
+			tiger(tmp, 1 + 2 * HASH_SIZE, hash);
 			valid = std::equal(tree_[parent]->begin(), tree_[parent]->end(), hash);
 		}
 	}
@@ -202,7 +202,7 @@ bool TigerTree::Valid() const
 	return valid;
 }
 
-void TigerTree::Clear()
+void TigerTree::clear()
 {
 	for(uint i = 0; i < tree_.size(); i++) 
 		if(tree_[i]) delete tree_[i];
@@ -210,9 +210,9 @@ void TigerTree::Clear()
 	tree_.clear();
 }
 
-const char* TigerTree::Root() const
+const char* TigerTree::root() const
 {
-	if(Empty()) throw std::logic_error("Tree is empty");
+	if(empty()) throw std::logic_error("Tree is empty");
 
 	return tree_[0]->begin();
 }

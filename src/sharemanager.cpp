@@ -491,7 +491,7 @@ bool Manager::Load()
 			conv::Base32::decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
 			try
 			{
-				p->tigerTree.FromBytes(v.begin(), v.size(), p->size);
+				p->tigerTree.fromBytes(v.begin(), v.size(), p->size);
 			}
 			catch (TigerTree::Invalid& e)
 			{
@@ -533,8 +533,8 @@ bool Manager::Save()
 		f << "hits: " << p->hits << std::endl;
 		f << "requests: " << p->requests << std::endl;
 		std::vector <char> v; 
-		v.reserve(p->tigerTree.SizeInBytes());
-		p->tigerTree.ToBytes(std::back_inserter(v));
+		v.reserve(p->tigerTree.sizeInBytes());
+		p->tigerTree.toBytes(std::back_inserter(v));
 		std::string s;
 		conv::Base32::encode(v.begin(), v.end(), std::back_inserter(s));
 		f << "tigertree: " << s << std::endl;

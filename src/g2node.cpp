@@ -208,9 +208,9 @@ void G2Node::SendQHT()
 	}
 	//std::cout << count << "/" << qht.Size() << std::endl;
 
-	std::vector<char> compressed( ZLib::CompressBound( qht.Size() ) );
+	std::vector<char> compressed( ZLib::compressBound( qht.Size() ) );
 	uint compressedSize;
-	try { compressedSize = ZLib::Compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
+	try { compressedSize = ZLib::compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
 	catch (std::exception& err)
 	{
 		logger::bas << "QHT compression error: " << err.what() << std::endl;

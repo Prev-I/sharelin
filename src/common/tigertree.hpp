@@ -20,10 +20,11 @@
 #define TIGERTREE_HPP
 
 #include <vector>
-#include "types.hpp"
 #include <stdexcept>
 #include <iterator>
 	
+#include "types.hpp"
+
 class TigerTree 
 {
 public:
@@ -46,26 +47,26 @@ public:
 	TigerTree& operator=(const TigerTree& tt);
 	~TigerTree();
 
-	size_type MinimalRange() const;
-	void Init(size_type, uint);
-	const char* Root() const;
-	const char* Get(size_type offset, size_type length) const;
-	void Clear();
+	size_type minimalRange() const;
+	void init(size_type, uint);
+	const char* root() const;
+	const char* get(size_type offset, size_type length) const;
+	void clear();
 
-	bool IsValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
-	bool Empty() const;
-	void CopyFrom(const TigerTree& tt);
-	std::size_t SizeInBytes() const;
+	bool isValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
+	bool empty() const;
+	void copyFrom(const TigerTree& tt);
+	std::size_t sizeInBytes() const;
 
 	template <typename T>
-	void ToBytes(T out)
+	void toBytes(T out)
 	{
 		for(size_t i = 0; i < tree_.size(); i++)
 			if(tree_[i]) std::copy(tree_[i]->begin(), tree_[i]->end(), out);
 	}
 
 	template <typename T>
-	void FromBytes(T begin, uint nbytes, size_type size)
+	void fromBytes(T begin, uint nbytes, size_type size)
 	{
 		if(nbytes % HASH_SIZE) throw Invalid();
 	
@@ -78,7 +79,7 @@ public:
 			pwr *= 2;
 			nodes += pwr;
 		}
-		Init(size, height);
+		init(size, height);
 	
 		uint offset = 0, nd = 0;
 		while(offset + HASH_SIZE <= nbytes && nd < nodes) 
@@ -94,9 +95,9 @@ public:
 			++nd;
 		}
 
-		if(!Valid())
+		if(!valid())
 		{
-			Clear();
+			clear();
 			throw Invalid();
 		}
 	}
@@ -119,7 +120,7 @@ private:
 		char bytes_[HASH_SIZE];
 	};
 
-	bool Valid() const;
+	bool valid() const;
 
 	std::vector <Node*> tree_;
 	uint totalBlocks_;

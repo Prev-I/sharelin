@@ -23,7 +23,7 @@ void Buffer::uncompress()
 	const std::size_t MAX_SIZE = 10 * 1024 * 1024;
 	std::vector <char> v;
 
-	ZLib::Uncompress(*this, v, MAX_SIZE);
+	ZLib::uncompress(*this, v, MAX_SIZE);
 	assign(v.begin(), v.end());
 }
 
@@ -31,7 +31,7 @@ void Buffer::compress()
 {
 	std::vector<char> v;
 
-	ZLib::Compress(*this, v);
+	ZLib::compress(*this, v);
 	assign(v.begin(), v.end());
 }
 

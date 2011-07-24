@@ -37,7 +37,7 @@ const char* Exts(Type t)
 		case picture: return extPicture;
 	}
 
-	throw std::runtime_error("Unknown media type: " + StaticName::ToString(t));
+	throw std::runtime_error("Unknown media type: " + StaticName::toString(t));
 }
 
 bool Match(Type t, const std::string& ext)

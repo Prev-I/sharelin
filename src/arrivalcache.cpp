@@ -91,7 +91,7 @@ bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, G2::Packet& g2pk)
 		{
 			G2::Packet::Buffer* p = g2pk.GetBuffer();
 			p->resize(size * 10);
-			uint actualSize = ZLib::Uncompress(zbuf_.data(), zbuf_.size(), p->data(), p->size());
+			uint actualSize = ZLib::uncompress(zbuf_.data(), zbuf_.size(), p->data(), p->size());
 			p->resize(actualSize);
 		}
 		catch(ZLib::Error& e)

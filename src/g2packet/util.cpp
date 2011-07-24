@@ -36,7 +36,7 @@ void Print(Reader r, int depth)
 {
 	while(r.Next())
 	{
-		std::cout << std::setw(depth * 2) << ' ' << StaticName::ToString(r.Type()) << std::endl;
+		std::cout << std::setw(depth * 2) << ' ' << StaticName::toString(r.Type()) << std::endl;
 		Print(r.Child(), depth + 1);
 	}
 	std::cout << std::setw(depth * 2) << ' ' << r.BytesLeft() << ": ";
@@ -47,7 +47,7 @@ void Print(Reader r, int depth)
 void Print(const Packet& pk)
 {
 	Reader r(pk);
-	std::cout << StaticName::ToString(r.Type()) << std::endl;
+	std::cout << StaticName::toString(r.Type()) << std::endl;
 	Print(r, 0);
 }
 

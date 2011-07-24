@@ -28,7 +28,7 @@ public:
 	Segment(const T& first, const T& last): first_(first), last_(last) {}
 
 	template <class Compatible>
-	Segment(const Segment<Compatible>& s): first_(s.First()), last_(s.Last()) {}
+	Segment(const Segment<Compatible>& s): first_(s.first()), last_(s.last()) {}
 
 	void Set(const T& first, const T& last)
 	{
@@ -37,29 +37,29 @@ public:
 		last_ = last;
 	}
 
-	void Clear() { Set(T(), T()); }
+	void Clear() { set(T(), T()); }
 
 	template <class Compatible>
-	bool Intersects(const Segment<Compatible>& s) const
+	bool intersects(const Segment<Compatible>& s) const
 	{
-		return !(last_ < s.First() || first_ > s.Last());
+		return !(last_ < s.first() || first_ > s.last());
 	}
 
 	template <class Compatible>
-	bool Contains(const Segment<Compatible>& s) const
+	bool contains(const Segment<Compatible>& s) const
 	{
-		return (first_ < s.First() || first_ == s.First()) && (s.Last() < last_ || s.Last() == last_);
+		return (first_ < s.first() || first_ == s.first()) && (s.last() < last_ || s.last() == last_);
 	}
 
-	bool Contains(const T& val) const
+	bool contains(const T& val) const
 	{
 		return (first_ < val || first_ == val) && (val < last_ || val == last_);
 	}
 
-	T First() const { return first_; }
-	T Last() const { return last_; }
-	void First(const T& val) { Set(val, last_); }
-	void Last(const T& val) { Set(first_, val); }
+	T first() const { return first_; }
+	T last() const { return last_; }
+	void first(const T& val) { set(val, last_); }
+	void last(const T& val) { set(first_, val); }
 
 private:
 	T first_;
@@ -69,13 +69,13 @@ private:
 template <class T1, class T2>
 bool operator< (const Segment<T1>& r1, const Segment<T2>& r2)
 {
-	return r1.First() < r2.First();
+	return r1.first() < r2.first();
 }
 
 template <class T1, class T2>
 bool operator== (const Segment<T1>& r1, const Segment<T2>& r2)
 {
-	return r1.First() == r2.First() && r1.Last() == r2.Last();
+	return r1.first() == r2.first() && r1.last() == r2.last();
 }
 
 template <class T1, class T2>

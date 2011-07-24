@@ -214,7 +214,7 @@ void DownloaderImpl::TaskComplete()
 		TigerTree t;
 		try
 		{
-			t.FromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo().Size());
+			t.fromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo().Size());
 			download_.OnTiger(t);
 		}
 		catch(TigerTree::Invalid&)

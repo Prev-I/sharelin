@@ -19,16 +19,16 @@
 #include "zlib.hpp"
 #include <zlib.h>
 
-unsigned int ZLib::CompressBound(unsigned int value)
+unsigned int ZLib::compressBound(unsigned int value)
 {
-	return compressBound(value);
+	return ::compressBound(value);
 }
 
-unsigned int ZLib::Compress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
+unsigned int ZLib::compress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
 {
 	uLong srcSize = fromSize;
 	uLong dstSize = toSize;
-	if(Z_OK == compress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize))
+	if(Z_OK == ::compress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize))
 		return dstSize;
 	else
 		throw ZLib::Error("Compress error");
@@ -36,11 +36,11 @@ unsigned int ZLib::Compress(const char* from, unsigned int fromSize, char* to, u
 	
 }
 
-unsigned int ZLib::Uncompress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
+unsigned int ZLib::uncompress(const char* from, unsigned int fromSize, char* to, unsigned int toSize)
 {
 	uLong srcSize = fromSize;
 	uLong dstSize = toSize;
-	int result = uncompress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize);
+	int result = ::uncompress(reinterpret_cast<Bytef*>(to), &dstSize, reinterpret_cast<const Bytef*>(from), srcSize);
 	switch(result)
 	{
 		case Z_OK: return dstSize; break;
@@ -53,7 +53,7 @@ unsigned int ZLib::Uncompress(const char* from, unsigned int fromSize, char* to,
 	
 }
 
-void ZLib::Compress(const ZLib::ByteVector& src, ZLib::ByteVector& dst)
+void ZLib::compress(const ZLib::ByteVector& src, ZLib::ByteVector& dst)
 {
 	if(src.empty()) return;
 
@@ -61,13 +61,13 @@ void ZLib::Compress(const ZLib::ByteVector& src, ZLib::ByteVector& dst)
 	uLong dstSize = compressBound(srcSize);
 	dst.resize(dstSize);
 
-	if(Z_OK == compress(reinterpret_cast<Bytef*>(&dst[0]), &dstSize, reinterpret_cast<const Bytef*>(&src[0]), srcSize))
+	if(Z_OK == ::compress(reinterpret_cast<Bytef*>(&dst[0]), &dstSize, reinterpret_cast<const Bytef*>(&src[0]), srcSize))
 		dst.resize(dstSize);
 	else
 		throw ZLib::Error("Compress error");
 }
 
-void ZLib::Uncompress(const ZLib::ByteVector& src, ZLib::ByteVector& dst, unsigned int maxSize)
+void ZLib::uncompress(const ZLib::ByteVector& src, ZLib::ByteVector& dst, unsigned int maxSize)
 {
 	if(src.empty()) return;
 
@@ -75,7 +75,7 @@ void ZLib::Uncompress(const ZLib::ByteVector& src, ZLib::ByteVector& dst, unsign
 	uLong dstSize = srcSize * 10;
 	dst.resize(dstSize);
 	int result;
-	while(Z_BUF_ERROR == (result = uncompress(reinterpret_cast<Bytef*>(&dst[0]), &dstSize, reinterpret_cast<const Bytef*>(&src[0]), srcSize)))
+	while(Z_BUF_ERROR == (result = ::uncompress(reinterpret_cast<Bytef*>(&dst[0]), &dstSize, reinterpret_cast<const Bytef*>(&src[0]), srcSize)))
 	{
 		dstSize <<= 1;
 		if(maxSize && dstSize > maxSize)

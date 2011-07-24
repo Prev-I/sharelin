@@ -178,10 +178,10 @@ void Manager::Save()
 	f << Options::remoteRanges << " = ";
 	foreach(IpSegment s, pStorage_->general.uisegments)
 	{
-		if(s.First() == s.Last())
-			f << s.First();
+		if(s.first() == s.last())
+			f << s.first();
 		else
-			f << s.First() << "-" << s.Last();
+			f << s.first() << "-" << s.last();
 		f << "; ";
 	}
 	f << std::endl;

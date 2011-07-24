@@ -255,7 +255,7 @@ void DefaultReactor::QDownloadCreate()
 
 void DefaultReactor::QDownloadCreateFromLink()
 {
-	const std::string link = Url::Decode(CurrentQuery().Get<std::string>(Ui::Tags::link));
+	const std::string link = Url::decode(CurrentQuery().Get<std::string>(Ui::Tags::link));
 	if(istarts_with(link, "ed2k://")) 
 		QDownloadCreateFromEd2k(link);
 	else if(istarts_with(link, "magnet:?")) 
@@ -271,7 +271,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 	std::map<ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
-		line = Url::Decode(line);
+		line = Url::decode(line);
 		//std::cout << line << std::endl;
 		if(istarts_with(line, "xt=urn:ed2k:")) 
 			req.ed2k.fromString(line.substr(12));
@@ -469,7 +469,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("md5", inf.md5.empty() ? "n/a" : inf.md5.toString());
 	Put("ed2k", inf.ed2k.empty() ? "n/a" : inf.ed2k.toString());
 	Put("bp", (inf.sha1.empty() || inf.ttr.empty()) ? "n/a" : inf.sha1.toString() + "." + inf.ttr.toString());
-	Put("tiger_min", inf.tigerTree.Empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.MinimalRange()));
+	Put("tiger_min", inf.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.minimalRange()));
 	
 
 	std::vector<FileRangeEx> ranges;
@@ -523,7 +523,7 @@ void DefaultReactor::QDownloadInfo()
 			app::now() < host.connectAfter ? 
 			host.connectAfter - app::now() : 0;
 		Put("source_after", after);
-		Put("source_nick", Url::Encode(host.nick));
+		Put("source_nick", Url::encode(host.nick));
 	}
 }
 
@@ -616,7 +616,7 @@ void DefaultReactor::QNewSearch()
 	if(q.Has(Ui::Tags::media))
 	{
 		if(q.Get<std::string>(Ui::Tags::media) != "any")
-			criteria.media = StaticName::FromString(q.Get<std::string>(Ui::Tags::media));
+			criteria.media = StaticName::fromString(q.Get<std::string>(Ui::Tags::media));
 	}
 	if(q.Has(Ui::Tags::ext))
 	{
@@ -687,7 +687,7 @@ void DefaultReactor::QUploadsHistory()
 		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.object)));
 		Put("uplhist_size", Ui::HumanReadable(u.transferred));
 		Put("uplhist_address", u.endpoint.address.toString());
-		Put("uplhist_nick", Url::Decode(u.nick));
+		Put("uplhist_nick", Url::decode(u.nick));
 		Put("uplhist_type", Ui::FileType(u.object));
 		Put("uplhist_client", Ui::AdaptString(u.client));
 	}
@@ -798,7 +798,7 @@ void DefaultReactor::QUploads()
 			Put("a_size", Ui::HumanReadable(p->Sent()));
 			Put("a_rate", p->AvrRate() / 1024);
 			Put("a_address", p->Address().address.toString());
-			Put("a_nick", Url::Decode(p->Nick()));
+			Put("a_nick", Url::decode(p->Nick()));
 			Put("a_type", Ui::FileType(inf.Name()));
 			Put("a_client", Ui::AdaptString(p->Client()));
 		}
@@ -806,7 +806,7 @@ void DefaultReactor::QUploads()
 		{
 			Put("q_name", Ui::AdaptString(inf.Name()));
 			Put("q_address", p->Address().address.toString());
-			Put("q_nick", Url::Decode(p->Nick()));
+			Put("q_nick", Url::decode(p->Nick()));
 			Put("q_type", Ui::FileType(inf.Name()));
 			Put("q_client", Ui::AdaptString(p->Client()));
 		}
@@ -844,9 +844,9 @@ void DefaultReactor::QSettings()
 	std::string s;
 	foreach(IpSegment seg, p->general.uisegments)
 	{
-		s += seg.First().toString();
-		if(seg.First() != seg.Last())
-			s += "-" + seg.Last().toString();
+		s += seg.first().toString();
+		if(seg.first() != seg.last())
+			s += "-" + seg.last().toString();
 		s += "; ";
 	}
 	Put(remoteRanges, s);

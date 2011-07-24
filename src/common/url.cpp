@@ -23,7 +23,7 @@
 
 namespace {
 
-unsigned char HexToByte(char c)
+unsigned char hexToByte(char c)
 {
 	switch(c)
 	{
@@ -51,7 +51,7 @@ unsigned char HexToByte(char c)
 
 namespace Url {
 
-std::string Locator::Format() const
+std::string Locator::format() const
 {
 	std::stringstream out;
 	if(!proto.empty()) out << proto << "://";
@@ -63,7 +63,7 @@ std::string Locator::Format() const
 	return out.str();
 }
 
-std::string Locator::FormatQuery() const
+std::string Locator::formatQuery() const
 {
 	std::stringstream out;
 	out << "/";
@@ -72,16 +72,16 @@ std::string Locator::FormatQuery() const
 	return out.str();
 }
 
-std::string Locator::Protocol() const
+std::string Locator::protocol() const
 {
 	std::stringstream s;
 	s << port;
 	return s.str();
 }
 
-bool Locator::FromString(std::string str)
+bool Locator::fromString(std::string str)
 {
-	Clear();
+	clear();
 	port = 80;
 	
 	typedef std::string::size_type StrPos; 
@@ -120,12 +120,12 @@ bool Locator::FromString(std::string str)
 	if(sep != npos)
 		query = tmp.substr(sep + 1);
 	
-	uri = Decode(uri);
-	query = Decode(query);
+	uri = decode(uri);
+	query = decode(query);
 	return true;
 }
 
-void Locator::Clear()
+void Locator::clear()
 {
 	proto.clear();
 	port = 0;
@@ -134,7 +134,7 @@ void Locator::Clear()
 	uri.clear();
 }
 
-std::string Encode(const std::string& str)
+std::string encode(const std::string& str)
 {
 	std::stringstream out;
 	const std::string digits = "0123456789ABCDEF";
@@ -148,7 +148,7 @@ std::string Encode(const std::string& str)
 	return out.str();
 }
 
-std::string Decode(const std::string& str)
+std::string decode(const std::string& str)
 {
 	std::stringstream in(str);
 	std::stringstream out;
@@ -160,7 +160,7 @@ std::string Decode(const std::string& str)
 		{
 			char a, b;
 			if(in >> a >> b)
-				out << char((HexToByte(a) << 4) | HexToByte(b));
+				out << char((hexToByte(a) << 4) | hexToByte(b));
 		}
 		else out << c;
 	}
