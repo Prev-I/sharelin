@@ -99,14 +99,18 @@ void Gate::startAccept()
 
 void Gate::shutdown()
 {
+	acceptor_.cancel();
 	gatekeepers_.CloseAll();
 }
 
-void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& error)
+void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 {
-	gatekeepers_.Attach(p);
-	logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
-	p->Start();
-	startAccept();
+	if(err != ba::error::operation_aborted)
+	{
+		gatekeepers_.Attach(p);
+		logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
+		p->Start();
+		startAccept();
+	}
 }
 

@@ -85,6 +85,7 @@ void G2Net::Shutdown()
 
 	//foreach(Gatekeeper::Ptr p, gatekeepers_) p->Close();
 	//gatekeepers_.clear();
+	pTransceiver_->shutdown();
 }
 
 bool G2Net::IsNeighbor(ip::Address addr) const

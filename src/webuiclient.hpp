@@ -35,6 +35,7 @@ public:
 	WebUIClient(WebuiServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
+	void stop();
 	ip::Endpoint GetEndpoint();
 
 private:
@@ -50,7 +51,6 @@ private:
 	void ServeFile();
 	void ProcessQuery();
 	void DetachMe();
-	void Close();
 
 	ba::ip::tcp::socket socket_;
 	ba::streambuf message_;

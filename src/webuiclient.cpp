@@ -175,7 +175,7 @@ void WebUIClient::TranslateHeaders()
 	else HandleRequest();
 }
 
-void WebUIClient::Close()
+void WebUIClient::stop()
 {
 	if(!closed_)
 	{
@@ -188,7 +188,7 @@ void WebUIClient::Close()
 void WebUIClient::DetachMe()
 {
 	boost::shared_ptr<WebUIClient> me(shared_from_this());
-	Close();
+	stop();
 	app::GetWebui()->Detach(me);
 }
 

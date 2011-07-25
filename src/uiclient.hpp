@@ -29,6 +29,7 @@ class Client
 public:
 	virtual ba::ip::tcp::socket& Socket() = 0;
 	virtual void Start() = 0;
+	virtual void stop() = 0;
 	virtual ip::Endpoint GetEndpoint() = 0;
 };
 

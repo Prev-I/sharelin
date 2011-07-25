@@ -45,6 +45,7 @@ public:
 	Server(ba::io_service&, Reactor*);
 	virtual ~Server();
 	virtual void Start(uint port);
+	virtual void stop();
 	virtual void Detach(ClientPtr p);
 	std::string StyleRoot() const;
 	void Style(const std::string&);

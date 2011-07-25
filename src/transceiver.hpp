@@ -31,10 +31,11 @@ class Transceiver
 public:
 	Transceiver(ba::io_service&);
 	void Start(uint16 port);
+	void shutdown();
 	void Send(const G2::Packet& packet, ip::Endpoint endpoint);
 
 private:
-	void OnTimer();
+	void OnTimer(const bs::error_code&);
 	void Dispatch();
 	void OnReceived(const bs::error_code& err, std::size_t bytesReceived);
 	void OnSent(const bs::error_code& err, std::size_t bytesSent);

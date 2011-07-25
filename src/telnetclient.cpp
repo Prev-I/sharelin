@@ -128,7 +128,7 @@ void TelnetClient::OnReplySent(const bs::error_code& err)
 	}
 }
 
-void TelnetClient::Close()
+void TelnetClient::stop()
 {
 	if(!closed_)
 	{
@@ -140,7 +140,7 @@ void TelnetClient::Close()
 void TelnetClient::DetachMe()
 {
 	boost::shared_ptr<TelnetClient> me(shared_from_this());
-	Close();
+	stop();
 	app::GetTelnet()->Detach(me);
 }
 

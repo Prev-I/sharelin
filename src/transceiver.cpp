@@ -37,13 +37,19 @@ Transceiver::Transceiver(ba::io_service& io):
 void Transceiver::Start(uint16 port)
 {
 	traffin_.SetShare(app::settings()->net.maxBwIn * 0.05);
-	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
+	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this, ba::placeholders::error));
 	if(app::settings()->net.firewalled != Settings::YES)
 	{
 		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
 	}
+}
+
+void Transceiver::shutdown()
+{
+	socket_.close();
+	timer_.cancel();
 }
 
 void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceived)
@@ -121,8 +127,10 @@ void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
 	departure_.Put(packet, endpoint);	
 }
 
-void Transceiver::OnTimer()
+void Transceiver::OnTimer(const bs::error_code& err)
 {
+	if(err == ba::error::operation_aborted) return;
+	
 	if(!sending_) Dispatch();
 	if(throttle_) StartReceive();
 
@@ -131,7 +139,7 @@ void Transceiver::OnTimer()
 	traffin_.OnTimer(app::now());
 
 	timer_.expires_from_now(boost::posix_time::seconds(1));
-	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
+	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this, ba::placeholders::error));
 }
 
 void Transceiver::Dispatch()

@@ -138,6 +138,7 @@ void Application::loadHubs()
 
 void Application::init()
 {
+	pHeartbeat_.reset(new Heartbeat(this, 100));
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new G2Net);
 	pDownloadManager.reset(new DownloadManager);
@@ -156,7 +157,6 @@ void Application::init()
 	pUpdates.reset(new UpdatesWatch(io));
 	pDiscovery.reset(new Discovery(io));
 	pGate.reset(new Gate);
-	pHeartbeat_.reset(new Heartbeat(this, 100));
 
 	started = std::time(0);
 	guid_.generate();
@@ -202,6 +202,8 @@ int Application::run()
 
 	io.run();
 
+	logger::bas << "Bye!" << std::endl;
+
 	return 0;
 }
 
@@ -226,14 +228,24 @@ void Application::shutdown()
 
 void Application::stop()
 {
-	logger::bas << "Stopping io" << std::endl;
-	io.stop();
+	logger::bas << "Shutting down" << std::endl;
+
+	pHeartbeat_->cancel();
+
+	logger::bas << "Shutting down connections acceptor" << std::endl;
+	pGate->shutdown();
 
 	logger::bas << "Saving settings" << std::endl;
 	pSettingsMgr->Save();
 
 	logger::bas << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
+
+	logger::bas << "Shutting down web ui server" << std::endl;
+	pWebui->stop();
+
+	logger::bas << "Shutting down telnet server" << std::endl;
+	pTelnet->stop();
 
 	logger::bas << "Shutting down G2 network" << std::endl;
 	pNet->Shutdown();
@@ -256,8 +268,6 @@ void Application::stop()
 	{
 		logger::bas << "Couldn't save hubs list: " << e.what() << std::endl;
 	}
-
-	logger::bas << "Bye!" << std::endl;
 }
 
 namespace app

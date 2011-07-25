@@ -97,9 +97,19 @@ void Server::Detach(ClientPtr p)
 	clients_.erase(p);
 }
 
+void Server::stop()
+{
+	acceptor_.cancel();
+
+	foreach(ClientPtr p, clients_)
+		p->stop();
+
+	clients_.clear();
+}
+
 void Server::Accept(ClientPtr p, const bs::error_code& err)
 {
-	if(!err)
+	if(err != ba::error::operation_aborted)
 
 	{
 		/*

@@ -35,6 +35,7 @@ public:
 	TelnetClient(TelnetServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
+	void stop();
 	ip::Endpoint GetEndpoint();
 
 private:
@@ -43,7 +44,6 @@ private:
 	void OnFinal(const bs::error_code&);
 	void ProcessQuery(const std::string&);
 	void DetachMe();
-	void Close();
 	std::string GetPromt() const;
 
 	ba::ip::tcp::socket socket_;
