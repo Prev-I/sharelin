@@ -21,6 +21,7 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
+#include "app.hpp"
 #include "gatekeeper_impl.hpp"
 #include "conv/conv.hpp"
 #include "guid.hpp"
@@ -33,8 +34,8 @@ using boost::istarts_with;
 
 GatekeeperImpl::GatekeeperImpl(Gate* pGate):
 	pGate_(pGate),
-	pSock_(new TcpSocket(pGate_->io())),
-	timer_(pGate_->io()),
+	pSock_(new TcpSocket(app::io())),
+	timer_(app::io()),
 	buffer_(BUFFER_SIZE),
 	closed_(false)
 {
@@ -84,7 +85,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 		logger::bas << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
-		const Guid guid = pGate_->guid();
+		const Guid guid = app::guid();
 		conv::Hex::encode(guid.begin(), guid.end(), std::ostream_iterator<char>(r));
 		r << "/\r\n\r\n";
 		ba::async_write(*pSock_, buffer_, boost::bind( &GatekeeperImpl::OnGreetingSent, shared_from_this(), _1));

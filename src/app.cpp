@@ -71,26 +71,7 @@ void startService(T& s, const std::string& name)
 } //namespace
 
 Application::Application(ba::io_service& ioref):
-	io(ioref),
-	pSettingsMgr(new Settings::Manager),
-	pNet(new G2Net),
-	pDownloadManager(new DownloadManager),
-	pUploadManager(new UploadManager),
-	pSearchMgr(new Search::Manager),
-	pWebui(new WebuiServer(io)),
-	pTelnet(new TelnetServer(io)),
-	pFileManager(new FileManager),
-	pShareManager(new Share::Manager()),
-	pHubCache(new HubCache(10000)),
-	pTaskServer(new async_task::Server(io, 5)),
-	pDownloadTraf(new TrafManager),
-	pUploadTraf(new TrafManager),
-	pHistory(new History::Keeper),
-	pSecurity(new Security),
-	pUpdates(new UpdatesWatch(io)),
-	pDiscovery(new Discovery(io)),
-	pGate(new Gate),
-	pHeartbeat_(new Heartbeat(this, 100))
+	io(ioref)
 {
 	pApplication = this;
 }
@@ -157,6 +138,26 @@ void Application::loadHubs()
 
 void Application::init()
 {
+	pSettingsMgr.reset(new Settings::Manager);
+	pNet.reset(new G2Net);
+	pDownloadManager.reset(new DownloadManager);
+	pUploadManager.reset(new UploadManager);
+	pSearchMgr.reset(new Search::Manager);
+	pWebui.reset(new WebuiServer(io));
+	pTelnet.reset(new TelnetServer(io));
+	pFileManager.reset(new FileManager);
+	pShareManager.reset(new Share::Manager());
+	pHubCache.reset(new HubCache(10000));
+	pTaskServer.reset(new async_task::Server(io, 5));
+	pDownloadTraf.reset(new TrafManager);
+	pUploadTraf.reset(new TrafManager);
+	pHistory.reset(new History::Keeper);
+	pSecurity.reset(new Security);
+	pUpdates.reset(new UpdatesWatch(io));
+	pDiscovery.reset(new Discovery(io));
+	pGate.reset(new Gate);
+	pHeartbeat_.reset(new Heartbeat(this, 100));
+
 	started = std::time(0);
 	guid_.generate();
 

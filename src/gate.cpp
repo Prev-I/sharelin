@@ -35,16 +35,6 @@ Gate::~Gate()
 	shutdown();
 }
 
-ba::io_service& Gate::io()
-{
-	return app::io();
-}
-
-Guid Gate::guid() const
-{
-	return app::guid();
-}
-
 void Gate::start()
 {
 	const uint port = app::settings()->net.listenPort;
