@@ -35,13 +35,13 @@ WebuiServer::~WebuiServer()
 
 void WebuiServer::Start()
 {
-	Style(app::GetSettings()->webui.style);
-	Ui::Server::Start(app::GetSettings()->webui.port);
+	Style(app::settings()->webui.style);
+	Ui::Server::Start(app::settings()->webui.port);
 }
 
 void WebuiServer::UpdateSettings()
 {
-	Style(app::GetSettings()->webui.style);
+	Style(app::settings()->webui.style);
 }
 
 Ui::Server::ClientPtr WebuiServer::CreateClient()

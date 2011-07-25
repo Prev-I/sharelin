@@ -125,7 +125,7 @@ void Manager::Sync()
 	logger::bas << "Scanning shared folders" << std::endl;
 	Sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
 
-	foreach(const std::string& path, app::GetSettings()->share.folders)
+	foreach(const std::string& path, app::settings()->share.folders)
 	{
 		if(FileSystem::Exists(path))
 			t.Scan(path);
@@ -201,7 +201,7 @@ void Manager::HashSomething()
 	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
 	{
 		FileInfoPtr p = i->pInfo;
-		if(boost::starts_with(p->path, app::GetSettings()->general.incomplete))
+		if(boost::starts_with(p->path, app::settings()->general.incomplete))
 		{
 			++i;
 			continue;
@@ -214,7 +214,7 @@ void Manager::HashSomething()
 				found = true;
 				logger::bas << "Hashing file: " << p->path << std::endl;
 				FileRange range(0, FileSystem::FileSize(p->path));
-				const uint rate = app::GetSettings()->share.hashRate * 1024 * 1024;
+				const uint rate = app::settings()->share.hashRate * 1024 * 1024;
 				work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
 				break;
 			}

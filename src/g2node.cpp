@@ -147,7 +147,7 @@ void G2Node::HandlePacket(const G2::Packet& pk)
 
 	}
 
-	app::GetNetwork()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
+	app::g2net()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
 
 	stats_.goodPackets++;
 	timestamp_ = app::now();
@@ -181,7 +181,7 @@ void G2Node::UpdateLNI()
 
 void G2Node::ResetQHT()
 {
-	const Share::QueryHashTable& qht = app::GetShareMgr()->Qht();
+	const Share::QueryHashTable& qht = app::share()->Qht();
 
 	G2::Packet pk;
 	G2::Writer w(pk);
@@ -196,7 +196,7 @@ void G2Node::ResetQHT()
 
 void G2Node::SendQHT()
 {
-	const Share::QueryHashTable& qht = app::GetShareMgr()->Qht();
+	const Share::QueryHashTable& qht = app::share()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
@@ -249,7 +249,7 @@ void G2Node::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
-	if(qhtTime_ == app::GetShareMgr()->QhtTime()) return;
+	if(qhtTime_ == app::share()->QhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	ResetQHT();
@@ -288,5 +288,5 @@ void G2Node::DetachMe()
 {
 	Close();
 	boost::shared_ptr< G2Node > me = shared_from_this();
-	app::GetNetwork()->Detach(me);
+	app::g2net()->Detach(me);
 }

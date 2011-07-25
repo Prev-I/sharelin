@@ -70,7 +70,7 @@ void WebUIClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::GetSettings()->general.uisegments)
+	foreach(IpSegment s, app::settings()->general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)
@@ -218,7 +218,7 @@ void WebUIClient::HandleRequest()
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
 		{
-			object_ = app::GetSettings()->general.complete + Url::decode(object_.substr(6));
+			object_ = app::settings()->general.complete + Url::decode(object_.substr(6));
 			ServeFile();
 		}
 		else ProcessQuery();

@@ -29,8 +29,8 @@ TelnetServer::TelnetServer(ba::io_service& io):
 
 void TelnetServer::Start()
 {
-	Style(app::GetSettings()->telnet.style);
-	Ui::Server::Start(app::GetSettings()->telnet.port);
+	Style(app::settings()->telnet.style);
+	Ui::Server::Start(app::settings()->telnet.port);
 }
 
 std::string TelnetServer::StylePrefix() const

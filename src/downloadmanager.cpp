@@ -169,7 +169,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	Share::FileInfo info;
 	info.partial = idgen_.get();
 	info.name = req.name.empty() ? name : req.name;
-	info.path = app::GetSettings()->general.incomplete + "/" + name;
+	info.path = app::settings()->general.incomplete + "/" + name;
 	info.size = req.size;
 	info.sha1 = req.sha1;
 	info.ttr = req.ttr;
@@ -182,7 +182,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { app::GetShareMgr()->Add(info); }
+	try { app::share()->Add(info); }
 	catch (Share::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);
@@ -211,7 +211,7 @@ void DownloadManager::Start()
 	logger::bas << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
-	ScanDirectory(app::GetSettings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
+	ScanDirectory(app::settings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
@@ -235,7 +235,7 @@ void DownloadManager::Start()
 void DownloadManager::Update()
 {
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
-	uint active = app::GetSettings()->net.maxFiles;
+	uint active = app::settings()->net.maxFiles;
 
 	std::size_t i = 0;
 	for(i = 0; i < downloads_.size() && active; ++i)

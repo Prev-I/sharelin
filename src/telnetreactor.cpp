@@ -22,7 +22,7 @@
 
 uint TelnetReactor::PageSize() const
 {
-	const uint n = app::GetSettings()->telnet.pageSize;
+	const uint n = app::settings()->telnet.pageSize;
 	return n ? n : 20;
 }
 

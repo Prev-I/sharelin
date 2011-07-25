@@ -94,7 +94,7 @@ bool G2Net::IsNeighbor(ip::Address addr) const
 
 void G2Net::Start()
 {
-	const uint port = app::GetSettings()->net.listenPort;
+	const uint port = app::settings()->net.listenPort;
 	endpoint_.port = port;
 
 	pTransceiver_->Start(port);
@@ -182,7 +182,7 @@ void G2Net::CheckFirewall(ip::Address addr)
 void G2Net::OnTimer()
 {
 	const bool mayConnect = 
-		hubs_.size() < app::GetSettings()->net.maxHubs &&
+		hubs_.size() < app::settings()->net.maxHubs &&
 		pConnectors_->Count() < 10 &&
 		periodConnect_.set();
 
@@ -285,7 +285,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		//std::cout << "." << std::flush;
 		try 
 		{ 
-			Share::ManagedInfo inf = app::GetShareMgr()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+			Share::ManagedInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			inf.IncreaseHits();
 			results.push_back(inf);
 			logger::adv << "Successful hit: " << inf.Name() << std::endl;
@@ -293,7 +293,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		catch (Share::NotFound&) {}
 	}
 	else if(!dn.empty())
-		app::GetShareMgr()->FindByDn(dn, std::back_inserter(results));
+		app::share()->FindByDn(dn, std::back_inserter(results));
 
 
 	if( results.empty() ) return;
@@ -323,7 +323,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 		w.Begin( G2::UPRO );
 			w.Begin( G2::NICK );
-				w.Write( app::GetSettings()->general.userName );
+				w.Write( app::settings()->general.userName );
 			w.Close( G2::NICK );
 		w.Close( G2::UPRO );	
 
@@ -423,7 +423,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 
 //	handshakes_.erase(address);
 
-	if(hubs_.size() == app::GetSettings()->net.maxHubs)
+	if(hubs_.size() == app::settings()->net.maxHubs)
 		pConnectors_->CloseAll();
 	/*
 	{
@@ -442,13 +442,13 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 
 	CheckFirewall(address);
 
-	app::GetSearchMgr()->HubConnected(endpoint);
+	app::searches()->HubConnected(endpoint);
 }
 
 bool G2Net::IsFirewalled() const
 {
 	if(endpoint_.empty()) return true;
-	const Settings::Storage* p = app::GetSettings();
+	const Settings::Storage* p = app::settings();
 
 	return (p->net.firewalled == Settings::YES || 
 			(p->net.firewalled == Settings::AUTO && extcount_ == 0));

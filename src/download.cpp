@@ -104,7 +104,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	try { fileInfo_ = app::GetShareMgr()->Get<Share::tags::path>(path); }
+	try { fileInfo_ = app::share()->Get<Share::tags::path>(path); }
 	catch (Share::NotFound& )
 	{
 		logger::bas << "No shared info for " << path << " creating" << std::endl;
@@ -116,7 +116,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		try { fileInfo_ = app::GetShareMgr()->Add(info); }
+		try { fileInfo_ = app::share()->Add(info); }
 		catch (Share::AlreadyShared& )
 		{
 			assert(!"Should not be here");
@@ -145,7 +145,7 @@ void Download::Cancel()
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_.Path());
-	app::GetShareMgr()->Remove(fileInfo_.Id());
+	app::share()->Remove(fileInfo_.Id());
 	DetachMe();
 }
 
@@ -178,7 +178,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app::GetNetwork()->Send(push, hub, ip::protocol::UDP);
+	app::g2net()->Send(push, hub, ip::protocol::UDP);
 }
 
 bool Download::hasSource(Guid guid)
@@ -250,7 +250,7 @@ bool Download::AllowDownloader() const
 	return 
 		status_ == TRANSFER && 
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
-		DownloaderImpl::Count() < app::GetSettings()->net.maxDownloads&&
+		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
 		!app::GetTraffIn()->ThresholdReached() && 
 		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID));
 }
@@ -318,7 +318,7 @@ void Download::DetachMe()
 {
 	work_.Abort();
 	CloseDownloaders();
-	app::GetDownloadMgr()->Detach(shared_from_this());
+	app::downloads()->Detach(shared_from_this());
 }
 
 void Download::FileComplete()
@@ -338,7 +338,7 @@ void Download::FileComplete()
 
 	status_ = MOVE;
 	file_.Sync();
-	std::string newName = MakeAvailableName(app::GetSettings()->general.complete + "/" + name);
+	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
 	logger::bas << "Copying file " << fileInfo_.Path() << " to " << newName << std::endl;
 	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
@@ -354,10 +354,10 @@ void Download::Copied(const async_copy::Result& result)
 			Unlink(InfPath());
 
 			app::GetFileMgr()->Transfer(result.from, result.to); 
-			app::GetShareMgr()->Rename(result.from, result.to);
+			app::share()->Rename(result.from, result.to);
 
 			History::Download hist(result.to, fileInfo_.Size());
-			app::GetHistory()->Add(hist);
+			app::history()->Add(hist);
 
 			logger::bas << "File " << result.to << " is ready to use" << std::endl;
 
@@ -520,7 +520,7 @@ std::string Download::DefaultURN() const
 
 std::string Download::InfPath()
 {
-	return app::GetSettings()->general.incomplete + "/inf/" + FileName(fileInfo_.Path()) + ".inf";
+	return app::settings()->general.incomplete + "/inf/" + FileName(fileInfo_.Path()) + ".inf";
 }
 
 void Download::LoadParams()
@@ -651,7 +651,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_.Md5();
 		crt.ed2k = fileInfo_.Ed2k();
 
-		pSearcher_ = app::GetSearchMgr()->Create(crt, Search::Manager::AUTO);
+		pSearcher_ = app::searches()->Create(crt, Search::Manager::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -667,7 +667,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	app::GetSearchMgr()->Detach(pSearcher_);
+	app::searches()->Detach(pSearcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

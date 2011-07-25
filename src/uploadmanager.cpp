@@ -63,13 +63,13 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 	foreach( Uploader::Ptr p, uploaders_ )
 		if(endpoint == p->Address()) ++count;
 
-	if( count >= app::GetSettings()->net.uploadsPerHost ) 
+	if( count >= app::settings()->net.uploadsPerHost ) 
 	{
 		logger::adv << "Refusing uploader connection " << endpoint << " (per host max)" << std::endl;
 		return;
 	}
 
-	if( uploaders_.size() > app::GetSettings()->net.queueSize + app::GetSettings()->net.maxUploads)
+	if( uploaders_.size() > app::settings()->net.queueSize + app::settings()->net.maxUploads)
 	{
 		logger::adv << "Refusing uploader connection " << endpoint << " (max possible uploads)" << std::endl;
 		return;
@@ -83,14 +83,14 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 
 void UploadManager::UpdateQueue()
 {
-	const uint max = app::GetSettings()->net.maxUploads;
+	const uint max = app::settings()->net.maxUploads;
 	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;
 
 	G2::QueueInfo q;
 	q.id = "general";
-	q.limit = app::GetSettings()->net.maxUploads;
-	q.pollMin = app::GetSettings()->net.pollMin;
-	q.pollMax = app::GetSettings()->net.pollMax;
+	q.limit = app::settings()->net.maxUploads;
+	q.pollMin = app::settings()->net.pollMin;
+	q.pollMax = app::settings()->net.pollMax;
 	q.length = queueSize;
 
 	for(unsigned i = 0; i < uploaders_.size(); ++i)

@@ -222,7 +222,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	app::GetShareMgr()->RequestSync();
+	app::share()->RequestSync();
 	Put("status", "Share synchronization has been requested");
 }
 
@@ -231,14 +231,14 @@ void DefaultReactor::QUnlink()
 	const std::string& name = CurrentQuery().Get<std::string>(Tags::name);
 	if(name.find("..") != std::string::npos || name.find("/") != std::string::npos)
 		throw std::runtime_error("Restricted char sequence");
-	Unlink(app::GetSettings()->general.complete + "/" + name);
+	Unlink(app::settings()->general.complete + "/" + name);
 	Put("status", "done");
 }
 
 void DefaultReactor::QSet()
 {
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
-		app::GetSettingsMgr()->SetOption(i->first, i->second);
+		app::settingsMgr()->SetOption(i->first, i->second);
 	app::updateSettings();
 	Put("status", "done");
 }
@@ -316,7 +316,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		throw std::runtime_error("Link has no hash");
 
 	DownloadPtr pDownload;
-	try { pDownload = app::GetDownloadMgr()->Create(req); }
+	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -354,7 +354,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	req.ed2k.fromString(part);
 
 	DownloadPtr pDownload;
-	try { pDownload = app::GetDownloadMgr()->Create(req); }
+	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -370,7 +370,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	ID id;
 	try
 	{
-		p = app::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
+		p = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
 		id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	}
 	catch(Search::Manager::Error&)
@@ -396,7 +396,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	req.name = r.hit.dn;
 
 	DownloadPtr pDownload;
-	try { pDownload = app::GetDownloadMgr()->Create(req); }
+	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -425,35 +425,35 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	app::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
-	app::GetDownloadMgr()->Update();
+	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
+	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
-	app::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Pause();
-	app::GetDownloadMgr()->Update();
+	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Pause();
+	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	app::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Resume();
-	app::GetDownloadMgr()->Update();
+	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Resume();
+	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	app::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Cancel();
-	app::GetDownloadMgr()->Update();
+	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Cancel();
+	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	DownloadPtr pdl = app::GetDownloadMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
+	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
 	Share::FileInfo inf = pdl->GetFileInfo().Info();
 	
 	Put("id", inf.partial);
@@ -531,7 +531,7 @@ void DefaultReactor::QSearchResults()
 {
 	SearcherPtr pSearcher;
 	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
-	pSearcher = app::GetSearchMgr()->Get(id);
+	pSearcher = app::searches()->Get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
 	Search::Criteria criteria = pSearcher->GetCriteria();
@@ -564,7 +564,7 @@ void DefaultReactor::QSearchResults()
 	/*
 	if(results.empty()) return;
 
-	const uint perPage = app::GetSettings()->webui.pageLines;
+	const uint perPage = app::settings()->webui.pageLines;
 	const uint pagen = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
 	const uint totalPages = CountPages(groups.size(), perPage);
 
@@ -579,20 +579,20 @@ void DefaultReactor::QSearchResults()
 
 void DefaultReactor::QStopSearch()
 {
-	app::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(0); 
+	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(0); 
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeSearch()
 {
-	app::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
+	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveSearch()
 {
-	SearcherPtr p = app::GetSearchMgr()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
-	app::GetSearchMgr()->Detach(p);
+	SearcherPtr p = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
+	app::searches()->Detach(p);
 	Put("status", "done");
 }
 
@@ -627,7 +627,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		app::GetSearchMgr()->Create(criteria, Search::Manager::USER);
+		app::searches()->Create(criteria, Search::Manager::USER);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)
@@ -639,9 +639,9 @@ void DefaultReactor::QNewSearch()
 void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
-	Put("total_downloads", app::GetDownloadMgr()->Count());
-	Put("total_uploads", app::GetUploadMgr()->Count());
-	Put("total_searches", app::GetSearchMgr()->CountUserSearches());
+	Put("total_downloads", app::downloads()->Count());
+	Put("total_uploads", app::uploads()->Count());
+	Put("total_searches", app::searches()->CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->Usage()));
 	Put("firewalled", (app::isFirewalled() ? "yes" : "no"));
@@ -650,7 +650,7 @@ void DefaultReactor::QStatus()
 
 void DefaultReactor::QVersion()
 {
-	const UpdatesWatch* pUpdate = app::GetUpdatesWatch();
+	const UpdatesWatch* pUpdate = app::updatesWatch();
 	if(pUpdate->NewVersion())
 	{
 		Put("version", pUpdate->Tag());
@@ -663,10 +663,10 @@ void DefaultReactor::QVersion()
 
 void DefaultReactor::QDownloadsHistory()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::GetHistory()->ClearDownloads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearDownloads();
 
-	Put("dlhist_total_files", app::GetHistory()->GetDownloads().size());
-	foreach(const History::Download& d, app::GetHistory()->GetDownloads())
+	Put("dlhist_total_files", app::history()->GetDownloads().size());
+	foreach(const History::Download& d, app::history()->GetDownloads())
 	{
 		Put("dlhist_name", Ui::AdaptString(FileSystem::FileName(d.path)));
 		Put("dlhist_type", Ui::FileType(d.path));
@@ -676,11 +676,11 @@ void DefaultReactor::QDownloadsHistory()
 
 void DefaultReactor::QUploadsHistory()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::GetHistory()->ClearUploads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearUploads();
 
-	Put("uplhist_total_files", app::GetHistory()->GetUploads().size());
+	Put("uplhist_total_files", app::history()->GetUploads().size());
 	file_offset_t sz = 0;
-	foreach(const History::Upload& u, app::GetHistory()->GetUploads())
+	foreach(const History::Upload& u, app::history()->GetUploads())
 	{
 		sz += u.transferred;
 
@@ -700,7 +700,7 @@ void DefaultReactor::QDownloads()
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
 	std::vector<DownloadPtr> dls;
-	app::GetDownloadMgr()->Dump(std::back_inserter(dls));
+	app::downloads()->Dump(std::back_inserter(dls));
 	Ui::Comparers::Download comparer(GetSortOption(Ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
 
@@ -748,7 +748,7 @@ void DefaultReactor::QDownloads()
 
 void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
 {
-	DownloadPtr pdl = app::GetDownloadMgr()->Get(id);
+	DownloadPtr pdl = app::downloads()->Get(id);
 	typedef boost::shared_ptr <Downloader> DownloaderPtr;
 	std::vector< DownloaderPtr > downloaders;
 	pdl->Dump(std::back_inserter(downloaders));
@@ -781,10 +781,10 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
 
 void DefaultReactor::QUploads()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::GetHistory()->ClearUploads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearUploads();
 
 	std::vector<Uploader::Ptr> ptrs;
-	app::GetUploadMgr()->Dump(std::back_inserter(ptrs));
+	app::uploads()->Dump(std::back_inserter(ptrs));
 	Put("total_uploads", ptrs.size());
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
@@ -817,7 +817,7 @@ void DefaultReactor::QIncoming()
 {
 	std::vector<std::string> paths;
 
-	FileSystem::ScanDirectory(app::GetSettings()->general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
+	FileSystem::ScanDirectory(app::settings()->general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	unsigned n = 0;
 	foreach(const std::string& s, paths)
@@ -834,7 +834,7 @@ void DefaultReactor::QIncoming()
 void DefaultReactor::QSettings()
 {
 	using namespace Settings::Options;
-	const Settings::Storage* p = app::GetSettings();
+	const Settings::Storage* p = app::settings();
 	Put(std::string(userName), p->general.userName);
 	Put(webuiPort, p->webui.port);
 	Put(telnetPort, p->telnet.port);
@@ -916,7 +916,7 @@ void DefaultReactor::QShare()
 {
 	typedef std::vector<Share::ManagedInfo> ShareVec;
 	ShareVec v;
-	app::GetShareMgr()->Dump(std::back_inserter(v));
+	app::share()->Dump(std::back_inserter(v));
 
 	WritePage(
 			v.begin(), 
@@ -937,8 +937,8 @@ void DefaultReactor::QSearches()
 	typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
-	app::GetSearchMgr()->DumpSearchers(std::back_inserter(searchers));
-	Put("total_searches", app::GetSearchMgr()->CountUserSearches());
+	app::searches()->DumpSearchers(std::back_inserter(searchers));
+	Put("total_searches", app::searches()->CountUserSearches());
 
 	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
 	{
@@ -970,7 +970,7 @@ void DefaultReactor::QNeighbors()
 	typedef boost::shared_ptr<G2Node> NodePtr;
 	typedef std::vector < NodePtr > Hubs;
 	Hubs hubs;
-	app::GetNetwork()->CopyHubs(std::back_inserter(hubs));
+	app::g2net()->CopyHubs(std::back_inserter(hubs));
 	foreach(NodePtr p, hubs)
 	{
 		Put("h_num", ++counter);
@@ -983,7 +983,7 @@ void DefaultReactor::QNeighbors()
 
 	typedef std::vector <G2Connector::Ptr > Handshakes;
 	Handshakes handshakes;
-	app::GetNetwork()->CopyHandshakes(std::back_inserter(handshakes));
+	app::g2net()->CopyHandshakes(std::back_inserter(handshakes));
 	counter = 0;
 	foreach(G2Connector::Ptr p, handshakes)
 	{

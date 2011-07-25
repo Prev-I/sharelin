@@ -25,7 +25,7 @@
 
 Heartbeat::Heartbeat(Application* pApplication, unsigned int delay):
 	pApplication_(pApplication),
-	timer_(pApplication_->io()),
+	timer_(pApplication_->io),
 	delay_(delay)
 {
 }

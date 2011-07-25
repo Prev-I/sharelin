@@ -36,9 +36,9 @@ Transceiver::Transceiver(ba::io_service& io):
 
 void Transceiver::Start(uint16 port)
 {
-	traffin_.SetShare(app::GetSettings()->net.maxBwIn * 0.05);
+	traffin_.SetShare(app::settings()->net.maxBwIn * 0.05);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this));
-	if(app::GetSettings()->net.firewalled != Settings::YES)
+	if(app::settings()->net.firewalled != Settings::YES)
 	{
 		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
@@ -92,7 +92,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-				app::GetNetwork()->OnPacket(pk, endpoint, ip::protocol::UDP);
+				app::g2net()->OnPacket(pk, endpoint, ip::protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{

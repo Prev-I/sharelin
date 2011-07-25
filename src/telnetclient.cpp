@@ -69,7 +69,7 @@ void TelnetClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::GetSettings()->general.uisegments)
+	foreach(IpSegment s, app::settings()->general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)

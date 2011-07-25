@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2009-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,14 +16,14 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DIRECTOR_HPP
-#define DIRECTOR_HPP
+#ifndef APP_HPP
+#define APP_HPP
 
 #include <ctime>
 #include <memory>
 
-#include <boost/scoped_ptr.hpp>
 #include <boost/shared_ptr.hpp>
+#include <boost/noncopyable.hpp>
 
 #include "io.hpp"
 #include "ip.hpp"
@@ -44,6 +44,7 @@ class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
 class DownloadManager;
+class ManagersHolder;
 
 namespace Share 	{ class Manager; }
 namespace Search 	{ class Manager; }
@@ -51,16 +52,14 @@ namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
 
-class Application
-{
-private:
-	ba::io_service& io_;
 
+class Application: public boost::noncopyable
+{
 public:
 	Application(ba::io_service&);
 	~Application();
 
-	ba::io_service& io();
+	ba::io_service& io;
 
 	int run();
 	void shutdown();
@@ -88,7 +87,8 @@ public:
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	boost::scoped_ptr <Discovery> pDiscovery;
-	boost::scoped_ptr <Gate> pGate;
+	std::auto_ptr<Gate> pGate;
+
 
 	std::time_t now;
 	std::time_t started;
@@ -107,16 +107,21 @@ private:
 	Guid guid_;
 };
 
-namespace app
+namespace app 
 {
 	ba::io_service& io();
-	const Settings::Storage* GetSettings();
-	Settings::Manager* GetSettingsMgr();
-	G2Net* GetNetwork();
-	DownloadManager* GetDownloadMgr();
-	UploadManager* GetUploadMgr();
-	Search::Manager* GetSearchMgr();
-	Share::Manager* GetShareMgr();
+	const Settings::Storage* settings();
+	Settings::Manager* settingsMgr();
+	G2Net* g2net();
+	DownloadManager* downloads();
+	UploadManager* uploads();
+	Search::Manager* searches();
+	Security* security();
+	Gate* gate();
+	UpdatesWatch* updatesWatch();
+	History::Keeper* history();
+	Share::Manager* share();
+
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
 	TrafManager* GetTraffIn();
@@ -124,10 +129,6 @@ namespace app
 	FileManager* GetFileMgr();
 	WebuiServer* GetWebui();
 	TelnetServer* GetTelnet();
-	History::Keeper* GetHistory();
-	UpdatesWatch* GetUpdatesWatch();
-	Security* GetSecurity();
-	Gate* gate();
 
 	void shutdown();
 	void updateSettings();
@@ -139,5 +140,5 @@ namespace app
 	bool isFirewalled();
 } //namespace app
 
-#endif //DIRECTOR_HPP
+#endif //APP_HPP
 

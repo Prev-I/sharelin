@@ -174,7 +174,7 @@ void WebuiReactor::QUiset()
 
 uint WebuiReactor::PageSize() const
 {
-	const uint n = app::GetSettings()->webui.pageSize;
+	const uint n = app::settings()->webui.pageSize;
 	return n ? n : 500;
 }
 
@@ -189,7 +189,7 @@ void WebuiReactor::QGroupAction() const
 		try
 		{
 			const ID id = lexical_cast<ID>(i->first.substr(2));
-			DownloadPtr pdl = app::GetDownloadMgr()->Get(id);
+			DownloadPtr pdl = app::downloads()->Get(id);
 
 			if(iequals(q, "pause")) pdl->Pause();
 			else if(iequals(q, "resume")) pdl->Resume();
@@ -199,7 +199,7 @@ void WebuiReactor::QGroupAction() const
 			else if(iequals(q, "priorityn")) pdl->Priority(2);
 			else if(iequals(q, "prioritya")) pdl->Priority(3);
 			else if(iequals(q, "priorityh")) pdl->Priority(4);
-			app::GetDownloadMgr()->Update();
+			app::downloads()->Update();
 		}
 		catch(std::exception& e) 
 		{ 

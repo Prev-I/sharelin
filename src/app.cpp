@@ -46,6 +46,7 @@
 #include "log.hpp"
 #include "gate.hpp"
 #include "heartbeat.hpp"
+#include "gate.hpp"
 
 namespace {
 Application* pApplication = 0;
@@ -69,25 +70,25 @@ void startService(T& s, const std::string& name)
 
 } //namespace
 
-Application::Application(ba::io_service& io):
-	io_(io),
+Application::Application(ba::io_service& ioref):
+	io(ioref),
 	pSettingsMgr(new Settings::Manager),
 	pNet(new G2Net),
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
-	pWebui(new WebuiServer(io_)),
-	pTelnet(new TelnetServer(io_)),
+	pWebui(new WebuiServer(io)),
+	pTelnet(new TelnetServer(io)),
 	pFileManager(new FileManager),
 	pShareManager(new Share::Manager()),
 	pHubCache(new HubCache(10000)),
-	pTaskServer(new async_task::Server(io_, 5)),
+	pTaskServer(new async_task::Server(io, 5)),
 	pDownloadTraf(new TrafManager),
 	pUploadTraf(new TrafManager),
 	pHistory(new History::Keeper),
 	pSecurity(new Security),
-	pUpdates(new UpdatesWatch(io_)),
-	pDiscovery(new Discovery(io_)),
+	pUpdates(new UpdatesWatch(io)),
+	pDiscovery(new Discovery(io)),
 	pGate(new Gate),
 	pHeartbeat_(new Heartbeat(this, 100))
 {
@@ -111,14 +112,14 @@ const Settings::Storage* Application::getSettings() const
 void Application::updateSettings()
 {
 	pSettingsMgr->Save();
-	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(app::GetSettings()->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
 }
 
 void Application::startWebui()
 {
-	const uint port = app::GetSettings()->webui.port;
+	const uint port = app::settings()->webui.port;
 	if(port == 0) return;
 
 	logger::bas << "Starting web ui on port " << port << std::endl;
@@ -128,7 +129,7 @@ void Application::startWebui()
 
 void Application::startTelnet()
 {
-	const uint port = app::GetSettings()->telnet.port;
+	const uint port = app::settings()->telnet.port;
 	if(port == 0) return;
 
 	logger::bas << "Starting telnet on port " << port << std::endl;
@@ -163,18 +164,18 @@ void Application::init()
 
 	pSettingsMgr->Start();
 
-	FileSystem::PrepareFolder(app::GetSettings()->general.complete);
-	FileSystem::PrepareFolder(app::GetSettings()->general.incomplete);
-	FileSystem::PrepareFolder(app::GetSettings()->general.incomplete + "/inf");
+	FileSystem::PrepareFolder(app::settings()->general.complete);
+	FileSystem::PrepareFolder(app::settings()->general.incomplete);
+	FileSystem::PrepareFolder(app::settings()->general.incomplete + "/inf");
 
-	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(app::GetSettings()->net.maxBwOut * 0.95);
+	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
+	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	loadHubs();
 	pShareManager->Start();
 
-	if(app::GetSettings()->net.firewalled == Settings::YES)
+	if(app::settings()->net.firewalled == Settings::YES)
 		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
@@ -198,7 +199,7 @@ int Application::run()
 	
 	logger::bas << "Running io" << std::endl;
 
-	io_.run();
+	io.run();
 
 	return 0;
 }
@@ -219,18 +220,13 @@ void Application::onTimer(std::time_t n)
 
 void Application::shutdown()
 {
-	io_.post(boost::bind(&Application::stop, this));
-}
-
-ba::io_service& Application::io()
-{
-	return io_;
+	io.post(boost::bind(&Application::stop, this));
 }
 
 void Application::stop()
 {
 	logger::bas << "Stopping io" << std::endl;
-	io_.stop();
+	io.stop();
 
 	logger::bas << "Saving settings" << std::endl;
 	pSettingsMgr->Save();
@@ -265,25 +261,26 @@ void Application::stop()
 
 namespace app
 {
-	ba::io_service& io() { return pApplication->io(); }
-	Settings::Manager* GetSettingsMgr() { return pApplication->pSettingsMgr.get(); }
-	const Settings::Storage* GetSettings() { return GetSettingsMgr()->GetStorage(); }
-	G2Net* GetNetwork() { return pApplication->pNet.get(); }
-	DownloadManager* GetDownloadMgr() { return pApplication->pDownloadManager.get(); }
+	ba::io_service& io() { return pApplication->io; }
+	Settings::Manager* settingsMgr() { return pApplication->pSettingsMgr.get(); }
+	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
+	G2Net* g2net() { return pApplication->pNet.get(); }
+	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
+	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
+	Share::Manager* share() { return pApplication->pShareManager.get(); }
+	Search::Manager* searches() { return pApplication->pSearchMgr.get(); }
+	History::Keeper* history() { return pApplication->pHistory.get(); }
+	Security* security() { return pApplication->pSecurity.get(); }
+	Gate* gate() { return pApplication->pGate.get(); }
+	UpdatesWatch* updatesWatch() { return pApplication->pUpdates.get(); }
+
 	HubCache* GetHubCache() { return pApplication->pHubCache.get(); }
 	async_task::Server* GetTaskServer() { return pApplication->pTaskServer.get(); }
 	TrafManager* GetTraffIn() { return pApplication->pDownloadTraf.get(); }
 	TrafManager* GetTraffOut() { return pApplication->pUploadTraf.get(); }
-	Share::Manager* GetShareMgr() { return pApplication->pShareManager.get(); }
 	FileManager* GetFileMgr() { return pApplication->pFileManager.get(); }
-	Search::Manager* GetSearchMgr() { return pApplication->pSearchMgr.get(); }
-	UploadManager* GetUploadMgr() { return pApplication->pUploadManager.get(); }
 	WebuiServer* GetWebui() { return pApplication->pWebui.get(); }
 	TelnetServer* GetTelnet() { return pApplication->pTelnet.get(); }
-	History::Keeper* GetHistory() { return pApplication->pHistory.get(); }
-	UpdatesWatch* GetUpdatesWatch() { return pApplication->pUpdates.get(); }
-	Security* GetSecurity() { return pApplication->pSecurity.get(); }
-	Gate* gate() { return pApplication->pGate.get(); }
 
 	void shutdown() { return pApplication->shutdown(); }
 	void updateSettings() { pApplication->updateSettings(); }
@@ -297,7 +294,7 @@ namespace app
 		return now() - t;
 	}
 
-	ip::Endpoint selfEndpoint() { return GetNetwork()->SelfEndpoint(); }
-	bool isFirewalled() { return GetNetwork()->IsFirewalled(); }
+	ip::Endpoint selfEndpoint() { return g2net()->SelfEndpoint(); }
+	bool isFirewalled() { return g2net()->IsFirewalled(); }
 }
 

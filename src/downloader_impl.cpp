@@ -483,7 +483,7 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "User-Agent: " << app::fullname << "\r\n";
 	ostr << "Listen-IP: " << app::selfEndpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
-	ostr << "X-Nick: " << app::GetSettings()->general.userName << "\r\n";
+	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
 void DownloaderImpl::FetchTiger()

@@ -47,7 +47,7 @@ Guid Gate::guid() const
 
 void Gate::start()
 {
-	const uint port = app::GetSettings()->net.listenPort;
+	const uint port = app::settings()->net.listenPort;
 
 	logger::bas << "Starting connection acceptor on port " << port << std::endl;
 
@@ -67,7 +67,7 @@ void Gate::onGiv(Gatekeeper::Ptr p)
 	logger::adv << "Got GIV request from " << p->GetEndpoint() << std::endl;
 	try
 	{
-		app::GetDownloadMgr()->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+		app::downloads()->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
 		logger::adv << "Accepted GIV request from " << p->GetEndpoint() << std::endl;
 	}
 	catch(std::exception& e)
@@ -81,7 +81,7 @@ void Gate::onGet(Gatekeeper::Ptr p)
 	logger::adv << "Got GET request from " << p->GetEndpoint() << std::endl;
 	try
 	{
-		app::GetUploadMgr()->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+		app::uploads()->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
 	}
 	catch(std::exception& e)
 	{

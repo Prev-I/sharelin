@@ -121,7 +121,7 @@ void UploaderImp::TranslateRequest()
 		else if(istarts_with(line, "User-Agent:") && request_.client != value)
 		{
 			request_.client = value;
-			if(app::GetSecurity()->AgentRestricted(request_.client))
+			if(app::security()->AgentRestricted(request_.client))
 				throw Unhandled(403, "Client software is restricted");
 		}
 		else if( istarts_with( line, "Range:" ) )
@@ -185,7 +185,7 @@ void UploaderImp::ProcessRequest()
  
 	TranslateRequest(); 
 
-	fileInfo_ = app::GetShareMgr()->GetByUrn( request_.urn ); 
+	fileInfo_ = app::share()->GetByUrn( request_.urn ); 
 	if( fileInfo_.Partial() ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
@@ -196,7 +196,7 @@ void UploaderImp::ProcessRequest()
 		trafmet_.Reset();
 
 		if(!lastFile.empty() && trafmet_.Transferred())
-			app::GetHistory()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
+			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
 
 		fileInfo_.IncreaseRequests();
 	}
@@ -361,7 +361,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << app::fullname << "\r\n";
 	r << "Listen-IP: " << app::selfEndpoint() << "\r\n";
-	r << "X-Nick: " << app::GetSettings()->general.userName << "\r\n";
+	r << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
 void UploaderImp::OnTimer( std::time_t now )
@@ -370,7 +370,7 @@ void UploaderImp::OnTimer( std::time_t now )
 
 	try
 	{
-		const std::time_t timeout = (status_ == QUEUED ? app::GetSettings()->net.pollMax : TRANSFER_TIMEOUT);
+		const std::time_t timeout = (status_ == QUEUED ? app::settings()->net.pollMax : TRANSFER_TIMEOUT);
 
 		if( now - timestamp_ > timeout )
 		{
@@ -403,13 +403,13 @@ void UploaderImp::DetachMe()
 {
 	Close();
 	Ptr me = shared_from_this();
-	app::GetUploadMgr()->Detach( me );
+	app::uploads()->Detach( me );
 }
 
 void UploaderImp::Close()
 {
 	if(fileInfo_.Lock() && trafmet_.Transferred())
-		app::GetHistory()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
+		app::history()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
 
 	if(status_ != CLOSED)
 	{

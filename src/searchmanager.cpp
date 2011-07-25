@@ -70,9 +70,9 @@ Manager::Manager():
 
 void Manager::Start()
 {
-	app::GetNetwork()->AddHandler(G2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
-	app::GetNetwork()->AddHandler(G2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
-	app::GetNetwork()->AddHandler(G2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
+	app::g2net()->AddHandler(G2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
+	app::g2net()->AddHandler(G2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
+	app::g2net()->AddHandler(G2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
 }
 
 unsigned Manager::CountUserSearches() const
@@ -252,7 +252,7 @@ bool Manager::LocalSearch(SearcherPtr p)
 	logger::adv << "Sending search request to neighboring hub: " << endpoint << std::endl;
 	G2::Packet q2;
 	p->BuildQuery(q2);
-	app::GetNetwork()->Send(q2, endpoint, ip::protocol::TCP);
+	app::g2net()->Send(q2, endpoint, ip::protocol::TCP);
 
 	return true;
 }
@@ -276,7 +276,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	G2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.Proxy().empty() ? app::selfEndpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
-	app::GetNetwork()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
+	app::g2net()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
 	app::GetHubCache()->Update(hub);
 	return true;
 }
@@ -307,14 +307,14 @@ void Manager::RequestMoreKeys()
 {
 	G2::HubInfo hub = app::GetHubCache()->GetHubWithoutKey();
 	if(hub.Empty()) return;
-	if(app::GetNetwork()->IsNeighbor(hub.GetEndpoint().address)) return;
+	if(app::g2net()->IsNeighbor(hub.GetEndpoint().address)) return;
 
 	G2::Packet qkr;
 	G2::Writer w(qkr);
 
 	if(app::isFirewalled())
 	{
-		const ip::Endpoint proxy = app::GetNetwork()->RandomNeighbor();
+		const ip::Endpoint proxy = app::g2net()->RandomNeighbor();
 		if(proxy.empty()) return;
 
 		hub.Proxy(proxy);
@@ -329,7 +329,7 @@ void Manager::RequestMoreKeys()
 		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Using " << hub.Proxy() << " as proxy. Want keys: " << needKeys_ << std::endl;
 
-		app::GetNetwork()->Send(qkr, hub.Proxy(), ip::protocol::TCP);
+		app::g2net()->Send(qkr, hub.Proxy(), ip::protocol::TCP);
 	}
 	else
 	{
@@ -346,7 +346,7 @@ void Manager::RequestMoreKeys()
 		logger::adv << "Requesting query key from " << hub.GetEndpoint() << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
 
-		app::GetNetwork()->Send(qkr, hub.GetEndpoint(), ip::protocol::UDP);
+		app::g2net()->Send(qkr, hub.GetEndpoint(), ip::protocol::UDP);
 	}
 
 	hub.KeyIssued(app::now());

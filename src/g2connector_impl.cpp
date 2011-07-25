@@ -224,7 +224,7 @@ void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 	{
 		assert(!closed_);
 		timer_.cancel();
-		app::GetNetwork()->OnHubConnected(shared_from_this());
+		app::g2net()->OnHubConnected(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
 	{
@@ -275,6 +275,6 @@ void G2ConnectorImpl::DetachMe()
 	logger::dev << "Detaching socket " << endpoint_ << std::endl;
 	Close();
 	boost::shared_ptr<G2Connector> me = shared_from_this();
-	app::GetNetwork()->Detach(me);
+	app::g2net()->Detach(me);
 }
 
