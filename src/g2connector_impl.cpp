@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "g2connector_impl.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "hubcache.hpp"
 #include "appdefs.hpp"
 #include "g2net.hpp"

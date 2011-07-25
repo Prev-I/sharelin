@@ -23,7 +23,7 @@
 
 #include <boost/lexical_cast.hpp>
 
-#include "director.hpp"
+#include "app.hpp"
 #include "downloadmanager.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"

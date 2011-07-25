@@ -26,7 +26,7 @@
 #include "hubcache.hpp"
 #include "searcher.hpp"
 #include "g2packet.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "searchdefs.hpp"
 #include "log.hpp"
 

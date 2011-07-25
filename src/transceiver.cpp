@@ -21,7 +21,7 @@
 #include "transceiver.hpp"
 #include "g2packet.hpp"
 #include "g2net.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "debug.hpp"
 #include "log.hpp"

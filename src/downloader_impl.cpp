@@ -25,7 +25,7 @@
 #include "downloader_impl.hpp"
 #include "appdefs.hpp"
 #include "download.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "filemap.hpp"
 #include "tigertree.hpp"

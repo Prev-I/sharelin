@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "uploader_impl.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "uploadmanager.hpp"
 #include "sharemanager.hpp"
 #include "filemanager.hpp"

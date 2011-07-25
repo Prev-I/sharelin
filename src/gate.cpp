@@ -19,13 +19,14 @@
 #include <boost/bind.hpp>
 
 #include "gate.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "log.hpp"
 #include "gatekeeper_impl.hpp"
+#include "downloadmanager.hpp"
+#include "uploadmanager.hpp"
 
-Gate::Gate(Director* pDirector):
-	pDirector_(pDirector),
-	acceptor_(pDirector_->io(), ba::ip::tcp::v4())
+Gate::Gate():
+	acceptor_(app::io(), ba::ip::tcp::v4())
 {
 }
 
@@ -36,17 +37,17 @@ Gate::~Gate()
 
 ba::io_service& Gate::io()
 {
-	return pDirector_->io();
+	return app::io();
 }
 
 Guid Gate::guid() const
 {
-	return pDirector_->guid();
+	return app::guid();
 }
 
 void Gate::start()
 {
-	const uint port = pDirector_->getSettings()->net.listenPort;
+	const uint port = app::GetSettings()->net.listenPort;
 
 	logger::bas << "Starting connection acceptor on port " << port << std::endl;
 
@@ -63,12 +64,29 @@ void Gate::start()
 
 void Gate::onGiv(Gatekeeper::Ptr p)
 {
-	pDirector_->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+	logger::adv << "Got GIV request from " << p->GetEndpoint() << std::endl;
+	try
+	{
+		app::GetDownloadMgr()->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+		logger::adv << "Accepted GIV request from " << p->GetEndpoint() << std::endl;
+	}
+	catch(std::exception& e)
+	{
+		logger::adv << "Couldn't accept GIV request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
+	}
 }
 
 void Gate::onGet(Gatekeeper::Ptr p)
 {
-	pDirector_->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+	logger::adv << "Got GET request from " << p->GetEndpoint() << std::endl;
+	try
+	{
+		app::GetUploadMgr()->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
+	}
+	catch(std::exception& e)
+	{
+		logger::adv << "Couldn't accept GET request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
+	}
 }
 
 void Gate::push(ip::Endpoint e)

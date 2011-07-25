@@ -23,19 +23,19 @@
 
 #include "io.hpp"
 
-class Director;
+class Application;
 
 class Heartbeat: public boost::noncopyable
 {
 public:
-	Heartbeat(Director*, unsigned int);
+	Heartbeat(Application* pApplication, unsigned int delay);
 	void start();
 	void cancel();
 
 private:
 	void onTimer(const bs::error_code&);
 
-	Director* pDirector_;
+	Application* pApplication_;
 	ba::deadline_timer timer_;
 	unsigned int delay_;
 };

@@ -21,7 +21,7 @@
 #include <url.hpp>
 #include "webuireactor.hpp"
 #include "ui/query.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
 #include <boost/algorithm/string.hpp>

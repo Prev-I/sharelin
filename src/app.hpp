@@ -51,14 +51,14 @@ namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
 
-class Director
+class Application
 {
 private:
 	ba::io_service& io_;
 
 public:
-	Director(ba::io_service&);
-	~Director();
+	Application(ba::io_service&);
+	~Application();
 
 	ba::io_service& io();
 
@@ -70,11 +70,6 @@ public:
 	const Settings::Storage* getSettings() const;
 
 	void updateSettings();
-
-	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
-	void onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
-
-	void push(ip::Endpoint endpoint);
 
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <G2Net> pNet;
@@ -93,6 +88,7 @@ public:
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	boost::scoped_ptr <Discovery> pDiscovery;
+	boost::scoped_ptr <Gate> pGate;
 
 	std::time_t now;
 	std::time_t started;
@@ -106,7 +102,6 @@ private:
 	//void LoadSettings();
 	void loadHubs();
 
-	boost::scoped_ptr <Gate> pGate_;
 	std::auto_ptr<Heartbeat> pHeartbeat_;
 
 	Guid guid_;
@@ -132,6 +127,7 @@ namespace app
 	History::Keeper* GetHistory();
 	UpdatesWatch* GetUpdatesWatch();
 	Security* GetSecurity();
+	Gate* gate();
 
 	void shutdown();
 	void updateSettings();

@@ -30,12 +30,10 @@
 #include "gatekeeper.hpp"
 #include "guid.hpp"
 
-class Director;
-
 class Gate: public boost::noncopyable
 {
 public:
-	Gate(Director*);
+	Gate();
 	~Gate();
 
 	void start();
@@ -51,7 +49,6 @@ private:
 	void startAccept();
 	void onAccept(Gatekeeper::Ptr, const bs::error_code&);
 
-	Director* pDirector_;
 	ba::ip::tcp::acceptor acceptor_;
 	ConnectionManager<Gatekeeper> gatekeepers_;
 };

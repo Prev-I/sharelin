@@ -20,7 +20,7 @@
 
 #include "uiserver.hpp"
 #include "webuiclient.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "settings.hpp"
 #include "ui/tag.hpp"
 #include "filesystem.hpp"

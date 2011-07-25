@@ -25,7 +25,7 @@
 
 #include "debug.hpp"
 #include "appdefs.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
 #include "logger.hpp"
@@ -38,11 +38,9 @@ namespace logger
 	StreamLog<3> dev;
 }
 
-Director* pDirector = 0;
-
 void onShutdown(int n)
 {
-	pDirector->shutdown();
+	app::shutdown();
 }
 
 void initSignalHandler()
@@ -110,10 +108,9 @@ int main(int argc, char *argv[])
 	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
 	boost::asio::io_service io;
-	pDirector = new Director(io);
+	Application application(io);
 	initSignalHandler();
-	pDirector->run();
-	delete pDirector;
+	application.run();
 
 	Logger::Instance()->Shutdown();
 

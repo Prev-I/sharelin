@@ -18,7 +18,7 @@
 
 #include "telnetclient.hpp"
 #include "settings.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "telnetreactor.hpp"
 #include "telnetserver.hpp"
 

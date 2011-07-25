@@ -21,7 +21,7 @@
 
 #include <boost/bind.hpp>
 
-#include "director.hpp"
+#include "app.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "searchmanager.hpp"
@@ -48,7 +48,7 @@
 #include "heartbeat.hpp"
 
 namespace {
-Director* pDirector = 0;
+Application* pApplication = 0;
 
 const std::time_t HANDLE_LOG_PERIOD = 60;
 
@@ -69,10 +69,10 @@ void startService(T& s, const std::string& name)
 
 } //namespace
 
-Director::Director(ba::io_service& io):
+Application::Application(ba::io_service& io):
 	io_(io),
 	pSettingsMgr(new Settings::Manager),
-	pNet(new G2Net(this)),
+	pNet(new G2Net),
 	pDownloadManager(new DownloadManager),
 	pUploadManager(new UploadManager),
 	pSearchMgr(new Search::Manager),
@@ -88,59 +88,27 @@ Director::Director(ba::io_service& io):
 	pSecurity(new Security),
 	pUpdates(new UpdatesWatch(io_)),
 	pDiscovery(new Discovery(io_)),
-	pGate_(new Gate(this)),
+	pGate(new Gate),
 	pHeartbeat_(new Heartbeat(this, 100))
 {
-	pDirector = this;
+	pApplication = this;
 }
 
-Director::~Director()
+Application::~Application()
 {
 }
 
-Guid Director::guid() const 
+Guid Application::guid() const 
 {
 	return guid_;
 }
 
-const Settings::Storage* Director::getSettings() const
+const Settings::Storage* Application::getSettings() const
 { 
 	return pSettingsMgr->GetStorage(); 
 }
 
-void Director::push(ip::Endpoint endpoint)
-{
-	pGate_->push(endpoint);
-}
-
-void Director::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
-{
-	logger::adv << "Got GIV request from " << endpoint << std::endl;
-	try
-	{
-		pDownloadManager->onGiv(pSock, endpoint, message);
-		logger::adv << "Accepted GIV request from " << endpoint << std::endl;
-	}
-	catch(std::exception& e)
-	{
-		logger::adv << "Couldn't accept GIV request from " << endpoint << " => " << e.what() << std::endl;
-	}
-}
-
-void Director::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
-{
-	logger::adv << "Got GET request from " << endpoint << std::endl;
-	try
-	{
-		pUploadManager->onGet(pSock, endpoint, message);
-	}
-	catch(std::exception& e)
-	{
-		logger::adv << "Couldn't accept GET request from " << endpoint << " => " << e.what() << std::endl;
-	}
-}
-
-void Director::updateSettings()
+void Application::updateSettings()
 {
 	pSettingsMgr->Save();
 	pDownloadTraf->SetShare(app::GetSettings()->net.maxBwIn * 0.95);
@@ -148,7 +116,7 @@ void Director::updateSettings()
 	pWebui->UpdateSettings();
 }
 
-void Director::startWebui()
+void Application::startWebui()
 {
 	const uint port = app::GetSettings()->webui.port;
 	if(port == 0) return;
@@ -158,7 +126,7 @@ void Director::startWebui()
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-void Director::startTelnet()
+void Application::startTelnet()
 {
 	const uint port = app::GetSettings()->telnet.port;
 	if(port == 0) return;
@@ -168,7 +136,7 @@ void Director::startTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-void Director::loadHubs()
+void Application::loadHubs()
 {
 	const std::string hubsFile = app::home() + "/hubs.dat";
 
@@ -186,7 +154,7 @@ void Director::loadHubs()
 	}
 }
 
-void Director::init()
+void Application::init()
 {
 	started = std::time(0);
 	guid_.generate();
@@ -208,7 +176,7 @@ void Director::init()
 
 	if(app::GetSettings()->net.firewalled == Settings::YES)
 		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
-	else pGate_->start();
+	else pGate->start();
 
 	pNet->Start();
 	pSearchMgr->Start();
@@ -219,7 +187,7 @@ void Director::init()
 	pHeartbeat_->start();
 }
 
-int Director::run()
+int Application::run()
 {
 	try { init(); }
 	catch(std::exception& e)
@@ -235,7 +203,7 @@ int Director::run()
 	return 0;
 }
 
-void Director::onTimer(std::time_t n)
+void Application::onTimer(std::time_t n)
 {
 	now = n;
 	pSearchMgr->OnTimer();
@@ -249,17 +217,17 @@ void Director::onTimer(std::time_t n)
 	pDiscovery->OnTimer();
 }
 
-void Director::shutdown()
+void Application::shutdown()
 {
-	io_.post(boost::bind(&Director::stop, this));
+	io_.post(boost::bind(&Application::stop, this));
 }
 
-ba::io_service& Director::io()
+ba::io_service& Application::io()
 {
 	return io_;
 }
 
-void Director::stop()
+void Application::stop()
 {
 	logger::bas << "Stopping io" << std::endl;
 	io_.stop();
@@ -297,31 +265,32 @@ void Director::stop()
 
 namespace app
 {
-	ba::io_service& io() { return pDirector->io(); }
-	Settings::Manager* GetSettingsMgr() { return pDirector->pSettingsMgr.get(); }
+	ba::io_service& io() { return pApplication->io(); }
+	Settings::Manager* GetSettingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* GetSettings() { return GetSettingsMgr()->GetStorage(); }
-	G2Net* GetNetwork() { return pDirector->pNet.get(); }
-	DownloadManager* GetDownloadMgr() { return pDirector->pDownloadManager.get(); }
-	HubCache* GetHubCache() { return pDirector->pHubCache.get(); }
-	async_task::Server* GetTaskServer() { return pDirector->pTaskServer.get(); }
-	TrafManager* GetTraffIn() { return pDirector->pDownloadTraf.get(); }
-	TrafManager* GetTraffOut() { return pDirector->pUploadTraf.get(); }
-	Share::Manager* GetShareMgr() { return pDirector->pShareManager.get(); }
-	FileManager* GetFileMgr() { return pDirector->pFileManager.get(); }
-	Search::Manager* GetSearchMgr() { return pDirector->pSearchMgr.get(); }
-	UploadManager* GetUploadMgr() { return pDirector->pUploadManager.get(); }
-	WebuiServer* GetWebui() { return pDirector->pWebui.get(); }
-	TelnetServer* GetTelnet() { return pDirector->pTelnet.get(); }
-	History::Keeper* GetHistory() { return pDirector->pHistory.get(); }
-	UpdatesWatch* GetUpdatesWatch() { return pDirector->pUpdates.get(); }
-	Security* GetSecurity() { return pDirector->pSecurity.get(); }
+	G2Net* GetNetwork() { return pApplication->pNet.get(); }
+	DownloadManager* GetDownloadMgr() { return pApplication->pDownloadManager.get(); }
+	HubCache* GetHubCache() { return pApplication->pHubCache.get(); }
+	async_task::Server* GetTaskServer() { return pApplication->pTaskServer.get(); }
+	TrafManager* GetTraffIn() { return pApplication->pDownloadTraf.get(); }
+	TrafManager* GetTraffOut() { return pApplication->pUploadTraf.get(); }
+	Share::Manager* GetShareMgr() { return pApplication->pShareManager.get(); }
+	FileManager* GetFileMgr() { return pApplication->pFileManager.get(); }
+	Search::Manager* GetSearchMgr() { return pApplication->pSearchMgr.get(); }
+	UploadManager* GetUploadMgr() { return pApplication->pUploadManager.get(); }
+	WebuiServer* GetWebui() { return pApplication->pWebui.get(); }
+	TelnetServer* GetTelnet() { return pApplication->pTelnet.get(); }
+	History::Keeper* GetHistory() { return pApplication->pHistory.get(); }
+	UpdatesWatch* GetUpdatesWatch() { return pApplication->pUpdates.get(); }
+	Security* GetSecurity() { return pApplication->pSecurity.get(); }
+	Gate* gate() { return pApplication->pGate.get(); }
 
-	void shutdown() { return pDirector->shutdown(); }
-	void updateSettings() { pDirector->updateSettings(); }
+	void shutdown() { return pApplication->shutdown(); }
+	void updateSettings() { pApplication->updateSettings(); }
 
-	Guid guid() { return pDirector->guid(); }
-	std::time_t now() { return pDirector->now; }
-	std::time_t started() { return pDirector->started; }
+	Guid guid() { return pApplication->guid(); }
+	std::time_t now() { return pApplication->now; }
+	std::time_t started() { return pApplication->started; }
 	std::time_t since(std::time_t t)
 	{
 		if(now() < t) throw std::logic_error("Timestamp from the future!");

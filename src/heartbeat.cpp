@@ -20,12 +20,12 @@
 
 #include <boost/bind.hpp>
 
-#include "director.hpp"
+#include "app.hpp"
 #include "heartbeat.hpp"
 
-Heartbeat::Heartbeat(Director* pDirector, unsigned int delay):
-	pDirector_(pDirector),
-	timer_(pDirector_->io()),
+Heartbeat::Heartbeat(Application* pApplication, unsigned int delay):
+	pApplication_(pApplication),
+	timer_(pApplication_->io()),
 	delay_(delay)
 {
 }
@@ -40,7 +40,7 @@ void Heartbeat::onTimer(const bs::error_code& err)
 {
 	if(!err)
 	{
-		pDirector_->onTimer(std::time(0));
+		pApplication_->onTimer(std::time(0));
 		start();
 	}
 }

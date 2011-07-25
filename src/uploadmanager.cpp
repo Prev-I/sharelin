@@ -17,7 +17,7 @@
 */
 
 #include "uploadmanager.hpp"
-#include "director.hpp"
+#include "app.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
 #include "uploader_impl.hpp"
