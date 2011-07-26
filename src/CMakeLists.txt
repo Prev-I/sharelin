@@ -66,7 +66,7 @@ set (SHARELIN_SRC
 		uploader_impl
 		discovery
 		g2net
-		g2node
+		g2node_impl
 		main
 		gatekeeper_impl
 		transceiver

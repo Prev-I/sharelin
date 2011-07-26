@@ -23,15 +23,11 @@
 
 class Download;
 class Downloader;
-class G2Handshake;
-class G2Node;
 class NetClient;
-class Gatekeeper;
 
 typedef boost::shared_ptr<Download> DownloadPtr;
 typedef boost::shared_ptr<Downloader> DownloaderPtr;
 typedef boost::shared_ptr<NetClient> NetClientPtr;
-typedef boost::shared_ptr<G2Node> NodePtr;
 
 #endif //G2NETDEFS_HPP
 

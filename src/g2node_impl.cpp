@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/bind.hpp>
 
-#include "g2node.hpp"
+#include "g2node_impl.hpp"
 #include "g2net.hpp"
 #include "appdefs.hpp"
 #include "g2packet.hpp"
@@ -32,14 +32,13 @@
 #include "sharemanager.hpp"
 #include "queryhashtable.hpp"
 #include "zlib.hpp"
-#include "g2connector.hpp"
 #include "log.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2Node::G2Node(G2Connector::Ptr pHandshake):
+G2NodeImpl::G2NodeImpl(G2Connector::Ptr pHandshake):
 	pSocket_(pHandshake->ReleaseSocket()),
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
@@ -53,15 +52,15 @@ G2Node::G2Node(G2Connector::Ptr pHandshake):
 	myInfo_.endpoint = pHandshake->GetEndpoint();
 }
 	
-void G2Node::Send(const G2::Packet& packet)
+void G2NodeImpl::Send(const G2::Packet& packet)
 {
 	if(sender_.active()) 
 		dispatchQueue_.push(packet);
 	else 
-		sender_.send(packet, boost::bind(&G2Node::onSent, shared_from_this(), ba::placeholders::error));
+		sender_.send(packet, boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 }
 
-void G2Node::onPacket(const G2::Packet& pk, const bs::error_code& err)
+void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -77,16 +76,16 @@ void G2Node::onPacket(const G2::Packet& pk, const bs::error_code& err)
 			stats_.badPackets++;
 		}
 
-		receiver_.receive(boost::bind(&G2Node::onPacket, shared_from_this(), _1, _2));
+		receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2Node::onPacket " << myInfo_.endpoint << " " << err.message() << std::endl;
+		logger::dev << "G2NodeImpl::onPacket " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void G2Node::onSent(const bs::error_code& err)
+void G2NodeImpl::onSent(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -95,18 +94,18 @@ void G2Node::onSent(const bs::error_code& err)
 		stats_.sentPackets++;
 		if(!dispatchQueue_.empty())
 		{
-			sender_.send(dispatchQueue_.front(), boost::bind(&G2Node::onSent, shared_from_this(), ba::placeholders::error));
+			sender_.send(dispatchQueue_.front(), boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 			dispatchQueue_.pop();
 		}
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2Node::onSent " << myInfo_.endpoint << " " << err.message() << std::endl;
+		logger::dev << "G2NodeImpl::onSent " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
-void G2Node::Ping()
+void G2NodeImpl::Ping()
 {
 	//logger::dev << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
 
@@ -118,19 +117,15 @@ void G2Node::Ping()
 	Send(pi);
 }
 
-void G2Node::Start()
+void G2NodeImpl::Start()
 {
 	timestamp_ = app::now();
 	stats_.startTime = app::now();
 	UpdateQHT();
-	receiver_.receive(boost::bind(&G2Node::onPacket, shared_from_this(), _1, _2));
+	receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
 }
 
-G2Node::~G2Node()
-{
-}
-
-void G2Node::HandlePacket(const G2::Packet& pk)
+void G2NodeImpl::HandlePacket(const G2::Packet& pk)
 {
 	G2::Reader r(pk);
 	if(r.Type() == G2::LNI)
@@ -153,7 +148,7 @@ void G2Node::HandlePacket(const G2::Packet& pk)
 	timestamp_ = app::now();
 }
 
-void G2Node::UpdateLNI()
+void G2NodeImpl::UpdateLNI()
 {
 	G2::Packet lni;
 	G2::Writer w(lni);
@@ -179,7 +174,7 @@ void G2Node::UpdateLNI()
 	Send(lni);
 }
 
-void G2Node::ResetQHT()
+void G2NodeImpl::ResetQHT()
 {
 	const Share::QueryHashTable& qht = app::share()->Qht();
 
@@ -194,7 +189,7 @@ void G2Node::ResetQHT()
 	Send(pk);
 }
 
-void G2Node::SendQHT()
+void G2NodeImpl::SendQHT()
 {
 	const Share::QueryHashTable& qht = app::share()->Qht();
 	const uint packetSize = 1024;
@@ -245,7 +240,7 @@ void G2Node::SendQHT()
 	}
 }
 
-void G2Node::UpdateQHT()
+void G2NodeImpl::UpdateQHT()
 {
 	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
 	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
@@ -258,7 +253,7 @@ void G2Node::UpdateQHT()
 }
 
 
-void G2Node::OnTimer()
+void G2NodeImpl::OnTimer()
 {
 	if(app::since(timestamp_) > ALIVE_TIMEOUT)
 	{
@@ -275,7 +270,7 @@ void G2Node::OnTimer()
 	if(periodPing_.set()) Ping();
 }
 
-void G2Node::Close()
+void G2NodeImpl::Close()
 {
 	if(!closed_)
 	{
@@ -284,7 +279,7 @@ void G2Node::Close()
 	}
 }
 	
-void G2Node::DetachMe()
+void G2NodeImpl::DetachMe()
 {
 	Close();
 	boost::shared_ptr< G2Node > me = shared_from_this();

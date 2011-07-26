@@ -39,6 +39,7 @@
 #include "connectionmanager.hpp"
 #include "g2connector_impl.hpp"
 #include "gate.hpp"
+#include "g2node_impl.hpp"
 
 namespace {
 
@@ -131,7 +132,7 @@ G2Net::~G2Net()
 {
 }
 
-void G2Net::Detach(NodePtr p)
+void G2Net::Detach(G2Node::Ptr p)
 {
 	ip::Address addr = p->Info().endpoint.address;
 	logger::adv << "Terminating connection to hub " << addr << std::endl;
@@ -197,7 +198,7 @@ void G2Net::OnTimer()
 		Nodes tmp = hubs_;
 		for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
 		{
-			NodePtr p = i->second;
+			G2Node::Ptr p = i->second;
 			p->OnTimer();
 		}
 	}
@@ -418,7 +419,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 	assert(hubs_.find(address) == hubs_.end());
 	assert(!pConnectors_->IsConnected(address));
 
-	NodePtr p(new G2Node(pHandshake));
+	G2Node::Ptr p(new G2NodeImpl(pHandshake));
 	hubs_[address] = p;
 	p->Start();
 

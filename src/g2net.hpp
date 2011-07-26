@@ -38,6 +38,7 @@
 #include "g2connector.hpp"
 #include "gatekeeper.hpp"
 #include "app.hpp"
+#include "g2node.hpp"
 
 class Transceiver;
 
@@ -54,7 +55,7 @@ public:
 	void Start();
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
-	void Detach(NodePtr);
+	void Detach(G2Node::Ptr);
 	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
 	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
@@ -81,7 +82,7 @@ public:
 	}
 
 private:
-	typedef std::map<ip::Address, NodePtr> Nodes;
+	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
 	typedef std::list <PacketHandlerFunction> HandlersContainer;
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;

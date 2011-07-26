@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov
+    Copyright (C) 2008-2011  Andrey Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,62 +19,24 @@
 #ifndef G2NODE_HPP
 #define G2NODE_HPP
 
-#include <vector>
-#include <queue>
-#include <ctime>
+#include <boost/shared_ptr.hpp>
 
-#include <boost/enable_shared_from_this.hpp>
-
-#include "io.hpp"
-#include "types.hpp"
-#include "period.hpp"
-#include "ip.hpp"
-#include "period.hpp"
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
-#include "g2connector.hpp"
-#include "g2packetsender.hpp"
-#include "g2packetreceiver.hpp"
+#include "ip.hpp"
 
-class G2Node: public boost::enable_shared_from_this<G2Node>
+class G2Node
 {
 public:
+	typedef boost::shared_ptr<G2Node> Ptr;
+	virtual ~G2Node() {} 
 
-	G2Node(G2Connector::Ptr);
-	~G2Node();
-	void Close();
-	void Send(const G2::Packet& pk);
-	void OnTimer();
-	void Start();
-	G2::NodeStats Stats() const { return stats_; }
-	G2::NodeInfo Info() const { return myInfo_; }
-
-private:
-	void UpdateLNI();
-	void DetachMe();
-	void HandlePacket(const G2::Packet&);
-	void ExtractHubs(const std::string& strHubs);
-	void onSent(const bs::error_code& err);
-	void UpdateQHT();
-	void ResetQHT();
-	void SendQHT();
-	void OnPacketPO(const G2::Packet&);
-	void Ping();
-	void onPacket(const G2::Packet&, const bs::error_code&);
-
-	TcpSocketPtr pSocket_;
-	std::time_t timestamp_;
-	std::time_t startTime_;
-	Time::Period periodLNI_;
-	Time::Period periodPing_;
-	G2::NodeInfo myInfo_;
-	std::queue<G2::Packet> dispatchQueue_;
-	Time::Period periodQHT_;
-	std::time_t qhtTime_;
-	bool closed_;
-	G2::NodeStats stats_;
-	G2PacketSender sender_;
-	G2PacketReceiver receiver_;
+	virtual void Close() = 0;
+	virtual void Send(const G2::Packet& pk) = 0;
+	virtual void OnTimer() = 0;
+	virtual void Start() = 0;
+	virtual G2::NodeStats Stats() const = 0;
+	virtual G2::NodeInfo Info() const = 0;
 };
 
 #endif //G2NODE_HPP
