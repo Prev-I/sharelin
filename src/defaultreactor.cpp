@@ -645,6 +645,7 @@ void DefaultReactor::QStatus()
 	Put("total_searches", app::searches()->CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->Usage()));
+	Put("address", (app::endpoint().address.toString()));
 	Put("firewalled", (app::firewalled() ? "yes" : "no"));
 	Put("uptime", Ui::TimeRange(app::now() - app::started()));
 }
