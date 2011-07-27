@@ -116,6 +116,7 @@ struct NodeInfo
 	ip::Endpoint endpoint;
 	Guid guid;
 	uint32 vendor;
+	std::string agent;
 };
 
 struct NodeStats

@@ -50,6 +50,7 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	receiver_(*pSocket_)
 {
 	myInfo_.endpoint = pConnector->endpoint();
+	myInfo_.agent = pConnector->agent();
 }
 	
 void G2NodeImpl::Send(const G2::Packet& packet)

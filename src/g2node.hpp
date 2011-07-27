@@ -19,6 +19,8 @@
 #ifndef G2NODE_HPP
 #define G2NODE_HPP
 
+#include <string>
+
 #include <boost/shared_ptr.hpp>
 
 #include "g2packet.hpp"

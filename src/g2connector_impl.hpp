@@ -34,6 +34,7 @@ public:
 	TcpSocketPtr ReleaseSocket() { return pSocket_; }
 	ip::Endpoint endpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
+	std::string agent() const { return agent_; }
 	void Close();
 
 private:
@@ -52,6 +53,7 @@ private:
 	bool connecting_;
 	bool closed_;
 	ip::Endpoint endpoint_;
+	std::string agent_;
 };
 
 #endif //G2HANDSHAKE_HPP

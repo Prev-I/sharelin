@@ -55,6 +55,9 @@
 	<td>$h_address</td> 
 	<td width=10></td>
 
+	<td>$h_agent</td> 
+	<td width=10></td>
+
 	<td title = "Sent packets">$h_sent_packets</td>
       	<td title = "Received packets"><span style="color: blue;">$h_good_packets</span></td>
        	<td title = "Received bad packets"><span style="color: red;">$h_bad_packets</span></td>

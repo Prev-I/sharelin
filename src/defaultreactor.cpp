@@ -980,6 +980,7 @@ void DefaultReactor::QNeighbors()
 		Put("h_good_packets", p->Stats().goodPackets);
 		Put("h_bad_packets", p->Stats().badPackets);
 		Put("h_sent_packets", p->Stats().sentPackets);
+		Put("h_agent", p->Info().agent.empty() ? "Unknown" : p->Info().agent);
 		Put("h_connected_time", Ui::TimeRange(app::now() - p->Stats().startTime));
 	}
 
@@ -991,6 +992,7 @@ void DefaultReactor::QNeighbors()
 	{
 		Put("hs_num", ++counter);
 		Put("hs_address", p->endpoint().toString());
+		Put("hs_agent", p->agent());
 		if(p->Connecting()) Put("hs_connection_status", "connecting");
 		else Put("hs_connection_status", "handshaking");
 	}

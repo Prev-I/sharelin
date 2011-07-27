@@ -16,8 +16,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <iostream>
-
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
@@ -29,6 +27,7 @@
 #include "log.hpp"
 
 using boost::iequals;
+using boost::trim;
 
 namespace {
 
@@ -170,6 +169,7 @@ void G2ConnectorImpl::HandleReply()
 		std::string value;
 		s >> header;
 		std::getline(s, value);
+		trim(value);
 
 		if(iequals(header, "Remote-IP:"))
 		{
@@ -179,6 +179,8 @@ void G2ConnectorImpl::HandleReply()
 		}
 		else if(iequals(header, "X-Try-Hubs:"))
 			ExtractHubs(value);
+		else if (iequals(header, "User-Agent:"))
+			agent_ = value;
 	}
 
 	if(code == 200)
