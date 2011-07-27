@@ -62,7 +62,7 @@ public:
 	bool IsConnected(ip::Address addr) const
 	{
 		for(typename Connections::const_iterator i = connections_.begin(); i != connections_.end(); ++i)
-			if((*i)->GetEndpoint().address == addr) return true;
+			if((*i)->endpoint().address == addr) return true;
 		return false;
 	}
 

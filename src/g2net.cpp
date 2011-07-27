@@ -412,19 +412,19 @@ void G2Net::selfAddress(ip::Address addr)
 	endpoint_.address = addr;
 }
 
-void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
+void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 {
-	logger::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
+	logger::bas << "Connected to G2 hub " << pConnector->endpoint() << std::endl;
 
-	const ip::Endpoint endpoint = pHandshake->GetEndpoint();
+	const ip::Endpoint endpoint = pConnector->endpoint();
 	const ip::Address address = endpoint.address;
 	
-	pConnectors_->Detach(pHandshake);
+	pConnectors_->Detach(pConnector);
 
 	assert(hubs_.find(address) == hubs_.end());
 	assert(!pConnectors_->IsConnected(address));
 
-	G2Node::Ptr p(new G2NodeImpl(pHandshake));
+	G2Node::Ptr p(new G2NodeImpl(pConnector));
 	hubs_[address] = p;
 	p->Start();
 

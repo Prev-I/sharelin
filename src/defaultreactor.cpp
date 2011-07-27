@@ -990,7 +990,7 @@ void DefaultReactor::QNeighbors()
 	foreach(G2Connector::Ptr p, handshakes)
 	{
 		Put("hs_num", ++counter);
-		Put("hs_address", p->GetEndpoint().toString());
+		Put("hs_address", p->endpoint().toString());
 		if(p->Connecting()) Put("hs_connection_status", "connecting");
 		else Put("hs_connection_status", "handshaking");
 	}

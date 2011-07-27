@@ -32,7 +32,7 @@ public:
 	G2ConnectorImpl();
 	void Start(ip::Endpoint);
 	TcpSocketPtr ReleaseSocket() { return pSocket_; }
-	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Endpoint endpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
 

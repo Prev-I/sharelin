@@ -38,8 +38,8 @@ namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2NodeImpl::G2NodeImpl(G2Connector::Ptr pHandshake):
-	pSocket_(pHandshake->ReleaseSocket()),
+G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
+	pSocket_(pConnector->ReleaseSocket()),
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
 	periodPing_(Time::Seconds(15)),
@@ -49,7 +49,7 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pHandshake):
 	sender_(*pSocket_),
 	receiver_(*pSocket_)
 {
-	myInfo_.endpoint = pHandshake->GetEndpoint();
+	myInfo_.endpoint = pConnector->endpoint();
 }
 	
 void G2NodeImpl::Send(const G2::Packet& packet)
