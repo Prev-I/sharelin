@@ -62,10 +62,11 @@ public:
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
-	ip::Endpoint endpoint() const { return endpoint_; }
+	ip::Endpoint selfEndpoint() const { return endpoint_; }
 	bool IsNeighbor(ip::Address) const;
-	bool IsFirewalled() const;
+	bool firewalled() const;
 	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);
+	void selfAddress(ip::Address);
 
 	template <typename T>
 	void CopyHubs(T iOut) const
@@ -93,13 +94,13 @@ private:
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);
-	void CheckFirewall(ip::Address);
+	void testFirewall();
 
 	Nodes hubs_;
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
 	Handlers handlers_;
-	unsigned int extcount_;
+	bool firewalled_;
 	ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;
 	Time::Period periodNodesTimer_;

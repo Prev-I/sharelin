@@ -40,10 +40,14 @@
 #include "g2connector_impl.hpp"
 #include "gate.hpp"
 #include "g2node_impl.hpp"
+#include "util.hpp"
+
+using util::since;
+using util::now;
 
 namespace {
 
-const std::time_t FIREWALL_CHECK_PERIOD = 20;
+const std::time_t FIREWALL_TEST_PERIOD = 20;
 
 void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
@@ -58,11 +62,15 @@ void AddUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
 
 G2Net::G2Net():
 	pTransceiver_(new Transceiver(app::io())),
-	extcount_(0),
+	firewalled_(true),
 	tsFirewall_(0),
 	periodNodesTimer_(Time::Seconds(5)),
 	periodConnect_(Time::Milliseconds(250)),
 	pConnectors_(new G2Connectors)
+{
+}
+
+G2Net::~G2Net()
 {
 }
 
@@ -128,10 +136,6 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	app::gate()->push(e);
 }
 
-G2Net::~G2Net()
-{
-}
-
 void G2Net::Detach(G2Node::Ptr p)
 {
 	ip::Address addr = p->Info().endpoint.address;
@@ -161,9 +165,12 @@ ip::Endpoint G2Net::RandomNeighbor() const
 	return i->second->Info().endpoint;
 }
 
-void G2Net::CheckFirewall(ip::Address addr)
+void G2Net::testFirewall()
 {
-	logger::adv << "Checking if we are firewalled via " << addr << std::endl;
+	ip::Endpoint e = RandomNeighbor();
+	if (e.empty()) return;
+
+	logger::adv << "Checking if we are firewalled via " << e.address << std::endl;
 	G2::Packet pi;
 	G2::Writer w(pi);
 
@@ -174,11 +181,9 @@ void G2Net::CheckFirewall(ip::Address addr)
 	w.Close(G2::UDP);
 	w.Close(G2::PI);
 
-	if(extcount_ > 0) --extcount_;
+	Send(pi, e.address, ip::protocol::TCP);
 
-	Send(pi, addr, ip::protocol::TCP);
-
-	tsFirewall_ = app::now();
+	tsFirewall_ = now();
 }
 
 void G2Net::OnTimer()
@@ -190,9 +195,6 @@ void G2Net::OnTimer()
 
 	if(mayConnect) ConnectRandomHub();
 
-	if(!hubs_.empty() && app::now() - tsFirewall_ > FIREWALL_CHECK_PERIOD)
-		CheckFirewall(RandomNeighbor().address);
-
 	if(periodNodesTimer_.set())
 	{
 		Nodes tmp = hubs_;
@@ -202,6 +204,8 @@ void G2Net::OnTimer()
 			p->OnTimer();
 		}
 	}
+
+	if (firewalled_ && since(tsFirewall_) > FIREWALL_TEST_PERIOD) testFirewall();
 }
 
 void G2Net::Dispatch(const G2::Packet& packet)
@@ -230,12 +234,8 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 	{
 		case G2::PO:
 		{
-			if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP && extcount_ < 100) 
-			{
-				if(extcount_ == 0) 
-					logger::adv << "Yoopy! I'm not firewalled." << std::endl;
-				extcount_ = 100;
-			}
+			if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP) 
+				firewalled_ = false;
 			break;
 		}
 		case G2::Q2:
@@ -407,6 +407,11 @@ void G2Net::ConnectRandomHub()
 	}
 }
 
+void G2Net::selfAddress(ip::Address addr)
+{
+	endpoint_.address = addr;
+}
+
 void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 {
 	logger::bas << "Connected to G2 hub " << pHandshake->GetEndpoint() << std::endl;
@@ -435,24 +440,16 @@ void G2Net::OnHubConnected(G2Connector::Ptr pHandshake)
 	}
 	*/
 
-	const ip::Address self = pHandshake->SelfAddress();
-	if(!self.empty())
-	{
-		logger::adv << "Resolved self IP: " << self << std::endl;
-		endpoint_.address = self;
-	}
-
-	CheckFirewall(address);
-
 	app::searches()->HubConnected(endpoint);
 }
 
-bool G2Net::IsFirewalled() const
+bool G2Net::firewalled() const
 {
 	if(endpoint_.empty()) return true;
+
 	const Settings::Storage* p = app::settings();
 
 	return (p->net.firewalled == Settings::YES || 
-			(p->net.firewalled == Settings::AUTO && extcount_ == 0));
+			(p->net.firewalled == Settings::AUTO && firewalled_));
 }
 

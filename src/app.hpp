@@ -137,7 +137,7 @@ namespace app
 	std::time_t since(std::time_t);
 	Guid guid();
 	ip::Endpoint endpoint();
-	bool isFirewalled();
+	bool firewalled();
 } //namespace app
 
 #endif //APP_HPP

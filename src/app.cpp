@@ -305,7 +305,7 @@ namespace app
 		return now() - t;
 	}
 
-	ip::Endpoint endpoint() { return g2net()->endpoint(); }
-	bool isFirewalled() { return g2net()->IsFirewalled(); }
+	ip::Endpoint endpoint() { return g2net()->selfEndpoint(); }
+	bool firewalled() { return g2net()->firewalled(); }
 }
 

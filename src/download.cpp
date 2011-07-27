@@ -151,7 +151,7 @@ void Download::Cancel()
 
 void Download::Push(SourceHostEx::Ptr pHost)
 {
-	if(app::isFirewalled()) return;
+	if(app::firewalled()) return;
 	if(pHost->guid.empty()) return;
 	if(pHost->hubs.empty()) return;
 

@@ -173,7 +173,9 @@ void G2ConnectorImpl::HandleReply()
 
 		if(iequals(header, "Remote-IP:"))
 		{
-			selfAddress_.fromString(value);
+			ip::Address addr;
+			addr.fromString(value);
+			app::g2net()->selfAddress(addr);
 		}
 		else if(iequals(header, "X-Try-Hubs:"))
 			ExtractHubs(value);

@@ -32,7 +32,6 @@ public:
 	G2ConnectorImpl();
 	void Start(ip::Endpoint);
 	TcpSocketPtr ReleaseSocket() { return pSocket_; }
-	ip::Address SelfAddress() const { return selfAddress_; }
 	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	bool Connecting() const { return connecting_; }
 	void Close();
@@ -53,7 +52,6 @@ private:
 	bool connecting_;
 	bool closed_;
 	ip::Endpoint endpoint_;
-	ip::Address selfAddress_;
 };
 
 #endif //G2HANDSHAKE_HPP

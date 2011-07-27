@@ -312,7 +312,7 @@ void Manager::RequestMoreKeys()
 	G2::Packet qkr;
 	G2::Writer w(qkr);
 
-	if(app::isFirewalled())
+	if(app::firewalled())
 	{
 		const ip::Endpoint proxy = app::g2net()->RandomNeighbor();
 		if(proxy.empty()) return;

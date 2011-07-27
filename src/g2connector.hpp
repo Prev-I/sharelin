@@ -31,7 +31,6 @@ public:
 
 	virtual void Start(ip::Endpoint) = 0;
 	virtual TcpSocketPtr ReleaseSocket() = 0;
-	virtual ip::Address SelfAddress() const  = 0;
 	virtual ip::Endpoint GetEndpoint() const = 0;
 	virtual bool Connecting() const = 0;
 	virtual void Close() = 0;
