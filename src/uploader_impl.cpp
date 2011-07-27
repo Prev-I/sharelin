@@ -360,7 +360,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << app::fullname << "\r\n";
-	r << "Listen-IP: " << app::selfEndpoint() << "\r\n";
+	r << "Listen-IP: " << app::endpoint() << "\r\n";
 	r << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 

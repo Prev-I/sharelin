@@ -62,7 +62,7 @@ public:
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
-	ip::Endpoint SelfEndpoint() const { return endpoint_; }
+	ip::Endpoint endpoint() const { return endpoint_; }
 	bool IsNeighbor(ip::Address) const;
 	bool IsFirewalled() const;
 	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);

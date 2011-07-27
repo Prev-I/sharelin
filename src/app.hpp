@@ -136,7 +136,7 @@ namespace app
 	std::time_t started();
 	std::time_t since(std::time_t);
 	Guid guid();
-	ip::Endpoint selfEndpoint();
+	ip::Endpoint endpoint();
 	bool isFirewalled();
 } //namespace app
 

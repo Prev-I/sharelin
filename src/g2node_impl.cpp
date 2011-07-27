@@ -156,7 +156,7 @@ void G2NodeImpl::UpdateLNI()
 	w.Begin(G2::LNI);
 
 	w.Begin(G2::NA);
-	const ip::Endpoint self = app::selfEndpoint();
+	const ip::Endpoint self = app::endpoint();
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 	w.Close(G2::NA);

@@ -158,7 +158,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	const ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
 	logger::adv << "Pushing via " << hub << std::endl;
-	ip::Endpoint self = app::selfEndpoint();
+	ip::Endpoint self = app::endpoint();
 	G2::Packet push;
 	G2::Writer w(push);
 

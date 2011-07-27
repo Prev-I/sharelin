@@ -78,9 +78,7 @@ void G2ConnectorImpl::Start(ip::Endpoint e)
 
 void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 {
-//	if(closed_) return;
-
-	if(!err)
+	if(!err && pSocket_->is_open())
 	{
 		assert(!closed_);
 		connecting_ = false;
@@ -90,7 +88,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
 
-		const ip::Endpoint self = app::selfEndpoint();
+		const ip::Endpoint self = app::endpoint();
 		if(!self.empty()) r << "Listen-IP: " << self << "\r\n";
 
 		r << "Remote-IP: " << endpoint_.address << "\r\n";
@@ -114,9 +112,7 @@ void G2ConnectorImpl::OnConnected(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 {
-//	if(closed_) return;
-
-	if(!err)
+	if(!err && pSocket_->is_open())
 	{
 		assert(!closed_);
 		assert(request_.size() == 0);
@@ -132,36 +128,15 @@ void G2ConnectorImpl::OnGreetingSent(const bs::error_code& err)
 
 void G2ConnectorImpl::OnGreetingResponse(const bs::error_code& err)
 {
-//	if(closed_) return;
-	
+	if(!pSocket_->is_open()) return;
+
 	if(err)
 	{
-		logger::bas << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		if(err == ba::error::operation_aborted) return;
 
 		logger::dev << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 		return;
-	}
-
-	assert(!err);
-	if(closed_)
-	{
-		logger::bas << "G2ConnectorImpl is closed! " << endpoint_ << " error => " << err.message() << std::endl;
-		if(pSocket_->is_open()) 
-			logger::bas << "Socket is opened " << endpoint_ << std::endl;
-		else
-			logger::bas << "Socket is closed " << endpoint_ << std::endl;
-
-		std::cout << "Buffer size: " << reply_.size() << std::endl;
-		std::istream r(&reply_);
-		while(r.good())
-		{
-			char c = r.get();
-			if(r.good()) std::cout << c;
-		}
-		std::cout << std::endl;
-		assert(0);
 	}
 
 	assert(!closed_);
@@ -218,9 +193,7 @@ void G2ConnectorImpl::HandleReply()
 
 void G2ConnectorImpl::OnG2Connected(const bs::error_code& err)
 {
-	if(closed_) return;
-
-	if(!err)
+	if(!err && pSocket_->is_open())
 	{
 		assert(!closed_);
 		timer_.cancel();
@@ -240,11 +213,9 @@ void G2ConnectorImpl::OnTimeout(const bs::error_code& err)
 	{
 		assert(!closed_);
 		logger::adv << "Connection to hub " << endpoint_ << " timed out" << std::endl;
-		boost::system::error_code ignored_ec;
-	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, ignored_ec);	
-		if(ignored_ec) logger::bas << "1: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
-		pSocket_->close(ignored_ec);
-		if(ignored_ec) logger::bas << "2: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
+		boost::system::error_code err;
+	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, err);	
+		pSocket_->close(err);
 		closed_ = true;
 		DetachMe();
 	}
@@ -259,10 +230,8 @@ void G2ConnectorImpl::Close()
 	if(!closed_)
 	{	
 		logger::dev << "Closing socket " << endpoint_ << std::endl;
-		boost::system::error_code ignored_ec;
-	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, ignored_ec);	
-		if(ignored_ec) logger::bas << "1: OnTimeout " << endpoint_  << "=>" << ignored_ec.message() << std::endl;
-		bs::error_code err;
+		boost::system::error_code err;
+	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, err);	
 		if(pSocket_->is_open()) pSocket_->close(err);
 		if(err) logger::adv << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
 		timer_.cancel();

@@ -481,7 +481,7 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << app::fullname << "\r\n";
-	ostr << "Listen-IP: " << app::selfEndpoint() << "\r\n";
+	ostr << "Listen-IP: " << app::endpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
 	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }

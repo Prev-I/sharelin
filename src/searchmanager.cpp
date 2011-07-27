@@ -166,7 +166,7 @@ void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::
 	if(proto == ip::protocol::UDP)
 	{	
 		remote = endpoint;
-		proxy = app::selfEndpoint();
+		proxy = app::endpoint();
 	}
 	else proxy = endpoint;
 
@@ -274,7 +274,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	G2::Packet q2;
-	ip::Endpoint returnEndpoint = hub.Proxy().empty() ? app::selfEndpoint() : hub.Proxy();
+	ip::Endpoint returnEndpoint = hub.Proxy().empty() ? app::endpoint() : hub.Proxy();
 	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
 	app::g2net()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
 	app::GetHubCache()->Update(hub);
@@ -333,7 +333,7 @@ void Manager::RequestMoreKeys()
 	}
 	else
 	{
-		const ip::Endpoint self = app::selfEndpoint();
+		const ip::Endpoint self = app::endpoint();
 		assert(!self.empty());
 
 		w.Begin(G2::QKR);
