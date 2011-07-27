@@ -34,7 +34,7 @@ void FileManager::Transfer(const std::string& from, const std::string& to)
 	}
 }
 
-SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
+File FileManager::Open(const std::string& path, fio::Mode mode)
 {
 	PRINT2("Opening file:", path);
 	AsyncFilePtr p;
@@ -65,7 +65,7 @@ SharedFile FileManager::Open(const std::string& path, fio::Mode mode)
 	}
 
 	PRINT2("File refs:", p.use_count());
-	return SharedFile(this, p);
+	return File(this, p);
 }
 
 void FileManager::Close(AsyncFilePtr& pFile)

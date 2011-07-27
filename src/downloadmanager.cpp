@@ -34,6 +34,7 @@
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
+#include "fileinfo.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
@@ -144,12 +145,12 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		Share::ManagedInfo inf = (*i)->GetFileInfo();
+		WeakFileInfo inf = (*i)->GetFileInfo();
 		if(
-			(!req.sha1.empty() && req.sha1 == inf.Sha1()) ||
-			(!req.ttr.empty() && req.ttr == inf.Ttr()) ||
-			(!req.md5.empty() && req.md5 == inf.Md5()) ||
-			(!req.ed2k.empty() && req.ed2k == inf.Ed2k()) 
+			(!req.sha1.empty() && req.sha1 == inf->sha1) ||
+			(!req.ttr.empty() && req.ttr == inf->ttr) ||
+			(!req.md5.empty() && req.md5 == inf->md5) ||
+			(!req.ed2k.empty() && req.ed2k == inf->ed2k) 
 		  )
 		{
 			throw std::runtime_error("Alredy downloaded");
@@ -166,7 +167,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.toString();
 	else throw std::runtime_error("No hash");
 
-	Share::FileInfo info;
+	FileInfo info;
 	info.partial = idgen_.get();
 	info.name = req.name.empty() ? name : req.name;
 	info.path = app::settings()->general.incomplete + "/" + name;
@@ -201,7 +202,7 @@ DownloadPtr DownloadManager::Get(ID id)
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
-		if(p->GetFileInfo().Partial() == id) return p;
+		if(p->GetFileInfo()->partial == id) return p;
 
 	throw std::runtime_error("Bad ID");
 }
@@ -223,7 +224,9 @@ void DownloadManager::Start()
 			logger::bas << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
 			continue;
 		}
-		pDownload->GetFileInfo().Partial(id);
+		FileInfo f = *pDownload->GetFileInfo();
+		f.partial = id;
+		app::share()->update(f);
 		downloads_.push_back(pDownload);
 	}	
 

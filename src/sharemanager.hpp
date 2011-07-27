@@ -22,8 +22,10 @@
 #include <map>
 #include <set>
 #include <stdexcept>
-#include "types.hpp"
 #include <list>
+#include <ctime>
+
+#include "types.hpp"
 #include "sharedefs.hpp"
 #include "sharecache.hpp"
 #include "period.hpp"
@@ -31,9 +33,8 @@
 #include "sharesync.hpp"
 #include "asynchash.hpp"
 #include "idgen.hpp"
-#include "managedinfo.hpp"
+#include "weakfileinfo.hpp"
 #include "queryhashtable.hpp"
-#include <ctime>
 #include "kwcache.hpp"
 
 namespace Share {
@@ -49,8 +50,9 @@ public:
 	~Manager();
 
 	void Start();
-	ManagedInfo Add(const FileInfo& info);
-	ManagedInfo Add(const std::string& path);
+	WeakFileInfo Add(const FileInfo& info);
+	WeakFileInfo Add(const std::string& path);
+	void update(const FileInfo&);
 	void Update(FileInfoPtr);
 	void Recache(FileInfoPtr);
 	void Remove(ID);
@@ -58,17 +60,19 @@ public:
 	void Shutdown();
 	void OnTimer(std::time_t now);
 	void RequestSync() { nextTask_ = SYNC; }
-	ManagedInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
-	ManagedInfo GetByUrn( const std::string& );
+	WeakFileInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
+	WeakFileInfo GetByUrn( const std::string& );
 	void Rename(const std::string&, const std::string&);
+	void hit(WeakFileInfo);
+	void requested(WeakFileInfo);
 
 	const QueryHashTable& Qht() const { return qht_; }
 	std::time_t QhtTime() const { return qhtTime_; }
 
 	template <typename Tag, typename Key>
-	ManagedInfo Get(Key key)
+	WeakFileInfo Get(Key key)
 	{
-		return ManagedInfo(cache_.Get<Tag>(key), this);
+		return WeakFileInfo(cache_.Get<Tag>(key));
 	}
 
 	template <class T>
@@ -78,14 +82,14 @@ public:
 		std::vector<FileInfoPtr> results;
 		kwcache_.Find(dn, std::back_inserter(results));
 		for(std::size_t i = 0; i < results.size() && i < max; ++i)
-			*out++ = ManagedInfo(results[i], this);
+			*out++ = WeakFileInfo(results[i]);
 	}
 
 	template <class T>
 	void Dump(T out) 
 	{
 		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			*out++ = ManagedInfo(i->pInfo, this);
+			*out++ = WeakFileInfo(i->pInfo);
 	}
 
 private:
@@ -98,6 +102,7 @@ private:
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
 	void UpdateQHT(FileInfoPtr);
+	FileInfoPtr lock(WeakFileInfo);
 
 	template <typename T>
 	bool ValidateHashUpdate(const T& h1, const T& h2)

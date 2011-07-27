@@ -131,7 +131,7 @@ void UploaderImp::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) request_.range.setBoundary( first, fileInfo_.Size() - 1);
+			if( result == 1 ) request_.range.setBoundary( first, fileInfo_->size - 1);
 			if( result == 2 ) request_.range.setBoundary( first, last );
 		}
 	}
@@ -158,19 +158,19 @@ void UploaderImp::StartSession(std::ostream& r)
 		status_ = TRANSFER;
 		if(request_.method == G2::HttpRequest::GET)
 		{
-			SharedFile f = app::GetFileMgr()->Open( fileInfo_.Path(), fio::read );
+			File f = app::GetFileMgr()->Open( fileInfo_->path, fio::read );
 			pBuffer_.reset(new UploadFileBuffer(f, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 		}
 
-		bool partial = request_.range.length() < fileInfo_.Size();
+		bool partial = request_.range.length() < fileInfo_->size;
 		if( !partial ) r << "HTTP/1.1 200 OK";
 		else r << "HTTP/1.1 206 Partial content";
 		r << "\r\n";
 
 		ComposeCommonHeaders( r );
 
-		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_.Size() << "\r\n"; 
+		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_->size << "\r\n"; 
 		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
 
 		transferStarted_ = app::now();
@@ -180,28 +180,28 @@ void UploaderImp::StartSession(std::ostream& r)
 void UploaderImp::ProcessRequest()
 {
 	const G2::HttpRequest lastRequest = request_;
-	const std::string lastFile = fileInfo_.Lock() ? fileInfo_.Path() : std::string();
+	const std::string lastFile = !fileInfo_.expired() ? fileInfo_->path : std::string();
 	logger::dev << "Processing uploading request from " << endpoint_ << std::endl;
  
 	TranslateRequest(); 
 
 	fileInfo_ = app::share()->GetByUrn( request_.urn ); 
-	if( fileInfo_.Partial() ) 
+	if( fileInfo_->partial ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
 	if(lastRequest.urn != request_.urn)
 	{
-		logger::bas << "Host " << endpoint_ << " requested file: " << fileInfo_.Name() << std::endl;
+		logger::bas << "Host " << endpoint_ << " requested file: " << fileInfo_->title() << std::endl;
 
 		trafmet_.Reset();
 
 		if(!lastFile.empty() && trafmet_.Transferred())
 			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
 
-		fileInfo_.IncreaseRequests();
+		app::share()->requested(fileInfo_);
 	}
 
-	if( request_.range.last() >= fileInfo_.Size() ) 
+	if( request_.range.last() >= fileInfo_->size ) 
 		throw Unhandled(416, "Range is too large" );
 }
 
@@ -251,11 +251,11 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
-	if(!err && status_ != CLOSING && fileInfo_.Lock())
+	if(!err && status_ != CLOSING && !fileInfo_.expired())
 	{
 		if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
 		{
-			logger::dev << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+			logger::dev << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_->title() << " to " << endpoint_ << std::endl;
 			Transfer();
 
 		}
@@ -266,7 +266,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 				assert(request_.method == G2::HttpRequest::HEAD);
 				status_ = IDLE;
 				logger::dev << "Uploader " << endpoint_ << " received HEAD reply containing range " 
-					<< request_.range << " of " << fileInfo_.Name() << " to " << endpoint_ << std::endl;
+					<< request_.range << " of " << fileInfo_->title() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
 			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
@@ -276,7 +276,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	{
 		if( status_ != CLOSING )
 		{
-			if(!fileInfo_.Lock()) 
+			if(fileInfo_.expired()) 
 				logger::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
 			else logger::dev << "Uploader::OnResponseSent " << endpoint_ << " error => " << err.message() << std::endl;
 		}
@@ -315,14 +315,14 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
-	if(!err && fileInfo_.Lock())
+	if(!err && !fileInfo_.expired())
 	{
 		timestamp_ = app::now();
 		assert(pBuffer_);
 		if(pBuffer_->AtEnd())
 		{
 			status_ = IDLE;
-			logger::dev << "Range " << request_.range << " of " << fileInfo_.Name() << " has been transferred to " << endpoint_ << std::endl;
+			logger::dev << "Range " << request_.range << " of " << fileInfo_->title() << " has been transferred to " << endpoint_ << std::endl;
 			pBuffer_.reset();
 
 			if(!request_.keepAlive)
@@ -347,7 +347,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	}
 	else if( err != ba::error::operation_aborted )
 	{
-		if(!fileInfo_.Lock()) 
+		if(fileInfo_.expired()) 
 			logger::dev << "Terminating upload to " << endpoint_ << " => File is no longer available" << std::endl;
 		else logger::bas << "Uploader::OnTransfer " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
@@ -408,8 +408,8 @@ void UploaderImp::DetachMe()
 
 void UploaderImp::Close()
 {
-	if(fileInfo_.Lock() && trafmet_.Transferred())
-		app::history()->Add(History::Upload(request_.nick, fileInfo_.Path(), request_.client, trafmet_.Transferred(), endpoint_));
+	if(!fileInfo_.expired() && trafmet_.Transferred())
+		app::history()->Add(History::Upload(request_.nick, fileInfo_->path, request_.client, trafmet_.Transferred(), endpoint_));
 
 	if(status_ != CLOSED)
 	{

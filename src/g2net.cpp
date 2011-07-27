@@ -280,17 +280,17 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 	r.Read(guid.bytes(), 16);
 
-	std::vector< Share::ManagedInfo > results;
+	std::vector< WeakFileInfo > results;
 
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
 		try 
 		{ 
-			Share::ManagedInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
-			inf.IncreaseHits();
+			WeakFileInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+			app::share()->hit(inf);
 			results.push_back(inf);
-			logger::adv << "Successful hit: " << inf.Name() << std::endl;
+			logger::adv << "Successful hit: " << inf->title() << std::endl;
 		}
 		catch (Share::NotFound&) {}
 	}
@@ -331,33 +331,33 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
-			const Share::ManagedInfo& inf = results[i];
+			const WeakFileInfo& inf = results[i];
 
 			w.Begin( G2::H );
-			if( !inf.Sha1().empty() && !inf.Ttr().empty() )
+			if( !inf->sha1.empty() && !inf->ttr.empty() )
 			{
-				Hashes::BP bp( inf.Sha1(), inf.Ttr() );
+				Hashes::BP bp( inf->sha1, inf->ttr );
 				AddUrn( w, "bp", bp.bytes(), Hashes::BP::size() );
 			}
-			else if( !inf.Sha1().empty() )
-				AddUrn( w, "sha1", inf.Sha1().bytes(), Hashes::SHA1::size() );
-			else if( !inf.Ttr().empty() )
-				AddUrn( w, "ttr", inf.Ttr().bytes(), Hashes::TTR::size() );
+			else if( !inf->sha1.empty() )
+				AddUrn( w, "sha1", inf->sha1.bytes(), Hashes::SHA1::size() );
+			else if( !inf->ttr.empty() )
+				AddUrn( w, "ttr", inf->ttr.bytes(), Hashes::TTR::size() );
 
-			if( !inf.Ed2k().empty() )
-				AddUrn( w, "ed2k", inf.Ed2k().bytes(), Hashes::ED2K::size() );
-			if( !inf.Md5().empty() )
-				AddUrn( w, "md5", inf.Md5().bytes(), Hashes::MD5::size() );
+			if( !inf->ed2k.empty() )
+				AddUrn( w, "ed2k", inf->ed2k.bytes(), Hashes::ED2K::size() );
+			if( !inf->md5.empty() )
+				AddUrn( w, "md5", inf->md5.bytes(), Hashes::MD5::size() );
 
 			w.Begin( G2::URL );
 			w.Close( G2::URL );
 
 			w.Begin( G2::SZ );
-				w.Pod( inf.Size() );
+				w.Pod( inf->size );
 			w.Close( G2::SZ );
 
 			w.Begin( G2::DN );
-				w.Write( inf.Name() );
+				w.Write( inf->title() );
 			w.Close( G2::DN );
 
 			w.Close( G2::H );

@@ -108,7 +108,7 @@ void Download::Open(const std::string& path)
 	catch (Share::NotFound& )
 	{
 		logger::bas << "No shared info for " << path << " creating" << std::endl;
-		Share::FileInfo info;
+		FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
 		info.size = fileSize;
@@ -123,7 +123,7 @@ void Download::Open(const std::string& path)
 		}
 	}
 	
-	OnFileSize(fileInfo_.Size());
+	OnFileSize(fileInfo_->size);
 
 	LoadParams();
 }
@@ -144,8 +144,8 @@ void Download::Cancel()
 {
 	Stop();
 	Unlink(InfPath());
-	Unlink(fileInfo_.Path());
-	app::share()->Remove(fileInfo_.Id());
+	Unlink(fileInfo_->path);
+	app::share()->Remove(fileInfo_->id);
 	DetachMe();
 }
 
@@ -232,12 +232,12 @@ void Download::OnFileSize(file_offset_t size)
 		{ 
 			char empty = 0;
 			AsyncFile file;
-			file.Open(fileInfo_.Path(), fio::rw); 
+			file.Open(fileInfo_->path, fio::rw); 
 			file.Write(&empty, 1, size - 1);
 		}
 		catch(AsyncFile::Error&)
 		{
-			logger::bas << "Can't resize file: " << fileInfo_.Path() << " to " << size << " bytes" << std::endl;
+			logger::bas << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
 			status_ = ERROR;
 			return;
 		}
@@ -270,7 +270,7 @@ void Download::ConnectSource()
 
 	if(!pSource) return;
 
-	logger::adv << "Connecting to " << pSource->endpoint << " to download " << fileInfo_.Name() << std::endl;
+	logger::adv << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
 	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
@@ -297,18 +297,18 @@ void Download::FileUpdated()
 		CloseDownloaders();
 		status_ = HASH;
 		file_.Sync();
-		work_.Run(async_hash::Task(fileInfo_.Path(), Hashes::Mask::ANY, FileRange(0, fileInfo_.Size()),
+		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, FileRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
 	else if(s & Integrity::FULL)
 	{
-		if(!fileInfo_.TigerTreeHash().empty())
+		if(!fileInfo_->tigerTree.empty())
 		{
 			FileRange r = pFileMap_->GetForValidation();
 			if( !r.empty() )
 			{
 				file_.Sync();
-				work_.Run(async_hash::Task(fileInfo_.Path(), Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+				work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
 			}
 		}
 	}
@@ -323,7 +323,7 @@ void Download::DetachMe()
 
 void Download::FileComplete()
 {
-	std::string name = fileInfo_.Name();
+	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
 	if(pFileMap_->Status() == Integrity::INVALID)
 	{
@@ -339,8 +339,8 @@ void Download::FileComplete()
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
-	logger::bas << "Copying file " << fileInfo_.Path() << " to " << newName << std::endl;
-	work_.Run(async_copy::Task(fileInfo_.Path(), newName, boost::bind(&Download::Copied, this, _1)));
+	logger::bas << "Copying file " << fileInfo_->path << " to " << newName << std::endl;
+	work_.Run(async_copy::Task(fileInfo_->path, newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
@@ -356,7 +356,7 @@ void Download::Copied(const async_copy::Result& result)
 			app::GetFileMgr()->Transfer(result.from, result.to); 
 			app::share()->Rename(result.from, result.to);
 
-			History::Download hist(result.to, fileInfo_.Size());
+			History::Download hist(result.to, fileInfo_->size);
 			app::history()->Add(hist);
 
 			logger::bas << "File " << result.to << " is ready to use" << std::endl;
@@ -392,20 +392,20 @@ void Download::Hashed(const async_hash::Result& result)
 	assert(result.status == async_hash::GOOD);
 
 	bool match = false;
-	if(r.length() == fileInfo_.Size())
+	if(r.length() == fileInfo_->size)
 	{
 		assert(r.offset() == 0);
 
-		match |= !result.sha1.empty() && result.sha1 == fileInfo_.Sha1(); 
-		match |= !result.ttr.empty() && result.ttr == fileInfo_.Ttr(); 
-		match |= !result.md5.empty() && result.md5 == fileInfo_.Md5(); 
-		match |= !result.ed2k.empty() && result.ed2k == fileInfo_.Ed2k(); 
+		match |= !result.sha1.empty() && result.sha1 == fileInfo_->sha1; 
+		match |= !result.ttr.empty() && result.ttr == fileInfo_->ttr; 
+		match |= !result.md5.empty() && result.md5 == fileInfo_->md5; 
+		match |= !result.ed2k.empty() && result.ed2k == fileInfo_->ed2k; 
 
 	}
 	else
 	{
 		assert(!result.ttr.empty());
-		match = result.ttr == Hashes::TTR(fileInfo_.TigerTreeHash().get(r.offset(), r.length()));
+		match = result.ttr == Hashes::TTR(fileInfo_->tigerTree.get(r.offset(), r.length()));
 	}
 
 	if(match)
@@ -415,7 +415,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		logger::adv << "Invalidating " << fileInfo_.Name() << " Range: " << r.first() << "-" << r.last() << std::endl;
+		logger::adv << "Invalidating " << fileInfo_->title() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -428,7 +428,10 @@ void Download::OnTiger(const TigerTree& t)
 {
 	try
 	{
-		fileInfo_.TigerTreeHash(t);
+		FileInfo f = *fileInfo_;
+		f.tigerTree = t;
+		app::share()->update(f);
+
 		logger::adv << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.minimalRange());
 	}
@@ -488,7 +491,7 @@ void Download::OnIdle(DownloaderPtr p)
 
 	if(status_ == TRANSFER)
 	{
-		if(p->HasTiger() && fileInfo_.TigerTreeHash().empty())
+		if(p->HasTiger() && fileInfo_->tigerTree.empty())
 			p->FetchTiger();
 		else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
 		{
@@ -507,20 +510,20 @@ void Download::OnIdle(DownloaderPtr p)
 
 std::string Download::DefaultURN() const
 {
-	if( !fileInfo_.Sha1().empty() )
-		return "sha1:" + fileInfo_.Sha1().toString();
-	if( !fileInfo_.Ed2k().empty())
-		return "ed2k:" + fileInfo_.Ed2k().toString();
-	if(!fileInfo_.Ttr().empty())
-		return "ttr:" + fileInfo_.Ttr().toString();
-	if(!fileInfo_.Md5().empty())
-		return "md5:" + fileInfo_.Md5().toString();
+	if( !fileInfo_->sha1.empty() )
+		return "sha1:" + fileInfo_->sha1.toString();
+	if( !fileInfo_->ed2k.empty())
+		return "ed2k:" + fileInfo_->ed2k.toString();
+	if(!fileInfo_->ttr.empty())
+		return "ttr:" + fileInfo_->ttr.toString();
+	if(!fileInfo_->md5.empty())
+		return "md5:" + fileInfo_->md5.toString();
 	return std::string();
 }
 
 std::string Download::InfPath()
 {
-	return app::settings()->general.incomplete + "/inf/" + FileName(fileInfo_.Path()) + ".inf";
+	return app::settings()->general.incomplete + "/inf/" + FileName(fileInfo_->path) + ".inf";
 }
 
 void Download::LoadParams()
@@ -567,8 +570,8 @@ void Download::LoadParams()
 
 			*pFileMap_ = fmap;
 
-			if(!fileInfo_.TigerTreeHash().empty())
-				pFileMap_->SetVerificationSize(fileInfo_.TigerTreeHash().minimalRange());
+			if(!fileInfo_->tigerTree.empty())
+				pFileMap_->SetVerificationSize(fileInfo_->tigerTree.minimalRange());
 		}
 		else if(iequals(first, "source"))
 		{
@@ -643,13 +646,13 @@ void Download::Resume()
 	//assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
-		file_ = app::GetFileMgr()->Open(fileInfo_.Path(), fio::rw); 
+		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::rw); 
 
 		Search::Criteria crt;
-		crt.sha1 = fileInfo_.Sha1();
-		crt.ttr = fileInfo_.Ttr();
-		crt.md5 = fileInfo_.Md5();
-		crt.ed2k = fileInfo_.Ed2k();
+		crt.sha1 = fileInfo_->sha1;
+		crt.ttr = fileInfo_->ttr;
+		crt.md5 = fileInfo_->md5;
+		crt.ed2k = fileInfo_->ed2k;
 
 		pSearcher_ = app::searches()->Create(crt, Search::Manager::AUTO);
 	}

@@ -25,7 +25,7 @@
 
 #include "searcher.hpp"
 #include "ui/template.hpp"
-#include "managedinfo.hpp"
+#include "weakfileinfo.hpp"
 #include "netfwd.hpp"
 #include "ui/sortoption.hpp"
 
@@ -78,14 +78,14 @@ struct ShareWriter: public Writer
 {
 	ShareWriter(Ui::Template* p): Writer(p) {}
 
-	void operator()(Share::ManagedInfo inf)
+	void operator()(WeakFileInfo inf)
 	{
-		Put("name", inf.Name());
-		Put("path", inf.Path());
-		Put("size", Ui::HumanReadable(inf.Size()));
-		Put("type", Ui::FileType(inf.Name()));
-		Put("hits", inf.Hits());
-		Put("requests", inf.Requests());
+		Put("name", inf->title());
+		Put("path", inf->path);
+		Put("size", Ui::HumanReadable(inf->size));
+		Put("type", Ui::FileType(inf->title()));
+		Put("hits", inf->hits);
+		Put("requests", inf->requests);
 	}
 
 

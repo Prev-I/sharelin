@@ -25,7 +25,7 @@
 #include "filemapptr.hpp"
 #include "filerange.hpp"
 #include "sourcehost.hpp"
-#include "sharedfile.hpp"
+#include "file.hpp"
 #include <ctime>
 
 class Download;
@@ -41,7 +41,7 @@ public:
 	virtual void Close() = 0;
 	virtual void OnTimer( std::time_t ) = 0;
 	virtual void FetchTiger() = 0;
-	virtual void FetchFile(std::string, SharedFile, FileMapPtr) = 0;
+	virtual void FetchFile(std::string, File, FileMapPtr) = 0;
 
 	virtual uint AvrRate() const = 0;
 	virtual bool Pushed() const = 0;

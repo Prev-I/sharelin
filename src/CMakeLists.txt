@@ -42,13 +42,13 @@ set (SHARELIN_SRC
 		sharedefs
 		sharecache
 		sharemanager
-		managedinfo
+		weakfileinfo
 		telnetclient
 		telnetserver
 		telnettools
 		queryhashtable
 		asyncfile
-		sharedfile
+		file
 		uploadbuffer
 		uploadfilebuffer
 		filemanager

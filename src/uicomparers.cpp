@@ -32,27 +32,27 @@ bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
 
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
-		case Tags::size: return p1->GetFileInfo().Size() < p2->GetFileInfo().Size();
+		case Tags::name: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
+		case Tags::size: return p1->GetFileInfo()->size < p2->GetFileInfo()->size;
 		case Tags::done: return DownloadProgress(p1) < DownloadProgress(p2);
 		case Tags::rate: return p1->AvrRate() < p2->AvrRate();
 		case Tags::sources: return p1->CountDownloaders() < p2->CountDownloaders();
 		case Tags::priority: return p1->Priority() < p2->Priority();
-		default: return p1->GetFileInfo().Name() < p2->GetFileInfo().Name();
+		default: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
 	}
 }
 
-bool SharedFiles::operator()(Share::ManagedInfo e1, Share::ManagedInfo e2) const
+bool SharedFiles::operator()(WeakFileInfo e1, WeakFileInfo e2) const
 {
 	if(!opt_.Forward()) std::swap(e1, e2);
 
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return e1.Name() < e2.Name();
-		case Tags::size: return e1.Size() < e2.Size();
-		case Tags::requests: return e1.Requests() < e2.Requests();
-		case Tags::hits: return e1.Hits() < e2.Hits();
-		default: return e1.Name() < e2.Name();
+		case Tags::name: return e1->title() < e2->title();
+		case Tags::size: return e1->size < e2->size;
+		case Tags::requests: return e1->requests < e2->requests;
+		case Tags::hits: return e1->hits < e2->hits;
+		default: return e1->title() < e2->title();
 	}
 }
 

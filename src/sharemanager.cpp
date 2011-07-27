@@ -65,7 +65,7 @@ void Manager::Start()
 		logger::bas << "We should share something to support the G2 network." << std::endl; 
 }
 
-ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
+WeakFileInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
 {
 	if( !sha1.empty() )
 	{
@@ -94,7 +94,7 @@ ManagedInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& tt
 	throw NotFound();
 }
 
-ManagedInfo Manager::GetByUrn( const std::string& urn )
+WeakFileInfo Manager::GetByUrn( const std::string& urn )
 {
 	try
 	{
@@ -117,7 +117,7 @@ ManagedInfo Manager::GetByUrn( const std::string& urn )
 	}
 	catch( std::exception& ) { throw NotFound(); }
 	
-	return ManagedInfo();
+	return WeakFileInfo();
 }
 
 void Manager::Sync()
@@ -190,6 +190,23 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 	logger::bas << "Total: " << cache_.Size() << std::endl;
 
 	Save();
+}
+
+void Manager::requested(WeakFileInfo m)
+{
+	lock(m)->requests++;
+}
+
+void Manager::hit(WeakFileInfo m)
+{
+	lock(m)->hits++;
+}
+
+FileInfoPtr Manager::lock(WeakFileInfo m)
+{
+	FileInfoPtr p = m.pInfo_.lock();
+	if(!p) throw NotFound();
+	return p;
 }
 
 void Manager::HashSomething()
@@ -341,7 +358,7 @@ void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 void Manager::Add(FileInfoPtr p)
 {
 	cache_.Add(p);
-	kwcache_.Add(p, p->MakeName());
+	kwcache_.Add(p, p->title());
 }
 
 void Manager::Remove(FileInfoPtr p)
@@ -350,15 +367,15 @@ void Manager::Remove(FileInfoPtr p)
 	cache_.Remove(p);
 }
 
-ManagedInfo Manager::Add(const FileInfo& info)
+WeakFileInfo Manager::Add(const FileInfo& info)
 {
 	FileInfoPtr p(new FileInfo(info));
 	p->id = idgen_.get();
 	Add(p);
-	return ManagedInfo(p, this);
+	return WeakFileInfo(p);
 }
 
-ManagedInfo Manager::Add(const std::string& path)
+WeakFileInfo Manager::Add(const std::string& path)
 {
 	FileInfo inf;
 	inf.path = path;
@@ -373,6 +390,11 @@ void Manager::Remove(ID id)
 void Manager::Remove(const std::string& path)
 {
 	Remove(cache_.Get<tags::path>(path));
+}
+
+void Manager::update(const FileInfo& f)
+{
+	cache_.update(f);
 }
 
 void Manager::Recache(FileInfoPtr p)

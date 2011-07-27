@@ -214,7 +214,7 @@ void DownloaderImpl::TaskComplete()
 		TigerTree t;
 		try
 		{
-			t.fromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo().Size());
+			t.fromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo()->size);
 			download_.OnTiger(t);
 		}
 		catch(TigerTree::Invalid&)
@@ -503,7 +503,7 @@ void DownloaderImpl::FetchTiger()
 	status_ = CHAT;
 }
 
-void DownloaderImpl::FetchFile(std::string uri, SharedFile file, FileMapPtr p)
+void DownloaderImpl::FetchFile(std::string uri, File file, FileMapPtr p)
 {
 	task_ = FETCH_FILE;
 	file_ = file;

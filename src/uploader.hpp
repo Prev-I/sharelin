@@ -25,7 +25,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "ip.hpp"
-#include "managedinfo.hpp"
+#include "weakfileinfo.hpp"
 #include "types.hpp"
 
 namespace G2 { class QueueInfo; }
@@ -40,7 +40,7 @@ public:
 	virtual void OnTimer(std::time_t) = 0;
 	virtual void Enqueue(const G2::QueueInfo&) = 0;
 	virtual void Close() = 0;
-	virtual Share::ManagedInfo GetFileInfo() const = 0;
+	virtual WeakFileInfo GetFileInfo() const = 0;
 	virtual file_offset_t Sent() const = 0;
 	virtual uint AvrRate() const = 0;
 	virtual StatusType Status() const = 0;

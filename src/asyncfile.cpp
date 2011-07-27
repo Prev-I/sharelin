@@ -16,7 +16,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "asyncfile.hpp"
 #include <boost/static_assert.hpp>
 #include <sys/types.h>
 #include <sys/uio.h>
@@ -25,6 +24,8 @@
 #include <stdexcept>
 #include <iostream>
 #include <assert.h>
+
+#include "asyncfile.hpp"
 
 void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 {

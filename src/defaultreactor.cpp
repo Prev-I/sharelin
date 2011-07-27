@@ -43,6 +43,7 @@
 #include "sharemanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
+#include "fileinfo.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -454,7 +455,7 @@ void DefaultReactor::QRemoveDownload()
 void DefaultReactor::QDownloadInfo()
 {
 	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
-	Share::FileInfo inf = pdl->GetFileInfo().Info();
+	FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.partial);
 	Put("name", inf.name);
@@ -708,7 +709,7 @@ void DefaultReactor::QDownloads()
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
-		Share::FileInfo inf = p->GetFileInfo().Info();
+		FileInfo inf = *p->GetFileInfo();
 
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));
@@ -789,25 +790,25 @@ void DefaultReactor::QUploads()
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
 		Uploader::Ptr p = ptrs[i];
-		Share::ManagedInfo inf = p->GetFileInfo();
-		if(!inf.Lock()) continue;
+		WeakFileInfo inf = p->GetFileInfo();
+		if (inf.expired()) continue;
 
 		if(p->Status() != Uploader::QUEUED)
 		{
-			Put("a_name", Ui::AdaptString(inf.Name()));
+			Put("a_name", Ui::AdaptString(inf->title()));
 			Put("a_size", Ui::HumanReadable(p->Sent()));
 			Put("a_rate", p->AvrRate() / 1024);
 			Put("a_address", p->Address().address.toString());
 			Put("a_nick", Url::decode(p->Nick()));
-			Put("a_type", Ui::FileType(inf.Name()));
+			Put("a_type", Ui::FileType(inf->title()));
 			Put("a_client", Ui::AdaptString(p->Client()));
 		}
 		else
 		{
-			Put("q_name", Ui::AdaptString(inf.Name()));
+			Put("q_name", Ui::AdaptString(inf->title()));
 			Put("q_address", p->Address().address.toString());
 			Put("q_nick", Url::decode(p->Nick()));
-			Put("q_type", Ui::FileType(inf.Name()));
+			Put("q_type", Ui::FileType(inf->title()));
 			Put("q_client", Ui::AdaptString(p->Client()));
 		}
 	}
@@ -914,7 +915,7 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
-	typedef std::vector<Share::ManagedInfo> ShareVec;
+	typedef std::vector<WeakFileInfo> ShareVec;
 	ShareVec v;
 	app::share()->Dump(std::back_inserter(v));
 
@@ -927,7 +928,7 @@ void DefaultReactor::QShare()
 
 	/*
 	WritePageInfo(page, pageSize, v.size());
-	Ui::Comparers::SharedFiles comparer(GetSortOption(Ui::Tags::sfl));
+	Ui::Comparers::Files comparer(GetSortOption(Ui::Tags::sfl));
 	WritePage(v.begin(), v.end(), page, pageSize, Ui::ShareWriter(*CurrentTemplate()));
 	*/
 }

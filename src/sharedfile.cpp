@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,42 +16,5 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "sharedfile.hpp"
-#include "filemanager.hpp"
-#include <assert.h>
-
-SharedFile::SharedFile(FileManager* pMan, AsyncFilePtr pFile):
-	pManager_(pMan), pFile_(pFile)
-{
-	assert(pMan);
-}
-
-void SharedFile::Read(char* buffer, int64 length, file_offset_t offset)
-{
-	Get()->Read(buffer, length, offset);	
-}
-
-void SharedFile::Write(const char* buffer, int64 length, file_offset_t offset)
-{
-	Get()->Write(buffer, length, offset);
-}
-
-AsyncFilePtr SharedFile::Get()
-{
-	if(IsClosed()) throw FileClosed();
-	return pFile_;
-}
-
-void SharedFile::Close()
-{
-	if(!IsClosed())
-	{
-		assert(pManager_);
-		pManager_->Close(pFile_);
-	}
-}
-
-SharedFile::~SharedFile()
-{
-	Close();
-}
+#include "managedinfo.hpp"
+#include "sharemanager.hpp"

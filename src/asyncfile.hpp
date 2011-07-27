@@ -19,15 +19,18 @@
 #ifndef ASYNCFILE_HPP
 #define ASYNCFILE_HPP
 
-#include "types.hpp"
 #include <string>
 #include <stdexcept>
-#include "fio.hpp"
+
 #include <boost/system/error_code.hpp>
+
+#include "types.hpp"
+#include "fio.hpp"
 
 class AsyncFile
 {
 public:
+
 	class Error: public std::runtime_error
 	{
 	public:

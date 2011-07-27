@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,40 +19,38 @@
 #ifndef SHAREDFILE_HPP
 #define SHAREDFILE_HPP
 
-#include <boost/shared_ptr.hpp>
-#include "types.hpp"
-#include "asyncfile.hpp"
 #include <stdexcept>
 
-class FileManager;
+#include <boost/weak_ptr.hpp>
 
-typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
+#include "sharedefs.hpp"
+#include "fileinfo.hpp"
 
-class SharedFile
+class ManagedInfo
 {
 public:
-	class FileClosed: public std::runtime_error
+	struct LockFailedException: public std::logic_error
 	{
-	public:
-		FileClosed(): std::runtime_error("File is pointer") {}
+		LockFailedException(): std::logic_error("Couldn't lock file info") {}
 	};
 
-	SharedFile(): pManager_(0) {}
-	SharedFile(FileManager*, AsyncFilePtr pFile);
-	~SharedFile();
-	void Read(char* buffer, int64 length, file_offset_t offset);
-	void Write(const char* buffer, int64 length, file_offset_t);	
-	void Close();
-	bool IsClosed() const { return !pFile_; }
-	void Sync() { Get()->Sync(); }
+	ManagedInfo(FileInfoPtr pInfo): pInfo_(pInfo) {}
+	ManagedInfo() {}
 
+	bool expired() const { return pInfo_.expired(); }
+	operator bool() const { return !expired(); };
+	const FileInfo* operator->() const { return lock().get(); }
+	const FileInfo& operator*() const { return *lock().get(); }
 
-private:
-	AsyncFilePtr Get();
+	boost::weak_ptr<FileInfo> pInfo_;
 
-	FileManager* pManager_;
-	AsyncFilePtr pFile_;
+protected:
+	FileInfoPtr lock() const
+	{
+		if (!pInfo_.lock()) throw LockFailedException();
+
+		return pInfo_.lock();
+	}
 };
 
 #endif //SHAREDFILE_HPP
-

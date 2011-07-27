@@ -31,7 +31,7 @@
 #include "types.hpp"
 #include "asynctask.hpp"
 #include "period.hpp"
-#include "sharedfile.hpp"
+#include "file.hpp"
 #include "filemapptr.hpp"
 #include "filemap.hpp"
 #include "tigertree.hpp"
@@ -40,7 +40,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "netfwd.hpp"
-#include "managedinfo.hpp"
+#include "weakfileinfo.hpp"
 #include "searchdefs.hpp"
 #include "sourcehost.hpp"
 #include "io.hpp"
@@ -63,7 +63,7 @@ public:
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
 	ID GetId() const { return id_; }
-	Share::ManagedInfo GetFileInfo() const { return fileInfo_; }
+	WeakFileInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -117,11 +117,11 @@ private:
 	static std::time_t moment_;
 
 	ID id_;
-	Share::ManagedInfo fileInfo_;
+	WeakFileInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;
-	SharedFile file_;
+	File file_;
 	Time::Period periodSources_;
 	Time::Period periodSave_;
 	boost::shared_ptr<Search::Searcher> pSearcher_;

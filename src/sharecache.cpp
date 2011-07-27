@@ -46,6 +46,33 @@ void Cache::Update(FileInfoPtr p)
 	cache_.get<tags::ptr>().replace(GetIterator<tags::ptr>(p), CachedInfo(p));
 }
 
+void Cache::replace(const FileInfo& f)
+{
+	FileInfoPtr p = Get<tags::id>(f.id);
+	*p = f;
+	cache_.get<tags::id>().replace(GetIterator<tags::id>(f.id), CachedInfo(p));
+}
+
+void Cache::update(const FileInfo& f)
+{
+	FileInfoPtr p = Get<tags::id>(f.id);
+	testUpdate(*p, f);
+	replace(f);
+}
+
+void Cache::testUpdate(const FileInfo& from, const FileInfo& to)
+{
+	if (from.path != to.path) throw NotPermited("Paths mismatch");
+	if (from.size && from.size != to.size) throw NotPermited("Size mismatch");
+	if (!from.sha1.empty() && from.sha1 != to.sha1) throw NotPermited("SHA1 mismatch");
+	if (!from.ttr.empty() && from.ttr != to.ttr) throw NotPermited("TTR mismatch");
+	if (!from.md5.empty() && from.md5 != to.md5) throw NotPermited("MD5 mismatch");
+	if (!from.ed2k.empty() && from.ed2k != to.ed2k) throw NotPermited("ED2K mismatch");
+	//if (!from.tigerTree.empty() && from.tigerTree != to.tigerTree) throw NotPermited("Tiger Tree mismatch";
+	if (from.hits > to.hits) throw NotPermited("Hits decreased");
+	if (from.requests > to.requests) throw NotPermited("Requests decreased");
+}
+
 
 
 } //namespace Share

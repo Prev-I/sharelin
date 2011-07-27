@@ -18,7 +18,7 @@
 
 #ifndef G2NET_HPP
 #define G2NET_HPP
-
+ 
 #include <stdexcept>
 #include <set>
 #include <list>

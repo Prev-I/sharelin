@@ -23,7 +23,7 @@
 
 #include "ui/sortoption.hpp"
 #include "netfwd.hpp"
-#include "managedinfo.hpp"
+#include "weakfileinfo.hpp"
 
 namespace Ui {
 namespace Comparers {
@@ -35,10 +35,10 @@ struct Download: public std::binary_function<DownloadPtr, DownloadPtr, bool>
 	SortOption opt_;
 };
 
-struct SharedFiles: public std::binary_function<Share::ManagedInfo, Share::ManagedInfo, bool>
+struct SharedFiles: public std::binary_function<WeakFileInfo, WeakFileInfo, bool>
 {
 	SharedFiles(SortOption opt): opt_(opt) {}
-	bool operator()(Share::ManagedInfo, Share::ManagedInfo) const;
+	bool operator()(WeakFileInfo, WeakFileInfo) const;
 	SortOption opt_;
 };
 

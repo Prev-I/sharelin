@@ -19,13 +19,15 @@
 #ifndef DOWNLOADER_IMPL_HPP
 #define DOWNLOADER_IMPL_HPP
 
-#include <boost/enable_shared_from_this.hpp>
-#include "types.hpp"
-#include "ip.hpp"
-#include "io.hpp"
 #include <vector>
 #include <ostream>
 #include <string>
+
+#include <boost/enable_shared_from_this.hpp>
+
+#include "types.hpp"
+#include "ip.hpp"
+#include "io.hpp"
 #include "filemapptr.hpp"
 #include "filerange.hpp"
 #include "sourcehost.hpp"
@@ -58,7 +60,7 @@ public:
 	void Close();
 	void OnTimer( std::time_t );
 	void FetchTiger();
-	void FetchFile(std::string, SharedFile, FileMapPtr);
+	void FetchFile(std::string, File, FileMapPtr);
 
 	static uint Count() { return instanceCount_; }
 	
@@ -86,7 +88,7 @@ private:
 	Download& download_;
 	ba::streambuf response_;
 	ba::streambuf request_;
-	SharedFile file_;
+	File file_;
 	FileMapPtr pFileMap_;
 	BytesContainer buffer_;
 	std::time_t timestamp_;

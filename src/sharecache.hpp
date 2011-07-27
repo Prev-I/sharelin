@@ -23,15 +23,18 @@
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
 #include <string>
-#include "hashes.hpp"
 #include <set>
 #include <list>
 #include <map>
 #include <vector>
+
+#include <boost/weak_ptr.hpp>
+
+#include "hashes.hpp"
 #include "types.hpp"
 #include "idgen.hpp"
 #include "sharedefs.hpp"
-#include <boost/weak_ptr.hpp>
+#include "fileinfo.hpp"
 
 namespace Share {
 
@@ -77,11 +80,14 @@ public:
 
 	void Add(FileInfoPtr);
 	void Update(FileInfoPtr);
+	void replace(const FileInfo&);
+	void update(const FileInfo&);
 	void Remove(FileInfoPtr);
 	bool Empty() const { return cache_.empty(); }
 	std::size_t Size() const { return cache_.size(); }
 	iterator begin() const { return cache_.begin(); }
 	iterator end() const { return cache_.end(); }
+	void testUpdate(const FileInfo& from, const FileInfo& to);
 
 
 	template <typename tag, typename Key>

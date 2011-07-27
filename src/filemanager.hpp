@@ -21,13 +21,13 @@
 
 #include <map>
 #include <string>
-#include "sharedfile.hpp"
+#include "file.hpp"
 #include "fio.hpp"
 
 class FileManager
 {
 public:
-	SharedFile Open(const std::string& path, fio::Mode mode);
+	File Open(const std::string& path, fio::Mode mode);
 	void Transfer(const std::string& from, const std::string& to);
 	void Close(AsyncFilePtr& pFile);
 
