@@ -66,7 +66,7 @@ private:
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagEd2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagTtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
 		> 
-	> InfoContainer;
+	> Container;
 
 public:
 	struct NotFound: public std::runtime_error
@@ -92,22 +92,22 @@ public:
 	template <typename T>
 	void dump(T begin) const
 	{
-		for(InfoContainer::iterator i = cache_.begin(); i != cache_.end(); ++i)
+		for(Container::iterator i = cache_.begin(); i != cache_.end(); ++i)
 			*begin++ = i->ptr;
 	}
 
 private:
 
 	template <typename tag, typename Key> 
-	typename InfoContainer::index_iterator<tag>::type getIterator(Key key) const
+	typename Container::index_iterator<tag>::type getIterator(Key key) const
 	{
-		typename InfoContainer::index_iterator<tag>::type i = cache_.get<tag>().find(key);
+		typename Container::index_iterator<tag>::type i = cache_.get<tag>().find(key);
 		if(i != cache_.get<tag>().end()) 
 			return i;
 		throw NotFound();
 	}
 
-	InfoContainer cache_;
+	Container cache_;
 };
 
 #endif //SHARECACHE_HPP
