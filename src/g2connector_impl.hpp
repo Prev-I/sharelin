@@ -30,21 +30,21 @@ class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this
 {
 public:
 	G2ConnectorImpl();
-	void Start(ip::Endpoint);
-	TcpSocketPtr ReleaseSocket() { return pSocket_; }
+	void start(ip::Endpoint);
+	TcpSocketPtr releaseSocket() { return pSocket_; }
 	ip::Endpoint endpoint() const { return endpoint_; }
-	bool Connecting() const { return connecting_; }
+	bool connecting() const { return connecting_; }
 	std::string agent() const { return agent_; }
-	void Close();
+	void close();
 
 private:
-	void OnConnected(const bs::error_code& err);
-	void OnGreetingSent(const bs::error_code& err);
-	void OnGreetingResponse(const bs::error_code& err);
-	void OnG2Connected(const bs::error_code& err);
-	void OnTimeout(const bs::error_code& err);
-	void DetachMe();
-	void HandleReply();
+	void onConnected(const bs::error_code& err);
+	void onGreetingSent(const bs::error_code& err);
+	void onGreetingResponse(const bs::error_code& err);
+	void onG2Connected(const bs::error_code& err);
+	void onTimeout(const bs::error_code& err);
+	void detachMe();
+	void handleReply();
 
 	TcpSocketPtr pSocket_;
 	ba::deadline_timer timer_;

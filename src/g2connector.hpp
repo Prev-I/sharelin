@@ -29,12 +29,12 @@ class G2Connector
 public:
 	typedef boost::shared_ptr<G2Connector> Ptr;
 
-	virtual void Start(ip::Endpoint) = 0;
-	virtual TcpSocketPtr ReleaseSocket() = 0;
+	virtual void start(ip::Endpoint) = 0;
+	virtual TcpSocketPtr releaseSocket() = 0;
 	virtual ip::Endpoint endpoint() const = 0;
 	virtual std::string agent() const = 0;
-	virtual bool Connecting() const = 0;
-	virtual void Close() = 0;
+	virtual bool connecting() const = 0;
+	virtual void close() = 0;
 	virtual ~G2Connector() {}
 };
 

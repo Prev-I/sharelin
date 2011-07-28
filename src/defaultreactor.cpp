@@ -993,7 +993,7 @@ void DefaultReactor::QNeighbors()
 		Put("hs_num", ++counter);
 		Put("hs_address", p->endpoint().toString());
 		Put("hs_agent", p->agent());
-		if(p->Connecting()) Put("hs_connection_status", "connecting");
+		if(p->connecting()) Put("hs_connection_status", "connecting");
 		else Put("hs_connection_status", "handshaking");
 	}
 }

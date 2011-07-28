@@ -44,7 +44,7 @@ public:
 	void CloseAll()
 	{
 		for(typename Connections::iterator i = connections_.begin(); i != connections_.end(); ++i)
-			(*i)->Close();
+			(*i)->close();
 		connections_.clear();
 	}
 

@@ -39,7 +39,7 @@ namespace {
 }
 
 G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
-	pSocket_(pConnector->ReleaseSocket()),
+	pSocket_(pConnector->releaseSocket()),
 	timestamp_(0),
 	periodLNI_(Time::Minutes(1)),
 	periodPing_(Time::Seconds(15)),

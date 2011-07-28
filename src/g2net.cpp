@@ -400,7 +400,7 @@ void G2Net::ConnectRandomHub()
 		if(!connected)
 		{
 			G2Connector::Ptr p(new G2ConnectorImpl);
-			p->Start(e);
+			p->start(e);
 			pConnectors_->Attach(p);
 			break;
 		}

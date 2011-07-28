@@ -34,7 +34,7 @@ public:
 	ip::Endpoint GetEndpoint() const { return endpoint_; }
 	TcpSocketPtr ReleaseSocket() { return pSock_; }
 	void Start();
-	void Close(); 
+	void close(); 
 	const std::string& Message() const { return message_; }
 
 private:

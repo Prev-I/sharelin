@@ -112,7 +112,7 @@ void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 	}
 }
 
-void GatekeeperImpl::Close()
+void GatekeeperImpl::close()
 {
 	if(!closed_)
 	{
