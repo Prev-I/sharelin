@@ -27,8 +27,7 @@
 #include <set>
 #include <vector>
 
-namespace Share {
-namespace Sync {
+namespace ShareSync {
 
 typedef std::set<std::string> Container;	
 
@@ -71,8 +70,7 @@ protected:
 	Result result_;
 };
 
-} //namespace Sync
-} //namespace Share
+} //namespace ShareSync
 
 #endif //SHARESYNC_HPP
 

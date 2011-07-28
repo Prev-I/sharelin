@@ -19,41 +19,33 @@
 #ifndef SHARECACHE_HPP
 #define SHARECACHE_HPP
 
+#include <string>
+
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
-#include <string>
-#include <set>
-#include <list>
-#include <map>
-#include <vector>
-
 #include <boost/weak_ptr.hpp>
 
 #include "hashes.hpp"
 #include "types.hpp"
-#include "idgen.hpp"
-#include "sharedefs.hpp"
 #include "fileinfo.hpp"
 
-namespace Share {
-
-using boost::multi_index_container;
-using namespace boost::multi_index;
-
-class Cache
+class ShareCache
 {
 public:
+	struct tagPath{};
+	struct tagSha1{};
+	struct tagMd5{};
+	struct tagEd2k{};
+	struct tagTtr{};
+	struct tagId{};
+	struct tagPtr{};
+
+private:
 	struct CachedInfo
 	{
 		CachedInfo(FileInfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
-			ed2k(p->ed2k), md5(p->md5), id(p->id), pInfo(p) {}
-
-		bool Compare(const FileInfo& f) const
-		{
-			return path == f.path && sha1 == f.sha1 && ttr == f.ttr &&
-			       ed2k == f.ed2k && md5 == f.md5 && id == f.id;
-		}	
+			ed2k(p->ed2k), md5(p->md5), id(p->id), ptr(p) {}
 
 		std::string path;
 		Hashes::SHA1 sha1;
@@ -61,49 +53,53 @@ public:
 		Hashes::ED2K ed2k;
 		Hashes::MD5 md5;
 		ID id;
-		FileInfoPtr pInfo;
+		FileInfoPtr ptr;
 	};
 
-	typedef multi_index_container<
-		CachedInfo, indexed_by<
-			ordered_unique< tag<tags::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
-			ordered_unique< tag<tags::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
-			ordered_unique< tag<tags::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, FileInfoPtr, pInfo)>,
-			ordered_non_unique< tag<tags::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
-			ordered_non_unique< tag<tags::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
-			ordered_non_unique< tag<tags::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
-			ordered_non_unique< tag<tags::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
+	typedef boost::multi_index_container<
+		CachedInfo, boost::multi_index::indexed_by<
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPath>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tagId>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, FileInfoPtr, ptr)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagSha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagMd5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagEd2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagTtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
 		> 
 	> InfoContainer;
 
-	typedef InfoContainer::iterator iterator;
+public:
+	struct NotFound: public std::runtime_error
+	{
+		NotFound(): std::runtime_error("Object not found") {}
+	};
 
-	void Add(FileInfoPtr);
-	void Update(FileInfoPtr);
-	void replace(const FileInfo&);
-	void update(const FileInfo&);
-	void Remove(FileInfoPtr);
-	bool Empty() const { return cache_.empty(); }
-	std::size_t Size() const { return cache_.size(); }
-	iterator begin() const { return cache_.begin(); }
-	iterator end() const { return cache_.end(); }
-	void testUpdate(const FileInfo& from, const FileInfo& to);
+	struct AlreadyShared: public std::runtime_error
+	{
+		AlreadyShared(): std::runtime_error("Object is already shared") {}
+	};
 
+	void add(FileInfoPtr);
+	void update(FileInfoPtr);
+	void remove(FileInfoPtr);
+
+	bool empty() const { return cache_.empty(); }
+	std::size_t size() const { return cache_.size(); }
 
 	template <typename tag, typename Key>
-	FileInfoPtr Get(Key key) const { return GetIterator<tag>(key)->pInfo; }
+	FileInfoPtr get(Key key) const { return getIterator<tag>(key)->ptr; }
 
 	template <typename T>
-	void Dump(T out) const
+	void dump(T begin) const
 	{
 		for(InfoContainer::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			*out++ = i->pInfo;
+			*begin++ = i->ptr;
 	}
 
 private:
 
 	template <typename tag, typename Key> 
-	typename InfoContainer::index_iterator<tag>::type GetIterator(Key key) const
+	typename InfoContainer::index_iterator<tag>::type getIterator(Key key) const
 	{
 		typename InfoContainer::index_iterator<tag>::type i = cache_.get<tag>().find(key);
 		if(i != cache_.get<tag>().end()) 
@@ -114,5 +110,4 @@ private:
 	InfoContainer cache_;
 };
 
-} //namespace Share
 #endif //SHARECACHE_HPP

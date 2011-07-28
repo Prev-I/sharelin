@@ -23,8 +23,7 @@
 using FileSystem::IsRegularFile;
 using FileSystem::FileSize;
 
-namespace Share {
-namespace Sync {
+namespace ShareSync {
 
 struct Predicate
 {
@@ -54,4 +53,3 @@ void Task::Run()
 }
 
 } //namespace Sync
-} //namespace Share

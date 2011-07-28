@@ -104,8 +104,8 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	try { fileInfo_ = app::share()->Get<Share::tags::path>(path); }
-	catch (Share::NotFound& )
+	fileInfo_ = app::share()->find(path);
+	if (!fileInfo_)
 	{
 		logger::bas << "No shared info for " << path << " creating" << std::endl;
 		FileInfo info;
@@ -116,11 +116,8 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		try { fileInfo_ = app::share()->Add(info); }
-		catch (Share::AlreadyShared& )
-		{
-			assert(!"Should not be here");
-		}
+		fileInfo_ = app::share()->Add(info); 
+		assert(fileInfo_);
 	}
 	
 	OnFileSize(fileInfo_->size);
@@ -435,7 +432,7 @@ void Download::OnTiger(const TigerTree& t)
 		logger::adv << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.minimalRange());
 	}
-	catch (Share::NotPermited& err)
+	catch (ShareManager::NotPermited& err)
 	{
 		logger::adv << "Failed to import tiger tree: " << err.what() << std::endl;
 	}

@@ -27,8 +27,6 @@
 #include "querylang.hpp"
 #include "foreach.hpp"
 
-namespace Share {
-
 template <class T>
 class KeywordCache
 {
@@ -127,6 +125,5 @@ public:
 
 };
 
-} //namespace Share
 #endif //KWCACHE_HPP
 

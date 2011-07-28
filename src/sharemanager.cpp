@@ -41,9 +41,29 @@ using boost::iequals;
 using boost::trim_copy;
 using boost::istarts_with;
 
-namespace Share {
+namespace {
 
-Manager::Manager():
+const std::time_t HASH_VALID_TIME = 7 * 24 * 2600;
+
+void testUpdate(const FileInfo& from, const FileInfo& to)
+{
+	typedef ShareManager::NotPermited NotPermited;
+
+	if (from.path != to.path) throw NotPermited("Paths mismatch");
+	if (from.size && from.size != to.size) throw NotPermited("Size mismatch");
+	if (!from.sha1.empty() && from.sha1 != to.sha1) throw NotPermited("SHA1 mismatch");
+	if (!from.ttr.empty() && from.ttr != to.ttr) throw NotPermited("TTR mismatch");
+	if (!from.md5.empty() && from.md5 != to.md5) throw NotPermited("MD5 mismatch");
+	if (!from.ed2k.empty() && from.ed2k != to.ed2k) throw NotPermited("ED2K mismatch");
+	//if (!from.tigerTree.empty() && from.tigerTree != to.tigerTree) throw NotPermited("Tiger Tree mismatch";
+	if (from.hits > to.hits) throw NotPermited("Hits decreased");
+	if (from.requests > to.requests) throw NotPermited("Requests decreased");
+}
+
+} //namespace 
+
+
+ShareManager::ShareManager():
 	periodSync_(Time::Minutes(3 * 60)),
 	qhtTime_(0),
 	periodSave_(Time::Minutes(10)),
@@ -51,79 +71,60 @@ Manager::Manager():
 {
 }
 
-Manager::~Manager()
+ShareManager::~ShareManager()
 {
 }
 
-void Manager::Start()
+void ShareManager::Start()
 {
 	work_.Attach(app::GetTaskServer());
 	logger::bas << "Starting share manager" << std::endl;
 	Load();
-	logger::bas << "We have " << cache_.Size() << " file(s) in share." << std::endl;
-	if(cache_.Empty())
+	logger::bas << "We have " << cache_.size() << " file(s) in share." << std::endl;
+	if(cache_.empty())
 		logger::bas << "We should share something to support the G2 network." << std::endl; 
 }
 
-WeakFileInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
+WeakFileInfo ShareManager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
 {
-	if( !sha1.empty() )
-	{
-		try { return Get<tags::sha1>(sha1); } 
-		catch(NotFound&) {}
-	}
+	WeakFileInfo p;
 
-	if( !ttr.empty() )
-	{
-		try { return Get<tags::ttr>(ttr); } 
-		catch(NotFound&) {}
-	}
-	
-	if( !ed2k.empty() )
-	{
-		try { return Get<tags::ed2k>(ed2k); } 
-		catch(NotFound&) {}
-	}
+	if (!p && !sha1.empty()) p = find(sha1);
+	if (!p && !ttr.empty()) p = find(ttr);
+	if (!p && !md5.empty()) p = find(md5);
+	if (!p && !ed2k.empty()) p = find(ed2k);
 
-	if( !md5.empty() )
-	{
-		try { return Get<tags::md5>(md5); } 
-		catch(NotFound&) {}
-	}
-
-	throw NotFound();
+	return p;
 }
 
-WeakFileInfo Manager::GetByUrn( const std::string& urn )
+WeakFileInfo ShareManager::GetByUrn( const std::string& urn )
 {
+	const std::size_t pos = urn.find_last_of( ':' );
+	if( pos == std::string::npos ) return WeakFileInfo();
+
 	try
 	{
-		const std::size_t pos = urn.find_last_of( ':' );
-		if( pos == std::string::npos ) throw NotFound();
-
 		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
-			return Get< tags::sha1 >( Hashes::SHA1( urn.substr( pos + 1 ) ) );
+			return find( Hashes::SHA1( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
-			return Get< tags::ttr >( Hashes::TTR( urn.substr( pos + 1 ) ) );
+			return find( Hashes::TTR( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
-			return Get< tags::ed2k >( Hashes::ED2K( urn.substr( pos + 1 ) ) );
+			return find( Hashes::ED2K( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
-			return Get< tags::md5 >( Hashes::MD5( urn.substr( pos + 1 ) ) );
-
-		throw NotFound();
+			return find( Hashes::MD5( urn.substr( pos + 1 ) ) );
 	}
-	catch( std::exception& ) { throw NotFound(); }
-	
+	catch(std::exception&){}
+
 	return WeakFileInfo();
 }
 
-void Manager::Sync()
+void ShareManager::Sync()
 {
 	logger::bas << "Scanning shared folders" << std::endl;
-	Sync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
+	ShareSync::Task t(boost::bind(&ShareManager::OnPathsSynced, this, _1));
 
 	foreach(const std::string& path, app::settings()->share.folders)
 	{
@@ -133,9 +134,9 @@ void Manager::Sync()
 			logger::bas << "Shared path doesn't exist: " << path << std::endl;
 	}
 
-	std::vector<FileInfoPtr> ptrs;
-	cache_.Dump(std::back_inserter(ptrs));
-	foreach(FileInfoPtr p, ptrs)
+	std::vector<FileInfoPtr> v;
+	cache_.dump(std::back_inserter(v));
+	foreach(FileInfoPtr p, v)
 		if(p->partial == 0) t.Validate(p->path);
 
 	work_.Run(t);
@@ -143,14 +144,14 @@ void Manager::Sync()
 	nextTask_ = HASH;
 }
 
-void Manager::OnPathsSynced(const Sync::Result& result)
+void ShareManager::OnPathsSynced(const ShareSync::Result& result)
 {
 	logger::bas << "Shared folders scanned. Applying changes." << std::endl;
 
 	if(!result.errors.empty())
 	{
 		logger::bas << "There were following errors during folders scan: " << std::endl;
-		foreach(const Sync::Error& e, result.errors)
+		foreach(const ShareSync::Error& e, result.errors)
 			logger::bas << e.path << " => " << e.message << std::endl;
 	}
 
@@ -187,90 +188,79 @@ void Manager::OnPathsSynced(const Sync::Result& result)
 
 	logger::bas << "New: " << createdCounter << std::endl;
 	logger::bas << "Removed: " << removedCounter << std::endl;
-	logger::bas << "Total: " << cache_.Size() << std::endl;
+	logger::bas << "Total: " << cache_.size() << std::endl;
 
 	Save();
 }
 
-void Manager::requested(WeakFileInfo m)
+void ShareManager::requested(WeakFileInfo m)
 {
 	lock(m)->requests++;
 }
 
-void Manager::hit(WeakFileInfo m)
+void ShareManager::hit(WeakFileInfo m)
 {
 	lock(m)->hits++;
 }
 
-FileInfoPtr Manager::lock(WeakFileInfo m)
+FileInfoPtr ShareManager::lock(WeakFileInfo m)
 {
 	FileInfoPtr p = m.pInfo_.lock();
 	if(!p) throw NotFound();
 	return p;
 }
 
-void Manager::HashSomething()
+void ShareManager::HashSomething()
 {
 	if( work_.Busy() ) return;
 
 	const std::time_t now = app::now();
-	bool found = false;
-	for(Cache::iterator i = cache_.begin(); i != cache_.end();)
+
+	std::vector<FileInfoPtr> v;
+	cache_.dump(std::back_inserter(v));
+
+	std::vector<FileInfoPtr>::iterator i;
+	for(i = v.begin(); i != v.end(); ++i)
 	{
-		FileInfoPtr p = i->pInfo;
+		FileInfoPtr p = *i;
 		if(boost::starts_with(p->path, app::settings()->general.incomplete))
-		{
-			++i;
 			continue;
-		}
 
-		try
+		if (now - p->hashed > HASH_VALID_TIME)
 		{
-			if(now - p->hashed > HASH_VALID_TIME)
-			{
-				found = true;
-				logger::bas << "Hashing file: " << p->path << std::endl;
-				FileRange range(0, FileSystem::FileSize(p->path));
-				const uint rate = app::settings()->share.hashRate * 1024 * 1024;
-				work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
-				break;
-			}
-			++i;
+			logger::bas << "Hashing file: " << p->path << std::endl;
+			FileRange range(0, FileSystem::FileSize(p->path));
+			const uint rate = app::settings()->share.hashRate * 1024 * 1024;
+			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&ShareManager::OnHashed, this, _1), rate));
+			break;
 		}
-		catch(std::exception& e)
-		{
-			logger::bas << "Removing shared item: " << p->path << " Reason: " << e.what() << std::endl;
-			Remove(p);
-			i = cache_.begin();
-		}
-
 	}
 
-	if(!found)
+	if(i == v.end())
 	{
 		nextTask_ = NOTASK;
 		qht_.Reset();
-		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			UpdateQHT(i->pInfo);
+		for(i = v.begin(); i != v.end(); ++i)
+			UpdateQHT(*i);
 	}
 
 }
 
-void Manager::Rename(const std::string& from, const std::string& to)
+void ShareManager::Rename(const std::string& from, const std::string& to)
 {
-	FileInfoPtr p = cache_.Get<tags::path>(from);
+	FileInfoPtr p = cache_.get<ShareCache::tagPath>(from);
 	p->path = to;
 	Remove(p);
 	Add(p);
 	UpdateQHT(p);
 }
 
-void Manager::OnHashed(const async_hash::Result& result)
+void ShareManager::OnHashed(const async_hash::Result& result)
 {
 	logger::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
 	try
 	{
-		FileInfoPtr p = cache_.Get<tags::path>(result.path);
+		FileInfoPtr p = cache_.get<ShareCache::tagPath>(result.path);
 
 		p->sha1 = result.sha1;
 		p->ttr = result.ttr;
@@ -279,17 +269,17 @@ void Manager::OnHashed(const async_hash::Result& result)
 		p->hashed = app::now();
 		p->size = result.range.length();
 
-		cache_.Update(p);
+		cache_.update(p);
 		UpdateQHT(p);
 
 	}
 	catch (NotFound&) 
 	{
-		std::cout << "NOT FOUND: " << result.path << std::endl;
+		logger::bas << "FIXME: item not found after hashing: " << result.path << std::endl;
 	}
 }
 
-void Manager::UpdateQHT(FileInfoPtr p)
+void ShareManager::UpdateQHT(FileInfoPtr p)
 {
 	qhtTime_ = app::now();
 
@@ -305,7 +295,7 @@ void Manager::UpdateQHT(FileInfoPtr p)
 		qht_.Add(kw);
 }
 
-void Manager::OnTimer(std::time_t now)
+void ShareManager::OnTimer(std::time_t now)
 {
 	if(periodSync_.set()) nextTask_ = SYNC;
 	if(!work_.Busy() && periodSync_.set())
@@ -344,30 +334,30 @@ void Manager::OnTimer(std::time_t now)
 	*/
 }
 
-void Manager::Shutdown()
+void ShareManager::Shutdown()
 {
 	Save();
 }
 /*
-void Manager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
+void ShareManager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	subscribers_[pInfo].insert(pSubscriber);
 }
 */
 
-void Manager::Add(FileInfoPtr p)
+void ShareManager::Add(FileInfoPtr p)
 {
-	cache_.Add(p);
+	cache_.add(p);
 	kwcache_.Add(p, p->title());
 }
 
-void Manager::Remove(FileInfoPtr p)
+void ShareManager::Remove(FileInfoPtr p)
 {
 	kwcache_.Remove(p);
-	cache_.Remove(p);
+	cache_.remove(p);
 }
 
-WeakFileInfo Manager::Add(const FileInfo& info)
+WeakFileInfo ShareManager::Add(const FileInfo& info)
 {
 	FileInfoPtr p(new FileInfo(info));
 	p->id = idgen_.get();
@@ -375,36 +365,35 @@ WeakFileInfo Manager::Add(const FileInfo& info)
 	return WeakFileInfo(p);
 }
 
-WeakFileInfo Manager::Add(const std::string& path)
+WeakFileInfo ShareManager::Add(const std::string& path)
 {
 	FileInfo inf;
 	inf.path = path;
 	return Add(inf);
 }
 
-void Manager::Remove(ID id)
+void ShareManager::Remove(ID id)
 {
-	Remove(cache_.Get<tags::id>(id));
+	Remove(cache_.get<ShareCache::tagId>(id));
 }
 
-void Manager::Remove(const std::string& path)
+void ShareManager::Remove(const std::string& path)
 {
-	Remove(cache_.Get<tags::path>(path));
+	Remove(cache_.get<ShareCache::tagPath>(path));
 }
 
-void Manager::update(const FileInfo& f)
+void ShareManager::update(const FileInfo& f)
 {
-	cache_.update(f);
+	FileInfoPtr p = cache_.get<ShareCache::tagId>(f.id);
+	testUpdate(*p, f);
+	*p = f;
+	cache_.update(p);
 }
 
-void Manager::Recache(FileInfoPtr p)
-{
-	cache_.Update(p);
-}
 
-/*FileInfoPtr Manager::FindByPath(const std::string& path)
+/*FileInfoPtr ShareManager::FindByPath(const std::string& path)
 {
-	//return Find<tags::path>(path);
+	//return Find<Cache::tags::path>(path);
 	PtrsContainer::iterator i;
 
 	for(i = ptrs_.begin(); i != ptrs_.end(); ++i)
@@ -417,7 +406,7 @@ void Manager::Recache(FileInfoPtr p)
 */
 
 /*
-void Manager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
+void ShareManager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 {
 	SubscribersContainer::iterator i = subscribers_.find(pInfo);
 	if(i != subscribers_.end())
@@ -428,7 +417,7 @@ void Manager::Detach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 	}
 }
 
-void Manager::Notify(FileInfoPtr p, int event)
+void ShareManager::Notify(FileInfoPtr p, int event)
 {
 	SubscribersContainer::iterator i = subscribers_.find(p);
 	if(i != subscribers_.end())
@@ -440,7 +429,7 @@ void Manager::Notify(FileInfoPtr p, int event)
 */
 
 /*
-FileInfoPtr Manager::GetInfo(ID id)
+FileInfoPtr ShareManager::GetInfo(ID id)
 {
 	SharedFiles::iterator i = files_.find(id);
 
@@ -448,7 +437,7 @@ FileInfoPtr Manager::GetInfo(ID id)
 	else throw NotFound();	
 }*/
 
-bool Manager::Load()
+bool ShareManager::Load()
 {
 	const std::string fname = app::home() + "/share.dat";
 
@@ -530,12 +519,12 @@ bool Manager::Load()
 	return true;
 }
 
-bool Manager::Save()
+bool ShareManager::Save()
 {
 	const std::string fname = app::home() + "/share.dat";
 
 	std::vector<FileInfoPtr> ptrs;
-	cache_.Dump(std::back_inserter(ptrs));
+	cache_.dump(std::back_inserter(ptrs));
 
 	std::ofstream f(fname.c_str());
 	if(!f) return false;
@@ -566,4 +555,3 @@ bool Manager::Save()
 	return true;
 }
 
-} //namespace Share

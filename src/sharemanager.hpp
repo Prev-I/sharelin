@@ -26,7 +26,6 @@
 #include <ctime>
 
 #include "types.hpp"
-#include "sharedefs.hpp"
 #include "sharecache.hpp"
 #include "period.hpp"
 #include "asynctask.hpp"
@@ -37,17 +36,21 @@
 #include "queryhashtable.hpp"
 #include "kwcache.hpp"
 
-namespace Share {
-
-class Cache;
-
-class Manager
+class ShareManager
 {
 public:
 	enum Task {NOTASK, SYNC, HASH, RESCAN};
 
-	Manager();
-	~Manager();
+	struct NotPermited: public std::runtime_error
+	{
+		NotPermited(const std::string& msg): std::runtime_error(msg) {}
+	};
+
+	typedef ShareCache::NotFound NotFound;
+	typedef ShareCache::AlreadyShared AlreadyShared;
+
+	ShareManager();
+	~ShareManager();
 
 	void Start();
 	WeakFileInfo Add(const FileInfo& info);
@@ -69,11 +72,12 @@ public:
 	const QueryHashTable& Qht() const { return qht_; }
 	std::time_t QhtTime() const { return qhtTime_; }
 
-	template <typename Tag, typename Key>
-	WeakFileInfo Get(Key key)
-	{
-		return WeakFileInfo(cache_.Get<Tag>(key));
-	}
+	WeakFileInfo find(const std::string& path) 	{ return find<tagPath>(path); }
+	WeakFileInfo find(ID id) 			{ return find<tagId>(id); }
+	WeakFileInfo find(const Hashes::SHA1& h) 	{ return find<tagSha1>(h); }
+	WeakFileInfo find(const Hashes::TTR& h) 	{ return find<tagTtr>(h); }
+	WeakFileInfo find(const Hashes::MD5& h) 	{ return find<tagMd5>(h); }
+	WeakFileInfo find(const Hashes::ED2K& h) 	{ return find<tagEd2k>(h); }
 
 	template <class T>
 	void FindByDn(const std::string& dn, T out)
@@ -88,22 +92,39 @@ public:
 	template <class T>
 	void Dump(T out) 
 	{
-		for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			*out++ = WeakFileInfo(i->pInfo);
+		std::vector<WeakFileInfo> v;
+		cache_.dump(std::back_inserter(v));
+		std::copy(v.begin(), v.end(), out);
 	}
 
 private:
+	typedef ShareCache::tagPath tagPath;
+	typedef ShareCache::tagId tagId;
+	typedef ShareCache::tagSha1 tagSha1;
+	typedef ShareCache::tagTtr tagTtr;
+	typedef ShareCache::tagEd2k tagEd2k;
+	typedef ShareCache::tagMd5 tagMd5;
+
+	template <typename Tag, typename Key>
+	WeakFileInfo find(Key key)
+	{
+		try { return WeakFileInfo(cache_.get<Tag>(key)); }
+		catch(std::exception&) {}
+		return WeakFileInfo();
+	}
+	
 	void Add(FileInfoPtr);
 	void Remove(FileInfoPtr);
 	bool Load();
 	bool Save();
 	void Sync();
-	void OnPathsSynced(const Sync::Result& result);
+	void OnPathsSynced(const ShareSync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
 	void UpdateQHT(FileInfoPtr);
 	FileInfoPtr lock(WeakFileInfo);
 
+	/*
 	template <typename T>
 	bool ValidateHashUpdate(const T& h1, const T& h2)
 	{
@@ -114,9 +135,10 @@ private:
 		}
 		return false;
 	}
+	*/
 
 	//SubscribersContainer subscribers_;
-	Cache cache_;
+	ShareCache cache_;
 	KeywordCache<FileInfoPtr> kwcache_;
 	Time::Period periodSync_;
 	async_task::Work work_;
@@ -128,6 +150,5 @@ private:
 	Task nextTask_;
 };
 
-} //namespace Share
 #endif //SHAREMANAGER_HPP
 

@@ -177,7 +177,7 @@ void G2NodeImpl::UpdateLNI()
 
 void G2NodeImpl::ResetQHT()
 {
-	const Share::QueryHashTable& qht = app::share()->Qht();
+	const QueryHashTable& qht = app::share()->Qht();
 
 	G2::Packet pk;
 	G2::Writer w(pk);
@@ -192,7 +192,7 @@ void G2NodeImpl::ResetQHT()
 
 void G2NodeImpl::SendQHT()
 {
-	const Share::QueryHashTable& qht = app::share()->Qht();
+	const QueryHashTable& qht = app::share()->Qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;

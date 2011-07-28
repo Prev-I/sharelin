@@ -40,13 +40,13 @@ class Heartbeat;
 class WebuiServer;
 class FileManager;
 class TrafManager;
+class ShareManager;
 class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
 class DownloadManager;
 class ManagersHolder;
 
-namespace Share 	{ class Manager; }
 namespace Search 	{ class Manager; }
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
@@ -78,7 +78,7 @@ public:
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <Share::Manager> pShareManager;
+	boost::scoped_ptr <ShareManager> pShareManager;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
@@ -120,7 +120,7 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-	Share::Manager* share();
+	ShareManager* share();
 
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();

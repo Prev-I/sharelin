@@ -28,8 +28,6 @@ Sav.
 
 #include "types.hpp"
 
-namespace Share {
-
 class QueryHashTable
 {
 public:
@@ -51,7 +49,5 @@ private:
 	void Add(const char* p_str, int len);
 	int hash_bits;
 };
-
-} //namespace Share
 
 #endif //QUERYHASHTABLE_HPP

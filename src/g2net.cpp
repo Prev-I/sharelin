@@ -285,14 +285,13 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		try 
+		WeakFileInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		if (inf)
 		{ 
-			WeakFileInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 			app::share()->hit(inf);
 			results.push_back(inf);
 			logger::adv << "Successful hit: " << inf->title() << std::endl;
 		}
-		catch (Share::NotFound&) {}
 	}
 	else if(!dn.empty())
 		app::share()->FindByDn(dn, std::back_inserter(results));

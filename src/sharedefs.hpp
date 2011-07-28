@@ -30,20 +30,6 @@ namespace Share {
 
 const int HASH_VALID_TIME = 3600 * 24 * 7;
 
-namespace tags 
-{
-	struct name{};
-	struct path{};
-	struct hashed{};
-	struct sha1{};
-	struct md5{};
-	struct ed2k{};
-	struct ttr{};
-	struct bp{};
-	struct id{};
-	struct ptr{};
-}
-
 enum {FILE_INVALID, FILE_REMOVED};
 
 class EventsSubscriber
@@ -52,23 +38,6 @@ public:
 	virtual void OnEvent(int event) = 0;
 };
 
-class NotFound: public std::runtime_error
-{
-public:
-	NotFound(): std::runtime_error("Object not found") {}
-};
-
-class AlreadyShared: public std::runtime_error
-{
-public:
-	AlreadyShared(): std::runtime_error("Object is already shared") {}
-};
-
-class NotPermited: public std::runtime_error
-{
-public:
-	NotPermited(const std::string& msg): std::runtime_error(msg) {}
-};
 
 } //namespace Share
 
