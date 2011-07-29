@@ -105,7 +105,7 @@ void Gate::shutdown()
 
 void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 {
-	verb3::net << "Acception handler was invoked with error " << err.message() << std::endl;
+	verb3::net << "Acception handler invoked with error " << err.message() << std::endl;
 	if(err != ba::error::operation_aborted)
 	{
 		gatekeepers_.Attach(p);
