@@ -25,6 +25,7 @@ set (SHARELIN_SRC
 		uicomparers
 		downloadrequest
 		log
+		verb
 		logger
 		settings
 		configurer

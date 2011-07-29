@@ -43,10 +43,10 @@
 #include "security.hpp"
 #include "telnetserver.hpp"
 #include "settings.hpp"
-#include "log.hpp"
 #include "gate.hpp"
 #include "heartbeat.hpp"
 #include "gate.hpp"
+#include "verb.hpp"
 
 namespace {
 Application* pApplication = 0;
@@ -56,14 +56,14 @@ const std::time_t HANDLE_LOG_PERIOD = 60;
 template <typename T>
 void startService(T& s, const std::string& name)
 {
-	logger::bas << "Starting " << name << std::endl;
+	verb1::app << "Starting " << name << std::endl;
 	try
 	{
 		s->start();
 	}
 	catch(std::exception& e)
 	{
-		logger::bas << "Couldn't start " << name << " because of error: " << e.what() << std::endl;
+		verb1::app << "Couldn't start " << name << " because of error: " << e.what() << std::endl;
 		throw;
 	}
 }
@@ -103,7 +103,7 @@ void Application::startWebui()
 	const uint port = app::settings()->webui.port;
 	if(port == 0) return;
 
-	logger::bas << "Starting web ui on port " << port << std::endl;
+	verb1::app << "Starting web ui on port " << port << std::endl;
 	pWebui->Start();
 	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -113,7 +113,7 @@ void Application::startTelnet()
 	const uint port = app::settings()->telnet.port;
 	if(port == 0) return;
 
-	logger::bas << "Starting telnet on port " << port << std::endl;
+	verb1::app << "Starting telnet on port " << port << std::endl;
 	pTelnet->Start();
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
@@ -124,15 +124,15 @@ void Application::loadHubs()
 
 	if(!FileSystem::Exists(hubsFile)) return;
 
-	logger::bas << "Loading hubs list" << std::endl;
+	verb1::app << "Loading hubs list" << std::endl;
 	try 
 	{ 
 		pHubCache->Load(app::home() + "/hubs.dat"); 
-		logger::bas << "Hub cache size: " << pHubCache->Size() << std::endl;
+		verb1::app << "Hub cache size: " << pHubCache->Size() << std::endl;
 	}
 	catch (std::exception& e)
 	{
-		logger::bas << "Couldn't load hubs list: " << e.what() << std::endl;
+		verb1::app << "Couldn't load hubs list: " << e.what() << std::endl;
 	}
 }
 
@@ -161,7 +161,7 @@ void Application::init()
 	started = std::time(0);
 	guid_.generate();
 
-	logger::bas << "Starting " << app::name << std::endl;
+	verb1::app << "Starting " << app::name << std::endl;
 
 	pSettingsMgr->Start();
 
@@ -177,7 +177,7 @@ void Application::init()
 	pShareManager->Start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
-		logger::bas << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
+		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
 	pNet->Start();
@@ -194,15 +194,15 @@ int Application::run()
 	try { init(); }
 	catch(std::exception& e)
 	{
-		logger::bas << "Couldn't start because of error: " << e.what() << std::endl;
+		verb1::app << "Couldn't start because of error: " << e.what() << std::endl;
 		return 1;
 	}
 	
-	logger::bas << "Running io" << std::endl;
+	verb1::app << "Running io" << std::endl;
 
 	io.run();
 
-	logger::bas << "Bye!" << std::endl;
+	verb1::app << "Bye!" << std::endl;
 
 	return 0;
 }
@@ -228,45 +228,45 @@ void Application::shutdown()
 
 void Application::stop()
 {
-	logger::bas << "Shutting down" << std::endl;
+	verb1::app << "Shutting down" << std::endl;
 
 	pHeartbeat_->cancel();
 
-	logger::bas << "Shutting down connections acceptor" << std::endl;
+	verb1::app << "Shutting down connections acceptor" << std::endl;
 	pGate->shutdown();
 
-	logger::bas << "Saving settings" << std::endl;
+	verb1::app << "Saving settings" << std::endl;
 	pSettingsMgr->Save();
 
-	logger::bas << "Aborting async tasks" << std::endl;
+	verb1::app << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
 
-	logger::bas << "Shutting down web ui server" << std::endl;
+	verb1::app << "Shutting down web ui server" << std::endl;
 	pWebui->stop();
 
-	logger::bas << "Shutting down telnet server" << std::endl;
+	verb1::app << "Shutting down telnet server" << std::endl;
 	pTelnet->stop();
 
-	logger::bas << "Shutting down G2 network" << std::endl;
+	verb1::app << "Shutting down G2 network" << std::endl;
 	pNet->Shutdown();
 
-	logger::bas << "Shutting down download manager" << std::endl;
+	verb1::app << "Shutting down download manager" << std::endl;
 	pDownloadManager->Shutdown();
 
-	logger::bas << "Shutting down upload manager" << std::endl;
+	verb1::app << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();
 
-	logger::bas << "Shutting down share manager" << std::endl;
+	verb1::app << "Shutting down share manager" << std::endl;
 	pShareManager->Shutdown();
 
 	pUpdates->Shutdown();
 	pDiscovery->Shutdown();
 
-	logger::bas << "Saving hubs list" << std::endl;
+	verb1::app << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(app::home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
-		logger::bas << "Couldn't save hubs list: " << e.what() << std::endl;
+		verb1::app << "Couldn't save hubs list: " << e.what() << std::endl;
 	}
 }
 
