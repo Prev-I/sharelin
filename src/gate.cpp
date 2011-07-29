@@ -20,7 +20,7 @@
 
 #include "gate.hpp"
 #include "app.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 #include "gatekeeper_impl.hpp"
 #include "downloadmanager.hpp"
 #include "uploadmanager.hpp"
@@ -39,7 +39,7 @@ void Gate::start()
 {
 	const uint port = app::settings()->net.listenPort;
 
-	logger::bas << "Starting connection acceptor on port " << port << std::endl;
+	verb1::net << "Starting connection acceptor on port " << port << std::endl;
 
 	ba::socket_base::reuse_address reuse(true);
 
@@ -48,39 +48,37 @@ void Gate::start()
 	acceptor_.listen();
 
 	startAccept();
-
-	logger::bas << "Accepting connections on port: " << port << std::endl;
 }
 
 void Gate::onGiv(Gatekeeper::Ptr p)
 {
-	logger::adv << "Got GIV request from " << p->GetEndpoint() << std::endl;
+	verb2::net << "Got GIV request from " << p->GetEndpoint() << std::endl;
 	try
 	{
 		app::downloads()->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
-		logger::adv << "Accepted GIV request from " << p->GetEndpoint() << std::endl;
 	}
 	catch(std::exception& e)
 	{
-		logger::adv << "Couldn't accept GIV request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
+		verb2::net << "Couldn't accept GIV request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
 	}
 }
 
 void Gate::onGet(Gatekeeper::Ptr p)
 {
-	logger::adv << "Got GET request from " << p->GetEndpoint() << std::endl;
+	verb2::net << "Got GET request from " << p->GetEndpoint() << std::endl;
 	try
 	{
 		app::uploads()->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
 	}
 	catch(std::exception& e)
 	{
-		logger::adv << "Couldn't accept GET request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
+		verb2::net << "Couldn't accept GET request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
 	}
 }
 
 void Gate::push(ip::Endpoint e)
 {
+	verb2::net << "Initiating GIV to " << e << std::endl;
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
 	gatekeepers_.Attach(p);
 	p->Push(e);
@@ -88,11 +86,13 @@ void Gate::push(ip::Endpoint e)
 
 void Gate::detach(Gatekeeper::Ptr p)
 {
+	verb2::net << "Detaching gatekeeper " << p->GetEndpoint() << std::endl;
 	gatekeepers_.Detach(p);
 }
 
 void Gate::startAccept()
 {
+	verb2::net << "Waiting for new connection " << std::endl;
 	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl(this));
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
 }
@@ -105,6 +105,7 @@ void Gate::shutdown()
 
 void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 {
+	verb3::net << "Acception handler was called with error " << err.message() << std::endl;
 	if(err != ba::error::operation_aborted)
 	{
 		gatekeepers_.Attach(p);

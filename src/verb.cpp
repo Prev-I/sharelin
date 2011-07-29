@@ -22,6 +22,7 @@ namespace verb1 {
 
 StreamLog g2(1, "(g2)  ");
 StreamLog app(1, "(app) ");
+StreamLog net(1, "(net) ");
 
 } //namespace verb1
 
@@ -29,6 +30,7 @@ namespace verb2 {
 
 StreamLog g2(2, "(g2)  ");
 StreamLog app(2, "(app) ");
+StreamLog net(2, "(net) ");
 
 } //namespace verb2
 
@@ -36,6 +38,7 @@ namespace verb3 {
 
 StreamLog g2(3, "(g2)  ");
 StreamLog app(3, "(app) ");
+StreamLog net(3, "(net) ");
 
 } //namespace verb3
 
