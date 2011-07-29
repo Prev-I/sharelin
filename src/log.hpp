@@ -23,9 +23,11 @@
 
 namespace logger
 {
-extern StreamLog<1> bas;
-extern StreamLog<2> adv;
-extern StreamLog<3> dev;
+extern StreamLog bas;
+extern StreamLog adv;
+extern StreamLog dev;
+extern StreamLog net1;
+extern StreamLog net2;
 } //namespace log
 
 #endif //LOG_HPP

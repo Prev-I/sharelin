@@ -11,6 +11,7 @@ set (SHARELIN_SRC
 		sourcehost
 		arrivalcache
 		departurecache
+		streamlog
 		g2nodeinfo
 		g2packet
 		g2misc
@@ -23,6 +24,7 @@ set (SHARELIN_SRC
 		httpant
 		uicomparers
 		downloadrequest
+		log
 		logger
 		settings
 		configurer

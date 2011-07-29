@@ -26,30 +26,33 @@
 #include <ostream>
 #include <sstream>
 
-template <int level>
 class StreamLog: public boost::noncopyable
 {
-	std::string buffer_;
+public:
+	StreamLog(int level, std::string prefix = std::string()): level_(level), prefix_(prefix) {}
+	void reset() { buffer_ = prefix_; }
+	void append(const std::string& s) { buffer_.append(s); }
+	std::string message() const { return buffer_; }
+	int level() const { return level_; }
 
-	template <int lev, typename T> friend StreamLog<lev>& operator<<(StreamLog<lev>&, const T&);
-	template <int lev> friend StreamLog<lev>& operator<<(StreamLog<lev>& log, std::ostream& (*fn)(std::ostream&));
+private:
+	std::string buffer_;
+	int level_;
+	std::string prefix_;
+
+	template <typename T> friend StreamLog& operator<<(StreamLog&, const T&);
+	friend StreamLog& operator<<(StreamLog& s, std::ostream& (*fn)(std::ostream&));
 };
 
-template <int level>
-StreamLog<level>& operator<<(StreamLog<level>& log, std::ostream& (*f)(std::ostream&))
-{
-	Logger::Instance()->Log(level, log.buffer_);
-	log.buffer_.clear();
-	return log;
-}
+StreamLog& operator<<(StreamLog& s, std::ostream& (*f)(std::ostream&));
 
-template <int level, typename T>
-StreamLog<level>& operator<<(StreamLog<level>& log, const T& data)
+template <typename T>
+StreamLog& operator<<(StreamLog& s, const T& data)
 {
-	std::stringstream s;
-	s << data;
-	log.buffer_.append(s.str());
-	return log;
+	std::stringstream ss;
+	ss << data;
+	s.append(ss.str());
+	return s;
 }
 
 #endif //STREAMLOG_HPP

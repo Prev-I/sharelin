@@ -114,7 +114,7 @@ void G2Net::Start()
 
 void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	logger::adv << "Got push from " << endpoint << std::endl;
+	logger::net2 << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
 	Guid guid;
 	while(r.Next())
@@ -125,7 +125,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 
 	if(guid != app::guid())
 	{
-		logger::adv << "Pushed wrong guid from " << endpoint << std::endl;
+		logger::net2 << "Pushed wrong guid from " << endpoint << std::endl;
 		return;
 	}
 
@@ -139,7 +139,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 void G2Net::Detach(G2Node::Ptr p)
 {
 	ip::Address addr = p->Info().endpoint.address;
-	logger::adv << "Terminating connection to hub " << addr << std::endl;
+	logger::net2 << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
 
@@ -170,7 +170,7 @@ void G2Net::testFirewall()
 	ip::Endpoint e = RandomNeighbor();
 	if (e.empty()) return;
 
-	logger::adv << "Checking if we are firewalled via " << e.address << std::endl;
+	logger::net2 << "Checking if we are firewalled via " << e.address << std::endl;
 	G2::Packet pi;
 	G2::Writer w(pi);
 
@@ -290,7 +290,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		{ 
 			app::share()->hit(inf);
 			results.push_back(inf);
-			logger::adv << "Successful hit: " << inf->title() << std::endl;
+			logger::net2 << "Successful hit: " << inf->title() << std::endl;
 		}
 	}
 	else if(!dn.empty())
@@ -413,7 +413,7 @@ void G2Net::selfAddress(ip::Address addr)
 
 void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 {
-	logger::bas << "Connected to G2 hub " << pConnector->endpoint() << std::endl;
+	logger::net1 << "Connected to G2 hub " << pConnector->endpoint() << std::endl;
 
 	const ip::Endpoint endpoint = pConnector->endpoint();
 	const ip::Address address = endpoint.address;

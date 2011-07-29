@@ -30,13 +30,16 @@
 #include "filesystem.hpp"
 #include "logger.hpp"
 #include "streamlog.hpp"
+#include "log.hpp"
 
+/*
 namespace logger
 {
 	StreamLog<1> bas;
 	StreamLog<2> adv;
 	StreamLog<3> dev;
 }
+*/
 
 void onShutdown(int n)
 {
