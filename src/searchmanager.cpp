@@ -62,8 +62,8 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 namespace Search {
 
 Manager::Manager():
-	periodSearch_(Time::Seconds(1)),
-	periodQueryKey_(Time::Milliseconds(500)),
+	periodSearch_(boost::posix_time::seconds(1)),
+	periodQueryKey_(boost::posix_time::millisec(500)),
 	needKeys_(0)
 {
 }

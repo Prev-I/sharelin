@@ -25,7 +25,7 @@
 
 UpdatesWatch::UpdatesWatch(ba::io_service& io):
 	pAnt_(new HttpAnt(io, 16 * 1024)),
-	periodFetch_(Time::Hours(3)),
+	periodFetch_(boost::posix_time::hours(3)),
 	birthday_(0)
 {
 }

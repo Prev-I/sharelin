@@ -140,13 +140,13 @@ private:
 	//SubscribersContainer subscribers_;
 	ShareCache cache_;
 	KeywordCache<FileInfoPtr> kwcache_;
-	Time::Period periodSync_;
+	util::Period periodSync_;
 	async_task::Work work_;
 	Misc::IDGenerator idgen_;
 	QueryHashTable qht_;
 	QueryHashTable activeQht_;
 	std::time_t qhtTime_;
-	Time::Period periodSave_;
+	util::Period periodSave_;
 	Task nextTask_;
 };
 

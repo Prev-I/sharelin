@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2007-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2007  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,67 +16,27 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <sys/time.h>
-#include <stdlib.h>
-#include <ctime>
-#include <assert.h>
-
 #include "period.hpp"
 
-using namespace Time;
+using namespace boost::posix_time;
 
-Period::Period()
-{
-	nextSec_ = 0;
-	nextUsec_ = 0;
-}
+namespace util {
 
-Period::Period(const Duration& duration, InitWait w)
+Period::Period(duration_type period): period_(period), deadline_(neg_infin)
 {
-	set(duration, w);
-}
-
-void Period::set(const Duration& duration, InitWait w)
-{
-	unsigned int ms = duration.get();
-	sec_ = ms / 1000;
-	usec_ = (ms % 1000) * 1000;
-	nextSec_ = nextUsec_ = 0;
-	
-	if(w == LONG_WAIT)
-		update();
-	else if(w == RAND_WAIT)
-	{
-		update();
-		nextSec_ -= sec_ > 0 ? rand() % sec_ : 0;
-		nextUsec_ -= nextUsec_ > 0 ? rand() % nextUsec_ : 0;
-	}
-}
-
-void Period::update()
-{
-	timeval tv;
-	gettimeofday(&tv, 0);
-	unsigned int x = tv.tv_usec + usec_;
-	nextSec_ = tv.tv_sec + sec_ + x / (1000*1000);
-	nextUsec_ = x % (1000*1000);
 }
 
 bool Period::set()
 {
-	timeval tv;
-	if(gettimeofday(&tv, 0) == -1)
-		throw GetTimeError();
-	assert(tv.tv_sec >= 0);
-	assert(tv.tv_usec >= 0);
-	if(unsigned(tv.tv_sec) < nextSec_) 
-		return false;
-	if(unsigned(tv.tv_sec) > nextSec_ || unsigned(tv.tv_usec) > nextUsec_)
-	{
-		update();
-		return true;
-	}
-	return false;
+	if (microsec_clock::universal_time() < deadline_) return false;
+	next();
+	return true;
 }
 
+void Period::next()
+{
+	deadline_ = microsec_clock::universal_time() + period_;
+}
+
+} //namespace util
 

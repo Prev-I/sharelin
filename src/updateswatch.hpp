@@ -38,7 +38,7 @@ public:
 private:
 	boost::shared_ptr<HttpAnt> pAnt_;
 	void OnFinished(const HttpAnt::Error&);
-	Time::Period periodFetch_;
+	util::Period periodFetch_;
 
 	uint birthday_;
 	std::string tag_;

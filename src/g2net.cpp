@@ -64,8 +64,8 @@ G2Net::G2Net():
 	pTransceiver_(new Transceiver(app::io())),
 	firewalled_(true),
 	tsFirewall_(0),
-	periodNodesTimer_(Time::Seconds(5)),
-	periodConnect_(Time::Milliseconds(250)),
+	periodNodesTimer_(boost::posix_time::seconds(5)),
+	periodConnect_(boost::posix_time::millisec(250)),
 	pConnectors_(new G2Connectors)
 {
 }

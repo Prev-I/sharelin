@@ -61,7 +61,7 @@ private:
 	boost::shared_ptr<HttpAnt> pAnt_;
 	Caches caches_;
 	std::string address_;
-	Time::Period period_;
+	util::Period period_;
 };
 
 #endif //DISCOVERY_HPP

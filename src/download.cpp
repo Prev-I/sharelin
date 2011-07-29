@@ -68,8 +68,8 @@ Download::Download(ID id):
 	pFileMap_(new FileMap),
 	status_(STOP),
 	priority_(NORMAL),
-	periodSources_(Time::Seconds(5)),
-	periodSave_(Time::Minutes(5)),
+	periodSources_(boost::posix_time::seconds(5)),
+	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer())
 {
 }

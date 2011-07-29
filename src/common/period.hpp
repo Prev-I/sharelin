@@ -19,38 +19,29 @@
 #ifndef PERIOD_HPP
 #define PERIOD_HPP
 
-#include <stdexcept>
-#include "duration.hpp"
+#include <boost/date_time/posix_time/posix_time_types.hpp>
 
-namespace Time {
-
-class Duration;
-
-enum InitWait {LONG_WAIT, DONT_WAIT, RAND_WAIT};
+namespace util {
 
 class Period
 {
 public:
-	struct GetTimeError: public std::runtime_error
-	{
-		GetTimeError(): std::runtime_error("Can't get time of day") {}
-	};
+	typedef boost::posix_time::time_duration duration_type;
+	typedef boost::posix_time::ptime time_type;
 
-	Period();
-	Period(const Duration& duration, InitWait w = DONT_WAIT);
-	void set(const Duration& duration, InitWait w = DONT_WAIT);
+	Period(duration_type period);
+
 	bool set();
+	void next();
 
 private:
-	void update();
+	duration_type period_;
+	time_type deadline_;
 
-	unsigned int sec_;
-	unsigned int usec_;
-	unsigned int nextSec_;
-	unsigned int nextUsec_;
 };
 
-} //Time
+} //util
 
 
 #endif //PERIOD_HPP
+

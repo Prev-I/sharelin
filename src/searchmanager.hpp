@@ -85,8 +85,8 @@ private:
 
 	SearchersContainer searchers_;
 	Misc::IDGenerator idgen_;
-	Time::Period periodSearch_;
-	Time::Period periodQueryKey_;
+	util::Period periodSearch_;
+	util::Period periodQueryKey_;
 	NeighborsContainer neighbors_;
 	uint needKeys_;
 };

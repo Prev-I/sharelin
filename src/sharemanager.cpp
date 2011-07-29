@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -64,9 +64,9 @@ void testUpdate(const FileInfo& from, const FileInfo& to)
 
 
 ShareManager::ShareManager():
-	periodSync_(Time::Minutes(3 * 60)),
+	periodSync_(boost::posix_time::minutes(3 * 60)),
 	qhtTime_(0),
-	periodSave_(Time::Minutes(10)),
+	periodSave_(boost::posix_time::minutes(10)),
 	nextTask_(SYNC)
 {
 }

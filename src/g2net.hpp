@@ -103,8 +103,8 @@ private:
 	bool firewalled_;
 	ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;
-	Time::Period periodNodesTimer_;
-	Time::Period periodConnect_;
+	util::Period periodNodesTimer_;
+	util::Period periodConnect_;
 	std::auto_ptr<G2Connectors> pConnectors_;
 };
 

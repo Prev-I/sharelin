@@ -34,7 +34,7 @@
 
 Discovery::Discovery(ba::io_service& io):
 	pAnt_(new HttpAnt(io, 64 * 1024)),
-	period_(Time::Seconds(1))
+	period_(boost::posix_time::seconds(1))
 {
 }
 

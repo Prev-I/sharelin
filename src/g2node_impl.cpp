@@ -41,9 +41,9 @@ namespace {
 G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	pSocket_(pConnector->releaseSocket()),
 	timestamp_(0),
-	periodLNI_(Time::Minutes(1)),
-	periodPing_(Time::Seconds(15)),
-	periodQHT_(Time::Minutes(5)),
+	periodLNI_(boost::posix_time::minutes(1)),
+	periodPing_(boost::posix_time::seconds(15)),
+	periodQHT_(boost::posix_time::minutes(5)),
 	qhtTime_(0),
 	closed_(false),
 	sender_(*pSocket_),

@@ -122,8 +122,8 @@ private:
 	StatusType status_;
 	uint priority_;
 	File file_;
-	Time::Period periodSources_;
-	Time::Period periodSave_;
+	util::Period periodSources_;
+	util::Period periodSave_;
 	boost::shared_ptr<Search::Searcher> pSearcher_;
 	SourcesContainer sources_;
 	DownloadersContainer downloaders_;
