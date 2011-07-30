@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,125 +19,43 @@
 #ifndef SHARE_MANAGER_HPP
 #define SHARE_MANAGER_HPP
 
-#include <map>
-#include <set>
-#include <stdexcept>
-#include <list>
-#include <ctime>
-
 #include "types.hpp"
-#include "cache.hpp"
 #include "period.hpp"
 #include "../asynctask.hpp"
 #include "../sharesync.hpp"
 #include "../asynchash.hpp"
-#include "idgen.hpp"
-#include "weakinfo.hpp"
-#include "queryhashtable.hpp"
-#include "kwcache.hpp"
-#include "../querylang.hpp"
 
 namespace share {
+
+class Storage;
+class LocalQht;
 
 class Manager
 {
 public:
 	enum Task {NOTASK, SYNC, HASH, RESCAN};
 
-	Manager();
+	Manager(Storage*, LocalQht*);
 	~Manager();
 
 	void start();
-	WeakInfo Add(const FileInfo& info);
-	WeakInfo Add(const std::string& path);
-	void update(const FileInfo&);
-	void Update(InfoPtr);
-	void Recache(InfoPtr);
-	void Remove(ID);
-	void Remove(const std::string& path);
 	void shutdown();
 	void tick();
 	void RequestSync() { nextTask_ = SYNC; }
-	WeakInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
-	WeakInfo GetByUrn( const std::string& );
-	void Rename(const std::string&, const std::string&);
-	void hit(WeakInfo);
-	void requested(WeakInfo);
-
-	const QueryHashTable& Qht() const { return qht_; }
-	std::time_t QhtTime() const { return qhtTime_; }
-
-	WeakInfo find(const std::string& path) 	{ return find<tag::path>(path); }
-	WeakInfo find(ID id) 			{ return find<tag::id>(id); }
-	WeakInfo find(const Hashes::SHA1& h) 	{ return find<tag::sha1>(h); }
-	WeakInfo find(const Hashes::TTR& h) 	{ return find<tag::ttr>(h); }
-	WeakInfo find(const Hashes::MD5& h) 	{ return find<tag::md5>(h); }
-	WeakInfo find(const Hashes::ED2K& h) 	{ return find<tag::ed2k>(h); }
-
-	template <class T>
-	void FindByDn(const std::string& dn, T out)
-	{
-		std::set<std::string> include;
-		std::set<std::string> exclude;
-		G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
-
-		const std::size_t max = 30;
-		std::vector<InfoPtr> results;
-		kwcache_.Find(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(results));
-		for(std::size_t i = 0; i < results.size() && i < max; ++i)
-			*out++ = WeakInfo(results[i]);
-	}
-
-	template <class T>
-	void Dump(T out) 
-	{
-		std::vector<WeakInfo> v;
-		cache_.dump(std::back_inserter(v));
-		std::copy(v.begin(), v.end(), out);
-	}
 
 private:
-	template <typename Tag, typename Key>
-	WeakInfo find(Key key)
-	{
-		try { return WeakInfo(cache_.get<Tag>(key)); }
-		catch(std::exception&) {}
-		return WeakInfo();
-	}
-	
-	void Add(InfoPtr);
-	void Remove(InfoPtr);
-	bool Load();
-	bool Save();
+	bool load();
+	bool save();
 	void Sync();
 	void OnPathsSynced(const ShareSync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
-	void UpdateQHT(InfoPtr);
-	InfoPtr lock(WeakInfo);
 
-	/*
-	template <typename T>
-	bool ValidateHashUpdate(const T& h1, const T& h2)
-	{
-		if(h1 != h2)
-		{
-			if(h1.Empty()) return true;
-			else throw NotPermited("Hash is already set");
-		}
-		return false;
-	}
-	*/
+	Storage* pStorage_;
+	LocalQht* pQht_;
 
-	//SubscribersContainer subscribers_;
-	Cache cache_;
-	KeywordCache<InfoPtr> kwcache_;
 	util::Period periodSync_;
 	async_task::Work work_;
-	Misc::IDGenerator idgen_;
-	QueryHashTable qht_;
-	QueryHashTable activeQht_;
-	std::time_t qhtTime_;
 	util::Period periodSave_;
 	Task nextTask_;
 };

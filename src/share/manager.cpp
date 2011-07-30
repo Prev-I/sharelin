@@ -27,13 +27,14 @@
 #include "manager.hpp"
 #include "conv/conv.hpp"
 #include "foreach.hpp"
-#include "cache.hpp"
 #include "../asynctaskserver.hpp"
 #include "../filesystem.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
 #include "../log.hpp"
 #include "error.hpp"
+#include "storage.hpp"
+#include "localqht.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -45,28 +46,15 @@ namespace share {
 
 const std::time_t HASH_VALID_TIME = 7 * 24 * 2600;
 
-void testUpdate(const FileInfo& from, const FileInfo& to)
-{
-	typedef error::NotPermited NotPermited;
-
-	if (from.path != to.path) throw NotPermited("Paths mismatch");
-	if (from.size && from.size != to.size) throw NotPermited("Size mismatch");
-	if (!from.sha1.empty() && from.sha1 != to.sha1) throw NotPermited("SHA1 mismatch");
-	if (!from.ttr.empty() && from.ttr != to.ttr) throw NotPermited("TTR mismatch");
-	if (!from.md5.empty() && from.md5 != to.md5) throw NotPermited("MD5 mismatch");
-	if (!from.ed2k.empty() && from.ed2k != to.ed2k) throw NotPermited("ED2K mismatch");
-	//if (!from.tigerTree.empty() && from.tigerTree != to.tigerTree) throw NotPermited("Tiger Tree mismatch";
-	if (from.hits > to.hits) throw NotPermited("Hits decreased");
-	if (from.requests > to.requests) throw NotPermited("Requests decreased");
-}
 
 } //namespace share
 
 namespace share {
 
-Manager::Manager():
+Manager::Manager(Storage* pStorage, LocalQht* pQht):
+	pStorage_(pStorage),
+	pQht_(pQht),
 	periodSync_(boost::posix_time::minutes(3 * 60)),
-	qhtTime_(0),
 	periodSave_(boost::posix_time::minutes(10)),
 	nextTask_(SYNC)
 {
@@ -80,46 +68,10 @@ void Manager::start()
 {
 	work_.Attach(app::GetTaskServer());
 	logger::bas << "Starting share manager" << std::endl;
-	Load();
-	logger::bas << "We have " << cache_.size() << " file(s) in share." << std::endl;
-	if(cache_.empty())
+	load();
+	logger::bas << "We have " << pStorage_->size() << " file(s) in share." << std::endl;
+	if(pStorage_->empty())
 		logger::bas << "We should share something to support the G2 network." << std::endl; 
-}
-
-WeakInfo Manager::GetByHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, const Hashes::MD5& md5)
-{
-	WeakInfo p;
-
-	if (!p && !sha1.empty()) p = find(sha1);
-	if (!p && !ttr.empty()) p = find(ttr);
-	if (!p && !md5.empty()) p = find(md5);
-	if (!p && !ed2k.empty()) p = find(ed2k);
-
-	return p;
-}
-
-WeakInfo Manager::GetByUrn( const std::string& urn )
-{
-	const std::size_t pos = urn.find_last_of( ':' );
-	if( pos == std::string::npos ) return WeakInfo();
-
-	try
-	{
-		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
-			return find( Hashes::SHA1( urn.substr( pos + 1 ) ) );
-
-		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
-			return find( Hashes::TTR( urn.substr( pos + 1 ) ) );
-
-		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
-			return find( Hashes::ED2K( urn.substr( pos + 1 ) ) );
-
-		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
-			return find( Hashes::MD5( urn.substr( pos + 1 ) ) );
-	}
-	catch(std::exception&){}
-
-	return WeakInfo();
 }
 
 void Manager::Sync()
@@ -135,9 +87,9 @@ void Manager::Sync()
 			logger::bas << "Shared path doesn't exist: " << path << std::endl;
 	}
 
-	std::vector<InfoPtr> v;
-	cache_.dump(std::back_inserter(v));
-	foreach(InfoPtr p, v)
+	Container v;
+	pStorage_->dump(std::back_inserter(v));
+	foreach(WeakInfo p, v)
 		if(p->partial == 0) t.Validate(p->path);
 
 	work_.Run(t);
@@ -161,12 +113,11 @@ void Manager::OnPathsSynced(const ShareSync::Result& result)
 
 	foreach(const std::string& s, result.removed)
 	{
-		try 
+		if (WeakInfo w = pStorage_->find<tag::path>(s))
 		{
-			Remove(s);
+			pStorage_->remove(w);
 			++removedCounter;
 		}
-		catch (std::exception&) {}
 	}
 
 	foreach(const std::string& s, result.created)
@@ -175,9 +126,9 @@ void Manager::OnPathsSynced(const ShareSync::Result& result)
 		{
 			if(FileSystem::IsRegularFile(s))
 			{
-				FileInfo info;
-				info.path = s;
-				Add(info);
+				FileInfo f(s);
+				pStorage_->add(f);
+				pQht_->update(f);
 				++createdCounter;
 			}
 		}
@@ -189,26 +140,9 @@ void Manager::OnPathsSynced(const ShareSync::Result& result)
 
 	logger::bas << "New: " << createdCounter << std::endl;
 	logger::bas << "Removed: " << removedCounter << std::endl;
-	logger::bas << "Total: " << cache_.size() << std::endl;
+	logger::bas << "Total: " << pStorage_->size() << std::endl;
 
-	Save();
-}
-
-void Manager::requested(WeakInfo m)
-{
-	lock(m)->requests++;
-}
-
-void Manager::hit(WeakInfo m)
-{
-	lock(m)->hits++;
-}
-
-InfoPtr Manager::lock(WeakInfo m)
-{
-	InfoPtr p = m.pInfo_.lock();
-	if(!p) throw error::NotFound();
-	return p;
+	save();
 }
 
 void Manager::HashSomething()
@@ -217,13 +151,13 @@ void Manager::HashSomething()
 
 	const std::time_t now = app::now();
 
-	std::vector<InfoPtr> v;
-	cache_.dump(std::back_inserter(v));
+	Container v;
+	pStorage_->dump(std::back_inserter(v));
 
-	std::vector<InfoPtr>::iterator i;
+	Container::iterator i;
 	for(i = v.begin(); i != v.end(); ++i)
 	{
-		InfoPtr p = *i;
+		WeakInfo p = *i;
 		if(boost::starts_with(p->path, app::settings()->general.incomplete))
 			continue;
 
@@ -240,60 +174,36 @@ void Manager::HashSomething()
 	if(i == v.end())
 	{
 		nextTask_ = NOTASK;
-		qht_.Reset();
+		pQht_->clear();
 		for(i = v.begin(); i != v.end(); ++i)
-			UpdateQHT(*i);
+			pQht_->update(**i);
 	}
 
-}
-
-void Manager::Rename(const std::string& from, const std::string& to)
-{
-	InfoPtr p = cache_.get<tag::path>(from);
-	p->path = to;
-	Remove(p);
-	Add(p);
-	UpdateQHT(p);
 }
 
 void Manager::OnHashed(const async_hash::Result& result)
 {
 	logger::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
-	try
-	{
-		InfoPtr p = cache_.get<tag::path>(result.path);
 
-		p->sha1 = result.sha1;
-		p->ttr = result.ttr;
-		p->ed2k = result.ed2k;
-		p->md5 = result.md5;
-		p->hashed = app::now();
-		p->size = result.range.length();
+	WeakInfo w = pStorage_->find<tag::path>(result.path); 
 
-		cache_.update(p);
-		UpdateQHT(p);
-
-	}
-	catch (error::NotFound&) 
+	if(!w)
 	{
 		logger::bas << "FIXME: item not found after hashing: " << result.path << std::endl;
+		return;
 	}
-}
 
-void Manager::UpdateQHT(InfoPtr p)
-{
-	qhtTime_ = app::now();
+	FileInfo f = *w;
+	f.sha1 = result.sha1;
+	f.ttr = result.ttr;
+	f.ed2k = result.ed2k;
+	f.md5 = result.md5;
+	f.hashed = app::now();
+	f.size = result.range.length();
 
-	qht_.Add("urn:sha1:" + p->sha1.toString()); 
-	qht_.Add("urn:ttr:" + p->ttr.toString()); 
-	qht_.Add("urn:tree:tiger/:" + p->ttr.toString()); 
-	qht_.Add("urn:ed2k:" + p->ed2k.toString()); 
-	qht_.Add("urn:md5:" + p->md5.toString()); 
+	pStorage_->replace(f);
+	pQht_->update(f);
 
-	std::set<std::string> kws;
-	G2::ExtractKeywords(p->name, std::inserter(kws, kws.begin()));
-	foreach(const std::string& kw, kws) 
-		qht_.Add(kw);
 }
 
 void Manager::tick()
@@ -303,7 +213,7 @@ void Manager::tick()
 		Sync();
 
 	if( periodSave_.set() )
-		Save();
+		save();
 
 	if(work_.Busy()) return;
 
@@ -315,102 +225,30 @@ void Manager::tick()
 		case RESCAN: break;
 	}
 
-	/*
-	if(periodWatchPointers_.Set())
-	{
-		for(PtrsContainer::iterator i = inuse_.begin(); i != inuse_.end();)
-		{
-			cache_.Update(*i);
-			if(i->unique())
-			{
-				ptrs_.insert(*i);
-				PtrsContainer::iterator next = i;
-				++next;
-				inuse_.erase(i);
-				i = next;
-			}
-			else ++i;
-		}
-	}
-	*/
 }
 
 void Manager::shutdown()
 {
-	Save();
-}
-/*
-void Manager::Attach(InfoPtr pInfo, EventsSubscriber* pSubscriber)
-{
-	subscribers_[pInfo].insert(pSubscriber);
-}
-*/
-
-void Manager::Add(InfoPtr p)
-{
-	cache_.add(p);
-
-	std::set <std::string> keywords;
-	G2::ExtractKeywords(p->title(), std::inserter(keywords, keywords.begin()));
-	kwcache_.Add(p, keywords.begin(), keywords.end());
+	save();
 }
 
-void Manager::Remove(InfoPtr p)
-{
-	kwcache_.Remove(p);
-	cache_.remove(p);
-}
-
-WeakInfo Manager::Add(const FileInfo& info)
-{
-	InfoPtr p(new FileInfo(info));
-	p->id = idgen_.get();
-	Add(p);
-	return WeakInfo(p);
-}
-
-WeakInfo Manager::Add(const std::string& path)
-{
-	FileInfo inf;
-	inf.path = path;
-	return Add(inf);
-}
-
-void Manager::Remove(ID id)
-{
-	Remove(cache_.get<tag::id>(id));
-}
-
-void Manager::Remove(const std::string& path)
-{
-	Remove(cache_.get<tag::path>(path));
-}
-
-void Manager::update(const FileInfo& f)
-{
-	InfoPtr p = cache_.get<tag::id>(f.id);
-	testUpdate(*p, f);
-	*p = f;
-	cache_.update(p);
-}
-
-bool Manager::Load()
+bool Manager::load()
 {
 	const std::string fname = app::home() + "/share.dat";
 
-	std::ifstream f(fname.c_str());
-	if(!f) return false;
+	std::ifstream fin(fname.c_str());
+	if(!fin) return false;
 
 	std::string line;
 	int lineNum = 0;
-	while(f)
+	while(fin)
 	{
-		while(std::getline(f, line) && !boost::iequals(line, "[file]")) ++lineNum;
+		while(std::getline(fin, line) && !boost::iequals(line, "[file]")) ++lineNum;
 		
-		InfoPtr p(new FileInfo);
+		FileInfo f;
 
 		std::string strTiger;
-		while(std::getline(f, line) && !boost::iequals(line, "[/file]"))
+		while(std::getline(fin, line) && !boost::iequals(line, "[/file]"))
 		{
 			++lineNum;
 			std::string::size_type sep = line.find(":");
@@ -421,25 +259,25 @@ bool Manager::Load()
 			try
 			{
 				if(iequals(first, "path"))
-					p->path = second;
+					f.path = second;
 				else if(iequals(first, "name"))
-					p->name = second;
+					f.name = second;
 				else if(iequals(first, "sha1"))
-					p->sha1.fromString(second);
+					f.sha1.fromString(second);
 				else if(iequals(first, "ttr"))
-					p->ttr.fromString(second);
+					f.ttr.fromString(second);
 				else if(iequals(first, "md5"))
-					p->md5.fromString(second);
+					f.md5.fromString(second);
 				else if(iequals(first, "ed2k"))
-					p->ed2k.fromString(second);
+					f.ed2k.fromString(second);
 				else if(iequals(first, "hits"))
-					p->hits = lexical_cast<uint>(second);
+					f.hits = lexical_cast<uint>(second);
 				else if(iequals(first, "size"))
-					p->size = lexical_cast<int64>(second);
+					f.size = lexical_cast<int64>(second);
 				else if(iequals(first, "requests"))
-					p->requests = lexical_cast<uint>(second);
+					f.requests = lexical_cast<uint>(second);
 				else if(iequals(first, "hashed"))
-					p->hashed = lexical_cast<std::time_t>(second);
+					f.hashed = lexical_cast<std::time_t>(second);
 				else if(iequals(first, "tigertree"))
 					strTiger = second;
 				else 
@@ -451,44 +289,43 @@ bool Manager::Load()
 			}
 		}
 
-		if(p->path.empty()) continue;
+		if(f.path.empty()) continue;
 
-		if(p->size > 0 && !strTiger.empty())
+		if(f.size > 0 && !strTiger.empty())
 		{
 			std::vector<char> v;
 			conv::Base32::decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
 			try
 			{
-				p->tigerTree.fromBytes(v.begin(), v.size(), p->size);
+				f.tigerTree.fromBytes(v.begin(), v.size(), f.size);
 			}
 			catch (TigerTree::Invalid& e)
 			{
-				logger::bas << "Tiger tree for " << p->path << " is invalid." << std::endl;
+				logger::bas << "Tiger tree for " << f.path << " is invalid." << std::endl;
 			}
 		}
 
-		p->id = idgen_.get();
-		Add(p);
-		UpdateQHT(p);
+		pStorage_->add(f);
+		pQht_->update(f);
 	}
-	f.close();
+	fin.close();
 
 	return true;
 }
 
-bool Manager::Save()
+bool Manager::save()
 {
 	const std::string fname = app::home() + "/share.dat";
 
-	std::vector<InfoPtr> ptrs;
-	cache_.dump(std::back_inserter(ptrs));
+	Container ptrs;
+	pStorage_->dump(std::back_inserter(ptrs));
 
 	std::ofstream f(fname.c_str());
 	if(!f) return false;
 
 	for(uint i = 0; i < ptrs.size(); ++i)
 	{
-		InfoPtr p = ptrs[i];
+		WeakInfo p = ptrs[i];
 		f << "[file]" << std::endl;
 		f << "path: " << p->path << std::endl;
 		f << "name: " << p->name << std::endl;
@@ -509,6 +346,7 @@ bool Manager::Save()
 		f << "[/file]" << std::endl;
 	}
 	f.close();
+
 	return true;
 }
 

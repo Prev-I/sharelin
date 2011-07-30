@@ -16,13 +16,22 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/algorithm/string.hpp>
+
 #include "interface.hpp"
 #include "manager.hpp"
+#include "localqht.hpp"
+#include "storage.hpp"
+#include "../querylang.hpp"
+
+using boost::istarts_with;
 
 namespace share {
 
 Interface::Interface():
-	manager_(new Manager)
+	qht_(new LocalQht),
+	storage_(new Storage),
+	manager_(new Manager(storage_.get(), qht_.get()))
 {
 }
 
@@ -47,12 +56,15 @@ void Interface::tick()
 
 WeakInfo Interface::add(const FileInfo& f)
 {
-	return manager_->Add(f);
+	WeakInfo w = storage_->add(f);
+	qht_->update(*w);
+	return w;
 }
 
 void Interface::update(const FileInfo& f)
 {
-	manager_->update(f);
+	storage_->update(f);
+	qht_->update(f);
 }
 
 void Interface::sync()
@@ -62,82 +74,113 @@ void Interface::sync()
 
 void Interface::dump(Container& c)
 {
-	manager_->Dump(std::back_inserter(c));
+	storage_->dump(std::back_inserter(c));
 }
 
 WeakInfo Interface::findPath(const std::string& path)
 {
-	return manager_->find(path);
+	return storage_->find<tag::path>(path);
 }
 
 WeakInfo Interface::findId(ID id)
 {
-	return manager_->find(id);
+	return storage_->find<tag::id>(id);
 }
 
 WeakInfo Interface::findHash(const Hashes::SHA1& h)
 {
-	return manager_->find(h);
+	return storage_->find<tag::sha1>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::TTR& h)
 {
-	return manager_->find(h);
+	return storage_->find<tag::ttr>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::MD5& h)
 {
-	return manager_->find(h);
+	return storage_->find<tag::md5>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::ED2K& h)
 {
-	return manager_->find(h);
+	return storage_->find<tag::ed2k>(h);
 }
 
-void Interface::remove(WeakInfo i)
+void Interface::remove(WeakInfo w)
 {
-	manager_->Remove(i->id);
+	storage_->remove(w);
 }
 
 void Interface::rename(const std::string& from, const std::string& to)
 {
-	manager_->Rename(from, to);
+	storage_->rename(from, to);
 }
 
 WeakInfo Interface::findUrn(const std::string& urn)
 {
-	return manager_->GetByUrn(urn);
+	const std::size_t pos = urn.find_last_of( ':' );
+	if( pos == std::string::npos ) return WeakInfo();
+
+	try
+	{
+		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
+			return findHash( Hashes::SHA1( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
+			return findHash( Hashes::TTR( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
+			return findHash( Hashes::ED2K( urn.substr( pos + 1 ) ) );
+
+		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
+			return findHash( Hashes::MD5( urn.substr( pos + 1 ) ) );
+	}
+	catch(std::exception&){}
+
+	return WeakInfo();
 }
 
 void Interface::requested(WeakInfo i)
 {
-	manager_->requested(i);
+	storage_->requested(i);
 }
 
 void Interface::hit(WeakInfo i)
 {
-	manager_->hit(i);
+	storage_->hit(i);
 }
 
 WeakInfo Interface::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, Hashes::MD5& md5)
 {
-	return manager_->GetByHashes(sha1, ttr, ed2k, md5);
+	WeakInfo p;
+
+	if (!p && !sha1.empty()) p = findHash(sha1);
+	if (!p && !ttr.empty()) p = findHash(ttr);
+	if (!p && !md5.empty()) p = findHash(md5);
+	if (!p && !ed2k.empty()) p = findHash(ed2k);
+
+	return p;
 }
 
 void Interface::findDn(const std::string& dn, Container& c)
 {
-	manager_->FindByDn(dn, std::back_inserter(c));
+	std::set<std::string> include;
+	std::set<std::string> exclude;
+
+	G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
+
+	storage_->findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c));
 }
 
 const QueryHashTable& Interface::qht()
 {
-	return manager_->Qht();
+	return qht_->get();
 }
 
 std::time_t Interface::qhtTime()
 {
-	return manager_->QhtTime();
+	return qht_->timestamp();
 }
 
 } //namespace share

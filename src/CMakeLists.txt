@@ -79,6 +79,8 @@ set (SHARE_SRC
 		share/interface
 		share/cache
 		share/queryhashtable
+		share/localqht
+		share/storage
     )
 
 set(COMMON_SRC

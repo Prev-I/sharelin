@@ -29,6 +29,8 @@
 namespace share {
 
 class Manager;
+class Storage;
+class LocalQht;
 
 class Interface
 {
@@ -61,6 +63,8 @@ public:
 	std::time_t qhtTime();
 
 private:
+	std::auto_ptr<LocalQht> qht_;
+	std::auto_ptr<Storage> storage_;
 	std::auto_ptr<Manager> manager_;
 };
 

@@ -59,7 +59,7 @@ public:
 	std::size_t sizeInBytes() const;
 
 	template <typename T>
-	void toBytes(T out)
+	void toBytes(T out) const
 	{
 		for(size_t i = 0; i < tree_.size(); i++)
 			if(tree_[i]) std::copy(tree_[i]->begin(), tree_[i]->end(), out);

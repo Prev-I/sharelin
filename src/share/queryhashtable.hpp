@@ -26,6 +26,8 @@ http://shareaza.sourceforge.com
 Sav.
 **************************************************************/
 
+#include <string>
+
 #include "types.hpp"
 
 namespace share {

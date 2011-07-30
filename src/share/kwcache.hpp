@@ -21,9 +21,11 @@
 
 #include <map>
 #include <set>
+#include <list>
 #include <string>
 #include <functional>
 #include <algorithm>
+#include <cassert>
 
 #include "foreach.hpp"
 
@@ -63,12 +65,12 @@ class KeywordCache
 	};
 
 public:
-	std::size_t Size() const { return table_.size(); }
+	std::size_t size() const { return table_.size(); }
 	
 	template <typename T>
-	void Add(const KeyType& key, T begin, T end)
+	void add(const KeyType& key, T begin, T end)
 	{
-		Remove(key);
+		remove(key);
 
 		if (begin == end) return;
 
@@ -76,11 +78,11 @@ public:
 
 		std::copy(begin, end, std::inserter(i->second, i->second.begin()));
 
-		if(i->second.empty()) Remove(key);
+		if(i->second.empty()) remove(key);
 		else foreach(const std::string& kw, i->second) cache_[kw].insert(key);
 	}
 
-	void Remove(const KeyType& key)
+	void remove(const KeyType& key)
 	{
 		typename Table::iterator i = table_.find(key);
 		if(i == table_.end()) return;
@@ -99,7 +101,7 @@ public:
 	}
 
 	template <typename I, typename E, typename T>
-	void Find(I iBegin, I iEnd, E eBegin, E eEnd, T out) const
+	void find(I iBegin, I iEnd, E eBegin, E eEnd, T out) const
 	{
 		if (iBegin == iEnd) return;
 		std::size_t sum = 0;
