@@ -34,7 +34,7 @@
 #include "idgen.hpp"
 #include "weakfileinfo.hpp"
 #include "queryhashtable.hpp"
-#include "kwcache.hpp"
+#include "share/kwcache.hpp"
 #include "querylang.hpp"
 
 class ShareManager
