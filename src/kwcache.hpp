@@ -24,25 +24,25 @@
 #include <string>
 #include <functional>
 #include <algorithm>
-#include "querylang.hpp"
+
 #include "foreach.hpp"
 
-template <class T>
+template <class KeyType>
 class KeywordCache
 {
 	typedef std::set<std::string> Keywords;
-	typedef std::set<T> Keys;
+	typedef std::set<KeyType> Keys;
 	typedef std::map<std::string, Keys> Cache;
-	typedef std::map<T, Keywords> Table;
+	typedef std::map<KeyType, Keywords> Table;
 
 	Cache cache_;
 	Table table_;
 
-	struct Contains: public std::unary_function<T, bool>
+	struct Contains: public std::unary_function<KeyType, bool>
 	{
 		Contains(const Table& table, const std::string& kw): table_(table), kw_(kw) {}
 
-		bool operator()(const T& test) const
+		bool operator()(const KeyType& test) const
 		{
 			typename Table::const_iterator ikws = table_.find(test);
 			assert(ikws != table_.end());
@@ -65,18 +65,22 @@ class KeywordCache
 public:
 	std::size_t Size() const { return table_.size(); }
 	
-	void Add(const T& key, const std::string& str)
+	template <typename T>
+	void Add(const KeyType& key, T begin, T end)
 	{
 		Remove(key);
+
+		if (begin == end) return;
+
 		typename Table::iterator i = table_.insert(std::make_pair(key, Keywords())).first;
 
-		G2::ExtractKeywords(str, std::inserter(i->second, i->second.begin()));
+		std::copy(begin, end, std::inserter(i->second, i->second.begin()));
 
 		if(i->second.empty()) Remove(key);
 		else foreach(const std::string& kw, i->second) cache_[kw].insert(key);
 	}
 
-	void Remove(const T& key)
+	void Remove(const KeyType& key)
 	{
 		typename Table::iterator i = table_.find(key);
 		if(i == table_.end()) return;
@@ -94,31 +98,29 @@ public:
 		table_.erase(i);
 	}
 
-	template <class OutIter>
-	void Find(const std::string& dn, OutIter out) const
+	template <typename I, typename E, typename T>
+	void Find(I iBegin, I iEnd, E eBegin, E eEnd, T out) const
 	{
-		Keywords include;
-		Keywords exclude;
-		G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
-		
+		if (iBegin == iEnd) return;
 		std::size_t sum = 0;
-		for(Keywords::iterator i = include.begin(); i != include.end(); ++i) sum += i->size();
-		if(sum < 5) return;
+		for(Keywords::iterator i = iBegin; i != iEnd; ++i) sum += i->size();
+		if (sum < 5) return;
 
-		if(include.empty()) return;
-
-		typename Keywords::const_iterator ikw = std::max_element(include.begin(), include.end(), SizeCompare<std::string>());
-		typename Cache::const_iterator ikeys = cache_.find(*ikw);
+		const I iMax = std::max_element(iBegin, iEnd, SizeCompare<std::string>());
+		typename Cache::const_iterator ikeys = cache_.find(*iMax);
 		if(ikeys == cache_.end()) return;
-		include.erase(ikw);
 
-		std::list <T> results;
+		std::list <KeyType> results;
 		std::copy(ikeys->second.begin(), ikeys->second.end(), std::back_inserter(results));
 
-		foreach(const std::string& kw, include)
-			results.erase(std::remove_if(results.begin(), results.end(), std::not1(Contains(table_, kw))), results.end());
-		foreach(const std::string& kw, exclude)
-			results.erase(std::remove_if(results.begin(), results.end(), Contains(table_, kw)), results.end());
+		for(I i = iBegin; i != iEnd; ++i)
+		{
+			if (i == iMax) continue;
+			results.erase(std::remove_if(results.begin(), results.end(), std::not1(Contains(table_, *i))), results.end());
+		}
+
+		for(E i = eBegin; i != eEnd; ++i)
+			results.erase(std::remove_if(results.begin(), results.end(), Contains(table_, *i)), results.end());
 		
 		std::copy(results.begin(), results.end(), out);
 	}

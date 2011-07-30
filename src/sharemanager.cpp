@@ -348,7 +348,10 @@ void ShareManager::Attach(FileInfoPtr pInfo, EventsSubscriber* pSubscriber)
 void ShareManager::Add(FileInfoPtr p)
 {
 	cache_.add(p);
-	kwcache_.Add(p, p->title());
+
+	std::set <std::string> keywords;
+	G2::ExtractKeywords(p->title(), std::inserter(keywords, keywords.begin()));
+	kwcache_.Add(p, keywords.begin(), keywords.end());
 }
 
 void ShareManager::Remove(FileInfoPtr p)

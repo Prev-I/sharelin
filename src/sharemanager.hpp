@@ -35,6 +35,7 @@
 #include "weakfileinfo.hpp"
 #include "queryhashtable.hpp"
 #include "kwcache.hpp"
+#include "querylang.hpp"
 
 class ShareManager
 {
@@ -82,9 +83,13 @@ public:
 	template <class T>
 	void FindByDn(const std::string& dn, T out)
 	{
+		std::set<std::string> include;
+		std::set<std::string> exclude;
+		G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
+
 		const std::size_t max = 30;
 		std::vector<FileInfoPtr> results;
-		kwcache_.Find(dn, std::back_inserter(results));
+		kwcache_.Find(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(results));
 		for(std::size_t i = 0; i < results.size() && i < max; ++i)
 			*out++ = WeakFileInfo(results[i]);
 	}
