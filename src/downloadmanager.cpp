@@ -34,7 +34,7 @@
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
-#include "fileinfo.hpp"
+#include "share/fileinfo.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;

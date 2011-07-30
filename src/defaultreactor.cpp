@@ -43,7 +43,7 @@
 #include "share.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
-#include "fileinfo.hpp"
+#include "share/fileinfo.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"

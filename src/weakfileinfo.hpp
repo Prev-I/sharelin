@@ -23,8 +23,7 @@
 
 #include <boost/weak_ptr.hpp>
 
-#include "sharedefs.hpp"
-#include "fileinfo.hpp"
+#include "share/fileinfo.hpp"
 
 class WeakFileInfo
 {

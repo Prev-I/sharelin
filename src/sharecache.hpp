@@ -28,7 +28,7 @@
 
 #include "hashes.hpp"
 #include "types.hpp"
-#include "fileinfo.hpp"
+#include "share/fileinfo.hpp"
 
 class ShareCache
 {
