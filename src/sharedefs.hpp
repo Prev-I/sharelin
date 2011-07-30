@@ -26,6 +26,7 @@
 #include <stdexcept>
 #include "tigertree.hpp"
 
+/*
 namespace Share {
 
 const int HASH_VALID_TIME = 3600 * 24 * 7;
@@ -40,6 +41,7 @@ public:
 
 
 } //namespace Share
+*/
 
 #endif //SHAREDEFS_HPP
 

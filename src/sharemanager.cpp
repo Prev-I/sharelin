@@ -75,7 +75,7 @@ ShareManager::~ShareManager()
 {
 }
 
-void ShareManager::Start()
+void ShareManager::start()
 {
 	work_.Attach(app::GetTaskServer());
 	logger::bas << "Starting share manager" << std::endl;
@@ -295,7 +295,7 @@ void ShareManager::UpdateQHT(FileInfoPtr p)
 		qht_.Add(kw);
 }
 
-void ShareManager::OnTimer(std::time_t now)
+void ShareManager::tick()
 {
 	if(periodSync_.set()) nextTask_ = SYNC;
 	if(!work_.Busy() && periodSync_.set())
@@ -334,7 +334,7 @@ void ShareManager::OnTimer(std::time_t now)
 	*/
 }
 
-void ShareManager::Shutdown()
+void ShareManager::shutdown()
 {
 	Save();
 }

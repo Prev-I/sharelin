@@ -32,6 +32,7 @@
 
 class Gate;
 class G2Net;
+class Share;
 class HubCache;
 class Security;
 class TrafLimit;
@@ -78,7 +79,7 @@ public:
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <ShareManager> pShareManager;
+	boost::scoped_ptr <Share> pShare;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
@@ -120,7 +121,7 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-	ShareManager* share();
+	Share* share();
 
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();

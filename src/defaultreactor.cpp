@@ -40,7 +40,7 @@
 #include "filesystem.hpp"
 #include "url.hpp"
 #include "settings.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
 #include "fileinfo.hpp"
@@ -223,7 +223,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	app::share()->RequestSync();
+	app::share()->sync();
 	Put("status", "Share synchronization has been requested");
 }
 
@@ -916,9 +916,9 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
-	typedef std::vector<WeakFileInfo> ShareVec;
-	ShareVec v;
-	app::share()->Dump(std::back_inserter(v));
+	Share::Container v;
+
+	app::share()->dump(v);
 
 	WritePage(
 			v.begin(), 

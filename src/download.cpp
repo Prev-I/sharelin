@@ -26,7 +26,7 @@
 #include "download.hpp"
 #include "filesystem.hpp"
 #include "hashes.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "settings.hpp"
 #include "conv/conv.hpp"
 #include "asynctaskserver.hpp"
@@ -116,7 +116,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		fileInfo_ = app::share()->Add(info); 
+		fileInfo_ = app::share()->add(info); 
 		assert(fileInfo_);
 	}
 	
@@ -142,7 +142,7 @@ void Download::Cancel()
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_->path);
-	app::share()->Remove(fileInfo_->id);
+	app::share()->remove(fileInfo_);
 	DetachMe();
 }
 
@@ -351,7 +351,7 @@ void Download::Copied(const async_copy::Result& result)
 			Unlink(InfPath());
 
 			app::GetFileMgr()->Transfer(result.from, result.to); 
-			app::share()->Rename(result.from, result.to);
+			app::share()->rename(result.from, result.to);
 
 			History::Download hist(result.to, fileInfo_->size);
 			app::history()->Add(hist);

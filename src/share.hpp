@@ -1,0 +1,61 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef SHARE_HPP
+#define SHARE_HPP
+
+#include <vector>
+
+#include "sharemanager.hpp"
+#include "weakfileinfo.hpp"
+
+class Share
+{
+public:
+	typedef std::vector <WeakFileInfo> Container;
+
+	void shutdown();
+	void start();
+	void tick();
+	WeakFileInfo add(const FileInfo&);
+	void update(const FileInfo&);
+	void sync();
+	void dump(Container&);
+	void remove(WeakFileInfo);
+	void rename(const std::string& from, const std::string& to);
+	void requested(WeakFileInfo);
+	void hit(WeakFileInfo);
+
+	WeakFileInfo find(const std::string& path);
+	WeakFileInfo findUrn(const std::string&);
+	WeakFileInfo find(ID);
+	WeakFileInfo find(const Hashes::SHA1&);
+	WeakFileInfo find(const Hashes::TTR&);
+	WeakFileInfo find(const Hashes::MD5&);
+	WeakFileInfo find(const Hashes::ED2K&);
+	WeakFileInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
+	void findDn(const std::string&, Container&);
+	const QueryHashTable& qht();
+	std::time_t qhtTime();
+
+private:
+	ShareManager manager_;
+};
+
+#endif //SHARE_HPP
+

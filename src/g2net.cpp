@@ -30,7 +30,7 @@
 #include "transceiver.hpp"
 #include "app.hpp"
 #include "hubcache.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "g2misc.hpp"
 #include "searchdefs.hpp"
 #include "searchmanager.hpp"
@@ -280,12 +280,12 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 	r.Read(guid.bytes(), 16);
 
-	std::vector< WeakFileInfo > results;
+	Share::Container results;
 
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		WeakFileInfo inf = app::share()->GetByHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		WeakFileInfo inf = app::share()->findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (inf)
 		{ 
 			app::share()->hit(inf);
@@ -294,8 +294,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		}
 	}
 	else if(!dn.empty())
-		app::share()->FindByDn(dn, std::back_inserter(results));
-
+		app::share()->findDn(dn, results);
 
 	if( results.empty() ) return;
 	

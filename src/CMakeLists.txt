@@ -20,6 +20,8 @@ set (SHARELIN_SRC
 		g2packetreceiver
 		security
 		hubcache
+		share.cpp
+		share.hpp
 		updateswatch
 		httpant
 		uicomparers

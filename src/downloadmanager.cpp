@@ -27,7 +27,7 @@
 #include "downloadmanager.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
@@ -183,7 +183,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	try { app::share()->Add(info); }
+	try { app::share()->add(info); }
 	catch (ShareManager::AlreadyShared& )
 	{
 		throw std::runtime_error("Can't create file info" + info.path);

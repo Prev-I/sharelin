@@ -53,7 +53,7 @@ public:
 	ShareManager();
 	~ShareManager();
 
-	void Start();
+	void start();
 	WeakFileInfo Add(const FileInfo& info);
 	WeakFileInfo Add(const std::string& path);
 	void update(const FileInfo&);
@@ -61,8 +61,8 @@ public:
 	void Recache(FileInfoPtr);
 	void Remove(ID);
 	void Remove(const std::string& path);
-	void Shutdown();
-	void OnTimer(std::time_t now);
+	void shutdown();
+	void tick();
 	void RequestSync() { nextTask_ = SYNC; }
 	WeakFileInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
 	WeakFileInfo GetByUrn( const std::string& );

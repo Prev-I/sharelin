@@ -27,7 +27,7 @@
 #include "searchmanager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "settings.hpp"
 #include "appdefs.hpp"
 #include "env.hpp"
@@ -147,7 +147,7 @@ void Application::init()
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
 	pFileManager.reset(new FileManager);
-	pShareManager.reset(new ShareManager());
+	pShare.reset(new Share);
 	pHubCache.reset(new HubCache(10000));
 	pTaskServer.reset(new async_task::Server(io, 5));
 	pDownloadTraf.reset(new TrafManager);
@@ -174,7 +174,7 @@ void Application::init()
 
 	pSecurity->Start();
 	loadHubs();
-	pShareManager->Start();
+	pShare->start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -215,7 +215,7 @@ void Application::onTimer(std::time_t n)
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
 	pUploadTraf->OnTimer(now);
-	pShareManager->OnTimer( now );
+	pShare->tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 	pDiscovery->OnTimer();
@@ -257,7 +257,7 @@ void Application::stop()
 	pUploadManager->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
-	pShareManager->Shutdown();
+	pShare->shutdown();
 
 	pUpdates->Shutdown();
 	pDiscovery->Shutdown();
@@ -278,7 +278,7 @@ namespace app
 	G2Net* g2net() { return pApplication->pNet.get(); }
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
-	ShareManager* share() { return pApplication->pShareManager.get(); }
+	Share* share() { return pApplication->pShare.get(); }
 	Search::Manager* searches() { return pApplication->pSearchMgr.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }

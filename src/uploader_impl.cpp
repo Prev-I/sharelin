@@ -24,7 +24,7 @@
 #include "uploader_impl.hpp"
 #include "app.hpp"
 #include "uploadmanager.hpp"
-#include "sharemanager.hpp"
+#include "share.hpp"
 #include "filemanager.hpp"
 #include "appdefs.hpp"
 #include "settings.hpp"
@@ -185,7 +185,7 @@ void UploaderImp::ProcessRequest()
  
 	TranslateRequest(); 
 
-	fileInfo_ = app::share()->GetByUrn( request_.urn ); 
+	fileInfo_ = app::share()->findUrn( request_.urn ); 
 	if( fileInfo_->partial ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
