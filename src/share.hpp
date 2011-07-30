@@ -46,15 +46,16 @@ public:
 	void requested(WeakFileInfo);
 	void hit(WeakFileInfo);
 
-	WeakFileInfo find(const std::string& path);
+	WeakFileInfo findPath(const std::string& path);
 	WeakFileInfo findUrn(const std::string&);
-	WeakFileInfo find(ID);
-	WeakFileInfo find(const Hashes::SHA1&);
-	WeakFileInfo find(const Hashes::TTR&);
-	WeakFileInfo find(const Hashes::MD5&);
-	WeakFileInfo find(const Hashes::ED2K&);
+	WeakFileInfo findId(ID);
+	WeakFileInfo findHash(const Hashes::SHA1&);
+	WeakFileInfo findHash(const Hashes::TTR&);
+	WeakFileInfo findHash(const Hashes::MD5&);
+	WeakFileInfo findHash(const Hashes::ED2K&);
 	WeakFileInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
 	void findDn(const std::string&, Container&);
+
 	const QueryHashTable& qht();
 	std::time_t qhtTime();
 

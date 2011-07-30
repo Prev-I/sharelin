@@ -63,32 +63,32 @@ void Share::dump(Container& c)
 	manager_->Dump(std::back_inserter(c));
 }
 
-WeakFileInfo Share::find(const std::string& path)
+WeakFileInfo Share::findPath(const std::string& path)
 {
 	return manager_->find(path);
 }
 
-WeakFileInfo Share::find(ID id)
+WeakFileInfo Share::findId(ID id)
 {
 	return manager_->find(id);
 }
 
-WeakFileInfo Share::find(const Hashes::SHA1& h)
+WeakFileInfo Share::findHash(const Hashes::SHA1& h)
 {
 	return manager_->find(h);
 }
 
-WeakFileInfo Share::find(const Hashes::TTR& h)
+WeakFileInfo Share::findHash(const Hashes::TTR& h)
 {
 	return manager_->find(h);
 }
 
-WeakFileInfo Share::find(const Hashes::MD5& h)
+WeakFileInfo Share::findHash(const Hashes::MD5& h)
 {
 	return manager_->find(h);
 }
 
-WeakFileInfo Share::find(const Hashes::ED2K& h)
+WeakFileInfo Share::findHash(const Hashes::ED2K& h)
 {
 	return manager_->find(h);
 }
