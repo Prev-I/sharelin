@@ -30,7 +30,6 @@
 #include "app.hpp"
 #include "hubcache.hpp"
 #include "share.hpp"
-#include "queryhashtable.hpp"
 #include "zlib.hpp"
 #include "log.hpp"
 
@@ -177,7 +176,7 @@ void G2NodeImpl::UpdateLNI()
 
 void G2NodeImpl::ResetQHT()
 {
-	const QueryHashTable& qht = app::getShare()->qht();
+	const share::QueryHashTable& qht = app::getShare()->qht();
 
 	G2::Packet pk;
 	G2::Writer w(pk);
@@ -192,7 +191,7 @@ void G2NodeImpl::ResetQHT()
 
 void G2NodeImpl::SendQHT()
 {
-	const QueryHashTable& qht = app::getShare()->qht();
+	const share::QueryHashTable& qht = app::getShare()->qht();
 	const uint packetSize = 1024;
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;

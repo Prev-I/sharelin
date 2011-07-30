@@ -108,7 +108,7 @@ void Download::Open(const std::string& path)
 	if (!fileInfo_)
 	{
 		logger::bas << "No shared info for " << path << " creating" << std::endl;
-		FileInfo info;
+		share::FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
 		info.size = fileSize;
@@ -425,7 +425,7 @@ void Download::OnTiger(const TigerTree& t)
 {
 	try
 	{
-		FileInfo f = *fileInfo_;
+		share::FileInfo f = *fileInfo_;
 		f.tigerTree = t;
 		app::getShare()->update(f);
 

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,32 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHAREDEFS_HPP
-#define SHAREDEFS_HPP
+#ifndef SHARE_INFOPTR_HPP
+#define SHARE_INFOPTR_HPP
 
-#include "hashes.hpp"
-#include <string>
-#include "types.hpp"
 #include <boost/shared_ptr.hpp>
-#include <stdexcept>
-#include "tigertree.hpp"
 
-/*
-namespace Share {
+#include "fileinfo.hpp"
 
-const int HASH_VALID_TIME = 3600 * 24 * 7;
+namespace share {
 
-enum {FILE_INVALID, FILE_REMOVED};
+typedef boost::shared_ptr <FileInfo> InfoPtr;
 
-class EventsSubscriber
-{
-public:
-	virtual void OnEvent(int event) = 0;
-};
+} //namespace share
 
-
-} //namespace Share
-*/
-
-#endif //SHAREDEFS_HPP
+#endif //SHARE_INFOPTR_HPP
 

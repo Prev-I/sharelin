@@ -147,7 +147,7 @@ void Application::init()
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
 	pFileManager.reset(new FileManager);
-	pShare.reset(new Share);
+	pShare.reset(new share::Interface);
 	pHubCache.reset(new HubCache(10000));
 	pTaskServer.reset(new async_task::Server(io, 5));
 	pDownloadTraf.reset(new TrafManager);
@@ -278,7 +278,7 @@ namespace app
 	G2Net* g2net() { return pApplication->pNet.get(); }
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
-	Share* getShare() { return pApplication->pShare.get(); }
+	share::Interface* getShare() { return pApplication->pShare.get(); }
 	Search::Manager* searches() { return pApplication->pSearchMgr.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }

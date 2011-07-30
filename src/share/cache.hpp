@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARECACHE_HPP
-#define SHARECACHE_HPP
+#ifndef SHARE_CACHE_HPP
+#define SHARE_CACHE_HPP
 
 #include <string>
 
@@ -28,9 +28,11 @@
 
 #include "hashes.hpp"
 #include "types.hpp"
-#include "share/fileinfo.hpp"
+#include "infoptr.hpp"
 
-class ShareCache
+namespace share {
+
+class Cache
 {
 public:
 	struct tagPath{};
@@ -44,7 +46,7 @@ public:
 private:
 	struct CachedInfo
 	{
-		CachedInfo(FileInfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
+		CachedInfo(InfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
 			ed2k(p->ed2k), md5(p->md5), id(p->id), ptr(p) {}
 
 		std::string path;
@@ -53,14 +55,14 @@ private:
 		Hashes::ED2K ed2k;
 		Hashes::MD5 md5;
 		ID id;
-		FileInfoPtr ptr;
+		InfoPtr ptr;
 	};
 
 	typedef boost::multi_index_container<
 		CachedInfo, boost::multi_index::indexed_by<
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPath>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tagId>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, FileInfoPtr, ptr)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, InfoPtr, ptr)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagSha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagMd5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagEd2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
@@ -79,15 +81,15 @@ public:
 		AlreadyShared(): std::runtime_error("Object is already shared") {}
 	};
 
-	void add(FileInfoPtr);
-	void update(FileInfoPtr);
-	void remove(FileInfoPtr);
+	void add(InfoPtr);
+	void update(InfoPtr);
+	void remove(InfoPtr);
 
 	bool empty() const { return cache_.empty(); }
 	std::size_t size() const { return cache_.size(); }
 
 	template <typename tag, typename Key>
-	FileInfoPtr get(Key key) const { return getIterator<tag>(key)->ptr; }
+	InfoPtr get(Key key) const { return getIterator<tag>(key)->ptr; }
 
 	template <typename T>
 	void dump(T begin) const
@@ -110,4 +112,6 @@ private:
 	Container cache_;
 };
 
-#endif //SHARECACHE_HPP
+} //namespace share
+
+#endif //SHARE_CACHE_HPP

@@ -16,16 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef WEAKFILEINFO_HPP
-#define WEAKFILEINFO_HPP
+#ifndef SHARE_WEAKINFO_HPP
+#define SHARE_WEAKINFO_HPP
 
 #include <stdexcept>
 
 #include <boost/weak_ptr.hpp>
 
-#include "share/fileinfo.hpp"
+#include "infoptr.hpp"
 
-class WeakFileInfo
+namespace share {
+
+class WeakInfo
 {
 public:
 	struct LockFailedException: public std::logic_error
@@ -33,8 +35,8 @@ public:
 		LockFailedException(): std::logic_error("Couldn't lock file info") {}
 	};
 
-	WeakFileInfo(FileInfoPtr pInfo): pInfo_(pInfo) {}
-	WeakFileInfo() {}
+	WeakInfo(InfoPtr pInfo): pInfo_(pInfo) {}
+	WeakInfo() {}
 
 	bool expired() const { return pInfo_.expired(); }
 	operator bool() const { return !expired(); };
@@ -44,7 +46,7 @@ public:
 	boost::weak_ptr<FileInfo> pInfo_;
 
 protected:
-	FileInfoPtr lock() const
+	InfoPtr lock() const
 	{
 		if (!pInfo_.lock()) throw LockFailedException();
 
@@ -52,4 +54,6 @@ protected:
 	}
 };
 
-#endif //WEAKFILEINFO_HPP
+} //namespace share
+
+#endif //SHARE_WEAKINFO_HPP

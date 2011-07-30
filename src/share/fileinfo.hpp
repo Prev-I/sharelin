@@ -16,15 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FILEINFO_HPP
-#define FILEINFO_HPP
+#ifndef SHARE_FILEINFO_HPP
+#define SHARE_FILEINFO_HPP
 
 #include <string>
-#include <boost/shared_ptr.hpp>
 
 #include "hashes.hpp"
 #include "types.hpp"
 #include "tigertree.hpp"
+
+namespace share {
 
 struct FileInfo
 {
@@ -55,7 +56,7 @@ struct FileInfo
 	TigerTree tigerTree; 
 };
 
-typedef boost::shared_ptr<FileInfo> FileInfoPtr;
+} //namespace share
 
-#endif //FILEINFO_HPP
+#endif //SHARE_FILEINFO_HPP
 

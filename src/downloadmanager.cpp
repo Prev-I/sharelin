@@ -34,7 +34,7 @@
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
-#include "share/fileinfo.hpp"
+#include "share/weakinfo.hpp"
 
 using boost::lexical_cast;
 using FileSystem::ScanDirectory;
@@ -145,7 +145,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		WeakFileInfo inf = (*i)->GetFileInfo();
+		share::WeakInfo inf = (*i)->GetFileInfo();
 		if(
 			(!req.sha1.empty() && req.sha1 == inf->sha1) ||
 			(!req.ttr.empty() && req.ttr == inf->ttr) ||
@@ -167,7 +167,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.toString();
 	else throw std::runtime_error("No hash");
 
-	FileInfo info;
+	share::FileInfo info;
 	info.partial = idgen_.get();
 	info.name = req.name.empty() ? name : req.name;
 	info.path = app::settings()->general.incomplete + "/" + name;
@@ -183,7 +183,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	WeakFileInfo wi = app::getShare()->add(info);
+	share::WeakInfo wi = app::getShare()->add(info);
 	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
 
 	DownloadPtr pDownload(new Download(info.partial));
@@ -221,7 +221,7 @@ void DownloadManager::Start()
 			logger::bas << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
 			continue;
 		}
-		FileInfo f = *pDownload->GetFileInfo();
+		share::FileInfo f = *pDownload->GetFileInfo();
 		f.partial = id;
 		app::getShare()->update(f);
 		downloads_.push_back(pDownload);

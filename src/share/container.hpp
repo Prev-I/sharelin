@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,21 +16,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "sharecache.hpp"
+#ifndef SHARE_CONTAINER_HPP
+#define SHARE_CONTAINER_HPP
 
-void ShareCache::add(FileInfoPtr p)
-{
-	if( !cache_.insert(p).second ) 
-		throw AlreadyShared();
-}
+#include <vector>
+#include "weakinfo.hpp"
 
-void ShareCache::remove(FileInfoPtr p)
-{
-	cache_.get<tagPtr>().erase(p);
-}
+namespace share {
 
-void ShareCache::update(FileInfoPtr p)
-{
-	cache_.get<tagPtr>().replace(getIterator<tagPtr>(p), CachedInfo(p));
-}
+typedef std::vector <WeakInfo> Container;
+
+} //namespace share
+
+#endif //SHARE_CONTAINER_HPP
 

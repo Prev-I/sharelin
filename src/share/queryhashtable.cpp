@@ -24,8 +24,10 @@
 Took some of QuerryHashTable code from Shareaza.
 http://shareaza.sourceforge.com
 
-sav.
+Sav.
 **************************************************************/
+
+namespace share {
 
 uint QueryHashTable::HashBits() const
 {
@@ -119,3 +121,5 @@ void QueryHashTable::Add(const std::string& s)
 {
 	Add(s.c_str(), s.size());
 }
+
+} //namespace share

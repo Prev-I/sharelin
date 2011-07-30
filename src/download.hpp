@@ -27,7 +27,6 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
-#include "sharedefs.hpp"
 #include "types.hpp"
 #include "asynctask.hpp"
 #include "period.hpp"
@@ -40,7 +39,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "netfwd.hpp"
-#include "weakfileinfo.hpp"
+#include "share/weakinfo.hpp"
 #include "searchdefs.hpp"
 #include "sourcehost.hpp"
 #include "io.hpp"
@@ -63,7 +62,7 @@ public:
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
 	ID GetId() const { return id_; }
-	WeakFileInfo GetFileInfo() const { return fileInfo_; }
+	share::WeakInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -117,7 +116,7 @@ private:
 	static std::time_t moment_;
 
 	ID id_;
-	WeakFileInfo fileInfo_;
+	share::WeakInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;

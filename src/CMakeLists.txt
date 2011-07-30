@@ -20,8 +20,6 @@ set (SHARELIN_SRC
 		g2packetreceiver
 		security
 		hubcache
-		share.cpp
-		share.hpp
 		updateswatch
 		httpant
 		uicomparers
@@ -44,14 +42,9 @@ set (SHARELIN_SRC
 		asynchash
 		asynccopy
 		sharesync
-		sharedefs
-		sharecache
-		sharemanager
-		weakfileinfo
 		telnetclient
 		telnetserver
 		telnettools
-		queryhashtable
 		asyncfile
 		file
 		uploadbuffer
@@ -79,6 +72,13 @@ set (SHARELIN_SRC
 		webuiclient
 		webuiserver
 		io
+    )
+
+set (SHARE_SRC
+		share/manager
+		share/interface
+		share/cache
+		share/queryhashtable
     )
 
 set(COMMON_SRC
@@ -137,7 +137,7 @@ set (SETTINGS_SRC
     )
 
 
-add_executable (sharelin ${SHARELIN_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
+add_executable (sharelin ${SHARELIN_SRC} ${SHARE_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 

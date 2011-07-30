@@ -43,7 +43,7 @@
 #include "share.hpp"
 #include "downloadrequest.hpp"
 #include "log.hpp"
-#include "share/fileinfo.hpp"
+#include "share/weakinfo.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -455,7 +455,7 @@ void DefaultReactor::QRemoveDownload()
 void DefaultReactor::QDownloadInfo()
 {
 	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
-	FileInfo inf = *pdl->GetFileInfo();
+	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.partial);
 	Put("name", inf.name);
@@ -710,7 +710,7 @@ void DefaultReactor::QDownloads()
 	for(uint i = 0; i < dls.size(); ++i)
 	{
 		DownloadPtr p = dls[i];
-		FileInfo inf = *p->GetFileInfo();
+		share::FileInfo inf = *p->GetFileInfo();
 
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));
@@ -791,7 +791,7 @@ void DefaultReactor::QUploads()
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
 		Uploader::Ptr p = ptrs[i];
-		WeakFileInfo inf = p->GetFileInfo();
+		share::WeakInfo inf = p->GetFileInfo();
 		if (inf.expired()) continue;
 
 		if(p->Status() != Uploader::QUEUED)
@@ -869,7 +869,7 @@ void DefaultReactor::QSettings()
 	s.clear();
 	foreach(const std::string& path, p->share.folders)
 		s += path + "; ";
-	Put(share, s);
+	Put(Settings::Options::share, s);
 	
 	Put(complete, p->general.complete);
 	Put(incomplete, p->general.incomplete);
@@ -916,7 +916,7 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
-	Share::Container v;
+	share::Container v;
 
 	app::getShare()->dump(v);
 

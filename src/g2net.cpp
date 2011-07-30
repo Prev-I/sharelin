@@ -280,12 +280,12 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 	r.Read(guid.bytes(), 16);
 
-	Share::Container results;
+	share::Container results;
 
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		WeakFileInfo inf = app::getShare()->findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		share::WeakInfo inf = app::getShare()->findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (inf)
 		{ 
 			app::getShare()->hit(inf);
@@ -329,7 +329,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
-			const WeakFileInfo& inf = results[i];
+			const share::WeakInfo& inf = results[i];
 
 			w.Begin( G2::H );
 			if( !inf->sha1.empty() && !inf->ttr.empty() )

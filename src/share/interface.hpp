@@ -16,52 +16,55 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_HPP
-#define SHARE_HPP
+#ifndef SHARE_INTERFACE_HPP
+#define SHARE_INTERFACE_HPP
 
 #include <vector>
 #include <memory>
 
-#include "weakfileinfo.hpp"
+#include "weakinfo.hpp"
 #include "queryhashtable.hpp"
+#include "container.hpp"
 
-class ShareManager;
+namespace share {
 
-class Share
+class Manager;
+
+class Interface
 {
 public:
-	typedef std::vector <WeakFileInfo> Container;
-
-	Share();
-	~Share();
+	Interface();
+	~Interface();
 	void shutdown();
 	void start();
 	void tick();
-	WeakFileInfo add(const FileInfo&);
+	WeakInfo add(const FileInfo&);
 	void update(const FileInfo&);
 	void sync();
 	void dump(Container&);
-	void remove(WeakFileInfo);
+	void remove(WeakInfo);
 	void rename(const std::string& from, const std::string& to);
-	void requested(WeakFileInfo);
-	void hit(WeakFileInfo);
+	void requested(WeakInfo);
+	void hit(WeakInfo);
 
-	WeakFileInfo findPath(const std::string& path);
-	WeakFileInfo findUrn(const std::string&);
-	WeakFileInfo findId(ID);
-	WeakFileInfo findHash(const Hashes::SHA1&);
-	WeakFileInfo findHash(const Hashes::TTR&);
-	WeakFileInfo findHash(const Hashes::MD5&);
-	WeakFileInfo findHash(const Hashes::ED2K&);
-	WeakFileInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
+	WeakInfo findPath(const std::string& path);
+	WeakInfo findUrn(const std::string&);
+	WeakInfo findId(ID);
+	WeakInfo findHash(const Hashes::SHA1&);
+	WeakInfo findHash(const Hashes::TTR&);
+	WeakInfo findHash(const Hashes::MD5&);
+	WeakInfo findHash(const Hashes::ED2K&);
+	WeakInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
 	void findDn(const std::string&, Container&);
 
 	const QueryHashTable& qht();
 	std::time_t qhtTime();
 
 private:
-	std::auto_ptr<ShareManager> manager_;
+	std::auto_ptr<Manager> manager_;
 };
 
-#endif //SHARE_HPP
+} //namespace share
+
+#endif //SHARE_INTERFACE_HPP
 

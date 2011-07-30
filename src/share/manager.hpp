@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHAREMANAGER_HPP
-#define SHAREMANAGER_HPP
+#ifndef SHARE_MANAGER_HPP
+#define SHARE_MANAGER_HPP
 
 #include <map>
 #include <set>
@@ -26,18 +26,20 @@
 #include <ctime>
 
 #include "types.hpp"
-#include "sharecache.hpp"
+#include "cache.hpp"
 #include "period.hpp"
-#include "asynctask.hpp"
-#include "sharesync.hpp"
-#include "asynchash.hpp"
+#include "../asynctask.hpp"
+#include "../sharesync.hpp"
+#include "../asynchash.hpp"
 #include "idgen.hpp"
-#include "weakfileinfo.hpp"
+#include "weakinfo.hpp"
 #include "queryhashtable.hpp"
-#include "share/kwcache.hpp"
-#include "querylang.hpp"
+#include "kwcache.hpp"
+#include "../querylang.hpp"
 
-class ShareManager
+namespace share {
+
+class Manager
 {
 public:
 	enum Task {NOTASK, SYNC, HASH, RESCAN};
@@ -47,38 +49,38 @@ public:
 		NotPermited(const std::string& msg): std::runtime_error(msg) {}
 	};
 
-	typedef ShareCache::NotFound NotFound;
-	typedef ShareCache::AlreadyShared AlreadyShared;
+	typedef Cache::NotFound NotFound;
+	typedef Cache::AlreadyShared AlreadyShared;
 
-	ShareManager();
-	~ShareManager();
+	Manager();
+	~Manager();
 
 	void start();
-	WeakFileInfo Add(const FileInfo& info);
-	WeakFileInfo Add(const std::string& path);
+	WeakInfo Add(const FileInfo& info);
+	WeakInfo Add(const std::string& path);
 	void update(const FileInfo&);
-	void Update(FileInfoPtr);
-	void Recache(FileInfoPtr);
+	void Update(InfoPtr);
+	void Recache(InfoPtr);
 	void Remove(ID);
 	void Remove(const std::string& path);
 	void shutdown();
 	void tick();
 	void RequestSync() { nextTask_ = SYNC; }
-	WeakFileInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
-	WeakFileInfo GetByUrn( const std::string& );
+	WeakInfo GetByHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, const Hashes::MD5&);
+	WeakInfo GetByUrn( const std::string& );
 	void Rename(const std::string&, const std::string&);
-	void hit(WeakFileInfo);
-	void requested(WeakFileInfo);
+	void hit(WeakInfo);
+	void requested(WeakInfo);
 
 	const QueryHashTable& Qht() const { return qht_; }
 	std::time_t QhtTime() const { return qhtTime_; }
 
-	WeakFileInfo find(const std::string& path) 	{ return find<tagPath>(path); }
-	WeakFileInfo find(ID id) 			{ return find<tagId>(id); }
-	WeakFileInfo find(const Hashes::SHA1& h) 	{ return find<tagSha1>(h); }
-	WeakFileInfo find(const Hashes::TTR& h) 	{ return find<tagTtr>(h); }
-	WeakFileInfo find(const Hashes::MD5& h) 	{ return find<tagMd5>(h); }
-	WeakFileInfo find(const Hashes::ED2K& h) 	{ return find<tagEd2k>(h); }
+	WeakInfo find(const std::string& path) 	{ return find<tagPath>(path); }
+	WeakInfo find(ID id) 			{ return find<tagId>(id); }
+	WeakInfo find(const Hashes::SHA1& h) 	{ return find<tagSha1>(h); }
+	WeakInfo find(const Hashes::TTR& h) 	{ return find<tagTtr>(h); }
+	WeakInfo find(const Hashes::MD5& h) 	{ return find<tagMd5>(h); }
+	WeakInfo find(const Hashes::ED2K& h) 	{ return find<tagEd2k>(h); }
 
 	template <class T>
 	void FindByDn(const std::string& dn, T out)
@@ -88,46 +90,46 @@ public:
 		G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
 
 		const std::size_t max = 30;
-		std::vector<FileInfoPtr> results;
+		std::vector<InfoPtr> results;
 		kwcache_.Find(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(results));
 		for(std::size_t i = 0; i < results.size() && i < max; ++i)
-			*out++ = WeakFileInfo(results[i]);
+			*out++ = WeakInfo(results[i]);
 	}
 
 	template <class T>
 	void Dump(T out) 
 	{
-		std::vector<WeakFileInfo> v;
+		std::vector<WeakInfo> v;
 		cache_.dump(std::back_inserter(v));
 		std::copy(v.begin(), v.end(), out);
 	}
 
 private:
-	typedef ShareCache::tagPath tagPath;
-	typedef ShareCache::tagId tagId;
-	typedef ShareCache::tagSha1 tagSha1;
-	typedef ShareCache::tagTtr tagTtr;
-	typedef ShareCache::tagEd2k tagEd2k;
-	typedef ShareCache::tagMd5 tagMd5;
+	typedef Cache::tagPath tagPath;
+	typedef Cache::tagId tagId;
+	typedef Cache::tagSha1 tagSha1;
+	typedef Cache::tagTtr tagTtr;
+	typedef Cache::tagEd2k tagEd2k;
+	typedef Cache::tagMd5 tagMd5;
 
 	template <typename Tag, typename Key>
-	WeakFileInfo find(Key key)
+	WeakInfo find(Key key)
 	{
-		try { return WeakFileInfo(cache_.get<Tag>(key)); }
+		try { return WeakInfo(cache_.get<Tag>(key)); }
 		catch(std::exception&) {}
-		return WeakFileInfo();
+		return WeakInfo();
 	}
 	
-	void Add(FileInfoPtr);
-	void Remove(FileInfoPtr);
+	void Add(InfoPtr);
+	void Remove(InfoPtr);
 	bool Load();
 	bool Save();
 	void Sync();
 	void OnPathsSynced(const ShareSync::Result& result);
 	void HashSomething();
 	void OnHashed(const async_hash::Result&);
-	void UpdateQHT(FileInfoPtr);
-	FileInfoPtr lock(WeakFileInfo);
+	void UpdateQHT(InfoPtr);
+	InfoPtr lock(WeakInfo);
 
 	/*
 	template <typename T>
@@ -143,8 +145,8 @@ private:
 	*/
 
 	//SubscribersContainer subscribers_;
-	ShareCache cache_;
-	KeywordCache<FileInfoPtr> kwcache_;
+	Cache cache_;
+	KeywordCache<InfoPtr> kwcache_;
 	util::Period periodSync_;
 	async_task::Work work_;
 	Misc::IDGenerator idgen_;
@@ -155,5 +157,7 @@ private:
 	Task nextTask_;
 };
 
-#endif //SHAREMANAGER_HPP
+} //namespace share
+
+#endif //SHARE_MANAGER_HPP
 
