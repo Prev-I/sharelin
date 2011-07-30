@@ -23,7 +23,7 @@ namespace share {
 void Cache::add(InfoPtr p)
 {
 	if( !cache_.insert(p).second ) 
-		throw AlreadyShared();
+		throw error::AlreadyShared();
 }
 
 void Cache::remove(InfoPtr p)

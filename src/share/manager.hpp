@@ -44,14 +44,6 @@ class Manager
 public:
 	enum Task {NOTASK, SYNC, HASH, RESCAN};
 
-	struct NotPermited: public std::runtime_error
-	{
-		NotPermited(const std::string& msg): std::runtime_error(msg) {}
-	};
-
-	typedef Cache::NotFound NotFound;
-	typedef Cache::AlreadyShared AlreadyShared;
-
 	Manager();
 	~Manager();
 

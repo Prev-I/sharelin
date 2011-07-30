@@ -29,6 +29,7 @@
 #include "hashes.hpp"
 #include "types.hpp"
 #include "infoptr.hpp"
+#include "error.hpp"
 
 namespace share {
 
@@ -71,16 +72,6 @@ private:
 	> Container;
 
 public:
-	struct NotFound: public std::runtime_error
-	{
-		NotFound(): std::runtime_error("Object not found") {}
-	};
-
-	struct AlreadyShared: public std::runtime_error
-	{
-		AlreadyShared(): std::runtime_error("Object is already shared") {}
-	};
-
 	void add(InfoPtr);
 	void update(InfoPtr);
 	void remove(InfoPtr);
@@ -106,7 +97,7 @@ private:
 		typename Container::index_iterator<tag>::type i = cache_.get<tag>().find(key);
 		if(i != cache_.get<tag>().end()) 
 			return i;
-		throw NotFound();
+		throw error::NotFound();
 	}
 
 	Container cache_;
