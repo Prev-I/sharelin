@@ -30,20 +30,12 @@
 #include "types.hpp"
 #include "infoptr.hpp"
 #include "error.hpp"
+#include "tag.hpp"
 
 namespace share {
 
 class Cache
 {
-public:
-	struct tagPath{};
-	struct tagSha1{};
-	struct tagMd5{};
-	struct tagEd2k{};
-	struct tagTtr{};
-	struct tagId{};
-	struct tagPtr{};
-
 private:
 	struct CachedInfo
 	{
@@ -61,13 +53,13 @@ private:
 
 	typedef boost::multi_index_container<
 		CachedInfo, boost::multi_index::indexed_by<
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPath>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tagId>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tagPtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, InfoPtr, ptr)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagSha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagMd5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagEd2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tagTtr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, InfoPtr, ptr)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
 		> 
 	> Container;
 
@@ -79,8 +71,8 @@ public:
 	bool empty() const { return cache_.empty(); }
 	std::size_t size() const { return cache_.size(); }
 
-	template <typename tag, typename Key>
-	InfoPtr get(Key key) const { return getIterator<tag>(key)->ptr; }
+	template <typename T, typename Key>
+	InfoPtr get(Key key) const { return getIterator<T>(key)->ptr; }
 
 	template <typename T>
 	void dump(T begin) const
@@ -91,11 +83,11 @@ public:
 
 private:
 
-	template <typename tag, typename Key> 
-	typename Container::index_iterator<tag>::type getIterator(Key key) const
+	template <typename T, typename Key> 
+	typename Container::index_iterator<T>::type getIterator(Key key) const
 	{
-		typename Container::index_iterator<tag>::type i = cache_.get<tag>().find(key);
-		if(i != cache_.get<tag>().end()) 
+		typename Container::index_iterator<T>::type i = cache_.get<T>().find(key);
+		if(i != cache_.get<T>().end()) 
 			return i;
 		throw error::NotFound();
 	}

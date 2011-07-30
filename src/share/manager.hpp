@@ -67,12 +67,12 @@ public:
 	const QueryHashTable& Qht() const { return qht_; }
 	std::time_t QhtTime() const { return qhtTime_; }
 
-	WeakInfo find(const std::string& path) 	{ return find<tagPath>(path); }
-	WeakInfo find(ID id) 			{ return find<tagId>(id); }
-	WeakInfo find(const Hashes::SHA1& h) 	{ return find<tagSha1>(h); }
-	WeakInfo find(const Hashes::TTR& h) 	{ return find<tagTtr>(h); }
-	WeakInfo find(const Hashes::MD5& h) 	{ return find<tagMd5>(h); }
-	WeakInfo find(const Hashes::ED2K& h) 	{ return find<tagEd2k>(h); }
+	WeakInfo find(const std::string& path) 	{ return find<tag::path>(path); }
+	WeakInfo find(ID id) 			{ return find<tag::id>(id); }
+	WeakInfo find(const Hashes::SHA1& h) 	{ return find<tag::sha1>(h); }
+	WeakInfo find(const Hashes::TTR& h) 	{ return find<tag::ttr>(h); }
+	WeakInfo find(const Hashes::MD5& h) 	{ return find<tag::md5>(h); }
+	WeakInfo find(const Hashes::ED2K& h) 	{ return find<tag::ed2k>(h); }
 
 	template <class T>
 	void FindByDn(const std::string& dn, T out)
@@ -97,13 +97,6 @@ public:
 	}
 
 private:
-	typedef Cache::tagPath tagPath;
-	typedef Cache::tagId tagId;
-	typedef Cache::tagSha1 tagSha1;
-	typedef Cache::tagTtr tagTtr;
-	typedef Cache::tagEd2k tagEd2k;
-	typedef Cache::tagMd5 tagMd5;
-
 	template <typename Tag, typename Key>
 	WeakInfo find(Key key)
 	{

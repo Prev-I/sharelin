@@ -28,12 +28,12 @@ void Cache::add(InfoPtr p)
 
 void Cache::remove(InfoPtr p)
 {
-	cache_.get<tagPtr>().erase(p);
+	cache_.get<tag::ptr>().erase(p);
 }
 
 void Cache::update(InfoPtr p)
 {
-	cache_.get<tagPtr>().replace(getIterator<tagPtr>(p), CachedInfo(p));
+	cache_.get<tag::ptr>().replace(getIterator<tag::ptr>(p), CachedInfo(p));
 }
 
 } //namespace share

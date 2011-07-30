@@ -33,6 +33,7 @@
 #include "../app.hpp"
 #include "../appdefs.hpp"
 #include "../log.hpp"
+#include "error.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -46,7 +47,7 @@ const std::time_t HASH_VALID_TIME = 7 * 24 * 2600;
 
 void testUpdate(const FileInfo& from, const FileInfo& to)
 {
-	typedef Manager::NotPermited NotPermited;
+	typedef error::NotPermited NotPermited;
 
 	if (from.path != to.path) throw NotPermited("Paths mismatch");
 	if (from.size && from.size != to.size) throw NotPermited("Size mismatch");
@@ -206,7 +207,7 @@ void Manager::hit(WeakInfo m)
 InfoPtr Manager::lock(WeakInfo m)
 {
 	InfoPtr p = m.pInfo_.lock();
-	if(!p) throw NotFound();
+	if(!p) throw error::NotFound();
 	return p;
 }
 
@@ -248,7 +249,7 @@ void Manager::HashSomething()
 
 void Manager::Rename(const std::string& from, const std::string& to)
 {
-	InfoPtr p = cache_.get<Cache::tagPath>(from);
+	InfoPtr p = cache_.get<tag::path>(from);
 	p->path = to;
 	Remove(p);
 	Add(p);
@@ -260,7 +261,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 	logger::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
 	try
 	{
-		InfoPtr p = cache_.get<Cache::tagPath>(result.path);
+		InfoPtr p = cache_.get<tag::path>(result.path);
 
 		p->sha1 = result.sha1;
 		p->ttr = result.ttr;
@@ -273,7 +274,7 @@ void Manager::OnHashed(const async_hash::Result& result)
 		UpdateQHT(p);
 
 	}
-	catch (NotFound&) 
+	catch (error::NotFound&) 
 	{
 		logger::bas << "FIXME: item not found after hashing: " << result.path << std::endl;
 	}
@@ -377,17 +378,17 @@ WeakInfo Manager::Add(const std::string& path)
 
 void Manager::Remove(ID id)
 {
-	Remove(cache_.get<Cache::tagId>(id));
+	Remove(cache_.get<tag::id>(id));
 }
 
 void Manager::Remove(const std::string& path)
 {
-	Remove(cache_.get<Cache::tagPath>(path));
+	Remove(cache_.get<tag::path>(path));
 }
 
 void Manager::update(const FileInfo& f)
 {
-	InfoPtr p = cache_.get<Cache::tagId>(f.id);
+	InfoPtr p = cache_.get<tag::id>(f.id);
 	testUpdate(*p, f);
 	*p = f;
 	cache_.update(p);
