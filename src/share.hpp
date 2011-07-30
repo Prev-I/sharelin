@@ -20,15 +20,20 @@
 #define SHARE_HPP
 
 #include <vector>
+#include <memory>
 
-#include "sharemanager.hpp"
 #include "weakfileinfo.hpp"
+#include "queryhashtable.hpp"
+
+class ShareManager;
 
 class Share
 {
 public:
 	typedef std::vector <WeakFileInfo> Container;
 
+	Share();
+	~Share();
 	void shutdown();
 	void start();
 	void tick();
@@ -54,7 +59,7 @@ public:
 	std::time_t qhtTime();
 
 private:
-	ShareManager manager_;
+	std::auto_ptr<ShareManager> manager_;
 };
 
 #endif //SHARE_HPP
