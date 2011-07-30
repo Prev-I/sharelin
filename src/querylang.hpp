@@ -21,6 +21,7 @@
 
 #include <cctype>
 #include <string>
+
 #include <boost/algorithm/string.hpp>
 
 namespace G2 {
