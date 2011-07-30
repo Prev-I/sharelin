@@ -278,7 +278,7 @@ namespace app
 	G2Net* g2net() { return pApplication->pNet.get(); }
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
-	Share* share() { return pApplication->pShare.get(); }
+	Share* getShare() { return pApplication->pShare.get(); }
 	Search::Manager* searches() { return pApplication->pSearchMgr.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }

@@ -223,7 +223,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	app::share()->sync();
+	app::getShare()->sync();
 	Put("status", "Share synchronization has been requested");
 }
 
@@ -918,7 +918,7 @@ void DefaultReactor::QShare()
 {
 	Share::Container v;
 
-	app::share()->dump(v);
+	app::getShare()->dump(v);
 
 	WritePage(
 			v.begin(), 

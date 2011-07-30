@@ -104,7 +104,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	fileInfo_ = app::share()->findPath(path);
+	fileInfo_ = app::getShare()->findPath(path);
 	if (!fileInfo_)
 	{
 		logger::bas << "No shared info for " << path << " creating" << std::endl;
@@ -116,7 +116,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		fileInfo_ = app::share()->add(info); 
+		fileInfo_ = app::getShare()->add(info); 
 		assert(fileInfo_);
 	}
 	
@@ -142,7 +142,7 @@ void Download::Cancel()
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_->path);
-	app::share()->remove(fileInfo_);
+	app::getShare()->remove(fileInfo_);
 	DetachMe();
 }
 
@@ -351,7 +351,7 @@ void Download::Copied(const async_copy::Result& result)
 			Unlink(InfPath());
 
 			app::GetFileMgr()->Transfer(result.from, result.to); 
-			app::share()->rename(result.from, result.to);
+			app::getShare()->rename(result.from, result.to);
 
 			History::Download hist(result.to, fileInfo_->size);
 			app::history()->Add(hist);
@@ -427,7 +427,7 @@ void Download::OnTiger(const TigerTree& t)
 	{
 		FileInfo f = *fileInfo_;
 		f.tigerTree = t;
-		app::share()->update(f);
+		app::getShare()->update(f);
 
 		logger::adv << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.minimalRange());

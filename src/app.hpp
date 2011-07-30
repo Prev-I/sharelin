@@ -121,7 +121,7 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-	Share* share();
+	Share* getShare();
 
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();

@@ -185,7 +185,7 @@ void UploaderImp::ProcessRequest()
  
 	TranslateRequest(); 
 
-	fileInfo_ = app::share()->findUrn( request_.urn ); 
+	fileInfo_ = app::getShare()->findUrn( request_.urn ); 
 	if( fileInfo_->partial ) 
 		throw Unhandled(500, "Partial uploads not implemented");
 
@@ -198,7 +198,7 @@ void UploaderImp::ProcessRequest()
 		if(!lastFile.empty() && trafmet_.Transferred())
 			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
 
-		app::share()->requested(fileInfo_);
+		app::getShare()->requested(fileInfo_);
 	}
 
 	if( request_.range.last() >= fileInfo_->size ) 
