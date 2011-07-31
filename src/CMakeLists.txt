@@ -25,8 +25,10 @@ set (SHARELIN_SRC
 		uicomparers
 		downloadrequest
 		log
+		asyncwork
 		verb
 		logger
+		directorywalk
 		settings
 		configurer
 		gate
@@ -81,6 +83,7 @@ set (SHARE_SRC
 		share/queryhashtable
 		share/localqht
 		share/storage
+		share/syncer
     )
 
 set(COMMON_SRC

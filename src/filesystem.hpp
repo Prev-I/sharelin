@@ -97,6 +97,21 @@ void ScanDirectory(const std::string& strPath, OutIter out, ElementType mask, Fo
 	ScanDirectory(strPath, out, TypeChecker(mask), follow);
 }
 
+namespace predicate {
+
+struct FileSizeAtLeast 
+{
+	FileSizeAtLeast(boost::intmax_t n): sz(n) {}
+	bool operator()(const std::string& path) const
+	{
+		return IsRegularFile(path) && FileSize(path) >= sz;
+	}
+
+	boost::intmax_t sz;
+};
+
+} //namespace predicate
+
 } //namespace FileSystem
 
 #endif //FILESYSTEM_HPP

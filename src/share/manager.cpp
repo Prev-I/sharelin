@@ -56,7 +56,8 @@ Manager::Manager(Storage* pStorage, LocalQht* pQht):
 	pQht_(pQht),
 	periodSync_(boost::posix_time::minutes(3 * 60)),
 	periodSave_(boost::posix_time::minutes(10)),
-	nextTask_(SYNC)
+	nextTask_(SYNC),
+	syncer_(app::io(), pStorage)
 {
 }
 
@@ -72,6 +73,7 @@ void Manager::start()
 	logger::bas << "We have " << pStorage_->size() << " file(s) in share." << std::endl;
 	if(pStorage_->empty())
 		logger::bas << "We should share something to support the G2 network." << std::endl; 
+	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 }
 
 void Manager::Sync()

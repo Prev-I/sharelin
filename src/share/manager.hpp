@@ -24,6 +24,7 @@
 #include "../asynctask.hpp"
 #include "../sharesync.hpp"
 #include "../asynchash.hpp"
+#include "syncer.hpp"
 
 namespace share {
 
@@ -58,6 +59,7 @@ private:
 	async_task::Work work_;
 	util::Period periodSave_;
 	Task nextTask_;
+	Syncer syncer_;
 };
 
 } //namespace share
