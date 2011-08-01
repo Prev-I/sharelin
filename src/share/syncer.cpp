@@ -18,9 +18,7 @@
 
 #include "syncer.hpp"
 #include "storage.hpp"
-
-#include <iterator>
-#include <iostream>
+#include "foreach.hpp"
 
 namespace share {
 
@@ -32,10 +30,25 @@ Syncer::Syncer(ba::io_service& io, Storage* pStorage):
 
 void Syncer::done()
 {
-	std::cout << "Scanned: " << std::endl;
+	std::set <std::string> found;
+	dirwalk_.getItems(std::inserter(found, found.begin()));
 
-	std::ostream_iterator<std::string> i(std::cout, "\n");
-	dirwalk_.getItems(i);
+	std::vector <WeakInfo> w;
+	pStorage_->dump(std::back_inserter(w));
+	std::set <std::string> storing;
+	foreach(WeakInfo i, w) storing.insert(i->path);
+
+	std::set <std::string> common;
+	std::set <std::string> created;
+	std::set <std::string> removed;
+
+	std::set_intersection(found.begin(), found.end(), storing.begin(), storing.end(), std::inserter(common, common.begin()));
+	std::set_symmetric_difference(common.begin(), common.end(), storing.begin(), storing.end(), std::inserter(removed, removed.begin()));
+	std::set_symmetric_difference(common.begin(), common.end(), found.begin(), found.end(), std::inserter(created, created.begin()));
+
+	foreach (const std::string& s, removed) pStorage_->remove(pStorage_->find<tag::path>(s));
+
+	foreach (const std::string& s, created) pStorage_->add(s);
 }
 
 } //namespace share
