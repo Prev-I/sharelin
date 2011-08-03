@@ -44,7 +44,6 @@ set (SHARELIN_SRC
 		asynctask
 		asynchash
 		asynccopy
-		sharesync
 		telnetclient
 		telnetserver
 		telnettools
