@@ -23,6 +23,7 @@
 #include "localqht.hpp"
 #include "storage.hpp"
 #include "hasher.hpp"
+#include "syncer.hpp"
 #include "../querylang.hpp"
 #include "../app.hpp"
 
@@ -31,10 +32,7 @@ using boost::istarts_with;
 namespace share {
 
 Interface::Interface():
-	qht_(new LocalQht),
-	storage_(new Storage),
-	hasher_(new Hasher(app::io(), *storage_, *qht_)),
-	manager_(new Manager(*storage_, *qht_, *hasher_))
+	manager_(new Manager)
 {
 }
 
@@ -64,15 +62,15 @@ void Interface::updateSettings()
 
 WeakInfo Interface::add(const FileInfo& f)
 {
-	WeakInfo w = storage_->add(f);
-	qht_->update(*w);
+	WeakInfo w = manager_->storage().add(f);
+	manager_->qht().update(*w);
 	return w;
 }
 
 void Interface::update(const FileInfo& f)
 {
-	storage_->update(f);
-	qht_->update(f);
+	manager_->storage().update(f);
+	manager_->qht().update(f);
 }
 
 void Interface::sync()
@@ -82,47 +80,47 @@ void Interface::sync()
 
 void Interface::dump(Container& c)
 {
-	storage_->dump(std::back_inserter(c));
+	manager_->storage().dump(std::back_inserter(c));
 }
 
 WeakInfo Interface::findPath(const std::string& path)
 {
-	return storage_->find<tag::path>(path);
+	return manager_->storage().find<tag::path>(path);
 }
 
 WeakInfo Interface::findId(ID id)
 {
-	return storage_->find<tag::id>(id);
+	return manager_->storage().find<tag::id>(id);
 }
 
 WeakInfo Interface::findHash(const Hashes::SHA1& h)
 {
-	return storage_->find<tag::sha1>(h);
+	return manager_->storage().find<tag::sha1>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::TTR& h)
 {
-	return storage_->find<tag::ttr>(h);
+	return manager_->storage().find<tag::ttr>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::MD5& h)
 {
-	return storage_->find<tag::md5>(h);
+	return manager_->storage().find<tag::md5>(h);
 }
 
 WeakInfo Interface::findHash(const Hashes::ED2K& h)
 {
-	return storage_->find<tag::ed2k>(h);
+	return manager_->storage().find<tag::ed2k>(h);
 }
 
 void Interface::remove(WeakInfo w)
 {
-	storage_->remove(w);
+	manager_->storage().remove(w);
 }
 
 void Interface::rename(const std::string& from, const std::string& to)
 {
-	storage_->rename(from, to);
+	manager_->storage().rename(from, to);
 }
 
 WeakInfo Interface::findUrn(const std::string& urn)
@@ -151,12 +149,12 @@ WeakInfo Interface::findUrn(const std::string& urn)
 
 void Interface::requested(WeakInfo i)
 {
-	storage_->requested(i);
+	manager_->storage().requested(i);
 }
 
 void Interface::hit(WeakInfo i)
 {
-	storage_->hit(i);
+	manager_->storage().hit(i);
 }
 
 WeakInfo Interface::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, Hashes::MD5& md5)
@@ -178,17 +176,17 @@ void Interface::findDn(const std::string& dn, Container& c)
 
 	G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
 
-	storage_->findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c));
+	manager_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c));
 }
 
 const QueryHashTable& Interface::qht()
 {
-	return qht_->get();
+	return manager_->qht().get();
 }
 
 std::time_t Interface::qhtTime()
 {
-	return qht_->timestamp();
+	return manager_->qht().timestamp();
 }
 
 } //namespace share

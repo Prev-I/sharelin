@@ -52,11 +52,9 @@ const std::time_t REHASH_RUN_PERIOD = 3600;
 
 namespace share {
 
-Manager::Manager(Storage& storage, LocalQht& qht, Hasher& hasher):
-	storage_(storage),
-	qht_(qht),
-	hasher_(hasher),
-	syncer_(app::io(), storage),
+Manager::Manager():
+	syncer_(app::io(), storage_),
+	hasher_(app::io(), storage_, qht_),
 	periodSync_(boost::posix_time::minutes(60)),
 	periodSave_(boost::posix_time::minutes(10)),
 	tsRehash_(0)

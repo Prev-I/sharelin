@@ -21,9 +21,15 @@
 
 #include <ctime>
 
+#include <boost/noncopyable.hpp>
+
 #include "types.hpp"
-#include "syncer.hpp"
 #include "period.hpp"
+
+#include "localqht.hpp"
+#include "syncer.hpp"
+#include "hasher.hpp"
+#include "storage.hpp"
 
 namespace share {
 
@@ -31,10 +37,10 @@ class Storage;
 class LocalQht;
 class Hasher;
 
-class Manager
+class Manager: public boost::noncopyable
 {
 public:
-	Manager(Storage&, LocalQht&, Hasher&);
+	Manager();
 	~Manager();
 
 	void start();
@@ -43,15 +49,20 @@ public:
 	void RequestSync() { periodSync_.reset(); }
 	void updateSettings();
 
+	LocalQht& qht() 		{ return qht_; }
+	Storage& storage() 	 	{ return storage_; }
+	Syncer& syncer()  		{ return syncer_; }
+	Hasher& hasher() 		{ return hasher_; }
+
 private:
 	bool load();
 	bool save();
 	void hashSomething();
 
-	Storage& storage_;
-	LocalQht& qht_;
-	Hasher& hasher_;
+	LocalQht qht_;
+	Storage storage_;
 	Syncer syncer_;
+	Hasher hasher_;
 
 	util::Period periodSync_;
 	util::Period periodSave_;
