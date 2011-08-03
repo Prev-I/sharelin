@@ -19,47 +19,43 @@
 #ifndef SHARE_MANAGER_HPP
 #define SHARE_MANAGER_HPP
 
+#include <ctime>
+
 #include "types.hpp"
-#include "period.hpp"
-#include "../asynctask.hpp"
-#include "../sharesync.hpp"
-#include "../asynchash.hpp"
 #include "syncer.hpp"
+#include "period.hpp"
 
 namespace share {
 
 class Storage;
 class LocalQht;
+class Hasher;
 
 class Manager
 {
 public:
-	enum Task {NOTASK, SYNC, HASH, RESCAN};
-
-	Manager(Storage*, LocalQht*);
+	Manager(Storage&, LocalQht&, Hasher&);
 	~Manager();
 
 	void start();
 	void shutdown();
 	void tick();
-	void RequestSync() { nextTask_ = SYNC; }
+	void RequestSync() { periodSync_.reset(); }
+	void updateSettings();
 
 private:
 	bool load();
 	bool save();
-	void Sync();
-	void OnPathsSynced(const ShareSync::Result& result);
-	void HashSomething();
-	void OnHashed(const async_hash::Result&);
+	void hashSomething();
 
-	Storage* pStorage_;
-	LocalQht* pQht_;
+	Storage& storage_;
+	LocalQht& qht_;
+	Hasher& hasher_;
+	Syncer syncer_;
 
 	util::Period periodSync_;
-	async_task::Work work_;
 	util::Period periodSave_;
-	Task nextTask_;
-	Syncer syncer_;
+	std::time_t tsRehash_;
 };
 
 } //namespace share

@@ -22,7 +22,9 @@
 #include "manager.hpp"
 #include "localqht.hpp"
 #include "storage.hpp"
+#include "hasher.hpp"
 #include "../querylang.hpp"
+#include "../app.hpp"
 
 using boost::istarts_with;
 
@@ -31,7 +33,8 @@ namespace share {
 Interface::Interface():
 	qht_(new LocalQht),
 	storage_(new Storage),
-	manager_(new Manager(storage_.get(), qht_.get()))
+	hasher_(new Hasher(app::io(), *storage_, *qht_)),
+	manager_(new Manager(*storage_, *qht_, *hasher_))
 {
 }
 
@@ -52,6 +55,11 @@ void Interface::start()
 void Interface::tick()
 {
 	manager_->tick();
+}
+
+void Interface::updateSettings()
+{
+	manager_->updateSettings();
 }
 
 WeakInfo Interface::add(const FileInfo& f)

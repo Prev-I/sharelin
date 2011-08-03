@@ -32,7 +32,7 @@ class Storage;
 class Syncer
 {
 public:
-	Syncer(ba::io_service&, Storage*);
+	Syncer(ba::io_service&, Storage&);
 
 	template <typename T> void run(T begin, T end)
 	{
@@ -40,10 +40,12 @@ public:
 		dirwalk_.run(begin, end, boost::bind(&Syncer::done, this), FileSystem::predicate::FileSizeAtLeast(1));
 	}
 
+	void stop() { dirwalk_.stop(); }
+
 private:
 	void done();
 	DirectoryWalk dirwalk_;
-	Storage* pStorage_;
+	Storage& storage_;
 };
 
 } //namespace share

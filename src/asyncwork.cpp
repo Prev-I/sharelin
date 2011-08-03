@@ -33,8 +33,8 @@ void AsyncWork::workWrap()
 	boost::mutex::scoped_lock lock(mutex_);
 	if(active_)
 	{
-		io_.post(boost::bind(&AsyncWork::done, this));
 		active_ = false;
+		io_.post(boost::bind(&AsyncWork::done, this));
 	}
 }
 
@@ -56,13 +56,13 @@ bool AsyncWork::stopped() const
 	return !active_;
 }
 
-void AsyncWork::test()
+void AsyncWork::test() const
 {
 	boost::mutex::scoped_lock lock(mutex_);
 	if(active_) throw BusyException();
 }
 
-bool AsyncWork::active()
+bool AsyncWork::active() const
 {
 	boost::mutex::scoped_lock lock(mutex_);
 	return active_;

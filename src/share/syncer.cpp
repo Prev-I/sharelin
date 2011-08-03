@@ -22,9 +22,9 @@
 
 namespace share {
 
-Syncer::Syncer(ba::io_service& io, Storage* pStorage):
+Syncer::Syncer(ba::io_service& io, Storage& storage):
 	dirwalk_(io),
-	pStorage_(pStorage)
+	storage_(storage)
 {
 }
 
@@ -34,7 +34,7 @@ void Syncer::done()
 	dirwalk_.getItems(std::inserter(found, found.begin()));
 
 	std::vector <WeakInfo> w;
-	pStorage_->dump(std::back_inserter(w));
+	storage_.dump(std::back_inserter(w));
 	std::set <std::string> storing;
 	foreach(WeakInfo i, w) storing.insert(i->path);
 
@@ -46,9 +46,9 @@ void Syncer::done()
 	std::set_symmetric_difference(common.begin(), common.end(), storing.begin(), storing.end(), std::inserter(removed, removed.begin()));
 	std::set_symmetric_difference(common.begin(), common.end(), found.begin(), found.end(), std::inserter(created, created.begin()));
 
-	foreach (const std::string& s, removed) pStorage_->remove(pStorage_->find<tag::path>(s));
+	foreach (const std::string& s, removed) storage_.remove(storage_.find<tag::path>(s));
 
-	foreach (const std::string& s, created) pStorage_->add(s);
+	foreach (const std::string& s, created) storage_.add(s);
 }
 
 } //namespace share

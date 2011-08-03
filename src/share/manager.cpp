@@ -26,15 +26,15 @@
 
 #include "manager.hpp"
 #include "conv/conv.hpp"
-#include "foreach.hpp"
-#include "../asynctaskserver.hpp"
-#include "../filesystem.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
 #include "../log.hpp"
 #include "error.hpp"
 #include "storage.hpp"
 #include "localqht.hpp"
+#include "hasher.hpp"
+#include "../verb.hpp"
+#include "util.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -44,20 +44,22 @@ using boost::istarts_with;
 
 namespace share {
 
-const std::time_t HASH_VALID_TIME = 7 * 24 * 2600;
+const std::time_t HASH_VALID_TIME = 7 * 24 * 3600;
+const std::time_t REHASH_RUN_PERIOD = 3600;
 
 
 } //namespace share
 
 namespace share {
 
-Manager::Manager(Storage* pStorage, LocalQht* pQht):
-	pStorage_(pStorage),
-	pQht_(pQht),
-	periodSync_(boost::posix_time::minutes(3 * 60)),
+Manager::Manager(Storage& storage, LocalQht& qht, Hasher& hasher):
+	storage_(storage),
+	qht_(qht),
+	hasher_(hasher),
+	syncer_(app::io(), storage),
+	periodSync_(boost::posix_time::minutes(60)),
 	periodSave_(boost::posix_time::minutes(10)),
-	nextTask_(SYNC),
-	syncer_(app::io(), pStorage)
+	tsRehash_(0)
 {
 }
 
@@ -67,170 +69,73 @@ Manager::~Manager()
 
 void Manager::start()
 {
-	work_.Attach(app::GetTaskServer());
-	logger::bas << "Starting share manager" << std::endl;
+	verb1::shr << "Starting share manager" << std::endl;
 	load();
-	logger::bas << "We have " << pStorage_->size() << " file(s) in share." << std::endl;
-	if(pStorage_->empty())
-		logger::bas << "We should share something to support the G2 network." << std::endl; 
+	verb1::shr << "We have " << storage_.size() << " file(s) in share." << std::endl;
+	if(storage_.empty())
+		verb1::shr << "We should share something to support the G2 network." << std::endl; 
 	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	hasher_.rate(app::settings()->share.hashRate);
 }
 
-void Manager::Sync()
+void Manager::updateSettings()
 {
-	logger::bas << "Scanning shared folders" << std::endl;
-	ShareSync::Task t(boost::bind(&Manager::OnPathsSynced, this, _1));
+	hasher_.rate(app::settings()->share.hashRate);
+	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	tsRehash_ = 0;
+}
 
-	foreach(const std::string& path, app::settings()->share.folders)
-	{
-		if(FileSystem::Exists(path))
-			t.Scan(path);
-		else
-			logger::bas << "Shared path doesn't exist: " << path << std::endl;
-	}
+void Manager::hashSomething()
+{
+	assert(!hasher_.active());
 
 	Container v;
-	pStorage_->dump(std::back_inserter(v));
-	foreach(WeakInfo p, v)
-		if(p->partial == 0) t.Validate(p->path);
+	storage_.dump(std::back_inserter(v));
 
-	work_.Run(t);
+	bool found = false;
 
-	nextTask_ = HASH;
-}
-
-void Manager::OnPathsSynced(const ShareSync::Result& result)
-{
-	logger::bas << "Shared folders scanned. Applying changes." << std::endl;
-
-	if(!result.errors.empty())
+	verb2::shr << "Looking for something to hash" << std::endl;
+	const std::time_t now = util::now();
+	foreach (WeakInfo w, v)
 	{
-		logger::bas << "There were following errors during folders scan: " << std::endl;
-		foreach(const ShareSync::Error& e, result.errors)
-			logger::bas << e.path << " => " << e.message << std::endl;
-	}
-
-	uint removedCounter = 0;
-	uint createdCounter = 0;
-
-	foreach(const std::string& s, result.removed)
-	{
-		if (WeakInfo w = pStorage_->find<tag::path>(s))
-		{
-			pStorage_->remove(w);
-			++removedCounter;
-		}
-	}
-
-	foreach(const std::string& s, result.created)
-	{
-		try
-		{
-			if(FileSystem::IsRegularFile(s))
-			{
-				FileInfo f(s);
-				pStorage_->add(f);
-				pQht_->update(f);
-				++createdCounter;
-			}
-		}
-		catch(std::exception& e)
-		{
-			logger::bas << "There was a problem while adding " << s << " to the share => " << e.what() << std::endl;
-		}
-	}
-
-	logger::bas << "New: " << createdCounter << std::endl;
-	logger::bas << "Removed: " << removedCounter << std::endl;
-	logger::bas << "Total: " << pStorage_->size() << std::endl;
-
-	save();
-}
-
-void Manager::HashSomething()
-{
-	if( work_.Busy() ) return;
-
-	const std::time_t now = app::now();
-
-	Container v;
-	pStorage_->dump(std::back_inserter(v));
-
-	Container::iterator i;
-	for(i = v.begin(); i != v.end(); ++i)
-	{
-		WeakInfo p = *i;
-		if(boost::starts_with(p->path, app::settings()->general.incomplete))
+		if(boost::starts_with(w->path, app::settings()->general.incomplete))
 			continue;
 
-		if (now - p->hashed > HASH_VALID_TIME)
+		if (now - w->hashed > HASH_VALID_TIME)
 		{
-			logger::bas << "Hashing file: " << p->path << std::endl;
-			FileRange range(0, FileSystem::FileSize(p->path));
-			const uint rate = app::settings()->share.hashRate * 1024 * 1024;
-			work_.Run( async_hash::Task(p->path, Hashes::Mask::ANY, range, boost::bind(&Manager::OnHashed, this, _1), rate));
+			verb1::shr << "Hashing file: " << w->path << std::endl;
+			hasher_.run(w);
+			found = true;
 			break;
 		}
 	}
 
-	if(i == v.end())
+	if (!found)
 	{
-		nextTask_ = NOTASK;
-		pQht_->clear();
-		for(i = v.begin(); i != v.end(); ++i)
-			pQht_->update(**i);
+		tsRehash_ = util::now();
+
+		verb2::shr << "Rebuilding qht" << std::endl;
+		qht_.clear();
+		foreach (WeakInfo w, v)
+			qht_.update(*w);
 	}
-
-}
-
-void Manager::OnHashed(const async_hash::Result& result)
-{
-	logger::bas << "File " << result.path << " hashed. Rate: " << std::setprecision(2) << double(result.rate) / (1024*1024) << " Mbps" << std::endl;
-
-	WeakInfo w = pStorage_->find<tag::path>(result.path); 
-
-	if(!w)
-	{
-		logger::bas << "FIXME: item not found after hashing: " << result.path << std::endl;
-		return;
-	}
-
-	FileInfo f = *w;
-	f.sha1 = result.sha1;
-	f.ttr = result.ttr;
-	f.ed2k = result.ed2k;
-	f.md5 = result.md5;
-	f.hashed = app::now();
-	f.size = result.range.length();
-
-	pStorage_->replace(f);
-	pQht_->update(f);
 
 }
 
 void Manager::tick()
 {
-	if(periodSync_.set()) nextTask_ = SYNC;
-	if(!work_.Busy() && periodSync_.set())
-		Sync();
+	if (periodSync_.set()) syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 
-	if( periodSave_.set() )
-		save();
+	if (periodSave_.set()) save();
 
-	if(work_.Busy()) return;
-
-	switch(nextTask_)
-	{
-		case NOTASK: break;
-		case SYNC: Sync(); break;
-		case HASH: HashSomething(); break;
-		case RESCAN: break;
-	}
-
+	if (util::since(tsRehash_) > REHASH_RUN_PERIOD && !hasher_.active()) hashSomething();
 }
 
 void Manager::shutdown()
 {
+	syncer_.stop();
+	hasher_.stop();
+
 	save();
 }
 
@@ -307,8 +212,8 @@ bool Manager::load()
 			}
 		}
 
-		pStorage_->add(f);
-		pQht_->update(f);
+		storage_.add(f);
+		qht_.update(f);
 	}
 	fin.close();
 
@@ -320,7 +225,7 @@ bool Manager::save()
 	const std::string fname = app::home() + "/share.dat";
 
 	Container ptrs;
-	pStorage_->dump(std::back_inserter(ptrs));
+	storage_.dump(std::back_inserter(ptrs));
 
 	std::ofstream f(fname.c_str());
 	if(!f) return false;

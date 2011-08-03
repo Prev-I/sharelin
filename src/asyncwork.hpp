@@ -38,7 +38,7 @@ public:
 	virtual ~AsyncWork() {}
 
 	virtual void stop();
-	virtual bool active();
+	virtual bool active() const;
 
 protected:
 	virtual void run();
@@ -46,9 +46,9 @@ protected:
 	virtual void done() = 0;
 	bool stopped() const;
 	bool safeStopped();
-	void test();
+	void test() const;
 
-	boost::mutex mutex_;
+	mutable boost::mutex mutex_;
 
 private:
 	void workWrap();

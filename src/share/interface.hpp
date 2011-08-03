@@ -31,6 +31,7 @@ namespace share {
 class Manager;
 class Storage;
 class LocalQht;
+class Hasher;
 
 class Interface
 {
@@ -40,6 +41,7 @@ public:
 	void shutdown();
 	void start();
 	void tick();
+	void updateSettings();
 	WeakInfo add(const FileInfo&);
 	void update(const FileInfo&);
 	void sync();
@@ -65,6 +67,7 @@ public:
 private:
 	std::auto_ptr<LocalQht> qht_;
 	std::auto_ptr<Storage> storage_;
+	std::auto_ptr<Hasher> hasher_;
 	std::auto_ptr<Manager> manager_;
 };
 

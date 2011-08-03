@@ -33,6 +33,7 @@ public:
 
 	bool set();
 	void next();
+	void reset();
 
 private:
 	duration_type period_;

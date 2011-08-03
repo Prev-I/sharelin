@@ -38,5 +38,10 @@ void Period::next()
 	deadline_ = microsec_clock::universal_time() + period_;
 }
 
+void Period::reset()
+{
+	deadline_ = neg_infin;
+}
+
 } //namespace util
 

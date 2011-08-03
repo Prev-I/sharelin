@@ -22,6 +22,7 @@ set (SHARELIN_SRC
 		hubcache
 		updateswatch
 		httpant
+		asynchash2
 		uicomparers
 		downloadrequest
 		log
@@ -84,6 +85,7 @@ set (SHARE_SRC
 		share/localqht
 		share/storage
 		share/syncer
+		share/hasher
     )
 
 set(COMMON_SRC

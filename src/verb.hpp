@@ -26,6 +26,7 @@ namespace verb1 {
 extern StreamLog g2;
 extern StreamLog app;
 extern StreamLog net;
+extern StreamLog shr;
 
 } //namespace verb1
 
@@ -34,6 +35,7 @@ namespace verb2 {
 extern StreamLog g2;
 extern StreamLog app;
 extern StreamLog net;
+extern StreamLog shr;
 
 } //namespace verb2
 
@@ -42,6 +44,7 @@ namespace verb3 {
 extern StreamLog g2;
 extern StreamLog app;
 extern StreamLog net;
+extern StreamLog shr;
 
 } //namespace verb3
 

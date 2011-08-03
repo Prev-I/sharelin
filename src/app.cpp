@@ -96,6 +96,7 @@ void Application::updateSettings()
 	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
+	pShare->updateSettings();
 }
 
 void Application::startWebui()
