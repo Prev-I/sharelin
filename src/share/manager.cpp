@@ -17,7 +17,6 @@
 */
 
 #include <vector>
-#include <iomanip>
 #include <fstream>
 
 #include <boost/bind.hpp>
@@ -28,12 +27,11 @@
 #include "conv/conv.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
-#include "../log.hpp"
+#include "../verb.hpp"
 #include "error.hpp"
 #include "storage.hpp"
 #include "localqht.hpp"
 #include "hasher.hpp"
-#include "../verb.hpp"
 #include "util.hpp"
 
 using boost::lexical_cast;
@@ -186,11 +184,11 @@ bool Manager::load()
 				else if(iequals(first, "tigertree"))
 					strTiger = second;
 				else 
-					logger::bas << "Unknown field: " << first << std::endl;
+					verb1::shr << "Unknown field: " << first << std::endl;
 			}
 			catch(std::exception& err)
 			{
-				logger::bas << "share.dat: " << lineNum << ": " << err.what() << std::endl;
+				verb1::shr << "share.dat: " << lineNum << ": " << err.what() << std::endl;
 			}
 		}
 
@@ -206,7 +204,7 @@ bool Manager::load()
 			}
 			catch (TigerTree::Invalid& e)
 			{
-				logger::bas << "Tiger tree for " << f.path << " is invalid." << std::endl;
+				verb1::shr << "Tiger tree for " << f.path << " is invalid." << std::endl;
 			}
 		}
 
