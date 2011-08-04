@@ -27,12 +27,14 @@ class G2PacketSender
 {
 public:
 	typedef boost::function<void (const bs::error_code&)> Handler;
+
 	G2PacketSender(TcpSocket&);
+
 	void send(const G2::Packet&, Handler);
-	void onSent(const bs::error_code&);
 	bool active() const;
 
 private:
+	void onSent(const bs::error_code&);
 	TcpSocket& socket_;
 	G2::Packet packet_;
 	Handler handler_;

@@ -34,12 +34,13 @@ public:
 	G2PacketReceiver(TcpSocket&);
 	
 	void receive(Handler);
-	void onControlByte(const bs::error_code& err);
-	void onHeader(const bs::error_code& err);
-	void onPayload(const bs::error_code& err);
 
 private:
 	void appendBuffer();
+
+	void onControlByte(const bs::error_code& err);
+	void onHeader(const bs::error_code& err);
+	void onPayload(const bs::error_code& err);
 
 	TcpSocket& socket_;
 	G2::Packet packet_;
