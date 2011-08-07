@@ -52,6 +52,7 @@ protected:
 
 private:
 	void workWrap();
+	void doneWrap();
 
 	ba::io_service& io_;
 	boost::thread thread_;

@@ -32,10 +32,14 @@ void AsyncWork::workWrap()
 
 	boost::mutex::scoped_lock lock(mutex_);
 	if(active_)
-	{
-		active_ = false;
-		io_.post(boost::bind(&AsyncWork::done, this));
-	}
+		io_.post(boost::bind(&AsyncWork::doneWrap, this));
+}
+
+void AsyncWork::doneWrap()
+{
+	assert(active_);
+	active_ = false;
+	done();
 }
 
 void AsyncWork::run()
