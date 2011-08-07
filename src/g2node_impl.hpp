@@ -33,7 +33,7 @@
 #include "g2packet.hpp"
 #include "g2nodeinfo.hpp"
 #include "g2connector.hpp"
-#include "g2packetsender.hpp"
+#include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
 #include "g2node.hpp"
 
@@ -66,18 +66,17 @@ private:
 	void Ping();
 	void onPacket(const G2::Packet&, const bs::error_code&);
 
-	TcpSocketPtr pSocket_;
+	TcpSocketPtr pSock_;
 	std::time_t timestamp_;
 	std::time_t startTime_;
 	util::Period periodLNI_;
 	util::Period periodPing_;
 	G2::NodeInfo myInfo_;
-	std::queue<G2::Packet> dispatchQueue_;
 	util::Period periodQHT_;
 	std::time_t qhtTime_;
 	bool closed_;
 	G2::NodeStats stats_;
-	G2PacketSender sender_;
+	G2SequenceSender sender_;
 	G2PacketReceiver receiver_;
 };
 

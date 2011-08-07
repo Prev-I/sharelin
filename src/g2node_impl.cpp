@@ -38,15 +38,15 @@ namespace {
 }
 
 G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
-	pSocket_(pConnector->releaseSocket()),
+	pSock_(pConnector->releaseSocket()),
 	timestamp_(0),
 	periodLNI_(boost::posix_time::minutes(1)),
 	periodPing_(boost::posix_time::seconds(15)),
 	periodQHT_(boost::posix_time::minutes(5)),
 	qhtTime_(0),
 	closed_(false),
-	sender_(*pSocket_),
-	receiver_(*pSocket_)
+	sender_(*pSock_),
+	receiver_(*pSock_)
 {
 	myInfo_.endpoint = pConnector->endpoint();
 	myInfo_.agent = pConnector->agent();
@@ -54,10 +54,9 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	
 void G2NodeImpl::Send(const G2::Packet& packet)
 {
-	if(sender_.active()) 
-		dispatchQueue_.push(packet);
-	else 
-		sender_.send(packet, boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
+	sender_.push(packet);
+	if (!sender_.sending()) 
+		sender_.send(boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 }
 
 void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
@@ -87,16 +86,13 @@ void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
 
 void G2NodeImpl::onSent(const bs::error_code& err)
 {
-	if(closed_) return;
+	if (!pSock_->is_open()) return;
 
 	if(!err)
 	{
 		stats_.sentPackets++;
-		if(!dispatchQueue_.empty())
-		{
-			sender_.send(dispatchQueue_.front(), boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
-			dispatchQueue_.pop();
-		}
+		if (!sender_.empty())
+			sender_.send(boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
@@ -275,7 +271,7 @@ void G2NodeImpl::Close()
 	if(!closed_)
 	{
 		closed_ = true;
-		if(pSocket_->is_open()) pSocket_->close();
+		if(pSock_->is_open()) pSock_->close();
 	}
 }
 	

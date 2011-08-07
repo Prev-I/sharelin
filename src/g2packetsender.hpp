@@ -31,14 +31,14 @@ public:
 	G2PacketSender(TcpSocket&);
 
 	void send(const G2::Packet&, Handler);
-	bool active() const;
+	bool sending() const { return handler_; }
 
 private:
 	void onSent(const bs::error_code&);
+
 	TcpSocket& socket_;
 	G2::Packet packet_;
 	Handler handler_;
-	bool active_;
 };
 
 #endif //G2PACKETSENDER_HPP

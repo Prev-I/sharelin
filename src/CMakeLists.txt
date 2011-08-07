@@ -28,6 +28,7 @@ set (SHARELIN_SRC
 		log
 		asyncwork
 		verb
+		g2sequencesender
 		logger
 		directorywalk
 		settings

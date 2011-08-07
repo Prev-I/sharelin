@@ -23,30 +23,25 @@
 #include "g2packetsender.hpp"
 
 G2PacketSender::G2PacketSender(TcpSocket& s):
-	socket_(s),
-	active_(false)
+	socket_(s)
 {
 }
 
 void G2PacketSender::send(const G2::Packet& pk, Handler h)
 {
-	if(active_) throw std::logic_error("Already sending a packet");
+	if(handler_) throw std::logic_error("Already sending a packet");
 
-	active_ = true;
-	handler_ = h;
 	packet_ = pk;
+	handler_ = h;
 
 	ba::async_write(socket_, ba::buffer(packet_.Bytes(), packet_.Size()), boost::bind(&G2PacketSender::onSent, this, ba::placeholders::error));
 }
 
 void G2PacketSender::onSent(const bs::error_code& err)
 {
-	active_ = false;
-	handler_(err);
+	Handler h;
+	h.swap(handler_);
+	h(err);
 }
 
-bool G2PacketSender::active() const
-{
-	return active_;
-}
 
