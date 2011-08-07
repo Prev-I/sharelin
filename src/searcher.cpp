@@ -20,7 +20,7 @@
 #include "g2packet.hpp"
 #include <limits>
 #include "app.hpp"
-#include "g2misc.hpp"
+#include "g2tools.hpp"
 #include <iostream>
 #include "filesystem.hpp"
 #include <boost/algorithm/string.hpp>
@@ -179,7 +179,7 @@ void TranslateHit(G2::Reader r, Hit& hit)
 		switch(r.Type())
 		{
 		case G2::URN:
-			G2::ExtractUrn(r.Child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+			g2::extractUrn(r.Child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
 			break;
 		case G2::DN:
 		{

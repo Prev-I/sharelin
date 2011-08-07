@@ -14,7 +14,7 @@ set (SHARELIN_SRC
 		streamlog
 		g2nodeinfo
 		g2packet
-		g2misc
+		g2tools
 		g2connector_impl
 		g2packetsender
 		g2packetreceiver

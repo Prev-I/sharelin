@@ -31,7 +31,7 @@
 #include "app.hpp"
 #include "hubcache.hpp"
 #include "share.hpp"
-#include "g2misc.hpp"
+#include "g2tools.hpp"
 #include "searchdefs.hpp"
 #include "searchmanager.hpp"
 #include "debug.hpp"
@@ -272,7 +272,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 			case G2::URN:
 			{
 				searchUrn = true;
-				G2::ExtractUrn(r.Child(), criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
+				g2::extractUrn(r.Child(), criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
 				break;
 			}
 		}

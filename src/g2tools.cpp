@@ -16,11 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2misc.hpp"
+#include "g2tools.hpp"
 
-namespace G2 {
+namespace g2 {
 
-void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
+void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
 {
 	r.SkipPackets();
 
@@ -52,6 +52,5 @@ void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
  		ed2k.assign(p + 5);
 }
 
-
-} //namespace G2
+} //namespace g2
 

@@ -16,18 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2_MISC_HPP
-#define G2_MISC_HPP
+#ifndef G2_TOOLS_HPP
+#define G2_TOOLS_HPP
 
 #include "g2packet.hpp"
 #include "hashes.hpp"
 #include "searchdefs.hpp"
 
-namespace G2 {
+namespace g2 {
 
-void ExtractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
+void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 
-} //namespace G2
+} //namespace g2
 
-#endif //G2_MISC_HPP
+#endif //G2_TOOLS_HPP
 
