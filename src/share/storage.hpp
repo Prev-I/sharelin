@@ -47,9 +47,9 @@ public:
 		return WeakInfo();
 	}
 
-	template <typename I, typename E, typename T> void findDn(I iBegin, I iEnd, E eBegin, E eEnd, T out)
+	template <typename I, typename E, typename T> void findDn(I iBegin, I iEnd, E eBegin, E eEnd, T out, std::size_t maxResults = 0)
 	{
-		kwcache_.find(iBegin, iEnd, eBegin, eEnd, out);
+		kwcache_.find(iBegin, iEnd, eBegin, eEnd, out, maxResults);
 	}
 
 

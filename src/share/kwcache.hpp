@@ -101,7 +101,7 @@ public:
 	}
 
 	template <typename I, typename E, typename T>
-	void find(I iBegin, I iEnd, E eBegin, E eEnd, T out) const
+	void find(I iBegin, I iEnd, E eBegin, E eEnd, T out, std::size_t maxResults = 0) const
 	{
 		if (iBegin == iEnd) return;
 		std::size_t sum = 0;
@@ -123,6 +123,10 @@ public:
 
 		for(E i = eBegin; i != eEnd; ++i)
 			results.erase(std::remove_if(results.begin(), results.end(), Contains(table_, *i)), results.end());
+
+		std::size_t n = 0;
+		if (maxResults > 0 && maxResults < results.size()) n = results.size() - maxResults;
+		while(n--) results.pop_back();
 		
 		std::copy(results.begin(), results.end(), out);
 	}

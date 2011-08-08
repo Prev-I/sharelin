@@ -60,7 +60,7 @@ public:
 	WeakInfo findHash(const Hashes::MD5&);
 	WeakInfo findHash(const Hashes::ED2K&);
 	WeakInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
-	void findDn(const std::string&, Container&);
+	void findDn(const std::string&, Container&, std::size_t maxResults = 0);
 
 	const QueryHashTable& qht();
 	std::time_t qhtTime();

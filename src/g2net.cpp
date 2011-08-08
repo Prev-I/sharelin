@@ -294,7 +294,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 		}
 	}
 	else if(!dn.empty())
-		app::getShare()->findDn(dn, results);
+		app::getShare()->findDn(dn, results, 30);
 
 	if( results.empty() ) return;
 	

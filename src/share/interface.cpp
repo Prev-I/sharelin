@@ -169,14 +169,14 @@ WeakInfo Interface::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr,
 	return p;
 }
 
-void Interface::findDn(const std::string& dn, Container& c)
+void Interface::findDn(const std::string& dn, Container& c, std::size_t maxResults)
 {
 	std::set<std::string> include;
 	std::set<std::string> exclude;
 
 	G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
 
-	manager_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c));
+	manager_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c), maxResults);
 }
 
 const QueryHashTable& Interface::qht()
