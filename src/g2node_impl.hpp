@@ -53,8 +53,6 @@ public:
 	void connect(ip::Endpoint);
 
 private:
-	friend class G2NodeState;
-	void UpdateLNI();
 	void DetachMe();
 	void HandlePacket(const G2::Packet&);
 	void ExtractHubs(const std::string& strHubs);

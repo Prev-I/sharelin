@@ -145,13 +145,6 @@ void G2NodeImpl::HandlePacket(const G2::Packet& pk)
 	timestamp_ = app::now();
 }
 
-void G2NodeImpl::UpdateLNI()
-{
-	G2::Packet lni;
-	g2::composeLni(lni, app::endpoint(), app::guid(), app::vid);
-	Send(lni);
-}
-
 void G2NodeImpl::updateQht()
 {
 	if(qhtTime_ == app::getShare()->qhtTime()) return;
@@ -192,7 +185,12 @@ void G2NodeImpl::OnTimer()
 		return;
 	}
 
-	if(periodLNI_.set()) UpdateLNI();
+	if (periodLNI_.set()) 
+	{
+		G2::Packet lni;
+		g2::composeLni(lni, app::endpoint(), app::guid(), app::vid);
+		Send(lni);
+	}
 
 	if(periodQHT_.set()) updateQht();
 
