@@ -106,7 +106,7 @@ void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Ty
 				if(hub.Empty()) hub.SetEndpoint(ep);
 
 				hub.Seen(app::now());
-				hub.SearchAfter(app::now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+				hub.SearchAfter(app::now() + g2::FOREIGN_HUB_SEARCH_PERIOD);
 				app::GetHubCache()->Update(hub);
 				break;
 			}
@@ -268,7 +268,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 		return false;
 	}
 
-	hub.SearchAfter(app::now() + G2::FOREIGN_HUB_SEARCH_PERIOD);
+	hub.SearchAfter(app::now() + g2::FOREIGN_HUB_SEARCH_PERIOD);
 	p->AddSearched(hub.GetAddress());
 
 	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;

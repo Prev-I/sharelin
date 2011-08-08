@@ -148,56 +148,9 @@ void G2NodeImpl::HandlePacket(const G2::Packet& pk)
 void G2NodeImpl::UpdateLNI()
 {
 	G2::Packet lni;
-	G2::Writer w(lni);
-
-	w.Begin(G2::LNI);
-
-	w.Begin(G2::NA);
-	const ip::Endpoint self = app::endpoint();
-	w.Pod(self.address.value);
-	w.Pod(self.port);
-	w.Close(G2::NA);
-
-	w.Begin(G2::GU);
-	w.Write(app::guid().get(), 16);
-	w.Close(G2::GU);
-
-	w.Begin(G2::V);
-	w.Pod(app::vid);
-	w.Close(G2::V);
-
-	w.Close(G2::LNI);
-
+	g2::composeLni(lni, app::endpoint(), app::guid(), app::vid);
 	Send(lni);
 }
-
-/*
-void G2NodeImpl::ResetQHT()
-{
-	const share::QueryHashTable& qht = app::getShare()->qht();
-
-	G2::Packet pk;
-	g2::makeQhtResetPacket(pk, qht.SizeInBits());
-	Send(pk);
-}
-
-void G2NodeImpl::SendQHT()
-{
-	std::vector <G2::Packet> qhtPackets;
-
-	try
-	{
-		g2::makeQhtPackets(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
-	}
-	catch (std::exception& e)
-	{
-		verb1::g2 << "Couldn't make qht packets: " << e.what() << std::endl;
-	}
-
-	foreach (const G2::Packet& pk, qhtPackets) Send(pk);
-
-}
-*/
 
 void G2NodeImpl::updateQht()
 {
@@ -210,14 +163,14 @@ void G2NodeImpl::updateQht()
 
 	//sending reset
 	G2::Packet reset;
-	g2::makeQhtResetPacket(reset, qht.SizeInBits());
+	g2::composeQhtReset(reset, qht.SizeInBits());
 	Send(reset);
 
 	//creating parts of QHT
 	std::vector <G2::Packet> qhtPackets;
 	try
 	{
-		g2::makeQhtPackets(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
+		g2::composeQht(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
 	}
 	catch (std::exception& e)
 	{

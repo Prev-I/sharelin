@@ -52,7 +52,7 @@ void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
  		ed2k.assign(p + 5);
 }
 
-void makeQhtResetPacket(G2::Packet& pk, share::QueryHashTable::BitsSize sz)
+void composeQhtReset(G2::Packet& pk, share::QueryHashTable::BitsSize sz)
 {
 	G2::Writer w(pk);
 
@@ -63,6 +63,27 @@ void makeQhtResetPacket(G2::Packet& pk, share::QueryHashTable::BitsSize sz)
 	w.Close(G2::QHT);
 }
 
+void composeLni(G2::Packet& pk, ip::Endpoint self, const Guid& guid, g2::VendorId vid)
+{
+	G2::Writer w(pk);
+
+	w.Begin(G2::LNI);
+
+	w.Begin(G2::NA);
+	w.Pod(self.address.value);
+	w.Pod(self.port);
+	w.Close(G2::NA);
+
+	w.Begin(G2::GU);
+	w.Write(guid.get(), 16);
+	w.Close(G2::GU);
+
+	w.Begin(G2::V);
+	w.Pod(vid);
+	w.Close(G2::V);
+
+	w.Close(G2::LNI);
+}
 
 } //namespace g2
 

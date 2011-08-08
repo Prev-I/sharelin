@@ -135,7 +135,7 @@ void HubCache::Purge()
 	{
 		const bool purge = 
 			cache_.size() > maxHubs_ ||
-			(!cache_.empty() && now - cache_.get<tagSeen>().rbegin()->seen > G2::HUB_LIFE_TIME);
+			(!cache_.empty() && now - cache_.get<tagSeen>().rbegin()->seen > g2::HUB_LIFETIME);
 
 		if(purge) cache_.get<tagSeen>().erase(cache_.get<tagSeen>().rbegin()->seen);
 		else break;
@@ -150,7 +150,7 @@ G2::HubInfo HubCache::GetHubWithoutKey() const
 	uint linear_count = LINEAR_MAX;
 	Cache::index_iterator<tagSeen>::type i;
 	for(i = cache_.get<tagSeen>().begin(); i != cache_.get<tagSeen>().end() && linear_count--; ++i)
-		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > G2::QKEY_QUERY_TIMEOUT) ++count;
+		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > g2::QKEY_QUERY_TIMEOUT) ++count;
 
 	if(count == 0) return G2::HubInfo();
 
@@ -159,7 +159,7 @@ G2::HubInfo HubCache::GetHubWithoutKey() const
 	while(n > 0 && i != cache_.get<tagSeen>().end())
 	{
 		assert(i != cache_.get<tagSeen>().end());
-		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > G2::QKEY_QUERY_TIMEOUT) 
+		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > g2::QKEY_QUERY_TIMEOUT) 
 			--n;
 		if(n == 0) break;
 		++i;

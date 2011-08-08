@@ -67,7 +67,7 @@ struct HubInfo
 
 	bool IsKeyValid(std::time_t now) const
 	{
-		return key_ && now - tsKey_ <= G2::QKEY_LIFE_TIME;
+		return key_ && now - tsKey_ <= g2::QKEY_LIFETIME;
 	}
 
 	void DiscardKey()

@@ -26,14 +26,16 @@
 #include "searchdefs.hpp"
 #include "share/queryhashtable.hpp"
 #include "zlib.hpp"
+#include "g2defs.hpp"
 
 namespace g2 {
 
 void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
-void makeQhtResetPacket(G2::Packet&, share::QueryHashTable::BitsSize);
+void composeQhtReset(G2::Packet&, share::QueryHashTable::BitsSize);
+void composeLni(G2::Packet&, ip::Endpoint, const Guid&, VendorId);
 
 template <typename T>
-void makeQhtPackets(const share::QueryHashTable& qht, const std::size_t packetSize, T out)
+void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, T out)
 {
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;
