@@ -55,11 +55,8 @@ public:
 private:
 	void DetachMe();
 	void HandlePacket(const G2::Packet&);
-	void ExtractHubs(const std::string& strHubs);
 	void onSent(const bs::error_code& err);
 	void updateQht();
-	void OnPacketPO(const G2::Packet&);
-	void Ping();
 	void onPacket(const G2::Packet&, const bs::error_code&);
 
 	TcpSocketPtr pSock_;

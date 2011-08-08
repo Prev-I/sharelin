@@ -33,6 +33,7 @@ namespace g2 {
 void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
 void composeQhtReset(G2::Packet&, share::QueryHashTable::BitsSize);
 void composeLni(G2::Packet&, ip::Endpoint, const Guid&, VendorId);
+void composePi(G2::Packet&);
 
 template <typename T>
 void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, T out)

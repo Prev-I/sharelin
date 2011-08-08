@@ -85,5 +85,13 @@ void composeLni(G2::Packet& pk, ip::Endpoint self, const Guid& guid, g2::VendorI
 	w.Close(G2::LNI);
 }
 
+void composePi(G2::Packet& pk)
+{
+	G2::Writer w(pk);
+	w.Begin(G2::PI);
+	w.Close(G2::PI);
+}
+
+
 } //namespace g2
 

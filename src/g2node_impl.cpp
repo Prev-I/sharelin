@@ -102,18 +102,6 @@ void G2NodeImpl::onSent(const bs::error_code& err)
 	}
 }
 
-void G2NodeImpl::Ping()
-{
-	//logger::dev << "Pinging neighboring hub " << myInfo_.endpoint << std::endl;
-
-	G2::Packet pi;
-	G2::Writer w(pi);
-	w.Begin(G2::PI);
-	w.Close(G2::PI);
-
-	Send(pi);
-}
-
 void G2NodeImpl::Start()
 {
 	timestamp_ = app::now();
@@ -194,7 +182,12 @@ void G2NodeImpl::OnTimer()
 
 	if(periodQHT_.set()) updateQht();
 
-	if(periodPing_.set()) Ping();
+	if(periodPing_.set()) 
+	{
+		G2::Packet pk;
+		g2::composePi(pk);
+		Send(pk);
+	}
 }
 
 void G2NodeImpl::Close()
