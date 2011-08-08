@@ -19,13 +19,63 @@
 #ifndef G2_TOOLS_HPP
 #define G2_TOOLS_HPP
 
+#include <cstddef>
+
 #include "g2packet.hpp"
 #include "hashes.hpp"
 #include "searchdefs.hpp"
+#include "share/queryhashtable.hpp"
+#include "zlib.hpp"
 
 namespace g2 {
 
 void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
+void makeQhtResetPacket(G2::Packet&, share::QueryHashTable::BitsSize);
+
+template <typename T>
+void makeQhtPackets(const share::QueryHashTable& qht, const std::size_t packetSize, T out)
+{
+	std::vector<char> inverted( qht.Size() );
+	uint count = 0;
+	for(uint i = 0; i < qht.Size(); ++i)
+	{
+		if(*(qht.Bytes() + i))
+			++count;
+		inverted.at(i) = 0xFF - *(qht.Bytes() + i);
+	}
+	//std::cout << count << "/" << qht.Size() << std::endl;
+
+	std::vector<char> compressed( ZLib::compressBound( qht.Size() ) );
+	const uint compressedSize = ZLib::compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); 
+	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
+
+	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
+
+	assert(compressedSize / packetSize + 1 < 256);
+
+	uint offset = 0;
+
+	for( uint8 i = 0; i < total; ++i)
+	{
+		G2::Packet pk;
+		G2::Writer w(pk);
+
+		w.Begin(G2::QHT);
+		w.Pod(char(1)); //command
+		w.Pod(char(i + 1)); //fragment number
+		w.Pod(char(total));
+		w.Pod(char(1)); //compressed
+		w.Pod(char(1)); //g2
+
+		const uint len = std::min(packetSize, compressedSize - offset);
+		w.Write( &compressed[offset], len );
+		offset += len;
+
+		w.Close(G2::QHT);
+
+		*out++ = pk;
+	}
+}
 
 } //namespace g2
 

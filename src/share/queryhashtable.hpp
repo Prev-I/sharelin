@@ -35,6 +35,8 @@ namespace share {
 class QueryHashTable
 {
 public:
+	typedef uint32 BitsSize;
+
 	QueryHashTable();
 	~QueryHashTable();
 	void Reset();
@@ -42,7 +44,7 @@ public:
 	uint HashBits() const ;
 	const char* Bytes() const;
 	uint Size() const;
-	uint32 SizeInBits() const;
+	BitsSize SizeInBits() const;
 //	void DirtyWorkaround();
 
 private:

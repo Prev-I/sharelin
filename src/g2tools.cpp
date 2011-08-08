@@ -52,5 +52,17 @@ void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
  		ed2k.assign(p + 5);
 }
 
+void makeQhtResetPacket(G2::Packet& pk, share::QueryHashTable::BitsSize sz)
+{
+	G2::Writer w(pk);
+
+	w.Begin(G2::QHT);
+	w.Pod(char(0));
+	w.Pod(sz);
+	w.Pod(char(1));
+	w.Close(G2::QHT);
+}
+
+
 } //namespace g2
 

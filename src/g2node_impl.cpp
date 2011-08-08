@@ -24,14 +24,15 @@
 
 #include "g2node_impl.hpp"
 #include "g2net.hpp"
+#include "g2tools.hpp"
 #include "appdefs.hpp"
 #include "g2packet.hpp"
 #include "staticname.hpp"
 #include "app.hpp"
 #include "hubcache.hpp"
 #include "share.hpp"
-#include "zlib.hpp"
-#include "log.hpp"
+#include "verb.hpp"
+#include "foreach.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
@@ -71,7 +72,7 @@ void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
 		}
 		catch(std::exception& e)
 		{
-			logger::adv << "Host " << myInfo_.endpoint << " sent a corrupted packet: " << e.what() << std::endl;
+			verb2::g2 << "Host " << myInfo_.endpoint << " sent a corrupted packet: " << e.what() << std::endl;
 			stats_.badPackets++;
 		}
 
@@ -79,7 +80,7 @@ void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2NodeImpl::onPacket " << myInfo_.endpoint << " " << err.message() << std::endl;
+		verb3::g2 << "G2NodeImpl::onPacket " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -96,7 +97,7 @@ void G2NodeImpl::onSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
-		logger::dev << "G2NodeImpl::onSent " << myInfo_.endpoint << " " << err.message() << std::endl;
+		verb3::g2 << "G2NodeImpl::onSent " << myInfo_.endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -117,7 +118,7 @@ void G2NodeImpl::Start()
 {
 	timestamp_ = app::now();
 	stats_.startTime = app::now();
-	UpdateQHT();
+	updateQht();
 	receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
 }
 
@@ -170,82 +171,61 @@ void G2NodeImpl::UpdateLNI()
 	Send(lni);
 }
 
+/*
 void G2NodeImpl::ResetQHT()
 {
 	const share::QueryHashTable& qht = app::getShare()->qht();
 
 	G2::Packet pk;
-	G2::Writer w(pk);
-
-	w.Begin(G2::QHT);
-	w.Pod(char(0));
-	w.Pod(qht.SizeInBits());
-	w.Pod(char(1));
-	w.Close(G2::QHT);
+	g2::makeQhtResetPacket(pk, qht.SizeInBits());
 	Send(pk);
 }
 
 void G2NodeImpl::SendQHT()
 {
-	const share::QueryHashTable& qht = app::getShare()->qht();
-	const uint packetSize = 1024;
-	std::vector<char> inverted( qht.Size() );
-	uint count = 0;
-	for(uint i = 0; i < qht.Size(); ++i)
+	std::vector <G2::Packet> qhtPackets;
+
+	try
 	{
-		if(*(qht.Bytes() + i))
-			++count;
-		inverted.at(i) = 0xFF - *(qht.Bytes() + i);
+		g2::makeQhtPackets(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
 	}
-	//std::cout << count << "/" << qht.Size() << std::endl;
-
-	std::vector<char> compressed( ZLib::compressBound( qht.Size() ) );
-	uint compressedSize;
-	try { compressedSize = ZLib::compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); }
-	catch (std::exception& err)
+	catch (std::exception& e)
 	{
-		logger::bas << "QHT compression error: " << err.what() << std::endl;
-		return;
+		verb1::g2 << "Couldn't make qht packets: " << e.what() << std::endl;
 	}
-	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
 
-	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
+	foreach (const G2::Packet& pk, qhtPackets) Send(pk);
 
-	assert(compressedSize / packetSize + 1 < 256);
-
-	uint offset = 0;
-
-	for( uint8 i = 0; i < total; ++i)
-	{
-		G2::Packet pk;
-		G2::Writer w(pk);
-
-		w.Begin(G2::QHT);
-		w.Pod(char(1)); //command
-		w.Pod(char(i + 1)); //fragment number
-		w.Pod(char(total));
-		w.Pod(char(1)); //compressed
-		w.Pod(char(1)); //g2
-
-		const uint len = std::min(packetSize, compressedSize - offset);
-		w.Write( &compressed[offset], len );
-		offset += len;
-
-		w.Close(G2::QHT);
-		Send(pk);
-	}
 }
+*/
 
-void G2NodeImpl::UpdateQHT()
+void G2NodeImpl::updateQht()
 {
-	//std::cout << "Updating QHT on " << myInfo_.endpoint << std::endl;
-	//std::cout << qhtTime_ << " " << app_.pShareMan->QhtTime() << std::endl;
 	if(qhtTime_ == app::getShare()->qhtTime()) return;
 	qhtTime_ = std::time(0);
 
-	ResetQHT();
-	SendQHT();
+	verb2::g2 << "Updating QHT on " << myInfo_.endpoint << std::endl;
 
+	const share::QueryHashTable& qht = app::getShare()->qht();
+
+	//sending reset
+	G2::Packet reset;
+	g2::makeQhtResetPacket(reset, qht.SizeInBits());
+	Send(reset);
+
+	//creating parts of QHT
+	std::vector <G2::Packet> qhtPackets;
+	try
+	{
+		g2::makeQhtPackets(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
+	}
+	catch (std::exception& e)
+	{
+		verb1::g2 << "Couldn't make qht packets: " << e.what() << std::endl;
+	}
+
+	//sending QHT
+	foreach (const G2::Packet& pk, qhtPackets) Send(pk);
 }
 
 
@@ -253,7 +233,7 @@ void G2NodeImpl::OnTimer()
 {
 	if(app::since(timestamp_) > ALIVE_TIMEOUT)
 	{
-		logger::bas << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
+		verb1::g2 << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		Close();
 		DetachMe();
 		return;
@@ -261,7 +241,7 @@ void G2NodeImpl::OnTimer()
 
 	if(periodLNI_.set()) UpdateLNI();
 
-	if(periodQHT_.set()) UpdateQHT();
+	if(periodQHT_.set()) updateQht();
 
 	if(periodPing_.set()) Ping();
 }
