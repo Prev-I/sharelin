@@ -45,7 +45,6 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	periodPing_(boost::posix_time::seconds(15)),
 	periodQHT_(boost::posix_time::minutes(5)),
 	qhtTime_(0),
-	closed_(false),
 	sender_(*pSock_),
 	receiver_(*pSock_)
 {
@@ -62,9 +61,7 @@ void G2NodeImpl::Send(const G2::Packet& packet)
 
 void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
 {
-	if(closed_) return;
-
-	if(!err)
+	if(!err && pSock_->is_open())
 	{
 		try 
 		{ 
@@ -192,16 +189,11 @@ void G2NodeImpl::OnTimer()
 
 void G2NodeImpl::Close()
 {
-	if(!closed_)
-	{
-		closed_ = true;
-		if(pSock_->is_open()) pSock_->close();
-	}
+	if(pSock_->is_open()) pSock_->close();
 }
 	
 void G2NodeImpl::DetachMe()
 {
 	Close();
-	boost::shared_ptr< G2Node > me = shared_from_this();
-	app::g2net()->Detach(me);
+	app::g2net()->Detach(shared_from_this());
 }

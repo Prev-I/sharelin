@@ -50,7 +50,6 @@ public:
 	void Start();
 	G2::NodeStats Stats() const { return stats_; }
 	G2::NodeInfo Info() const { return myInfo_; }
-	void connect(ip::Endpoint);
 
 private:
 	void DetachMe();
@@ -67,7 +66,6 @@ private:
 	G2::NodeInfo myInfo_;
 	util::Period periodQHT_;
 	std::time_t qhtTime_;
-	bool closed_;
 	G2::NodeStats stats_;
 	G2SequenceSender sender_;
 	G2PacketReceiver receiver_;
