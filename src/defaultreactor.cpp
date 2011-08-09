@@ -976,12 +976,12 @@ void DefaultReactor::QNeighbors()
 	foreach(NodePtr p, hubs)
 	{
 		Put("h_num", ++counter);
-		Put("h_address", p->Info().endpoint.toString());
-		Put("h_good_packets", p->Stats().goodPackets);
-		Put("h_bad_packets", p->Stats().badPackets);
-		Put("h_sent_packets", p->Stats().sentPackets);
-		Put("h_agent", p->Info().agent.empty() ? "Unknown" : p->Info().agent);
-		Put("h_connected_time", Ui::TimeRange(app::now() - p->Stats().startTime));
+		Put("h_address", p->info().endpoint.toString());
+		Put("h_good_packets", p->stats().goodPackets);
+		Put("h_bad_packets", p->stats().badPackets);
+		Put("h_sent_packets", p->stats().sentPackets);
+		Put("h_agent", p->info().agent.empty() ? "Unknown" : p->info().agent);
+		Put("h_connected_time", Ui::TimeRange(app::now() - p->stats().startTime));
 	}
 
 	typedef std::vector <G2Connector::Ptr > Handshakes;

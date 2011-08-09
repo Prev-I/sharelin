@@ -82,7 +82,7 @@ void G2Net::AddHandler(G2::PacketType packetType, PacketHandlerFunction handler)
 void G2Net::Shutdown()
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->Close();
+		i->second->close();
 	hubs_.clear();
 
 	pConnectors_->CloseAll();
@@ -138,7 +138,7 @@ void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 
 void G2Net::Detach(G2Node::Ptr p)
 {
-	ip::Address addr = p->Info().endpoint.address;
+	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
 }
@@ -162,7 +162,7 @@ ip::Endpoint G2Net::RandomNeighbor() const
 	Nodes::const_iterator i = hubs_.begin();
 	std::advance(i, rand() % hubs_.size());
 
-	return i->second->Info().endpoint;
+	return i->second->info().endpoint;
 }
 
 void G2Net::testFirewall()
@@ -201,7 +201,7 @@ void G2Net::OnTimer()
 		for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
 		{
 			G2Node::Ptr p = i->second;
-			p->OnTimer();
+			p->tick();
 		}
 	}
 
@@ -211,7 +211,7 @@ void G2Net::OnTimer()
 void G2Net::Dispatch(const G2::Packet& packet)
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->Send(packet);
+		i->second->send(packet);
 }
 
 void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
@@ -314,7 +314,7 @@ void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::
 
 		for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		{
-			const ip::Endpoint ep = i->second->Info().endpoint;
+			const ip::Endpoint ep = i->second->info().endpoint;
 			w.Begin(G2::NH);
 				w.Pod(ep.address.value);
 				w.Pod(ep.port);
@@ -377,7 +377,7 @@ void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::
 	}
 	else if(hubs_.find(endpoint.address) != hubs_.end())
 	{
-		hubs_[endpoint.address]->Send(packet);
+		hubs_[endpoint.address]->send(packet);
 	}
 }
 
@@ -424,7 +424,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 
 	G2Node::Ptr p(new G2NodeImpl(pConnector));
 	hubs_[address] = p;
-	p->Start();
+	p->start();
 
 //	handshakes_.erase(address);
 

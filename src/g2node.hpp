@@ -33,12 +33,12 @@ public:
 	typedef boost::shared_ptr<G2Node> Ptr;
 	virtual ~G2Node() {} 
 
-	virtual void Close() = 0;
-	virtual void Send(const G2::Packet& pk) = 0;
-	virtual void OnTimer() = 0;
-	virtual void Start() = 0;
-	virtual G2::NodeStats Stats() const = 0;
-	virtual G2::NodeInfo Info() const = 0;
+	virtual void close() = 0;
+	virtual void send(const G2::Packet& pk) = 0;
+	virtual void tick() = 0;
+	virtual void start() = 0;
+	virtual G2::NodeStats stats() const = 0;
+	virtual G2::NodeInfo info() const = 0;
 };
 
 #endif //G2NODE_HPP

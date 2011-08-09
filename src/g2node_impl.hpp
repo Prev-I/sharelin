@@ -42,18 +42,18 @@ class G2NodeState;
 class G2NodeImpl: public G2Node, public boost::enable_shared_from_this<G2NodeImpl>
 {
 public:
-
 	G2NodeImpl(G2Connector::Ptr);
-	void Close();
-	void Send(const G2::Packet& pk);
-	void OnTimer();
-	void Start();
-	G2::NodeStats Stats() const { return stats_; }
-	G2::NodeInfo Info() const { return myInfo_; }
+
+	void close();
+	void send(const G2::Packet& pk);
+	void tick();
+	void start();
+	G2::NodeStats stats() const { return stats_; }
+	G2::NodeInfo info() const { return myInfo_; }
 
 private:
-	void DetachMe();
-	void HandlePacket(const G2::Packet&);
+	void detachMe();
+	void handlePacket(const G2::Packet&);
 	void onSent(const bs::error_code& err);
 	void updateQht();
 	void onPacket(const G2::Packet&, const bs::error_code&);
