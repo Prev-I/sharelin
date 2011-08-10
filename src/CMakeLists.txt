@@ -86,9 +86,9 @@ set (SHARE_SRC
     )
 
 set (SEARCH_SRC
-		search/searchmanager
+		search/manager
 		search/searcher
-		search/searchdefs
+		search/defs
     )
 
 set(COMMON_SRC

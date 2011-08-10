@@ -31,7 +31,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "../g2packet.hpp"
-#include "searchdefs.hpp"
+#include "defs.hpp"
 
 namespace srch {
 

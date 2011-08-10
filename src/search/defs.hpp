@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCHDEFS_HPP
-#define SEARCHDEFS_HPP
+#ifndef SEARCH_DEFS_HPP
+#define SEARCH_DEFS_HPP
 
 #include <string>
 #include <set>
@@ -75,5 +75,5 @@ struct Result
 
 } //namespace srch
 
-#endif //SEARCHDEFS_HPP
+#endif //SEARCH_DEFS_HPP
 

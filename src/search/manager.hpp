@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCHMANAGER_HPP
-#define SEARCHMANAGER_HPP
+#ifndef SEARCH_MANAGER_HPP
+#define SEARCH_MANAGER_HPP
 
 #include <list>
 #include <stdexcept>
@@ -31,7 +31,7 @@
 #include "period.hpp"
 #include "../g2packet.hpp"
 #include "../g2nodeinfo.hpp"
-#include "searchdefs.hpp"
+#include "defs.hpp"
 
 namespace srch {
 
@@ -95,5 +95,5 @@ private:
 
 } //namespace srch
 
-#endif //SEARCHMANAGER_HPP
+#endif //SEARCH_MANAGER_HPP
 
