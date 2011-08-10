@@ -540,8 +540,8 @@ void DefaultReactor::QSearchResults()
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
 
-	if(criteria.min) Put("min", Ui::HumanReadable(criteria.min));
-	if(criteria.max) Put("max", Ui::HumanReadable(criteria.max));
+	if (criteria.minSize) Put("min", Ui::HumanReadable(criteria.minSize));
+	if (criteria.maxSize) Put("max", Ui::HumanReadable(criteria.maxSize));
 
 	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
@@ -611,9 +611,9 @@ void DefaultReactor::QNewSearch()
 	else criteria.dn = dn;
 
 	if(q.Has(Ui::Tags::min))
-		criteria.min = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::min));
+		criteria.minSize = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::min));
 	if(q.Has(Ui::Tags::max))
-		criteria.max = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::max));
+		criteria.maxSize = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::max));
 	if(q.Has(Ui::Tags::media))
 	{
 		if(q.Get<std::string>(Ui::Tags::media) != "any")
@@ -951,8 +951,8 @@ void DefaultReactor::QSearches()
 		Put("id", p->GetID());
 		std::stringstream s;
 		s << Ui::NameFromCriteria(crit);
-		if(crit.min) s << ", Min: " << Ui::HumanReadable(crit.min);
-		if(crit.max) s << ", Max: " << Ui::HumanReadable(crit.max);
+		if(crit.minSize) s << ", Min: " << Ui::HumanReadable(crit.minSize);
+		if(crit.maxSize) s << ", Max: " << Ui::HumanReadable(crit.maxSize);
 		Put("criteria", s.str());
 
 		std::string exts;

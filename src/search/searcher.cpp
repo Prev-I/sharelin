@@ -76,8 +76,8 @@ bool ValidateName(const std::string& name, const std::string& test)
 
 bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 {
-	const file_offset_t min = criteria.min;
-	const file_offset_t max = criteria.max;
+	const file_offset_t min = criteria.minSize;
+	const file_offset_t max = criteria.maxSize;
 
 	const std::string dn = Url::decode(hit.dn);
 	if(dn.find('\\') != std::string::npos) return false; 
@@ -299,11 +299,11 @@ void Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 		w.Close(G2::UDP);
 	}
 
-	if(criteria_.min || criteria_.max)
+	if(criteria_.minSize || criteria_.maxSize)
 	{
 		w.Begin(G2::SZR);
-		w.Pod(criteria_.min);
-		w.Pod(criteria_.max == 0 ? std::numeric_limits<uint64>::max() : criteria_.max);
+		w.Pod(criteria_.minSize);
+		w.Pod(criteria_.maxSize == 0 ? std::numeric_limits<uint64>::max() : criteria_.maxSize);
 		w.Close(G2::SZR);
 	}
 
