@@ -617,7 +617,7 @@ void DefaultReactor::QNewSearch()
 	if(q.Has(Ui::Tags::media))
 	{
 		if(q.Get<std::string>(Ui::Tags::media) != "any")
-			criteria.media = StaticName::fromString(q.Get<std::string>(Ui::Tags::media));
+			criteria.mediaType = StaticName::fromString(q.Get<std::string>(Ui::Tags::media));
 	}
 	if(q.Has(Ui::Tags::ext))
 	{

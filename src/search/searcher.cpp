@@ -85,10 +85,10 @@ bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 	if(dn.find('\0') != std::string::npos) return false; 
 	if(dn == "." || dn == "..") return false;
 
-	if(criteria.media)
+	if(criteria.mediaType)
 	{
 		if(hit.dn.empty()) return false;
-		if(Media::ResolveByName(hit.dn) != criteria.media) return false;
+		if(media::ResolveByName(hit.dn) != criteria.mediaType) return false;
 	}
 
 	if(!criteria.extensions.empty())

@@ -30,9 +30,9 @@ namespace srch {
 
 struct Criteria
 {
-	Criteria(): media(0), min(0), max(0) {}
+	Criteria(): mediaType(0), min(0), max(0) {}
 	std::string dn;
-	Media::Type media;
+	media::Type mediaType;
 	uint64 min;
 	uint64 max;
 	Hashes::SHA1 sha1;

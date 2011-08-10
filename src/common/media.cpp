@@ -16,13 +16,15 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "media.hpp"
-#include <boost/algorithm/string.hpp>
 #include <cstring>
 #include <string>
 #include <stdexcept>
 
-namespace Media {
+#include <boost/algorithm/string.hpp>
+
+#include "media.hpp"
+
+namespace media {
 
 const char* Exts(Type t)
 {
@@ -67,5 +69,5 @@ Type Resolve(const std::string& ext)
 	return unknown;
 }
 
-} //namespace Media
+} //namespace media
 
