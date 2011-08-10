@@ -28,7 +28,7 @@ namespace media {
 
 const char* exts(Type t)
 {
-	switch(t)
+	switch (t)
 	{
 		case types::video: 	return extensions::video;
 		case types::audio: 	return extensions::audio;
@@ -52,19 +52,19 @@ bool match(Type t, const std::string& ext)
 Type resolveByName(const std::string& name)
 {
 	std::string::size_type pos = name.find_last_of(".");
-	if(pos >= name.size() - 1) return types::unknown;
+	if (pos >= name.size() - 1) return types::unknown;
 	return resolve(name.substr(pos + 1));
 }
 
 Type resolve(const std::string& ext)
 {
-	if(match(types::video, ext)) return types::video;
-	if(match(types::audio, ext)) return types::audio;
-	if(match(types::archive, ext)) return types::archive;
-	if(match(types::msapp, ext)) return types::msapp;
-	if(match(types::cdimage, ext)) return types::cdimage;
-	if(match(types::document, ext)) return types::document;
-	if(match(types::picture, ext)) return types::picture;
+	if (match(types::video, ext)) return types::video;
+	if (match(types::audio, ext)) return types::audio;
+	if (match(types::archive, ext)) return types::archive;
+	if (match(types::msapp, ext)) return types::msapp;
+	if (match(types::cdimage, ext)) return types::cdimage;
+	if (match(types::document, ext)) return types::document;
+	if (match(types::picture, ext)) return types::picture;
 
 	return types::unknown;
 }
