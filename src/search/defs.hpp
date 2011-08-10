@@ -32,20 +32,6 @@ namespace srch {
 
 const std::time_t BASE_RATE = 60 * 30;
 
-struct Criteria
-{
-	Criteria(): media(0), min(0), max(0) {}
-	std::string dn;
-	Media::Type media;
-	uint64 min;
-	uint64 max;
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
-	std::set <std::string> extensions;
-};
-
 struct Hit
 {
 	Hit(): available(false), partial(0), id(0), size(0), group(0){}

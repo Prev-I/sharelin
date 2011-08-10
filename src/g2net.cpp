@@ -32,8 +32,6 @@
 #include "hubcache.hpp"
 #include "share.hpp"
 #include "g2tools.hpp"
-#include "search/defs.hpp"
-#include "search/manager.hpp"
 #include "debug.hpp"
 #include "connectionmanager.hpp"
 #include "g2connector_impl.hpp"
@@ -41,6 +39,9 @@
 #include "g2node_impl.hpp"
 #include "util.hpp"
 #include "verb.hpp"
+#include "search/criteria.hpp"
+#include "search/defs.hpp"
+#include "search/manager.hpp"
 
 using util::since;
 using util::now;

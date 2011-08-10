@@ -32,6 +32,7 @@
 #include "guid.hpp"
 #include "../g2packet.hpp"
 #include "defs.hpp"
+#include "criteria.hpp"
 
 namespace srch {
 
