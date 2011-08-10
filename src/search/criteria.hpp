@@ -23,7 +23,7 @@
 #include <set>
 
 #include "types.hpp"
-#include "../media.hpp"
+#include "media.hpp"
 #include "hashes.hpp"
 
 namespace srch {

@@ -35,7 +35,6 @@ set (SHARELIN_SRC
 		configurer
 		gate
 		filesystem
-		media
 		g2queueinfo
 		sourcehost
 		asynctaskserver
@@ -102,6 +101,7 @@ set(COMMON_SRC
 		common/staticname
 		common/debug
 		common/ip
+		common/media
 		common/guid
 		common/env
 		common/zlib

@@ -23,7 +23,7 @@
 #include <set>
 #include <ctime>
 
-#include "../media.hpp"
+#include "media.hpp"
 #include "types.hpp"
 #include "hashes.hpp"
 #include "../sourcehost.hpp"
