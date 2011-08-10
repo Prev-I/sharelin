@@ -58,11 +58,11 @@ Type resolveByName(const std::string& name)
 
 Type resolve(const std::string& ext)
 {
-	if (match(types::video, ext)) return types::video;
-	if (match(types::audio, ext)) return types::audio;
+	if (match(types::video, ext)) 	return types::video;
+	if (match(types::audio, ext)) 	return types::audio;
 	if (match(types::archive, ext)) return types::archive;
-	if (match(types::msapp, ext)) return types::msapp;
-	if (match(types::cdimage, ext)) return types::cdimage;
+	if (match(types::msapp, ext)) 	return types::msapp;
+	if (match(types::cdimage, ext))	 return types::cdimage;
 	if (match(types::document, ext)) return types::document;
 	if (match(types::picture, ext)) return types::picture;
 
