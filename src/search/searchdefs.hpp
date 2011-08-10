@@ -19,13 +19,14 @@
 #ifndef SEARCHDEFS_HPP
 #define SEARCHDEFS_HPP
 
-#include "media.hpp"
-#include "types.hpp"
 #include <string>
-#include "hashes.hpp"
 #include <set>
-#include "sourcehost.hpp"
 #include <ctime>
+
+#include "../media.hpp"
+#include "types.hpp"
+#include "hashes.hpp"
+#include "../sourcehost.hpp"
 
 namespace srch {
 

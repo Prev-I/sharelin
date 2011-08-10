@@ -16,14 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "searcher.hpp"
-#include "g2packet.hpp"
 #include <limits>
-#include "app.hpp"
-#include "g2tools.hpp"
 #include <iostream>
-#include "filesystem.hpp"
+
 #include <boost/algorithm/string.hpp>
+
+#include "searcher.hpp"
+#include "../g2packet.hpp"
+#include "../app.hpp"
+#include "../g2tools.hpp"
+#include "../filesystem.hpp"
 #include "url.hpp"
 
 using boost::contains;

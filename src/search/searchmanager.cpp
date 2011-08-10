@@ -22,13 +22,13 @@
 #include <boost/bind.hpp>
 
 #include "searchmanager.hpp"
-#include "g2net.hpp"
-#include "hubcache.hpp"
+#include "../g2net.hpp"
+#include "../hubcache.hpp"
 #include "searcher.hpp"
-#include "g2packet.hpp"
-#include "app.hpp"
+#include "../g2packet.hpp"
+#include "../app.hpp"
 #include "searchdefs.hpp"
-#include "log.hpp"
+#include "../log.hpp"
 
 namespace {
 

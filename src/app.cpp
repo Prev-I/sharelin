@@ -24,7 +24,7 @@
 #include "app.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
-#include "searchmanager.hpp"
+#include "search/searchmanager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "share.hpp"

@@ -20,16 +20,17 @@
 #define SEARCH_SEARCHER_HPP
 
 #include <vector>
-#include "types.hpp"
 #include <map>
 #include <string>
-#include "media.hpp"
-#include "ip.hpp"
 #include <set>
 #include <list>
-#include "guid.hpp"
-#include "g2packet.hpp"
 #include <ctime>
+
+#include "types.hpp"
+#include "../media.hpp"
+#include "ip.hpp"
+#include "guid.hpp"
+#include "../g2packet.hpp"
 #include "searchdefs.hpp"
 
 namespace srch {

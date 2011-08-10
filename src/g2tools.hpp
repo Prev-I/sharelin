@@ -23,7 +23,7 @@
 
 #include "g2packet.hpp"
 #include "hashes.hpp"
-#include "searchdefs.hpp"
+#include "search/searchdefs.hpp"
 #include "share/queryhashtable.hpp"
 #include "zlib.hpp"
 #include "g2defs.hpp"

@@ -23,7 +23,7 @@
 
 #include <boost/bind.hpp>
 
-#include "searcher.hpp"
+#include "search/searcher.hpp"
 #include "ui/template.hpp"
 #include "share/weakinfo.hpp"
 #include "netfwd.hpp"

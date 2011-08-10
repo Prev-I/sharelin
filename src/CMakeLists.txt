@@ -35,11 +35,8 @@ set (SHARELIN_SRC
 		configurer
 		gate
 		filesystem
-		searchmanager
-		searcher	
 		media
 		g2queueinfo
-		searchdefs
 		sourcehost
 		asynctaskserver
 		asynctask
@@ -86,6 +83,12 @@ set (SHARE_SRC
 		share/storage
 		share/syncer
 		share/hasher
+    )
+
+set (SEARCH_SRC
+		search/searchmanager
+		search/searcher
+		search/searchdefs
     )
 
 set(COMMON_SRC
@@ -144,7 +147,7 @@ set (SETTINGS_SRC
     )
 
 
-add_executable (sharelin ${SHARELIN_SRC} ${SHARE_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
+add_executable (sharelin ${SHARELIN_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 

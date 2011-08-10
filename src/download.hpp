@@ -40,7 +40,7 @@
 #include "guid.hpp"
 #include "netfwd.hpp"
 #include "share/weakinfo.hpp"
-#include "searchdefs.hpp"
+#include "search/searchdefs.hpp"
 #include "sourcehost.hpp"
 #include "io.hpp"
 

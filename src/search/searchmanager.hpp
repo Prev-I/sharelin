@@ -19,16 +19,18 @@
 #ifndef SEARCHMANAGER_HPP
 #define SEARCHMANAGER_HPP
 
-#include <boost/shared_ptr.hpp>
 #include <list>
 #include <stdexcept>
 #include <map>
 #include <vector>
+
+#include <boost/shared_ptr.hpp>
+
 #include "idgen.hpp"
 #include "ip.hpp"
 #include "period.hpp"
-#include "g2packet.hpp"
-#include "g2nodeinfo.hpp"
+#include "../g2packet.hpp"
+#include "../g2nodeinfo.hpp"
 #include "searchdefs.hpp"
 
 namespace srch {
