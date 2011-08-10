@@ -31,7 +31,7 @@
 
 namespace Ui {
 
-typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
+typedef boost::shared_ptr<srch::Searcher> SearcherPtr;
 
 std::string HumanReadable(uint64 x);
 std::string TimeRange(std::time_t);
@@ -42,7 +42,7 @@ uint DownloadProgress(DownloadPtr);
 uint64 GetSizeValue(const std::string& s);
 std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);
-std::string NameFromCriteria(const Search::Criteria& criteria);
+std::string NameFromCriteria(const srch::Criteria& criteria);
 std::string FindStyle(const std::string& style, const std::string& parent);
 
 

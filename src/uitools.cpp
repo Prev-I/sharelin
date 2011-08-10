@@ -215,7 +215,7 @@ uint CountPages(uint elements, uint perPage)
 	return elements % perPage ? elements / perPage + 1 : elements / perPage;
 }
 
-std::string NameFromCriteria(const Search::Criteria& criteria)
+std::string NameFromCriteria(const srch::Criteria& criteria)
 {
 	std::string dn = criteria.dn;
 	if(!criteria.sha1.empty())

@@ -31,7 +31,7 @@
 #include "g2nodeinfo.hpp"
 #include "searchdefs.hpp"
 
-namespace Search {
+namespace srch {
 
 class Searcher;
 class Criteria;
@@ -91,7 +91,7 @@ private:
 	uint needKeys_;
 };
 
-} //namespace Search
+} //namespace srch
 
 #endif //SEARCHMANAGER_HPP
 

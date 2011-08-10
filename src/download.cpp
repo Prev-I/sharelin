@@ -449,10 +449,10 @@ void Download::OnTimer( std::time_t now )
 		foreach(DownloaderPtr p, ptrs) p->OnTimer( now );
 
 		assert(pSearcher_);
-		std::vector<Search::Result> results;
+		std::vector<srch::Result> results;
 		pSearcher_->DumpResults(std::back_inserter(results));
 		pSearcher_->ClearResults();
-		foreach(const Search::Result& r, results)
+		foreach(const srch::Result& r, results)
 			AddSource(r.host);
 
 		if(moment_ != app::now())
@@ -645,13 +645,13 @@ void Download::Resume()
 	{ 
 		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::rw); 
 
-		Search::Criteria crt;
+		srch::Criteria crt;
 		crt.sha1 = fileInfo_->sha1;
 		crt.ttr = fileInfo_->ttr;
 		crt.md5 = fileInfo_->md5;
 		crt.ed2k = fileInfo_->ed2k;
 
-		pSearcher_ = app::searches()->Create(crt, Search::Manager::AUTO);
+		pSearcher_ = app::searches()->Create(crt, srch::Manager::AUTO);
 	}
 	catch (std::exception& e)
 	{

@@ -374,13 +374,13 @@ void DefaultReactor::QDownloadCreateFromSearch()
 		p = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
 		id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	}
-	catch(Search::Manager::Error&)
+	catch(srch::Manager::Error&)
 	{
 		Put("status", "Bad search");
 		return;
 	}
 
-	Search::Result r;
+	srch::Result r;
 	try { r = p->GetResult(id); }
 	catch (std::runtime_error&)
 	{
@@ -405,11 +405,11 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	}
 	
 
-	std::vector<Search::Result> results;
+	std::vector<srch::Result> results;
 	p->DumpResults(std::back_inserter(results));
 	for(std::size_t i = 0; i < results.size(); ++i)
 	{
-		const Search::Hit& tmp = results[i].hit;
+		const srch::Hit& tmp = results[i].hit;
 		if(
 			(!tmp.sha1.empty() && tmp.sha1 == req.sha1) || 
 			(!tmp.ttr.empty() && tmp.ttr == req.ttr) || 
@@ -535,7 +535,7 @@ void DefaultReactor::QSearchResults()
 	pSearcher = app::searches()->Get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
-	Search::Criteria criteria = pSearcher->GetCriteria();
+	srch::Criteria criteria = pSearcher->GetCriteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
@@ -546,7 +546,7 @@ void DefaultReactor::QSearchResults()
 	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
 
-	typedef std::vector<Search::Result> ResultsContainer;
+	typedef std::vector<srch::Result> ResultsContainer;
 	ResultsContainer results;
 	pSearcher->DumpResults(std::back_inserter(results));
 	std::vector<Ui::SearchResultGroup> groups;
@@ -586,7 +586,7 @@ void DefaultReactor::QStopSearch()
 
 void DefaultReactor::QResumeSearch()
 {
-	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(Search::Manager::BaseRate()); 
+	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(srch::Manager::BaseRate()); 
 	Put("status", "done");
 }
 
@@ -599,7 +599,7 @@ void DefaultReactor::QRemoveSearch()
 
 void DefaultReactor::QNewSearch()
 {
-	Search::Criteria criteria;
+	srch::Criteria criteria;
 
 	const Ui::Query& q = CurrentQuery();
 
@@ -628,7 +628,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		app::searches()->Create(criteria, Search::Manager::USER);
+		app::searches()->Create(criteria, srch::Manager::USER);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)
@@ -936,7 +936,7 @@ void DefaultReactor::QShare()
 
 void DefaultReactor::QSearches()
 {
-	typedef boost::shared_ptr<Search::Searcher> SearcherPtr;
+	typedef boost::shared_ptr<srch::Searcher> SearcherPtr;
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
 	app::searches()->DumpSearchers(std::back_inserter(searchers));
@@ -947,7 +947,7 @@ void DefaultReactor::QSearches()
 		SearcherPtr p = *i;
 		if(p->GetID() == INVALID_ID) continue;
 
-		Search::Criteria crit = p->GetCriteria();
+		srch::Criteria crit = p->GetCriteria();
 		Put("id", p->GetID());
 		std::stringstream s;
 		s << Ui::NameFromCriteria(crit);

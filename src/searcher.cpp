@@ -72,7 +72,7 @@ bool ValidateName(const std::string& name, const std::string& test)
 	return 2 * good > bad;
 }
 
-bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
+bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 {
 	const file_offset_t min = criteria.min;
 	const file_offset_t max = criteria.max;
@@ -123,7 +123,7 @@ bool ValidateHit(const Search::Hit& hit, const Search::Criteria& criteria)
 
 } //namespace 
 
-namespace Search {
+namespace srch {
 
 template <typename T> 
 void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
@@ -480,4 +480,4 @@ void Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 	}
 }
 
-} //namespace Search
+} //namespace srch

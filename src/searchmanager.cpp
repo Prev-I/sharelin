@@ -37,7 +37,7 @@ const uint QKEY_DURATION = 60 * 60 * 6;
 const uint SEARCHES_PER_ROUND = 3;
 const uint MIN_QKEY_REQUESTS = 15;
 
-inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Search::Searcher> p)
+inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::Searcher> p)
 {
 	if(p->CountResults() > 2000) return 0;
 	return p->Rate() * (now - p->SearchedTime());
@@ -45,7 +45,7 @@ inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<Search::Searche
 
 struct NotSearched: public std::unary_function<ip::Address, bool>
 {
-	typedef Search::Manager::SearcherPtr SearcherPtr;
+	typedef srch::Manager::SearcherPtr SearcherPtr;
 
 	NotSearched(SearcherPtr p): pSearcher(p) {}
 
@@ -59,7 +59,7 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 
 }
 
-namespace Search {
+namespace srch {
 
 Manager::Manager():
 	periodSearch_(boost::posix_time::seconds(1)),
@@ -405,5 +405,5 @@ Manager::SearcherPtr Manager::Get(ID id)
 	throw Error("Bad guid");
 }
 
-} //namespace Search
+} //namespace srch
 

@@ -32,12 +32,12 @@
 #include <ctime>
 #include "searchdefs.hpp"
 
-namespace Search {
+namespace srch {
 
 class Searcher
 {
 public:
-	Searcher(const Search::Criteria& criteria, uint rate, Guid guid, ID id);
+	Searcher(const srch::Criteria& criteria, uint rate, Guid guid, ID id);
 	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
@@ -76,7 +76,7 @@ private:
 	std::set<Guid> searchedGuids_;
 };
 
-} //namespace Search
+} //namespace srch
 
-#endif //SEARCH_SEEKER_HPP
+#endif //SEARCHER_HPP
 

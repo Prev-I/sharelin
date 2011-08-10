@@ -27,7 +27,7 @@
 #include "sourcehost.hpp"
 #include <ctime>
 
-namespace Search {
+namespace srch {
 
 const std::time_t BASE_RATE = 60 * 30;
 
@@ -72,7 +72,7 @@ struct Result
 	uint id;
 };
 
-} //namespace Search
+} //namespace srch
 
 #endif //SEARCHDEFS_HPP
 

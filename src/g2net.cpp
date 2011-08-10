@@ -249,7 +249,7 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 
 void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	Search::Criteria criteria;
+	srch::Criteria criteria;
 	ip::Endpoint returnEndpoint;
 	Guid guid;
 	std::string dn;
