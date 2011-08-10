@@ -207,7 +207,7 @@ std::string FileType(const std::string& name)
  	//if(pos >= name.size() - 1) return "unknown";
 
  	//std::string ext = boost::to_lower_copy(name.substr(pos + 1));
-	return StaticName::toString(media::ResolveByName(name));
+	return StaticName::toString(media::resolveByName(name));
 }
 
 uint CountPages(uint elements, uint perPage)

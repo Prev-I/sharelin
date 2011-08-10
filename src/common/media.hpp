@@ -26,28 +26,32 @@ namespace media {
 
 typedef uint64 Type;
 
-const Type video = StaticName::Encoder <'v', 'i', 'd', 'e', 'o'>::result;
-const Type audio = StaticName::Encoder <'a', 'u', 'd', 'i', 'o'>::result;
-const Type unknown = StaticName::Encoder <'u', 'n', 'k', 'n', 'o', 'w', 'n'>::result;
-const Type archive = StaticName::Encoder <'a', 'r', 'c', 'h', 'i', 'v', 'e'>::result;
-const Type msapp = StaticName::Encoder <'m', 's', 'a', 'p', 'p'>::result;
-const Type cdimage = StaticName::Encoder <'c', 'd', 'i', 'm', 'a', 'g', 'e'>::result;
-const Type document = StaticName::Encoder <'d', 'o', 'c', 'u', 'm', 'e', 'n', 't'>::result;
-const Type picture = StaticName::Encoder <'p', 'i', 'c', 't', 'u', 'r', 'e'>::result;
+namespace types {
+	const Type video = StaticName::Encoder <'v', 'i', 'd', 'e', 'o'>::result;
+	const Type audio = StaticName::Encoder <'a', 'u', 'd', 'i', 'o'>::result;
+	const Type unknown = StaticName::Encoder <'u', 'n', 'k', 'n', 'o', 'w', 'n'>::result;
+	const Type archive = StaticName::Encoder <'a', 'r', 'c', 'h', 'i', 'v', 'e'>::result;
+	const Type msapp = StaticName::Encoder <'m', 's', 'a', 'p', 'p'>::result;
+	const Type cdimage = StaticName::Encoder <'c', 'd', 'i', 'm', 'a', 'g', 'e'>::result;
+	const Type document = StaticName::Encoder <'d', 'o', 'c', 'u', 'm', 'e', 'n', 't'>::result;
+	const Type picture = StaticName::Encoder <'p', 'i', 'c', 't', 'u', 'r', 'e'>::result;
+} // namespace types
 
-const char extVideo[] = "avi mp4 mpg mpeg ogm mkv";
-const char extAudio[] = "wav mp3 ogg mid";
-const char extArchive[] = "rar zip 7z cab";
-const char extMsapp[] = "exe com";
-const char extCdimage[] = "iso nrg bin";
-const char extDocument[] = "pdf doc txt chm docx odt rtf";
-const char extPicture[] = "bmp psd gif png jpg jpeg xcf";
+namespace extensions {
+	const char video[] = "avi mp4 mpg mpeg ogm mkv";
+	const char audio[] = "wav mp3 ogg mid";
+	const char archive[] = "rar zip 7z cab";
+	const char virus[] = "exe com"; // most likely =)
+	const char cdimage[] = "iso nrg bin";
+	const char document[] = "pdf doc txt chm docx odt rtf";
+	const char picture[] = "bmp psd gif png jpg jpeg xcf";
+} // namespace extensions
 
-const char* Exts(Type t);
+const char* exts(Type t);
 
-bool Match(Type t, const std::string& ext);
-Type Resolve(const std::string&);
-Type ResolveByName(const std::string&);
+bool match(Type t, const std::string& ext);
+Type resolve(const std::string&);
+Type resolveByName(const std::string&);
 
 } //namespace media
 

@@ -26,47 +26,47 @@
 
 namespace media {
 
-const char* Exts(Type t)
+const char* exts(Type t)
 {
 	switch(t)
 	{
-		case video: return extVideo;
-		case audio: return extAudio;
-		case archive: return extArchive;
-		case msapp: return extMsapp;
-		case cdimage: return extCdimage;
-		case document: return extDocument;
-		case picture: return extPicture;
+		case types::video: 	return extensions::video;
+		case types::audio: 	return extensions::audio;
+		case types::archive: 	return extensions::archive;
+		case types::msapp: 	return extensions::virus;
+		case types::cdimage: 	return extensions::cdimage;
+		case types::document: 	return extensions::document;
+		case types::picture: 	return extensions::picture;
 	}
 
 	throw std::runtime_error("Unknown media type: " + StaticName::toString(t));
 }
 
-bool Match(Type t, const std::string& ext)
+bool match(Type t, const std::string& ext)
 {
 	const std::string lowerExt = boost::to_lower_copy(ext);
-	const char* extList = Exts(t);
+	const char* extList = exts(t);
 	return std::strstr(extList, lowerExt.c_str()) != NULL;
 }
 
-Type ResolveByName(const std::string& name)
+Type resolveByName(const std::string& name)
 {
 	std::string::size_type pos = name.find_last_of(".");
-	if(pos >= name.size() - 1) return unknown;
-	return Resolve(name.substr(pos + 1));
+	if(pos >= name.size() - 1) return types::unknown;
+	return resolve(name.substr(pos + 1));
 }
 
-Type Resolve(const std::string& ext)
+Type resolve(const std::string& ext)
 {
-	if(Match(video, ext)) return video;
-	if(Match(audio, ext)) return audio;
-	if(Match(archive, ext)) return archive;
-	if(Match(msapp, ext)) return msapp;
-	if(Match(cdimage, ext)) return cdimage;
-	if(Match(document, ext)) return document;
-	if(Match(picture, ext)) return picture;
+	if(match(types::video, ext)) return types::video;
+	if(match(types::audio, ext)) return types::audio;
+	if(match(types::archive, ext)) return types::archive;
+	if(match(types::msapp, ext)) return types::msapp;
+	if(match(types::cdimage, ext)) return types::cdimage;
+	if(match(types::document, ext)) return types::document;
+	if(match(types::picture, ext)) return types::picture;
 
-	return unknown;
+	return types::unknown;
 }
 
 } //namespace media

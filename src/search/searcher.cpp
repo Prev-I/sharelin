@@ -88,7 +88,7 @@ bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 	if(criteria.mediaType)
 	{
 		if(hit.dn.empty()) return false;
-		if(media::ResolveByName(hit.dn) != criteria.mediaType) return false;
+		if(media::resolveByName(hit.dn) != criteria.mediaType) return false;
 	}
 
 	if(!criteria.extensions.empty())
