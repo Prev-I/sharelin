@@ -62,6 +62,7 @@ AsyncFile::~AsyncFile()
 	{
 		close(fd_);
 	}
+	else assert(mode_ == fio::none);
 }
 
 
