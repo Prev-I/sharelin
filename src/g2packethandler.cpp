@@ -18,6 +18,9 @@
 
 #include "g2packethandler.hpp"
 #include "verb.hpp"
+#include "app.hpp"
+#include "g2net.hpp"
+#include "search/manager.hpp"
 
 G2PacketHandler& G2PacketHandler::instance()
 {
@@ -25,13 +28,30 @@ G2PacketHandler& G2PacketHandler::instance()
 	return obj;
 }
 
-void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	G2::Reader r(pk);
 
 	switch (r.Type())
 	{
-//		case G2::PO: app::g2net()->onPong(pk, proto); break;
+		case G2::PO:
+			app::g2net()->onPacketPO(pk, ep, proto);
+			break;
+		case G2::PUSH:
+			app::g2net()->onPacketPUSH(pk, ep, proto);
+			break;
+		case G2::Q2:
+			app::g2net()->onPacketQ2(pk, ep, proto);
+			break;
+		case G2::QKA:
+			app::searches()->onPacketQKA(pk, ep, proto);
+			break;
+		case G2::QH2:
+			app::searches()->onPacketQH2(pk, ep, proto);
+			break;
+		case G2::QA:
+			app::searches()->onPacketQA(pk, ep, proto);
+			break;
 
 		/*
 		default: 

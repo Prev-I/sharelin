@@ -46,7 +46,6 @@ namespace G2 { class Packet; }
 
 class G2Net
 {
-	typedef boost::function3<void, const G2::Packet&, ip::Endpoint, ip::protocol::Type> PacketHandlerFunction;
 
 public:
 	G2Net();
@@ -65,8 +64,11 @@ public:
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
 	bool IsNeighbor(ip::Address) const;
 	bool firewalled() const;
-	void AddHandler(G2::PacketType packetType, PacketHandlerFunction handler);
 	void selfAddress(ip::Address);
+
+	void onPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void onPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void onPacketPO(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
 	template <typename T>
 	void CopyHubs(T iOut) const
@@ -84,12 +86,9 @@ public:
 
 private:
 	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
-	typedef std::list <PacketHandlerFunction> HandlersContainer;
-	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
 
-	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void OnPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
 	void PingHost(ip::Endpoint);
@@ -98,7 +97,6 @@ private:
 	Nodes hubs_;
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
-	Handlers handlers_;
 	bool firewalled_;
 	ip::Endpoint endpoint_;
 	std::time_t tsFirewall_;

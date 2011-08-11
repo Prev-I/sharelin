@@ -76,11 +76,6 @@ G2Net::~G2Net()
 {
 }
 
-void G2Net::AddHandler(G2::PacketType packetType, PacketHandlerFunction handler)
-{
-	handlers_[packetType].push_back(handler);
-}
-
 void G2Net::Shutdown()
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
@@ -110,11 +105,16 @@ void G2Net::Start()
 	endpoint_.port = port;
 
 	pTransceiver_->Start(port);
-
-	AddHandler(G2::PUSH, boost::bind(&G2Net::OnPacketPUSH, this, _1, _2, _3));
 }
 
-void G2Net::OnPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::onPacketPO(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+{
+	G2::Reader r(packet);
+	if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP) 
+		firewalled_ = false;
+}
+
+void G2Net::onPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	verb2::g2 << "Got push from " << endpoint << std::endl;
 	G2::Reader r(pk);
@@ -221,32 +221,10 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 	if(proto == ip::protocol::TCP)
 		app::GetHubCache()->Touch(ep.address, app::now());
 
-	G2::Reader r(packet);
-	switch(r.Type())
-	{
-		case G2::PO:
-		{
-			if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP) 
-				firewalled_ = false;
-			break;
-		}
-		case G2::Q2:
-		{
-			OnPacketQ2(packet, ep, proto);
-			break;
-		}
-
-	}
-
 	G2PacketHandler::instance().handle(packet, ep, proto);
-
-	Handlers::iterator i = handlers_.find(r.Type());
-	if(i != handlers_.end())
-		std::for_each(i->second.begin(), i->second.end(), 
-				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
-void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::onPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	srch::Criteria criteria;
 	ip::Endpoint returnEndpoint;

@@ -70,9 +70,6 @@ Manager::Manager():
 
 void Manager::Start()
 {
-	app::g2net()->AddHandler(G2::QKA, boost::bind(&Manager::OnQKA, this, _1, _2, _3));
-	app::g2net()->AddHandler(G2::QH2, boost::bind(&Manager::OnQH2, this, _1, _2, _3));
-	app::g2net()->AddHandler(G2::QA, boost::bind(&Manager::OnQA, this, _1, _2, _3));
 }
 
 unsigned Manager::CountUserSearches() const
@@ -85,7 +82,7 @@ unsigned Manager::CountUserSearches() const
 	return n;
 }
 
-void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	ip::Endpoint remote;
 	if(proto == ip::protocol::UDP)
@@ -141,7 +138,7 @@ void Manager::OnQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Ty
 	}
 }
 
-void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	Guid guid;
 	G2::Reader r(qh2);
@@ -154,7 +151,7 @@ void Manager::OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::
 		i->second->OnHit(qh2, endpoint);
 }
 
-void Manager::OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(needKeys_ == 0) return;

@@ -66,9 +66,9 @@ public:
 	SearcherPtr Get(Guid guid);
 	SearcherPtr Get(ID id);
 	void OnTimer();
-	void OnQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void OnQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void OnQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
 	static std::time_t BaseRate() { return BASE_RATE; }
 	unsigned CountUserSearches() const;
 	void HubConnected(ip::Endpoint);
