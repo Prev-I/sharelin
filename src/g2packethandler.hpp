@@ -31,6 +31,7 @@ public:
 	void handle(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 private:
+	void onPacketQ2(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 	G2PacketHandler() {};
 };
 

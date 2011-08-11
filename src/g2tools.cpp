@@ -92,6 +92,14 @@ void composePi(G2::Packet& pk)
 	w.Close(G2::PI);
 }
 
+void addUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
+{
+	w.Begin( G2::URN );
+	w.Write( prefix );
+	w.Pod( char(0) );
+	w.Write( p, size );
+	w.Close( G2::URN );
+}
 
 } //namespace g2
 

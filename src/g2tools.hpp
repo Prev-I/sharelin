@@ -34,6 +34,7 @@ void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
 void composeQhtReset(G2::Packet&, share::QueryHashTable::BitsSize);
 void composeLni(G2::Packet&, ip::Endpoint, const Guid&, VendorId);
 void composePi(G2::Packet&);
+void addUrn(G2::Writer& w, const std::string& prefix, const char* p, uint size);
 
 template <typename T>
 void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, T out)

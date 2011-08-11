@@ -66,7 +66,6 @@ public:
 	bool firewalled() const;
 	void selfAddress(ip::Address);
 
-	void onPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
