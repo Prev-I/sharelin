@@ -56,6 +56,15 @@ void AsyncFile::Sync()
 	fsync(fd_);
 }
 
+AsyncFile::~AsyncFile()
+{
+	if(fd_ != -1)
+	{
+		close(fd_);
+	}
+}
+
+
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
@@ -74,6 +83,7 @@ void AsyncFile::Close()
 	{
 		close(fd_);
 		mode_ = fio::none;
+		fd_ = -1;
 	}
 }
 

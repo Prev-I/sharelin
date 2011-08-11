@@ -52,7 +52,8 @@ public:
 		BadMode(): std::runtime_error("Bad open mode") {}
 	};
 
-	AsyncFile(): mode_(fio::none) {}
+	AsyncFile(): fd_(-1), mode_(fio::none) {}
+	virtual ~AsyncFile();
 	void Open(const std::string& fileName, fio::Mode mode);
 	void Close();
 	void Read(char* buffer, int64 length, int64 offset);

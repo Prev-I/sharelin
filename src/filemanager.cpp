@@ -76,6 +76,7 @@ void FileManager::Close(AsyncFilePtr& pFile)
 	{
 		if(i->second.unique())
 		{
+			i->second->Close();
 			pointers_.erase(i);
 			break;
 		}
