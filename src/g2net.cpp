@@ -74,14 +74,6 @@ void G2Net::Shutdown()
 	hubs_.clear();
 
 	pConnectors_->CloseAll();
-	/*
-	for(Handshakes::iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
-		i->second->Close();
-	handshakes_.clear();
-	*/
-
-	//foreach(Gatekeeper::Ptr p, gatekeepers_) p->Close();
-	//gatekeepers_.clear();
 	pTransceiver_->shutdown();
 }
 
@@ -139,13 +131,6 @@ void G2Net::Detach(G2Node::Ptr p)
 void G2Net::Detach(G2Connector::Ptr p)
 {
 	pConnectors_->Detach(p);
-
-	/*
-	ip::Address addr = p->GetEndpoint().address;
-	logger::adv << "Terminating handshake " << addr << std::endl;
-	if(!p->Alive()) app::GetHubCache()->Remove(addr);
-	handshakes_.erase(addr);
-	*/
 }
 
 ip::Endpoint G2Net::RandomNeighbor() const
