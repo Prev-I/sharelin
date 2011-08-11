@@ -42,6 +42,7 @@
 #include "search/criteria.hpp"
 #include "search/defs.hpp"
 #include "search/manager.hpp"
+#include "g2packethandler.hpp"
 
 using util::since;
 using util::now;
@@ -219,17 +220,7 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 {
 	if(proto == ip::protocol::TCP)
 		app::GetHubCache()->Touch(ep.address, app::now());
-	G2::Reader r(packet);
-	//std::cout << "GOT " << (proto == ip::protocol::TCP ? "TCP" : "UDP" ) << " PACKET: " << StaticName::ToString(r.Type()) << std::endl;
-	DefaultPacketHandler(packet, ep, proto);
-	Handlers::iterator i = handlers_.find(r.Type());
-	if(i != handlers_.end())
-		std::for_each(i->second.begin(), i->second.end(), 
-				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
-}
 
-void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
-{
 	G2::Reader r(packet);
 	switch(r.Type())
 	{
@@ -246,6 +237,13 @@ void G2Net::DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint ep, ip::
 		}
 
 	}
+
+	G2PacketHandler::instance().handle(packet, ep, proto);
+
+	Handlers::iterator i = handlers_.find(r.Type());
+	if(i != handlers_.end())
+		std::for_each(i->second.begin(), i->second.end(), 
+				boost::bind(boost::apply<void>(), _1, packet, ep, proto));
 }
 
 void G2Net::OnPacketQ2(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)

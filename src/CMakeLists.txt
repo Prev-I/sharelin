@@ -22,6 +22,7 @@ set (SHARELIN_SRC
 		hubcache
 		updateswatch
 		httpant
+		g2packethandler
 		asynchash2
 		uicomparers
 		downloadrequest

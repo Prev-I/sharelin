@@ -88,7 +88,6 @@ private:
 	typedef std::map<G2::PacketType, HandlersContainer> Handlers;
 	typedef ConnectionManager<G2Connector> G2Connectors;
 
-	void DefaultPacketHandler(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnPacketQ2(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
