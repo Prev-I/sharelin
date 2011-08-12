@@ -40,20 +40,19 @@ public:
 		int n_;
 	};
 
-	class AlreadyOpened: public std::runtime_error
+	struct AlreadyOpened: public std::logic_error
 	{
-	public:
-		AlreadyOpened(): std::runtime_error("File is already opened") {}
+		AlreadyOpened(): std::logic_error("File is already opened") {}
 	};
 
-	class BadMode: public std::runtime_error
+	struct BadMode: public std::logic_error
 	{
-	public:
-		BadMode(): std::runtime_error("Bad open mode") {}
+		BadMode(): std::logic_error("Bad open mode") {}
 	};
 
-	AsyncFile(): fd_(-1), mode_(fio::none) {}
+	AsyncFile();
 	virtual ~AsyncFile();
+
 	void Open(const std::string& fileName, fio::Mode mode);
 	void Close();
 	void Read(char* buffer, int64 length, int64 offset);

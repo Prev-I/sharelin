@@ -27,6 +27,12 @@
 
 #include "asyncfile.hpp"
 
+AsyncFile::AsyncFile():
+	fd_(-1),
+	mode_(fio::none)
+{
+}
+
 void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
@@ -45,9 +51,7 @@ void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
 
 	fd_ = open(fileName.c_str(), flags);
 
-	if(fd_ != -1)
-		mode_ = mode;
-
+	if(fd_ != -1) mode_ = mode;
 	else throw Error("open() failed", errno);
 }
 
@@ -58,11 +62,12 @@ void AsyncFile::Sync()
 
 AsyncFile::~AsyncFile()
 {
-	if(fd_ != -1)
+	if(mode_ == fio::none) assert(fd_ == -1);
+	else
 	{
+		assert(fd_ != -1);
 		close(fd_);
 	}
-	else assert(mode_ == fio::none);
 }
 
 
