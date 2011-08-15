@@ -24,7 +24,7 @@
 #include "manager.hpp"
 #include "../g2net.hpp"
 #include "../hubcache.hpp"
-#include "searcher.hpp"
+#include "privatesearcher.hpp"
 #include "../g2packet.hpp"
 #include "../app.hpp"
 #include "defs.hpp"
@@ -37,7 +37,7 @@ const uint QKEY_DURATION = 60 * 60 * 6;
 const uint SEARCHES_PER_ROUND = 3;
 const uint MIN_QKEY_REQUESTS = 15;
 
-inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::Searcher> p)
+inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::PrivateSearcher> p)
 {
 	if(p->CountResults() > 2000) return 0;
 	return p->Rate() * (now - p->SearchedTime());
@@ -366,7 +366,7 @@ Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, 
 	Guid guid;
 	guid.generate();
 
-	SearcherPtr p = SearcherPtr(new Searcher(criteria, rate, guid, t == Manager::USER ? idgen_.get() : 0));
+	SearcherPtr p = SearcherPtr(new PrivateSearcher(criteria, rate, guid, t == Manager::USER ? idgen_.get() : 0));
 	searchers_[guid] = p;
 	return p;
 }

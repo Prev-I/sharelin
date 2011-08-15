@@ -8,7 +8,12 @@ find_package(ZLIB REQUIRED)
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories(src/common)
 
-SET(CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -g -O0 -Wall -ansi")
+set (CMAKE_BUILD_TYPE debug)
+set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0 -Wall -ansi")
+set (CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O2 -Wall -ansi")
+set (CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -ansi")
+message ("${CMAKE_BUILD_TYPE}")
+message ("test")
 
 #add_definitions(-DTIXML_USE_STL)
 add_definitions(-DDEFAULT_ROOT="${CMAKE_INSTALL_PREFIX}")

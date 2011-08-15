@@ -33,7 +33,7 @@
 #include "downloader_impl.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
-#include "search/searcher.hpp"
+#include "search/privatesearcher.hpp"
 #include "search/manager.hpp"
 #include "filemap.hpp"
 #include "asynchash.hpp"

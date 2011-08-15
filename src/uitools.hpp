@@ -23,7 +23,7 @@
 
 #include <boost/bind.hpp>
 
-#include "search/searcher.hpp"
+#include "search/privatesearcher.hpp"
 #include "ui/template.hpp"
 #include "share/weakinfo.hpp"
 #include "netfwd.hpp"
@@ -31,7 +31,7 @@
 
 namespace Ui {
 
-typedef boost::shared_ptr<srch::Searcher> SearcherPtr;
+typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
 
 std::string HumanReadable(uint64 x);
 std::string TimeRange(std::time_t);

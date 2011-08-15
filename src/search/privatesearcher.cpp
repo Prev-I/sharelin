@@ -21,7 +21,7 @@
 
 #include <boost/algorithm/string.hpp>
 
-#include "searcher.hpp"
+#include "privatesearcher.hpp"
 #include "../g2packet.hpp"
 #include "../app.hpp"
 #include "../g2tools.hpp"
@@ -137,7 +137,7 @@ void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(G2::URN);
 }
 
-Searcher::Searcher(const Criteria& criteria, uint rate, Guid guid, ID id):
+PrivateSearcher::PrivateSearcher(const Criteria& criteria, uint rate, Guid guid, ID id):
 	criteria_(criteria),
 	rate_(rate),
 	guid_(guid),
@@ -146,17 +146,17 @@ Searcher::Searcher(const Criteria& criteria, uint rate, Guid guid, ID id):
 {
 }
 
-void Searcher::SetRate(uint rate)
+void PrivateSearcher::SetRate(uint rate)
 {
 	rate_ = rate;
 }
 
-Criteria Searcher::GetCriteria() const
+Criteria PrivateSearcher::GetCriteria() const
 {
 	return criteria_;
 }
 
-Result Searcher::GetResult(ID id) const
+Result PrivateSearcher::GetResult(ID id) const
 {
 	std::size_t i = 0;
 	for(i = 0; i < results_.size(); ++i)
@@ -168,7 +168,7 @@ Result Searcher::GetResult(ID id) const
 	return results_[i];
 }	
 
-ID Searcher::GetID()
+ID PrivateSearcher::GetID()
 {
 	return id_;
 }
@@ -230,13 +230,13 @@ void TranslateHit(G2::Reader r, Hit& hit)
 	*/
 }
 
-bool Searcher::Searched(ip::Address addr)
+bool PrivateSearcher::Searched(ip::Address addr)
 {
 	HubsContainer::const_iterator i = searchedHubs_.find(addr);
 	return i != searchedHubs_.end() && app::now() - i->second < 60 * 60;
 }
 
-bool Searcher::AddSearched(ip::Address addr)
+bool PrivateSearcher::AddSearched(ip::Address addr)
 {
 	const bool success = !Searched(addr);
 
@@ -245,7 +245,7 @@ bool Searcher::AddSearched(ip::Address addr)
 	return success;
 }
 
-//void Searcher::BuildQuery(G2::Packet& q2)
+//void PrivateSearcher::BuildQuery(G2::Packet& q2)
 //{
 
 	/*
@@ -279,12 +279,12 @@ bool Searcher::AddSearched(ip::Address addr)
 		*/
 //}
 
-void Searcher::BuildQuery(G2::Packet& q2)
+void PrivateSearcher::BuildQuery(G2::Packet& q2)
 {
 	BuildQuery(q2, ip::Endpoint(), 0);
 }
 
-void Searcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
+void PrivateSearcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
 {
 	G2::Writer w(q2);
 
@@ -359,7 +359,7 @@ void fun(const G2::Packet& pk)
 }
 */
 
-void Searcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
+void PrivateSearcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 //	fun(qh2);
 	if(rate_ == 0) return;

@@ -44,6 +44,7 @@
 #include "downloadrequest.hpp"
 #include "log.hpp"
 #include "share/weakinfo.hpp"
+#include "search/privatesearcher.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -530,12 +531,12 @@ void DefaultReactor::QDownloadInfo()
 
 void DefaultReactor::QSearchResults()
 {
-	SearcherPtr pSearcher;
+	SearcherPtr pPrivateSearcher;
 	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
-	pSearcher = app::searches()->Get(id);
+	pPrivateSearcher = app::searches()->Get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
-	srch::Criteria criteria = pSearcher->GetCriteria();
+	srch::Criteria criteria = pPrivateSearcher->GetCriteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
@@ -548,7 +549,7 @@ void DefaultReactor::QSearchResults()
 
 	typedef std::vector<srch::Result> ResultsContainer;
 	ResultsContainer results;
-	pSearcher->DumpResults(std::back_inserter(results));
+	pPrivateSearcher->DumpResults(std::back_inserter(results));
 	std::vector<Ui::SearchResultGroup> groups;
 	Ui::CreateOrderedSRGroups(results.begin(), results.end(), std::back_inserter(groups));
 	const SortOption sopt = GetSortOption(Ui::Tags::sres);
@@ -936,7 +937,7 @@ void DefaultReactor::QShare()
 
 void DefaultReactor::QSearches()
 {
-	typedef boost::shared_ptr<srch::Searcher> SearcherPtr;
+	typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
 	typedef std::list<SearcherPtr> SearchersType;
 	SearchersType searchers;
 	app::searches()->DumpSearchers(std::back_inserter(searchers));

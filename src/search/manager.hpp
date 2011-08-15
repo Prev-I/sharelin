@@ -35,13 +35,13 @@
 
 namespace srch {
 
-class Searcher;
+class PrivateSearcher;
 class Criteria;
 
 class Manager
 {
 public:
-	typedef boost::shared_ptr<Searcher> SearcherPtr;
+	typedef boost::shared_ptr<PrivateSearcher> SearcherPtr;
 	typedef std::map<Guid, SearcherPtr> SearchersContainer;
 	enum Type {USER, AUTO};
 

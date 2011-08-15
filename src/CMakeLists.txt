@@ -87,8 +87,11 @@ set (SHARE_SRC
 
 set (SEARCH_SRC
 		search/manager
+		search/privatesearcher
 		search/searcher
 		search/defs
+		search/freshhubs
+		search/searchedhubs
     )
 
 set(COMMON_SRC

@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_SEARCHER_HPP 
-#define SEARCH_SEARCHER_HPP
+#ifndef SEARCH_PRIVATESEARCHER_HPP 
+#define SEARCH_PRIVATESEARCHER_HPP
 
 #include <vector>
 #include <map>
@@ -36,10 +36,10 @@
 
 namespace srch {
 
-class Searcher
+class PrivateSearcher
 {
 public:
-	Searcher(const srch::Criteria& criteria, uint rate, Guid guid, ID id);
+	PrivateSearcher(const srch::Criteria& criteria, uint rate, Guid guid, ID id);
 	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
@@ -80,5 +80,5 @@ private:
 
 } //namespace srch
 
-#endif //SEARCHER_HPP
+#endif //PRIVATESEARCHER_HPP
 
