@@ -448,10 +448,10 @@ void Download::OnTimer( std::time_t now )
 		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
 		foreach(DownloaderPtr p, ptrs) p->OnTimer( now );
 
-		assert(pSearcher_);
+		assert(searcher_.attached());
 		std::vector<srch::Result> results;
-		pSearcher_->DumpResults(std::back_inserter(results));
-		pSearcher_->ClearResults();
+		searcher_.dumpResults(std::back_inserter(results));
+		searcher_.clear();
 		foreach(const srch::Result& r, results)
 			AddSource(r.host);
 
@@ -651,7 +651,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_->md5;
 		crt.ed2k = fileInfo_->ed2k;
 
-		pSearcher_ = app::searches()->Create(crt, srch::Manager::AUTO);
+		searcher_ = app::searches()->Create(crt, srch::Manager::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -667,7 +667,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	app::searches()->Detach(pSearcher_);
+	app::searches()->Detach(searcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

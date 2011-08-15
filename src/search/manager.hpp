@@ -32,10 +32,10 @@
 #include "../g2packet.hpp"
 #include "../g2nodeinfo.hpp"
 #include "defs.hpp"
+#include "searcher.hpp"
 
 namespace srch {
 
-class PrivateSearcher;
 class Criteria;
 
 class Manager
@@ -61,10 +61,10 @@ public:
 
 	Manager();
 	void Start();
-	SearcherPtr Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
-	void Detach(SearcherPtr pSearcher);
-	SearcherPtr Get(Guid guid);
-	SearcherPtr Get(ID id);
+	Searcher Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
+	void Detach(Searcher);
+	Searcher Get(Guid guid);
+	Searcher Get(ID id);
 	void OnTimer();
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);

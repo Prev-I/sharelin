@@ -43,8 +43,7 @@
 #include "search/defs.hpp"
 #include "sourcehost.hpp"
 #include "io.hpp"
-
-namespace srch { class PrivateSearcher; }
+#include "search/searcher.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -123,7 +122,7 @@ private:
 	File file_;
 	util::Period periodSources_;
 	util::Period periodSave_;
-	boost::shared_ptr<srch::PrivateSearcher> pSearcher_;
+	srch::Searcher searcher_;
 	SourcesContainer sources_;
 	DownloadersContainer downloaders_;
 	async_task::Work work_;

@@ -361,7 +361,7 @@ void Manager::HubDisconnected(ip::Endpoint ep)
 	app::GetHubCache()->DiscardProxy(ep.address);
 }
 
-Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
+Searcher Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
 {
 	Guid guid;
 	guid.generate();
@@ -371,10 +371,10 @@ Manager::SearcherPtr Manager::Create(const Criteria& criteria, Manager::Type t, 
 	return p;
 }
 
-void Manager::Detach(Manager::SearcherPtr pSearcher)
+void Manager::Detach(Searcher s)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second == pSearcher)
+		if (i->second == s.searcher_.lock())
 		{
 			searchers_.erase(i);
 			break;
@@ -389,12 +389,12 @@ Manager::SearchersContainer::iterator Manager::Find(Guid guid)
 	return i;
 }
 
-Manager::SearcherPtr Manager::Get(Guid guid)
+Searcher Manager::Get(Guid guid)
 {
 	return Find(guid)->second;
 }
 
-Manager::SearcherPtr Manager::Get(ID id)
+Searcher Manager::Get(ID id)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
 		if(i->second->GetID() == id)

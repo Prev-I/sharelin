@@ -19,6 +19,8 @@
 #ifndef SEARCH_SEARCHER_HPP
 #define SEARCH_SEARCHER_HPP
 
+#include <stdexcept>
+
 #include <boost/weak_ptr.hpp>
 
 #include "privatesearcher.hpp"
@@ -28,7 +30,26 @@ namespace srch {
 class Searcher
 {
 public:
+	friend class Manager;
+
+	struct LockError: public std::logic_error
+	{
+		LockError(): std::logic_error("Couldn't lock searcher") {}
+	};
+
+	Searcher() {}
+	Searcher(PrivateSearcher::Ptr p): searcher_(p) {}
+
+	void rate(unsigned int n) { lock()->SetRate(n); }
+	void clear() { lock()->ClearResults(); }
+
+	Result result(ID) const;
+	template <typename T> void dumpResults(T begin) const { lock()->DumpResults(begin); }
+	Criteria criteria() const { return lock()->GetCriteria(); }
+	bool attached() const { return !searcher_.expired(); }
+
 private:
+	PrivateSearcher::Ptr lock() const;
 	boost::weak_ptr <PrivateSearcher> searcher_;
 };
 

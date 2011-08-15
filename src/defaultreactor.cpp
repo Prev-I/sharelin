@@ -368,11 +368,12 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	SearcherPtr p;
+	srch::Searcher s;
+
 	ID id;
 	try
 	{
-		p = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
+		s = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
 		id = CurrentQuery().Get<ID>(Ui::Tags::id);
 	}
 	catch(srch::Manager::Error&)
@@ -382,7 +383,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	}
 
 	srch::Result r;
-	try { r = p->GetResult(id); }
+	try { r = s.result(id); }
 	catch (std::runtime_error&)
 	{
 		Put("status", "Bad result");
@@ -407,7 +408,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	
 
 	std::vector<srch::Result> results;
-	p->DumpResults(std::back_inserter(results));
+	s.dumpResults(std::back_inserter(results));
 	for(std::size_t i = 0; i < results.size(); ++i)
 	{
 		const srch::Hit& tmp = results[i].hit;
@@ -531,12 +532,11 @@ void DefaultReactor::QDownloadInfo()
 
 void DefaultReactor::QSearchResults()
 {
-	SearcherPtr pPrivateSearcher;
 	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
-	pPrivateSearcher = app::searches()->Get(id);
+	srch::Searcher s = app::searches()->Get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
-	srch::Criteria criteria = pPrivateSearcher->GetCriteria();
+	srch::Criteria criteria = s.criteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
@@ -549,7 +549,7 @@ void DefaultReactor::QSearchResults()
 
 	typedef std::vector<srch::Result> ResultsContainer;
 	ResultsContainer results;
-	pPrivateSearcher->DumpResults(std::back_inserter(results));
+	s.dumpResults(std::back_inserter(results));
 	std::vector<Ui::SearchResultGroup> groups;
 	Ui::CreateOrderedSRGroups(results.begin(), results.end(), std::back_inserter(groups));
 	const SortOption sopt = GetSortOption(Ui::Tags::sres);
@@ -581,20 +581,20 @@ void DefaultReactor::QSearchResults()
 
 void DefaultReactor::QStopSearch()
 {
-	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(0); 
+	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(0); 
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeSearch()
 {
-	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id))->SetRate(srch::Manager::BaseRate()); 
+	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(srch::Manager::BaseRate()); 
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveSearch()
 {
-	SearcherPtr p = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
-	app::searches()->Detach(p);
+	srch::Searcher s = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
+	app::searches()->Detach(s);
 	Put("status", "done");
 }
 

@@ -17,3 +17,20 @@
 */
 
 #include "searcher.hpp"
+
+namespace srch {
+
+PrivateSearcher::Ptr Searcher::lock() const
+{
+	if (searcher_.expired()) throw LockError();
+
+	return searcher_.lock();
+}
+
+Result Searcher::result(ID id) const 
+{
+	return lock()->GetResult(id);
+}
+
+} // namespace srch
+

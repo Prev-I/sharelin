@@ -26,6 +26,8 @@
 #include <list>
 #include <ctime>
 
+#include <boost/shared_ptr.hpp>
+
 #include "types.hpp"
 #include "media.hpp"
 #include "ip.hpp"
@@ -39,6 +41,7 @@ namespace srch {
 class PrivateSearcher
 {
 public:
+	typedef boost::shared_ptr <PrivateSearcher> Ptr;
 	PrivateSearcher(const srch::Criteria& criteria, uint rate, Guid guid, ID id);
 	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
 	bool Searched(ip::Address);
