@@ -941,33 +941,35 @@ void DefaultReactor::QShare()
 
 void DefaultReactor::QSearches()
 {
-	typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
-	typedef std::list<SearcherPtr> SearchersType;
-	SearchersType searchers;
-	app::searches()->DumpSearchers(std::back_inserter(searchers));
-	Put("total_searches", app::searches()->CountUserSearches());
+	std::vector <srch::Searcher> searchers;
+	app::searches()->dumpSearchers(std::back_inserter(searchers));
 
-	for(SearchersType::iterator i = searchers.begin(); i != searchers.end(); ++i)
+	std::size_t count = 0;
+
+	for(std::size_t i = 0; i < searchers.size(); ++i)
 	{
-		SearcherPtr p = *i;
-		if(p->GetID() == INVALID_ID) continue;
+		srch::Searcher s = searchers[i];
+		if (s.id() == INVALID_ID) continue;
 
-		srch::Criteria crit = p->GetCriteria();
-		Put("id", p->GetID());
-		std::stringstream s;
-		s << Ui::NameFromCriteria(crit);
-		if(crit.minSize) s << ", Min: " << Ui::HumanReadable(crit.minSize);
-		if(crit.maxSize) s << ", Max: " << Ui::HumanReadable(crit.maxSize);
-		Put("criteria", s.str());
+		++count;
+
+		srch::Criteria crit = s.criteria();
+		Put("id", s.id());
+		std::stringstream scrit;
+		scrit << Ui::NameFromCriteria(crit);
+		if(crit.minSize) scrit << ", Min: " << Ui::HumanReadable(crit.minSize);
+		if(crit.maxSize) scrit << ", Max: " << Ui::HumanReadable(crit.maxSize);
+		Put("criteria", scrit.str());
 
 		std::string exts;
-		foreach(const std::string& s, crit.extensions) exts += s + " ";
+		foreach(const std::string& str, crit.extensions) exts += str + " ";
 		Put("extensions", exts);
 
-		Put("hits", p->CountResults());
-		//Put("active", p->Rate());
+		Put("hits", s.count());
 		Put("active", 1);
 	}
+
+	Put("total_searches", count);
 }
 
 

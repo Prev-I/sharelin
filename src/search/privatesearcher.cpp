@@ -143,7 +143,7 @@ PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, ID id):
 	guid_(guid),
 	id_(id),
 	timestamp_(0),
-	ticks_(0),
+	queries_(0),
 	after_(0)
 {
 }
@@ -153,34 +153,22 @@ void PrivateSearcher::delay()
 	after_ = util::now() + 60;
 }
 
-void PrivateSearcher::tick()
+void PrivateSearcher::queried()
 {
-	++ticks_;
-	after_ = util::now() + std::min(ticks_, static_cast<unsigned int>(3600 / 2));
+	++queries_;
+	after_ = util::now() + std::min(queries_, static_cast<unsigned int>(10 * 60));
 }
 
-Criteria PrivateSearcher::GetCriteria() const
-{
-	return criteria_;
-}
-
-Result PrivateSearcher::GetResult(ID id) const
+const Result& PrivateSearcher::result(ID id) const
 {
 	std::size_t i = 0;
-	for(i = 0; i < results_.size(); ++i)
-		if(results_[i].id == id)
-			break;
+	for (i = 0; i < results_.size(); ++i)
+		if (results_[i].id == id) break;
 
 	if(i == results_.size()) throw std::runtime_error("Bad id");
 
 	return results_[i];
 }	
-
-ID PrivateSearcher::GetID()
-{
-	return id_;
-}
-
 
 void TranslateHit(G2::Reader r, Hit& hit)
 {
@@ -367,12 +355,12 @@ void fun(const G2::Packet& pk)
 }
 */
 
-void PrivateSearcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
+void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
 {
 //	fun(qh2);
 	std::vector <Hit> hits;
 	std::vector <ip::Endpoint> hubs;
-	ip::Endpoint senderEndpoint = fromEndpoint;
+	ip::Endpoint senderEndpoint = from;
 	Guid senderGuid;
 	std::string nick;
 	uint rate = 0;

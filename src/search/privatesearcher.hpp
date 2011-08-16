@@ -42,21 +42,27 @@ class PrivateSearcher
 {
 public:
 	typedef boost::shared_ptr <PrivateSearcher> Ptr;
+
 	PrivateSearcher(const srch::Criteria& criteria, Guid guid, ID id);
-	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
+
+	void queried();
+	void delay();
+	void hit(const G2::Packet& pk, ip::Endpoint from);
+
+	ID id() 			const { return id_; }
+	const Criteria& criteria() 	const { return criteria_; }
+	std::time_t after() 		const { return after_; }
+	std::size_t count() 		const { return results_.size(); }
+
+	const Result& result(ID) const;
+
+
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
 	void BuildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
 	std::time_t SearchedTime() const { return timestamp_; }
 	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
-	Criteria GetCriteria() const;
-	Result GetResult(ID) const;
-	ID GetID();
-	std::size_t CountResults() { return results_.size(); }
-	std::time_t after() const { return after_; }
-	void tick();
-	void delay();
 
 	template <typename OutIter>
 	void DumpResults(OutIter i)
@@ -79,7 +85,7 @@ private:
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;
 	std::set<Guid> searchedGuids_;
-	unsigned int ticks_;
+	unsigned int queries_;
 	std::time_t after_;
 };
 

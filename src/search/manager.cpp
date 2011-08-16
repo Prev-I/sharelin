@@ -79,7 +79,7 @@ unsigned Manager::CountUserSearches() const
 	unsigned n = 0;
 
 	for(SearchersContainer::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second->GetID()) ++n;
+		if(i->second->id()) ++n;
 
 	return n;
 }
@@ -150,7 +150,7 @@ void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::prot
 
 	SearchersContainer::iterator i = searchers_.find(guid);
 	if(i != searchers_.end())
-		i->second->OnHit(qh2, endpoint);
+		i->second->hit(qh2, endpoint);
 }
 
 void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -280,7 +280,7 @@ void Manager::DoSearch()
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
 
-	if(LocalSearch(p) || ForeignSearch(p)) p->tick();
+	if(LocalSearch(p) || ForeignSearch(p)) p->queried();
 	else 
 	{
 		p->delay();
@@ -396,7 +396,7 @@ Searcher Manager::Get(Guid guid)
 Searcher Manager::Get(ID id)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second->GetID() == id)
+		if(i->second->id() == id)
 			return i->second;
 	throw Error("Bad guid");
 }

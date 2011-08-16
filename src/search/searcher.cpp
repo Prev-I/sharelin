@@ -27,10 +27,5 @@ PrivateSearcher::Ptr Searcher::lock() const
 	return searcher_.lock();
 }
 
-Result Searcher::result(ID id) const 
-{
-	return lock()->GetResult(id);
-}
-
 } // namespace srch
 

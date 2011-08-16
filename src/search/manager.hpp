@@ -52,11 +52,10 @@ public:
 	};
 
 	template <typename T>
-	void DumpSearchers(T p)
+	void dumpSearchers(T p)
 	{
-		for(SearchersContainer::iterator i = searchers_.begin();
-				i != searchers_.end(); ++i)
-			*p++ = i->second;
+		for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+			*p++ = Searcher(i->second);
 	}
 
 	Manager();
