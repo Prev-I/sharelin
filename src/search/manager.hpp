@@ -36,50 +36,44 @@
 
 namespace srch {
 
-class Criteria;
-
 class Manager
 {
 public:
-	typedef boost::shared_ptr<PrivateSearcher> SearcherPtr;
-	typedef std::map<Guid, SearcherPtr> SearchersContainer;
-	enum Type {USER, AUTO};
+	typedef std::map<Guid, PrivateSearcher::Ptr> SearchersContainer;
 
-	class Error: public std::runtime_error
+	struct Error: public std::runtime_error
 	{
-		public:
 		Error(const std::string& err): std::runtime_error(err) {}
 	};
 
-	template <typename T>
-	void dumpSearchers(T p)
-	{
-		for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-			*p++ = Searcher(i->second);
-	}
-
 	Manager();
-	void Start();
-	Searcher Create(const Criteria& criteria, Type);
-	void Detach(Searcher);
+
+	Searcher create(const Criteria& criteria, Initiator);
+	void detach(Searcher s) { searchers_.erase(s.lock()->guid()); }
+
 	Searcher Get(Guid guid);
 	Searcher Get(Id id);
 	void OnTimer();
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
-	static std::time_t BaseRate() { return BASE_RATE; }
 	unsigned CountUserSearches() const;
 	void HubConnected(ip::Endpoint);
 	void HubDisconnected(ip::Endpoint);
+
+	template <typename T> void dumpSearchers(T p)
+	{
+		for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+			*p++ = Searcher(i->second);
+	}
 
 private:
 	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
 
 	SearchersContainer::iterator Find(Guid guid);
-	SearcherPtr SelectSearcher();
-	bool LocalSearch(SearcherPtr);
-	bool ForeignSearch(SearcherPtr);
+	PrivateSearcher::Ptr SelectSearcher();
+	bool LocalSearch(PrivateSearcher::Ptr);
+	bool ForeignSearch(PrivateSearcher::Ptr);
 	void DoSearch();
 	void NeedMoreKeys();
 	void RequestMoreKeys();

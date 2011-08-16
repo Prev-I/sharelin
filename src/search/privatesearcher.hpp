@@ -49,6 +49,7 @@ public:
 	void addSearched(ip::Address);
 
 	Id id() 			const { return id_; }
+	Guid guid()			const { return guid_; }
 	std::size_t count() 		const { return results_.size(); }
 	const Criteria& criteria() 	const { return criteria_; }
 	std::time_t after() 		const { return after_; }

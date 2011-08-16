@@ -182,7 +182,6 @@ void Application::init()
 	else pGate->start();
 
 	pNet->Start();
-	pSearchMgr->Start();
 	pDiscovery->Start();
 	startWebui();
 	startTelnet();

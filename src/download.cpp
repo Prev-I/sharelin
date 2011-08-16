@@ -651,7 +651,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_->md5;
 		crt.ed2k = fileInfo_->ed2k;
 
-		searcher_ = app::searches()->Create(crt, srch::Manager::AUTO);
+		searcher_ = app::searches()->create(crt, srch::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -667,7 +667,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	app::searches()->Detach(searcher_);
+	app::searches()->detach(searcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

@@ -47,7 +47,7 @@ inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::PrivateSe
 
 struct NotSearched: public std::unary_function<ip::Address, bool>
 {
-	typedef srch::Manager::SearcherPtr SearcherPtr;
+	typedef srch::PrivateSearcher::Ptr SearcherPtr;
 
 	NotSearched(SearcherPtr p): pSearcher(p) {}
 
@@ -67,10 +67,6 @@ Manager::Manager():
 	periodSearch_(boost::posix_time::seconds(1)),
 	periodQueryKey_(boost::posix_time::millisec(500)),
 	needKeys_(0)
-{
-}
-
-void Manager::Start()
 {
 }
 
@@ -211,7 +207,7 @@ void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::prot
 	--needKeys_;
 }
 
-Manager::SearcherPtr Manager::SelectSearcher()
+PrivateSearcher::Ptr Manager::SelectSearcher()
 {
 	PrivateSearcher::Ptr p;
 
@@ -223,7 +219,7 @@ Manager::SearcherPtr Manager::SelectSearcher()
 	return p;
 }
 
-bool Manager::LocalSearch(SearcherPtr p)
+bool Manager::LocalSearch(PrivateSearcher::Ptr p)
 {
 	const std::time_t now = app::now();
 
@@ -252,7 +248,7 @@ bool Manager::LocalSearch(SearcherPtr p)
 	return true;
 }
 
-bool Manager::ForeignSearch(SearcherPtr p)
+bool Manager::ForeignSearch(PrivateSearcher::Ptr p)
 {
 	G2::HubInfo hub = app::GetHubCache()->GetSearchableHub(NotSearched(p));
 	if(hub.Empty()) return false;
@@ -278,7 +274,7 @@ bool Manager::ForeignSearch(SearcherPtr p)
 
 void Manager::DoSearch()
 {
-	SearcherPtr p = SelectSearcher();
+	PrivateSearcher::Ptr p = SelectSearcher();
 	if(!p) return;
 
 	if(LocalSearch(p) || ForeignSearch(p)) p->queried();
@@ -361,24 +357,15 @@ void Manager::HubDisconnected(ip::Endpoint ep)
 	app::GetHubCache()->DiscardProxy(ep.address);
 }
 
-Searcher Manager::Create(const Criteria& criteria, Manager::Type t)
+Searcher Manager::create(const Criteria& criteria, Initiator t)
 {
 	Guid guid;
 	guid.generate();
 
-	SearcherPtr p = SearcherPtr(new PrivateSearcher(criteria, guid, t == Manager::USER ? idgen_.get() : 0));
+	PrivateSearcher::Ptr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
 	searchers_[guid] = p;
-	return p;
-}
 
-void Manager::Detach(Searcher s)
-{
-	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if (i->second == s.searcher_.lock())
-		{
-			searchers_.erase(i);
-			break;
-		}
+	return p;
 }
 
 Manager::SearchersContainer::iterator Manager::Find(Guid guid)

@@ -598,7 +598,7 @@ void DefaultReactor::QResumeSearch()
 void DefaultReactor::QRemoveSearch()
 {
 	srch::Searcher s = app::searches()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
-	app::searches()->Detach(s);
+	app::searches()->detach(s);
 	Put("status", "done");
 }
 
@@ -633,7 +633,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		app::searches()->Create(criteria, srch::Manager::USER);
+		app::searches()->create(criteria, srch::USER);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)

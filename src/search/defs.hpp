@@ -30,7 +30,7 @@
 
 namespace srch {
 
-const std::time_t BASE_RATE = 60 * 30;
+enum Initiator {USER, AUTO};
 
 struct Hit
 {
