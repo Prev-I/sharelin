@@ -142,7 +142,6 @@ PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
 	criteria_(criteria),
 	guid_(guid),
 	id_(id),
-	timestamp_(0),
 	queries_(0),
 	after_(0)
 {
@@ -226,19 +225,17 @@ void TranslateHit(G2::Reader r, Hit& hit)
 	*/
 }
 
-bool PrivateSearcher::Searched(ip::Address addr)
+bool PrivateSearcher::searched(ip::Address addr) const
 {
-	HubsContainer::const_iterator i = searchedHubs_.find(addr);
-	return i != searchedHubs_.end() && app::now() - i->second < 60 * 60;
+	assert("!not implemented");
+	return false;
 }
 
-bool PrivateSearcher::AddSearched(ip::Address addr)
+void PrivateSearcher::addSearched(ip::Address addr)
 {
-	const bool success = !Searched(addr);
+	const bool success = !searched(addr);
 
 	if(success) searchedHubs_[addr] = app::now();
-
-	return success;
 }
 
 //void PrivateSearcher::BuildQuery(G2::Packet& q2)
@@ -275,12 +272,12 @@ bool PrivateSearcher::AddSearched(ip::Address addr)
 		*/
 //}
 
-void PrivateSearcher::BuildQuery(G2::Packet& q2)
+void PrivateSearcher::buildQuery(G2::Packet& q2) const
 {
-	BuildQuery(q2, ip::Endpoint(), 0);
+	buildQuery(q2, ip::Endpoint(), 0);
 }
 
-void PrivateSearcher::BuildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey)
+void PrivateSearcher::buildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey) const
 {
 	G2::Writer w(q2);
 

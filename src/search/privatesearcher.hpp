@@ -45,32 +45,27 @@ public:
 
 	PrivateSearcher(const srch::Criteria& criteria, Guid guid, Id id);
 
+	void clear() { results_.clear(); }
 	void queried();
 	void delay();
 	void hit(const G2::Packet& pk, ip::Endpoint from);
+	void addSearched(ip::Address);
 
 	Id id() 			const { return id_; }
 	const Criteria& criteria() 	const { return criteria_; }
 	std::time_t after() 		const { return after_; }
 	std::size_t count() 		const { return results_.size(); }
 
+	bool searched(ip::Address) const;
 	const Result& result(Id) const;
+	void buildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
+	void buildQuery(G2::Packet& packet) const;
 
-
-	bool Searched(ip::Address);
-	bool AddSearched(ip::Address);
-	void BuildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
-	void BuildQuery(G2::Packet& packet);
-	std::time_t SearchedTime() const { return timestamp_; }
-	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
-
-	template <typename OutIter>
-	void DumpResults(OutIter i)
+	template <typename T> void dumpResults(T begin) const
 	{
-		std::copy(results_.begin(), results_.end(), i);
+		std::copy(results_.begin(), results_.end(), begin);
 	}
 
-	void ClearResults() { results_.clear(); }
 
 
 	typedef std::vector<Result> ResultsContainer;
@@ -81,7 +76,6 @@ private:
 	Criteria criteria_;
 	Guid guid_;
 	Id id_;
-	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;
 	std::set<Guid> searchedGuids_;

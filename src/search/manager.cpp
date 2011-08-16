@@ -53,7 +53,7 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 
 	bool operator()(const G2::HubInfo& hub) const
 	{
-		return !pSearcher->Searched(hub.GetAddress());
+		return !pSearcher->searched(hub.GetAddress());
 	}
 
 	SearcherPtr pSearcher;
@@ -233,8 +233,9 @@ bool Manager::LocalSearch(SearcherPtr p)
 		const ip::Endpoint ep = i->first;
 		std::time_t& ts = i->second;
 
-		if(now - ts > REST_TIME && p->AddSearched(ep.address))
+		if(now - ts > REST_TIME && !p->searched(ep.address))
 		{
+			p->addSearched(ep.address);
 			ts = now;
 			endpoint = ep; 
 			break;
@@ -245,7 +246,7 @@ bool Manager::LocalSearch(SearcherPtr p)
 
 	logger::adv << "Sending search request to neighboring hub: " << endpoint << std::endl;
 	G2::Packet q2;
-	p->BuildQuery(q2);
+	p->buildQuery(q2);
 	app::g2net()->Send(q2, endpoint, ip::protocol::TCP);
 
 	return true;
@@ -263,13 +264,13 @@ bool Manager::ForeignSearch(SearcherPtr p)
 	}
 
 	hub.SearchAfter(app::now() + g2::FOREIGN_HUB_SEARCH_PERIOD);
-	p->AddSearched(hub.GetAddress());
+	p->addSearched(hub.GetAddress());
 
 	logger::adv << "Sending search request to " << hub.GetEndpoint() << " QKey: " << hub.QueryKey() << std::endl;
 
 	G2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.Proxy().empty() ? app::endpoint() : hub.Proxy();
-	p->BuildQuery(q2, returnEndpoint, hub.QueryKey());
+	p->buildQuery(q2, returnEndpoint, hub.QueryKey());
 	app::g2net()->Send(q2, hub.GetEndpoint(), ip::protocol::UDP);
 	app::GetHubCache()->Update(hub);
 	return true;

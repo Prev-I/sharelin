@@ -40,7 +40,7 @@ public:
 	Searcher() {}
 	Searcher(PrivateSearcher::Ptr p): searcher_(p) {}
 
-	void clear() { lock()->ClearResults(); }
+	void clear() { lock()->clear(); }
 
 	const Id id() 			const { return lock()->id(); }
 	const Result& result(Id id) 	const { return lock()->result(id); }
@@ -48,7 +48,7 @@ public:
 	bool attached() 		const { return !searcher_.expired(); }
 	std::size_t count()		const { return lock()->count(); }
 
-	template <typename T> void dumpResults(T begin) const { lock()->DumpResults(begin); }
+	template <typename T> void dumpResults(T begin) const { lock()->dumpResults(begin); }
 
 private:
 	PrivateSearcher::Ptr lock() const;
