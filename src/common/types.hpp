@@ -32,9 +32,9 @@ typedef boost::uint64_t uint64;
 typedef unsigned int uint;
 typedef unsigned char byte;
 typedef uint32 vendor_t;
-typedef uint32 ID;
+typedef uint32 Id;
 typedef uint64 file_offset_t;
 
-const ID INVALID_ID = 0;
+const Id INVALID_ID = 0;
 
 #endif //TYPES_HPP

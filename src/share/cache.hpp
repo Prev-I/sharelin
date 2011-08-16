@@ -47,14 +47,14 @@ private:
 		Hashes::TTR ttr;
 		Hashes::ED2K ed2k;
 		Hashes::MD5 md5;
-		ID id;
+		Id id;
 		InfoPtr ptr;
 	};
 
 	typedef boost::multi_index_container<
 		CachedInfo, boost::multi_index::indexed_by<
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, ID, id)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Id, id)>,
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, InfoPtr, ptr)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
 			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,

@@ -195,13 +195,13 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	return pDownload;
 }
 
-DownloadPtr DownloadManager::Get(ID id)
+DownloadPtr DownloadManager::Get(Id id)
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
 		if(p->GetFileInfo()->partial == id) return p;
 
-	throw std::runtime_error("Bad ID");
+	throw std::runtime_error("Bad Id");
 }
 
 void DownloadManager::Start()
@@ -213,7 +213,7 @@ void DownloadManager::Start()
 
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
-		ID id = idgen_.get();
+		Id id = idgen_.get();
 		DownloadPtr pDownload(new Download(id));
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)

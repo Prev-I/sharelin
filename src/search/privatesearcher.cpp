@@ -138,7 +138,7 @@ void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(G2::URN);
 }
 
-PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, ID id):
+PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
 	criteria_(criteria),
 	guid_(guid),
 	id_(id),
@@ -159,7 +159,7 @@ void PrivateSearcher::queried()
 	after_ = util::now() + std::min(queries_, static_cast<unsigned int>(10 * 60));
 }
 
-const Result& PrivateSearcher::result(ID id) const
+const Result& PrivateSearcher::result(Id id) const
 {
 	std::size_t i = 0;
 	for (i = 0; i < results_.size(); ++i)

@@ -24,23 +24,23 @@
 
 namespace Misc
 {
-class IDGenerator
+class IdGenerator
 {
 public:
-	IDGenerator(): gen_(1) {}
-	IDGenerator(ID id): gen_(id) {}
-	ID get() 
+	IdGenerator(): gen_(1) {}
+	IdGenerator(Id id): gen_(id) {}
+	Id get() 
 	{
-		ID id;
+		Id id;
 		while((id = gen_.get()) == 0);
 		return id;
 	}
 
 private:
-	Increment<ID> gen_;
+	Increment<Id> gen_;
 };
 
-ID genID();
+Id genId();
 
 } //namespace Misc
 

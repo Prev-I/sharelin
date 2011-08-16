@@ -18,9 +18,9 @@
 
 #include "idgen.hpp"
 
-ID Misc::genID()
+Id Misc::genId()
 {
-	static Misc::IDGenerator idgen;
+	static Misc::IdGenerator idgen;
 
 	return idgen.get();
 }

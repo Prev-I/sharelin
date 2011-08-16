@@ -56,11 +56,11 @@ public:
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
-	Download(ID);
+	Download(Id);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
-	ID GetId() const { return id_; }
+	Id GetId() const { return id_; }
 	share::WeakInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
@@ -114,7 +114,7 @@ private:
 	static uint momentDlrs_;
 	static std::time_t moment_;
 
-	ID id_;
+	Id id_;
 	share::WeakInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	StatusType status_;

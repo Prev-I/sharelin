@@ -43,18 +43,18 @@ class PrivateSearcher
 public:
 	typedef boost::shared_ptr <PrivateSearcher> Ptr;
 
-	PrivateSearcher(const srch::Criteria& criteria, Guid guid, ID id);
+	PrivateSearcher(const srch::Criteria& criteria, Guid guid, Id id);
 
 	void queried();
 	void delay();
 	void hit(const G2::Packet& pk, ip::Endpoint from);
 
-	ID id() 			const { return id_; }
+	Id id() 			const { return id_; }
 	const Criteria& criteria() 	const { return criteria_; }
 	std::time_t after() 		const { return after_; }
 	std::size_t count() 		const { return results_.size(); }
 
-	const Result& result(ID) const;
+	const Result& result(Id) const;
 
 
 	bool Searched(ip::Address);
@@ -80,7 +80,7 @@ public:
 private:
 	Criteria criteria_;
 	Guid guid_;
-	ID id_;
+	Id id_;
 	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;

@@ -43,7 +43,7 @@ public:
 	unsigned Count() const { return downloads_.size(); }
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 
-	DownloadPtr Get(ID);
+	DownloadPtr Get(Id);
 
 	template <typename T>
 	void Dump(T out)
@@ -55,7 +55,7 @@ private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
 
 	DownloadsContainer downloads_;
-	Misc::IDGenerator idgen_;
+	Misc::IdGenerator idgen_;
 };
 #endif //DOWNLOADMANAGER_HPP
 

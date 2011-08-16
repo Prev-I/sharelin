@@ -27,16 +27,16 @@ class RatedId
 {
 public:
 	RatedId(): id_(0), count_(0) {}
-	void Add(ID id)
+	void Add(Id id)
 	{
 		if(!id_) id_ = id;
 		++count_;
 	}
 
-	ID Id() const { return id_; }
+	Id id() const { return id_; }
 	int Count() const { return count_; }
 private:
-	ID id_;
+	Id id_;
 	int count_;
 };
 
@@ -99,7 +99,7 @@ public:
 		std::sort(iters.begin(), iters.end(), RatedIdPairComparer());
 
 		for(NamesConstIterators::iterator i = iters.begin(); i != iters.end(); ++i)
-			*out++ = std::make_pair<std::string, ID>((*i)->first, (*i)->second.Id());
+			*out++ = std::make_pair<std::string, Id>((*i)->first, (*i)->second.id());
 	}
 
 	uint64 FileSize() const { return fileSize_; }
@@ -178,13 +178,13 @@ struct SRGSortPredicate
 
 struct SearchResultWriter: public Writer
 {
-	SearchResultWriter(Ui::Template* p, const Ui::Template& grp, ID sid): Writer(p), tplGroup_(grp), sid_(sid) 
+	SearchResultWriter(Ui::Template* p, const Ui::Template& grp, Id sid): Writer(p), tplGroup_(grp), sid_(sid) 
 	{
 	}
 
 	void operator()(const Ui::SearchResultGroup& g)
 	{
-		typedef std::pair<std::string, ID> NamePair;
+		typedef std::pair<std::string, Id> NamePair;
 
  		tplGroup_.ClearValues();
 		size_t showNames = 2;
@@ -220,7 +220,7 @@ struct SearchResultWriter: public Writer
 	}
 
 	Ui::Template tplGroup_;
-	ID sid_;
+	Id sid_;
 };
 
 } //namespace Ui

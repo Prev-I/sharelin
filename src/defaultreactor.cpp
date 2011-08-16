@@ -372,11 +372,11 @@ void DefaultReactor::QDownloadCreateFromSearch()
 {
 	srch::Searcher s;
 
-	ID id;
+	Id id;
 	try
 	{
-		s = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::sr));
-		id = CurrentQuery().Get<ID>(Ui::Tags::id);
+		s = app::searches()->Get(CurrentQuery().Get<Id>(Ui::Tags::sr));
+		id = CurrentQuery().Get<Id>(Ui::Tags::id);
 	}
 	catch(srch::Manager::Error&)
 	{
@@ -430,35 +430,35 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
+	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
 	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Pause();
+	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Pause();
 	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Resume();
+	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Resume();
 	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id))->Cancel();
+	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Cancel();
 	app::downloads()->Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
+	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
 	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.partial);
@@ -512,7 +512,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("parts_active", table[Integrity::ACTIVE].first);
 	Put("parts_active_p", Ui::Progress(table[Integrity::ACTIVE].second, inf.size));
 
-	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<ID>(Tags::id));
+	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 
 	std::vector<SourceHostEx> sources;
 	pdl->CopySources(std::back_inserter(sources));
@@ -534,7 +534,7 @@ void DefaultReactor::QDownloadInfo()
 
 void DefaultReactor::QSearchResults()
 {
-	ID id = CurrentQuery().Get<ID>(Ui::Tags::id);
+	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
 	srch::Searcher s = app::searches()->Get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
@@ -597,7 +597,7 @@ void DefaultReactor::QResumeSearch()
 
 void DefaultReactor::QRemoveSearch()
 {
-	srch::Searcher s = app::searches()->Get(CurrentQuery().Get<ID>(Ui::Tags::id));
+	srch::Searcher s = app::searches()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
 	app::searches()->Detach(s);
 	Put("status", "done");
 }
@@ -753,7 +753,7 @@ void DefaultReactor::QDownloads()
 	}
 }
 
-void DefaultReactor::DumpDownloaders(Ui::Template& tpl, ID id)
+void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 {
 	DownloadPtr pdl = app::downloads()->Get(id);
 	typedef boost::shared_ptr <Downloader> DownloaderPtr;

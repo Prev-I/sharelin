@@ -42,8 +42,8 @@ public:
 
 	void clear() { lock()->ClearResults(); }
 
-	const ID id() 			const { return lock()->id(); }
-	const Result& result(ID id) 	const { return lock()->result(id); }
+	const Id id() 			const { return lock()->id(); }
+	const Result& result(Id id) 	const { return lock()->result(id); }
 	const Criteria& criteria() 	const { return lock()->criteria(); }
 	bool attached() 		const { return !searcher_.expired(); }
 	std::size_t count()		const { return lock()->count(); }

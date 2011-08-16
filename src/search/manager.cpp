@@ -393,7 +393,7 @@ Searcher Manager::Get(Guid guid)
 	return Find(guid)->second;
 }
 
-Searcher Manager::Get(ID id)
+Searcher Manager::Get(Id id)
 {
 	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
 		if(i->second->id() == id)

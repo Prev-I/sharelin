@@ -51,8 +51,8 @@ struct FileInfo
 	time_t hashed;
 	uint hits;
 	uint requests;
-	ID id;
-	ID partial;
+	Id id;
+	Id partial;
 	TigerTree tigerTree; 
 };
 

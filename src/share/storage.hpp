@@ -66,7 +66,7 @@ private:
 
 	Cache cache_;
 	KeywordCache<InfoPtr> kwcache_;
-	Misc::IDGenerator idgen_;
+	Misc::IdGenerator idgen_;
 };
 	
 } //namespace storage

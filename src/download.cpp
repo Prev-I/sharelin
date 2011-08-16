@@ -63,7 +63,7 @@ const std::time_t SOURCE_REST_TIME = 15 * 60;
 } //namespace
 
 
-Download::Download(ID id):
+Download::Download(Id id):
 	id_(id),
 	pFileMap_(new FileMap),
 	status_(STOP),

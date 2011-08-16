@@ -192,7 +192,7 @@ void WebuiReactor::QGroupAction() const
 
 		try
 		{
-			const ID id = lexical_cast<ID>(i->first.substr(2));
+			const Id id = lexical_cast<Id>(i->first.substr(2));
 			DownloadPtr pdl = app::downloads()->Get(id);
 
 			if(iequals(q, "pause")) pdl->Pause();

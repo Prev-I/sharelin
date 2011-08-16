@@ -62,7 +62,7 @@ protected:
 	virtual void QUploadsHistory();
 	virtual void QUiset();
 	virtual void QSyncShare();
-	void DumpDownloaders(Ui::Template&, ID);
+	void DumpDownloaders(Ui::Template&, Id);
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)

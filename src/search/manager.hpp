@@ -63,7 +63,7 @@ public:
 	Searcher Create(const Criteria& criteria, Type);
 	void Detach(Searcher);
 	Searcher Get(Guid guid);
-	Searcher Get(ID id);
+	Searcher Get(Id id);
 	void OnTimer();
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
@@ -85,7 +85,7 @@ private:
 	void RequestMoreKeys();
 
 	SearchersContainer searchers_;
-	Misc::IDGenerator idgen_;
+	Misc::IdGenerator idgen_;
 	util::Period periodSearch_;
 	util::Period periodQueryKey_;
 	NeighborsContainer neighbors_;

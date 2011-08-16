@@ -54,7 +54,7 @@ public:
 
 	WeakInfo findPath(const std::string& path);
 	WeakInfo findUrn(const std::string&);
-	WeakInfo findId(ID);
+	WeakInfo findId(Id);
 	WeakInfo findHash(const Hashes::SHA1&);
 	WeakInfo findHash(const Hashes::TTR&);
 	WeakInfo findHash(const Hashes::MD5&);
