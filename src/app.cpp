@@ -207,10 +207,10 @@ int Application::run()
 	return 0;
 }
 
-void Application::onTimer(std::time_t n)
+void Application::tick(std::time_t n)
 {
 	now = n;
-	pSearchMgr->OnTimer();
+	pSearchMgr->tick();
 	pNet->OnTimer();
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);

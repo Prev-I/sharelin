@@ -267,7 +267,7 @@ void Manager::NeedMoreKeys()
 	needKeys_ = MIN_QKEY_REQUESTS;
 }
 
-void Manager::OnTimer()
+void Manager::tick()
 {
 	if(periodSearch_.set()) DoSearch();
 	if(needKeys_ && periodQueryKey_.set()) RequestMoreKeys();

@@ -33,14 +33,14 @@ Heartbeat::Heartbeat(Application* pApplication, unsigned int delay):
 void Heartbeat::start()
 {
 	timer_.expires_from_now(boost::posix_time::milliseconds(delay_));
-	timer_.async_wait(boost::bind(&Heartbeat::onTimer, this, boost::asio::placeholders::error));
+	timer_.async_wait(boost::bind(&Heartbeat::tick, this, boost::asio::placeholders::error));
 }
 
-void Heartbeat::onTimer(const bs::error_code& err)
+void Heartbeat::tick(const bs::error_code& err)
 {
 	if(!err)
 	{
-		pApplication_->onTimer(std::time(0));
+		pApplication_->tick(std::time(0));
 		start();
 	}
 }

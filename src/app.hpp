@@ -63,7 +63,7 @@ public:
 
 	int run();
 	void shutdown();
-	void onTimer(std::time_t);
+	void tick(std::time_t);
 
 	Guid guid() const;
 	const Settings::Storage* getSettings() const;

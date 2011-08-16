@@ -33,7 +33,7 @@ public:
 	void cancel();
 
 private:
-	void onTimer(const bs::error_code&);
+	void tick(const bs::error_code&);
 
 	Application* pApplication_;
 	ba::deadline_timer timer_;

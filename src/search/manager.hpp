@@ -48,11 +48,11 @@ public:
 
 	Searcher create(const Criteria& criteria, Initiator);
 	void detach(Searcher s) { searchers_.detach(s.lock()->guid()); }
+	void tick();
 
 	Searcher get(Guid guid) const { return searchers_.get(guid); }
 	Searcher get(Id id) const { return searchers_.get(id); }
 
-	void OnTimer();
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
