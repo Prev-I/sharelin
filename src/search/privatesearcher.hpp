@@ -20,21 +20,18 @@
 #define SEARCH_PRIVATESEARCHER_HPP
 
 #include <vector>
-#include <map>
-#include <string>
 #include <set>
-#include <list>
 #include <ctime>
 
 #include <boost/shared_ptr.hpp>
 
 #include "types.hpp"
-#include "media.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 #include "../g2packet.hpp"
 #include "defs.hpp"
 #include "criteria.hpp"
+#include "searchedhubs.hpp"
 
 namespace srch {
 
@@ -52,11 +49,11 @@ public:
 	void addSearched(ip::Address);
 
 	Id id() 			const { return id_; }
+	std::size_t count() 		const { return results_.size(); }
 	const Criteria& criteria() 	const { return criteria_; }
 	std::time_t after() 		const { return after_; }
-	std::size_t count() 		const { return results_.size(); }
+	bool searched(ip::Address addr) const { return hubs_.searched(addr); }
 
-	bool searched(ip::Address) const;
 	const Result& result(Id) const;
 	void buildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
 	void buildQuery(G2::Packet& packet) const;
@@ -66,19 +63,15 @@ public:
 		std::copy(results_.begin(), results_.end(), begin);
 	}
 
-
-
-	typedef std::vector<Result> ResultsContainer;
-	typedef std::map<ip::Address, std::time_t> HubsContainer;
-
-
 private:
+	typedef std::vector<Result> ResultsContainer;
+
 	Criteria criteria_;
 	Guid guid_;
 	Id id_;
-	HubsContainer searchedHubs_;
+	SearchedHubs hubs_;
 	ResultsContainer results_;
-	std::set<Guid> searchedGuids_;
+	std::set<Guid> guids_;
 	unsigned int queries_;
 	std::time_t after_;
 };

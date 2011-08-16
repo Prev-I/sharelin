@@ -128,8 +128,7 @@ bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 
 namespace srch {
 
-template <typename T> 
-void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
+template <typename T> void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 {
 	w.Begin(G2::URN);
 	w.Write(prefix.c_str(), prefix.size());
@@ -142,6 +141,7 @@ PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
 	criteria_(criteria),
 	guid_(guid),
 	id_(id),
+	hubs_(3600),
 	queries_(0),
 	after_(0)
 {
@@ -191,86 +191,12 @@ void TranslateHit(G2::Reader r, Hit& hit)
 			break;
 		}
 	}
-
-	/*
-	assert(h.type == G2::PacketType::H);
-
-	for(G2::PacketsContainer::const_iterator i = h.packets.begin(); i != h.packets.end(); ++i)
-	{
-		switch (i->type) 
-		{
-		case G2::PacketType::URN:
-			ExtractUrn(*i, hit.sha1, hit.ttr, hit.md5, hit.ed2k);
-			break;
-		case G2::PacketType::DN: 
-		{
-			int offset = 0;
-			if(!i->packets.contains(G2::PacketType::SZ)) 
-			{
-				hit.size = i->payload.read_pod<uint32>();
-				offset = 4;
-			}
-
-			i->payload.read(std::back_inserter(hit.dn), i->payload.size() - offset, offset);
-			break;
-		}
-
-		case G2::PacketType::SZ: 
-			hit.size = i->payload.size() == 8 ? 
-				i->payload.read_pod<int64>() : i->payload.read_pod<int32>();
-			break;
-			//TODO other children
-		}
-	}
-	*/
-}
-
-bool PrivateSearcher::searched(ip::Address addr) const
-{
-	assert("!not implemented");
-	return false;
 }
 
 void PrivateSearcher::addSearched(ip::Address addr)
 {
-	const bool success = !searched(addr);
-
-	if(success) searchedHubs_[addr] = app::now();
+	hubs_.searched(addr, util::now());
 }
-
-//void PrivateSearcher::BuildQuery(G2::Packet& q2)
-//{
-
-	/*
-	q2.type = G2::PacketType::Q2;
-	q2.payload.write(guid_.Get(), guid_.Get() + Guid::Size());
-	if(criteria_.min || criteria_.max)
-	{
-		G2::PacketIterator i = q2.packets.add(G2::PacketType::SZR);
-		i->payload.write_pod(criteria_.min);
-		i->payload.write_pod(criteria_.max == 0 ? std::numeric_limits<uint64>::max() : criteria_.max);
-	}
-
-	if(!criteria_.dn.empty())
-		q2.packets.add(G2::Packet(G2::PacketType::DN, G2::Payload(criteria_.dn.begin(), criteria_.dn.end())));
-
-	if(!criteria_.sha1.Empty() && !criteria_.ttr.Empty())
-		InsertHash(q2, Hashes::BP(criteria_.sha1, criteria_.ttr), "bp");
-	else
-	{
-		if(!criteria_.sha1.Empty())
-   			InsertHash(q2, criteria_.sha1, "sha1");
-		if(!criteria_.ttr.Empty())
-   			InsertHash(q2, criteria_.ttr, "ttr");
-	}
-
-	if(!criteria_.md5.Empty())
-		InsertHash(q2, criteria_.md5, "md5");
-
-	if(!criteria_.ed2k.Empty())
-		InsertHash(q2, criteria_.ed2k, "ed2k");
-		*/
-//}
 
 void PrivateSearcher::buildQuery(G2::Packet& q2) const
 {
@@ -326,13 +252,6 @@ void PrivateSearcher::buildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 q
 	w.Write(guid_.get(), Guid::size());
 	w.Close(G2::Q2);
 
-	/*
-	BuildQuery(q2);
-	G2::PacketIterator i = q2.packets.add(G2::PacketType::UDP);
-	i->payload.write_pod(endpoint.address.value);
-	i->payload.write_pod(endpoint.port);
-	i->payload.write_pod(qkey);
-	*/
 }
 
 /*
@@ -369,8 +288,7 @@ void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
 			case G2::GU:
 			{
 				r.Child().Read(senderGuid.bytes(), 16);
-				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
-					return;
+				if(guids_.find(senderGuid) != guids_.end()) return;
 				if(senderGuid == app::guid()) return;
 				break;
 			}
@@ -419,45 +337,8 @@ void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
 
 		}
 	}
-		/*
-	for(G2::PacketsContainer::const_iterator i = qh2.packets.begin(); i != qh2.packets.end(); ++i)
-	{
-		switch (i->type)
-		{
-			case G2::PacketType::GU: 
-				i->payload.read(senderGuid.Bytes(), 16); 
-				if(searchedGuids_.find(senderGuid) != searchedGuids_.end())
-					return;
-				break;
 
-			case G2::PacketType::NA:
-				senderEndpoint = 
-					ip::Endpoint(i->payload.read_pod<uint32>(), 
-						i->payload.read_pod<uint16>(4));
-				break;
-
-			case G2::PacketType::V: break; //TODO it
-
-			case G2::PacketType::H: 
-			{
-				QueryHit hit;
-				TranslateHit(*i, hit);
-				if(ValidateHit(hit, criteria_))
-					hits.push_back(hit);				
-				break;
-			}
-
-			case G2::PacketType::NH: 
-				hubs.push_back(ip::Endpoint(i->payload.read_pod<uint32>(), 
-							i->payload.read_pod<uint16>(4))); 
-				break;
-		}
-
-	}
-	*/
-
-	//searchedNodes_.insert(senderEndpoint);
-	searchedGuids_.insert(senderGuid);
+	guids_.insert(senderGuid);
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
