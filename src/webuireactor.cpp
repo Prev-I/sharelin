@@ -60,6 +60,7 @@ void WebuiReactor::ProcessQuery()
 			QSearches();
 			break;
 		}
+		/*
 		case Tags::srstop:
 		{
 			SelectTemplate("searches");
@@ -67,6 +68,7 @@ void WebuiReactor::ProcessQuery()
 			QSearches();
 			break;
 		}
+		*/
 		case Tags::srdel:
 		{
 			SelectTemplate("searches");
@@ -74,6 +76,7 @@ void WebuiReactor::ProcessQuery()
 			QSearches();
 			break;
 		}
+		/*
 		case Tags::srresume:
 		{
 			SelectTemplate("searches");
@@ -81,6 +84,7 @@ void WebuiReactor::ProcessQuery()
 			QSearches();
 			break;
 		}
+		*/
 		case Tags::dlstop:
 		{
 			SelectTemplate("downloads");

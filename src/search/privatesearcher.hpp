@@ -42,20 +42,21 @@ class PrivateSearcher
 {
 public:
 	typedef boost::shared_ptr <PrivateSearcher> Ptr;
-	PrivateSearcher(const srch::Criteria& criteria, uint rate, Guid guid, ID id);
+	PrivateSearcher(const srch::Criteria& criteria, Guid guid, ID id);
 	void OnHit(const G2::Packet& pk, ip::Endpoint fromEndpoint);
 	bool Searched(ip::Address);
 	bool AddSearched(ip::Address);
 	void BuildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey);
 	void BuildQuery(G2::Packet& packet);
-	void SetRate(uint rate);
 	std::time_t SearchedTime() const { return timestamp_; }
 	void SetSearchedTime(std::time_t t) { timestamp_ = t; }
 	Criteria GetCriteria() const;
 	Result GetResult(ID) const;
 	ID GetID();
-	uint Rate() { return rate_; }
 	std::size_t CountResults() { return results_.size(); }
+	std::time_t after() const { return after_; }
+	void tick();
+	void delay();
 
 	template <typename OutIter>
 	void DumpResults(OutIter i)
@@ -72,13 +73,14 @@ public:
 
 private:
 	Criteria criteria_;
-	uint rate_;
 	Guid guid_;
 	ID id_;
 	std::time_t timestamp_;
 	HubsContainer searchedHubs_;
 	ResultsContainer results_;
 	std::set<Guid> searchedGuids_;
+	unsigned int ticks_;
+	std::time_t after_;
 };
 
 } //namespace srch

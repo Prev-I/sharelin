@@ -61,7 +61,7 @@ public:
 
 	Manager();
 	void Start();
-	Searcher Create(const Criteria& criteria, Type, uint rate = BASE_RATE*BASE_RATE);
+	Searcher Create(const Criteria& criteria, Type);
 	void Detach(Searcher);
 	Searcher Get(Guid guid);
 	Searcher Get(ID id);

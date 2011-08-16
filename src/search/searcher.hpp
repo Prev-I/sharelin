@@ -40,7 +40,6 @@ public:
 	Searcher() {}
 	Searcher(PrivateSearcher::Ptr p): searcher_(p) {}
 
-	void rate(unsigned int n) { lock()->SetRate(n); }
 	void clear() { lock()->ClearResults(); }
 
 	Result result(ID) const;

@@ -29,6 +29,7 @@
 #include "../app.hpp"
 #include "defs.hpp"
 #include "../log.hpp"
+#include "util.hpp"
 
 namespace {
 
@@ -36,12 +37,13 @@ const std::time_t REST_TIME = 2 * 60;
 const uint QKEY_DURATION = 60 * 60 * 6;
 const uint SEARCHES_PER_ROUND = 3;
 const uint MIN_QKEY_REQUESTS = 15;
-
+/*
 inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::PrivateSearcher> p)
 {
 	if(p->CountResults() > 2000) return 0;
 	return p->Rate() * (now - p->SearchedTime());
 }
+*/
 
 struct NotSearched: public std::unary_function<ip::Address, bool>
 {
@@ -211,19 +213,14 @@ void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::prot
 
 Manager::SearcherPtr Manager::SelectSearcher()
 {
-	if(searchers_.empty()) return SearcherPtr();
+	PrivateSearcher::Ptr p;
 
-	const std::time_t now = app::now();
-	SearchersContainer::iterator imax = searchers_.begin();
+	const std::time_t now = util::now();
 
-	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-	{
-		if(i->second->SearchedTime() == 0) return i->second;
+	for(SearchersContainer::iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
+		if(i->second->after() < now) p = i->second;
 
-		if(RatedSince(now, i->second) > RatedSince(now, imax->second))
-			imax = i;
-	}
-	return RatedSince(now, imax->second) >= BASE_RATE ? imax->second : SearcherPtr();
+	return p;
 }
 
 bool Manager::LocalSearch(SearcherPtr p)
@@ -282,11 +279,13 @@ void Manager::DoSearch()
 {
 	SearcherPtr p = SelectSearcher();
 	if(!p) return;
-	p->SetSearchedTime(app::now());
 
-	if(LocalSearch(p) || ForeignSearch(p))
-		p->SetRate(p->Rate() / 2 + 1);
-	else NeedMoreKeys();
+	if(LocalSearch(p) || ForeignSearch(p)) p->tick();
+	else 
+	{
+		p->delay();
+		NeedMoreKeys();
+	}
 }
 
 void Manager::NeedMoreKeys()
@@ -361,12 +360,12 @@ void Manager::HubDisconnected(ip::Endpoint ep)
 	app::GetHubCache()->DiscardProxy(ep.address);
 }
 
-Searcher Manager::Create(const Criteria& criteria, Manager::Type t, uint rate)
+Searcher Manager::Create(const Criteria& criteria, Manager::Type t)
 {
 	Guid guid;
 	guid.generate();
 
-	SearcherPtr p = SearcherPtr(new PrivateSearcher(criteria, rate, guid, t == Manager::USER ? idgen_.get() : 0));
+	SearcherPtr p = SearcherPtr(new PrivateSearcher(criteria, guid, t == Manager::USER ? idgen_.get() : 0));
 	searchers_[guid] = p;
 	return p;
 }

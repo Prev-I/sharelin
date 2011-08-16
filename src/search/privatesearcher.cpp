@@ -27,6 +27,7 @@
 #include "../g2tools.hpp"
 #include "../filesystem.hpp"
 #include "url.hpp"
+#include "util.hpp"
 
 using boost::contains;
 using boost::to_lower_copy;
@@ -137,18 +138,25 @@ void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
 	w.Close(G2::URN);
 }
 
-PrivateSearcher::PrivateSearcher(const Criteria& criteria, uint rate, Guid guid, ID id):
+PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, ID id):
 	criteria_(criteria),
-	rate_(rate),
 	guid_(guid),
 	id_(id),
-	timestamp_(0)
+	timestamp_(0),
+	ticks_(0),
+	after_(0)
 {
 }
 
-void PrivateSearcher::SetRate(uint rate)
+void PrivateSearcher::delay()
 {
-	rate_ = rate;
+	after_ = util::now() + 60;
+}
+
+void PrivateSearcher::tick()
+{
+	++ticks_;
+	after_ = util::now() + std::min(ticks_, static_cast<unsigned int>(3600 / 2));
 }
 
 Criteria PrivateSearcher::GetCriteria() const
@@ -362,8 +370,6 @@ void fun(const G2::Packet& pk)
 void PrivateSearcher::OnHit(const G2::Packet& qh2, ip::Endpoint fromEndpoint)
 {
 //	fun(qh2);
-	if(rate_ == 0) return;
-
 	std::vector <Hit> hits;
 	std::vector <ip::Endpoint> hubs;
 	ip::Endpoint senderEndpoint = fromEndpoint;

@@ -111,6 +111,7 @@ void DefaultReactor::ProcessQuery()
 			QNewSearch();
 			break;
 		}
+		/*
 		case Tags::srstop:
 		{
 			SelectTemplate("status");
@@ -123,6 +124,7 @@ void DefaultReactor::ProcessQuery()
 			QResumeSearch();
 			break;
 		}
+		*/
 		case Tags::srdel:
 		{
 			SelectTemplate("status");
@@ -579,6 +581,7 @@ void DefaultReactor::QSearchResults()
 			*/
 }
 
+/*
 void DefaultReactor::QStopSearch()
 {
 	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(0); 
@@ -590,6 +593,7 @@ void DefaultReactor::QResumeSearch()
 	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(srch::Manager::BaseRate()); 
 	Put("status", "done");
 }
+*/
 
 void DefaultReactor::QRemoveSearch()
 {
@@ -961,7 +965,8 @@ void DefaultReactor::QSearches()
 		Put("extensions", exts);
 
 		Put("hits", p->CountResults());
-		Put("active", p->Rate());
+		//Put("active", p->Rate());
+		Put("active", 1);
 	}
 }
 

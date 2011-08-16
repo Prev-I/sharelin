@@ -43,8 +43,8 @@ protected:
 	virtual void QLog();
 	virtual void QShare();
 	virtual void QRemoveSearch();
-	virtual void QResumeSearch();
-	virtual void QStopSearch();
+//	virtual void QResumeSearch();
+//	virtual void QStopSearch();
 	virtual void QSearchResults();
 	virtual void QDownloadInfo();
 	virtual void QDownloadPriority();
