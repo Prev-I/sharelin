@@ -37,10 +37,10 @@ public:
 	PrivateSearcher::Ptr get(Id) const;
 	PrivateSearcher::Ptr select() const;
 
-	template <typename T> void dump(T begin) const 
+	template <typename C, typename T> void dump(T begin) const 
 	{
 		for(Container::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-			*begin++ = i->second;
+			*begin++ = C(i->second);
 	}
 
 private:

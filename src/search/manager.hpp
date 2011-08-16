@@ -61,9 +61,7 @@ public:
 
 	template <typename T> void dumpSearchers(T p) const
 	{
-		std::vector <PrivateSearcher::Ptr> v;
-		searchers_.dump(std::back_inserter(v));
-		for(std::size_t i = 0; i < v.size(); ++i) *p++ = Searcher(v[i]);
+		searchers_.dump<Searcher>(p);
 	}
 
 private:
