@@ -63,6 +63,7 @@ protected:
 	virtual void QUiset();
 	virtual void QSyncShare();
 	void DumpDownloaders(Ui::Template&, Id);
+	std::size_t CountUserSearches();
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)

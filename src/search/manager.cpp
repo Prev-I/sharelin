@@ -70,16 +70,6 @@ Manager::Manager():
 {
 }
 
-unsigned Manager::CountUserSearches() const
-{
-	unsigned n = 0;
-
-	for(SearchersContainer::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second->id()) ++n;
-
-	return n;
-}
-
 void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	ip::Endpoint remote;
@@ -144,9 +134,8 @@ void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::prot
 	r.Skip(1);
 	r.Read(guid.bytes(), 16);
 
-	SearchersContainer::iterator i = searchers_.find(guid);
-	if(i != searchers_.end())
-		i->second->hit(qh2, endpoint);
+	PrivateSearcher::Ptr p = searchers_.get(guid);
+	if (p) p->hit(qh2, endpoint);
 }
 
 void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -207,18 +196,6 @@ void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::prot
 	--needKeys_;
 }
 
-PrivateSearcher::Ptr Manager::SelectSearcher()
-{
-	PrivateSearcher::Ptr p;
-
-	const std::time_t now = util::now();
-
-	for(SearchersContainer::iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
-		if(i->second->after() < now) p = i->second;
-
-	return p;
-}
-
 bool Manager::LocalSearch(PrivateSearcher::Ptr p)
 {
 	const std::time_t now = app::now();
@@ -274,7 +251,7 @@ bool Manager::ForeignSearch(PrivateSearcher::Ptr p)
 
 void Manager::DoSearch()
 {
-	PrivateSearcher::Ptr p = SelectSearcher();
+	PrivateSearcher::Ptr p = searchers_.select();
 	if(!p) return;
 
 	if(LocalSearch(p) || ForeignSearch(p)) p->queried();
@@ -292,7 +269,7 @@ void Manager::NeedMoreKeys()
 
 void Manager::OnTimer()
 {
-	if(!searchers_.empty() && periodSearch_.set()) DoSearch();
+	if(periodSearch_.set()) DoSearch();
 	if(needKeys_ && periodQueryKey_.set()) RequestMoreKeys();
 }
 
@@ -363,30 +340,9 @@ Searcher Manager::create(const Criteria& criteria, Initiator t)
 	guid.generate();
 
 	PrivateSearcher::Ptr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
-	searchers_[guid] = p;
+	searchers_.attach(p);
 
 	return p;
-}
-
-Manager::SearchersContainer::iterator Manager::Find(Guid guid)
-{
-	SearchersContainer::iterator i = searchers_.find(guid);
-	if(i == searchers_.end())
-		throw Error("Bad guid");
-	return i;
-}
-
-Searcher Manager::Get(Guid guid)
-{
-	return Find(guid)->second;
-}
-
-Searcher Manager::Get(Id id)
-{
-	for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-		if(i->second->id() == id)
-			return i->second;
-	throw Error("Bad guid");
 }
 
 } //namespace srch

@@ -19,7 +19,6 @@
 #ifndef SEARCH_MANAGER_HPP
 #define SEARCH_MANAGER_HPP
 
-#include <list>
 #include <stdexcept>
 #include <map>
 #include <vector>
@@ -33,14 +32,13 @@
 #include "../g2nodeinfo.hpp"
 #include "defs.hpp"
 #include "searcher.hpp"
+#include "searchersholder.hpp"
 
 namespace srch {
 
 class Manager
 {
 public:
-	typedef std::map<Guid, PrivateSearcher::Ptr> SearchersContainer;
-
 	struct Error: public std::runtime_error
 	{
 		Error(const std::string& err): std::runtime_error(err) {}
@@ -49,36 +47,35 @@ public:
 	Manager();
 
 	Searcher create(const Criteria& criteria, Initiator);
-	void detach(Searcher s) { searchers_.erase(s.lock()->guid()); }
+	void detach(Searcher s) { searchers_.detach(s.lock()->guid()); }
 
-	Searcher Get(Guid guid);
-	Searcher Get(Id id);
+	Searcher get(Guid guid) const { return searchers_.get(guid); }
+	Searcher get(Id id) const { return searchers_.get(id); }
+
 	void OnTimer();
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
-	unsigned CountUserSearches() const;
 	void HubConnected(ip::Endpoint);
 	void HubDisconnected(ip::Endpoint);
 
-	template <typename T> void dumpSearchers(T p)
+	template <typename T> void dumpSearchers(T p) const
 	{
-		for(SearchersContainer::iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-			*p++ = Searcher(i->second);
+		std::vector <PrivateSearcher::Ptr> v;
+		searchers_.dump(std::back_inserter(v));
+		for(std::size_t i = 0; i < v.size(); ++i) *p++ = Searcher(v[i]);
 	}
 
 private:
 	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
 
-	SearchersContainer::iterator Find(Guid guid);
-	PrivateSearcher::Ptr SelectSearcher();
 	bool LocalSearch(PrivateSearcher::Ptr);
 	bool ForeignSearch(PrivateSearcher::Ptr);
 	void DoSearch();
 	void NeedMoreKeys();
 	void RequestMoreKeys();
 
-	SearchersContainer searchers_;
+	SearchersHolder searchers_;
 	Misc::IdGenerator idgen_;
 	util::Period periodSearch_;
 	util::Period periodQueryKey_;

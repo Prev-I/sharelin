@@ -47,6 +47,7 @@ public:
 	const Criteria& criteria() 	const { return lock()->criteria(); }
 	bool attached() 		const { return !searcher_.expired(); }
 	std::size_t count()		const { return lock()->count(); }
+	operator bool() 		const { return !searcher_.expired(); }
 
 	template <typename T> void dumpResults(T begin) const { lock()->dumpResults(begin); }
 

@@ -370,19 +370,14 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	srch::Searcher s;
-
-	Id id;
-	try
-	{
-		s = app::searches()->Get(CurrentQuery().Get<Id>(Ui::Tags::sr));
-		id = CurrentQuery().Get<Id>(Ui::Tags::id);
-	}
-	catch(srch::Manager::Error&)
+	srch::Searcher s = app::searches()->get(CurrentQuery().Get<Id>(Ui::Tags::sr));
+	if (!s) 
 	{
 		Put("status", "Bad search");
 		return;
 	}
+
+	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
 
 	srch::Result r;
 	try { r = s.result(id); }
@@ -535,7 +530,7 @@ void DefaultReactor::QDownloadInfo()
 void DefaultReactor::QSearchResults()
 {
 	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
-	srch::Searcher s = app::searches()->Get(id);
+	srch::Searcher s = app::searches()->get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
 	srch::Criteria criteria = s.criteria();
@@ -597,7 +592,7 @@ void DefaultReactor::QResumeSearch()
 
 void DefaultReactor::QRemoveSearch()
 {
-	srch::Searcher s = app::searches()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
+	srch::Searcher s = app::searches()->get(CurrentQuery().Get<Id>(Ui::Tags::id));
 	app::searches()->detach(s);
 	Put("status", "done");
 }
@@ -642,12 +637,24 @@ void DefaultReactor::QNewSearch()
 	}
 }
 
+std::size_t DefaultReactor::CountUserSearches()
+{
+	std::vector <srch::Searcher> v;
+	app::searches()->dumpSearchers(std::back_inserter(v));
+	
+	std::size_t n = 0;
+	for (std::size_t i = 0; i < v.size(); ++i)
+		if (v[i].id()) ++n;
+
+	return n;
+}
+
 void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
 	Put("total_downloads", app::downloads()->Count());
 	Put("total_uploads", app::uploads()->Count());
-	Put("total_searches", app::searches()->CountUserSearches());
+	Put("total_searches", CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->Usage()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->Usage()));
 	Put("address", (app::endpoint().address.toString()));
@@ -944,14 +951,12 @@ void DefaultReactor::QSearches()
 	std::vector <srch::Searcher> searchers;
 	app::searches()->dumpSearchers(std::back_inserter(searchers));
 
-	std::size_t count = 0;
+	Put("total_searches", CountUserSearches());
 
-	for(std::size_t i = 0; i < searchers.size(); ++i)
+	for (std::size_t i = 0; i < searchers.size(); ++i)
 	{
 		srch::Searcher s = searchers[i];
 		if (s.id() == INVALID_ID) continue;
-
-		++count;
 
 		srch::Criteria crit = s.criteria();
 		Put("id", s.id());
@@ -969,7 +974,6 @@ void DefaultReactor::QSearches()
 		Put("active", 1);
 	}
 
-	Put("total_searches", count);
 }
 
 
