@@ -16,12 +16,12 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "searchersholder.hpp"
+#include "searchersqueue.hpp"
 #include "util.hpp"
 
 namespace srch {
 
-PrivateSearcher::Ptr SearchersHolder::get(Guid g) const
+PrivateSearcher::Ptr SearchersQueue::get(Guid g) const
 {
 	Container::const_iterator i = searchers_.find(g);
 
@@ -31,7 +31,7 @@ PrivateSearcher::Ptr SearchersHolder::get(Guid g) const
 	return p;
 }
 
-PrivateSearcher::Ptr SearchersHolder::get(Id id) const
+PrivateSearcher::Ptr SearchersQueue::get(Id id) const
 {
 	PrivateSearcher::Ptr p;
 
@@ -41,14 +41,14 @@ PrivateSearcher::Ptr SearchersHolder::get(Id id) const
 	return p;
 }
 
-PrivateSearcher::Ptr SearchersHolder::select() const
+PrivateSearcher::Ptr SearchersQueue::select() const
 {
 	PrivateSearcher::Ptr p;
 
 	const std::time_t now = util::now();
 
-	for(Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
-		if(i->second->after() < now) p = i->second;
+	for (Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
+		if (i->second->after() < now) p = i->second;
 
 	return p;
 }

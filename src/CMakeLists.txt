@@ -92,7 +92,7 @@ set (SEARCH_SRC
 		search/defs
 		search/freshhubs
 		search/searchedhubs
-		search/searchersholder
+		search/searchersqueue
     )
 
 set(COMMON_SRC

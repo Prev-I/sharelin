@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_SEARCHERSHOLDER_HPP
-#define SEARCH_SEARCHERSHOLDER_HPP
+#ifndef SEARCH_SEARCHERSQUEUE_HPP
+#define SEARCH_SEARCHERSQUEUE_HPP
 
 #include <map>
 
@@ -26,10 +26,9 @@
 
 namespace srch {
 
-class SearchersHolder
+class SearchersQueue
 {
 public:
-
 	void attach(PrivateSearcher::Ptr p) { searchers_[p->guid()] = p; }
 	void detach(Guid g) { searchers_.erase(g); }
 
@@ -51,4 +50,4 @@ private:
 
 } // namespace srch
 
-#endif // SEARCH_SEARCHERSHOLDER_HPP
+#endif // SEARCH_SEARCHERSQUEUE_HPP
