@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_SEARCHERHOLDER_HPP
-#define SEARCH_SEARCHERHOLDER_HPP
+#ifndef SEARCH_SEARCHERSHOLDER_HPP
+#define SEARCH_SEARCHERSHOLDER_HPP
 
 #include <map>
 
@@ -34,7 +34,6 @@ public:
 
 	PrivateSearcher::Ptr get(Guid) const;
 	PrivateSearcher::Ptr get(Id) const;
-	PrivateSearcher::Ptr select() const;
 
 	template <typename C, typename T> void dump(T begin) const 
 	{

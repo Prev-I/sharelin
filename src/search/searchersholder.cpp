@@ -41,17 +41,5 @@ PrivateSearcher::Ptr SearchersHolder::get(Id id) const
 	return p;
 }
 
-PrivateSearcher::Ptr SearchersHolder::select() const
-{
-	PrivateSearcher::Ptr p;
-
-	const std::time_t now = util::now();
-
-	for (Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
-		if (i->second->after() < now) p = i->second;
-
-	return p;
-}
-
 } // namespace srch
 

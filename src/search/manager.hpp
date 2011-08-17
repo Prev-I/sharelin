@@ -33,6 +33,7 @@
 #include "defs.hpp"
 #include "searcher.hpp"
 #include "searchersholder.hpp"
+#include "searchersqueue.hpp"
 
 namespace srch {
 
@@ -79,6 +80,7 @@ private:
 	util::Period periodQueryKey_;
 	NeighborsContainer neighbors_;
 	uint needKeys_;
+	SearchersQueue queue_;
 };
 
 } //namespace srch

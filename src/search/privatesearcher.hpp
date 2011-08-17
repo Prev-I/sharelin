@@ -43,8 +43,6 @@ public:
 	PrivateSearcher(const srch::Criteria& criteria, Guid guid, Id id);
 
 	void clear() { results_.clear(); }
-	void queried();
-	void delay();
 	void hit(const G2::Packet& pk, ip::Endpoint from);
 	void addSearched(ip::Address);
 
@@ -52,8 +50,8 @@ public:
 	Guid guid()			const { return guid_; }
 	std::size_t count() 		const { return results_.size(); }
 	const Criteria& criteria() 	const { return criteria_; }
-	std::time_t after() 		const { return after_; }
 	bool searched(ip::Address addr) const { return hubs_.searched(addr); }
+	std::size_t fame()		const { return hubs_.size(); }
 
 	const Result& result(Id) const;
 	void buildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
@@ -73,8 +71,6 @@ private:
 	SearchedHubs hubs_;
 	ResultsContainer results_;
 	std::set<Guid> guids_;
-	unsigned int queries_;
-	std::time_t after_;
 };
 
 } //namespace srch

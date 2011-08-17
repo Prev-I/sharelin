@@ -251,15 +251,22 @@ bool Manager::ForeignSearch(PrivateSearcher::Ptr p)
 
 void Manager::DoSearch()
 {
-	PrivateSearcher::Ptr p = searchers_.select();
-	if(!p) return;
+	if (util::now() <= queue_.after()) return;
 
-	if(LocalSearch(p) || ForeignSearch(p)) p->queried();
+	PrivateSearcher::Ptr p = queue_.pop();
+	assert(p);
+
+	std::time_t after = util::now();
+
+	if(LocalSearch(p) || ForeignSearch(p)) 
+		after += std::min(p->fame(), static_cast <std::size_t>(5 * 60));
 	else 
 	{
-		p->delay();
+		after += 60;
 		NeedMoreKeys();
 	}
+
+	queue_.push(p, after);
 }
 
 void Manager::NeedMoreKeys()
@@ -341,6 +348,7 @@ Searcher Manager::create(const Criteria& criteria, Initiator t)
 
 	PrivateSearcher::Ptr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
 	searchers_.attach(p);
+	queue_.push(p, 0);
 
 	return p;
 }

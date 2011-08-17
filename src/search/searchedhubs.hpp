@@ -35,6 +35,7 @@ public:
 	void purge();
 
 	bool searched(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
+	std::size_t size() 		const { return hubs_.size(); }
 
 private:
 	typedef std::map <ip::Address, std::time_t> Hubs;

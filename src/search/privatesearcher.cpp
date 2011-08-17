@@ -141,21 +141,8 @@ PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
 	criteria_(criteria),
 	guid_(guid),
 	id_(id),
-	hubs_(3600),
-	queries_(0),
-	after_(0)
+	hubs_(3600)
 {
-}
-
-void PrivateSearcher::delay()
-{
-	after_ = util::now() + 60;
-}
-
-void PrivateSearcher::queried()
-{
-	++queries_;
-	after_ = util::now() + std::min(queries_, static_cast<unsigned int>(10 * 60));
 }
 
 const Result& PrivateSearcher::result(Id id) const
