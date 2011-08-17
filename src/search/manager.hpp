@@ -32,7 +32,7 @@
 #include "../g2nodeinfo.hpp"
 #include "defs.hpp"
 #include "searcher.hpp"
-#include "searchersqueue.hpp"
+#include "searchersholder.hpp"
 
 namespace srch {
 
@@ -73,7 +73,7 @@ private:
 	void NeedMoreKeys();
 	void RequestMoreKeys();
 
-	SearchersQueue searchers_;
+	SearchersHolder searchers_;
 	Misc::IdGenerator idgen_;
 	util::Period periodSearch_;
 	util::Period periodQueryKey_;
