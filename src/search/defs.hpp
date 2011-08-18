@@ -32,6 +32,8 @@ namespace srch {
 
 enum Initiator {USER, AUTO};
 
+typedef uint32 QueryKey;
+
 struct Hit
 {
 	Hit(): available(false), partial(0), id(0), size(0), group(0){}
@@ -57,6 +59,15 @@ struct Result
 	Hit hit;
 	SourceHost host;
 	uint id;
+};
+
+struct QueriableHub
+{
+	ip::Endpoint endpoint;
+	ip::Endpoint proxy;
+	QueryKey qkey;
+	std::time_t issued;
+	std::time_t queried;
 };
 
 } //namespace srch
