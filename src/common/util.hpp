@@ -30,12 +30,12 @@ inline std::time_t now()
 	return std::time(0);
 }
 
-inline std::time_t since(std::time_t n, std::time_t p)
+inline std::time_t since(std::time_t tnow, std::time_t past)
 {
-	if(p > n) 
+	if(past > tnow) 
 		throw std::runtime_error("Since() argument points to future");
 
-	return n - p;
+	return tnow - past;
 }
 
 inline std::time_t since(std::time_t p)
