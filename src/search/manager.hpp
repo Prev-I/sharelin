@@ -20,6 +20,7 @@
 #define SEARCH_MANAGER_HPP
 
 #include <stdexcept>
+#include <memory>
 #include <map>
 #include <vector>
 
@@ -36,6 +37,8 @@
 #include "searchersqueue.hpp"
 
 namespace srch {
+
+class Search;
 
 class Manager
 {
@@ -81,6 +84,7 @@ private:
 	NeighborsContainer neighbors_;
 	uint needKeys_;
 	SearchersQueue queue_;
+	std::auto_ptr <Search> search_;
 };
 
 } //namespace srch

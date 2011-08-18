@@ -30,6 +30,7 @@
 #include "defs.hpp"
 #include "../log.hpp"
 #include "util.hpp"
+#include "search.hpp"
 
 namespace {
 
@@ -66,7 +67,8 @@ namespace srch {
 Manager::Manager():
 	periodSearch_(boost::posix_time::seconds(1)),
 	periodQueryKey_(boost::posix_time::millisec(500)),
-	needKeys_(0)
+	needKeys_(0),
+	search_(new Search)
 {
 }
 

@@ -24,6 +24,7 @@ namespace srch {
 class Search
 {
 public:
+	~Search() {}
 private:
 };	
 
