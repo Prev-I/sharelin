@@ -21,11 +21,15 @@
 
 namespace srch {
 
+class SearchersHolder;
+
 class Search
 {
 public:
-	~Search() {}
+	Search(SearchersHolder*);
+
 private:
+	SearchersHolder* searchers_;
 };	
 
 } // namespace srch

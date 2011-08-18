@@ -17,4 +17,14 @@
 */
 
 #include "search.hpp"
+#include "searchersholder.hpp"
+
+namespace srch {
+
+Search::Search(SearchersHolder* p): 
+	searchers_(p)
+{
+}
+
+} // namespace srch
 

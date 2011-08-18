@@ -29,6 +29,8 @@ namespace srch {
 class SearchersHolder
 {
 public:
+	~SearchersHolder() {} 
+
 	void attach(PrivateSearcher::Ptr p) { searchers_[p->guid()] = p; }
 	void detach(Guid g) { searchers_.erase(g); }
 

@@ -49,13 +49,14 @@ public:
 	};
 
 	Manager();
+	~Manager();
 
 	Searcher create(const Criteria& criteria, Initiator);
-	void detach(Searcher s) { searchers_.detach(s.lock()->guid()); }
+	void detach(Searcher s) { searchers_->detach(s.lock()->guid()); }
 	void tick();
 
-	Searcher get(Guid guid) const { return searchers_.get(guid); }
-	Searcher get(Id id) const { return searchers_.get(id); }
+	Searcher get(Guid guid) const { return searchers_->get(guid); }
+	Searcher get(Id id) const { return searchers_->get(id); }
 
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
@@ -65,7 +66,7 @@ public:
 
 	template <typename T> void dumpSearchers(T p) const
 	{
-		searchers_.dump<Searcher>(p);
+		searchers_->dump<Searcher>(p);
 	}
 
 private:
@@ -77,13 +78,14 @@ private:
 	void NeedMoreKeys();
 	void RequestMoreKeys();
 
-	SearchersHolder searchers_;
 	Misc::IdGenerator idgen_;
 	util::Period periodSearch_;
 	util::Period periodQueryKey_;
 	NeighborsContainer neighbors_;
 	uint needKeys_;
 	SearchersQueue queue_;
+
+	std::auto_ptr <SearchersHolder> searchers_;
 	std::auto_ptr <Search> search_;
 };
 

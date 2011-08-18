@@ -68,7 +68,12 @@ Manager::Manager():
 	periodSearch_(boost::posix_time::seconds(1)),
 	periodQueryKey_(boost::posix_time::millisec(500)),
 	needKeys_(0),
-	search_(new Search)
+	searchers_(new SearchersHolder),
+	search_(new Search(searchers_.get()))
+{
+}
+
+Manager::~Manager()
 {
 }
 
@@ -136,7 +141,7 @@ void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::prot
 	r.Skip(1);
 	r.Read(guid.bytes(), 16);
 
-	PrivateSearcher::Ptr p = searchers_.get(guid);
+	PrivateSearcher::Ptr p = searchers_->get(guid);
 	if (p) p->hit(qh2, endpoint);
 }
 
@@ -349,7 +354,7 @@ Searcher Manager::create(const Criteria& criteria, Initiator t)
 	guid.generate();
 
 	PrivateSearcher::Ptr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
-	searchers_.attach(p);
+	searchers_->attach(p);
 	queue_.push(p, 0);
 
 	return p;
