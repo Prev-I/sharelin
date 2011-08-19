@@ -32,13 +32,13 @@
 #include "../g2packet.hpp"
 #include "../g2nodeinfo.hpp"
 #include "defs.hpp"
-#include "searcher.hpp"
-#include "searchersholder.hpp"
+#include "container.hpp"
 #include "searchersqueue.hpp"
 
 namespace srch {
 
 class Search;
+class SearchersHolder;
 
 class Manager
 {
@@ -52,11 +52,11 @@ public:
 	~Manager();
 
 	Searcher create(const Criteria& criteria, Initiator);
-	void detach(Searcher s) { searchers_->detach(s.lock()->guid()); }
+	void detach(Searcher s); 
 	void tick();
 
-	Searcher get(Guid guid) const { return searchers_->get(guid); }
-	Searcher get(Id id) const { return searchers_->get(id); }
+	Searcher get(Guid guid) const;
+	Searcher get(Id id) const;
 
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
@@ -64,10 +64,7 @@ public:
 	void HubConnected(ip::Endpoint);
 	void HubDisconnected(ip::Endpoint);
 
-	template <typename T> void dumpSearchers(T p) const
-	{
-		searchers_->dump<Searcher>(p);
-	}
+	void dumpSearchers(Container&) const;
 
 private:
 	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;

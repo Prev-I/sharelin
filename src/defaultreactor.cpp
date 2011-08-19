@@ -639,8 +639,8 @@ void DefaultReactor::QNewSearch()
 
 std::size_t DefaultReactor::CountUserSearches()
 {
-	std::vector <srch::Searcher> v;
-	app::searches()->dumpSearchers(std::back_inserter(v));
+	srch::Container v;
+	app::searches()->dumpSearchers(v);
 	
 	std::size_t n = 0;
 	for (std::size_t i = 0; i < v.size(); ++i)
@@ -948,8 +948,8 @@ void DefaultReactor::QShare()
 
 void DefaultReactor::QSearches()
 {
-	std::vector <srch::Searcher> searchers;
-	app::searches()->dumpSearchers(std::back_inserter(searchers));
+	srch::Container searchers;
+	app::searches()->dumpSearchers(searchers);
 
 	Put("total_searches", CountUserSearches());
 

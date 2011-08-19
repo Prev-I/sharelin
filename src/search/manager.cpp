@@ -31,6 +31,7 @@
 #include "../log.hpp"
 #include "util.hpp"
 #include "search.hpp"
+#include "searchersholder.hpp"
 
 namespace {
 
@@ -131,6 +132,26 @@ void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 		hub.Seen(app::now());
 		app::GetHubCache()->Update(hub);
 	}
+}
+
+void Manager::detach(Searcher s) 
+{ 
+	searchers_->detach(s.lock()->guid()); 
+}
+
+Searcher Manager::get(Guid guid) const 
+{ 
+	return searchers_->get(guid); 
+}
+
+Searcher Manager::get(Id id) const 
+{ 
+	return searchers_->get(id); 
+}
+
+void Manager::dumpSearchers(Container& c) const
+{
+	searchers_->dump(std::back_inserter(c));
 }
 
 void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
