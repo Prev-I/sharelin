@@ -19,10 +19,18 @@
 #ifndef SEARCH_NET_HPP
 #define SEARCH_NET_HPP
 
+#include "ip.hpp"
+#include "guid.hpp"
+#include "criteria.hpp"
+
 namespace srch {
 
 class Net
 {
+public:
+	void query(ip::Address, Guid, const Criteria&);
+private:
+
 };
 
 } // namespace srch

@@ -17,3 +17,11 @@
 */
 
 #include "net.hpp"
+
+namespace srch {
+
+void Net::query(ip::Address addr, Guid guid, const Criteria& crit)
+{
+}
+
+} // namespace srch

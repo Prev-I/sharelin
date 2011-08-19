@@ -33,6 +33,10 @@
 #include "search.hpp"
 #include "searchersholder.hpp"
 #include "keykeeper.hpp"
+#include "localhubs.hpp"
+#include "keygather.hpp"
+#include "search.hpp"
+#include "keymanager.hpp"
 
 namespace {
 
@@ -48,6 +52,7 @@ inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::PrivateSe
 }
 */
 
+/*
 struct NotSearched: public std::unary_function<ip::Address, bool>
 {
 	typedef srch::PrivateSearcher::Ptr SearcherPtr;
@@ -61,18 +66,16 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 
 	SearcherPtr pSearcher;
 };
+*/
 
 }
 
 namespace srch {
 
 Manager::Manager():
-	periodSearch_(boost::posix_time::seconds(1)),
-	periodQueryKey_(boost::posix_time::millisec(500)),
-	needKeys_(0),
-	keys_(new KeyKeeper),
-	searchers_(new SearchersHolder),
-	search_(new Search)
+	neighbors_(new LocalHubs),
+	keyManager_(new KeyManager),
+	search_(new Search(neighbors_.get(), keyManager_.get()))
 {
 }
 
@@ -82,40 +85,33 @@ Manager::~Manager()
 
 void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	ip::Endpoint remote;
-	if(proto == ip::protocol::UDP)
-		remote = endpoint;
+	std::vector <ip::Address> dones;
+	std::vector <ip::Endpoint> hints;
+
+	if(proto == ip::protocol::UDP) dones.push_back(endpoint.address);
 
 	uint tryAfter = 0;
 
 	G2::Reader r(pk);
-	while(r.Next())
+	while (r.Next())
 	{
-		switch(r.Type())
+		switch (r.Type())
 		{
 			case G2::D:
 			{
-				ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
-				
-				G2::HubInfo hub = app::GetHubCache()->Find(ep.address);
-				if(hub.Empty()) hub.SetEndpoint(ep);
-
-				hub.Seen(app::now());
-				hub.SearchAfter(app::now() + g2::FOREIGN_HUB_SEARCH_PERIOD);
-				app::GetHubCache()->Update(hub);
+				dones.push_back(ip::Address(r.Child().Pod<uint32>()));
 				break;
 			}
 			case G2::S:
 			{
-				ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
-				app::GetHubCache()->Touch(ep);
+				const ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
+				//if not found in keymanager, add to known hubs
 				break;
 			}
 			case G2::FR:
 			{
 				G2::Reader rfr( r.Child() );
-				remote = ip::Endpoint(rfr.Pod<uint32>());
-				if( rfr.BytesLeft() ) remote.port = rfr.Pod<uint16>();
+				dones.push_back(ip::Address(rfr.Pod<uint32>()));
 				break;
 			}
 			case G2::RA:
@@ -126,50 +122,54 @@ void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 		}
 	}
 
-	if(!remote.empty())
+	Guid guid;
+	r.Read(guid.bytes(), 16);
+
+	for (std::size_t i = 0; i < dones.size(); ++i)
 	{
-		G2::HubInfo hub = app::GetHubCache()->Find(remote.address);
-		if(hub.Empty()) hub.SetEndpoint(remote);
-		if(tryAfter) hub.SearchAfter(app::now() + tryAfter);
-		hub.Seen(app::now());
-		app::GetHubCache()->Update(hub);
+		const ip::Address addr = dones[i];
+		search_->done(guid, addr);
 	}
+}
+
+void Manager::hubConnected(ip::Address addr)
+{
+	neighbors_->add(addr);
+}
+
+void Manager::hubDisconnected(ip::Address addr)
+{
+	neighbors_->remove(addr);
 }
 
 void Manager::detach(Searcher s) 
 { 
-	searchers_->detach(s.lock()->guid()); 
+	search_->remove(s);
 }
 
 Searcher Manager::get(Guid guid) const 
 { 
-	return searchers_->get(guid); 
+	return search_->get(guid);
 }
 
 Searcher Manager::get(Id id) const 
 { 
-	return searchers_->get(id); 
+	return search_->get(id); 
 }
 
-void Manager::dumpSearchers(Container& c) const
+void Manager::dump(Container& c) const
 {
-	searchers_->dump(std::back_inserter(c));
+	search_->dump(c);
 }
 
 void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	Guid guid;
-	G2::Reader r(qh2);
-	r.SkipPackets();
-	r.Skip(1);
-	r.Read(guid.bytes(), 16);
-
-	PrivateSearcher::Ptr p = searchers_->get(guid);
-	if (p) p->hit(qh2, endpoint);
+	search_->hit(qh2, endpoint);
 }
 
 void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
+	/*
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(needKeys_ == 0) return;
 
@@ -224,8 +224,10 @@ void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::prot
 		logger::adv << "Got query key for " << hub.GetEndpoint() << " Issued for " << hub.Proxy() << std::endl;
 
 	--needKeys_;
+	*/
 }
 
+	/*
 bool Manager::LocalSearch(PrivateSearcher::Ptr p)
 {
 	const std::time_t now = app::now();
@@ -254,7 +256,9 @@ bool Manager::LocalSearch(PrivateSearcher::Ptr p)
 
 	return true;
 }
+	*/
 
+	/*
 bool Manager::ForeignSearch(PrivateSearcher::Ptr p)
 {
 	G2::HubInfo hub = app::GetHubCache()->GetSearchableHub(NotSearched(p));
@@ -278,7 +282,9 @@ bool Manager::ForeignSearch(PrivateSearcher::Ptr p)
 	app::GetHubCache()->Update(hub);
 	return true;
 }
+	*/
 
+/*
 void Manager::DoSearch()
 {
 	if (util::now() <= queue_.after()) return;
@@ -298,18 +304,26 @@ void Manager::DoSearch()
 
 	queue_.push(p, after);
 }
+	*/
 
+	/*
 void Manager::NeedMoreKeys()
 {
 	needKeys_ = MIN_QKEY_REQUESTS;
 }
+	*/
 
 void Manager::tick()
 {
+	search_->tick();
+
+	/*
 	if(periodSearch_.set()) DoSearch();
 	if(needKeys_ && periodQueryKey_.set()) RequestMoreKeys();
+	*/
 }
 
+	/*
 void Manager::RequestMoreKeys()
 {
 	G2::HubInfo hub = app::GetHubCache()->GetHubWithoutKey();
@@ -359,28 +373,24 @@ void Manager::RequestMoreKeys()
 	hub.KeyIssued(app::now());
 	app::GetHubCache()->Update(hub);
 }
+	*/
 
 void Manager::HubConnected(ip::Endpoint ep)
 {
-	neighbors_[ep] = 0;
+	//neighbors_[ep] = 0;
 }
 
 void Manager::HubDisconnected(ip::Endpoint ep)
 {
+	/*
 	neighbors_.erase(ep);
 	app::GetHubCache()->DiscardProxy(ep.address);
+	*/
 }
 
-Searcher Manager::create(const Criteria& criteria, Initiator t)
+Searcher Manager::create(const Criteria& c, Initiator t)
 {
-	Guid guid;
-	guid.generate();
-
-	PrivateSearcher::Ptr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
-	searchers_->attach(p);
-	queue_.push(p, 0);
-
-	return p;
+	return search_->create(c, t);
 }
 
 } //namespace srch

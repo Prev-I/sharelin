@@ -19,26 +19,44 @@
 #ifndef SEARCH_SEARCH_HPP
 #define SEARCH_SEARCH_HPP
 
+#include "idgen.hpp"
 #include "searchersholder.hpp"
+#include "searchersqueue.hpp"
 #include "container.hpp"
+#include "period.hpp"
+#include "../g2packet.hpp"
 
 namespace srch {
+
+class LocalHubs;
+class KeyManager;
 
 class Search
 {
 public:
-	Search();
+	Search(LocalHubs*, KeyManager*);
 
 	Searcher create(const Criteria&, Initiator);
 	void remove(Searcher);
 	void tick();
+	void done(Guid, ip::Address);
+	void hit(const G2::Packet&, ip::Endpoint);
 
-	Searcher get(Guid guid) const { return searchers_.get(guid); }
-	Searcher get(Id id) const { return searchers_.get(id); }
-	void dump(Container& c) const { searchers_.dump(std::back_inserter(c)); }
+	Searcher get(Guid guid) const { return holder_.get(guid); }
+	Searcher get(Id id) const { return holder_.get(id); }
+	void dump(Container& c) const { holder_.dump(std::back_inserter(c)); }
 
 private:
-	SearchersHolder searchers_;
+	bool localSearch(SearcherPtr);
+	bool foreignSearch(SearcherPtr);
+
+	LocalHubs* neighbors_;
+	KeyManager* keyManager_;
+
+	Misc::IdGenerator idgen_;
+	SearchersHolder holder_;
+	SearchersQueue queue_;
+	util::Period tick_;
 };	
 
 } // namespace srch

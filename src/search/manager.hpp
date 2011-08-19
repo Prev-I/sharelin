@@ -26,20 +26,18 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "idgen.hpp"
 #include "ip.hpp"
 #include "period.hpp"
 #include "../g2packet.hpp"
 #include "../g2nodeinfo.hpp"
 #include "defs.hpp"
 #include "container.hpp"
-#include "searchersqueue.hpp"
 
 namespace srch {
 
+class LocalHubs;
+class KeyManager;
 class Search;
-class SearchersHolder;
-class KeyKeeper;
 
 class Manager
 {
@@ -55,6 +53,8 @@ public:
 	Searcher create(const Criteria& criteria, Initiator);
 	void detach(Searcher s); 
 	void tick();
+	void hubConnected(ip::Address);
+	void hubDisconnected(ip::Address);
 
 	Searcher get(Guid guid) const;
 	Searcher get(Id id) const;
@@ -65,26 +65,11 @@ public:
 	void HubConnected(ip::Endpoint);
 	void HubDisconnected(ip::Endpoint);
 
-	void dumpSearchers(Container&) const;
+	void dump(Container&) const;
 
 private:
-	typedef std::map<ip::Endpoint, std::time_t> NeighborsContainer;
-
-	bool LocalSearch(PrivateSearcher::Ptr);
-	bool ForeignSearch(PrivateSearcher::Ptr);
-	void DoSearch();
-	void NeedMoreKeys();
-	void RequestMoreKeys();
-
-	Misc::IdGenerator idgen_;
-	util::Period periodSearch_;
-	util::Period periodQueryKey_;
-	NeighborsContainer neighbors_;
-	uint needKeys_;
-	SearchersQueue queue_;
-
-	std::auto_ptr <KeyKeeper> keys_;
-	std::auto_ptr <SearchersHolder> searchers_;
+	std::auto_ptr <LocalHubs> neighbors_;
+	std::auto_ptr <KeyManager> keyManager_;
 	std::auto_ptr <Search> search_;
 };
 

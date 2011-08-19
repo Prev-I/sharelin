@@ -18,11 +18,106 @@
 
 #include "search.hpp"
 #include "searchersholder.hpp"
+#include "util.hpp"
+#include "localhubs.hpp"
+#include "keymanager.hpp"
+#include "../g2packet.hpp"
+#include "tools.hpp"
+#include "../app.hpp"
+#include "../g2net.hpp"
+#include "../verb.hpp"
 
 namespace srch {
 
-Search::Search()
+Search::Search(LocalHubs* nb, KeyManager* km):
+	neighbors_(nb),
+	keyManager_(km),
+	tick_(boost::posix_time::milliseconds(250))
 {
+}
+
+void Search::remove(Searcher s) 
+{ 
+	holder_.detach(s.lock()->guid()); 
+}
+
+void Search::done(Guid guid, ip::Address addr)
+{
+	SearcherPtr p = holder_.get(guid);
+	if(p) p->addSearched(addr);
+}
+
+void Search::hit(const G2::Packet& qh2, ip::Endpoint ep)
+{
+	Guid guid;
+	G2::Reader r(qh2);
+	r.SkipPackets();
+	r.Skip(1);
+	r.Read(guid.bytes(), 16);
+
+	PrivateSearcher::Ptr p = holder_.get(guid);
+	if (p) p->hit(qh2, ep);
+}
+
+void Search::tick()
+{
+	const bool hasWork = !queue_.empty() && tick_.set() && util::now() > queue_.after();
+
+	if (!hasWork) return;
+
+	SearcherPtr p = queue_.pop();
+	assert(p);
+
+	verb3::sr << "Initiating search, fame: " << p->fame() << std::endl;
+	std::time_t delay = 0;
+	const double scale = 0.3;
+
+	if(localSearch(p) || foreignSearch(p)) 
+		delay = std::min(static_cast<std::size_t>(p->fame() * scale), static_cast<std::size_t>(5 * 60));
+	else 
+	{
+		delay = 60;
+		//keyGather_->request();
+	}
+	verb3::sr << "Delaying search for: " << delay << std::endl;
+
+	queue_.push(p, util::now() + delay);
+}
+
+bool Search::localSearch(SearcherPtr p)
+{
+	ip::Address addr;
+
+	for (LocalHubs::iterator i = neighbors_->begin(); addr.empty() && i != neighbors_->end(); ++i)
+		if (!p->searched(*i)) addr = *i;
+
+	if (!addr.empty())
+	{
+		p->addSearched(addr);
+		G2::Packet q2;
+		p->buildQuery(q2);
+		app::g2net()->sendTcp(addr, q2);
+	}
+
+	return !addr.empty();
+}
+
+bool Search::foreignSearch(SearcherPtr)
+{
+	return false;
+}
+
+Searcher Search::create(const Criteria& criteria, Initiator t)
+{
+	verb2::sr << "Creating new search. Initiator: " << (t == AUTO ? "auto" : "user") << std::endl;
+	Guid guid;
+	guid.generate();
+
+	SearcherPtr p(new PrivateSearcher(criteria, guid, t == USER ? idgen_.get() : 0));
+	holder_.attach(p);
+	queue_.push(p, 0);
+
+	return p;
 }
 
 } // namespace srch

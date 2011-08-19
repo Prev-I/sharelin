@@ -126,6 +126,7 @@ void G2Net::Detach(G2Node::Ptr p)
 	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
+	app::searches()->hubDisconnected(addr);
 }
 
 void G2Net::Detach(G2Connector::Ptr p)
@@ -200,6 +201,13 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 	G2PacketHandler::instance().handle(packet, ep, proto);
 }
 
+void G2Net::sendTcp(ip::Address addr, const G2::Packet& pk)
+{
+	if(hubs_.find(addr) == hubs_.end()) throw std::runtime_error("Node not found");
+
+	hubs_[addr]->send(pk);
+}
+
 void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::UDP)
@@ -269,7 +277,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 	}
 	*/
 
-	app::searches()->HubConnected(endpoint);
+	app::searches()->hubConnected(endpoint.address);
 }
 
 bool G2Net::firewalled() const

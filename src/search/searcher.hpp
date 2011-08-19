@@ -30,7 +30,7 @@ namespace srch {
 class Searcher
 {
 public:
-	friend class Manager;
+	friend class Search;
 
 	struct LockError: public std::logic_error
 	{

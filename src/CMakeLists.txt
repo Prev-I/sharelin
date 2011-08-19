@@ -97,7 +97,8 @@ set (SEARCH_SRC
 		search/keykeeper
 		search/keygather
 		search/search
-		search/net
+		search/localhubs
+		search/keymanager
     )
 
 set(COMMON_SRC

@@ -57,6 +57,7 @@ public:
 	void Detach(G2Node::Ptr);
 	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void Dispatch(const G2::Packet& packet);
+	void sendTcp(ip::Address, const G2::Packet&);
 	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
