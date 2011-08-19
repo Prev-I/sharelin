@@ -19,17 +19,26 @@
 #ifndef SEARCH_SEARCH_HPP
 #define SEARCH_SEARCH_HPP
 
-namespace srch {
+#include "searchersholder.hpp"
+#include "container.hpp"
 
-class SearchersHolder;
+namespace srch {
 
 class Search
 {
 public:
-	Search(SearchersHolder*);
+	Search();
+
+	Searcher create(const Criteria&, Initiator);
+	void remove(Searcher);
+	void tick();
+
+	Searcher get(Guid guid) const { return searchers_.get(guid); }
+	Searcher get(Id id) const { return searchers_.get(id); }
+	void dump(Container& c) const { searchers_.dump(std::back_inserter(c)); }
 
 private:
-	SearchersHolder* searchers_;
+	SearchersHolder searchers_;
 };	
 
 } // namespace srch

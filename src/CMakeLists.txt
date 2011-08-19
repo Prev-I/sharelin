@@ -96,6 +96,7 @@ set (SEARCH_SRC
 		search/searchersqueue
 		search/keykeeper
 		search/search
+		search/net
     )
 
 set(COMMON_SRC

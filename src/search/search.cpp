@@ -21,8 +21,7 @@
 
 namespace srch {
 
-Search::Search(SearchersHolder* p): 
-	searchers_(p)
+Search::Search()
 {
 }
 

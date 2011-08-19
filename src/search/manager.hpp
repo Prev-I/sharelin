@@ -39,6 +39,7 @@ namespace srch {
 
 class Search;
 class SearchersHolder;
+class KeyKeeper;
 
 class Manager
 {
@@ -82,6 +83,7 @@ private:
 	uint needKeys_;
 	SearchersQueue queue_;
 
+	std::auto_ptr <KeyKeeper> keys_;
 	std::auto_ptr <SearchersHolder> searchers_;
 	std::auto_ptr <Search> search_;
 };

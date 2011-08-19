@@ -20,9 +20,15 @@
 
 #include "searcher.hpp"
 
+#ifndef SEARCH_CONTAINER_HPP
+#define SEARCH_CONTAINER_HPP
+
 namespace srch {
 
 typedef std::vector <Searcher> Container;
 
 } // namespace srch
+
+#endif // SEARCH_CONTAINER_HPP
+
 

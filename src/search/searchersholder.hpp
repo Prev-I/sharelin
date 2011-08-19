@@ -21,7 +21,7 @@
 
 #include <map>
 
-#include "privatesearcher.hpp"
+#include "searcherptr.hpp"
 #include "guid.hpp"
 
 namespace srch {
@@ -31,11 +31,11 @@ class SearchersHolder
 public:
 	~SearchersHolder() {} 
 
-	void attach(PrivateSearcher::Ptr p) { searchers_[p->guid()] = p; }
+	void attach(SearcherPtr p) { searchers_[p->guid()] = p; }
 	void detach(Guid g) { searchers_.erase(g); }
 
-	PrivateSearcher::Ptr get(Guid) const;
-	PrivateSearcher::Ptr get(Id) const;
+	SearcherPtr get(Guid) const;
+	SearcherPtr get(Id) const;
 
 	template <typename T> void dump(T begin) const 
 	{
@@ -44,7 +44,7 @@ public:
 	}
 
 private:
-	typedef std::map<Guid, PrivateSearcher::Ptr> Container;
+	typedef std::map<Guid, SearcherPtr> Container;
 
 	Container searchers_;
 };

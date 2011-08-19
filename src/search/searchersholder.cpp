@@ -21,7 +21,7 @@
 
 namespace srch {
 
-PrivateSearcher::Ptr SearchersHolder::get(Guid g) const
+SearcherPtr SearchersHolder::get(Guid g) const
 {
 	Container::const_iterator i = searchers_.find(g);
 
@@ -31,9 +31,9 @@ PrivateSearcher::Ptr SearchersHolder::get(Guid g) const
 	return p;
 }
 
-PrivateSearcher::Ptr SearchersHolder::get(Id id) const
+SearcherPtr SearchersHolder::get(Id id) const
 {
-	PrivateSearcher::Ptr p;
+	SearcherPtr p;
 
 	for(Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
 		if(i->second->id() == id) p = i->second;

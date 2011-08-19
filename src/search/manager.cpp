@@ -32,6 +32,7 @@
 #include "util.hpp"
 #include "search.hpp"
 #include "searchersholder.hpp"
+#include "keykeeper.hpp"
 
 namespace {
 
@@ -69,8 +70,9 @@ Manager::Manager():
 	periodSearch_(boost::posix_time::seconds(1)),
 	periodQueryKey_(boost::posix_time::millisec(500)),
 	needKeys_(0),
+	keys_(new KeyKeeper),
 	searchers_(new SearchersHolder),
-	search_(new Search(searchers_.get()))
+	search_(new Search)
 {
 }
 
