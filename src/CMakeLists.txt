@@ -95,6 +95,7 @@ set (SEARCH_SRC
 		search/searchersholder
 		search/searchersqueue
 		search/keykeeper
+		search/keygather
 		search/search
 		search/net
     )
