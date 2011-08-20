@@ -77,7 +77,7 @@ void Search::tick()
 	else 
 	{
 		delay = 60;
-		//keyGather_->request();
+		keyManager_->requestKeys();
 	}
 	verb3::sr << "Delaying search for: " << delay << std::endl;
 
@@ -86,6 +86,8 @@ void Search::tick()
 
 bool Search::localSearch(SearcherPtr p)
 {
+	return false;
+
 	ip::Address addr;
 
 	for (LocalHubs::iterator i = neighbors_->begin(); addr.empty() && i != neighbors_->end(); ++i)

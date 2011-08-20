@@ -316,6 +316,7 @@ void Manager::NeedMoreKeys()
 void Manager::tick()
 {
 	search_->tick();
+	keyManager_->tick();
 
 	/*
 	if(periodSearch_.set()) DoSearch();

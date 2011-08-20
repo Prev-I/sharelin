@@ -23,6 +23,12 @@ namespace srch {
 
 class KeyManager
 {
+public:
+	void tick();
+	void requestKeys() { needKeys_ = 5; }
+
+private:
+	unsigned int needKeys_;
 };
 
 } // namespace srch

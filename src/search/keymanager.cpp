@@ -21,6 +21,9 @@
 namespace srch {
 
 
+void KeyManager::tick()
+{
+}
 
 } // namespace srch
 

@@ -29,9 +29,10 @@ namespace srch {
 class FreshHubs
 {
 	typedef std::list <ip::Endpoint> Container;
-	typedef Container::const_iterator iterator;
 
 public:
+	typedef Container::const_iterator iterator;
+
 	FreshHubs(std::size_t m): max_(m) {}
 
 	bool push(ip::Endpoint);
