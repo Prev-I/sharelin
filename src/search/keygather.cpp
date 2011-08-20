@@ -23,24 +23,37 @@
 #include "../verb.hpp"
 #include "../g2net.hpp"
 #include "util.hpp"
+#include "tools.hpp"
+#include "keykeeper.hpp"
 
 namespace srch {
 
-KeyGather::KeyGather(Neighbors* p):
-	pNeighbors_(p)
+KeyGather::KeyGather(Neighbors* nb, KeyKeeper* kk):
+	pNeighbors_(nb),
+	pKeeper_(kk),
+	periodPurge_(boost::posix_time::seconds(1)),
+	needKeys_(0)
 {
 }
 
 void KeyGather::tick()
 {
+	if (periodPurge_.set()) 
+		erase_if(issued_, Outdated(util::now(), 5));
+
 	if (!needKeys_) return;
+
 
 	ip::Endpoint ep;
 
-	/*
 	for (FreshHubs::const_iterator i = fresh_.begin(); ep.empty() && i != fresh_.end(); ++i)
-		if (!keeper_.has(ep.address) && !pNeighbors_->has(ep.address)) ep = *i;
-		*/
+	{
+		const bool found = 
+			issued_.find(i->address) != issued_.end() || 
+			pKeeper_->has(i->address) ||
+			pNeighbors_->has(i->address);
+		if (!found) ep = *i;
+	}
 
 	if (!ep.empty()) query(ep);
 }
@@ -90,7 +103,7 @@ void KeyGather::query(ip::Endpoint e)
 		app::g2net()->Send(qkr, hub.endpoint, ip::protocol::UDP);
 	}
 
-	issued_.push_back(hub);
+	issued_[hub.endpoint.address] = hub;
 
 //	hub.KeyIssued(app::now());
 //	app::GetHubCache()->Update(hub);

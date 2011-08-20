@@ -98,6 +98,7 @@ set (SEARCH_SRC
 		search/keygather
 		search/search
 		search/neighbors
+		search/tools
     )
 
 set(COMMON_SRC

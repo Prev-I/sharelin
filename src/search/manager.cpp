@@ -75,7 +75,7 @@ namespace srch {
 Manager::Manager():
 	neighbors_	(new Neighbors),
 	keyKeeper_	(new KeyKeeper),
-	keyGather_	(new KeyGather(neighbors_.get())),
+	keyGather_	(new KeyGather(neighbors_.get(), keyKeeper_.get())),
 	search_		(new Search(neighbors_.get(), keyKeeper_.get(), keyGather_.get()))
 {
 }

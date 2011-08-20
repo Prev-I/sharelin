@@ -24,15 +24,17 @@
 
 #include "ip.hpp"
 #include "defs.hpp"
+#include "period.hpp"
 
 namespace srch {
 
 class Neighbors;
+class KeyKeeper;
 
 class KeyGather
 {
 public:
-	KeyGather(Neighbors*);
+	KeyGather(Neighbors*, KeyKeeper*);
 
 	void fresh(ip::Endpoint);
 	void tick();
@@ -40,13 +42,15 @@ public:
 
 private:
 	typedef std::deque <ip::Endpoint> FreshHubs;
-	typedef std::list <QueriableHub> IssuedHubs;
+	typedef std::map <ip::Address, QueriableHub> IssuedHubs;
 
 	void query(ip::Endpoint);
 
 	Neighbors* pNeighbors_;
+	KeyKeeper* pKeeper_;
 	FreshHubs fresh_;
 	IssuedHubs issued_;
+	util::Period periodPurge_;
 
 	unsigned int needKeys_;
 };
