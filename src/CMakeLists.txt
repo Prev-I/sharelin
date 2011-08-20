@@ -98,7 +98,6 @@ set (SEARCH_SRC
 		search/keygather
 		search/search
 		search/neighbors
-		search/keymanager
     )
 
 set(COMMON_SRC

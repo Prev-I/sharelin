@@ -17,3 +17,91 @@
 */
 
 #include "keygather.hpp"
+#include "neighbors.hpp"
+#include "../app.hpp"
+#include "../g2packet.hpp"
+#include "../verb.hpp"
+#include "../g2net.hpp"
+#include "util.hpp"
+
+namespace srch {
+
+KeyGather::KeyGather(Neighbors* p):
+	pNeighbors_(p)
+{
+}
+
+void KeyGather::tick()
+{
+	if (!needKeys_) return;
+
+	ip::Endpoint ep;
+
+	/*
+	for (FreshHubs::const_iterator i = fresh_.begin(); ep.empty() && i != fresh_.end(); ++i)
+		if (!keeper_.has(ep.address) && !pNeighbors_->has(ep.address)) ep = *i;
+		*/
+
+	if (!ep.empty()) query(ep);
+}
+
+void KeyGather::query(ip::Endpoint e)
+{
+	G2::Packet qkr;
+	G2::Writer w(qkr);
+
+	QueriableHub hub;
+	hub.endpoint = e;
+
+	hub.issued = util::now();
+
+	if(app::firewalled())
+	{
+		hub.proxy = pNeighbors_->random();
+		if(hub.proxy.empty()) return;
+
+		w.Begin(G2::QKR);
+		w.Begin(G2::QNA);
+		w.Pod(hub.endpoint.address.value);
+		w.Pod(hub.endpoint.port);
+		w.Close(G2::QNA);
+		w.Close(G2::QKR);
+
+		verb3::sr << "Requesting query key from " << hub.endpoint << 
+			" Using " << hub.proxy << " as proxy. Need keys: " << needKeys_ << std::endl;
+
+		app::g2net()->sendTcp(hub.proxy.address, qkr);
+	}
+	else
+	{
+		const ip::Endpoint self = app::endpoint();
+		assert(!self.empty());
+
+		w.Begin(G2::QKR);
+		w.Begin(G2::RNA);
+		w.Pod(self.address.value);
+		w.Pod(self.port);
+		w.Close(G2::RNA);
+		w.Close(G2::QKR);
+
+		verb2::sr << "Requesting query key from " << hub.endpoint << 
+			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
+
+		app::g2net()->Send(qkr, hub.endpoint, ip::protocol::UDP);
+	}
+
+	issued_.push_back(hub);
+
+//	hub.KeyIssued(app::now());
+//	app::GetHubCache()->Update(hub);
+}
+
+void KeyGather::fresh(ip::Endpoint e)
+{
+	if (fresh_.size() == 250) fresh_.pop_front();
+
+	fresh_.push_back(e);
+}
+
+} // namespace srch
+

@@ -22,7 +22,7 @@
 
 namespace srch {
 
-ip::Address Neighbors::random() const
+ip::Endpoint Neighbors::random() const
 {
 	if (hubs_.empty()) return ip::Address();
 
@@ -32,6 +32,13 @@ ip::Address Neighbors::random() const
 	return *i;
 }
 
+bool Neighbors::has(ip::Address addr) const
+{
+	for (iterator i = begin(); i != end(); ++i)
+		if (i->address == addr) return true;
+
+	return false;
+}
 
 } // namespace srch
 

@@ -63,6 +63,7 @@ struct Result
 
 struct QueriableHub
 {
+	QueriableHub(): qkey(0), issued(0), queried(0) {}
 	ip::Endpoint endpoint;
 	ip::Endpoint proxy;
 	QueryKey qkey;

@@ -36,7 +36,7 @@
 #include "neighbors.hpp"
 #include "keygather.hpp"
 #include "search.hpp"
-#include "keymanager.hpp"
+#include "keygather.hpp"
 
 namespace {
 
@@ -73,9 +73,10 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 namespace srch {
 
 Manager::Manager():
-	neighbors_(new Neighbors),
-	keyManager_(new KeyManager),
-	search_(new Search(neighbors_.get(), keyManager_.get()))
+	neighbors_	(new Neighbors),
+	keyKeeper_	(new KeyKeeper),
+	keyGather_	(new KeyGather(neighbors_.get())),
+	search_		(new Search(neighbors_.get(), keyKeeper_.get(), keyGather_.get()))
 {
 }
 
@@ -132,14 +133,14 @@ void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	}
 }
 
-void Manager::hubConnected(ip::Address addr)
+void Manager::hubConnected(ip::Endpoint e)
 {
-	neighbors_->add(addr);
+	neighbors_->add(e);
 }
 
-void Manager::hubDisconnected(ip::Address addr)
+void Manager::hubDisconnected(ip::Endpoint e)
 {
-	neighbors_->remove(addr);
+	neighbors_->remove(e);
 }
 
 void Manager::detach(Searcher s) 
@@ -316,7 +317,7 @@ void Manager::NeedMoreKeys()
 void Manager::tick()
 {
 	search_->tick();
-	keyManager_->tick();
+	keyGather_->tick();
 
 	/*
 	if(periodSearch_.set()) DoSearch();
@@ -375,19 +376,6 @@ void Manager::RequestMoreKeys()
 	app::GetHubCache()->Update(hub);
 }
 	*/
-
-void Manager::HubConnected(ip::Endpoint ep)
-{
-	//neighbors_[ep] = 0;
-}
-
-void Manager::HubDisconnected(ip::Endpoint ep)
-{
-	/*
-	neighbors_.erase(ep);
-	app::GetHubCache()->DiscardProxy(ep.address);
-	*/
-}
 
 Searcher Manager::create(const Criteria& c, Initiator t)
 {

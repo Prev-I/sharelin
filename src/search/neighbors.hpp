@@ -27,17 +27,18 @@ namespace srch {
 
 class Neighbors
 {
-	typedef std::set <ip::Address> Hubs;
+	typedef std::set <ip::Endpoint> Hubs;
 public:
 	typedef Hubs::const_iterator iterator;
 
-	void add(ip::Address addr) { hubs_.insert(addr); }
-	void remove(ip::Address addr) { hubs_.erase(addr); }
+	void add(ip::Endpoint e) { hubs_.insert(e); }
+	void remove(ip::Endpoint e) { hubs_.erase(e); }
 
 	iterator begin() 	const { return hubs_.begin(); }
 	iterator end() 		const { return hubs_.end(); }
 	bool empty() 		const { return hubs_.empty(); }
-	ip::Address random() 	const;
+	ip::Endpoint random() 	const;
+	bool has(ip::Address)	const;
 
 private:
 	Hubs hubs_;

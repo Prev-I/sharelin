@@ -20,7 +20,8 @@
 #include "searchersholder.hpp"
 #include "util.hpp"
 #include "neighbors.hpp"
-#include "keymanager.hpp"
+#include "keygather.hpp"
+#include "keykeeper.hpp"
 #include "../g2packet.hpp"
 #include "tools.hpp"
 #include "../app.hpp"
@@ -29,9 +30,10 @@
 
 namespace srch {
 
-Search::Search(Neighbors* nb, KeyManager* km):
-	neighbors_(nb),
-	keyManager_(km),
+Search::Search(Neighbors* nb, KeyKeeper* kp, KeyGather* kg):
+	pNeighbors_(nb),
+	pKeeper_(kp),
+	pGather_(kg),
 	tick_(boost::posix_time::milliseconds(250))
 {
 }
@@ -77,7 +79,7 @@ void Search::tick()
 	else 
 	{
 		delay = 60;
-		keyManager_->requestKeys();
+		pGather_->requestKeys();
 	}
 	verb3::sr << "Delaying search for: " << delay << std::endl;
 
@@ -90,8 +92,8 @@ bool Search::localSearch(SearcherPtr p)
 
 	ip::Address addr;
 
-	for (Neighbors::iterator i = neighbors_->begin(); addr.empty() && i != neighbors_->end(); ++i)
-		if (!p->searched(*i)) addr = *i;
+	for (Neighbors::iterator i = pNeighbors_->begin(); addr.empty() && i != pNeighbors_->end(); ++i)
+		if (!p->searched(i->address)) addr = i->address;
 
 	if (!addr.empty())
 	{

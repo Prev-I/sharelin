@@ -36,7 +36,8 @@
 namespace srch {
 
 class Neighbors;
-class KeyManager;
+class KeyGather;
+class KeyKeeper;
 class Search;
 
 class Manager
@@ -53,8 +54,8 @@ public:
 	Searcher create(const Criteria& criteria, Initiator);
 	void detach(Searcher s); 
 	void tick();
-	void hubConnected(ip::Address);
-	void hubDisconnected(ip::Address);
+	void hubConnected(ip::Endpoint);
+	void hubDisconnected(ip::Endpoint);
 
 	Searcher get(Guid guid) const;
 	Searcher get(Id id) const;
@@ -62,14 +63,13 @@ public:
 	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void HubConnected(ip::Endpoint);
-	void HubDisconnected(ip::Endpoint);
 
 	void dump(Container&) const;
 
 private:
 	std::auto_ptr <Neighbors> neighbors_;
-	std::auto_ptr <KeyManager> keyManager_;
+	std::auto_ptr <KeyKeeper> keyKeeper_;
+	std::auto_ptr <KeyGather> keyGather_;
 	std::auto_ptr <Search> search_;
 };
 

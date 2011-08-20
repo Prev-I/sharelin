@@ -19,17 +19,36 @@
 #ifndef SEARCH_KEYGATHER_HPP
 #define SEARCH_KEYGATHER_HPP
 
-#include <cstddef>
+#include <deque>
+#include <list>
+
+#include "ip.hpp"
+#include "defs.hpp"
 
 namespace srch {
+
+class Neighbors;
 
 class KeyGather
 {
 public:
-	void request() { requested_ = 5; }
+	KeyGather(Neighbors*);
+
+	void fresh(ip::Endpoint);
+	void tick();
+	void requestKeys() { needKeys_ = 5; }
 
 private:
-	std::size_t requested_;
+	typedef std::deque <ip::Endpoint> FreshHubs;
+	typedef std::list <QueriableHub> IssuedHubs;
+
+	void query(ip::Endpoint);
+
+	Neighbors* pNeighbors_;
+	FreshHubs fresh_;
+	IssuedHubs issued_;
+
+	unsigned int needKeys_;
 };
 
 } // namespace srch

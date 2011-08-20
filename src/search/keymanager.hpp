@@ -19,15 +19,36 @@
 #ifndef SEARCH_KEYMANAGER_HPP
 #define SEARCH_KEYMANAGER_HPP
 
+#include <deque>
+#include <list>
+
+#include "keykeeper.hpp"
+#include "ip.hpp"
+#include "defs.hpp"
+
 namespace srch {
+
+class Neighbors;
 
 class KeyManager
 {
 public:
+	KeyManager(Neighbors*);
+
+	void fresh(ip::Endpoint);
 	void tick();
 	void requestKeys() { needKeys_ = 5; }
 
 private:
+	typedef std::deque <ip::Endpoint> FreshHubs;
+	typedef std::list <QueriableHub> IssuedHubs;
+
+	void query(ip::Endpoint);
+
+	Neighbors* pNeighbors_;
+	FreshHubs fresh_;
+	IssuedHubs issued_;
+
 	unsigned int needKeys_;
 };
 
