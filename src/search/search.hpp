@@ -28,13 +28,13 @@
 
 namespace srch {
 
-class LocalHubs;
+class Neighbors;
 class KeyManager;
 
 class Search
 {
 public:
-	Search(LocalHubs*, KeyManager*);
+	Search(Neighbors*, KeyManager*);
 
 	Searcher create(const Criteria&, Initiator);
 	void remove(Searcher);
@@ -50,7 +50,7 @@ private:
 	bool localSearch(SearcherPtr);
 	bool foreignSearch(SearcherPtr);
 
-	LocalHubs* neighbors_;
+	Neighbors* neighbors_;
 	KeyManager* keyManager_;
 
 	Misc::IdGenerator idgen_;

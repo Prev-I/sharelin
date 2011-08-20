@@ -33,7 +33,7 @@
 #include "search.hpp"
 #include "searchersholder.hpp"
 #include "keykeeper.hpp"
-#include "localhubs.hpp"
+#include "neighbors.hpp"
 #include "keygather.hpp"
 #include "search.hpp"
 #include "keymanager.hpp"
@@ -73,7 +73,7 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 namespace srch {
 
 Manager::Manager():
-	neighbors_(new LocalHubs),
+	neighbors_(new Neighbors),
 	keyManager_(new KeyManager),
 	search_(new Search(neighbors_.get(), keyManager_.get()))
 {

@@ -16,28 +16,22 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <set>
+#include <cstdlib>
 
-#include "ip.hpp"
+#include "neighbors.hpp"
 
 namespace srch {
 
-class LocalHubs
+ip::Address Neighbors::random() const
 {
-	typedef std::set <ip::Address> Hubs;
-public:
-	typedef Hubs::const_iterator iterator;
+	if (hubs_.empty()) return ip::Address();
 
-	void add(ip::Address addr) { hubs_.insert(addr); }
-	void remove(ip::Address addr) { hubs_.erase(addr); }
+	Hubs::const_iterator i = hubs_.begin();
+	std::advance(i, std::rand() % hubs_.size()); 
 
-	iterator begin() 	const { return hubs_.begin(); }
-	iterator end() 		const { return hubs_.end(); }
-	bool empty() 		const { return hubs_.empty(); }
-	ip::Address random() 	const;
+	return *i;
+}
 
-private:
-	Hubs hubs_;
-};
 
 } // namespace srch
+

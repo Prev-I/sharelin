@@ -19,7 +19,7 @@
 #include "search.hpp"
 #include "searchersholder.hpp"
 #include "util.hpp"
-#include "localhubs.hpp"
+#include "neighbors.hpp"
 #include "keymanager.hpp"
 #include "../g2packet.hpp"
 #include "tools.hpp"
@@ -29,7 +29,7 @@
 
 namespace srch {
 
-Search::Search(LocalHubs* nb, KeyManager* km):
+Search::Search(Neighbors* nb, KeyManager* km):
 	neighbors_(nb),
 	keyManager_(km),
 	tick_(boost::posix_time::milliseconds(250))
@@ -90,7 +90,7 @@ bool Search::localSearch(SearcherPtr p)
 
 	ip::Address addr;
 
-	for (LocalHubs::iterator i = neighbors_->begin(); addr.empty() && i != neighbors_->end(); ++i)
+	for (Neighbors::iterator i = neighbors_->begin(); addr.empty() && i != neighbors_->end(); ++i)
 		if (!p->searched(*i)) addr = *i;
 
 	if (!addr.empty())

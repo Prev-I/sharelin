@@ -97,7 +97,7 @@ set (SEARCH_SRC
 		search/keykeeper
 		search/keygather
 		search/search
-		search/localhubs
+		search/neighbors
 		search/keymanager
     )
 

@@ -35,7 +35,7 @@
 
 namespace srch {
 
-class LocalHubs;
+class Neighbors;
 class KeyManager;
 class Search;
 
@@ -68,7 +68,7 @@ public:
 	void dump(Container&) const;
 
 private:
-	std::auto_ptr <LocalHubs> neighbors_;
+	std::auto_ptr <Neighbors> neighbors_;
 	std::auto_ptr <KeyManager> keyManager_;
 	std::auto_ptr <Search> search_;
 };
