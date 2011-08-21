@@ -22,7 +22,6 @@
 #include <map>
 
 #include "defs.hpp"
-#include "util.hpp"
 
 namespace srch {
 
@@ -30,19 +29,16 @@ class KeyKeeper
 {
 public:
 	void add(const QueriableHub& h) { hubs_[h.endpoint.address] = h; }
+	void rest(ip::Address, std::time_t);
+	void unproxy(ip::Address);
 	void purge(std::time_t);
 
 	bool has(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
-	template <typename T> void dump (std::time_t rest, T begin) const
-	{
-		const std::time_t now = util::now();
-		for (Hubs::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			if (util::since(now, i->second.queried) >= rest)
-				*begin++ = i->second;
-	}
+	QueriableHub random() const;
 
 private:
 	typedef std::map <ip::Address, QueriableHub> Hubs;
+
 	Hubs hubs_;
 };
 

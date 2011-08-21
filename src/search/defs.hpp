@@ -63,12 +63,12 @@ struct Result
 
 struct QueriableHub
 {
-	QueriableHub(): qkey(0), issued(0), queried(0) {}
+	QueriableHub(): qkey(0), keyIssued(0), after(0) {}
 	ip::Endpoint endpoint;
 	ip::Endpoint proxy;
 	QueryKey qkey;
-	std::time_t issued;
-	std::time_t queried;
+	std::time_t keyIssued;
+	std::time_t after;
 };
 
 } //namespace srch

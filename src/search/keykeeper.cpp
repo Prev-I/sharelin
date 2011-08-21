@@ -17,10 +17,45 @@
 */
 
 #include "keykeeper.hpp"
+#include "tools.hpp"
+#include "util.hpp"
 
 namespace srch {
 
+void KeyKeeper::rest(ip::Address addr, std::time_t until)
+{
+	const Hubs::iterator i = hubs_.find(addr);
+	if (i != hubs_.end()) i->second.after = until;
+}
 
+void KeyKeeper::unproxy(ip::Address proxy)
+{
+	erase_if(hubs_, HasProxy(proxy));
+}
+
+void KeyKeeper::purge(std::time_t maxAge)
+{
+	erase_if(hubs_, OldKey(util::now(), maxAge));
+}
+
+QueriableHub KeyKeeper::random() const
+{
+	const std::time_t now = util::now();
+	const Rested c(now);
+
+	std::size_t count = std::count_if(hubs_.begin(), hubs_.end(), c);
+	if(count == 0) return QueriableHub();
+
+	count = rand() % count;
+
+	for(Hubs::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+		if (c(*i))
+		{
+			if (count == 0) return i->second;
+			--count;
+		}
+	return QueriableHub();
+}
 
 } // namespace srch
 

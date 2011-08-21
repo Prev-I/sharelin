@@ -78,7 +78,7 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	QueriableHub hub;
 	hub = i->second;
 	hub.qkey = qkey;
-	hub.issued = util::now();
+	hub.keyIssued = util::now();
 	pKeeper_->add(hub);
 
 	if(hub.proxy.empty())
@@ -92,7 +92,7 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 void KeyGather::tick()
 {
 	if (periodPurge_.set()) 
-		erase_if(issued_, Outdated(util::now(), 10));
+		erase_if(issued_, OldKey(util::now(), 10));
 
 	if (!needKeys_) return;
 	if (!app::g2net()->online()) return;
@@ -123,7 +123,7 @@ void KeyGather::query(ip::Endpoint e)
 	QueriableHub hub;
 	hub.endpoint = e;
 
-	hub.issued = util::now();
+	hub.keyIssued = util::now();
 
 	if(app::firewalled())
 	{
