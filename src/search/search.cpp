@@ -30,8 +30,7 @@
 
 namespace srch {
 
-Search::Search(Neighbors* nb, KeyKeeper* kp, KeyGather* kg):
-	pNeighbors_(nb),
+Search::Search(KeyKeeper* kp, KeyGather* kg):
 	pKeeper_(kp),
 	pGather_(kg),
 	tick_(boost::posix_time::milliseconds(250))
@@ -92,8 +91,15 @@ bool Search::localSearch(SearcherPtr p)
 
 	ip::Address addr;
 
-	for (Neighbors::iterator i = pNeighbors_->begin(); addr.empty() && i != pNeighbors_->end(); ++i)
-		if (!p->searched(i->address)) addr = i->address;
+	std::vector <ip::Endpoint> neighbors;
+	app::g2net()->getNeighbors(std::back_inserter(neighbors));
+
+	for (std::size_t i = 0; addr.empty() && i < neighbors.size(); ++i)
+	{
+		const ip::Address a = neighbors[i].address;
+
+		if (!p->searched(a)) addr = a;
+	}
 
 	if (!addr.empty())
 	{

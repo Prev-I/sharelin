@@ -25,30 +25,30 @@
 #include "ip.hpp"
 #include "defs.hpp"
 #include "period.hpp"
+#include "../g2packet.hpp"
 
 namespace srch {
 
-class Neighbors;
 class KeyKeeper;
 
 class KeyGather
 {
+	enum { MAX_ISSUE = 10 };
+
 public:
-	KeyGather(Neighbors*, KeyKeeper*);
+	KeyGather(KeyKeeper*);
 
 	void fresh(ip::Endpoint);
 	void tick();
-	void requestKeys() { needKeys_ = 5; }
+	void requestKeys() { needKeys_ = MAX_ISSUE; }
+	void onQKA(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 private:
-	typedef std::deque <ip::Endpoint> FreshHubs;
 	typedef std::map <ip::Address, QueriableHub> IssuedHubs;
 
 	void query(ip::Endpoint);
 
-	Neighbors* pNeighbors_;
 	KeyKeeper* pKeeper_;
-	FreshHubs fresh_;
 	IssuedHubs issued_;
 	util::Period periodPurge_;
 

@@ -32,21 +32,20 @@ class Neighbors;
 
 class KeyManager
 {
+	enum { MAX_ISSUE = 10 };
+
 public:
 	KeyManager(Neighbors*);
 
-	void fresh(ip::Endpoint);
 	void tick();
-	void requestKeys() { needKeys_ = 5; }
+	void requestKeys() { needKeys_ = MAX_ISSUE; }
 
 private:
-	typedef std::deque <ip::Endpoint> FreshHubs;
 	typedef std::list <QueriableHub> IssuedHubs;
 
 	void query(ip::Endpoint);
 
 	Neighbors* pNeighbors_;
-	FreshHubs fresh_;
 	IssuedHubs issued_;
 
 	unsigned int needKeys_;

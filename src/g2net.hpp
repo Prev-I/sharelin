@@ -21,7 +21,7 @@
  
 #include <stdexcept>
 #include <set>
-#include <list>
+#include <deque>
 #include <ctime>
 #include <memory>
 
@@ -46,6 +46,7 @@ namespace G2 { class Packet; }
 
 class G2Net
 {
+	typedef std::deque <ip::Endpoint> FreshHubs;
 
 public:
 	G2Net();
@@ -63,25 +64,37 @@ public:
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
-	bool IsNeighbor(ip::Address) const;
+	bool isNeighbor(ip::Address) const;
 	bool firewalled() const;
+	bool online() const { return !hubs_.empty(); }
 	void selfAddress(ip::Address);
+	void discovered(ip::Endpoint);
 
 	void onPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
-	template <typename T>
-	void CopyHubs(T iOut) const
+	template <typename T> void CopyHubs(T iOut) const
 	{
 		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 			*iOut++ = i->second;
 	}
 
-	template <typename T>
-	void CopyHandshakes(T begin) const
+	template <typename T> void CopyHandshakes(T begin) const
 	{
 		pConnectors_->Dump(begin);
 
+	}
+
+	template <typename T> void getNeighbors(T begin) const
+	{
+		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+			*begin++ = i->second->info().endpoint;
+	}
+	
+	template <typename T> void getFreshHubs(T begin, std::size_t maxHubs) const
+	{
+		for(FreshHubs::const_iterator i = fresh_.begin(); maxHubs-- && i != fresh_.end(); ++i)
+			*begin++ = *i;
 	}
 
 private:
@@ -103,6 +116,7 @@ private:
 	util::Period periodNodesTimer_;
 	util::Period periodConnect_;
 	std::auto_ptr<G2Connectors> pConnectors_;
+	FreshHubs fresh_;
 };
 
 #endif //G2NET_HPP

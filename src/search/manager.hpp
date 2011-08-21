@@ -54,8 +54,6 @@ public:
 	Searcher create(const Criteria& criteria, Initiator);
 	void detach(Searcher s); 
 	void tick();
-	void hubConnected(ip::Endpoint);
-	void hubDisconnected(ip::Endpoint);
 
 	Searcher get(Guid guid) const;
 	Searcher get(Id id) const;
@@ -67,7 +65,6 @@ public:
 	void dump(Container&) const;
 
 private:
-	std::auto_ptr <Neighbors> neighbors_;
 	std::auto_ptr <KeyKeeper> keyKeeper_;
 	std::auto_ptr <KeyGather> keyGather_;
 	std::auto_ptr <Search> search_;

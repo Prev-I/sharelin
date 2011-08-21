@@ -37,6 +37,7 @@ public:
 	iterator begin() 	const { return hubs_.begin(); }
 	iterator end() 		const { return hubs_.end(); }
 	bool empty() 		const { return hubs_.empty(); }
+	std::size_t size()	const { return hubs_.size(); }
 	ip::Endpoint random() 	const;
 	bool has(ip::Address)	const;
 

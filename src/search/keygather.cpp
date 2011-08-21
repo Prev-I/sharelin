@@ -28,31 +28,88 @@
 
 namespace srch {
 
-KeyGather::KeyGather(Neighbors* nb, KeyKeeper* kk):
-	pNeighbors_(nb),
+KeyGather::KeyGather(KeyKeeper* kk):
 	pKeeper_(kk),
 	periodPurge_(boost::posix_time::seconds(1)),
-	needKeys_(0)
+	needKeys_(20)
 {
+}
+
+void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+{
+	//std::cout << "GOT QKA from " << endpoint << " need: " << requestKeys_ << std::endl;
+	QueryKey qkey = 0;
+	ip::Endpoint proxy;
+	ip::Endpoint remote;
+
+	if(proto == ip::protocol::UDP)
+	{	
+		remote = endpoint;
+		proxy = app::endpoint();
+	}
+	else proxy = endpoint;
+
+	G2::Reader r(qka);
+	while(r.Next())
+	{
+		switch(r.Type())
+		{
+			case G2::QK: qkey = r.Child().Pod<uint32>(); break;
+			case G2::SNA: 
+			{
+				ip::Address addr;
+				addr.value = r.Child().Pod<uint32>();
+				break;
+			}
+			case G2::QNA: 
+			{
+				G2::Reader rqna( r.Child() );
+				remote.address.value = rqna.Pod<uint32>();
+				if(rqna.BytesLeft()) remote.port = rqna.Pod<uint16>();
+			}
+		}
+	}
+
+	if(qkey == 0) return;
+	
+	const IssuedHubs::iterator i = issued_.find(remote.address);
+	if (i == issued_.end()) return;
+
+	QueriableHub hub;
+	hub = i->second;
+	hub.qkey = qkey;
+	hub.issued = util::now();
+	pKeeper_->add(hub);
+
+	if(hub.proxy.empty())
+		verb2::sr << "Got query key for " << hub.endpoint << " Issued for self" << std::endl;
+	else 
+		verb2::sr << "Got query key for " << hub.endpoint << " Issued for " << hub.proxy << std::endl;
+
+	--needKeys_;
 }
 
 void KeyGather::tick()
 {
 	if (periodPurge_.set()) 
-		erase_if(issued_, Outdated(util::now(), 5));
+		erase_if(issued_, Outdated(util::now(), 10));
 
 	if (!needKeys_) return;
+	if (!app::g2net()->online()) return;
+	if (issued_.size() == MAX_ISSUE) return;
 
+	std::vector <ip::Endpoint> fresh;
+	fresh.reserve(MAX_ISSUE);
+	app::g2net()->getFreshHubs(std::back_inserter(fresh), MAX_ISSUE);
 
 	ip::Endpoint ep;
+	verb1::sr << "KG nk:" << needKeys_ << " fr:" << fresh.size() << std::endl;
 
-	for (FreshHubs::const_iterator i = fresh_.begin(); ep.empty() && i != fresh_.end(); ++i)
+	for (std::size_t i = 0; ep.empty() && i < fresh.size(); ++i)
 	{
-		const bool found = 
-			issued_.find(i->address) != issued_.end() || 
-			pKeeper_->has(i->address) ||
-			pNeighbors_->has(i->address);
-		if (!found) ep = *i;
+		const ip::Address addr = fresh[i].address;
+		const bool found = issued_.find(addr) != issued_.end() || pKeeper_->has(addr) || app::g2net()->isNeighbor(addr);
+		if (!found) ep = fresh[i];
 	}
 
 	if (!ep.empty()) query(ep);
@@ -70,7 +127,7 @@ void KeyGather::query(ip::Endpoint e)
 
 	if(app::firewalled())
 	{
-		hub.proxy = pNeighbors_->random();
+		app::g2net()->RandomNeighbor();
 		if(hub.proxy.empty()) return;
 
 		w.Begin(G2::QKR);
@@ -107,13 +164,6 @@ void KeyGather::query(ip::Endpoint e)
 
 //	hub.KeyIssued(app::now());
 //	app::GetHubCache()->Update(hub);
-}
-
-void KeyGather::fresh(ip::Endpoint e)
-{
-	if (fresh_.size() == 250) fresh_.pop_front();
-
-	fresh_.push_back(e);
 }
 
 } // namespace srch

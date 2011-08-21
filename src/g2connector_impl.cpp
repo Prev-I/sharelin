@@ -44,6 +44,7 @@ void extractHubs(const std::string& line)
 		if(endpoint.fromString(hub.substr(0, pos)))
 		{
 			app::GetHubCache()->Touch(endpoint);
+			app::g2net()->discovered(endpoint);
 		}
 		//FIXME timestamp
 	}

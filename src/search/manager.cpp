@@ -33,7 +33,6 @@
 #include "search.hpp"
 #include "searchersholder.hpp"
 #include "keykeeper.hpp"
-#include "neighbors.hpp"
 #include "keygather.hpp"
 #include "search.hpp"
 #include "keygather.hpp"
@@ -73,10 +72,9 @@ struct NotSearched: public std::unary_function<ip::Address, bool>
 namespace srch {
 
 Manager::Manager():
-	neighbors_	(new Neighbors),
 	keyKeeper_	(new KeyKeeper),
-	keyGather_	(new KeyGather(neighbors_.get(), keyKeeper_.get())),
-	search_		(new Search(neighbors_.get(), keyKeeper_.get(), keyGather_.get()))
+	keyGather_	(new KeyGather(keyKeeper_.get())),
+	search_		(new Search(keyKeeper_.get(), keyGather_.get()))
 {
 }
 
@@ -133,16 +131,6 @@ void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	}
 }
 
-void Manager::hubConnected(ip::Endpoint e)
-{
-	neighbors_->add(e);
-}
-
-void Manager::hubDisconnected(ip::Endpoint e)
-{
-	neighbors_->remove(e);
-}
-
 void Manager::detach(Searcher s) 
 { 
 	search_->remove(s);
@@ -170,6 +158,7 @@ void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::prot
 
 void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
+	keyGather_->onQKA(qka, endpoint, proto);
 	/*
 	//std::cout << "GOT QKA from " << endpoint.ToString() << " need: " << requestKeys_ << std::endl;
 	if(needKeys_ == 0) return;

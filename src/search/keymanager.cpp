@@ -94,12 +94,5 @@ void KeyManager::query(ip::Endpoint e)
 //	app::GetHubCache()->Update(hub);
 }
 
-void KeyManager::fresh(ip::Endpoint e)
-{
-	if (fresh_.size() == 250) fresh_.pop_front();
-
-	fresh_.push_back(e);
-}
-
 } // namespace srch
 

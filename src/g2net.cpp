@@ -77,7 +77,7 @@ void G2Net::Shutdown()
 	pTransceiver_->shutdown();
 }
 
-bool G2Net::IsNeighbor(ip::Address addr) const
+bool G2Net::isNeighbor(ip::Address addr) const
 {
 	return hubs_.find(addr) != hubs_.end();
 }
@@ -126,7 +126,13 @@ void G2Net::Detach(G2Node::Ptr p)
 	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
 	hubs_.erase(addr);
-	app::searches()->hubDisconnected(addr);
+}
+
+void G2Net::discovered(ip::Endpoint h)
+{
+	if (fresh_.size() == 250) fresh_.pop_front();
+
+	fresh_.push_back(h);
 }
 
 void G2Net::Detach(G2Connector::Ptr p)
@@ -277,7 +283,6 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 	}
 	*/
 
-	app::searches()->hubConnected(endpoint.address);
 }
 
 bool G2Net::firewalled() const

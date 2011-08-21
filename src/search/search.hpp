@@ -30,12 +30,11 @@ namespace srch {
 
 class KeyKeeper;
 class KeyGather;
-class Neighbors;
 
 class Search
 {
 public:
-	Search(Neighbors*, KeyKeeper*, KeyGather*);
+	Search(KeyKeeper*, KeyGather*);
 
 	Searcher create(const Criteria&, Initiator);
 	void remove(Searcher);
@@ -51,7 +50,6 @@ private:
 	bool localSearch(SearcherPtr);
 	bool foreignSearch(SearcherPtr);
 
-	Neighbors* pNeighbors_;
 	KeyKeeper* pKeeper_;
 	KeyGather* pGather_;
 
