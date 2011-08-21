@@ -44,7 +44,7 @@ public:
 
 	void clear() { results_.clear(); }
 	void hit(const G2::Packet& pk, ip::Endpoint from);
-	void addSearched(ip::Address);
+	void done(ip::Address, std::time_t);
 
 	Id id() 			const { return id_; }
 	Guid guid()			const { return guid_; }

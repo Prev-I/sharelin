@@ -127,7 +127,7 @@ void KeyGather::query(ip::Endpoint e)
 
 	if(app::firewalled())
 	{
-		app::g2net()->RandomNeighbor();
+		hub.proxy = app::g2net()->RandomNeighbor();
 		if(hub.proxy.empty()) return;
 
 		w.Begin(G2::QKR);

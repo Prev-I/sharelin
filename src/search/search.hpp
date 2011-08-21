@@ -39,8 +39,8 @@ public:
 	Searcher create(const Criteria&, Initiator);
 	void remove(Searcher);
 	void tick();
-	void done(Guid, ip::Address);
-	void hit(const G2::Packet&, ip::Endpoint);
+	void onQH2(const G2::Packet&, ip::Endpoint);
+	void onQA(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 	Searcher get(Guid guid) const { return holder_.get(guid); }
 	Searcher get(Id id) const { return holder_.get(id); }

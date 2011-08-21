@@ -42,13 +42,44 @@ void Search::remove(Searcher s)
 	holder_.detach(s.lock()->guid()); 
 }
 
-void Search::done(Guid guid, ip::Address addr)
+void Search::onQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
+	G2::Reader r(pk);
+
+	r.SkipPackets();
+	Guid guid;
+	r.Read(guid.bytes(), 16);
+
 	SearcherPtr p = holder_.get(guid);
-	if(p) p->addSearched(addr);
+	if(!p) return;
+
+	const std::time_t now = util::now();
+
+	if(proto == ip::protocol::UDP) p->done(endpoint.address, now);
+
+	r.reset(pk);
+	while (r.Next())
+	{
+		switch (r.Type())
+		{
+			case G2::D: p->done(ip::Address(r.Child().Pod<uint32>()), now); break;
+			case G2::S: app::g2net()->discovered( ip::Endpoint (r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4))); break;
+			case G2::FR:
+			{
+				G2::Reader rfr( r.Child() );
+				p->done(ip::Address(rfr.Pod<uint32>()), now);
+				break;
+			}
+			case G2::RA:
+			{
+				//uint tryAfter = r.Child().BytesLeft() == 2 ? r.Child().Pod<uint16>() : r.Child().Pod<uint32>();
+				break;
+			}
+		}
+	}
 }
 
-void Search::hit(const G2::Packet& qh2, ip::Endpoint ep)
+void Search::onQH2(const G2::Packet& qh2, ip::Endpoint ep)
 {
 	Guid guid;
 	G2::Reader r(qh2);
@@ -103,7 +134,7 @@ bool Search::localSearch(SearcherPtr p)
 
 	if (!addr.empty())
 	{
-		p->addSearched(addr);
+		p->done(addr, util::now());
 		G2::Packet q2;
 		p->buildQuery(q2);
 		app::g2net()->sendTcp(addr, q2);

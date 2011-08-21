@@ -17,57 +17,13 @@
 */
 
 #include <assert.h>
-#include <functional>
-
-#include <boost/bind.hpp>
 
 #include "manager.hpp"
-#include "../g2net.hpp"
-#include "../hubcache.hpp"
 #include "privatesearcher.hpp"
-#include "../g2packet.hpp"
-#include "../app.hpp"
-#include "defs.hpp"
-#include "../log.hpp"
-#include "util.hpp"
 #include "search.hpp"
-#include "searchersholder.hpp"
 #include "keykeeper.hpp"
 #include "keygather.hpp"
-#include "search.hpp"
-#include "keygather.hpp"
-
-namespace {
-
-const std::time_t REST_TIME = 2 * 60;
-const uint QKEY_DURATION = 60 * 60 * 6;
-const uint SEARCHES_PER_ROUND = 3;
-const uint MIN_QKEY_REQUESTS = 15;
-/*
-inline std::time_t RatedSince(std::time_t now, boost::shared_ptr<srch::PrivateSearcher> p)
-{
-	if(p->CountResults() > 2000) return 0;
-	return p->Rate() * (now - p->SearchedTime());
-}
-*/
-
-/*
-struct NotSearched: public std::unary_function<ip::Address, bool>
-{
-	typedef srch::PrivateSearcher::Ptr SearcherPtr;
-
-	NotSearched(SearcherPtr p): pSearcher(p) {}
-
-	bool operator()(const G2::HubInfo& hub) const
-	{
-		return !pSearcher->searched(hub.GetAddress());
-	}
-
-	SearcherPtr pSearcher;
-};
-*/
-
-}
+#include "../log.hpp"
 
 namespace srch {
 
@@ -84,51 +40,7 @@ Manager::~Manager()
 
 void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	std::vector <ip::Address> dones;
-	std::vector <ip::Endpoint> hints;
-
-	if(proto == ip::protocol::UDP) dones.push_back(endpoint.address);
-
-	uint tryAfter = 0;
-
-	G2::Reader r(pk);
-	while (r.Next())
-	{
-		switch (r.Type())
-		{
-			case G2::D:
-			{
-				dones.push_back(ip::Address(r.Child().Pod<uint32>()));
-				break;
-			}
-			case G2::S:
-			{
-				const ip::Endpoint ep(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
-				//if not found in keymanager, add to known hubs
-				break;
-			}
-			case G2::FR:
-			{
-				G2::Reader rfr( r.Child() );
-				dones.push_back(ip::Address(rfr.Pod<uint32>()));
-				break;
-			}
-			case G2::RA:
-			{
-				tryAfter = r.Child().BytesLeft() == 2 ? r.Child().Pod<uint16>() : r.Child().Pod<uint32>();
-				break;
-			}
-		}
-	}
-
-	Guid guid;
-	r.Read(guid.bytes(), 16);
-
-	for (std::size_t i = 0; i < dones.size(); ++i)
-	{
-		const ip::Address addr = dones[i];
-		search_->done(guid, addr);
-	}
+	search_->onQA(pk, endpoint, proto);
 }
 
 void Manager::detach(Searcher s) 
@@ -153,7 +65,7 @@ void Manager::dump(Container& c) const
 
 void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	search_->hit(qh2, endpoint);
+	search_->onQH2(qh2, endpoint);
 }
 
 void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)

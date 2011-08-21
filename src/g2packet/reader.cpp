@@ -71,8 +71,7 @@ bool Reader::Next()
 
 bool Reader::Contains(PacketType type) const 
 {
-	Reader r;
-	r.Assign(data_, size_);
+	Reader r(data_, size_);
 	while(r.Next())
 		if(r.Type() == type) return true;
 	return false;
@@ -101,13 +100,12 @@ Reader Reader::Child() const
 	if(offset_ == 0) throw std::runtime_error("Following self packet");
 	if(!compound_) throw std::runtime_error("Not a packet");
 
-	Reader r;
 	assert(offset_ <= size_);
-	r.Assign(data_ + offset_, size_ - offset_);
+	Reader r(data_ + offset_, size_ - offset_);
 	return r;
 }
 
-void Reader::Assign(const char* data, uint length)
+void Reader::reset(const char* data, uint length)
 {
 	data_ = data;
 	offset_ = 0;

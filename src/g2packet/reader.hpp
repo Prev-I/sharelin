@@ -28,11 +28,9 @@ namespace G2 {
 class Reader
 {
 public:
-	Reader(): data_(0), size_(0), offset_(0), compound_(false) {} 
-	Reader(const Packet& pk)
-	{
-		Assign(pk.Bytes(), pk.Size());
-	}
+//	Reader(): data_(0), size_(0), offset_(0), compound_(false) {} 
+	Reader(const char* data, uint length) { reset(data, length); }
+	Reader(const Packet& pk) { reset(pk); }
 
 	bool Next();
 	void SkipTrivialRoot();
@@ -40,6 +38,7 @@ public:
 	const char* Data() const; 
 	uint BytesLeft();
 
+	void reset(const Packet& pk) { reset(pk.Bytes(), pk.Size()); }
 	void Skip(uint length);
 	void Read(char* out, uint length, uint skip = 0);
 	bool Contains(PacketType) const;
@@ -62,7 +61,7 @@ public:
 
 	Reader Child() const;
 
-	void Assign(const char* data, uint length);
+	void reset(const char* data, uint length);
 	bool AtPacket() const { return compound_ && offset_ && offset_ < size_; }
 	void SkipPackets();
 

@@ -19,23 +19,14 @@
 #ifndef SEARCH_MANAGER_HPP
 #define SEARCH_MANAGER_HPP
 
-#include <stdexcept>
 #include <memory>
-#include <map>
-#include <vector>
-
-#include <boost/shared_ptr.hpp>
 
 #include "ip.hpp"
-#include "period.hpp"
-#include "../g2packet.hpp"
-#include "../g2nodeinfo.hpp"
-#include "defs.hpp"
 #include "container.hpp"
+#include "../g2packet.hpp"
 
 namespace srch {
 
-class Neighbors;
 class KeyGather;
 class KeyKeeper;
 class Search;
@@ -43,11 +34,6 @@ class Search;
 class Manager
 {
 public:
-	struct Error: public std::runtime_error
-	{
-		Error(const std::string& err): std::runtime_error(err) {}
-	};
-
 	Manager();
 	~Manager();
 

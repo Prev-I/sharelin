@@ -180,9 +180,9 @@ void TranslateHit(G2::Reader r, Hit& hit)
 	}
 }
 
-void PrivateSearcher::addSearched(ip::Address addr)
+void PrivateSearcher::done(ip::Address addr, std::time_t now)
 {
-	hubs_.searched(addr, util::now());
+	hubs_.searched(addr, now);
 }
 
 void PrivateSearcher::buildQuery(G2::Packet& q2) const
