@@ -143,9 +143,21 @@ bool Search::localSearch(SearcherPtr p)
 	return !addr.empty();
 }
 
-bool Search::foreignSearch(SearcherPtr)
+bool Search::foreignSearch(SearcherPtr p)
 {
-	return false;
+	const QueriableHub hub = pKeeper_->selectFor(p);
+	if(!hub.qkey) return false;
+
+	p->done(hub.endpoint.address, util::now());
+	pKeeper_->rest(hub.endpoint.address, util::now() + HUB_REST_TIME);
+
+	verb2::sr << "Sending search request to " << hub.endpoint << " QKey: " << hub.qkey << std::endl;
+
+	G2::Packet q2;
+	ip::Endpoint returnEndpoint = hub.proxy.empty() ? app::endpoint() : hub.proxy;
+	p->buildQuery(q2, returnEndpoint, hub.qkey);
+	app::g2net()->Send(q2, hub.endpoint, ip::protocol::UDP);
+	return true;
 }
 
 Searcher Search::create(const Criteria& criteria, Initiator t)

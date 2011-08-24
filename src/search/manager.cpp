@@ -30,7 +30,8 @@ namespace srch {
 Manager::Manager():
 	keyKeeper_	(new KeyKeeper),
 	keyGather_	(new KeyGather(keyKeeper_.get())),
-	search_		(new Search(keyKeeper_.get(), keyGather_.get()))
+	search_		(new Search(keyKeeper_.get(), keyGather_.get())),
+	purgeKeys_	(boost::posix_time::hours(1))
 {
 }
 
@@ -219,6 +220,7 @@ void Manager::tick()
 {
 	search_->tick();
 	keyGather_->tick();
+	if (purgeKeys_.set()) keyKeeper_->purge();
 
 	/*
 	if(periodSearch_.set()) DoSearch();

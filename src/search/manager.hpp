@@ -24,6 +24,7 @@
 #include "ip.hpp"
 #include "container.hpp"
 #include "../g2packet.hpp"
+#include "period.hpp"
 
 namespace srch {
 
@@ -54,6 +55,7 @@ private:
 	std::auto_ptr <KeyKeeper> keyKeeper_;
 	std::auto_ptr <KeyGather> keyGather_;
 	std::auto_ptr <Search> search_;
+	util::Period purgeKeys_;
 };
 
 } //namespace srch

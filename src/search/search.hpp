@@ -47,6 +47,7 @@ public:
 	void dump(Container& c) const { holder_.dump(std::back_inserter(c)); }
 
 private:
+	enum { HUB_REST_TIME = 60 };
 	bool localSearch(SearcherPtr);
 	bool foreignSearch(SearcherPtr);
 

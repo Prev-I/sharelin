@@ -22,19 +22,21 @@
 #include <map>
 
 #include "defs.hpp"
+#include "searcherptr.hpp"
 
 namespace srch {
 
 class KeyKeeper
 {
 public:
+	enum { KEY_TTL = 3600 };
 	void add(const QueriableHub& h) { hubs_[h.endpoint.address] = h; }
 	void rest(ip::Address, std::time_t);
 	void unproxy(ip::Address);
-	void purge(std::time_t);
+	void purge();
 
 	bool has(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
-	QueriableHub random() const;
+	QueriableHub selectFor(SearcherPtr) const;
 
 private:
 	typedef std::map <ip::Address, QueriableHub> Hubs;

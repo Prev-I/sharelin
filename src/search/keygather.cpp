@@ -86,7 +86,7 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	else 
 		verb2::sr << "Got query key for " << hub.endpoint << " Issued for " << hub.proxy << std::endl;
 
-	--needKeys_;
+	if(needKeys_ > 0) --needKeys_;
 }
 
 void KeyGather::tick()

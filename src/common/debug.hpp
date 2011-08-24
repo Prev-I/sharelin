@@ -1,9 +1,9 @@
 #ifndef DEBUG_HPP
 #define DEBUG_HPP
 
-#include <assert.h>
 
 #ifdef DEBUG
+#include <assert.h>
 #include <iostream>
 
 #define PRINT(s) std::cout << s << std::endl;

@@ -33,27 +33,19 @@ void KeyKeeper::unproxy(ip::Address proxy)
 	erase_if(hubs_, HasProxy(proxy));
 }
 
-void KeyKeeper::purge(std::time_t maxAge)
+void KeyKeeper::purge()
 {
-	erase_if(hubs_, OldKey(util::now(), maxAge));
+	erase_if(hubs_, OldKey(util::now(), KEY_TTL));
 }
 
-QueriableHub KeyKeeper::random() const
+QueriableHub KeyKeeper::selectFor(SearcherPtr p) const
 {
 	const std::time_t now = util::now();
-	const Rested c(now);
 
-	std::size_t count = std::count_if(hubs_.begin(), hubs_.end(), c);
-	if(count == 0) return QueriableHub();
-
-	count = rand() % count;
-
+	//TODO select random hub
 	for(Hubs::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		if (c(*i))
-		{
-			if (count == 0) return i->second;
-			--count;
-		}
+		if(now > i->second.after && !p->searched(i->second.endpoint.address)) return i->second;
+
 	return QueriableHub();
 }
 
