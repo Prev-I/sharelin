@@ -43,6 +43,8 @@ public:
 	void requestKeys() { needKeys_ = MAX_ISSUE; }
 	void onQKA(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 
+	void debug() const;
+
 private:
 	typedef std::map <ip::Address, QueriableHub> IssuedHubs;
 

@@ -64,6 +64,13 @@ void Manager::dump(Container& c) const
 	search_->dump(c);
 }
 
+void Manager::debug() const
+{
+	keyKeeper_->debug();
+	keyGather_->debug();
+	search_->debug();
+}
+
 void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	search_->onQH2(qh2, endpoint);

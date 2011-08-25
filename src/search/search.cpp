@@ -27,6 +27,7 @@
 #include "../app.hpp"
 #include "../g2net.hpp"
 #include "../verb.hpp"
+#include "debug.hpp"
 
 namespace srch {
 
@@ -40,6 +41,13 @@ Search::Search(KeyKeeper* kp, KeyGather* kg):
 void Search::remove(Searcher s) 
 { 
 	holder_.detach(s.lock()->guid()); 
+}
+
+void Search::debug() const 
+{
+#ifdef DEBUG
+	std::cout << "searchers: " << holder_.size() << std::endl;
+#endif 
 }
 
 void Search::onQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)

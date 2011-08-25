@@ -35,6 +35,10 @@ KeyGather::KeyGather(KeyKeeper* kk):
 {
 }
 
+void KeyGather::debug() const
+{
+}
+
 void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint << " need: " << requestKeys_ << std::endl;
@@ -77,6 +81,7 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 
 	QueriableHub hub;
 	hub = i->second;
+	hub.proxy = proxy;
 	hub.qkey = qkey;
 	hub.keyIssued = util::now();
 	pKeeper_->add(hub);

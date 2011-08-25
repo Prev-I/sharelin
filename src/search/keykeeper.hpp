@@ -38,6 +38,8 @@ public:
 	bool has(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
 	QueriableHub selectFor(SearcherPtr) const;
 
+	void debug() const;
+
 private:
 	typedef std::map <ip::Address, QueriableHub> Hubs;
 

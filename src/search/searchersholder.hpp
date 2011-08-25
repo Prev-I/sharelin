@@ -33,6 +33,7 @@ public:
 
 	void attach(SearcherPtr p) { searchers_[p->guid()] = p; }
 	void detach(Guid g) { searchers_.erase(g); }
+	std::size_t size() const { return searchers_.size(); }
 
 	SearcherPtr get(Guid) const;
 	SearcherPtr get(Id) const;

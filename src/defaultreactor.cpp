@@ -214,6 +214,12 @@ void DefaultReactor::ProcessQuery()
 			QUiset();
 			break;
 		}
+		case Tags::debug:
+		{
+			SelectTemplate("status");
+			app::debug();
+			break;
+		}
 		default: throw std::runtime_error("Handler not found");
 	};
 }

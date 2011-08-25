@@ -51,6 +51,7 @@ public:
 
 	void dump(Container&) const;
 
+	void debug() const;
 private:
 	std::auto_ptr <KeyKeeper> keyKeeper_;
 	std::auto_ptr <KeyGather> keyGather_;

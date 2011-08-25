@@ -64,6 +64,7 @@ public:
 	int run();
 	void shutdown();
 	void tick(std::time_t);
+	void debug() const;
 
 	Guid guid() const;
 	const Settings::Storage* getSettings() const;
@@ -130,6 +131,7 @@ namespace app
 	WebuiServer* GetWebui();
 	TelnetServer* GetTelnet();
 
+	void debug();
 	void shutdown();
 	void updateSettings();
 	std::time_t now();

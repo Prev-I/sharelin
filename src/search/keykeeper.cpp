@@ -19,6 +19,7 @@
 #include "keykeeper.hpp"
 #include "tools.hpp"
 #include "util.hpp"
+#include "debug.hpp"
 
 namespace srch {
 
@@ -26,6 +27,21 @@ void KeyKeeper::rest(ip::Address addr, std::time_t until)
 {
 	const Hubs::iterator i = hubs_.find(addr);
 	if (i != hubs_.end()) i->second.after = until;
+}
+
+void KeyKeeper::debug() const
+{
+#ifdef DEBUG
+	std::cout << "Keeping keys: " << hubs_.size() << std::endl;
+	for(Hubs::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+	{
+		const QueriableHub& h = i->second;
+		std::cout << h.endpoint << " proxy: " << h.proxy << " issued: " << util::since(h.keyIssued) << " key: " << h.qkey << " ";
+		if(util::now() > h.after) std::cout << " IDLE: " << util::since(h.after);
+		else std::cout << " WAIT: " << h.after - util::now();
+		std::cout << std::endl;
+	}
+#endif 
 }
 
 void KeyKeeper::unproxy(ip::Address proxy)

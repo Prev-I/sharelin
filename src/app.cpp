@@ -137,6 +137,11 @@ void Application::loadHubs()
 	}
 }
 
+void Application::debug() const
+{
+	pSearchMgr->debug();
+}
+
 void Application::init()
 {
 	pHeartbeat_.reset(new Heartbeat(this, 100));
@@ -293,6 +298,7 @@ namespace app
 	WebuiServer* GetWebui() { return pApplication->pWebui.get(); }
 	TelnetServer* GetTelnet() { return pApplication->pTelnet.get(); }
 
+	void debug()	{ pApplication->debug(); }
 	void shutdown() { return pApplication->shutdown(); }
 	void updateSettings() { pApplication->updateSettings(); }
 

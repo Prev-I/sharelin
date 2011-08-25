@@ -45,6 +45,7 @@ public:
 	Searcher get(Guid guid) const { return holder_.get(guid); }
 	Searcher get(Id id) const { return holder_.get(id); }
 	void dump(Container& c) const { holder_.dump(std::back_inserter(c)); }
+	void debug() const;
 
 private:
 	enum { HUB_REST_TIME = 60 };

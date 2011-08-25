@@ -252,6 +252,8 @@ void G2Net::ConnectRandomHub()
 
 void G2Net::selfAddress(ip::Address addr)
 {
+	if(endpoint_.empty())
+		verb1::g2 << "Discovered self address: " << addr << std::endl;
 	endpoint_.address = addr;
 }
 
@@ -287,11 +289,12 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 
 bool G2Net::firewalled() const
 {
-	if(endpoint_.empty()) return true;
-
 	const Settings::Storage* p = app::settings();
 
-	return (p->net.firewalled == Settings::YES || 
-			(p->net.firewalled == Settings::AUTO && firewalled_));
+	if (endpoint_.empty()) return true;
+	if (p->net.firewalled == Settings::YES) return true;
+	if (p->net.firewalled == Settings::NO) return false;
+
+	return firewalled_;
 }
 
