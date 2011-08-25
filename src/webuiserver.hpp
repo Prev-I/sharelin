@@ -38,6 +38,7 @@ public:
 //	bool ExpandDownloads() const;
 	void UpdateSettings();
 	void Start();
+	void debug() const;
 
 private:
 	typedef boost::shared_ptr<WebUIClient> WebuiClientPtr;

@@ -33,6 +33,7 @@ class WebUIClient: public Ui::Client, public boost::enable_shared_from_this<WebU
 {
 public:
 	WebUIClient(WebuiServer*);
+	~WebUIClient();
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
 	void stop();

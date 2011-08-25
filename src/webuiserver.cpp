@@ -21,6 +21,7 @@
 #include "app.hpp"
 #include "settings.hpp"
 #include "webuiclient.hpp"
+#include "debug.hpp"
 
 WebuiServer::WebuiServer(ba::io_service& io):
 	Ui::Server(io, new WebuiReactor())
@@ -31,6 +32,12 @@ WebuiServer::WebuiServer(ba::io_service& io):
 WebuiServer::~WebuiServer()
 {
 //	delete pReactor_;
+}
+
+void WebuiServer::debug() const
+{
+#ifdef DEBUG
+#endif
 }
 
 void WebuiServer::Start()

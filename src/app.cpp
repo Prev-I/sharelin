@@ -140,6 +140,7 @@ void Application::loadHubs()
 void Application::debug() const
 {
 	pSearchMgr->debug();
+	pWebui->debug();
 }
 
 void Application::init()
