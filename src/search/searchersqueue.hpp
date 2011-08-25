@@ -36,13 +36,14 @@ public:
 
 	bool empty() const { return queue_.empty(); }
 	std::time_t after() const;
+	std::size_t size() const { return queue_.size(); }
 
 private:
 	typedef std::pair <PrivateSearcher::Ptr, std::time_t> Element;
 
 	struct Comparer
 	{
-		bool operator()(const Element& e1, const Element& e2) const { return e1.second < e2.second; }
+		bool operator()(const Element& e1, const Element& e2) const { return e2.second < e1.second; }
 	};
 
 	typedef std::priority_queue <Element, std::vector <Element>, Comparer> Container;

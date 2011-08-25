@@ -46,7 +46,9 @@ void Search::remove(Searcher s)
 void Search::debug() const 
 {
 #ifdef DEBUG
-	std::cout << "searchers: " << holder_.size() << std::endl;
+	std::cout << "Holding srchs: " << holder_.size() << " queue size: " << queue_.size() << std::endl;
+
+//	queue_.debug();
 #endif 
 }
 
@@ -108,7 +110,7 @@ void Search::tick()
 	SearcherPtr p = queue_.pop();
 	assert(p);
 
-	verb3::sr << "Initiating search, fame: " << p->fame() << std::endl;
+	verb3::sr << "Initiating search id:" << p->id() << " fame: " << p->fame() << std::endl;
 	std::time_t delay = 0;
 	const double scale = 0.3;
 
@@ -119,15 +121,13 @@ void Search::tick()
 		delay = 60;
 		pGather_->requestKeys();
 	}
-	verb3::sr << "Delaying search for: " << delay << std::endl;
+	verb3::sr << "Delaying search id: " << p->id() << " for: " << delay << std::endl;
 
 	queue_.push(p, util::now() + delay);
 }
 
 bool Search::localSearch(SearcherPtr p)
 {
-	return false;
-
 	ip::Address addr;
 
 	std::vector <ip::Endpoint> neighbors;
@@ -159,7 +159,7 @@ bool Search::foreignSearch(SearcherPtr p)
 	p->done(hub.endpoint.address, util::now());
 	pKeeper_->rest(hub.endpoint.address, util::now() + HUB_REST_TIME);
 
-	verb2::sr << "Sending search request to " << hub.endpoint << " QKey: " << hub.qkey << std::endl;
+	verb2::sr << "Sending search request to " << hub.endpoint << " proxy: " << hub.proxy << " qkey: " << hub.qkey << std::endl;
 
 	G2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.proxy.empty() ? app::endpoint() : hub.proxy;

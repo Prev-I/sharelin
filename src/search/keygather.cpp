@@ -86,10 +86,9 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	hub.keyIssued = util::now();
 	pKeeper_->add(hub);
 
-	if(hub.proxy.empty())
-		verb2::sr << "Got query key for " << hub.endpoint << " Issued for self" << std::endl;
-	else 
-		verb2::sr << "Got query key for " << hub.endpoint << " Issued for " << hub.proxy << std::endl;
+	verb2::sr << "Got query key " << qkey << " for " << hub.endpoint;
+	if(hub.proxy.empty()) verb2::sr << " Issued for self" << std::endl;
+	else verb2::sr << " Issued for " << hub.proxy << std::endl;
 
 	if(needKeys_ > 0) --needKeys_;
 }
@@ -108,7 +107,6 @@ void KeyGather::tick()
 	app::g2net()->getFreshHubs(std::back_inserter(fresh), MAX_ISSUE);
 
 	ip::Endpoint ep;
-	verb1::sr << "KG nk:" << needKeys_ << " fr:" << fresh.size() << std::endl;
 
 	for (std::size_t i = 0; ep.empty() && i < fresh.size(); ++i)
 	{
