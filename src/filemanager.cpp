@@ -36,7 +36,6 @@ void FileManager::Transfer(const std::string& from, const std::string& to)
 
 File FileManager::Open(const std::string& path, fio::Mode mode)
 {
-	PRINT2("Opening file:", path);
 	AsyncFilePtr p;
 
 	Pointers::iterator i = pointers_.find(path);
@@ -64,7 +63,6 @@ File FileManager::Open(const std::string& path, fio::Mode mode)
 		pointers_[path] = p;
 	}
 
-	PRINT2("File refs:", p.use_count());
 	return File(this, p);
 }
 

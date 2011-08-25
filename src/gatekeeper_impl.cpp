@@ -194,7 +194,10 @@ void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 	{
 		BufferToMessage();
 
-		try { HandleMessage(); }
+		try 
+		{ 
+			HandleMessage(); 
+		}
 		catch(std::exception& e)
 		{
 			logger::adv << "Can't handle incomming request from " << endpoint_ << ". Error in handler " << e.what() << std::endl;

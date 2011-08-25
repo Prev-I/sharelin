@@ -26,6 +26,7 @@
 #include "syncer.hpp"
 #include "../querylang.hpp"
 #include "../app.hpp"
+#include "debug.hpp"
 
 using boost::istarts_with;
 

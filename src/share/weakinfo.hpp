@@ -39,7 +39,7 @@ public:
 	WeakInfo() {}
 
 	bool expired() const { return pInfo_.expired(); }
-	operator bool() const { return !expired(); };
+	operator bool() const { return !expired(); }
 	const FileInfo* operator->() const { return lock().get(); }
 	const FileInfo& operator*() const { return *lock().get(); }
 
