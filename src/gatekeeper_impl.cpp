@@ -26,8 +26,8 @@
 #include "conv/conv.hpp"
 #include "guid.hpp"
 #include "ip.hpp"
-#include "log.hpp"
 #include "gate.hpp"
+#include "verb.hpp"
 
 using boost::iequals;
 using boost::istarts_with;
@@ -53,11 +53,11 @@ void GatekeeperImpl::Start()
 		endpoint_.address.reverse();
 		endpoint_.port = ep.port();
 		ReadSome();
-		logger::adv << "Accepted incomming connection from " << endpoint_ << std::endl;
+		verb2::net << "Accepted incomming connection from " << endpoint_ << std::endl;
 	}
 	catch(std::exception& e)
 	{
-		logger::adv << "Couldn't start gatekeeper session => " << e.what() << std::endl;
+		verb2::net << "Couldn't start gatekeeper session => " << e.what() << std::endl;
 		closed_ = true;
 		pGate_->detach(shared_from_this());
 	}
@@ -73,7 +73,7 @@ void GatekeeperImpl::Push(ip::Endpoint endpoint)
 
 	pSock_->async_connect(asioEndpoint, boost::bind( &GatekeeperImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 
-	logger::adv << "Connecting by push request to " << endpoint_ << std::endl;
+	verb2::net << "Connecting by push request to " << endpoint_ << std::endl;
 }
 
 void GatekeeperImpl::OnConnected(const bs::error_code& err)
@@ -82,7 +82,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 
 	if(!err) 
 	{
-		logger::bas << "Connected by push to " << endpoint_ << std::endl;
+		verb1::net << "Connected by push to " << endpoint_ << std::endl;
 		std::ostream r(&buffer_);
 		r << "GIV 0:";
 		const Guid guid = app::guid();
@@ -92,7 +92,7 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "GatekeeperImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::net << "GatekeeperImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -107,7 +107,7 @@ void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "GatekeeperImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::net << "GatekeeperImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -126,7 +126,7 @@ void GatekeeperImpl::Timeout(const bs::error_code& err)
 {
 	if (!closed_ && err != ba::error::operation_aborted)
 	{
-		logger::adv << "GatekeeperImpl " << endpoint_ << " timed out" << std::endl;
+		verb2::net << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
 		closed_ = true;
 		pSock_->close(); 
 		pGate_->detach(shared_from_this());
@@ -163,7 +163,7 @@ void GatekeeperImpl::HandleMessage()
 	{
 		if(message_.size() >= 6 + 32) 
 		{
-			logger::adv << "Accepting GIV request from " << endpoint_ << std::endl;
+			verb2::net << "Accepting GIV request from " << endpoint_ << std::endl;
 			pGate_->onGiv(shared_from_this());
 			DetachMe();
 		}
@@ -173,7 +173,7 @@ void GatekeeperImpl::HandleMessage()
 	{
 		if(message_.find("\r\n\r\n") != npos) 
 		{
-			logger::adv << "Accepting GET request from " << endpoint_ << std::endl;
+			verb2::net << "Accepting GET request from " << endpoint_ << std::endl;
 			pGate_->onGet(shared_from_this());
 			DetachMe();
 		}
@@ -181,7 +181,7 @@ void GatekeeperImpl::HandleMessage()
 	}
 	else
 	{
-		logger::adv << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
+		verb2::net << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
 		DetachMe();
 	}
 }
@@ -200,14 +200,14 @@ void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 		}
 		catch(std::exception& e)
 		{
-			logger::adv << "Can't handle incomming request from " << endpoint_ << ". Error in handler " << e.what() << std::endl;
+			verb2::net << "Can't handle incomming request from " << endpoint_ << ". Error in handler " << e.what() << std::endl;
 			DetachMe();
 		}
 			
 	} 
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "GatekeeperImpl::OnData " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::net << "GatekeeperImpl::OnData " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }

@@ -23,7 +23,7 @@
 #include "uploader_impl.hpp"
 #include "history.hpp"
 #include "g2queueinfo.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 UploadManager::UploadManager()
 {
@@ -48,7 +48,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	for( uint i = 0; i < uploaders_.size(); ++i )
 		if( uploaders_[i] == p )
 		{
-			logger::dev << "Detaching uploader " << p->Address() << std::endl;
+			verb3::upl << "Detaching uploader " << p->Address() << std::endl;
 			uploaders_.erase( uploaders_.begin() + i );
 			break;
 		}
@@ -57,7 +57,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 
 void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
-	logger::bas << "Got upload request from " << endpoint << std::endl;
+	verb1::upl << "Got upload request from " << endpoint << std::endl;
 
 	uint count = 0;
 	foreach( Uploader::Ptr p, uploaders_ )
@@ -65,13 +65,13 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 
 	if( count >= app::settings()->net.uploadsPerHost ) 
 	{
-		logger::adv << "Refusing uploader connection " << endpoint << " (per host max)" << std::endl;
+		verb2::upl << "Refusing uploader connection " << endpoint << " (per host limit)" << std::endl;
 		return;
 	}
 
 	if( uploaders_.size() > app::settings()->net.queueSize + app::settings()->net.maxUploads)
 	{
-		logger::adv << "Refusing uploader connection " << endpoint << " (max possible uploads)" << std::endl;
+		verb2::upl << "Refusing uploader connection " << endpoint << " (uploads limit)" << std::endl;
 		return;
 	}
 
