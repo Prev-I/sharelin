@@ -47,6 +47,7 @@
 #include "heartbeat.hpp"
 #include "gate.hpp"
 #include "verb.hpp"
+#include "search.hpp"
 
 namespace {
 Application* pApplication = 0;
@@ -139,7 +140,7 @@ void Application::loadHubs()
 
 void Application::debug() const
 {
-	pSearchMgr->debug();
+	SearchMan::instance().debug();
 	pWebui->debug();
 }
 
@@ -150,7 +151,6 @@ void Application::init()
 	pNet.reset(new G2Net);
 	pDownloadManager.reset(new DownloadManager);
 	pUploadManager.reset(new UploadManager);
-	pSearchMgr.reset(new srch::Manager);
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
 	pFileManager.reset(new FileManager);
@@ -216,7 +216,7 @@ int Application::run()
 void Application::tick(std::time_t n)
 {
 	now = n;
-	pSearchMgr->tick();
+	SearchMan::instance().tick();
 	pNet->OnTimer();
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
@@ -285,7 +285,6 @@ namespace app
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
 	share::Interface* getShare() { return pApplication->pShare.get(); }
-	srch::Manager* searches() { return pApplication->pSearchMgr.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }
 	Gate* gate() { return pApplication->pGate.get(); }

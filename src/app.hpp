@@ -46,7 +46,6 @@ class TelnetServer;
 class UploadManager;
 class DownloadManager;
 
-namespace srch	 	{ class Manager; }
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
@@ -75,7 +74,6 @@ public:
 	boost::scoped_ptr <G2Net> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
-	boost::scoped_ptr <srch::Manager> pSearchMgr;
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
@@ -116,7 +114,6 @@ namespace app
 	G2Net* g2net();
 	DownloadManager* downloads();
 	UploadManager* uploads();
-	srch::Manager* searches();
 	Security* security();
 	Gate* gate();
 	UpdatesWatch* updatesWatch();

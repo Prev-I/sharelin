@@ -29,16 +29,16 @@
 class StreamLog: public boost::noncopyable
 {
 public:
-	StreamLog(int level, std::string prefix = std::string()): level_(level), prefix_(prefix) {}
+	StreamLog(int level, std::string prefix = std::string()): level_(level), prefix_(prefix), buffer_(prefix) {}
 	void reset() { buffer_ = prefix_; }
 	void append(const std::string& s) { buffer_.append(s); }
 	std::string message() const { return buffer_; }
 	int level() const { return level_; }
 
 private:
-	std::string buffer_;
 	int level_;
 	std::string prefix_;
+	std::string buffer_;
 
 	template <typename T> friend StreamLog& operator<<(StreamLog&, const T&);
 	friend StreamLog& operator<<(StreamLog& s, std::ostream& (*fn)(std::ostream&));

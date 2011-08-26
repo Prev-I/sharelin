@@ -20,8 +20,7 @@
 #include "verb.hpp"
 #include "app.hpp"
 #include "g2net.hpp"
-#include "search/manager.hpp"
-#include "search/criteria.hpp"
+#include "search.hpp"
 #include "share/interface.hpp"
 #include "settings.hpp"
 #include "g2tools.hpp"
@@ -49,13 +48,13 @@ void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol
 			onPacketQ2(pk, ep, proto);
 			break;
 		case G2::QKA:
-			app::searches()->onPacketQKA(pk, ep, proto);
+			SearchMan::instance().onPacketQKA(pk, ep, proto);
 			break;
 		case G2::QH2:
-			app::searches()->onPacketQH2(pk, ep, proto);
+			SearchMan::instance().onPacketQH2(pk, ep, proto);
 			break;
 		case G2::QA:
-			app::searches()->onPacketQA(pk, ep, proto);
+			SearchMan::instance().onPacketQA(pk, ep, proto);
 			break;
 
 		/*

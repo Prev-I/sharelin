@@ -33,8 +33,7 @@
 #include "downloader_impl.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
-#include "search/privatesearcher.hpp"
-#include "search/manager.hpp"
+#include "search.hpp"
 #include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
@@ -651,7 +650,7 @@ void Download::Resume()
 		crt.md5 = fileInfo_->md5;
 		crt.ed2k = fileInfo_->ed2k;
 
-		searcher_ = app::searches()->create(crt, srch::AUTO);
+		searcher_ = SearchMan::instance().create(crt, srch::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -667,7 +666,7 @@ void Download::Resume()
 
 void Download::Stop()
 {
-	app::searches()->detach(searcher_);
+	SearchMan::instance().detach(searcher_);
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

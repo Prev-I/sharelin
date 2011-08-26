@@ -35,6 +35,8 @@ class Search;
 class Manager
 {
 public:
+	static Manager& instance();
+
 	Manager();
 	~Manager();
 

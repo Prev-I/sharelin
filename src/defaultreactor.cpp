@@ -24,7 +24,7 @@
 #include "appdefs.hpp"
 #include "app.hpp"
 #include "downloadmanager.hpp"
-#include "search/manager.hpp"
+#include "search.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "uploadmanager.hpp"
@@ -44,7 +44,6 @@
 #include "downloadrequest.hpp"
 #include "verb.hpp"
 #include "share/weakinfo.hpp"
-#include "search/privatesearcher.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -374,7 +373,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	srch::Searcher s = app::searches()->get(CurrentQuery().Get<Id>(Ui::Tags::sr));
+	srch::Searcher s = SearchMan::instance().get(CurrentQuery().Get<Id>(Ui::Tags::sr));
 	if (!s) 
 	{
 		Put("status", "Bad search");
@@ -534,7 +533,7 @@ void DefaultReactor::QDownloadInfo()
 void DefaultReactor::QSearchResults()
 {
 	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
-	srch::Searcher s = app::searches()->get(id);
+	srch::Searcher s = SearchMan::instance().get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
 	srch::Criteria criteria = s.criteria();
@@ -583,21 +582,21 @@ void DefaultReactor::QSearchResults()
 /*
 void DefaultReactor::QStopSearch()
 {
-	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(0); 
+	SearchMan::instance().Get(CurrentQuery().Get<ID>(Tags::id)).rate(0); 
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeSearch()
 {
-	app::searches()->Get(CurrentQuery().Get<ID>(Tags::id)).rate(srch::Manager::BaseRate()); 
+	SearchMan::instance().Get(CurrentQuery().Get<ID>(Tags::id)).rate(srch::Manager::BaseRate()); 
 	Put("status", "done");
 }
 */
 
 void DefaultReactor::QRemoveSearch()
 {
-	srch::Searcher s = app::searches()->get(CurrentQuery().Get<Id>(Ui::Tags::id));
-	app::searches()->detach(s);
+	srch::Searcher s = SearchMan::instance().get(CurrentQuery().Get<Id>(Ui::Tags::id));
+	SearchMan::instance().detach(s);
 	Put("status", "done");
 }
 
@@ -632,7 +631,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		app::searches()->create(criteria, srch::USER);
+		SearchMan::instance().create(criteria, srch::USER);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)
@@ -644,7 +643,7 @@ void DefaultReactor::QNewSearch()
 std::size_t DefaultReactor::CountUserSearches()
 {
 	srch::Container v;
-	app::searches()->dump(v);
+	SearchMan::instance().dump(v);
 	
 	std::size_t n = 0;
 	for (std::size_t i = 0; i < v.size(); ++i)
@@ -953,7 +952,7 @@ void DefaultReactor::QShare()
 void DefaultReactor::QSearches()
 {
 	srch::Container searchers;
-	app::searches()->dump(searchers);
+	SearchMan::instance().dump(searchers);
 
 	Put("total_searches", CountUserSearches());
 
