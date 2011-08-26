@@ -21,8 +21,6 @@
 #include <assert.h>
 #include <stdexcept>
 
-#include <boost/lexical_cast.hpp>
-
 #include "app.hpp"
 #include "downloadmanager.hpp"
 #include "settings.hpp"
@@ -33,10 +31,9 @@
 #include "foreach.hpp"
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 #include "share/weakinfo.hpp"
 
-using boost::lexical_cast;
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
 
@@ -206,7 +203,7 @@ DownloadPtr DownloadManager::Get(Id id)
 
 void DownloadManager::Start()
 {
-	logger::bas << "Loading downloads" << std::endl;
+	verb1::dl << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
 	FileNames files;
 	ScanDirectory(app::settings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
@@ -218,7 +215,7 @@ void DownloadManager::Start()
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{
-			logger::bas << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
+			verb1::dl << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
 			continue;
 		}
 		share::FileInfo f = *pDownload->GetFileInfo();
@@ -229,7 +226,7 @@ void DownloadManager::Start()
 
 	Update();
 
-	logger::bas << lexical_cast<std::string>(downloads_.size()) << " download(s) created." << std::endl;
+	verb1::dl << downloads_.size() << " download(s) created." << std::endl;
 }
 
 void DownloadManager::Update()

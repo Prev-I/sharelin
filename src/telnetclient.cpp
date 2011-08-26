@@ -32,7 +32,7 @@
 #include "foreach.hpp"
 #include "appdefs.hpp"
 #include "telnettools.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 using boost::iequals; 
 using boost::trim;
@@ -98,7 +98,7 @@ void TelnetClient::OnData(const bs::error_code& err)
 		std::string line;
 		std::getline(r, line);
 		trim(line);
-		logger::bas << "Got telnet query from " << GetEndpoint() << " => " << line << std::endl;
+		verb1::ui << "Got telnet query from " << GetEndpoint() << " => " << line << std::endl;
 		if(iequals(line, "exit") || iequals(line, "\x04"))
 		{
 			DetachMe();
@@ -109,7 +109,7 @@ void TelnetClient::OnData(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::bas << "Telnet client " << GetEndpoint() << " => " << err.message() << std::endl;
+		verb1::ui << "Telnet client " << GetEndpoint() << " => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -122,7 +122,7 @@ void TelnetClient::OnReplySent(const bs::error_code& err)
 	if(!err) ba::async_read_until(socket_, message_, "\r\n", boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::bas << "Telnet client " << GetEndpoint() << " => " << err.message() << std::endl;
+		verb1::ui << "Telnet client " << GetEndpoint() << " => " << err.message() << std::endl;
 		DetachMe();
 		return;
 	}
@@ -163,7 +163,7 @@ void TelnetClient::ProcessQuery(const std::string& sq)
 	}
 	catch(std::exception& e)
 	{
-		logger::bas << "Telnet query error: " << sq << " => " << e.what() << std::endl;
+		verb1::ui << "Telnet query error: " << sq << " => " << e.what() << std::endl;
 		result = std::string("Query error: ") + std::string(e.what());
 	}
 

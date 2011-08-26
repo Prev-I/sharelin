@@ -20,8 +20,10 @@
 
 namespace verb1 {
 
-StreamLog g2(1, "(g2)  ");
-StreamLog sr(1, "(sr)  ");
+StreamLog dl (1, "(dl)  ");
+StreamLog ui (1, "(ui)  ");
+StreamLog g2 (1, "(g2)  ");
+StreamLog sr (1, "(sr)  ");
 StreamLog app(1, "(app) ");
 StreamLog net(1, "(net) ");
 StreamLog shr(1, "(shr) ");
@@ -31,8 +33,10 @@ StreamLog upl(1, "(upl) ");
 
 namespace verb2 {
 
-StreamLog g2(2, "(g2)  ");
-StreamLog sr(2, "(sr)  ");
+StreamLog dl (2, "(dl)  ");
+StreamLog ui (2, "(ui)  ");
+StreamLog g2 (2, "(g2)  ");
+StreamLog sr (2, "(sr)  ");
 StreamLog app(2, "(app) ");
 StreamLog net(2, "(net) ");
 StreamLog shr(2, "(shr) ");
@@ -42,8 +46,10 @@ StreamLog upl(2, "(upl) ");
 
 namespace verb3 {
 
-StreamLog g2(3, "(g2)  ");
-StreamLog sr(3, "(sr)  ");
+StreamLog dl (3, "(dl)  ");
+StreamLog ui (3, "(ui)  ");
+StreamLog g2 (3, "(g2)  ");
+StreamLog sr (3, "(sr)  ");
 StreamLog app(3, "(app) ");
 StreamLog net(3, "(net) ");
 StreamLog shr(3, "(shr) ");

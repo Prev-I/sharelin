@@ -27,7 +27,7 @@
 #include "app.hpp"
 #include "filesystem.hpp"
 #include "appdefs.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 using FileSystem::Exists;
 using boost::lexical_cast;
@@ -52,14 +52,14 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
 	{
 		const std::string s = *i + "/" + path;
-		logger::bas << "Searching style '" << style << "' in " << s << " => ";
+		verb1::ui << "Searching style '" << style << "' in " << s << " => ";
 		if(Exists(s))
 		{
-			logger::bas << "Found" << std::endl;
+			verb1::ui << "Found" << std::endl;
 			root = s;
 			break;
 		}
-		else logger::bas << "Not found" << std::endl;
+		else verb1::ui << "Not found" << std::endl;
 	}
 
 	return root;

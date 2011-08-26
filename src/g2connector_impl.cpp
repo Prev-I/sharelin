@@ -24,7 +24,7 @@
 #include "hubcache.hpp"
 #include "appdefs.hpp"
 #include "g2net.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 using boost::iequals;
 using boost::trim;
@@ -65,7 +65,7 @@ G2ConnectorImpl::G2ConnectorImpl():
 void G2ConnectorImpl::start(ip::Endpoint e)
 {
 	endpoint_ = e;
-	logger::adv << "Connecting to hub " << endpoint_ << std::endl;
+	verb2::g2 << "Connecting to hub " << endpoint_ << std::endl;
 
 	connecting_ = true;
 
@@ -83,7 +83,7 @@ void G2ConnectorImpl::onConnected(const bs::error_code& err)
 		assert(!closed_);
 		connecting_ = false;
 
-		logger::adv << "Connected to " << endpoint_ << std::endl;
+		verb2::g2 << "Connected to " << endpoint_ << std::endl;
 
 		std::ostream r(&request_);
 		r << "GNUTELLA CONNECT/0.6\r\n";
@@ -105,7 +105,7 @@ void G2ConnectorImpl::onConnected(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "G2ConnectorImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::g2 << "G2ConnectorImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
 		detachMe();
 	}
 }
@@ -121,7 +121,7 @@ void G2ConnectorImpl::onGreetingSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "G2ConnectorImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::g2 << "G2ConnectorImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
 		detachMe();
 	}
 }
@@ -134,7 +134,7 @@ void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 	{
 		if(err == ba::error::operation_aborted) return;
 
-		logger::dev << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::g2 << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
 		detachMe();
 		return;
 	}
@@ -144,7 +144,7 @@ void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 	try { handleReply(); }
 	catch(std::exception& e)
 	{
-		logger::adv << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
+		verb2::g2 << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
 		detachMe();
 		return;
 	}
@@ -217,7 +217,7 @@ void G2ConnectorImpl::onTimeout(const bs::error_code& err)
 	if(!err)
 	{
 		assert(!closed_);
-		logger::adv << "Connection to hub " << endpoint_ << " timed out" << std::endl;
+		verb2::g2 << "Connection to hub " << endpoint_ << " timed out" << std::endl;
 		boost::system::error_code err;
 	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, err);	
 		pSocket_->close(err);
@@ -226,7 +226,7 @@ void G2ConnectorImpl::onTimeout(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		logger::dev << "G2ConnectorImpl::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
+		verb3::g2 << "G2ConnectorImpl::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
 	}
 }
 
@@ -234,11 +234,11 @@ void G2ConnectorImpl::close()
 {
 	if(!closed_)
 	{	
-		logger::dev << "Closing socket " << endpoint_ << std::endl;
+		verb3::g2 << "Closing socket " << endpoint_ << std::endl;
 		boost::system::error_code err;
 	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, err);	
 		if(pSocket_->is_open()) pSocket_->close(err);
-		if(err) logger::adv << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
+		if(err) verb2::g2 << "There was an error closing socket of G2ConnectorImpl " << endpoint_ << std::endl;
 		timer_.cancel();
 		closed_ = true;
 	}
@@ -246,7 +246,7 @@ void G2ConnectorImpl::close()
 
 void G2ConnectorImpl::detachMe()
 {
-	logger::dev << "Detaching socket " << endpoint_ << std::endl;
+	verb3::g2 << "Detaching socket " << endpoint_ << std::endl;
 	close();
 	boost::shared_ptr<G2Connector> me = shared_from_this();
 	app::g2net()->Detach(me);

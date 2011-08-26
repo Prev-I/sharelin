@@ -42,7 +42,7 @@
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "history.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -107,7 +107,7 @@ void Download::Open(const std::string& path)
 	fileInfo_ = app::getShare()->findPath(path);
 	if (!fileInfo_)
 	{
-		logger::bas << "No shared info for " << path << " creating" << std::endl;
+		verb1::dl << "No shared info for " << path << " creating" << std::endl;
 		share::FileInfo info;
 		info.name = FileName(path);
 		info.path = path;
@@ -154,7 +154,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 
 	const ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
 
-	logger::adv << "Pushing via " << hub << std::endl;
+	verb2::dl << "Pushing via " << hub << std::endl;
 	ip::Endpoint self = app::endpoint();
 	G2::Packet push;
 	G2::Writer w(push);
@@ -234,7 +234,7 @@ void Download::OnFileSize(file_offset_t size)
 		}
 		catch(AsyncFile::Error&)
 		{
-			logger::bas << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
+			verb1::dl << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
 			status_ = ERROR;
 			return;
 		}
@@ -267,7 +267,7 @@ void Download::ConnectSource()
 
 	if(!pSource) return;
 
-	logger::adv << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
+	verb2::dl << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
 	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
@@ -324,19 +324,19 @@ void Download::FileComplete()
 	if(name.empty()) name = DefaultURN();
 	if(pFileMap_->Status() == Integrity::INVALID)
 	{
-		logger::bas << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
+		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
 		assert(pFileMap_->Status() == Integrity::VALID);
-		logger::bas << "File " << name << " has been successfully downloaded. Moving." << std::endl;
+		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
 	status_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
-	logger::bas << "Copying file " << fileInfo_->path << " to " << newName << std::endl;
+	verb1::dl << "Copying file " << fileInfo_->path << " to " << newName << std::endl;
 	work_.Run(async_copy::Task(fileInfo_->path, newName, boost::bind(&Download::Copied, this, _1)));
 }
 
@@ -356,13 +356,13 @@ void Download::Copied(const async_copy::Result& result)
 			History::Download hist(result.to, fileInfo_->size);
 			app::history()->Add(hist);
 
-			logger::bas << "File " << result.to << " is ready to use" << std::endl;
+			verb1::dl << "File " << result.to << " is ready to use" << std::endl;
 
 			Unlink(result.from);
 		}
 		catch ( std::exception& e )
 		{
-			logger::bas << "File moving error. Transfer problem: " << e.what() << std::endl;
+			verb1::dl << "File moving error. Transfer problem: " << e.what() << std::endl;
 			DetachMe();
 		}
 		//fileInfo_.Path(result.to);
@@ -370,7 +370,7 @@ void Download::Copied(const async_copy::Result& result)
 	}
 	else
 	{
-		logger::bas << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
+		verb1::dl << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
 		status_ = ERROR;
 	}
 }
@@ -382,7 +382,7 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-		logger::bas << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
+		verb1::dl << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
 		return;
 	}
 
@@ -412,7 +412,7 @@ void Download::Hashed(const async_hash::Result& result)
 	}
 	else
 	{
-		logger::adv << "Invalidating " << fileInfo_->title() << " Range: " << r.first() << "-" << r.last() << std::endl;
+		verb2::dl << "Invalidating " << fileInfo_->title() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
 		pFileMap_->SetInvalid(r);
@@ -429,12 +429,12 @@ void Download::OnTiger(const TigerTree& t)
 		f.tigerTree = t;
 		app::getShare()->update(f);
 
-		logger::adv << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
+		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		pFileMap_->SetVerificationSize(t.minimalRange());
 	}
 	catch (std::exception& err)
 	{
-		logger::adv << "Failed to import tiger tree: " << err.what() << std::endl;
+		verb2::dl << "Failed to import tiger tree: " << err.what() << std::endl;
 	}
 }
 
@@ -549,19 +549,19 @@ void Download::LoadParams()
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{
-				logger::bas << "Filemap load error from " << InfPath() << std::endl;
+				verb1::dl << "Filemap load error from " << InfPath() << std::endl;
 				continue;
 			}
 
 			if(!pFileMap_)
 			{
-				logger::bas << "Loaded file map. File is not ready. Fixing." << std::endl;
+				verb1::dl << "Loaded file map. File is not ready. Fixing." << std::endl;
 				OnFileSize(fmap.FileSize());
 			}
 
 			if(fmap.FileSize() != pFileMap_->FileSize())
 			{
-				logger::bas << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
+				verb1::dl << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
 				continue;
 			}
 
@@ -587,7 +587,7 @@ void Download::SaveParams()
 
 	if(!f.good())
 	{
-		logger::bas << "Can't open file for writing: " << InfPath() << std::endl;
+		verb1::dl << "Can't open file for writing: " << InfPath() << std::endl;
 		return;
 	}
 
@@ -655,7 +655,7 @@ void Download::Resume()
 	}
 	catch (std::exception& e)
 	{
-		logger::bas << "Download resume error: " << e.what() << std::endl;
+		verb1::dl << "Download resume error: " << e.what() << std::endl;
 		status_ = ERROR;
 		return;
 	}

@@ -23,7 +23,6 @@
 #include "search.hpp"
 #include "keykeeper.hpp"
 #include "keygather.hpp"
-#include "../log.hpp"
 
 namespace srch {
 

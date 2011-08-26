@@ -27,7 +27,7 @@
 #include "foreach.hpp"
 #include "uireactor.hpp"
 #include "appdefs.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 using FileSystem::Exists;
 
@@ -49,14 +49,14 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 	for(std::set<std::string>::iterator i = paths.begin(); i != paths.end(); ++i)
 	{
 		const std::string s = *i + "/" + path;
-		logger::bas << "Searching style '" << style << "' in " << s << " => ";
+		verb1::ui << "Searching style '" << style << "' in " << s << " => ";
 		if(Exists(s))
 		{
-			logger::bas << "Found" << std::endl;
+			verb1::ui << "Found" << std::endl;
 			root = s;
 			break;
 		}
-		else logger::bas << "Not found" << std::endl;
+		else verb1::ui << "Not found" << std::endl;
 	}
 
 	return root;
@@ -157,7 +157,7 @@ void Server::Style(const std::string& style)
 	std::string found = FindStyle(style, StylePrefix());
 	if(found.empty())
 	{
-		logger::bas << "Style not found. Looking for default style" << std::endl;
+		verb1::ui << "Style not found. Looking for default style" << std::endl;
 		found = FindStyle("default", StylePrefix());
 	}
 	if(found.empty()) throw std::runtime_error("Style not found. Help!");

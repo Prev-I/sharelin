@@ -42,7 +42,7 @@
 #include "settings.hpp"
 #include "share.hpp"
 #include "downloadrequest.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 #include "share/weakinfo.hpp"
 #include "search/privatesearcher.hpp"
 
@@ -315,9 +315,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 			}
 			catch(std::exception& e)
 			{
-				logger::bas 
-					<< "Couldn't parse magnet xs tag: " 
-					<< e.what() << std::endl;
+				verb1::ui << "Couldn't parse magnet xs tag: " << e.what() << std::endl;
 			}
 		}
 	}

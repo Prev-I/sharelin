@@ -24,7 +24,7 @@
 #include "app.hpp"
 #include "settings.hpp"
 #include "debug.hpp"
-#include "log.hpp"
+#include "verb.hpp"
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
@@ -57,7 +57,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	if(err == ba::error::operation_aborted) return;
 
 	ip::Endpoint endpoint;
-	if(err) logger::bas << "Transceiver::OnReceived error => " << err.message() << std::endl;
+	if(err) verb1::g2 << "Transceiver::OnReceived error => " << err.message() << std::endl;
 	else
 	{
 		endpoint = ip::Endpoint(sender_.address().to_v4().to_ulong(), sender_.port());
@@ -72,9 +72,9 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 	}
 	catch (std::exception& e)
 	{
-		logger::adv << "Error in transceiver ";
-		if(!endpoint.empty()) logger::adv << "from " << endpoint << " ";
-		logger::adv << "=> " << e.what() << std::endl;
+		verb2::g2 << "Error in transceiver ";
+		if(!endpoint.empty()) verb2::g2 << "from " << endpoint << " ";
+		verb2::g2 << "=> " << e.what() << std::endl;
 
 		StartReceive();
 
@@ -102,7 +102,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		}
 		catch(std::exception& e) 
 		{
-			logger::bas << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
+			verb1::g2 << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
 	//		Debug::PrintHex(pk.GetBuffer()->begin(), pk.GetBuffer()->end());
 		}
 	}
@@ -158,7 +158,7 @@ void Transceiver::Dispatch()
 
 void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesSent)
 {
-	if(err) logger::adv << "Problem while data sending in transceiver => " << err.message() << std::endl;
+	if(err) verb2::g2 << "Problem while data sending in transceiver => " << err.message() << std::endl;
 
 	sending_ = false;
 	Dispatch();
