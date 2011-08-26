@@ -21,6 +21,8 @@
 
 #include <memory>
 
+#include <boost/noncopyable.hpp>
+
 #include "ip.hpp"
 #include "container.hpp"
 #include "../g2packet.hpp"
@@ -32,12 +34,11 @@ class KeyGather;
 class KeyKeeper;
 class Search;
 
-class Manager
+class Manager: public boost::noncopyable
 {
 public:
 	static Manager& instance();
 
-	Manager();
 	~Manager();
 
 	Searcher create(const Criteria& criteria, Initiator);
@@ -54,7 +55,10 @@ public:
 	void dump(Container&) const;
 
 	void debug() const;
+
 private:
+	Manager();
+
 	std::auto_ptr <KeyKeeper> pKeeper_;
 	std::auto_ptr <KeyGather> pGather_;
 	std::auto_ptr <Search> pSearch_;

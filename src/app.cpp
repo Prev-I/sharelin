@@ -24,7 +24,6 @@
 #include "app.hpp"
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
-#include "search/manager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "share.hpp"
@@ -97,7 +96,7 @@ void Application::updateSettings()
 	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
-	pShare->updateSettings();
+	ShareMan::instance().updateSettings();
 }
 
 void Application::startWebui()
@@ -154,7 +153,6 @@ void Application::init()
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
 	pFileManager.reset(new FileManager);
-	pShare.reset(new share::Interface);
 	pHubCache.reset(new HubCache(10000));
 	pTaskServer.reset(new async_task::Server(io, 5));
 	pDownloadTraf.reset(new TrafManager);
@@ -181,7 +179,7 @@ void Application::init()
 
 	pSecurity->Start();
 	loadHubs();
-	pShare->start();
+	ShareMan::instance().start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -221,7 +219,7 @@ void Application::tick(std::time_t n)
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
 	pUploadTraf->OnTimer(now);
-	pShare->tick();
+	ShareMan::instance().tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 	pDiscovery->OnTimer();
@@ -263,7 +261,7 @@ void Application::stop()
 	pUploadManager->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
-	pShare->shutdown();
+	ShareMan::instance().shutdown();
 
 	pUpdates->Shutdown();
 	pDiscovery->Shutdown();
@@ -284,7 +282,6 @@ namespace app
 	G2Net* g2net() { return pApplication->pNet.get(); }
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
-	share::Interface* getShare() { return pApplication->pShare.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }
 	Gate* gate() { return pApplication->pGate.get(); }

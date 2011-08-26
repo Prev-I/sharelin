@@ -43,7 +43,6 @@
 #include "share.hpp"
 #include "downloadrequest.hpp"
 #include "verb.hpp"
-#include "share/weakinfo.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -231,7 +230,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	app::getShare()->sync();
+	ShareMan::instance().sync();
 	Put("status", "Share synchronization has been requested");
 }
 
@@ -933,7 +932,7 @@ void DefaultReactor::QShare()
 {
 	share::Container v;
 
-	app::getShare()->dump(v);
+	ShareMan::instance().dump(v);
 
 	WritePage(
 			v.begin(), 

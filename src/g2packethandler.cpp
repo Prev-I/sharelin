@@ -21,7 +21,7 @@
 #include "app.hpp"
 #include "g2net.hpp"
 #include "search.hpp"
-#include "share/interface.hpp"
+#include "share.hpp"
 #include "settings.hpp"
 #include "g2tools.hpp"
 #include "foreach.hpp"
@@ -103,16 +103,16 @@ void G2PacketHandler::onPacketQ2(const G2::Packet& pk, ip::Endpoint ep, ip::prot
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		share::WeakInfo inf = app::getShare()->findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		share::WeakInfo inf = ShareMan::instance().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (inf)
 		{ 
-			app::getShare()->hit(inf);
+			ShareMan::instance().hit(inf);
 			results.push_back(inf);
 			verb2::g2 << "Successful hit: " << inf->title() << std::endl;
 		}
 	}
 	else if(!dn.empty())
-		app::getShare()->findDn(dn, results, 30);
+		ShareMan::instance().findDn(dn, results, 30);
 
 	if( results.empty() ) return;
 	

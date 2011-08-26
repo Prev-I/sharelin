@@ -22,6 +22,8 @@
 #include <vector>
 #include <memory>
 
+#include <boost/noncopyable.hpp>
+
 #include "weakinfo.hpp"
 #include "queryhashtable.hpp"
 #include "container.hpp"
@@ -34,11 +36,13 @@ class LocalQht;
 class Hasher;
 class Syncer;
 
-class Interface
+class Interface: public boost::noncopyable
 {
 public:
-	Interface();
+	static Interface& instance();
+
 	~Interface();
+
 	void shutdown();
 	void start();
 	void tick();
@@ -66,6 +70,8 @@ public:
 	std::time_t qhtTime();
 
 private:
+	Interface();
+
 	std::auto_ptr<Manager> manager_;
 };
 

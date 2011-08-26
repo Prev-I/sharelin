@@ -32,7 +32,6 @@
 #include "trafmanager.hpp"
 #include "downloadrequest.hpp"
 #include "verb.hpp"
-#include "share/weakinfo.hpp"
 
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
@@ -180,7 +179,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	share::WeakInfo wi = app::getShare()->add(info);
+	share::WeakInfo wi = ShareMan::instance().add(info);
 	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
 
 	DownloadPtr pDownload(new Download(info.partial));
@@ -220,7 +219,7 @@ void DownloadManager::Start()
 		}
 		share::FileInfo f = *pDownload->GetFileInfo();
 		f.partial = id;
-		app::getShare()->update(f);
+		ShareMan::instance().update(f);
 		downloads_.push_back(pDownload);
 	}	
 

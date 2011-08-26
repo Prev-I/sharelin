@@ -21,5 +21,7 @@
 
 #include "share/interface.hpp"
 
+typedef share::Interface ShareMan;
+
 #endif //SHARE_HPP
 

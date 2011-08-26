@@ -49,7 +49,6 @@ class DownloadManager;
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
-namespace share 	{ class Interface; }
 
 
 class Application: public boost::noncopyable
@@ -77,7 +76,6 @@ public:
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <share::Interface> pShare;
 	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
@@ -118,7 +116,6 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-	share::Interface* getShare();
 
 	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();

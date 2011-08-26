@@ -132,12 +132,12 @@ void G2NodeImpl::handlePacket(const G2::Packet& pk)
 
 void G2NodeImpl::updateQht()
 {
-	if(qhtTime_ == app::getShare()->qhtTime()) return;
+	if(qhtTime_ == ShareMan::instance().qhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	verb2::g2 << "Updating QHT on " << myInfo_.endpoint << std::endl;
 
-	const share::QueryHashTable& qht = app::getShare()->qht();
+	const share::QueryHashTable& qht = ShareMan::instance().qht();
 
 	//sending reset
 	G2::Packet reset;
@@ -148,7 +148,7 @@ void G2NodeImpl::updateQht()
 	std::vector <G2::Packet> qhtPackets;
 	try
 	{
-		g2::composeQht(app::getShare()->qht(), 1024, std::back_inserter(qhtPackets));
+		g2::composeQht(ShareMan::instance().qht(), 1024, std::back_inserter(qhtPackets));
 	}
 	catch (std::exception& e)
 	{
