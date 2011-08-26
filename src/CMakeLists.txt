@@ -26,7 +26,6 @@ set (SHARELIN_SRC
 		asynchash2
 		uicomparers
 		downloadrequest
-		log
 		asyncwork
 		verb
 		g2sequencesender
