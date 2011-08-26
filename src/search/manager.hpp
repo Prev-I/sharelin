@@ -53,10 +53,9 @@ public:
 
 	void debug() const;
 private:
-	std::auto_ptr <KeyKeeper> keyKeeper_;
-	std::auto_ptr <KeyGather> keyGather_;
-	std::auto_ptr <Search> search_;
-	util::Period purgeKeys_;
+	std::auto_ptr <KeyKeeper> pKeeper_;
+	std::auto_ptr <KeyGather> pGather_;
+	std::auto_ptr <Search> pSearch_;
 };
 
 } //namespace srch

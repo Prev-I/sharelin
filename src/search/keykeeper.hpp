@@ -23,6 +23,7 @@
 
 #include "defs.hpp"
 #include "searcherptr.hpp"
+#include "period.hpp"
 
 namespace srch {
 
@@ -30,10 +31,12 @@ class KeyKeeper
 {
 public:
 	enum { KEY_TTL = 3600 };
+
+	KeyKeeper();
 	void add(const QueriableHub& h) { hubs_[h.endpoint.address] = h; }
 	void rest(ip::Address, std::time_t);
 	void unproxy(ip::Address);
-	void purge();
+	void tick();
 
 	bool has(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
 	QueriableHub selectFor(SearcherPtr) const;
@@ -44,6 +47,7 @@ private:
 	typedef std::map <ip::Address, QueriableHub> Hubs;
 
 	Hubs hubs_;
+	util::Period periodPurge_;
 };
 
 } // namespace srch

@@ -23,6 +23,11 @@
 
 namespace srch {
 
+KeyKeeper::KeyKeeper():
+	periodPurge_(boost::posix_time::minutes(10))
+{
+}
+
 void KeyKeeper::rest(ip::Address addr, std::time_t until)
 {
 	const Hubs::iterator i = hubs_.find(addr);
@@ -49,9 +54,10 @@ void KeyKeeper::unproxy(ip::Address proxy)
 	erase_if(hubs_, HasProxy(proxy));
 }
 
-void KeyKeeper::purge()
+void KeyKeeper::tick()
 {
-	erase_if(hubs_, OldKey(util::now(), KEY_TTL));
+	if(periodPurge_.set()) 
+		erase_if(hubs_, OldKey(util::now(), KEY_TTL));
 }
 
 QueriableHub KeyKeeper::selectFor(SearcherPtr p) const
