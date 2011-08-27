@@ -120,7 +120,11 @@ void Manager::hashSomething()
 
 void Manager::tick()
 {
-	if (periodSync_.set()) syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	if (periodSync_.set()) 
+	{
+		verb1::shr << "Syncing shared files" << std::endl;
+		syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	}
 
 	if (periodSave_.set()) save();
 

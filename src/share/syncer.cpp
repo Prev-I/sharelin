@@ -36,7 +36,11 @@ void Syncer::done()
 	std::vector <WeakInfo> w;
 	storage_.dump(std::back_inserter(w));
 	std::set <std::string> storing;
-	foreach(WeakInfo i, w) storing.insert(i->path);
+	foreach(WeakInfo i, w) 
+	{
+		if (!i->partial)
+			storing.insert(i->path);
+	}
 
 	std::set <std::string> common;
 	std::set <std::string> created;
