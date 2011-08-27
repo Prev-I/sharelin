@@ -16,15 +16,10 @@
 		
 		<td align=right><b>Results</b></td>
 	</tr>
-#foreach id active extensions criteria hits
+#foreach id extensions criteria hits
 	<tr>
 		<td>
-			[<a href="/srdel?id=$id">X</a>]&nbsp;
-			#if $active
-				[<a href="/srstop?id=$id">P</a>]
-			#else
-				[<a href="/srresume?id=$id">R</a>]
-			#endif
+			[<a href="/srdel?id=$id">X</a>]
 		</td>
 
 		<td><a href="/srshow?id=$id">$criteria</a>

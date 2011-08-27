@@ -75,9 +75,7 @@ namespace Ui
 		const Type srchs = StaticName::Encoder<'s', 'r', 'c', 'h', 's'>::result;
 		const Type ps = StaticName::Encoder<'p', 's'>::result;
 		const Type p = StaticName::Encoder<'p'>::result;
-		const Type srstop = StaticName::Encoder<'s', 'r', 's', 't', 'o', 'p'>::result;
 		const Type srdel = StaticName::Encoder<'s', 'r', 'd', 'e', 'l'>::result;
-		const Type srresume = StaticName::Encoder<'s', 'r', 'r', 'e', 's', 'u', 'm', 'e'>::result;
 		const Type dlinfo = StaticName::Encoder<'d', 'l', 'i', 'n', 'f', 'o'>::result;
 		const Type dlpri = StaticName::Encoder<'d', 'l', 'p', 'r', 'i'>::result;
 		const Type dlstop = StaticName::Encoder<'d', 'l', 's', 't', 'o', 'p'>::result;

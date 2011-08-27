@@ -973,7 +973,6 @@ void DefaultReactor::QSearches()
 		Put("extensions", exts);
 
 		Put("hits", s.count());
-		Put("active", 1);
 	}
 
 }
