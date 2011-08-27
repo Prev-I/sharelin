@@ -17,47 +17,35 @@
 */
 
 #include <fstream>
-#include "hubcache.hpp"
-#include <stdexcept>
-#include <string>
 #include <sstream>
-#include <stdexcept>
 #include <ctime>
 #include <cassert>
-#include <iostream>
 
-namespace {
+#include "debug.hpp"
+#include "hubcache.hpp"
 
-const std::size_t LINEAR_MAX = 300;
-
-}
-
-HubCache::HubCache(unsigned int max):
-	maxHubs_(max)
-{
-}
-
-void HubCache::SetCapacity(unsigned int max)
-{
-	maxHubs_ = max;
-	Purge();
-}
-
-void HubCache::Save(const std::string& fname)
+bool HubCache::save(const std::string& fname) const
 {
 	std::ofstream f(fname.c_str());
-	if(!f.good()) throw std::runtime_error("Couldn't open file");
+	
+	if (!f.good()) return false;
 
-	f << "#Sharelin's hub cache." << std::endl;
+	f << "#Sharelin hub cache." << std::endl;
 	f << "#To add hub manually just type it's address and port. Don't add timestamp." << std::endl;
-	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-		f << i->Info().GetEndpoint() << " " << i->Info().Seen() << "\n";
+
+	for (Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
+		f << i->info.endpoint << " " << i->info.seen << "\n";
+
+	f.close();
+
+	return true;
 }
 
-void HubCache::Load(const std::string& fname)
+bool HubCache::load(const std::string& fname)
 {
 	std::ifstream f(fname.c_str());
-	if(!f.good()) throw std::runtime_error("Couldn't open file");
+
+	if(!f.good()) return false;
 
 	std::string line;
 	while(std::getline(f, line))
@@ -71,142 +59,69 @@ void HubCache::Load(const std::string& fname)
 		s >> strEndpoint >> ts;	
 		ip::Endpoint ep;
 		if(ep.fromString(strEndpoint)) 
-			Touch(ep, ts);
+			touch(ep, ts);
 	}
+
 	f.close();
+
+	return true;
 }
 
-void HubCache::Touch(ip::Endpoint endpoint, std::time_t ts)
+void HubCache::insert(const G2::HubInfo& h)
 {
-	if(endpoint.empty()) throw std::runtime_error("Hub endpoint is empty");
+	if(h.endpoint.empty()) return;
 
-	if(ts == 0 || ts > std::time(0)) ts = std::time(0);
+	Cache::index_iterator<Wrap::Address>::type i = cache_.get<Wrap::Address>().find(h.endpoint.address);
 
-	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(endpoint.address);
-	if(i == cache_.get<tagAddress>().end())
-		Update(G2::HubInfo(endpoint, ts));
+	if (i == cache_.get<Wrap::Address>().end())
+		cache_.insert(Wrap(h));
+	else
+		cache_.replace(i, Wrap(h));
+
+	if(cache_.size() > MAX_SIZE)
+		cache_.get<Wrap::Seen>().erase(cache_.get<Wrap::Seen>().begin());
+
+}
+
+void HubCache::touch(ip::Endpoint endpoint, std::time_t ts)
+{
+	if(endpoint.empty()) return;
+
+	Cache::index_iterator<Wrap::Address>::type i = cache_.get<Wrap::Address>().find(endpoint.address);
+	if(i == cache_.get<Wrap::Address>().end())
+		insert(G2::HubInfo(endpoint, ts));
 	else
 	{
-		i->ptr->Seen(ts);
-		Recache(i->ptr);
+		G2::HubInfo info = i->info;
+		info.seen = ts;
+		cache_.replace(i, Wrap(info));
 	}
 }
 
-void HubCache::Update(const G2::HubInfo& hub)
+void HubCache::remove(ip::Address addr)
 {
-	if(hub.Empty()) throw std::runtime_error("Hub endpoint is empty");
-
-	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(hub.GetAddress());
-	if(i == cache_.get<tagAddress>().end())
-	{
-		HubInfoPtr p(new G2::HubInfo(hub));
-		cache_.insert(CachedHub(p));
-	}
-	else
-	{
-		*(i->ptr) = hub;
-		Recache(i->ptr);
-	}
-
-	Purge();
+	cache_.get<Wrap::Address>().erase(addr);
 }
 
-void HubCache::Recache(HubCache::HubInfoPtr p)
-{
-	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(p->GetAddress());
-	if(i == cache_.get<tagAddress>().end())
-		cache_.insert(CachedHub(p));
-	else
-	{
-		cache_.replace(i, CachedHub(p));
-	}
-}
-
-std::size_t HubCache::Size() const
-{
-	return cache_.size();
-}
-
-void HubCache::Purge()
-{
-	const std::time_t now = std::time(0);
-
-	while(true)
-	{
-		const bool purge = 
-			cache_.size() > maxHubs_ ||
-			(!cache_.empty() && now - cache_.get<tagSeen>().rbegin()->seen > g2::HUB_LIFETIME);
-
-		if(purge) cache_.get<tagSeen>().erase(cache_.get<tagSeen>().rbegin()->seen);
-		else break;
-	}
-}
-
-G2::HubInfo HubCache::GetHubWithoutKey() const
-{
-	const std::time_t now = std::time(0);
-
-	uint count = 0;
-	uint linear_count = LINEAR_MAX;
-	Cache::index_iterator<tagSeen>::type i;
-	for(i = cache_.get<tagSeen>().begin(); i != cache_.get<tagSeen>().end() && linear_count--; ++i)
-		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > g2::QKEY_QUERY_TIMEOUT) ++count;
-
-	if(count == 0) return G2::HubInfo();
-
-	uint n = 1 + rand() % count;
-	i = cache_.get<tagSeen>().begin();
-	while(n > 0 && i != cache_.get<tagSeen>().end())
-	{
-		assert(i != cache_.get<tagSeen>().end());
-		if(!i->Info().IsKeyValid(now) && now - i->Info().KeyIssued() > g2::QKEY_QUERY_TIMEOUT) 
-			--n;
-		if(n == 0) break;
-		++i;
-	}
-
-	assert(i != cache_.get<tagSeen>().end());
-	assert(!i->Info().IsKeyValid(now));
-
-	return i->Info();
-}
-
-void HubCache::Remove(ip::Address addr)
-{
-	cache_.get<tagAddress>().erase(addr);
-}
-
-void HubCache::DiscardProxy(ip::Address addr)
-{
-	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
-	{
-		HubInfoPtr p = i->ptr;
-		if(p->Proxy().address == addr)
-		{
-			p->DiscardProxy();
-			Recache(p);
-		}
-	}
-}
-
+/*
 G2::HubInfo HubCache::Find(ip::Address addr) const
 {
 	G2::HubInfo hub;
 
 	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(addr);
-	if(i != cache_.get<tagAddress>().end()) hub = i->Info();
+	if(i != cache_.get<tagAddress>().end()) hub = i->info;
 
 	return hub;
 }
+*/
 
-G2::HubInfo HubCache::GetRandomHub() const
+G2::HubInfo HubCache::random() const
 {
 	if(cache_.empty()) return G2::HubInfo();
 
-	const uint max = cache_.size() > LINEAR_MAX ? LINEAR_MAX : cache_.size();
-	Cache::index_iterator<tagSeen>::type i = cache_.get<tagSeen>().begin();
-	for(uint n = rand() % max; n > 0; --n, ++i);
+	Cache::iterator i = cache_.begin();
+	std::advance(i, rand() % cache_.size());
 
-	return i->Info();
+	return i->info;
 }
 

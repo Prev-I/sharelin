@@ -27,6 +27,7 @@ namespace app
 {
 	std::string home();
 	std::string logFile();
+	std::string hubsFile();
 	std::string configFile();
 	std::string discoveryFile();
 

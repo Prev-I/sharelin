@@ -32,10 +32,8 @@
 
 class Gate;
 class G2Net;
-class HubCache;
 class Security;
 class TrafLimit;
-class Discovery;
 class Heartbeat;
 class WebuiServer;
 class FileManager;
@@ -76,14 +74,12 @@ public:
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <HubCache> pHubCache;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
 	boost::scoped_ptr <TrafManager> pUploadTraf;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
-	boost::scoped_ptr <Discovery> pDiscovery;
 	std::auto_ptr<Gate> pGate;
 
 
@@ -96,8 +92,6 @@ private:
 	void startWebui();
 	void startTelnet();
 	void stop();
-	//void LoadSettings();
-	void loadHubs();
 
 	std::auto_ptr<Heartbeat> pHeartbeat_;
 
@@ -116,8 +110,6 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-
-	HubCache* GetHubCache();
 	async_task::Server* GetTaskServer();
 	TrafManager* GetTraffIn();
 	TrafManager* GetTraffOut();

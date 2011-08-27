@@ -32,10 +32,8 @@
 #include "env.hpp"
 #include "io.hpp"
 #include "filesystem.hpp"
-#include "hubcache.hpp"
 #include "asynctaskserver.hpp"
 #include "uploadmanager.hpp"
-#include "discovery.hpp"
 #include "history.hpp"
 #include "trafmanager.hpp"
 #include "updateswatch.hpp"
@@ -119,6 +117,7 @@ void Application::startTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
+/*
 void Application::loadHubs()
 {
 	const std::string hubsFile = app::home() + "/hubs.dat";
@@ -136,6 +135,7 @@ void Application::loadHubs()
 		verb1::app << "Couldn't load hubs list: " << e.what() << std::endl;
 	}
 }
+*/
 
 void Application::debug() const
 {
@@ -153,14 +153,12 @@ void Application::init()
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
 	pFileManager.reset(new FileManager);
-	pHubCache.reset(new HubCache(10000));
 	pTaskServer.reset(new async_task::Server(io, 5));
 	pDownloadTraf.reset(new TrafManager);
 	pUploadTraf.reset(new TrafManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(io));
-	pDiscovery.reset(new Discovery(io));
 	pGate.reset(new Gate);
 
 	started = std::time(0);
@@ -178,7 +176,6 @@ void Application::init()
 	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
-	loadHubs();
 	ShareMan::instance().start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
@@ -186,7 +183,6 @@ void Application::init()
 	else pGate->start();
 
 	pNet->Start();
-	pDiscovery->Start();
 	startWebui();
 	startTelnet();
 	pDownloadManager->Start();
@@ -222,7 +218,6 @@ void Application::tick(std::time_t n)
 	ShareMan::instance().tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
-	pDiscovery->OnTimer();
 }
 
 void Application::shutdown()
@@ -264,14 +259,15 @@ void Application::stop()
 	ShareMan::instance().shutdown();
 
 	pUpdates->Shutdown();
-	pDiscovery->Shutdown();
 
+	/*
 	verb1::app << "Saving hubs list" << std::endl;
 	try { pHubCache->Save(app::home() + "/hubs.dat"); }
 	catch(std::exception& e)
 	{
 		verb1::app << "Couldn't save hubs list: " << e.what() << std::endl;
 	}
+	*/
 }
 
 namespace app
@@ -287,7 +283,6 @@ namespace app
 	Gate* gate() { return pApplication->pGate.get(); }
 	UpdatesWatch* updatesWatch() { return pApplication->pUpdates.get(); }
 
-	HubCache* GetHubCache() { return pApplication->pHubCache.get(); }
 	async_task::Server* GetTaskServer() { return pApplication->pTaskServer.get(); }
 	TrafManager* GetTraffIn() { return pApplication->pDownloadTraf.get(); }
 	TrafManager* GetTraffOut() { return pApplication->pUploadTraf.get(); }

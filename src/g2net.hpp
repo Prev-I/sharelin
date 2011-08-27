@@ -20,8 +20,6 @@
 #define G2NET_HPP
  
 #include <stdexcept>
-#include <set>
-#include <deque>
 #include <ctime>
 #include <memory>
 
@@ -43,11 +41,11 @@
 class Transceiver;
 
 namespace G2 { class Packet; }
+class HubCache;
+class Discovery;
 
 class G2Net
 {
-	typedef std::deque <ip::Endpoint> FreshHubs;
-
 public:
 	G2Net();
 	~G2Net();
@@ -63,6 +61,7 @@ public:
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
+	ip::Endpoint randomHub() const;
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
 	bool isNeighbor(ip::Address) const;
 	bool firewalled() const;
@@ -91,16 +90,9 @@ public:
 			*begin++ = i->second->info().endpoint;
 	}
 	
-	template <typename T> void getFreshHubs(T begin, std::size_t maxHubs) const
-	{
-		for(FreshHubs::const_iterator i = fresh_.begin(); maxHubs-- && i != fresh_.end(); ++i)
-			*begin++ = *i;
-	}
-
 private:
 	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
 	typedef ConnectionManager<G2Connector> G2Connectors;
-
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
@@ -115,8 +107,10 @@ private:
 	std::time_t tsFirewall_;
 	util::Period periodNodesTimer_;
 	util::Period periodConnect_;
-	std::auto_ptr<G2Connectors> pConnectors_;
-	FreshHubs fresh_;
+	std::auto_ptr <G2Connectors> pConnectors_;
+	std::auto_ptr <HubCache> pHubCache_;
+	std::auto_ptr <Discovery> pDiscovery_;
+
 };
 
 #endif //G2NET_HPP

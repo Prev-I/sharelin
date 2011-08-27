@@ -102,20 +102,15 @@ void KeyGather::tick()
 	if (!app::g2net()->online()) return;
 	if (issued_.size() == MAX_ISSUE) return;
 
-	std::vector <ip::Endpoint> fresh;
-	fresh.reserve(MAX_ISSUE);
-	app::g2net()->getFreshHubs(std::back_inserter(fresh), MAX_ISSUE);
+	const ip::Endpoint e = app::g2net()->randomHub();
 
-	ip::Endpoint ep;
+	const bool bad = 
+		e.empty() || 
+		issued_.find(e.address) != issued_.end() ||
+		pKeeper_->has(e.address) || 
+		app::g2net()->isNeighbor(e.address);
 
-	for (std::size_t i = 0; ep.empty() && i < fresh.size(); ++i)
-	{
-		const ip::Address addr = fresh[i].address;
-		const bool found = issued_.find(addr) != issued_.end() || pKeeper_->has(addr) || app::g2net()->isNeighbor(addr);
-		if (!found) ep = fresh[i];
-	}
-
-	if (!ep.empty()) query(ep);
+	if (!bad) query(e);
 }
 
 void KeyGather::query(ip::Endpoint e)

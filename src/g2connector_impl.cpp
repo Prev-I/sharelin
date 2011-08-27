@@ -21,7 +21,6 @@
 
 #include "g2connector_impl.hpp"
 #include "app.hpp"
-#include "hubcache.hpp"
 #include "appdefs.hpp"
 #include "g2net.hpp"
 #include "verb.hpp"
@@ -42,10 +41,7 @@ void extractHubs(const std::string& line)
 
 		ip::Endpoint endpoint;
 		if(endpoint.fromString(hub.substr(0, pos)))
-		{
-			app::GetHubCache()->Touch(endpoint);
 			app::g2net()->discovered(endpoint);
-		}
 		//FIXME timestamp
 	}
 }

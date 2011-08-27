@@ -24,12 +24,12 @@ namespace G2 {
 
 bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
 {
-	return hub1.GetEndpoint() < hub2.GetEndpoint();
+	return hub1.endpoint < hub2.endpoint;
 }
 
 bool operator== (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
 {
-	return hub1.GetEndpoint() == hub2.GetEndpoint();
+	return hub1.endpoint == hub2.endpoint;
 }
 
 bool operator!= (const G2::HubInfo& hub1, const G2::HubInfo& hub2)

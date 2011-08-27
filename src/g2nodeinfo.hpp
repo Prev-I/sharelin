@@ -27,90 +27,6 @@
 
 namespace G2 {
 
-struct HubInfo 
-{
-	HubInfo(): key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
-	HubInfo(ip::Endpoint ep): endpoint_(ep), key_(0), seen_(0), tsKey_(0), searchAfter_(0) {}
-	HubInfo(ip::Endpoint ep, std::time_t t): endpoint_(ep), key_(0), seen_(t), tsKey_(0), searchAfter_(0) {}
-
-	void Clear()
-	{
-		endpoint_.clear();
-		proxy_.clear();
-		key_ = 0;
-		seen_ = 0;
-		tsKey_ = 0;
-		searchAfter_ = 0;
-	}
-
-	void SetEndpoint(ip::Endpoint endpoint)
-	{
-		if(endpoint_ != endpoint)
-		{
-			Clear();
-			endpoint_ = endpoint;
-		}
-	}
-
-	void QueryKey(uint32 k, std::time_t now)
-	{
-		key_ = k;
-		tsKey_ = now;
-	}
-
-	void Proxy(ip::Endpoint proxy)
-	{
-		key_ = 0;
-		tsKey_ = 0;
-		proxy_ = proxy;
-	}
-
-	bool IsKeyValid(std::time_t now) const
-	{
-		return key_ && now - tsKey_ <= g2::QKEY_LIFETIME;
-	}
-
-	void DiscardKey()
-	{
-		key_ = 0;
-	}
-
-	ip::Endpoint GetEndpoint() const { return endpoint_; }
-	ip::Address GetAddress() const { return endpoint_.address; }
-	uint16 GetPort() const { return endpoint_.port; }
-
-	ip::Endpoint Proxy() const { return proxy_; }
-	void DiscardProxy() { Proxy(ip::Endpoint()); }
-
-	bool Empty() const { return endpoint_.empty(); }
-
-	void SearchAfter(std::time_t t) { searchAfter_ = t; }
-	std::time_t SearchAfter() const { return searchAfter_; }
-
-	uint32 QueryKey() const { return key_; }
-
-	std::time_t KeyIssued() const { return tsKey_; }
-	void KeyIssued(std::time_t t) 
-	{ 
-		key_ = 0;
-		tsKey_ = t; 
-	}
-
-	void Seen(std::time_t t) { seen_ = t; }
-	std::time_t Seen() const { return seen_; }
-
-
-
-
-private:
-	ip::Endpoint endpoint_;
-	ip::Endpoint proxy_;
-	uint32 key_;
-	std::time_t seen_;
-	std::time_t tsKey_;
-	std::time_t searchAfter_;
-};
-
 struct NodeInfo
 {
 	ip::Endpoint endpoint;
@@ -118,6 +34,17 @@ struct NodeInfo
 	uint32 vendor;
 	std::string agent;
 };
+
+struct HubInfo 
+{
+	HubInfo(): seen(0) {}
+	HubInfo(ip::Endpoint ep): seen(0) {}
+	HubInfo(ip::Endpoint ep, std::time_t t): endpoint(ep), seen(t) {}
+
+	ip::Endpoint endpoint;
+	std::time_t seen;
+};
+
 
 struct NodeStats
 {

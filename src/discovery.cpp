@@ -22,28 +22,31 @@
 
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
+#include <boost/bind.hpp>
 
 #include "discovery.hpp"
 #include "appdefs.hpp"
-#include "hubcache.hpp"
+#include "g2net.hpp"
 #include "url.hpp"
 #include "ip.hpp"
 #include "settings.hpp"
 #include "app.hpp"
 #include "verb.hpp"
 
-Discovery::Discovery(ba::io_service& io):
+Discovery::Discovery(ba::io_service& io, G2Net& g2net):
 	pAnt_(new HttpAnt(io, 64 * 1024)),
-	period_(boost::posix_time::seconds(1))
+	g2net_(g2net),
+	period_(boost::posix_time::seconds(1)),
+	discover_(false)
 {
 }
 
-void Discovery::Shutdown()
+void Discovery::shutdown()
 {
 	if(!pAnt_->Closed()) pAnt_->Cancel();
 }
 
-void Discovery::Start()
+void Discovery::start()
 {
 	std::ifstream f(app::discoveryFile().c_str());
 	std::string line;
@@ -92,10 +95,12 @@ bool Discovery::SelectGwc()
 	return !address_.empty();
 }
 
-void Discovery::OnTimer()
+void Discovery::tick()
 {
-	
-	if(!period_.set() || app::GetHubCache()->Size() > 10 || !pAnt_->Closed()) return;
+	const bool act = discover_ && pAnt_->Closed() && period_.set();	
+	if (!act) return;
+
+	discover_ = false;
 
 	if(!SelectGwc())
 	{
@@ -201,7 +206,7 @@ void Discovery::HandleGwcReply()
 	{
 		verb1::app << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			app::GetHubCache()->Touch(i->first, i->second);
+			g2net_.discovered(i->first);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 	}

@@ -27,11 +27,13 @@ namespace g2 {
 
 typedef uint32 VendorId;
 
+/*
 const std::time_t FOREIGN_HUB_SEARCH_PERIOD = 3 * 60; 
 const std::time_t LOCAL_HUB_SEARCH_PERIOD = 3 * 60; 
 const std::time_t QKEY_QUERY_TIMEOUT = 20; 
 const std::time_t QKEY_LIFETIME = 6 * 3600; 
 const std::time_t HUB_LIFETIME = 6 * 3600;
+*/
 
 } //namespace G2
 

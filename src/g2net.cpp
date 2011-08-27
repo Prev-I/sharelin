@@ -43,6 +43,7 @@
 #include "search/defs.hpp"
 #include "search/manager.hpp"
 #include "g2packethandler.hpp"
+#include "appdefs.hpp"
 
 using util::since;
 using util::now;
@@ -59,7 +60,9 @@ G2Net::G2Net():
 	tsFirewall_(0),
 	periodNodesTimer_(boost::posix_time::seconds(5)),
 	periodConnect_(boost::posix_time::millisec(250)),
-	pConnectors_(new G2Connectors)
+	pConnectors_(new G2Connectors),
+	pHubCache_(new HubCache),
+	pDiscovery_(new Discovery(app::io(), *this))
 {
 }
 
@@ -69,12 +72,16 @@ G2Net::~G2Net()
 
 void G2Net::Shutdown()
 {
+	if (!pHubCache_->save(app::hubsFile()))
+		verb1::net << "Couldn't save hub cache to " << app::hubsFile() << std::endl;
+
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		i->second->close();
 	hubs_.clear();
 
 	pConnectors_->CloseAll();
 	pTransceiver_->shutdown();
+	pDiscovery_->shutdown();
 }
 
 bool G2Net::isNeighbor(ip::Address addr) const
@@ -84,10 +91,14 @@ bool G2Net::isNeighbor(ip::Address addr) const
 
 void G2Net::Start()
 {
+	if (!pHubCache_->load(app::hubsFile()))
+		verb1::net << "Couldn't save hub cache from " << app::hubsFile() << std::endl;
+
 	const uint port = app::settings()->net.listenPort;
 	endpoint_.port = port;
 
 	pTransceiver_->Start(port);
+	pDiscovery_->start();
 }
 
 void G2Net::onPacketPO(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
@@ -128,11 +139,9 @@ void G2Net::Detach(G2Node::Ptr p)
 	hubs_.erase(addr);
 }
 
-void G2Net::discovered(ip::Endpoint h)
+void G2Net::discovered(ip::Endpoint e)
 {
-	if (fresh_.size() == 250) fresh_.pop_front();
-
-	fresh_.push_back(h);
+	pHubCache_->touch(e, util::now());
 }
 
 void G2Net::Detach(G2Connector::Ptr p)
@@ -148,6 +157,11 @@ ip::Endpoint G2Net::RandomNeighbor() const
 	std::advance(i, rand() % hubs_.size());
 
 	return i->second->info().endpoint;
+}
+
+ip::Endpoint G2Net::randomHub() const
+{
+	return pHubCache_->random().endpoint;
 }
 
 void G2Net::testFirewall()
@@ -173,6 +187,8 @@ void G2Net::testFirewall()
 
 void G2Net::OnTimer()
 {
+	pDiscovery_->tick();
+
 	const bool mayConnect = 
 		hubs_.size() < app::settings()->net.maxHubs &&
 		pConnectors_->Count() < 10 &&
@@ -202,7 +218,7 @@ void G2Net::Dispatch(const G2::Packet& packet)
 void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::TCP)
-		app::GetHubCache()->Touch(ep.address, app::now());
+		pHubCache_->touch(ep.address, util::now());
 
 	G2PacketHandler::instance().handle(packet, ep, proto);
 }
@@ -228,25 +244,24 @@ void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::
 
 void G2Net::ConnectRandomHub()
 {
-	uint tries = 5;
-	while(tries --> 0)
+	const G2::HubInfo hub = pHubCache_->random();
+
+	const ip::Endpoint e = hub.endpoint;
+
+	if (e.empty()) 
 	{
-		const G2::HubInfo hub = app::GetHubCache()->GetRandomHub();
-		if(hub.Empty()) break;
+		pDiscovery_->discover();
+		return;
+	}
 
-		const ip::Endpoint e = hub.GetEndpoint();
-		const ip::Address addr = e.address;
 
-		const bool connected = hubs_.find(e.address) != hubs_.end() || 
-			pConnectors_->IsConnected(addr);
+	const bool connected = hubs_.find(e.address) != hubs_.end() || pConnectors_->IsConnected(e.address);
 
-		if(!connected)
-		{
-			G2Connector::Ptr p(new G2ConnectorImpl);
-			p->start(e);
-			pConnectors_->Attach(p);
-			break;
-		}
+	if( !connected)
+	{
+		G2Connector::Ptr p(new G2ConnectorImpl);
+		p->start(e);
+		pConnectors_->Attach(p);
 	}
 }
 

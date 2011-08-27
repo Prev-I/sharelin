@@ -31,6 +31,11 @@ std::string logFile()
 	return home() + "/sharelin.log";
 }
 
+std::string hubsFile()
+{
+	return home() + "/hubs.dat";
+}
+
 std::string configFile()
 {
 	return home() + "/sharelin.conf";
