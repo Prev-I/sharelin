@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2packethandler.hpp"
+#include "packethandler.hpp"
 #include "verb.hpp"
 #include "app.hpp"
 #include "g2net.hpp"
@@ -26,7 +26,7 @@
 #include "g2tools.hpp"
 #include "foreach.hpp"
 
-void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
+void PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	G2::Reader r(pk);
 
@@ -59,7 +59,7 @@ void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol
 	}
 }
 
-void G2PacketHandler::onPacketQ2(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
+void PacketHandler::onPacketQ2(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	srch::Criteria criteria;
 	ip::Endpoint returnEndpoint;

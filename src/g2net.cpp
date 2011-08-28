@@ -42,7 +42,7 @@
 #include "search/criteria.hpp"
 #include "search/defs.hpp"
 #include "search/manager.hpp"
-#include "g2packethandler.hpp"
+#include "packethandler.hpp"
 #include "appdefs.hpp"
 
 using util::since;
@@ -63,7 +63,7 @@ G2Net::G2Net():
 	pConnectors_(new G2Connectors),
 	pHubCache_(new HubCache),
 	pDiscovery_(new Discovery(app::io(), *(pHubCache_.get()))),
-	pHandler_(new G2PacketHandler)
+	pHandler_(new PacketHandler)
 {
 }
 

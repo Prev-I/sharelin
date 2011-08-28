@@ -43,7 +43,7 @@ class Transceiver;
 namespace G2 { class Packet; }
 class HubCache;
 class Discovery;
-class G2PacketHandler;
+class PacketHandler;
 
 class G2Net
 {
@@ -111,7 +111,7 @@ private:
 	std::auto_ptr <G2Connectors> pConnectors_;
 	std::auto_ptr <HubCache> pHubCache_;
 	std::auto_ptr <Discovery> pDiscovery_;
-	std::auto_ptr <G2PacketHandler> pHandler_;
+	std::auto_ptr <PacketHandler> pHandler_;
 
 };
 

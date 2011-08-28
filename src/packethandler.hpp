@@ -16,13 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2PACKETHANDLER_HPP
-#define G2PACKETHANDLER_HPP
+#ifndef PACKETHANDLER_HPP
+#define PACKETHANDLER_HPP
 
 #include "ip.hpp"
 #include "g2packet.hpp"
 
-class G2PacketHandler
+class PacketHandler
 {
 public:
 	void handle(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
@@ -31,5 +31,5 @@ private:
 	void onPacketQ2(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 };
 
-#endif //G2PACKETHANDLER_HPP
+#endif //PACKETHANDLER_HPP
 
