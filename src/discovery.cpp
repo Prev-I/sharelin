@@ -44,6 +44,7 @@ Discovery::Discovery(ba::io_service& io, HubCache& hubs):
 void Discovery::shutdown()
 {
 	if(!pAnt_->Closed()) pAnt_->Cancel();
+	Save();
 }
 
 void Discovery::start()
