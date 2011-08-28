@@ -37,8 +37,7 @@ class Search;
 class Manager: public boost::noncopyable
 {
 public:
-	static Manager& instance();
-
+	Manager();
 	~Manager();
 
 	Searcher create(const Criteria& criteria, Initiator);
@@ -57,7 +56,6 @@ public:
 	void debug() const;
 
 private:
-	Manager();
 
 	std::auto_ptr <KeyKeeper> pKeeper_;
 	std::auto_ptr <KeyGather> pGather_;

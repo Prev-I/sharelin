@@ -26,12 +26,6 @@
 
 namespace srch {
 
-Manager& Manager::instance()
-{
-	static Manager obj;
-	return obj;
-}
-
 Manager::Manager():
 	pKeeper_	(new KeyKeeper),
 	pGather_	(new KeyGather(pKeeper_.get())),

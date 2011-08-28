@@ -32,12 +32,6 @@ using boost::istarts_with;
 
 namespace share {
 
-Interface& Interface::instance()
-{
-	static Interface obj;
-	return obj;
-}
-
 Interface::Interface():
 	manager_(new Manager)
 {

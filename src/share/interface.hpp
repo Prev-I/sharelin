@@ -39,8 +39,7 @@ class Syncer;
 class Interface: public boost::noncopyable
 {
 public:
-	static Interface& instance();
-
+	Interface();
 	~Interface();
 
 	void shutdown();
@@ -70,8 +69,6 @@ public:
 	std::time_t qhtTime();
 
 private:
-	Interface();
-
 	std::auto_ptr<Manager> manager_;
 };
 

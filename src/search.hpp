@@ -20,8 +20,9 @@
 #define SEARCH_HPP
 
 #include "search/manager.hpp"
+#include "singleton.hpp"
 
-typedef srch::Manager SearchMan;
+typedef Singleton<srch::Manager> SearchMan;
 
 #endif //SEARCH_HPP
 

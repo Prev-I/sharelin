@@ -20,8 +20,9 @@
 #define SHARE_HPP
 
 #include "share/interface.hpp"
+#include "singleton.hpp"
 
-typedef share::Interface ShareMan;
+typedef Singleton <share::Interface> ShareMan;
 
 #endif //SHARE_HPP
 
