@@ -19,20 +19,16 @@
 #ifndef G2PACKETHANDLER_HPP
 #define G2PACKETHANDLER_HPP
 
-#include <boost/noncopyable.hpp>
-
 #include "ip.hpp"
 #include "g2packet.hpp"
 
-class G2PacketHandler: public boost::noncopyable
+class G2PacketHandler
 {
 public:
-	static G2PacketHandler& instance();
 	void handle(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 private:
 	void onPacketQ2(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
-	G2PacketHandler() {};
 };
 
 #endif //G2PACKETHANDLER_HPP

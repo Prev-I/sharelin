@@ -62,7 +62,8 @@ G2Net::G2Net():
 	periodConnect_(boost::posix_time::millisec(250)),
 	pConnectors_(new G2Connectors),
 	pHubCache_(new HubCache),
-	pDiscovery_(new Discovery(app::io(), *(pHubCache_.get())))
+	pDiscovery_(new Discovery(app::io(), *(pHubCache_.get()))),
+	pHandler_(new G2PacketHandler)
 {
 }
 
@@ -220,7 +221,7 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 	if(proto == ip::protocol::TCP)
 		pHubCache_->touch(ep.address, util::now());
 
-	G2PacketHandler::instance().handle(packet, ep, proto);
+	pHandler_->handle(packet, ep, proto);
 }
 
 void G2Net::sendTcp(ip::Address addr, const G2::Packet& pk)

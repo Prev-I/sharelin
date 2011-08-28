@@ -26,12 +26,6 @@
 #include "g2tools.hpp"
 #include "foreach.hpp"
 
-G2PacketHandler& G2PacketHandler::instance()
-{
-	static G2PacketHandler obj;
-	return obj;
-}
-
 void G2PacketHandler::handle(const G2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	G2::Reader r(pk);
