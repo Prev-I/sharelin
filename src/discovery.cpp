@@ -26,16 +26,16 @@
 
 #include "discovery.hpp"
 #include "appdefs.hpp"
-#include "g2net.hpp"
+#include "hubcache.hpp"
 #include "url.hpp"
 #include "ip.hpp"
 #include "settings.hpp"
 #include "app.hpp"
 #include "verb.hpp"
 
-Discovery::Discovery(ba::io_service& io, G2Net& g2net):
+Discovery::Discovery(ba::io_service& io, HubCache& hubs):
 	pAnt_(new HttpAnt(io, 64 * 1024)),
-	g2net_(g2net),
+	hubs_(hubs),
 	period_(boost::posix_time::seconds(1)),
 	discover_(false)
 {
@@ -206,7 +206,7 @@ void Discovery::HandleGwcReply()
 	{
 		verb1::app << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			g2net_.discovered(i->first);
+			hubs_.touch(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 	}

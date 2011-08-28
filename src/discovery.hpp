@@ -29,12 +29,12 @@
 #include "httpant.hpp"
 #include "period.hpp"
 
-class G2Net;
+class HubCache;
 
 class Discovery
 {
 public:
-	Discovery(ba::io_service&, G2Net&);
+	Discovery(ba::io_service&, HubCache&);
 	void start();
 	void tick();
 	void shutdown();
@@ -62,7 +62,7 @@ private:
 	void OnFinished(const HttpAnt::Error&);
 
 	boost::shared_ptr<HttpAnt> pAnt_;
-	G2Net& g2net_;
+	HubCache& hubs_;
 	Caches caches_;
 	std::string address_;
 	util::Period period_;

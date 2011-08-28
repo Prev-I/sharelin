@@ -62,7 +62,7 @@ G2Net::G2Net():
 	periodConnect_(boost::posix_time::millisec(250)),
 	pConnectors_(new G2Connectors),
 	pHubCache_(new HubCache),
-	pDiscovery_(new Discovery(app::io(), *this))
+	pDiscovery_(new Discovery(app::io(), *(pHubCache_.get())))
 {
 }
 
