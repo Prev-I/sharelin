@@ -28,7 +28,7 @@ using util::split2;
 using boost::iequals;
 using boost::lexical_cast;
 
-namespace G2 {
+namespace g2 {
 
 std::string QueueInfo::Header() const
 {

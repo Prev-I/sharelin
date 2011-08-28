@@ -155,23 +155,23 @@ void Download::Push(SourceHostEx::Ptr pHost)
 
 	verb2::dl << "Pushing via " << hub << std::endl;
 	ip::Endpoint self = app::endpoint();
-	G2::Packet push;
-	G2::Writer w(push);
+	g2::Packet push;
+	g2::Writer w(push);
 
-	w.Begin(G2::PUSH);
+	w.Begin(g2::PUSH);
 
-	w.Begin(G2::TO);
+	w.Begin(g2::TO);
 	w.Write(pHost->guid.get(), 16);
-	w.Close(G2::TO);
+	w.Close(g2::TO);
 
 	w.Pod(self.address.value);
 	w.Pod(self.port);
 
-	w.Close(G2::PUSH);
+	w.Close(g2::PUSH);
 
 	/*push.payload.write_pod(self.address.value);
 	push.payload.write_pod(self.port);
-	G2::PacketIterator i = push.packets.add(G2::PacketType::TO);
+	g2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
 	app::g2net()->Send(push, hub, ip::protocol::UDP);

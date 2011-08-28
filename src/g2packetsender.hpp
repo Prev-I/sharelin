@@ -30,14 +30,14 @@ public:
 
 	G2PacketSender(TcpSocket&);
 
-	void send(const G2::Packet&, Handler);
+	void send(const g2::Packet&, Handler);
 	bool sending() const { return handler_; }
 
 private:
 	void onSent(const bs::error_code&);
 
 	TcpSocket& socket_;
-	G2::Packet packet_;
+	g2::Packet packet_;
 	Handler handler_;
 };
 

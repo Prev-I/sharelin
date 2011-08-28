@@ -39,7 +39,7 @@ void KeyGather::debug() const
 {
 }
 
-void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+void KeyGather::onQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	//std::cout << "GOT QKA from " << endpoint << " need: " << requestKeys_ << std::endl;
 	QueryKey qkey = 0;
@@ -53,21 +53,21 @@ void KeyGather::onQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	}
 	else proxy = endpoint;
 
-	G2::Reader r(qka);
+	g2::Reader r(qka);
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-			case G2::QK: qkey = r.Child().Pod<uint32>(); break;
-			case G2::SNA: 
+			case g2::QK: qkey = r.Child().Pod<uint32>(); break;
+			case g2::SNA: 
 			{
 				ip::Address addr;
 				addr.value = r.Child().Pod<uint32>();
 				break;
 			}
-			case G2::QNA: 
+			case g2::QNA: 
 			{
-				G2::Reader rqna( r.Child() );
+				g2::Reader rqna( r.Child() );
 				remote.address.value = rqna.Pod<uint32>();
 				if(rqna.BytesLeft()) remote.port = rqna.Pod<uint16>();
 			}
@@ -115,8 +115,8 @@ void KeyGather::tick()
 
 void KeyGather::query(ip::Endpoint e)
 {
-	G2::Packet qkr;
-	G2::Writer w(qkr);
+	g2::Packet qkr;
+	g2::Writer w(qkr);
 
 	QueriableHub hub;
 	hub.endpoint = e;
@@ -128,12 +128,12 @@ void KeyGather::query(ip::Endpoint e)
 		hub.proxy = app::g2net()->RandomNeighbor();
 		if(hub.proxy.empty()) return;
 
-		w.Begin(G2::QKR);
-		w.Begin(G2::QNA);
+		w.Begin(g2::QKR);
+		w.Begin(g2::QNA);
 		w.Pod(hub.endpoint.address.value);
 		w.Pod(hub.endpoint.port);
-		w.Close(G2::QNA);
-		w.Close(G2::QKR);
+		w.Close(g2::QNA);
+		w.Close(g2::QKR);
 
 		verb3::sr << "Requesting query key from " << hub.endpoint << 
 			" Using " << hub.proxy << " as proxy. Need keys: " << needKeys_ << std::endl;
@@ -145,12 +145,12 @@ void KeyGather::query(ip::Endpoint e)
 		const ip::Endpoint self = app::endpoint();
 		assert(!self.empty());
 
-		w.Begin(G2::QKR);
-		w.Begin(G2::RNA);
+		w.Begin(g2::QKR);
+		w.Begin(g2::RNA);
 		w.Pod(self.address.value);
 		w.Pod(self.port);
-		w.Close(G2::RNA);
-		w.Close(G2::QKR);
+		w.Close(g2::RNA);
+		w.Close(g2::QKR);
 
 		verb2::sr << "Requesting query key from " << hub.endpoint << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;

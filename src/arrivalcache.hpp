@@ -26,13 +26,12 @@
 #include "bytepool.hpp"
 #include "ip.hpp"
 #include "udp.hpp"
-
-namespace G2{ class Packet; } 
+#include "g2packet.hpp"
 
 class ArrivalCache
 {
 public:
-	bool Put(const char* buf, uint length, ip::Endpoint, G2::Packet& pk);
+	bool Put(const char* buf, uint length, ip::Endpoint, g2::Packet& pk);
 	void PurgeOld();
 
 private:
@@ -49,9 +48,9 @@ private:
 	};
 
 	typedef std::map<udp::PacketID, Packet> Cache;
-	typedef std::pair<G2::Packet, ip::Endpoint> AddressedPacket;
+	typedef std::pair<g2::Packet, ip::Endpoint> AddressedPacket;
 
-	bool OnCompleted(const Packet& pk, G2::Packet& g2pk);
+	bool OnCompleted(const Packet& pk, g2::Packet& g2pk);
 	void ErasePacket(Cache::iterator);
 
 

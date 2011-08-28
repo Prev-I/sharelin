@@ -29,7 +29,7 @@
 class G2PacketReceiver
 {
 public:
-	typedef boost::function<void (const G2::Packet&, const bs::error_code&)> Handler;
+	typedef boost::function<void (const g2::Packet&, const bs::error_code&)> Handler;
 
 	G2PacketReceiver(TcpSocket&);
 	
@@ -43,7 +43,7 @@ private:
 	void onPayload(const bs::error_code& err);
 
 	TcpSocket& socket_;
-	G2::Packet packet_;
+	g2::Packet packet_;
 	Handler handler_;
 	std::vector<char> buffer_;
 };

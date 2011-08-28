@@ -20,7 +20,7 @@
 
 #include "packet.hpp"
 
-namespace G2 {
+namespace g2 {
 
 Packet::Pool Packet::pool_ = Packet::Pool();
 

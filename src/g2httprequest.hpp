@@ -21,7 +21,7 @@
 
 #include "filerange.hpp"
 
-namespace G2 {
+namespace g2 {
 
 struct HttpRequest
 {

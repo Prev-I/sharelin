@@ -22,7 +22,7 @@
 #include <stdexcept>
 #include <string>
 
-namespace G2 {
+namespace g2 {
 
 class BadPacket: public std::runtime_error
 {

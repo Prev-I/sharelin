@@ -22,7 +22,7 @@
 #include "writer.hpp"
 #include "header.hpp"
 
-namespace G2 {
+namespace g2 {
 
 void Writer::Begin(PacketType type)
 {

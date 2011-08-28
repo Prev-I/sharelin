@@ -21,7 +21,7 @@
 
 #include "bytepool.hpp"
 
-namespace G2 {
+namespace g2 {
 
 class Packet
 {

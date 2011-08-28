@@ -40,11 +40,11 @@ private:
 		struct Address {};
 		struct Seen {};
 
-		Wrap(const G2::HubInfo& h): address(h.endpoint.address), seen(h.seen), info(h) {}
+		Wrap(const g2::HubInfo& h): address(h.endpoint.address), seen(h.seen), info(h) {}
 
 		ip::Address address;
 		std::time_t seen;
-		G2::HubInfo info;
+		g2::HubInfo info;
 	};
 
 	typedef boost::multi_index_container<
@@ -58,12 +58,12 @@ private:
 public:
 	enum { MAX_SIZE = 500 };
 
-	void insert(const G2::HubInfo&);
+	void insert(const g2::HubInfo&);
 	void touch(ip::Endpoint, std::time_t);
 	void remove(ip::Address);
 	bool save(const std::string&) const;
 	bool load(const std::string&);
-	G2::HubInfo random() const;
+	g2::HubInfo random() const;
 
 private:
 	Cache cache_;

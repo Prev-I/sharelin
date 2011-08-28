@@ -102,21 +102,21 @@ void G2Net::Start()
 	pDiscovery_->start();
 }
 
-void G2Net::onPacketPO(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::onPacketPO(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	G2::Reader r(packet);
-	if(r.Contains(G2::RELAY) && proto == ip::protocol::UDP) 
+	g2::Reader r(packet);
+	if(r.Contains(g2::RELAY) && proto == ip::protocol::UDP) 
 		firewalled_ = false;
 }
 
-void G2Net::onPacketPUSH(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::onPacketPUSH(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	verb2::g2 << "Got push from " << endpoint << std::endl;
-	G2::Reader r(pk);
+	g2::Reader r(pk);
 	Guid guid;
 	while(r.Next())
 	{
-		if(r.Type() == G2::TO)
+		if(r.Type() == g2::TO)
 			r.Child().Read(guid.bytes(), 16);
 	}
 
@@ -171,15 +171,15 @@ void G2Net::testFirewall()
 	if (e.empty()) return;
 
 	verb2::g2 << "Checking if we are firewalled via " << e.address << std::endl;
-	G2::Packet pi;
-	G2::Writer w(pi);
+	g2::Packet pi;
+	g2::Writer w(pi);
 
-	w.Begin(G2::PI);
-	w.Begin(G2::UDP);
+	w.Begin(g2::PI);
+	w.Begin(g2::UDP);
 	w.Pod(endpoint_.address.value);
 	w.Pod(endpoint_.port);
-	w.Close(G2::UDP);
-	w.Close(G2::PI);
+	w.Close(g2::UDP);
+	w.Close(g2::PI);
 
 	Send(pi, e.address, ip::protocol::TCP);
 
@@ -210,13 +210,13 @@ void G2Net::OnTimer()
 	if (firewalled_ && since(tsFirewall_) > FIREWALL_TEST_PERIOD) testFirewall();
 }
 
-void G2Net::Dispatch(const G2::Packet& packet)
+void G2Net::Dispatch(const g2::Packet& packet)
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
 		i->second->send(packet);
 }
 
-void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::TCP)
 		pHubCache_->touch(ep.address, util::now());
@@ -224,14 +224,14 @@ void G2Net::OnPacket(const G2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 	pHandler_->handle(packet, ep, proto);
 }
 
-void G2Net::sendTcp(ip::Address addr, const G2::Packet& pk)
+void G2Net::sendTcp(ip::Address addr, const g2::Packet& pk)
 {
 	if(hubs_.find(addr) == hubs_.end()) throw std::runtime_error("Node not found");
 
 	hubs_[addr]->send(pk);
 }
 
-void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::UDP)
 	{
@@ -245,7 +245,7 @@ void G2Net::Send(const G2::Packet& packet, ip::Endpoint endpoint, ip::protocol::
 
 void G2Net::ConnectRandomHub()
 {
-	const G2::HubInfo hub = pHubCache_->random();
+	const g2::HubInfo hub = pHubCache_->random();
 
 	const ip::Endpoint e = hub.endpoint;
 

@@ -128,13 +128,13 @@ bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
 
 namespace srch {
 
-template <typename T> void InsertHash(G2::Writer& w, const T& hash, const std::string& prefix)
+template <typename T> void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
 {
-	w.Begin(G2::URN);
+	w.Begin(g2::URN);
 	w.Write(prefix.c_str(), prefix.size());
 	w.Pod(char(0));
 	w.Write(hash.bytes(), hash.size());
-	w.Close(G2::URN);
+	w.Close(g2::URN);
 }
 
 PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
@@ -156,24 +156,24 @@ const Result& PrivateSearcher::result(Id id) const
 	return results_[i];
 }	
 
-void TranslateHit(G2::Reader r, Hit& hit)
+void TranslateHit(g2::Reader r, Hit& hit)
 {
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-		case G2::URN:
+		case g2::URN:
 			g2::extractUrn(r.Child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
 			break;
-		case G2::DN:
+		case g2::DN:
 		{
-			G2::Reader rdn( r.Child() );
-			if(!r.Contains(G2::SZ)) hit.size = rdn.Pod<uint32>();
+			g2::Reader rdn( r.Child() );
+			if(!r.Contains(g2::SZ)) hit.size = rdn.Pod<uint32>();
 			hit.dn.resize(rdn.BytesLeft());
 			rdn.Read(&hit.dn[0], hit.dn.size());
 			break;
 		}
-		case G2::SZ:
+		case g2::SZ:
 			hit.size = r.Child().BytesLeft() == 8 ? r.Child().Pod<int64>() : r.Child().Pod<int32>();
 			break;
 		}
@@ -185,39 +185,39 @@ void PrivateSearcher::done(ip::Address addr, std::time_t now)
 	hubs_.searched(addr, now);
 }
 
-void PrivateSearcher::buildQuery(G2::Packet& q2) const
+void PrivateSearcher::buildQuery(g2::Packet& q2) const
 {
 	buildQuery(q2, ip::Endpoint(), 0);
 }
 
-void PrivateSearcher::buildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 qkey) const
+void PrivateSearcher::buildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey) const
 {
-	G2::Writer w(q2);
+	g2::Writer w(q2);
 
-	w.Begin(G2::Q2);
+	w.Begin(g2::Q2);
 
 	if(!endpoint.empty())
 	{
-		w.Begin(G2::UDP);
+		w.Begin(g2::UDP);
 		w.Pod(endpoint.address.value);
 		w.Pod(endpoint.port);
 		w.Pod(qkey);
-		w.Close(G2::UDP);
+		w.Close(g2::UDP);
 	}
 
 	if(criteria_.minSize || criteria_.maxSize)
 	{
-		w.Begin(G2::SZR);
+		w.Begin(g2::SZR);
 		w.Pod(criteria_.minSize);
 		w.Pod(criteria_.maxSize == 0 ? std::numeric_limits<uint64>::max() : criteria_.maxSize);
-		w.Close(G2::SZR);
+		w.Close(g2::SZR);
 	}
 
 	if(!criteria_.dn.empty())
 	{
-		w.Begin(G2::DN);
+		w.Begin(g2::DN);
 		w.Write(&criteria_.dn[0], criteria_.dn.size());
-		w.Close(G2::DN);
+		w.Close(g2::DN);
 	}
 
 	if(!criteria_.sha1.empty() && !criteria_.ttr.empty())
@@ -237,12 +237,12 @@ void PrivateSearcher::buildQuery(G2::Packet& q2, ip::Endpoint endpoint, uint32 q
 		InsertHash(w, criteria_.ed2k, "ed2k");
 
 	w.Write(guid_.get(), Guid::size());
-	w.Close(G2::Q2);
+	w.Close(g2::Q2);
 
 }
 
 /*
-void fun(const G2::Packet& pk)
+void fun(const g2::Packet& pk)
 {
 	for(int j = 0; j < 1000; ++j)
 	{
@@ -251,14 +251,14 @@ void fun(const G2::Packet& pk)
 		{
 			std::vector<char> pack;
 			pk.Pack(pack);
-	//		G2::Packet pk2;
+	//		g2::Packet pk2;
 	//		pk2.Assign(&pack[0], pack.size());
 		}
 	}
 }
 */
 
-void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
+void PrivateSearcher::hit(const g2::Packet& qh2, ip::Endpoint from)
 {
 //	fun(qh2);
 	std::vector <Hit> hits;
@@ -267,22 +267,22 @@ void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
 	Guid senderGuid;
 	std::string nick;
 	uint rate = 0;
-	G2::Reader r(qh2);
+	g2::Reader r(qh2);
 	while(r.Next())
 	{
 		switch(r.Type())
 		{
-			case G2::GU:
+			case g2::GU:
 			{
 				r.Child().Read(senderGuid.bytes(), 16);
 				if(guids_.find(senderGuid) != guids_.end()) return;
 				if(senderGuid == app::guid()) return;
 				break;
 			}
-			case G2::NA:
+			case g2::NA:
 				senderEndpoint = ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
 				break;
-			case G2::H:
+			case g2::H:
 			{
 				Hit hit;
 				TranslateHit(r.Child(), hit);
@@ -290,31 +290,31 @@ void PrivateSearcher::hit(const G2::Packet& qh2, ip::Endpoint from)
 				break;
 			}
 
-			case G2::NH:
+			case g2::NH:
 				hubs.push_back(ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)));
 				break;
-			case G2::UPRO:
+			case g2::UPRO:
 			{
-				G2::Reader rUpro( r.Child() );
+				g2::Reader rUpro( r.Child() );
 				while( rUpro.Next() )
 				{
-					if(rUpro.Type() == G2::NICK)
+					if(rUpro.Type() == g2::NICK)
 					{
-						G2::Reader rnick( rUpro.Child() );
+						g2::Reader rnick( rUpro.Child() );
 						rnick.SkipPackets();
 						nick = std::string(rnick.Data(), rnick.BytesLeft());
 					}
 				}
 				break;
 			}
-			case G2::HG:
+			case g2::HG:
 			{
-				G2::Reader rHg(r.Child());
+				g2::Reader rHg(r.Child());
 				while(rHg.Next())
 				{
-					if(rHg.Type() == G2::SS)
+					if(rHg.Type() == g2::SS)
 					{
-						G2::Reader rSs(rHg.Child());
+						g2::Reader rSs(rHg.Child());
 						rSs.SkipPackets();
 						rate = rSs.Pod<uint32>(3);
 					}

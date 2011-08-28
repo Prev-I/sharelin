@@ -22,7 +22,7 @@
 #include "staticname.hpp"
 #include "packettype.hpp"
 
-namespace G2
+namespace g2
 {
 	const PacketType NONE = 	0;
 	const PacketType D = 		StaticName::Encoder<'D'>::result;

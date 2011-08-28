@@ -94,7 +94,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			departure_.Put(ackHeader, endpoint);
 		}
 
-			G2::Packet pk;
+			g2::Packet pk;
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
@@ -122,7 +122,7 @@ void Transceiver::StartReceive()
 	else throttle_ = true;
 }
 
-void Transceiver::Send(const G2::Packet& packet, ip::Endpoint endpoint)
+void Transceiver::Send(const g2::Packet& packet, ip::Endpoint endpoint)
 {
 	departure_.Put(packet, endpoint);	
 }

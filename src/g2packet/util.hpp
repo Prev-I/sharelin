@@ -22,7 +22,7 @@
 #include "packet.hpp"
 #include "reader.hpp"
 
-namespace G2 {
+namespace g2 {
 
 void Print(const Packet& pk);
 void Print(Reader r, int depth);

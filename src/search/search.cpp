@@ -52,9 +52,9 @@ void Search::debug() const
 #endif 
 }
 
-void Search::onQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	G2::Reader r(pk);
+	g2::Reader r(pk);
 
 	r.SkipPackets();
 	Guid guid;
@@ -72,15 +72,15 @@ void Search::onQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 	{
 		switch (r.Type())
 		{
-			case G2::D: p->done(ip::Address(r.Child().Pod<uint32>()), now); break;
-			case G2::S: app::g2net()->discovered( ip::Endpoint (r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4))); break;
-			case G2::FR:
+			case g2::D: p->done(ip::Address(r.Child().Pod<uint32>()), now); break;
+			case g2::S: app::g2net()->discovered( ip::Endpoint (r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4))); break;
+			case g2::FR:
 			{
-				G2::Reader rfr( r.Child() );
+				g2::Reader rfr( r.Child() );
 				p->done(ip::Address(rfr.Pod<uint32>()), now);
 				break;
 			}
-			case G2::RA:
+			case g2::RA:
 			{
 				//uint tryAfter = r.Child().BytesLeft() == 2 ? r.Child().Pod<uint16>() : r.Child().Pod<uint32>();
 				break;
@@ -89,10 +89,10 @@ void Search::onQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 	}
 }
 
-void Search::onQH2(const G2::Packet& qh2, ip::Endpoint ep)
+void Search::onQH2(const g2::Packet& qh2, ip::Endpoint ep)
 {
 	Guid guid;
-	G2::Reader r(qh2);
+	g2::Reader r(qh2);
 	r.SkipPackets();
 	r.Skip(1);
 	r.Read(guid.bytes(), 16);
@@ -143,7 +143,7 @@ bool Search::localSearch(SearcherPtr p)
 	if (!addr.empty())
 	{
 		p->done(addr, util::now());
-		G2::Packet q2;
+		g2::Packet q2;
 		p->buildQuery(q2);
 		app::g2net()->sendTcp(addr, q2);
 	}
@@ -161,7 +161,7 @@ bool Search::foreignSearch(SearcherPtr p)
 
 	verb2::sr << "Sending search request to " << hub.endpoint << " proxy: " << hub.proxy << " qkey: " << hub.qkey << std::endl;
 
-	G2::Packet q2;
+	g2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.proxy.empty() ? app::endpoint() : hub.proxy;
 	p->buildQuery(q2, returnEndpoint, hub.qkey);
 	app::g2net()->Send(q2, hub.endpoint, ip::protocol::UDP);

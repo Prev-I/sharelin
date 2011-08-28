@@ -27,7 +27,7 @@ G2PacketSender::G2PacketSender(TcpSocket& s):
 {
 }
 
-void G2PacketSender::send(const G2::Packet& pk, Handler h)
+void G2PacketSender::send(const g2::Packet& pk, Handler h)
 {
 	if(handler_) throw std::logic_error("Already sending a packet");
 

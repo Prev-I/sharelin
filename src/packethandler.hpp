@@ -25,10 +25,10 @@
 class PacketHandler
 {
 public:
-	void handle(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
+	void handle(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 private:
-	void onPacketQ2(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
+	void onPacketQ2(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 };
 
 #endif //PACKETHANDLER_HPP

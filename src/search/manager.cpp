@@ -37,7 +37,7 @@ Manager::~Manager()
 {
 }
 
-void Manager::onPacketQA(const G2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	pSearch_->onQA(pk, endpoint, proto);
 }
@@ -69,12 +69,12 @@ void Manager::debug() const
 	pSearch_->debug();
 }
 
-void Manager::onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	pSearch_->onQH2(qh2, endpoint);
 }
 
-void Manager::onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Manager::onPacketQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	pGather_->onQKA(qka, endpoint, proto);
 }

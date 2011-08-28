@@ -52,14 +52,14 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	myInfo_.agent = pConnector->agent();
 }
 	
-void G2NodeImpl::send(const G2::Packet& packet)
+void G2NodeImpl::send(const g2::Packet& packet)
 {
 	sender_.push(packet);
 	if (!sender_.sending()) 
 		sender_.send(boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 }
 
-void G2NodeImpl::onPacket(const G2::Packet& pk, const bs::error_code& err)
+void G2NodeImpl::onPacket(const g2::Packet& pk, const bs::error_code& err)
 {
 	if(!err && pSock_->is_open())
 	{
@@ -107,16 +107,16 @@ void G2NodeImpl::start()
 	receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
 }
 
-void G2NodeImpl::handlePacket(const G2::Packet& pk)
+void G2NodeImpl::handlePacket(const g2::Packet& pk)
 {
-	G2::Reader r(pk);
-	if(r.Type() == G2::LNI)
+	g2::Reader r(pk);
+	if(r.Type() == g2::LNI)
 	{
 		while(r.Next())
 		{
 			switch(r.Type())
 			{
-				case G2::GU:
+				case g2::GU:
 					r.Child().Read(myInfo_.guid.bytes(), 16);
 					break;
 			}
@@ -140,12 +140,12 @@ void G2NodeImpl::updateQht()
 	const share::QueryHashTable& qht = ShareMan::instance().qht();
 
 	//sending reset
-	G2::Packet reset;
+	g2::Packet reset;
 	g2::composeQhtReset(reset, qht.SizeInBits());
 	send(reset);
 
 	//creating parts of QHT
-	std::vector <G2::Packet> qhtPackets;
+	std::vector <g2::Packet> qhtPackets;
 	try
 	{
 		g2::composeQht(ShareMan::instance().qht(), 1024, std::back_inserter(qhtPackets));
@@ -156,7 +156,7 @@ void G2NodeImpl::updateQht()
 	}
 
 	//sending QHT
-	foreach (const G2::Packet& pk, qhtPackets) send(pk);
+	foreach (const g2::Packet& pk, qhtPackets) send(pk);
 }
 
 
@@ -171,7 +171,7 @@ void G2NodeImpl::tick()
 
 	if (periodLNI_.set()) 
 	{
-		G2::Packet lni;
+		g2::Packet lni;
 		g2::composeLni(lni, app::endpoint(), app::guid(), app::vid);
 		send(lni);
 	}
@@ -180,7 +180,7 @@ void G2NodeImpl::tick()
 
 	if(periodPing_.set()) 
 	{
-		G2::Packet pk;
+		g2::Packet pk;
 		g2::composePi(pk);
 		send(pk);
 	}

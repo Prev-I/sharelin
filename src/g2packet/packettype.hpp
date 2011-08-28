@@ -21,7 +21,7 @@
 
 #include "types.hpp"
 
-namespace G2
+namespace g2
 {
 
 typedef uint64 PacketType;

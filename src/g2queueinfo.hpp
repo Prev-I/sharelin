@@ -22,7 +22,7 @@
 #include <ctime>
 #include <string>
 
-namespace G2 {
+namespace g2 {
 
 struct QueueInfo
 {

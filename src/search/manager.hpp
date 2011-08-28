@@ -47,9 +47,9 @@ public:
 	Searcher get(Guid guid) const;
 	Searcher get(Id id) const;
 
-	void onPacketQKA(const G2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void onPacketQH2(const G2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
-	void onPacketQA(const G2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQA(const g2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
 
 	void dump(Container&) const;
 

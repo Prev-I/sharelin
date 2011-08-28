@@ -47,7 +47,7 @@ void G2PacketReceiver::onControlByte(const bs::error_code& err)
 	if(!err)
 	{
 		appendBuffer();
-		const G2::ControlByte cb(buffer_[0]);
+		const g2::ControlByte cb(buffer_[0]);
 		buffer_.resize(cb.lengthSize + cb.nameSize);
 		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&G2PacketReceiver::onHeader, this, ba::placeholders::error));
 	}
@@ -61,7 +61,7 @@ void G2PacketReceiver::onHeader(const bs::error_code& err)
 	{
 		appendBuffer();
 
-		G2::Header hd;
+		g2::Header hd;
 		try{ hd.Decode(packet_.Bytes(), packet_.Size()); }
 		catch( std::exception& e)
 		{

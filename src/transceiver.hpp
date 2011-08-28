@@ -32,7 +32,7 @@ public:
 	Transceiver(ba::io_service&);
 	void Start(uint16 port);
 	void shutdown();
-	void Send(const G2::Packet& packet, ip::Endpoint endpoint);
+	void Send(const g2::Packet& packet, ip::Endpoint endpoint);
 
 private:
 	void OnTimer(const bs::error_code&);

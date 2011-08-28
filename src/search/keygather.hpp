@@ -41,7 +41,7 @@ public:
 	void fresh(ip::Endpoint);
 	void tick();
 	void requestKeys() { needKeys_ = MAX_ISSUE; }
-	void onQKA(const G2::Packet&, ip::Endpoint, ip::protocol::Type);
+	void onQKA(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 	void debug() const;
 

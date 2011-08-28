@@ -34,11 +34,11 @@ public:
 	virtual ~G2Node() {} 
 
 	virtual void close() = 0;
-	virtual void send(const G2::Packet& pk) = 0;
+	virtual void send(const g2::Packet& pk) = 0;
 	virtual void tick() = 0;
 	virtual void start() = 0;
-	virtual G2::NodeStats stats() const = 0;
-	virtual G2::NodeInfo info() const = 0;
+	virtual g2::NodeStats stats() const = 0;
+	virtual g2::NodeInfo info() const = 0;
 };
 
 #endif //G2NODE_HPP

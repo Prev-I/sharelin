@@ -20,7 +20,7 @@
 #include <cassert>
 #include <cstring>
 
-namespace G2
+namespace g2
 {
 
 void Reader::SkipTrivialRoot()

@@ -45,28 +45,28 @@ public:
 	G2NodeImpl(G2Connector::Ptr);
 
 	void close();
-	void send(const G2::Packet& pk);
+	void send(const g2::Packet& pk);
 	void tick();
 	void start();
-	G2::NodeStats stats() const { return stats_; }
-	G2::NodeInfo info() const { return myInfo_; }
+	g2::NodeStats stats() const { return stats_; }
+	g2::NodeInfo info() const { return myInfo_; }
 
 private:
 	void detachMe();
-	void handlePacket(const G2::Packet&);
+	void handlePacket(const g2::Packet&);
 	void onSent(const bs::error_code& err);
 	void updateQht();
-	void onPacket(const G2::Packet&, const bs::error_code&);
+	void onPacket(const g2::Packet&, const bs::error_code&);
 
 	TcpSocketPtr pSock_;
 	std::time_t timestamp_;
 	std::time_t startTime_;
 	util::Period periodLNI_;
 	util::Period periodPing_;
-	G2::NodeInfo myInfo_;
+	g2::NodeInfo myInfo_;
 	util::Period periodQHT_;
 	std::time_t qhtTime_;
-	G2::NodeStats stats_;
+	g2::NodeStats stats_;
 	G2SequenceSender sender_;
 	G2PacketReceiver receiver_;
 };

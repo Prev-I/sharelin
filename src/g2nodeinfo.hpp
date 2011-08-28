@@ -25,7 +25,7 @@
 #include <ctime>
 #include "g2defs.hpp"
 
-namespace G2 {
+namespace g2 {
 
 struct NodeInfo
 {
@@ -57,8 +57,8 @@ struct NodeStats
 
 } //namespace G2
 
-bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
-bool operator== (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
-bool operator!= (const G2::HubInfo& hub1, const G2::HubInfo& hub2);
+bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
+bool operator== (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
+bool operator!= (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
 
 #endif //G2NODEINFO_HPP

@@ -17,13 +17,13 @@
 */
 
 #include <ctime>
-#include "zlib.hpp"
-#include "foreach.hpp"
-#include "g2packet.hpp"
-#include "arrivalcache.hpp"
 #include <cassert>
 
-bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, G2::Packet& pk)
+#include "zlib.hpp"
+#include "foreach.hpp"
+#include "arrivalcache.hpp"
+
+bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g2::Packet& pk)
 {
 	udp::Header header;
 	if(!header.Unpack(buffer, length)) 
@@ -77,7 +77,7 @@ bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, G
 	return false;
 }
 
-bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, G2::Packet& g2pk)
+bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
 {
 	std::size_t size = 0;
 	foreach(ByteVector* p, pk.parts) size += p->size();
@@ -89,7 +89,7 @@ bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, G2::Packet& g2pk)
 	{
 		try
 		{
-			G2::Packet::Buffer* p = g2pk.GetBuffer();
+			g2::Packet::Buffer* p = g2pk.GetBuffer();
 			p->resize(size * 10);
 			uint actualSize = ZLib::uncompress(zbuf_.data(), zbuf_.size(), p->data(), p->size());
 			p->resize(actualSize);

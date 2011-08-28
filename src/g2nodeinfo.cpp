@@ -18,21 +18,17 @@
 
 #include "g2nodeinfo.hpp"
 
-namespace G2 {
-
-} //namespace G2
-
-bool operator< (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
+bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2)
 {
 	return hub1.endpoint < hub2.endpoint;
 }
 
-bool operator== (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
+bool operator== (const g2::HubInfo& hub1, const g2::HubInfo& hub2)
 {
 	return hub1.endpoint == hub2.endpoint;
 }
 
-bool operator!= (const G2::HubInfo& hub1, const G2::HubInfo& hub2)
+bool operator!= (const g2::HubInfo& hub1, const g2::HubInfo& hub2)
 {
 	return !(hub1 == hub2);
 }

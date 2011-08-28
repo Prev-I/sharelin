@@ -44,7 +44,7 @@ public:
 	~UploaderImp();
 
 	void OnTimer( std::time_t );
-	void Enqueue(const G2::QueueInfo& q) { qinfo_ = q; }
+	void Enqueue(const g2::QueueInfo& q) { qinfo_ = q; }
 	void Close();
 	void Start(const std::string& message);
 
@@ -95,8 +95,8 @@ private:
 	std::time_t transferStarted_;
 	bool bwlimit_;
 	StatusType status_;
-	G2::QueueInfo qinfo_;
-	G2::HttpRequest request_;
+	g2::QueueInfo qinfo_;
+	g2::HttpRequest request_;
 };
 
 #endif //UPLOADER_IMP_HPP

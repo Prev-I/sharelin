@@ -23,7 +23,7 @@
 #include <stdexcept>
 #include <cstring>
 
-namespace G2 {
+namespace g2 {
 
 struct ControlByte
 {

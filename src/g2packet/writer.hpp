@@ -25,7 +25,7 @@
 #include "packet.hpp"
 #include "packettype.hpp"
 
-namespace G2 {
+namespace g2 {
 
 class Writer
 {

@@ -34,14 +34,14 @@ public:
 	std::size_t size() const { return queue_.size(); }
 	bool empty() const { return queue_.empty(); }
 	bool sending() const { return sender_.sending(); }
-	const G2::Packet& front() { return queue_.front(); }
+	const g2::Packet& front() { return queue_.front(); }
 
-	void push(const G2::Packet& pk) { queue_.push(pk); }
+	void push(const g2::Packet& pk) { queue_.push(pk); }
 	void send(Handler);
 
 private:
 	G2PacketSender sender_;
-	std::queue <G2::Packet> queue_;
+	std::queue <g2::Packet> queue_;
 
 };
 

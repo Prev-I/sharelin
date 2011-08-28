@@ -27,8 +27,7 @@
 #include "ip.hpp"
 #include "share/weakinfo.hpp"
 #include "types.hpp"
-
-namespace G2 { class QueueInfo; }
+#include "g2queueinfo.hpp"
 
 class Uploader
 {
@@ -38,7 +37,7 @@ public:
 
 	virtual ip::Endpoint Address() const = 0;
 	virtual void OnTimer(std::time_t) = 0;
-	virtual void Enqueue(const G2::QueueInfo&) = 0;
+	virtual void Enqueue(const g2::QueueInfo&) = 0;
 	virtual void Close() = 0;
 	virtual share::WeakInfo GetFileInfo() const = 0;
 	virtual file_offset_t Sent() const = 0;

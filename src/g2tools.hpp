@@ -30,11 +30,11 @@
 
 namespace g2 {
 
-void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
-void composeQhtReset(G2::Packet&, share::QueryHashTable::BitsSize);
-void composeLni(G2::Packet&, ip::Endpoint, const Guid&, VendorId);
-void composePi(G2::Packet&);
-void addUrn(G2::Writer& w, const std::string& prefix, const char* p, uint size);
+void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
+void composeQhtReset(g2::Packet&, share::QueryHashTable::BitsSize);
+void composeLni(g2::Packet&, ip::Endpoint, const Guid&, VendorId);
+void composePi(g2::Packet&);
+void addUrn(g2::Writer& w, const std::string& prefix, const char* p, uint size);
 
 template <typename T>
 void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, T out)
@@ -61,10 +61,10 @@ void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, 
 
 	for( uint8 i = 0; i < total; ++i)
 	{
-		G2::Packet pk;
-		G2::Writer w(pk);
+		g2::Packet pk;
+		g2::Writer w(pk);
 
-		w.Begin(G2::QHT);
+		w.Begin(g2::QHT);
 		w.Pod(char(1)); //command
 		w.Pod(char(i + 1)); //fragment number
 		w.Pod(char(total));
@@ -75,7 +75,7 @@ void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, 
 		w.Write( &compressed[offset], len );
 		offset += len;
 
-		w.Close(G2::QHT);
+		w.Close(g2::QHT);
 
 		*out++ = pk;
 	}

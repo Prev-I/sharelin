@@ -86,7 +86,7 @@ void UploadManager::UpdateQueue()
 	const uint max = app::settings()->net.maxUploads;
 	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;
 
-	G2::QueueInfo q;
+	g2::QueueInfo q;
 	q.id = "general";
 	q.limit = app::settings()->net.maxUploads;
 	q.pollMin = app::settings()->net.pollMin;

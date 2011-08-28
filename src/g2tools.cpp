@@ -20,7 +20,7 @@
 
 namespace g2 {
 
-void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
+void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
 {
 	r.SkipPackets();
 
@@ -52,53 +52,53 @@ void extractUrn(G2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
  		ed2k.assign(p + 5);
 }
 
-void composeQhtReset(G2::Packet& pk, share::QueryHashTable::BitsSize sz)
+void composeQhtReset(g2::Packet& pk, share::QueryHashTable::BitsSize sz)
 {
-	G2::Writer w(pk);
+	g2::Writer w(pk);
 
-	w.Begin(G2::QHT);
+	w.Begin(g2::QHT);
 	w.Pod(char(0));
 	w.Pod(sz);
 	w.Pod(char(1));
-	w.Close(G2::QHT);
+	w.Close(g2::QHT);
 }
 
-void composeLni(G2::Packet& pk, ip::Endpoint self, const Guid& guid, g2::VendorId vid)
+void composeLni(g2::Packet& pk, ip::Endpoint self, const Guid& guid, g2::VendorId vid)
 {
-	G2::Writer w(pk);
+	g2::Writer w(pk);
 
-	w.Begin(G2::LNI);
+	w.Begin(g2::LNI);
 
-	w.Begin(G2::NA);
+	w.Begin(g2::NA);
 	w.Pod(self.address.value);
 	w.Pod(self.port);
-	w.Close(G2::NA);
+	w.Close(g2::NA);
 
-	w.Begin(G2::GU);
+	w.Begin(g2::GU);
 	w.Write(guid.get(), 16);
-	w.Close(G2::GU);
+	w.Close(g2::GU);
 
-	w.Begin(G2::V);
+	w.Begin(g2::V);
 	w.Pod(vid);
-	w.Close(G2::V);
+	w.Close(g2::V);
 
-	w.Close(G2::LNI);
+	w.Close(g2::LNI);
 }
 
-void composePi(G2::Packet& pk)
+void composePi(g2::Packet& pk)
 {
-	G2::Writer w(pk);
-	w.Begin(G2::PI);
-	w.Close(G2::PI);
+	g2::Writer w(pk);
+	w.Begin(g2::PI);
+	w.Close(g2::PI);
 }
 
-void addUrn( G2::Writer& w, const std::string& prefix, const char* p, uint size)
+void addUrn( g2::Writer& w, const std::string& prefix, const char* p, uint size)
 {
-	w.Begin( G2::URN );
+	w.Begin( g2::URN );
 	w.Write( prefix );
 	w.Pod( char(0) );
 	w.Write( p, size );
-	w.Close( G2::URN );
+	w.Close( g2::URN );
 }
 
 } //namespace g2

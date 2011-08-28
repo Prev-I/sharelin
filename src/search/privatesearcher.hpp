@@ -43,7 +43,7 @@ public:
 	PrivateSearcher(const srch::Criteria& criteria, Guid guid, Id id);
 
 	void clear() { results_.clear(); }
-	void hit(const G2::Packet& pk, ip::Endpoint from);
+	void hit(const g2::Packet& pk, ip::Endpoint from);
 	void done(ip::Address, std::time_t);
 
 	Id id() 			const { return id_; }
@@ -54,8 +54,8 @@ public:
 	std::size_t fame()		const { return hubs_.size(); }
 
 	const Result& result(Id) const;
-	void buildQuery(G2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
-	void buildQuery(G2::Packet& packet) const;
+	void buildQuery(g2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
+	void buildQuery(g2::Packet& packet) const;
 
 	template <typename T> void dumpResults(T begin) const
 	{

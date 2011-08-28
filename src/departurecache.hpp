@@ -26,15 +26,14 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "bytevector.hpp"
-
-namespace G2{ class Packet; }
+#include "g2packet.hpp"
 
 class DepartureCache
 {
 public:
 	typedef std::vector<char> Payload;
 	void Acknowlege(udp::PacketID id, uint8 number);
-	void Put(const G2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
+	void Put(const g2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
 	void Put(udp::Header header, ip::Endpoint ep);
 	uint Get(char* buffer, ip::Endpoint& endpoint);
 		

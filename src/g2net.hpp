@@ -55,10 +55,10 @@ public:
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
 	void Detach(G2Node::Ptr);
-	void OnPacket(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void Dispatch(const G2::Packet& packet);
-	void sendTcp(ip::Address, const G2::Packet&);
-	void Send(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void Dispatch(const g2::Packet& packet);
+	void sendTcp(ip::Address, const g2::Packet&);
+	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void OnTimer();
 	void Shutdown();
 	ip::Endpoint RandomNeighbor() const;
@@ -70,8 +70,8 @@ public:
 	void selfAddress(ip::Address);
 	void discovered(ip::Endpoint);
 
-	void onPacketPUSH(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void onPacketPO(const G2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
 	template <typename T> void CopyHubs(T iOut) const
 	{

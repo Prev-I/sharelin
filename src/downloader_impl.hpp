@@ -99,7 +99,7 @@ private:
 	bool active_;
 	std::time_t transferStart_;
 	file_offset_t offset_;
-	G2::QueueInfo qinfo_;
+	g2::QueueInfo qinfo_;
 	bool pushed_;
 	file_offset_t received_;
 	StatusType status_;

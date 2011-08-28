@@ -101,8 +101,8 @@ void UploaderImp::TranslateRequest()
 
 	s >> line; //method
 
-	if( line == "GET" ) request_.method = G2::HttpRequest::GET;
-	else if( line == "HEAD" ) request_.method = G2::HttpRequest::HEAD;
+	if( line == "GET" ) request_.method = g2::HttpRequest::GET;
+	else if( line == "HEAD" ) request_.method = g2::HttpRequest::HEAD;
 	else throw Unhandled(400, "Unknown method" );
 
 	s >> line; //object
@@ -164,7 +164,7 @@ void UploaderImp::StartSession(std::ostream& r)
 	{
 		verb3::upl << "Starting data transfer to " << endpoint_ << std::endl;
 		status_ = TRANSFER;
-		if(request_.method == G2::HttpRequest::GET)
+		if(request_.method == g2::HttpRequest::GET)
 		{
 			File f = app::GetFileMgr()->Open( fileInfo_->path, fio::read );
 			pBuffer_.reset(new UploadFileBuffer(f, request_.range));
@@ -179,7 +179,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		ComposeCommonHeaders( r );
 
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_->size << "\r\n"; 
-		r << "Content-Length: " << (request_.method == G2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
+		r << "Content-Length: " << (request_.method == g2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
 
 		transferStarted_ = app::now();
 	}
@@ -187,7 +187,7 @@ void UploaderImp::StartSession(std::ostream& r)
 
 void UploaderImp::ProcessRequest()
 {
-	const G2::HttpRequest lastRequest = request_;
+	const g2::HttpRequest lastRequest = request_;
 	const std::string lastFile = !fileInfo_.expired() ? fileInfo_->path : std::string();
 	verb3::upl << "Processing uploading request from " << endpoint_ << std::endl;
  
@@ -257,7 +257,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 	if(!err && status_ != CLOSING && !fileInfo_.expired())
 	{
-		if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
+		if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
 		{
 			verb3::upl << "Sending range " << pBuffer_->GetRange() << " of " << fileInfo_->title() << " to " << endpoint_ << std::endl;
 			Transfer();
@@ -267,7 +267,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 		{
 			if(status_ == TRANSFER)
 			{
-				assert(request_.method == G2::HttpRequest::HEAD);
+				assert(request_.method == g2::HttpRequest::HEAD);
 				status_ = IDLE;
 				verb3::upl << "Uploader " << endpoint_ << " received HEAD reply containing range " 
 					<< request_.range << " of " << fileInfo_->title() << " to " << endpoint_ << std::endl;
@@ -381,7 +381,7 @@ void UploaderImp::OnTimer( std::time_t now )
 			verb1::upl 
 				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
 				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". ";
-			if(status_ == TRANSFER && request_.method == G2::HttpRequest::GET)
+			if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
 			{
 				assert(pBuffer_);
 				verb1::upl << "Range: " << request_.range << ". ";

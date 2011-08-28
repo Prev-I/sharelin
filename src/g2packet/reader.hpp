@@ -23,7 +23,7 @@
 #include "packet.hpp"
 #include "header.hpp"
 
-namespace G2 {
+namespace g2 {
 
 class Reader
 {

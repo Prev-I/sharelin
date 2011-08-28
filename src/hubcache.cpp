@@ -67,7 +67,7 @@ bool HubCache::load(const std::string& fname)
 	return true;
 }
 
-void HubCache::insert(const G2::HubInfo& h)
+void HubCache::insert(const g2::HubInfo& h)
 {
 	if(h.endpoint.empty()) return;
 
@@ -89,10 +89,10 @@ void HubCache::touch(ip::Endpoint endpoint, std::time_t ts)
 
 	Cache::index_iterator<Wrap::Address>::type i = cache_.get<Wrap::Address>().find(endpoint.address);
 	if(i == cache_.get<Wrap::Address>().end())
-		insert(G2::HubInfo(endpoint, ts));
+		insert(g2::HubInfo(endpoint, ts));
 	else
 	{
-		G2::HubInfo info = i->info;
+		g2::HubInfo info = i->info;
 		info.seen = ts;
 		cache_.replace(i, Wrap(info));
 	}
@@ -104,9 +104,9 @@ void HubCache::remove(ip::Address addr)
 }
 
 /*
-G2::HubInfo HubCache::Find(ip::Address addr) const
+g2::HubInfo HubCache::Find(ip::Address addr) const
 {
-	G2::HubInfo hub;
+	g2::HubInfo hub;
 
 	Cache::index_iterator<tagAddress>::type i = cache_.get<tagAddress>().find(addr);
 	if(i != cache_.get<tagAddress>().end()) hub = i->info;
@@ -115,9 +115,9 @@ G2::HubInfo HubCache::Find(ip::Address addr) const
 }
 */
 
-G2::HubInfo HubCache::random() const
+g2::HubInfo HubCache::random() const
 {
-	if(cache_.empty()) return G2::HubInfo();
+	if(cache_.empty()) return g2::HubInfo();
 
 	Cache::iterator i = cache_.begin();
 	std::advance(i, rand() % cache_.size());
