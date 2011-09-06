@@ -29,6 +29,7 @@ namespace g2
 	const PacketType DN = 		StaticName::Encoder<'D', 'N'>::result;
 	const PacketType FR = 		StaticName::Encoder<'F', 'R'>::result;
 	const PacketType GU = 		StaticName::Encoder<'G', 'U'>::result;
+	const PacketType TS = 		StaticName::Encoder<'T', 'S'>::result;
 	const PacketType H = 		StaticName::Encoder<'H'>::result;
 	const PacketType LNI = 		StaticName::Encoder<'L', 'N', 'I'>::result;
 	const PacketType NA = 		StaticName::Encoder<'N', 'A'>::result;
@@ -36,6 +37,7 @@ namespace g2
 	const PacketType NICK =	 	StaticName::Encoder<'N', 'I', 'C', 'K'>::result;
 	const PacketType PI = 		StaticName::Encoder<'P', 'I'>::result;
 	const PacketType PO = 		StaticName::Encoder<'P', 'O'>::result;
+	const PacketType CH = 		StaticName::Encoder<'C', 'H'>::result;
 	const PacketType PUSH = 	StaticName::Encoder<'P', 'U', 'S', 'H'>::result;
 	const PacketType Q2 = 		StaticName::Encoder<'Q', '2'>::result;
 	const PacketType QA = 		StaticName::Encoder<'Q', 'A'>::result;
@@ -60,6 +62,7 @@ namespace g2
 	const PacketType V = 		StaticName::Encoder<'V'>::result;
 	const PacketType HG = 		StaticName::Encoder<'H', 'G'>::result;
 	const PacketType SS = 		StaticName::Encoder<'S', 'S'>::result;
+	const PacketType KHL = 		StaticName::Encoder<'K', 'H', 'L'>::result;
 
 } //namespace G2
 

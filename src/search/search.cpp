@@ -56,9 +56,9 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 {
 	g2::Reader r(pk);
 
-	r.SkipPackets();
+	r.seekPayload();
 	Guid guid;
-	r.Read(guid.bytes(), 16);
+	r.read(guid.bytes(), 16);
 
 	SearcherPtr p = holder_.get(guid);
 	if(!p) return;
@@ -67,17 +67,30 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 
 	if(proto == ip::protocol::UDP) p->done(endpoint.address, now);
 
-	r.reset(pk);
-	while (r.Next())
+	r.reset();
+	while (r.next())
 	{
-		switch (r.Type())
+		switch (r.type())
 		{
-			case g2::D: p->done(ip::Address(r.Child().Pod<uint32>()), now); break;
-			case g2::S: app::g2net()->discovered( ip::Endpoint (r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4))); break;
+			case g2::D: 
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				p->done(ip::Address(rc.pod<uint32>()), now);
+				break;
+			}
+			case g2::S: 
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				ip::Endpoint ep;
+				ep.address = rc.pod<uint32>();
+				ep.port = rc.pod<uint16>();
+				app::g2net()->discovered(ep, now); 
+				break;
+			}
 			case g2::FR:
 			{
-				g2::Reader rfr( r.Child() );
-				p->done(ip::Address(rfr.Pod<uint32>()), now);
+				g2::Reader rfr(r.child(), g2::Reader::payload);
+				p->done(ip::Address(rfr.pod<uint32>()), now);
 				break;
 			}
 			case g2::RA:
@@ -92,10 +105,9 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 void Search::onQH2(const g2::Packet& qh2, ip::Endpoint ep)
 {
 	Guid guid;
-	g2::Reader r(qh2);
-	r.SkipPackets();
-	r.Skip(1);
-	r.Read(guid.bytes(), 16);
+	g2::Reader r(qh2, g2::Reader::payload);
+	r.advance(1);
+	r.read(guid.bytes(), 16);
 
 	PrivateSearcher::Ptr p = holder_.get(guid);
 	if (p) p->hit(qh2, ep);

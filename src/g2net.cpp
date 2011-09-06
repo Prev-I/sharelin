@@ -105,7 +105,7 @@ void G2Net::Start()
 void G2Net::onPacketPO(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	g2::Reader r(packet);
-	if(r.Contains(g2::RELAY) && proto == ip::protocol::UDP) 
+	if(r.contains(g2::RELAY) && proto == ip::protocol::UDP)
 		firewalled_ = false;
 }
 
@@ -114,10 +114,13 @@ void G2Net::onPacketPUSH(const g2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	verb2::g2 << "Got push from " << endpoint << std::endl;
 	g2::Reader r(pk);
 	Guid guid;
-	while(r.Next())
+	while (r.next())
 	{
-		if(r.Type() == g2::TO)
-			r.Child().Read(guid.bytes(), 16);
+		if(r.type() == g2::TO)
+		{
+			g2::Reader rc(r.child(), g2::Reader::payload);
+			rc.read(guid.bytes(), 16);
+		}
 	}
 
 	if(guid != app::guid())
@@ -127,8 +130,8 @@ void G2Net::onPacketPUSH(const g2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	}
 
 	ip::Endpoint e;
-	e.address.value = r.Pod<uint32>();
-	e.port = r.Pod<uint16>();
+	e.address = r.pod<uint32>();
+	e.port = r.pod<uint16>();
 
 	app::gate()->push(e);
 }
@@ -140,9 +143,9 @@ void G2Net::Detach(G2Node::Ptr p)
 	hubs_.erase(addr);
 }
 
-void G2Net::discovered(ip::Endpoint e)
+void G2Net::discovered(ip::Endpoint e, std::time_t t)
 {
-	pHubCache_->touch(e, util::now());
+	pHubCache_->touch(e, t);
 }
 
 void G2Net::Detach(G2Connector::Ptr p)

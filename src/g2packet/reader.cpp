@@ -23,89 +23,129 @@
 namespace g2
 {
 
+	/*
 void Reader::SkipTrivialRoot()
 {
 	//if offset_ == 0 we asume that this packet has no children and advancing to payload
-	if(offset_ == 0) Next();
+	if(offset_ == 0) next();
 //	assert(!AtPacket()); //For debugging
-	if(AtPacket()) throw std::runtime_error("Unexpected child packet");
+	if(atPacket()) throw std::runtime_error("Unexpected child packet");
+}
+*/
+
+PacketType Reader::type() const
+{
+	stateAssert(atRoot() || atChild());
+
+	return header_.type;
 }
 
-const char* Reader::Data() const
+Reader::Reader(const Reader& r, OffsetType off) 
+{ 
+	set(r.data_, r.size_, off); 
+}
+
+Reader::Reader(const char* data, uint length, OffsetType off) 
+{ 
+	set(data, length, off); 
+}
+
+Reader::Reader(const Packet& pk, OffsetType off) 
+{ 
+	set(pk.Bytes(), pk.Size(), off); 
+}
+
+
+const char* Reader::data() const
 {
-	if(AtPacket()) throw std::runtime_error("Unexpected child packet");
+	stateAssert(atPayload());
 
 	return data_ + offset_;
 }
 
-void Reader::SkipPackets()
+void Reader::seekPayload()
 {
-	while(Next());
+	stateAssert(atRoot() || atChild());
+
+	while (next());
 }
 
-uint Reader::BytesLeft()
+std::size_t Reader::left() const
 {
-	SkipTrivialRoot();
+	stateAssert(atPayload());
+
 	return size_ - offset_;
 }
 
-bool Reader::Next()
+bool Reader::next()
 {
+	stateAssert(atRoot() || atChild());
+
 	if(offset_ == size_) return false;
-	if(offset_ == 0) Advance(header_.headerSize);
-	else if(compound_) Advance(header_.packetSize);
+	if(offset_ == 0) dataAdvance(header_.headerSize);
+	else if(compound_) dataAdvance(header_.packetSize);
 	else return false;
 
 	assert(offset_ <= size_);
 	if(offset_ == size_) return false;
 	if(offset_ && compound_ && *(data_ + offset_) == 0)
 	{
-		Advance(1);
+		dataAdvance(1);
 		assert(offset_ <= size_);
 		compound_ = false;
 	}
+	
 	assert(offset_ <= size_);
+
 	if(compound_) header_.Decode(data_ + offset_, size_ - offset_);
+
 	return compound_;
 }
 
-bool Reader::Contains(PacketType type) const 
+void Reader::advance(std::size_t length)
 {
-	Reader r(data_, size_);
-	while(r.Next())
-		if(r.Type() == type) return true;
-	return false;
+	stateAssert(atPayload());
+
+	dataAdvance(length);
 }
 
-void Reader::Skip(uint length)
+void Reader::read(char* out, std::size_t length)
 {
-	SkipTrivialRoot();
-	Advance(length);
-}
+	stateAssert(atPayload());
 
-void Reader::Read(char* out, uint length, uint skip)
-{
-	Skip(skip);
-
-	if(BytesLeft() < length) 
+	if(left() < length) 
 		throw std::range_error("bad range");
 
-	std::memcpy(out, Data(), length);
-	Advance(length);
+	std::memcpy(out, data(), length);
+
+	advance(length);
 }
 
-Reader Reader::Child() const
+Reader Reader::child() const
 {
-//	if(offset_ == 0) Next();
-	if(offset_ == 0) throw std::runtime_error("Following self packet");
-	if(!compound_) throw std::runtime_error("Not a packet");
+	stateAssert(atChild());
 
 	assert(offset_ <= size_);
 	Reader r(data_ + offset_, size_ - offset_);
+
 	return r;
 }
 
-void Reader::reset(const char* data, uint length)
+bool Reader::contains(PacketType t) const
+{
+	Reader r(data_, size_);
+
+	while(r.next() && r.type() != t);
+
+	return r.atChild();
+}
+
+void Reader::reset() 
+{ 
+	set(data_, size_);
+}
+
+void Reader::set(const char* data, uint length, OffsetType off)
 {
 	data_ = data;
 	offset_ = 0;
@@ -115,6 +155,8 @@ void Reader::reset(const char* data, uint length)
 	size_ = header_.packetSize;
 	if(size_ > length) throw std::range_error("No space for packet");
 	compound_ = header_.compound;
+
+	if(off == payload) seekPayload();
 }
 
 } //namespace G2

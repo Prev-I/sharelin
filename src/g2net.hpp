@@ -37,10 +37,9 @@
 #include "gatekeeper.hpp"
 #include "app.hpp"
 #include "g2node.hpp"
+#include "g2packet.hpp"
 
 class Transceiver;
-
-namespace G2 { class Packet; }
 class HubCache;
 class Discovery;
 class PacketHandler;
@@ -68,7 +67,7 @@ public:
 	bool firewalled() const;
 	bool online() const { return !hubs_.empty(); }
 	void selfAddress(ip::Address);
-	void discovered(ip::Endpoint);
+	void discovered(ip::Endpoint, std::time_t);
 
 	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);

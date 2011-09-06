@@ -24,6 +24,7 @@
 #include "appdefs.hpp"
 #include "g2net.hpp"
 #include "verb.hpp"
+#include "util.hpp"
 
 using boost::iequals;
 using boost::trim;
@@ -41,7 +42,7 @@ void extractHubs(const std::string& line)
 
 		ip::Endpoint endpoint;
 		if(endpoint.fromString(hub.substr(0, pos)))
-			app::g2net()->discovered(endpoint);
+			app::g2net()->discovered(endpoint, util::now());
 		//FIXME timestamp
 	}
 }

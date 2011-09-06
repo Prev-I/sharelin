@@ -29,6 +29,7 @@ public:
 
 private:
 	void onPacketQ2(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
+	void onPacketKHL(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 };
 
 #endif //PACKETHANDLER_HPP

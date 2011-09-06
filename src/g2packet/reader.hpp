@@ -22,51 +22,47 @@
 #include "error.hpp"
 #include "packet.hpp"
 #include "header.hpp"
+#include <cassert>
 
 namespace g2 {
 
 class Reader
 {
 public:
-//	Reader(): data_(0), size_(0), offset_(0), compound_(false) {} 
-	Reader(const char* data, uint length) { reset(data, length); }
-	Reader(const Packet& pk) { reset(pk); }
+	enum OffsetType { root, payload };
 
-	bool Next();
-	void SkipTrivialRoot();
+	Reader(const char* data, uint length, OffsetType off = root);
+	Reader(const Packet& pk, OffsetType off = root);
+	Reader(const Reader&, OffsetType off = root);
 
-	const char* Data() const; 
-	uint BytesLeft();
+	bool next();
+	void reset();
+	void set(const char* data, uint length, OffsetType off = root);
+	void read(char*, std::size_t);
+	void advance(std::size_t);
+	void seekPayload();
 
-	void reset(const Packet& pk) { reset(pk.Bytes(), pk.Size()); }
-	void Skip(uint length);
-	void Read(char* out, uint length, uint skip = 0);
-	bool Contains(PacketType) const;
+	PacketType type() const;
+	Reader child() const;
+	const char* data() const; 
+	std::size_t left() const;
+	bool contains(PacketType) const;
 
-	template <typename T>
-	T Pod( uint skip = 0 )
+	template <typename T> T pod()
 	{
 		T val;
 		//BOOST_STATIC_ASSERT(boost::is_pod<T>::value);
-		Read(reinterpret_cast<char*>(&val), sizeof(T), skip);
+		read(reinterpret_cast<char*>(&val), sizeof(T));
 		return val;
 	}
 
-	PacketType Type() const
-	{
-		if(!compound_ && offset_) throw std::range_error("Not at packet");
+private:
+	bool atRoot() const { return offset_ == 0; }
+	bool atChild() const { return compound_ && offset_; }
+	bool atPayload() const { return !(atChild() || atRoot()); }
+	inline void stateAssert(bool b) const { assert(b); if (!b) throw BadState(); }
 
-		return header_.type;
-	}
-
-	Reader Child() const;
-
-	void reset(const char* data, uint length);
-	bool AtPacket() const { return compound_ && offset_ && offset_ < size_; }
-	void SkipPackets();
-
-public:
-	inline void Advance(unsigned int n)
+	inline void dataAdvance(unsigned int n)
 	{
 		if(offset_ + n > size_) throw BadPacket("offset > size");
 		offset_ += n;

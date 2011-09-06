@@ -158,24 +158,32 @@ const Result& PrivateSearcher::result(Id id) const
 
 void TranslateHit(g2::Reader r, Hit& hit)
 {
-	while(r.Next())
+	bool hasSZ = false;
+	while(r.next() && !hasSZ) hasSZ |= r.type() == g2::SZ;
+
+	r.reset();
+
+	while (r.next())
 	{
-		switch(r.Type())
+		switch(r.type())
 		{
-		case g2::URN:
-			g2::extractUrn(r.Child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
-			break;
-		case g2::DN:
-		{
-			g2::Reader rdn( r.Child() );
-			if(!r.Contains(g2::SZ)) hit.size = rdn.Pod<uint32>();
-			hit.dn.resize(rdn.BytesLeft());
-			rdn.Read(&hit.dn[0], hit.dn.size());
-			break;
-		}
-		case g2::SZ:
-			hit.size = r.Child().BytesLeft() == 8 ? r.Child().Pod<int64>() : r.Child().Pod<int32>();
-			break;
+			case g2::URN:
+				g2::extractUrn(r.child(), hit.sha1, hit.ttr, hit.md5, hit.ed2k);
+				break;
+			case g2::DN:
+			{
+				g2::Reader rdn(r.child(), g2::Reader::payload);
+				if(!hasSZ) hit.size = rdn.pod<uint32>();
+				hit.dn.resize(rdn.left());
+				rdn.read(&hit.dn[0], hit.dn.size());
+				break;
+			}
+			case g2::SZ:
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				hit.size = rc.left() == 8 ? rc.pod<int64>() : rc.pod<int32>();
+				break;
+			}
 		}
 	}
 }
@@ -268,55 +276,65 @@ void PrivateSearcher::hit(const g2::Packet& qh2, ip::Endpoint from)
 	std::string nick;
 	uint rate = 0;
 	g2::Reader r(qh2);
-	while(r.Next())
+	while (r.next())
 	{
-		switch(r.Type())
+		switch(r.type())
 		{
 			case g2::GU:
 			{
-				r.Child().Read(senderGuid.bytes(), 16);
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				rc.read(senderGuid.bytes(), 16);
 				if(guids_.find(senderGuid) != guids_.end()) return;
 				if(senderGuid == app::guid()) return;
 				break;
 			}
 			case g2::NA:
-				senderEndpoint = ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4));
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				senderEndpoint.address = rc.pod<uint32>();
+				senderEndpoint.port = rc.pod<uint16>();
 				break;
+			}
 			case g2::H:
 			{
 				Hit hit;
-				TranslateHit(r.Child(), hit);
+				TranslateHit(r.child(), hit);
 				if(ValidateHit(hit, criteria_)) hits.push_back(hit);				
 				break;
 			}
 
 			case g2::NH:
-				hubs.push_back(ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)));
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				ip::Endpoint h;
+				h.address = rc.pod<uint32>();
+				h.port = rc.pod<uint16>();
+				hubs.push_back(h);
 				break;
+			}
 			case g2::UPRO:
 			{
-				g2::Reader rUpro( r.Child() );
-				while( rUpro.Next() )
+				g2::Reader rUpro( r.child() );
+				while (rUpro.next())
 				{
-					if(rUpro.Type() == g2::NICK)
+					if(rUpro.type() == g2::NICK)
 					{
-						g2::Reader rnick( rUpro.Child() );
-						rnick.SkipPackets();
-						nick = std::string(rnick.Data(), rnick.BytesLeft());
+						g2::Reader rnick(rUpro.child(), g2::Reader::payload);
+						nick = std::string(rnick.data(), rnick.left());
 					}
 				}
 				break;
 			}
 			case g2::HG:
 			{
-				g2::Reader rHg(r.Child());
-				while(rHg.Next())
+				g2::Reader rHg(r.child());
+				while (rHg.next())
 				{
-					if(rHg.Type() == g2::SS)
+					if(rHg.type() == g2::SS)
 					{
-						g2::Reader rSs(rHg.Child());
-						rSs.SkipPackets();
-						rate = rSs.Pod<uint32>(3);
+						g2::Reader rSs(rHg.child(), g2::Reader::payload);
+						rSs.advance(3);
+						rate = rSs.pod<uint32>();
 					}
 				}
 				break;

@@ -22,12 +22,12 @@ namespace g2 {
 
 void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
 {
-	r.SkipPackets();
+	r.seekPayload();
 
-	if(r.BytesLeft() < 5) return;
+	if(r.left() < 5) return;
 
-	const char* p = r.Data();
-	const uint sz = r.BytesLeft();
+	const char* p = r.data();
+	const uint sz = r.left();
 
 	if(std::memcmp(p, "sha1\0", 5) == 0 && sz == 5 + Hashes::SHA1::size())
  		sha1.assign(p + 5);

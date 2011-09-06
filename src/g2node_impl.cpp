@@ -110,15 +110,18 @@ void G2NodeImpl::start()
 void G2NodeImpl::handlePacket(const g2::Packet& pk)
 {
 	g2::Reader r(pk);
-	if(r.Type() == g2::LNI)
+	if(r.type() == g2::LNI)
 	{
-		while(r.Next())
+		while (r.next())
 		{
-			switch(r.Type())
+			switch(r.type())
 			{
 				case g2::GU:
-					r.Child().Read(myInfo_.guid.bytes(), 16);
+				{
+					g2::Reader rc(r.child(), g2::Reader::payload);
+					rc.read(myInfo_.guid.bytes(), 16);
 					break;
+				}
 			}
 		}
 

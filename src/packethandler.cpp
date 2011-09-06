@@ -25,37 +25,74 @@
 #include "settings.hpp"
 #include "g2tools.hpp"
 #include "foreach.hpp"
+#include "util.hpp"
 
 void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	g2::Reader r(pk);
 
-	switch (r.Type())
+	switch (r.type())
 	{
-		case g2::PO:
-			app::g2net()->onPacketPO(pk, ep, proto);
-			break;
-		case g2::PUSH:
-			app::g2net()->onPacketPUSH(pk, ep, proto);
-			break;
-		case g2::Q2:
-			onPacketQ2(pk, ep, proto);
-			break;
-		case g2::QKA:
-			SearchMan::instance().onPacketQKA(pk, ep, proto);
-			break;
-		case g2::QH2:
-			SearchMan::instance().onPacketQH2(pk, ep, proto);
-			break;
-		case g2::QA:
-			SearchMan::instance().onPacketQA(pk, ep, proto);
-			break;
+		case g2::PO: app::g2net()->onPacketPO(pk, ep, proto); break;
+		case g2::PUSH: app::g2net()->onPacketPUSH(pk, ep, proto); break;
+		case g2::Q2: onPacketQ2(pk, ep, proto); break;
+		case g2::KHL: onPacketKHL(pk, ep, proto); break;
+		case g2::QKA: SearchMan::instance().onPacketQKA(pk, ep, proto); break;
+		case g2::QH2: SearchMan::instance().onPacketQH2(pk, ep, proto); break;
+		case g2::QA: SearchMan::instance().onPacketQA(pk, ep, proto); break;
 
 		/*
 		default: 
 			verb1::g2 << "Unhandled packet " << StaticName::toString(r.Type()) << " from node " 
 			 << endpoint << " via " << (proto == ip::protocol::UDP ? "UDP" : "TCP") << std::endl;
 			 */
+	}
+}
+
+void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
+{
+	g2::Reader r(pk);
+
+	const std::time_t now = util::now();
+	std::time_t senderTime = now;
+
+	while (r.next())
+		if (r.type() == g2::TS) 
+		{
+			g2::Reader rc(r.child(), g2::Reader::payload);
+			senderTime = rc.pod<int32>();
+			break;
+		}
+
+	r.reset();
+
+	while (r.next())
+	{
+		if (r.type() == g2::NH)
+		{
+			g2::Reader rc(r.child(), g2::Reader::payload);
+
+			ip::Endpoint e;
+			e.address = rc.pod<uint32>();
+			e.port = rc.pod<uint16>();
+			app::g2net()->discovered(e, now);
+		}
+		if (r.type() == g2::CH)
+		{
+			g2::Reader rc(r.child(), g2::Reader::payload);
+
+			ip::Endpoint e;
+			e.address = rc.pod<uint32>();
+			e.port = rc.pod<uint16>();
+			std::time_t ts = rc.pod<int32>();
+
+			if (ts > senderTime) ts = senderTime - 10 * 60;
+
+			if (senderTime > now) ts -= senderTime - now;
+			else ts += now - senderTime;
+
+			app::g2net()->discovered(e, ts);
+		}
 	}
 }
 
@@ -69,28 +106,35 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 	g2::Reader r(pk);
 	bool searchUrn = false;
 
-	while( r.Next() )
+	while (r.next())
 	{
-		switch ( r.Type() )
+		switch ( r.type() )
 		{
 			case g2::DN: 
 			{
-				g2::Reader rdn( r.Child() );
-				dn.resize(rdn.BytesLeft());
-				rdn.Read(&dn[0], dn.size());
+				g2::Reader rdn(r.child(), g2::Reader::payload);
+				dn.resize(rdn.left());
+				rdn.read(&dn[0], dn.size());
+
 				break;
 			}
-			case g2::UDP: returnEndpoint = ip::Endpoint(r.Child().Pod<uint32>(), r.Child().Pod<uint16>(4)); break;
+			case g2::UDP: 
+			{
+				g2::Reader rudp(r.child(), g2::Reader::payload);
+				returnEndpoint.address = rudp.pod<uint32>();
+				returnEndpoint.port = rudp.pod<uint16>(); 
+				break;
+			}
 			case g2::URN:
 			{
 				searchUrn = true;
-				g2::extractUrn(r.Child(), criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
+				g2::extractUrn(r.child(), criteria.sha1, criteria.ttr, criteria.md5, criteria.ed2k);
 				break;
 			}
 		}
 	}
 
-	r.Read(guid.bytes(), 16);
+	r.read(guid.bytes(), 16);
 
 	share::Container results;
 

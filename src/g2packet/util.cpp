@@ -34,20 +34,20 @@ void PrintHex(const char* buf, int len)
 
 void Print(Reader r, int depth)
 {
-	while(r.Next())
+	while (r.next())
 	{
-		std::cout << std::setw(depth * 2) << ' ' << StaticName::toString(r.Type()) << std::endl;
-		Print(r.Child(), depth + 1);
+		std::cout << std::setw(depth * 2) << ' ' << StaticName::toString(r.type()) << std::endl;
+		Print(r.child(), depth + 1);
 	}
-	std::cout << std::setw(depth * 2) << ' ' << r.BytesLeft() << ": ";
-       	PrintHex(r.Data(), r.BytesLeft());
+	std::cout << std::setw(depth * 2) << ' ' << r.left() << ": ";
+       	PrintHex(r.data(), r.left());
 	std::cout << std::endl;
 }
 
 void Print(const Packet& pk)
 {
 	Reader r(pk);
-	std::cout << StaticName::toString(r.Type()) << std::endl;
+	std::cout << StaticName::toString(r.type()) << std::endl;
 	Print(r, 0);
 }
 

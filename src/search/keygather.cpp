@@ -54,22 +54,27 @@ void KeyGather::onQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	else proxy = endpoint;
 
 	g2::Reader r(qka);
-	while(r.Next())
+	while (r.next())
 	{
-		switch(r.Type())
+		switch(r.type())
 		{
-			case g2::QK: qkey = r.Child().Pod<uint32>(); break;
+			case g2::QK: 
+			{
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				qkey = rc.pod<uint32>(); 
+				break;
+			}
 			case g2::SNA: 
 			{
-				ip::Address addr;
-				addr.value = r.Child().Pod<uint32>();
+				g2::Reader rc(r.child(), g2::Reader::payload);
+				ip::Address addr(rc.pod<uint32>());
 				break;
 			}
 			case g2::QNA: 
 			{
-				g2::Reader rqna( r.Child() );
-				remote.address.value = rqna.Pod<uint32>();
-				if(rqna.BytesLeft()) remote.port = rqna.Pod<uint16>();
+				g2::Reader rqna(r.child(), g2::Reader::payload);
+				remote.address.value = rqna.pod<uint32>();
+				if(rqna.left()) remote.port = rqna.pod<uint16>();
 			}
 		}
 	}
