@@ -29,16 +29,11 @@ struct BadPacket: public std::runtime_error
 	BadPacket(const std::string& s): std::runtime_error(s) {}
 };
 
-struct BadReaderState: public std::runtime_error
-{
-	BadReaderState(): std::runtime_error("The method is not supported in current state") {}
-};
-
 struct BadState: public std::runtime_error
 {
 	BadState(): std::runtime_error("The method is not supported in current state") {}
 };
 
-} //namespace G2
+} //namespace g2
 
 #endif //G2_PACKET_ERROR_HPP

@@ -60,7 +60,7 @@ private:
 	bool atRoot() const { return offset_ == 0; }
 	bool atChild() const { return compound_ && offset_; }
 	bool atPayload() const { return !(atChild() || atRoot()); }
-	inline void stateAssert(bool b) const { assert(b); if (!b) throw BadState(); }
+	inline void stateAssert(bool b) const { if (!b) throw BadState(); }
 
 	inline void dataAdvance(unsigned int n)
 	{
