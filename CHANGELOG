@@ -1,7 +1,21 @@
+0.2.5	
+	(wui) Additional information (mouseover) in search results and local share list
+	(wui) Agent software in neighbors list
+	(app) Better hubs discovery (improves searching for files and connecting to new hubs)
+	(app) Search stop & resume disabled. All searches are endless now (until cancelled). 
+		New searches are more active (1 query per second). Then the rate is slowly 
+		decreasing to 1 query per 5 minutes.
+	(app) Section separation in logging (easier to watch for specific messages)
+	(app) Improved multithreading facilities in local share manager 
+	(bugfix) Fixed bug with uploading of small files (reported by Jeff Thomson)
+	(bugfix) Discovered web caches saving
+	(bugfix) Fixed bug in reading of G2 packets
+	(bugfix) Fixed file descriptors leak during closing of neighboring hub connections
+
 0.2.4	
 	(app) Removed deprecated settings
 	(app) Default log file size set to 1mb
-	(webui) Added status bar to all pages
+	(wui) Added status bar to all pages
 	(bugfix) Fixed rare crash during G2 handshake
 	(bugfix) Fixed memory (and file descriptors) leak during file closing
 	(bugfix) Fixed memory leak in updates watching code
