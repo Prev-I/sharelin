@@ -53,7 +53,7 @@
 		
 		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
-#foreach type name size sources sha1 number
+#foreach type name size sources sha1 number rate
 	#include fancydark.tpl
 	</script>
 	<tr bgcolor = "$color">
@@ -70,7 +70,7 @@
 		<td align=right>$size</td>
 		<td width=10></td>
 		
-		<td align=right>$sources</td>
+		<td align=right><b>$sources</b><br><span class="tiny_hint">$rate ps</span></td>
 	</tr>
 #next
 </table>

@@ -83,9 +83,14 @@ struct ShareWriter: public Writer
 		Put("name", inf->title());
 		Put("path", inf->path);
 		Put("size", Ui::HumanReadable(inf->size));
+		Put("actual_size", inf->size);
 		Put("type", Ui::FileType(inf->title()));
 		Put("hits", inf->hits);
 		Put("requests", inf->requests);
+		Put("sha1", inf->sha1.toString());
+		Put("ttr", inf->ttr.toString());
+		Put("md5", inf->md5.toString());
+		Put("ed2k", inf->ed2k.toString());
 	}
 
 

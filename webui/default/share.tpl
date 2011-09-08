@@ -17,6 +17,18 @@
 #next
 </div>
 <br>
+#foreach type name path size requests hits actual_size sha1 ed2k md5 ttr number
+	<div id="info$number" class="xstooltip" align =left>
+	<b>Size:</b> $actual_size  bytes<br>
+	<b>Hits:</b> $hits<br>
+	<b>Requests:</b> $requests<br>
+	<br>
+	<b>SHA1:</b> $sha1<br>
+	<b>ED2K:</b> $ed2k<br>
+	<b>TTR:</b> $ttr<br>
+	<b>MD5:</b> $md5
+	</div> 
+#next 
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 	<tr>
 		<td></td>
@@ -28,15 +40,19 @@
 		<td width=10></td>
 		<td align = right><b><a href = "/share?sort=sfl&sortby=hits">Hits</a></b></td>
 	</tr>
-#foreach type name path size requests hits
+
+#foreach type name path size requests hits number
 	#include fancydark.tpl
 	<tr bgcolor = $color>
 		<td valign = middle><img src="/img/ext-$type.png"></td>
-		<td align = left valign = middle>$name
+		<td align = left valign = middle>
+		<span id="act$number" onmouseover="xstooltip_show('info$number', 'act$number', 0, 50);" onmouseout="xstooltip_hide('info$number');">
+		$name
 		<br>
 	<div style="margin-left:15; font-size:11px;">
 		$path
 		</div>
+		</span>
 </td>
 		<td width=10></td>
 		<td align = right>

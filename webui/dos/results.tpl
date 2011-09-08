@@ -52,7 +52,7 @@
 		
 		<td align=right><b><a href=/srshow?id=$id&sort=sres&sortby=sources>Sources</a></b></td>
 	</tr>
-#foreach type name size sources number
+#foreach type name size sources number rate
 	<tr>
 		<td>
 		<span id="act$number" onmouseover="xstooltip_show('info$number', 'act$number', 0, 50);" onmouseout="xstooltip_hide('info$number');">
@@ -64,7 +64,7 @@
 		<td align=right><nobr>$size</nobr></td>
 		<td width=10></td>
 		
-		<td align=right>$sources</td>
+		<td align=right><b>$sources</b><br><span class="tiny_hint">$rate ps</span></td>
 	</tr>
 #next
 </table>

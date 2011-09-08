@@ -18,6 +18,18 @@
 #next
 </div>
 <br>
+#foreach type name path size requests hits actual_size sha1 ed2k md5 ttr number
+	<div id="info$number" class="xstooltip" align =left>
+	<b>Size:</b> $actual_size  bytes<br>
+	<b>Hits:</b> $hits<br>
+	<b>Requests:</b> $requests<br>
+	<br>
+	<b>SHA1:</b> $sha1<br>
+	<b>ED2K:</b> $ed2k<br>
+	<b>TTR:</b> $ttr<br>
+	<b>MD5:</b> $md5
+	</div> 
+#next 
 <table align = center border = 0 cellpadding = 3 cellspacing = 0>
 	<tr>
 		<td align = left><b><a href = "/share?sort=sfl&sortby=name">Name</a></b></td>
@@ -26,15 +38,19 @@
 		<td width=10></td>
 		<td align = right><b><a href = "/share?sort=sfl&sortby=hits">Hits</a></b></td>
 	</tr>
-#foreach type name path size requests hits
+
+#foreach type name path size requests hits number
 	<tr>
-		<td align = left valign = middle>$name&nbsp;&nbsp;&nbsp;(
+		<td align = left valign = middle>
+		<span id="act$number" onmouseover="xstooltip_show('info$number', 'act$number', 0, 50);" onmouseout="xstooltip_hide('info$number');">
+		$name&nbsp;&nbsp;&nbsp;(
 #if $size = 0 B
 	not scanned yet
 #else
 	<b>$size</b>
 #endif
 	)
+		</span>
 </td>
 		<td width=10></td>
 		<td align = right>$requests</td>
