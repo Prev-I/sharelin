@@ -44,7 +44,7 @@
 	<h3>Neighboring hubs<br>==============</h3>
 	<table cellspacing = 0 cellpadding = 3 border = 0>
 
-#foreach h_num h_address h_good_packets h_bad_packets h_sent_packets h_connected_time
+#foreach h_num h_address h_good_packets h_bad_packets h_sent_packets h_connected_time h_agent
 
 #include fancydark.tpl
 	<tr bgcolor=$color>
