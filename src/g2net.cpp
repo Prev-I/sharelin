@@ -278,7 +278,7 @@ void G2Net::selfAddress(ip::Address addr)
 
 void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 {
-	verb1::g2 << "Connected to G2 hub " << pConnector->endpoint() << std::endl;
+	verb1::g2 << "Connected to G2 hub " << pConnector->endpoint() << " (" << pConnector->agent() << ")" << std::endl;
 
 	const ip::Endpoint endpoint = pConnector->endpoint();
 	const ip::Address address = endpoint.address;
