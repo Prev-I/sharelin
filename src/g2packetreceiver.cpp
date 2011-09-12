@@ -40,6 +40,13 @@ void G2PacketReceiver::appendBuffer()
 	packet_.GetBuffer()->insert(packet_.GetBuffer()->end(), buffer_.begin(), buffer_.end());
 }
 
+void G2PacketReceiver::handle(const bs::error_code& err)
+{
+	Handler h;
+	h.swap(handler_);
+	h(packet_, err);
+}
+
 void G2PacketReceiver::onControlByte(const bs::error_code& err)
 {
 	assert(buffer_.size() == 1);
@@ -52,7 +59,7 @@ void G2PacketReceiver::onControlByte(const bs::error_code& err)
 		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&G2PacketReceiver::onHeader, this, ba::placeholders::error));
 	}
 	else 
-		handler_(packet_, err);
+		handle(err);
 }
 
 void G2PacketReceiver::onHeader(const bs::error_code& err)
@@ -78,7 +85,7 @@ void G2PacketReceiver::onHeader(const bs::error_code& err)
 		}
 	}
 
-	handler_(packet_, err);
+	handle(err);
 }
 
 void G2PacketReceiver::onPayload(const bs::error_code& err)
@@ -86,6 +93,6 @@ void G2PacketReceiver::onPayload(const bs::error_code& err)
 	if(!err)
 		appendBuffer();
 
-	handler_(packet_, err);
+	handle(err);
 }
 

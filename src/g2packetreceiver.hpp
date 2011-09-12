@@ -41,6 +41,7 @@ private:
 	void onControlByte(const bs::error_code& err);
 	void onHeader(const bs::error_code& err);
 	void onPayload(const bs::error_code& err);
+	void handle(const bs::error_code& err);
 
 	TcpSocket& socket_;
 	g2::Packet packet_;

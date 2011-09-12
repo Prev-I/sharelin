@@ -35,6 +35,7 @@ public:
 	void Detach(Uploader::Ptr);
 	void onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 	void Shutdown();
+	void debug();
 	unsigned Count() const { return uploaders_.size(); }
 
 	template <typename T>

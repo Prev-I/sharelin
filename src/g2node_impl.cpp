@@ -52,6 +52,10 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
 	myInfo_.agent = pConnector->agent();
 }
 	
+G2NodeImpl::~G2NodeImpl()
+{
+}
+
 void G2NodeImpl::send(const g2::Packet& packet)
 {
 	sender_.push(packet);

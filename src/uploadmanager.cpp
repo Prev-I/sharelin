@@ -36,6 +36,10 @@ void UploadManager::Shutdown()
 	uploaders_.clear();
 }
 
+void UploadManager::debug()
+{
+}
+
 void UploadManager::OnTimer( std::time_t now )
 {
 	std::vector< Uploader::Ptr > v = uploaders_;

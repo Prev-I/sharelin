@@ -39,9 +39,6 @@ Gate::~Gate()
 void Gate::debug()
 {
 #ifdef DEBUG
-	std::cout << "Gate debug: " << std::endl;
-	std::cout << "Gatekeeper::instances = " << Gatekeeper::instances << std::endl;
-	std::cout << "Accpetor::is_open() = " << acceptor_.is_open() << std::endl;
 #endif
 }
 

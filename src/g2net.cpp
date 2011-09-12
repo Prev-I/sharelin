@@ -71,6 +71,10 @@ G2Net::~G2Net()
 {
 }
 
+void G2Net::debug()
+{
+}
+
 void G2Net::Shutdown()
 {
 	if (!pHubCache_->save(app::hubsFile()))

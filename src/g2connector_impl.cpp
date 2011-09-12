@@ -59,6 +59,10 @@ G2ConnectorImpl::G2ConnectorImpl():
 {
 }
 
+G2ConnectorImpl::~G2ConnectorImpl()
+{
+}
+
 void G2ConnectorImpl::start(ip::Endpoint e)
 {
 	endpoint_ = e;

@@ -142,6 +142,8 @@ void Application::debug() const
 	SearchMan::instance().debug();
 	pWebui->debug();
 	pGate->debug();
+	pNet->debug();
+	pUploadManager->debug();
 
 }
 

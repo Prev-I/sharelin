@@ -68,6 +68,7 @@ public:
 	bool online() const { return !hubs_.empty(); }
 	void selfAddress(ip::Address);
 	void discovered(ip::Endpoint, std::time_t);
+	void debug();
 
 	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);

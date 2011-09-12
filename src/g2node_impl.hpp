@@ -43,6 +43,7 @@ class G2NodeImpl: public G2Node, public boost::enable_shared_from_this<G2NodeImp
 {
 public:
 	G2NodeImpl(G2Connector::Ptr);
+	~G2NodeImpl();
 
 	void close();
 	void send(const g2::Packet& pk);

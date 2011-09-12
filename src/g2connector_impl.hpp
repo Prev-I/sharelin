@@ -30,6 +30,7 @@ class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this
 {
 public:
 	G2ConnectorImpl();
+	~G2ConnectorImpl();
 	void start(ip::Endpoint);
 	TcpSocketPtr releaseSocket() { return pSocket_; }
 	ip::Endpoint endpoint() const { return endpoint_; }
