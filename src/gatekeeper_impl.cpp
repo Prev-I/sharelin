@@ -32,6 +32,8 @@
 using boost::iequals;
 using boost::istarts_with;
 
+int Gatekeeper::instances = 0;
+
 GatekeeperImpl::GatekeeperImpl(Gate* pGate):
 	pGate_(pGate),
 	pSock_(new TcpSocket(app::io())),
@@ -40,6 +42,12 @@ GatekeeperImpl::GatekeeperImpl(Gate* pGate):
 	closed_(false)
 {
 	message_.reserve(BUFFER_SIZE);
+	Gatekeeper::instances++;
+}
+
+GatekeeperImpl::~GatekeeperImpl()
+{
+	--Gatekeeper::instances;
 }
 
 void GatekeeperImpl::Start()

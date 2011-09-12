@@ -31,6 +31,7 @@ class Gatekeeper
 public:
 	typedef boost::shared_ptr<Gatekeeper> Ptr;
 
+	static int instances;
 	virtual void Push(ip::Endpoint) = 0;
 	virtual TcpSocket& Socket() = 0;
 	virtual ip::Endpoint GetEndpoint() const = 0;

@@ -42,6 +42,7 @@ public:
 	void onGet(Gatekeeper::Ptr);
 	void push(ip::Endpoint);
 	void shutdown();
+	void debug();
 
 private:
 	void startAccept();

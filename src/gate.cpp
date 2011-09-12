@@ -24,6 +24,7 @@
 #include "gatekeeper_impl.hpp"
 #include "downloadmanager.hpp"
 #include "uploadmanager.hpp"
+#include "debug.hpp"
 
 Gate::Gate():
 	acceptor_(app::io(), ba::ip::tcp::v4())
@@ -33,6 +34,15 @@ Gate::Gate():
 Gate::~Gate()
 {
 	shutdown();
+}
+
+void Gate::debug()
+{
+#ifdef DEBUG
+	std::cout << "Gate debug: " << std::endl;
+	std::cout << "Gatekeeper::instances = " << Gatekeeper::instances << std::endl;
+	std::cout << "Accpetor::is_open() = " << acceptor_.is_open() << std::endl;
+#endif
 }
 
 void Gate::start()
@@ -92,8 +102,8 @@ void Gate::detach(Gatekeeper::Ptr p)
 
 void Gate::startAccept()
 {
-	verb2::net << "Waiting for new connection " << std::endl;
 	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl(this));
+	verb2::net << "Waiting for new connection. Id: " << pGatekeeper.get() << std::endl;
 	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
 }
 

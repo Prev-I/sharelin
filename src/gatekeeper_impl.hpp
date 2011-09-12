@@ -29,6 +29,7 @@ class GatekeeperImpl: public Gatekeeper, public boost::enable_shared_from_this<G
 {
 public:
 	GatekeeperImpl(Gate*);
+	~GatekeeperImpl();
 	void Push(ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
 	ip::Endpoint GetEndpoint() const { return endpoint_; }

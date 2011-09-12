@@ -141,6 +141,8 @@ void Application::debug() const
 {
 	SearchMan::instance().debug();
 	pWebui->debug();
+	pGate->debug();
+
 }
 
 void Application::init()
