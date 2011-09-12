@@ -9,7 +9,7 @@
 	(app) Improved multithreading facilities in local share manager 
 	(bugfix) Fixed bug with uploading of small files (reported by Jeff Thomson: 
 			http://sourceforge.net/apps/phpbb/shareaza/viewtopic.php?f=3&t=1230)
-	(bugfix) Discovered web caches saving
+	(bugfix) Saving of discovered web caches
 	(bugfix) Fixed bug in reading of G2 packets
 	(bugfix) Fixed file descriptors leak during closing of neighboring hub connections
 
