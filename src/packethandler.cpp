@@ -146,7 +146,8 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		{ 
 			ShareMan::instance().hit(inf);
 			results.push_back(inf);
-			verb2::g2 << "Successful hit: " << inf->title() << std::endl;
+			verb2::g2 << "Successful hit: " << inf->title() << " ";
+			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;
 		}
 	}
 	else if(!dn.empty())

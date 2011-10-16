@@ -24,6 +24,7 @@ set (SHARELIN_SRC
 		httpant
 		packethandler
 		asynchash2
+		gatereactor
 		uicomparers
 		downloadrequest
 		asyncwork

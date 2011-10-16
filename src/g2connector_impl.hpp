@@ -44,6 +44,7 @@ private:
 	void onGreetingResponse(const bs::error_code& err);
 	void onG2Connected(const bs::error_code& err);
 	void onTimeout(const bs::error_code& err);
+	void onSocketError(const bs::error_code& err);
 	void detachMe();
 	void handleReply();
 

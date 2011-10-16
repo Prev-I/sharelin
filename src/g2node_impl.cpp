@@ -65,7 +65,9 @@ void G2NodeImpl::send(const g2::Packet& packet)
 
 void G2NodeImpl::onPacket(const g2::Packet& pk, const bs::error_code& err)
 {
-	if(!err && pSock_->is_open())
+	if (!pSock_->is_open()) return;
+
+	if(!err)
 	{
 		try 
 		{ 

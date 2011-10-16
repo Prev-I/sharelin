@@ -20,6 +20,7 @@
 #define GATE_HPP
 
 #include <set>
+#include <memory>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/noncopyable.hpp>
@@ -30,6 +31,8 @@
 #include "gatekeeper.hpp"
 #include "guid.hpp"
 
+class GateReactor;
+
 class Gate: public boost::noncopyable
 {
 public:
@@ -38,8 +41,6 @@ public:
 
 	void start();
 	void detach(Gatekeeper::Ptr);
-	void onGiv(Gatekeeper::Ptr);
-	void onGet(Gatekeeper::Ptr);
 	void push(ip::Endpoint);
 	void shutdown();
 	void debug();

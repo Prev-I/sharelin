@@ -37,9 +37,11 @@ void AsyncWork::workWrap()
 
 void AsyncWork::doneWrap()
 {
-	assert(active_);
-	active_ = false;
-	done();
+	if(active_) 
+	{
+		active_ = false;
+		done();
+	}
 }
 
 void AsyncWork::run()

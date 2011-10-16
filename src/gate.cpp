@@ -57,32 +57,6 @@ void Gate::start()
 	startAccept();
 }
 
-void Gate::onGiv(Gatekeeper::Ptr p)
-{
-	verb2::net << "Got GIV request from " << p->GetEndpoint() << std::endl;
-	try
-	{
-		app::downloads()->onGiv(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
-	}
-	catch(std::exception& e)
-	{
-		verb2::net << "Couldn't accept GIV request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
-	}
-}
-
-void Gate::onGet(Gatekeeper::Ptr p)
-{
-	verb2::net << "Got GET request from " << p->GetEndpoint() << std::endl;
-	try
-	{
-		app::uploads()->onGet(p->ReleaseSocket(), p->GetEndpoint(), p->Message());
-	}
-	catch(std::exception& e)
-	{
-		verb2::net << "Couldn't accept GET request from " << p->GetEndpoint() << " => " << e.what() << std::endl;
-	}
-}
-
 void Gate::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
@@ -115,9 +89,20 @@ void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 	verb3::net << "Acception handler invoked with error " << err.message() << std::endl;
 	if(err != ba::error::operation_aborted)
 	{
-		gatekeepers_.Attach(p);
-		//logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
-		p->Start();
+		if(!err)
+		{
+			try
+			{
+				p->Start();
+				gatekeepers_.Attach(p);
+			}
+			catch(std::exception& e)
+			{
+				verb2::net << "Couldn't accept connection: " << e.what() << std::endl;
+			}
+			//logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
+		}
+		else verb2::net << "Error during accepting connection: " << err.message() << std::endl;
 		startAccept();
 	}
 }

@@ -37,7 +37,7 @@ public:
 	virtual TcpSocketPtr ReleaseSocket() = 0;
 	virtual void Start() = 0;
 	virtual void close() = 0; 
-	virtual const std::string& Message() const = 0;
+	virtual const std::string& message() const = 0;
 	virtual ~Gatekeeper() {}
 };
 

@@ -105,10 +105,14 @@ void G2ConnectorImpl::onConnected(const bs::error_code& err)
 				);
 	}
 	else if(err != ba::error::operation_aborted)
-	{
-		verb3::g2 << "G2ConnectorImpl::OnConnected " << endpoint_ << " error => " << err.message() << std::endl;
-		detachMe();
-	}
+		onSocketError(err);
+}
+
+void G2ConnectorImpl::onSocketError(const bs::error_code& err)
+{
+	verb3::g2 << "G2ConnectorImpl socket error. Endpoint: " << endpoint_ << " error => " << err.message() << std::endl;
+	timer_.cancel();
+	detachMe();
 }
 
 void G2ConnectorImpl::onGreetingSent(const bs::error_code& err)
@@ -121,22 +125,17 @@ void G2ConnectorImpl::onGreetingSent(const bs::error_code& err)
 				boost::bind(&G2ConnectorImpl::onGreetingResponse, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
-	{
-		verb3::g2 << "G2ConnectorImpl::OnGreetingSent " << endpoint_ << " error => " << err.message() << std::endl;
-		detachMe();
-	}
+		onSocketError(err);
 }
 
 void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 {
 	if(!pSocket_->is_open()) return;
+	if(err == ba::error::operation_aborted) return;
 
 	if(err)
 	{
-		if(err == ba::error::operation_aborted) return;
-
-		verb3::g2 << "G2ConnectorImpl::OnGreetingResponse " << endpoint_ << " error => " << err.message() << std::endl;
-		detachMe();
+		onSocketError(err);
 		return;
 	}
 
@@ -146,6 +145,7 @@ void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 	catch(std::exception& e)
 	{
 		verb2::g2 << "Connect to hub " << endpoint_ << " failed => " << e.what() << std::endl;
+		close();
 		detachMe();
 		return;
 	}
@@ -206,9 +206,7 @@ void G2ConnectorImpl::onG2Connected(const bs::error_code& err)
 		app::g2net()->OnHubConnected(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
-	{
-		detachMe();
-	}
+		onSocketError(err);
 }
 
 void G2ConnectorImpl::onTimeout(const bs::error_code& err)
@@ -226,9 +224,7 @@ void G2ConnectorImpl::onTimeout(const bs::error_code& err)
 		detachMe();
 	}
 	else if(err != ba::error::operation_aborted)
-	{
 		verb3::g2 << "G2ConnectorImpl::OnTimer " << endpoint_ << " error => " << err.message() << std::endl;
-	}
 }
 
 void G2ConnectorImpl::close()
@@ -247,9 +243,7 @@ void G2ConnectorImpl::close()
 
 void G2ConnectorImpl::detachMe()
 {
-	verb3::g2 << "Detaching socket " << endpoint_ << std::endl;
-	close();
-	boost::shared_ptr<G2Connector> me = shared_from_this();
-	app::g2net()->Detach(me);
+	verb3::g2 << "Detaching connector socket " << endpoint_ << std::endl;
+	app::g2net()->Detach(shared_from_this());
 }
 

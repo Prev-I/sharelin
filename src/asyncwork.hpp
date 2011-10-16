@@ -41,7 +41,7 @@ public:
 	virtual bool active() const;
 
 protected:
-	virtual void run();
+	void run();
 	virtual void work() = 0;
 	virtual void done() = 0;
 	bool stopped() const;

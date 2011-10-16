@@ -36,18 +36,15 @@ public:
 	TcpSocketPtr ReleaseSocket() { return pSock_; }
 	void Start();
 	void close(); 
-	const std::string& Message() const { return message_; }
+	const std::string& message() const { return message_; }
 
 private:
 	void OnData(const bs::error_code& err, std::size_t);
 	void OnConnected(const bs::error_code& err);
 	void OnGreetingSent(const bs::error_code& err);
 	void Timeout(const bs::error_code& err);
-	void DetachMe();
-	void Handle();
-	void BufferToMessage();
-	void ReadSome();
-	void HandleMessage();
+	void onSocketError(const bs::error_code&);
+	void read();
 
 	enum {BUFFER_SIZE = 16 * 1024};
 
@@ -57,7 +54,6 @@ private:
 	std::string message_;
 	ip::Endpoint endpoint_;
 	ba::streambuf buffer_;
-	bool closed_;
 };
 
 #endif //GATEKEEPERIMPL_HPP
