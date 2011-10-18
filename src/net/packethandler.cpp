@@ -17,13 +17,13 @@
 */
 
 #include "packethandler.hpp"
-#include "verb.hpp"
-#include "app.hpp"
-#include "net.hpp"
-#include "search.hpp"
-#include "share.hpp"
-#include "settings.hpp"
-#include "g2tools.hpp"
+#include "../verb.hpp"
+#include "../app.hpp"
+#include "g2net.hpp"
+#include "../search.hpp"
+#include "../share.hpp"
+#include "../settings.hpp"
+#include "../g2tools.hpp"
 #include "foreach.hpp"
 #include "util.hpp"
 

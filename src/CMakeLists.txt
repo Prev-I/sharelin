@@ -22,7 +22,6 @@ set (SHARELIN_SRC
 		hubcache
 		updateswatch
 		httpant
-		packethandler
 		asynchash2
 		gatereactor
 		uicomparers
@@ -75,6 +74,7 @@ set (SHARELIN_SRC
 
 set (NET_SRC
 		net/g2net
+		net/packethandler
     )
 
 set (SHARE_SRC

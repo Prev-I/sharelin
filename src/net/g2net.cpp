@@ -42,7 +42,7 @@
 #include "../search/criteria.hpp"
 #include "../search/defs.hpp"
 #include "../search/manager.hpp"
-#include "../packethandler.hpp"
+#include "packethandler.hpp"
 #include "../appdefs.hpp"
 
 using util::since;

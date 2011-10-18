@@ -20,7 +20,7 @@
 #define PACKETHANDLER_HPP
 
 #include "ip.hpp"
-#include "g2packet.hpp"
+#include "../g2packet.hpp"
 
 class PacketHandler
 {
