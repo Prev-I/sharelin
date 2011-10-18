@@ -29,15 +29,15 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "period.hpp"
-#include "io.hpp"
-#include "g2packet/packettype.hpp"
-#include "netfwd.hpp"
-#include "connectionmanager.hpp"
-#include "g2connector.hpp"
-#include "gatekeeper.hpp"
-#include "app.hpp"
-#include "g2node.hpp"
-#include "g2packet.hpp"
+#include "../io.hpp"
+#include "../g2packet/packettype.hpp"
+#include "../netfwd.hpp"
+#include "../connectionmanager.hpp"
+#include "../g2connector.hpp"
+#include "../gatekeeper.hpp"
+#include "../app.hpp"
+#include "../g2node.hpp"
+#include "../g2packet.hpp"
 
 class Transceiver;
 class HubCache;
@@ -73,10 +73,10 @@ public:
 	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
-	template <typename T> void CopyHubs(T iOut) const
+	template <typename T> void CopyHubs(T begin) const
 	{
 		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			*iOut++ = i->second;
+			*begin++ = i->second;
 	}
 
 	template <typename T> void CopyHandshakes(T begin) const

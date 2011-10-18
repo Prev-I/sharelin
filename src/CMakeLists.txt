@@ -63,7 +63,6 @@ set (SHARELIN_SRC
 		downloader_impl
 		uploader_impl
 		discovery
-		g2net
 		g2node_impl
 		main
 		gatekeeper_impl
@@ -72,6 +71,10 @@ set (SHARELIN_SRC
 		webuiclient
 		webuiserver
 		io
+    )
+
+set (NET_SRC
+		net/g2net
     )
 
 set (SHARE_SRC
@@ -158,7 +161,7 @@ set (SETTINGS_SRC
     )
 
 
-add_executable (sharelin ${SHARELIN_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
+add_executable (sharelin ${SHARELIN_SRC} ${NET_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 

@@ -22,7 +22,7 @@
 #include <boost/bind.hpp>
 
 #include "app.hpp"
-#include "g2net.hpp"
+#include "net.hpp"
 #include "downloadmanager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"

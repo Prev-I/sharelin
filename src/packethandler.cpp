@@ -19,7 +19,7 @@
 #include "packethandler.hpp"
 #include "verb.hpp"
 #include "app.hpp"
-#include "g2net.hpp"
+#include "net.hpp"
 #include "search.hpp"
 #include "share.hpp"
 #include "settings.hpp"

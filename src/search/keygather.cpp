@@ -21,7 +21,7 @@
 #include "../app.hpp"
 #include "../g2packet.hpp"
 #include "../verb.hpp"
-#include "../g2net.hpp"
+#include "../net.hpp"
 #include "util.hpp"
 #include "tools.hpp"
 #include "keykeeper.hpp"

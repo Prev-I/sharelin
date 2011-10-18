@@ -20,7 +20,7 @@
 
 #include "transceiver.hpp"
 #include "g2packet.hpp"
-#include "g2net.hpp"
+#include "net.hpp"
 #include "app.hpp"
 #include "settings.hpp"
 #include "debug.hpp"
