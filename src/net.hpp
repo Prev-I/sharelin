@@ -19,7 +19,7 @@
 #ifndef NET_HPP
 #define NET_HPP
 
-#include "net/g2net.hpp"
+#include "g2net/g2net.hpp"
 
 #endif //NET_HPP
 

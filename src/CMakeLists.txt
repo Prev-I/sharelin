@@ -72,9 +72,9 @@ set (SHARELIN_SRC
 		io
     )
 
-set (NET_SRC
-		net/g2net
-		net/packethandler
+set (G2NET_SRC
+		g2net/g2net
+		g2net/packethandler
     )
 
 set (SHARE_SRC
@@ -161,7 +161,7 @@ set (SETTINGS_SRC
     )
 
 
-add_executable (sharelin ${SHARELIN_SRC} ${NET_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
+add_executable (sharelin ${SHARELIN_SRC} ${G2NET_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 
