@@ -22,7 +22,7 @@
 #include "g2connector_impl.hpp"
 #include "app.hpp"
 #include "appdefs.hpp"
-#include "net.hpp"
+#include "g2net.hpp"
 #include "verb.hpp"
 #include "util.hpp"
 

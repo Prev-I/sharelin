@@ -50,14 +50,14 @@ void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, 
 	//std::cout << count << "/" << qht.Size() << std::endl;
 
 	std::vector<char> compressed( ZLib::compressBound( qht.Size() ) );
-	const uint compressedSize = ZLib::compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); 
+	const std::size_t compressedSize = ZLib::compress( &inverted[0], qht.Size(), &compressed[0], compressed.size() ); 
 	//std::cout << "QHT SIZE: " << qht.Size() << " COMPRESSED: " << compressedSize << std::endl;
 
 	uint8 total = compressedSize / packetSize + (compressedSize % packetSize ? 1 : 0);
 
 	assert(compressedSize / packetSize + 1 < 256);
 
-	uint offset = 0;
+	std::size_t offset = 0;
 
 	for( uint8 i = 0; i < total; ++i)
 	{

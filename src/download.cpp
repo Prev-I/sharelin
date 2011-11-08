@@ -39,7 +39,7 @@
 #include "downloadmanager.hpp"
 #include "app.hpp"
 #include "trafmanager.hpp"
-#include "net.hpp"
+#include "g2net.hpp"
 #include "history.hpp"
 #include "verb.hpp"
 

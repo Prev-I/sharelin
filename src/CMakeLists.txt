@@ -10,6 +10,7 @@ set (SHARELIN_SRC
 		contenttype
 		sourcehost
 		arrivalcache
+		g2net.cpp
 		departurecache
 		streamlog
 		g2nodeinfo
@@ -73,7 +74,6 @@ set (SHARELIN_SRC
     )
 
 set (G2NET_SRC
-		g2net/g2net
 		g2net/packethandler
     )
 

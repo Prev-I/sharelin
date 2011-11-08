@@ -26,7 +26,7 @@
 #include "downloadmanager.hpp"
 #include "search.hpp"
 #include "trafmanager.hpp"
-#include "net.hpp"
+#include "g2net.hpp"
 #include "uploadmanager.hpp"
 #include "uitools.hpp"
 #include "foreach.hpp"

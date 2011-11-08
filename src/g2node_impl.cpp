@@ -23,7 +23,7 @@
 #include <boost/bind.hpp>
 
 #include "g2node_impl.hpp"
-#include "net.hpp"
+#include "g2net.hpp"
 #include "g2tools.hpp"
 #include "appdefs.hpp"
 #include "g2packet.hpp"

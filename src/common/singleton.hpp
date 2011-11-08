@@ -19,8 +19,10 @@
 #ifndef SINGLETON_HPP
 #define SINGLETON_HPP
 
+#include <boost/noncopyable.hpp>
+
 template <class T>
-class Singleton
+class Singleton: public boost::noncopyable
 {
 public:
 	static T& instance()
