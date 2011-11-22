@@ -81,8 +81,17 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 
 	if( !err )
 	{
-		HandleRequest();
-		timestamp_ = app::now();
+		try
+		{
+			HandleRequest();
+			timestamp_ = app::now();
+		}
+		catch(std::exception& e)
+		{
+			verb1::upl << "Couldn't handle upload request in " << endpoint_ << " : " << e.what() << std::endl;
+			DetachMe();
+			return;
+		}
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -247,17 +256,7 @@ void UploaderImp::HandleRequest()
 
 	r << "\r\n";
 
-	try
-	{
-		ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
-	}
-	catch(std::exception& e)
-	{
-		verb1::upl << "Couldn't start transfer to " << endpoint_ << " " << e.what() << std::endl;
-		DetachMe();
-	}
-
-
+	ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 }
 
 void UploaderImp::OnResponseSent( const bs::error_code& err )

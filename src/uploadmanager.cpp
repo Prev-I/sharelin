@@ -82,7 +82,16 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 	Uploader::Ptr p(new UploaderImp(pSock, endpoint));
 	uploaders_.push_back( p );
 	UpdateQueue();
-	p->Start(message);
+
+	try
+	{
+		p->Start(message);
+	}
+	catch(std::exception& e)
+	{
+		verb1::upl << "Couldn't start upload to " << endpoint << " : " << e.what() << std::endl;
+		Detach(p);
+	}
 }
 
 void UploadManager::UpdateQueue()
