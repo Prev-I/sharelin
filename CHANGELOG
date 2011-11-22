@@ -1,3 +1,8 @@
+0.2.6	
+	(bugfix) Some compile problems fixed
+	(bugfix) Fixed file opening mode which caused crash on start.
+	(bugfix) Fixed "item is already shared" crash after scanning shared folders.
+
 0.2.5	
 	(wui) Additional information (mouseover) in search results and local share list
 	(wui) Agent software in neighbors list
