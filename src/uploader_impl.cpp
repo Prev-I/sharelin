@@ -247,7 +247,16 @@ void UploaderImp::HandleRequest()
 
 	r << "\r\n";
 
-	ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
+	try
+	{
+		ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
+	}
+	catch(std::exception& e)
+	{
+		verb1::upl << "Couldn't start transfer to " << endpoint_ << " " << e.what() << std::endl;
+		DetachMe();
+	}
+
 
 }
 

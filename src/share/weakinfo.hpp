@@ -45,7 +45,6 @@ public:
 	const FileInfo* operator->() const { return lock().get(); }
 	const FileInfo& operator*() const { return *lock().get(); }
 
-	boost::weak_ptr<FileInfo> pInfo_;
 
 protected:
 	InfoPtr lock() const
@@ -54,6 +53,9 @@ protected:
 
 		return pInfo_.lock();
 	}
+
+private:
+	boost::weak_ptr<FileInfo> pInfo_;
 };
 
 } //namespace share
