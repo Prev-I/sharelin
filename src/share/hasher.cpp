@@ -17,6 +17,7 @@
 */
 
 #include <stdexcept>
+#include <iomanip>
 
 #include <boost/bind.hpp>
 

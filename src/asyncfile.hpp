@@ -53,17 +53,17 @@ public:
 	AsyncFile();
 	virtual ~AsyncFile();
 
-	void Open(const std::string& fileName, fio::Mode mode);
+	void Open(const std::string& fileName, fio::Flags);
 	void Close();
 	void Read(char* buffer, int64 length, int64 offset);
 	void Write(const char* buffer, int64 length, int64 offset);
 	bool Opened() const;
-	fio::Mode GetMode() const { return mode_; }
+	fio::Flags flags() const { return flags_; }
 	void Sync();
 
 private:
 	int fd_;
-	fio::Mode mode_;
+	fio::Flags flags_;
 };
 
 #endif //ASYNCFILE_HPP

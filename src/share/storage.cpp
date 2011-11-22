@@ -53,14 +53,19 @@ InfoPtr Storage::lock(WeakInfo m)
 	return p;
 }
 
-void Storage::rename(const std::string& from, const std::string& to)
+void Storage::rename(WeakInfo w, const std::string& path)
 {
-	InfoPtr p = cache_.get<tag::path>(from);
-	p->path = to;
+	InfoPtr p = w.lock();
+	p->path = path; 
 	remove(p);
 	add(p);
 }
 
+void Storage::finalize(WeakInfo w)
+{
+	w.lock()->partial = INVALID_ID;
+}
+	
 void Storage::add(InfoPtr p)
 {
 	cache_.add(p);

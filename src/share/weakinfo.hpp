@@ -30,6 +30,8 @@ namespace share {
 class WeakInfo
 {
 public:
+	friend class Storage;
+
 	struct LockFailedException: public std::logic_error
 	{
 		LockFailedException(): std::logic_error("Couldn't lock file info") {}

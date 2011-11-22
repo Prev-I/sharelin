@@ -19,6 +19,7 @@
 #include "syncer.hpp"
 #include "storage.hpp"
 #include "foreach.hpp"
+#include "../verb.hpp"
 
 namespace share {
 
@@ -37,10 +38,8 @@ void Syncer::done()
 	storage_.dump(std::back_inserter(w));
 	std::set <std::string> storing;
 	foreach(WeakInfo i, w) 
-	{
 		if (!i->partial)
 			storing.insert(i->path);
-	}
 
 	std::set <std::string> common;
 	std::set <std::string> created;

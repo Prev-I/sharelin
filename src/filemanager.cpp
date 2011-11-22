@@ -24,17 +24,17 @@ void FileManager::Transfer(const std::string& from, const std::string& to)
 	Pointers::iterator i = pointers_.find(from);	
 	if(i == pointers_.end()) return;
 	AsyncFilePtr p = i->second;
-	fio::Mode mode = p->GetMode();
+	fio::Flags flags = p->flags();
 	p->Close();
-	try { p->Open(to, mode); }
+	try { p->Open(to, flags); }
 	catch( std::exception& e )
 	{
-		p->Open(from, mode);
+		p->Open(from, flags);
 		throw;
 	}
 }
 
-File FileManager::Open(const std::string& path, fio::Mode mode)
+File FileManager::Open(const std::string& path, fio::Flags flags)
 {
 	AsyncFilePtr p;
 
@@ -42,16 +42,16 @@ File FileManager::Open(const std::string& path, fio::Mode mode)
 	if(i != pointers_.end())
 	{
 		p = i->second;
-		if((mode & i->second->GetMode()) != mode)
+		if((flags & i->second->flags()) != flags)
 		{
-			fio::Mode oldMode = p->GetMode();
+			fio::Flags oldFlags = p->flags();
 			p->Close();
 			try {
-				p->Open(path, mode);
+				p->Open(path, flags);
 			}
 			catch (AsyncFile::Error&)
 			{
-				p->Open(path, oldMode);
+				p->Open(path, oldFlags);
 				throw;
 			}
 		}
@@ -59,7 +59,7 @@ File FileManager::Open(const std::string& path, fio::Mode mode)
 	else
 	{
 		p = AsyncFilePtr(new AsyncFile);
-		p->Open(path, mode);
+		p->Open(path, flags);
 		pointers_[path] = p;
 	}
 

@@ -21,7 +21,7 @@
 
 namespace fio {
 
-enum Mode {none, read, write, rw};
+enum Flags {none, read, write, rw};
 
 } //namespace fio
 

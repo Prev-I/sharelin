@@ -350,7 +350,8 @@ void Download::Copied(const async_copy::Result& result)
 			Unlink(InfPath());
 
 			app::GetFileMgr()->Transfer(result.from, result.to); 
-			ShareMan::instance().rename(result.from, result.to);
+			ShareMan::instance().finalize(fileInfo_, result.to);
+			assert(fileInfo_->partial == INVALID_ID);
 
 			History::Download hist(result.to, fileInfo_->size);
 			app::history()->Add(hist);
@@ -358,6 +359,7 @@ void Download::Copied(const async_copy::Result& result)
 			verb1::dl << "File " << result.to << " is ready to use" << std::endl;
 
 			Unlink(result.from);
+
 		}
 		catch ( std::exception& e )
 		{

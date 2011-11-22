@@ -21,6 +21,7 @@
 
 #include <vector>
 #include <string>
+#include <boost/function.hpp>
 
 #include "io.hpp"
 #include "asyncwork.hpp"

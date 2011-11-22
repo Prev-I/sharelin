@@ -19,6 +19,7 @@
 #include <boost/static_assert.hpp>
 #include <sys/types.h>
 #include <sys/uio.h>
+#include <sys/stat.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <stdexcept>
@@ -29,29 +30,30 @@
 
 AsyncFile::AsyncFile():
 	fd_(-1),
-	mode_(fio::none)
+	flags_(fio::none)
 {
 }
 
-void AsyncFile::Open(const std::string& fileName, fio::Mode mode)
+void AsyncFile::Open(const std::string& fileName, fio::Flags flags)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
 
-	int flags = 0;
+	int posixFlags = 0;
+	const mode_t mode = S_IRUSR | S_IWUSR;
 
 	if(Opened()) throw AlreadyOpened();
 
-	switch (mode)
+	switch (flags)
 	{
-		case fio::read: flags = O_RDONLY; break;
-		case fio::write: flags = O_WRONLY | O_CREAT; break;
-		case fio::rw: flags = O_RDWR | O_CREAT; break;
+		case fio::read: posixFlags = O_RDONLY; break;
+		case fio::write: posixFlags = O_WRONLY | O_CREAT; break;
+		case fio::rw: posixFlags = O_RDWR | O_CREAT; break;
 		default: throw BadMode();
 	}
 
-	fd_ = open(fileName.c_str(), flags);
+	fd_ = open(fileName.c_str(), posixFlags, mode);
 
-	if(fd_ != -1) mode_ = mode;
+	if(fd_ != -1) flags_ = flags;
 	else throw Error("open() failed", errno);
 }
 
@@ -62,7 +64,7 @@ void AsyncFile::Sync()
 
 AsyncFile::~AsyncFile()
 {
-	if(mode_ == fio::none) assert(fd_ == -1);
+	if(flags_ == fio::none) assert(fd_ == -1);
 	else
 	{
 		assert(fd_ != -1);
@@ -88,13 +90,13 @@ void AsyncFile::Close()
 	if(Opened())
 	{
 		close(fd_);
-		mode_ = fio::none;
+		flags_ = fio::none;
 		fd_ = -1;
 	}
 }
 
 bool AsyncFile::Opened() const
 {
-	return mode_ != fio::none;
+	return flags_ != fio::none;
 }
 

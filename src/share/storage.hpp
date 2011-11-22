@@ -34,7 +34,8 @@ public:
 	void update(const FileInfo&);
 	void replace(const FileInfo&);
 	void remove(WeakInfo);
-	void rename(const std::string& from, const std::string& to);
+	void rename(WeakInfo, const std::string&);
+	void finalize(WeakInfo);
 	void hit(WeakInfo);
 	void requested(WeakInfo);
 	std::size_t size() const { return cache_.size(); }
