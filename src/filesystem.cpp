@@ -19,6 +19,7 @@
 #include "filesystem.hpp"
 #include <boost/filesystem.hpp>
 #include <boost/lexical_cast.hpp>
+#include <boost/version.hpp>
 
 namespace bfs = boost::filesystem;
 using boost::lexical_cast;
@@ -90,12 +91,20 @@ bool IsSymlink(const std::string& path)
 
 std::string Extension(const std::string& path)
 {
+#if ((BOOST_VERSION / 100) % 1000) > 45
+	return Path(path).extension().string();
+#else 
 	return Path(path).extension();
+#endif
 }
 
 std::string FileName(const std::string& path)
 {
+#if ((BOOST_VERSION / 100) % 1000) > 45
+	return Path(path).filename().string();
+#else 
 	return Path(path).filename();
+#endif 
 }
 
 void CreateDirectory(const std::string& path)

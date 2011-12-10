@@ -52,8 +52,6 @@ void initSignalHandler()
 
 int main(int argc, char *argv[])
 {
-
-
 	int verbLevel = 1;
 
 	bool daemon = false;

@@ -83,7 +83,7 @@ void ScanDirectory(const std::string& strPath, OutIter out, Predicate pred, Foll
 	{
 		if(boost::filesystem::is_symlink(i->path())) continue;
 
-		const std::string s = i->string();
+		const std::string s = i->path().string();
 		if(pred(s))
 			*out++ = s;
 		if(follow == FOLLOW && boost::filesystem::is_directory(i->status()))
