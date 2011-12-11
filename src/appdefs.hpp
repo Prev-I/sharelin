@@ -32,9 +32,9 @@ namespace app
 	std::string discoveryFile();
 
 	const char name[] = "Sharelin";
-	const char version[] = "0.2.6-rc1";
-	const char fullname[] = "Sharelin 0.2.6-rc1";
-	const unsigned int birthday = 20111122;
+	const char version[] = "0.2.6";
+	const char fullname[] = "Sharelin 0.2.6";
+	const unsigned int birthday = 20111211;
 	const char vendor[] = "SHLN";
 	const uint32 vid = uint32('S') << 24 | uint32('H') << 16 | uint32('L') << 8 | uint32('N');
 }
