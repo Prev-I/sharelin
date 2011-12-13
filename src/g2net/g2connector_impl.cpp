@@ -20,10 +20,10 @@
 #include <boost/algorithm/string.hpp>
 
 #include "g2connector_impl.hpp"
-#include "app.hpp"
-#include "appdefs.hpp"
-#include "g2net.hpp"
-#include "verb.hpp"
+#include "../app.hpp"
+#include "../appdefs.hpp"
+#include "../g2net.hpp"
+#include "../verb.hpp"
 #include "util.hpp"
 
 using boost::iequals;

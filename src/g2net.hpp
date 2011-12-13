@@ -34,7 +34,7 @@
 #include "g2packet/packettype.hpp"
 #include "netfwd.hpp"
 #include "connectionmanager.hpp"
-#include "g2connector.hpp"
+#include "g2net/g2connector.hpp"
 #include "gatekeeper.hpp"
 #include "app.hpp"
 #include "g2net/g2node.hpp"

@@ -23,7 +23,7 @@
 #include <boost/enable_shared_from_this.hpp>
 
 #include "g2connector.hpp"
-#include "io.hpp"
+#include "../io.hpp"
 #include "ip.hpp"
 
 class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this<G2ConnectorImpl>

@@ -34,7 +34,7 @@
 #include "g2tools.hpp"
 #include "debug.hpp"
 #include "connectionmanager.hpp"
-#include "g2connector_impl.hpp"
+#include "g2net/g2connector_impl.hpp"
 #include "gate.hpp"
 #include "g2net/g2node_impl.hpp"
 #include "util.hpp"

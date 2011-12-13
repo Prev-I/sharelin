@@ -13,7 +13,6 @@ set (SHARELIN_SRC
 		g2nodeinfo
 		g2packet
 		g2tools
-		g2connector_impl
 		security
 		updateswatch
 		httpant
@@ -76,6 +75,7 @@ set (G2NET_SRC
 		g2net/arrivalcache
 		g2net/departurecache
 		g2net/udp
+		g2net/g2connector_impl
     )
 
 set (SHARE_SRC
