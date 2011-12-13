@@ -142,8 +142,7 @@ bool Search::localSearch(SearcherPtr p)
 {
 	ip::Address addr;
 
-	std::vector <ip::Endpoint> neighbors;
-	app::g2net()->getNeighbors(std::back_inserter(neighbors));
+	G2Net::Endpoints neighbors = app::g2net()->getNeighbors();
 
 	for (std::size_t i = 0; addr.empty() && i < neighbors.size(); ++i)
 	{
@@ -176,7 +175,7 @@ bool Search::foreignSearch(SearcherPtr p)
 	g2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.proxy.empty() ? app::endpoint() : hub.proxy;
 	p->buildQuery(q2, returnEndpoint, hub.qkey);
-	app::g2net()->Send(q2, hub.endpoint, ip::protocol::UDP);
+	app::g2net()->sendUdp(hub.endpoint, q2);
 	return true;
 }
 

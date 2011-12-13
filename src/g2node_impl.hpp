@@ -37,12 +37,12 @@
 #include "g2packetreceiver.hpp"
 #include "g2node.hpp"
 
-class G2NodeState;
+namespace g2 { class Neighbors; }
 
 class G2NodeImpl: public G2Node, public boost::enable_shared_from_this<G2NodeImpl>
 {
 public:
-	G2NodeImpl(G2Connector::Ptr);
+	G2NodeImpl(G2Connector::Ptr, g2::Neighbors&);
 	~G2NodeImpl();
 
 	void close();
@@ -60,6 +60,7 @@ private:
 	void onPacket(const g2::Packet&, const bs::error_code&);
 
 	TcpSocketPtr pSock_;
+	g2::Neighbors& neighbors_;
 	std::time_t timestamp_;
 	std::time_t startTime_;
 	util::Period periodLNI_;

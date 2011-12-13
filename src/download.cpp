@@ -174,7 +174,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	g2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app::g2net()->Send(push, hub, ip::protocol::UDP);
+	app::g2net()->sendUdp(hub, push);
 }
 
 bool Download::hasSource(Guid guid)

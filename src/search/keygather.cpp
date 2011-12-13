@@ -113,7 +113,7 @@ void KeyGather::tick()
 		e.empty() || 
 		issued_.find(e.address) != issued_.end() ||
 		pKeeper_->has(e.address) || 
-		app::g2net()->isNeighbor(e.address);
+		app::g2net()->isConnected(e.address);
 
 	if (!bad) query(e);
 }
@@ -130,7 +130,7 @@ void KeyGather::query(ip::Endpoint e)
 
 	if(app::firewalled())
 	{
-		hub.proxy = app::g2net()->RandomNeighbor();
+		hub.proxy = app::g2net()->randomNeighborHub();
 		if(hub.proxy.empty()) return;
 
 		w.Begin(g2::QKR);
@@ -160,7 +160,7 @@ void KeyGather::query(ip::Endpoint e)
 		verb2::sr << "Requesting query key from " << hub.endpoint << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
 
-		app::g2net()->Send(qkr, hub.endpoint, ip::protocol::UDP);
+		app::g2net()->sendUdp(hub.endpoint, qkr);
 	}
 
 	issued_[hub.endpoint.address] = hub;

@@ -23,23 +23,23 @@
 #include <boost/bind.hpp>
 
 #include "g2node_impl.hpp"
-#include "g2net.hpp"
 #include "g2tools.hpp"
 #include "appdefs.hpp"
 #include "g2packet.hpp"
 #include "staticname.hpp"
 #include "app.hpp"
-#include "hubcache.hpp"
 #include "share.hpp"
 #include "verb.hpp"
 #include "foreach.hpp"
+#include "g2net/neighbors.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector):
+G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector, g2::Neighbors& neighbors):
 	pSock_(pConnector->releaseSocket()),
+	neighbors_(neighbors),
 	timestamp_(0),
 	periodLNI_(boost::posix_time::minutes(1)),
 	periodPing_(boost::posix_time::seconds(15)),
@@ -133,7 +133,7 @@ void G2NodeImpl::handlePacket(const g2::Packet& pk)
 
 	}
 
-	app::g2net()->OnPacket(pk, myInfo_.endpoint, ip::protocol::TCP);
+	neighbors_.onPacket(pk, myInfo_.endpoint);
 
 	stats_.goodPackets++;
 	timestamp_ = app::now();
@@ -203,5 +203,5 @@ void G2NodeImpl::close()
 void G2NodeImpl::detachMe()
 {
 	close();
-	app::g2net()->Detach(shared_from_this());
+	neighbors_.detach(shared_from_this());
 }

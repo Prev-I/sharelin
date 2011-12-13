@@ -55,6 +55,14 @@ struct NodeStats
 	std::time_t startTime;
 };
 
+struct NodeInfoEx
+{
+	NodeInfoEx() {}
+	NodeInfoEx(const NodeInfo& i, const NodeStats& s): info(i), stats(s) {}
+	NodeInfo info;
+	NodeStats stats;
+};
+
 } //namespace G2
 
 bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2);

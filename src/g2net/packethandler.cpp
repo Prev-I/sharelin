@@ -169,11 +169,10 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 			w.Write( app::guid().bytes(), 16 );
 		w.Close( g2::GU );
 
-		std::vector <G2Node::Ptr> hubs;
-		app::g2net()->CopyHubs(std::back_inserter(hubs));
-		foreach (G2Node::Ptr h, hubs)
+		G2Net::Endpoints hubs = app::g2net()->getNeighbors();
+//		app::g2net()->CopyHubs(std::back_inserter(hubs));
+		foreach (const ip::Endpoint ep, hubs)
 		{
-			const ip::Endpoint ep = h->info().endpoint;
 			w.Begin(g2::NH);
 				w.Pod(ep.address.value);
 				w.Pod(ep.port);
@@ -224,8 +223,8 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		w.Write( guid.bytes(), 16 );
 	w.Close( g2::QH2 );
 
-	if( returnEndpoint.empty() ) app::g2net()->Send( qh, ep, ip::protocol::TCP );
-	else app::g2net()->Send( qh, returnEndpoint, ip::protocol::UDP );
+	if( returnEndpoint.empty() ) app::g2net()->sendTcp(ep.address, qh);
+	else app::g2net()->sendUdp(returnEndpoint, qh);
 }
 
 

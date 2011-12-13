@@ -982,19 +982,17 @@ void DefaultReactor::QNeighbors()
 {
 	int counter = 0;
 
-	typedef boost::shared_ptr<G2Node> NodePtr;
-	typedef std::vector < NodePtr > Hubs;
-	Hubs hubs;
-	app::g2net()->CopyHubs(std::back_inserter(hubs));
-	foreach(NodePtr p, hubs)
+	G2Net::Endpoints neighbors = app::g2net()->getNeighbors();
+	foreach(ip::Endpoint e, neighbors)
 	{
+		const g2::NodeInfoEx h = app::g2net()->getNeighborInfo(e.address);
 		Put("h_num", ++counter);
-		Put("h_address", p->info().endpoint.toString());
-		Put("h_good_packets", p->stats().goodPackets);
-		Put("h_bad_packets", p->stats().badPackets);
-		Put("h_sent_packets", p->stats().sentPackets);
-		Put("h_agent", p->info().agent.empty() ? "Unknown" : p->info().agent);
-		Put("h_connected_time", Ui::TimeRange(app::now() - p->stats().startTime));
+		Put("h_address", h.info.endpoint.toString());
+		Put("h_good_packets", h.stats.goodPackets);
+		Put("h_bad_packets", h.stats.badPackets);
+		Put("h_sent_packets", h.stats.sentPackets);
+		Put("h_agent", h.info.agent.empty() ? "Unknown" : h.info.agent);
+		Put("h_connected_time", Ui::TimeRange(app::now() - h.stats.startTime));
 	}
 
 	typedef std::vector <G2Connector::Ptr > Handshakes;

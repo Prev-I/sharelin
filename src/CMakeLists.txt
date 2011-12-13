@@ -20,7 +20,6 @@ set (SHARELIN_SRC
 		g2packetsender
 		g2packetreceiver
 		security
-		hubcache
 		updateswatch
 		httpant
 		asynchash2
@@ -75,6 +74,8 @@ set (SHARELIN_SRC
 
 set (G2NET_SRC
 		g2net/packethandler
+		g2net/hubcache
+		g2net/neighbors
     )
 
 set (SHARE_SRC

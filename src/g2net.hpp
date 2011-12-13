@@ -22,6 +22,7 @@
 #include <stdexcept>
 #include <ctime>
 #include <memory>
+#include <vector>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
@@ -29,55 +30,55 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "period.hpp"
-#include "../io.hpp"
-#include "../g2packet/packettype.hpp"
-#include "../netfwd.hpp"
-#include "../connectionmanager.hpp"
-#include "../g2connector.hpp"
-#include "../gatekeeper.hpp"
-#include "../app.hpp"
-#include "../g2node.hpp"
-#include "../g2packet.hpp"
+#include "io.hpp"
+#include "g2packet/packettype.hpp"
+#include "netfwd.hpp"
+#include "connectionmanager.hpp"
+#include "g2connector.hpp"
+#include "gatekeeper.hpp"
+#include "app.hpp"
+#include "g2node.hpp"
+#include "g2packet.hpp"
 
 class Transceiver;
 class HubCache;
 class Discovery;
 class PacketHandler;
+namespace g2 {
+	class Neighbors;
+}
 
 class G2Net
 {
 public:
+	typedef std::vector <ip::Endpoint> Endpoints;
+
 	G2Net();
 	~G2Net();
 
 	void Start();
 	void OnHubConnected(G2Connector::Ptr);
 	void Detach(G2Connector::Ptr);
-	void Detach(G2Node::Ptr);
-	void OnPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-	void Dispatch(const g2::Packet& packet);
-	void sendTcp(ip::Address, const g2::Packet&);
-	void Send(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void onPacket(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
+	void dispatch(const g2::Packet& packet) const;
+	void sendTcp(ip::Address, const g2::Packet&) const;
+	void sendUdp(ip::Endpoint, const g2::Packet& packet);
 	void OnTimer();
 	void Shutdown();
-	ip::Endpoint RandomNeighbor() const;
+	ip::Endpoint randomNeighborHub() const;
 	ip::Endpoint randomHub() const;
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
-	bool isNeighbor(ip::Address) const;
+	bool isConnected(ip::Address) const;
 	bool firewalled() const;
-	bool online() const { return !hubs_.empty(); }
+	bool online() const;
 	void selfAddress(ip::Address);
 	void discovered(ip::Endpoint, std::time_t);
 	void debug();
+	Endpoints getNeighbors() const;
+	g2::NodeInfoEx getNeighborInfo(ip::Address) const;
 
 	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-
-	template <typename T> void CopyHubs(T begin) const
-	{
-		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			*begin++ = i->second;
-	}
 
 	template <typename T> void CopyHandshakes(T begin) const
 	{
@@ -85,14 +86,7 @@ public:
 
 	}
 
-	template <typename T> void getNeighbors(T begin) const
-	{
-		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			*begin++ = i->second->info().endpoint;
-	}
-	
 private:
-	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
 	typedef ConnectionManager<G2Connector> G2Connectors;
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
@@ -100,7 +94,6 @@ private:
 	void PingHost(ip::Endpoint);
 	void testFirewall();
 
-	Nodes hubs_;
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
 	bool firewalled_;
@@ -112,6 +105,7 @@ private:
 	std::auto_ptr <HubCache> pHubCache_;
 	std::auto_ptr <Discovery> pDiscovery_;
 	std::auto_ptr <PacketHandler> pHandler_;
+	std::auto_ptr <g2::Neighbors> pNeighbors_;
 
 };
 

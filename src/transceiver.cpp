@@ -98,7 +98,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-				app::g2net()->OnPacket(pk, endpoint, ip::protocol::UDP);
+				app::g2net()->onPacket(pk, endpoint, ip::protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{

@@ -29,7 +29,7 @@
 #include "g2packet.hpp"
 #include "transceiver.hpp"
 #include "app.hpp"
-#include "hubcache.hpp"
+#include "g2net/hubcache.hpp"
 #include "share.hpp"
 #include "g2tools.hpp"
 #include "debug.hpp"
@@ -44,6 +44,7 @@
 #include "search/manager.hpp"
 #include "g2net/packethandler.hpp"
 #include "appdefs.hpp"
+#include "g2net/neighbors.hpp"
 
 using util::since;
 using util::now;
@@ -62,8 +63,9 @@ G2Net::G2Net():
 	periodConnect_(boost::posix_time::millisec(250)),
 	pConnectors_(new G2Connectors),
 	pHubCache_(new HubCache),
-	pDiscovery_(new Discovery(app::io(), *(pHubCache_.get()))),
-	pHandler_(new PacketHandler)
+	pDiscovery_(new Discovery(app::io(), *this)),
+	pHandler_(new PacketHandler),
+	pNeighbors_(new g2::Neighbors(*this))
 {
 }
 
@@ -71,8 +73,30 @@ G2Net::~G2Net()
 {
 }
 
+g2::NodeInfoEx G2Net::getNeighborInfo(ip::Address addr) const
+{
+	const G2Node::Ptr p = pNeighbors_->get(addr);
+	return g2::NodeInfoEx(p->info(), p->stats());
+}
+
+G2Net::Endpoints G2Net::getNeighbors() const
+{
+	std::vector <G2Node::Ptr> nodes;
+	pNeighbors_->dump(std::back_inserter(nodes));
+
+	Endpoints v;
+	foreach(G2Node::Ptr p, nodes)
+		v.push_back(p->info().endpoint);
+	return v;
+}
+
 void G2Net::debug()
 {
+}
+
+bool G2Net::online() const
+{
+	return pNeighbors_->countHubs();
 }
 
 void G2Net::Shutdown()
@@ -80,18 +104,15 @@ void G2Net::Shutdown()
 	if (!pHubCache_->save(app::hubsFile()))
 		verb1::net << "Couldn't save hub cache to " << app::hubsFile() << std::endl;
 
-	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->close();
-	hubs_.clear();
-
+	pNeighbors_->shutdown();
 	pConnectors_->CloseAll();
 	pTransceiver_->shutdown();
 	pDiscovery_->shutdown();
 }
 
-bool G2Net::isNeighbor(ip::Address addr) const
+bool G2Net::isConnected(ip::Address addr) const
 {
-	return hubs_.find(addr) != hubs_.end();
+	return pNeighbors_->isConnected(addr);
 }
 
 void G2Net::Start()
@@ -140,13 +161,6 @@ void G2Net::onPacketPUSH(const g2::Packet& pk, ip::Endpoint endpoint, ip::protoc
 	app::gate()->push(e);
 }
 
-void G2Net::Detach(G2Node::Ptr p)
-{
-	ip::Address addr = p->info().endpoint.address;
-	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
-	hubs_.erase(addr);
-}
-
 void G2Net::discovered(ip::Endpoint e, std::time_t t)
 {
 	pHubCache_->touch(e, t);
@@ -157,14 +171,9 @@ void G2Net::Detach(G2Connector::Ptr p)
 	pConnectors_->Detach(p);
 }
 
-ip::Endpoint G2Net::RandomNeighbor() const
+ip::Endpoint G2Net::randomNeighborHub() const
 {
-	if(hubs_.empty()) return ip::Endpoint();
-
-	Nodes::const_iterator i = hubs_.begin();
-	std::advance(i, rand() % hubs_.size());
-
-	return i->second->info().endpoint;
+	return pNeighbors_->randomHub();
 }
 
 ip::Endpoint G2Net::randomHub() const
@@ -174,7 +183,7 @@ ip::Endpoint G2Net::randomHub() const
 
 void G2Net::testFirewall()
 {
-	ip::Endpoint e = RandomNeighbor();
+	ip::Endpoint e = randomNeighborHub();
 	if (e.empty()) return;
 
 	verb2::g2 << "Checking if we are firewalled via " << e.address << std::endl;
@@ -188,7 +197,7 @@ void G2Net::testFirewall()
 	w.Close(g2::UDP);
 	w.Close(g2::PI);
 
-	Send(pi, e.address, ip::protocol::TCP);
+	pNeighbors_->send(e.address, pi);
 
 	tsFirewall_ = now();
 }
@@ -198,32 +207,24 @@ void G2Net::OnTimer()
 	pDiscovery_->tick();
 
 	const bool mayConnect = 
-		hubs_.size() < app::settings()->net.maxHubs &&
+		pNeighbors_->countHubs() < app::settings()->net.maxHubs &&
 		pConnectors_->Count() < 10 &&
 		periodConnect_.set();
 
 	if(mayConnect) ConnectRandomHub();
 
 	if(periodNodesTimer_.set())
-	{
-		Nodes tmp = hubs_;
-		for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
-		{
-			G2Node::Ptr p = i->second;
-			p->tick();
-		}
-	}
+		pNeighbors_->tick();
 
 	if (firewalled_ && since(tsFirewall_) > FIREWALL_TEST_PERIOD) testFirewall();
 }
 
-void G2Net::Dispatch(const g2::Packet& packet)
+void G2Net::dispatch(const g2::Packet& packet) const
 {
-	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->send(packet);
+	pNeighbors_->dispatch(packet);
 }
 
-void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
+void G2Net::onPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	if(proto == ip::protocol::TCP)
 		pHubCache_->touch(ep.address, util::now());
@@ -231,23 +232,14 @@ void G2Net::OnPacket(const g2::Packet& packet, ip::Endpoint ep, ip::protocol::Ty
 	pHandler_->handle(packet, ep, proto);
 }
 
-void G2Net::sendTcp(ip::Address addr, const g2::Packet& pk)
+void G2Net::sendTcp(ip::Address addr, const g2::Packet& pk) const
 {
-	if(hubs_.find(addr) == hubs_.end()) throw std::runtime_error("Node not found");
-
-	hubs_[addr]->send(pk);
+	pNeighbors_->send(addr, pk);
 }
 
-void G2Net::Send(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
+void G2Net::sendUdp(ip::Endpoint endpoint, const g2::Packet& packet)
 {
-	if(proto == ip::protocol::UDP)
-	{
-		pTransceiver_->Send(packet, endpoint);
-	}
-	else if(hubs_.find(endpoint.address) != hubs_.end())
-	{
-		hubs_[endpoint.address]->send(packet);
-	}
+	pTransceiver_->Send(packet, endpoint);
 }
 
 void G2Net::ConnectRandomHub()
@@ -263,7 +255,7 @@ void G2Net::ConnectRandomHub()
 	}
 
 
-	const bool connected = hubs_.find(e.address) != hubs_.end() || pConnectors_->IsConnected(e.address);
+	const bool connected = pNeighbors_->isConnected(e.address) || pConnectors_->IsConnected(e.address);
 
 	if( !connected)
 	{
@@ -289,16 +281,23 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 	
 	pConnectors_->Detach(pConnector);
 
-	assert(hubs_.find(address) == hubs_.end());
+	assert(!pNeighbors_->isConnected(address));
 	assert(!pConnectors_->IsConnected(address));
 
-	G2Node::Ptr p(new G2NodeImpl(pConnector));
-	hubs_[address] = p;
-	p->start();
+	try
+	{
+		G2Node::Ptr p(new G2NodeImpl(pConnector, *pNeighbors_));
+		p->start();
+		pNeighbors_->attach(p);
+	}
+	catch (std::exception& e)
+	{
+		verb1::g2 << "Couldn't connect to hub " << endpoint << " => " << e.what() << std::endl;
+	}
 
 //	handshakes_.erase(address);
 
-	if(hubs_.size() == app::settings()->net.maxHubs)
+	if(pNeighbors_->countHubs() == app::settings()->net.maxHubs)
 		pConnectors_->CloseAll();
 	/*
 	{

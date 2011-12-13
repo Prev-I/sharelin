@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef HUBCACHE_HPP
-#define HUBCACHE_HPP
+#ifndef G2_HUBCACHE_HPP
+#define G2_HUBCACHE_HPP
 
 #include <ctime>
 #include <cassert>
@@ -29,8 +29,8 @@
 
 #include "types.hpp"
 #include "ip.hpp"
-#include "g2nodeinfo.hpp"
-#include "g2defs.hpp"
+#include "../g2nodeinfo.hpp"
+#include "../g2defs.hpp"
 
 class HubCache 
 {
@@ -69,4 +69,4 @@ private:
 	Cache cache_;
 };
 	
-#endif //HUBCACHE_HPP
+#endif //G2_HUBCACHE_HPP
