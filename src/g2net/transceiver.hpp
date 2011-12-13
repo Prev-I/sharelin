@@ -18,9 +18,10 @@
 
 #ifndef TRANSCEIVER_HPP
 #define TRANSCEIVER_HPP
+
 #include "types.hpp"
-#include "io.hpp"
-#include "trafmanager.hpp"
+#include "../io.hpp"
+#include "../trafmanager.hpp"
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
 

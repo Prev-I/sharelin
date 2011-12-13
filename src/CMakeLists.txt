@@ -6,12 +6,9 @@ set (SHARELIN_SRC
 		trafmanager
 		appdefs
 		history
-		udp
 		contenttype
 		sourcehost
-		arrivalcache
 		g2net.cpp
-		departurecache
 		streamlog
 		g2nodeinfo
 		g2packet
@@ -61,7 +58,6 @@ set (SHARELIN_SRC
 		discovery
 		main
 		gatekeeper_impl
-		transceiver
 		uiserver
 		webuiclient
 		webuiserver
@@ -76,6 +72,10 @@ set (G2NET_SRC
 		g2net/g2packetreceiver
 		g2net/g2node_impl
 		g2net/g2sequencesender
+		g2net/transceiver
+		g2net/arrivalcache
+		g2net/departurecache
+		g2net/udp
     )
 
 set (SHARE_SRC

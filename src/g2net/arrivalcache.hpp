@@ -16,47 +16,48 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DEPARTURECACHE_HPP
-#define DEPARTURECACHE_HPP
+#ifndef ARRIVALCACHE_HPP
+#define ARRIVALCACHE_HPP
 
-#include <list>
+#include <map>
 #include <ctime>
 
-#include "udp.hpp"
 #include "types.hpp"
+#include "bytepool.hpp"
 #include "ip.hpp"
-#include "bytevector.hpp"
-#include "g2packet.hpp"
+#include "udp.hpp"
+#include "../g2packet.hpp"
 
-class DepartureCache
+class ArrivalCache
 {
 public:
-	typedef std::vector<char> Payload;
-	void Acknowlege(udp::PacketID id, uint8 number);
-	void Put(const g2::Packet& packet, ip::Endpoint ep, bool acknowledge = false);
-	void Put(udp::Header header, ip::Endpoint ep);
-	uint Get(char* buffer, ip::Endpoint& endpoint);
-		
+	bool Put(const char* buf, uint length, ip::Endpoint, g2::Packet& pk);
+	void PurgeOld();
+
 private:
+	typedef std::vector <ByteVector*> PartsContainer;
 	struct Packet
 	{
-		Packet(): timestamp(0), attempts(0) {}
-		Packet(udp::Header h, ip::Endpoint e): header(h), timestamp(0), attempts(0), endpoint(e) {}
+		Packet(ip::Endpoint e, udp::Header h): header(h), parts(h.totalParts), created(time(0)), validParts(0), endpoint(e) {}
 		udp::Header header;
-		std::time_t timestamp;
-		uint8 attempts;
-		Payload payload;
+		PartsContainer parts;
+		std::time_t created;
+		uint validParts;
+		bool deflate_;
 		ip::Endpoint endpoint;
 	};
 
-	typedef std::list<Packet> Cache;
-	enum {DELAY = 5};
-	enum {MAX_ATTEMPTS = 3};
-	enum {MTU = 512};
-	enum {PAYLOAD_SIZE = MTU - udp::HEADER_SIZE};
-	enum {MIN_DEFLATE = PAYLOAD_SIZE + 1};
+	typedef std::map<udp::PacketID, Packet> Cache;
+	typedef std::pair<g2::Packet, ip::Endpoint> AddressedPacket;
+
+	bool OnCompleted(const Packet& pk, g2::Packet& g2pk);
+	void ErasePacket(Cache::iterator);
+
+
 	Cache cache_;
+	BytePool pool_;
+	ByteVector zbuf_;
 };
 
-#endif //DEPARTURECACHE_HPP
+#endif //ARRIVALCACHE_HPP
 

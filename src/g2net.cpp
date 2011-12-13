@@ -27,7 +27,7 @@
 #include "settings.hpp"
 #include "g2net/g2node.hpp"
 #include "g2packet.hpp"
-#include "transceiver.hpp"
+#include "g2net/transceiver.hpp"
 #include "app.hpp"
 #include "g2net/hubcache.hpp"
 #include "share.hpp"

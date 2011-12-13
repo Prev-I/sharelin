@@ -19,12 +19,12 @@
 #include <boost/bind.hpp>
 
 #include "transceiver.hpp"
-#include "g2packet.hpp"
-#include "g2net.hpp"
-#include "app.hpp"
-#include "settings.hpp"
+#include "../g2packet.hpp"
+#include "../g2net.hpp"
+#include "../app.hpp"
+#include "../settings.hpp"
 #include "debug.hpp"
-#include "verb.hpp"
+#include "../verb.hpp"
 
 Transceiver::Transceiver(ba::io_service& io):
 	socket_(io, ba::ip::udp::v4()),
