@@ -16,29 +16,37 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2PACKETSENDER_HPP
-#define G2PACKETSENDER_HPP
+#ifndef G2PACKETRECEIVER_HPP
+#define G2PACKETRECEIVER_HPP
+
+#include <vector>
 
 #include <boost/function.hpp>
-#include "io.hpp"
-#include "g2packet.hpp"
 
-class G2PacketSender
+#include "../io.hpp"
+#include "../g2packet.hpp"
+
+class G2PacketReceiver
 {
 public:
-	typedef boost::function<void (const bs::error_code&)> Handler;
+	typedef boost::function<void (const g2::Packet&, const bs::error_code&)> Handler;
 
-	G2PacketSender(TcpSocket&);
-
-	void send(const g2::Packet&, Handler);
-	bool sending() const { return handler_; }
+	G2PacketReceiver(TcpSocket&);
+	
+	void receive(Handler);
 
 private:
-	void onSent(const bs::error_code&);
+	void appendBuffer();
+
+	void onControlByte(const bs::error_code& err);
+	void onHeader(const bs::error_code& err);
+	void onPayload(const bs::error_code& err);
+	void handle(const bs::error_code& err);
 
 	TcpSocket& socket_;
 	g2::Packet packet_;
 	Handler handler_;
+	std::vector<char> buffer_;
 };
 
 #endif //G2PACKETSENDER_HPP

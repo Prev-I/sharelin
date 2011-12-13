@@ -26,13 +26,13 @@
 
 #include <boost/enable_shared_from_this.hpp>
 
-#include "io.hpp"
+#include "../io.hpp"
 #include "types.hpp"
 #include "ip.hpp"
 #include "period.hpp"
-#include "g2packet.hpp"
-#include "g2nodeinfo.hpp"
-#include "g2connector.hpp"
+#include "../g2packet.hpp"
+#include "../g2nodeinfo.hpp"
+#include "../g2connector.hpp"
 #include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
 #include "g2node.hpp"

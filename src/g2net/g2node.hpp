@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011  Andrey Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,38 +16,29 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2PACKETRECEIVER_HPP
-#define G2PACKETRECEIVER_HPP
+#ifndef G2NODE_HPP
+#define G2NODE_HPP
 
-#include <vector>
+#include <string>
 
-#include <boost/function.hpp>
+#include <boost/shared_ptr.hpp>
 
-#include "io.hpp"
-#include "g2packet.hpp"
+#include "../g2packet.hpp"
+#include "../g2nodeinfo.hpp"
+#include "ip.hpp"
 
-class G2PacketReceiver
+class G2Node
 {
 public:
-	typedef boost::function<void (const g2::Packet&, const bs::error_code&)> Handler;
+	typedef boost::shared_ptr<G2Node> Ptr;
+	virtual ~G2Node() {} 
 
-	G2PacketReceiver(TcpSocket&);
-	
-	void receive(Handler);
-
-private:
-	void appendBuffer();
-
-	void onControlByte(const bs::error_code& err);
-	void onHeader(const bs::error_code& err);
-	void onPayload(const bs::error_code& err);
-	void handle(const bs::error_code& err);
-
-	TcpSocket& socket_;
-	g2::Packet packet_;
-	Handler handler_;
-	std::vector<char> buffer_;
+	virtual void close() = 0;
+	virtual void send(const g2::Packet& pk) = 0;
+	virtual void tick() = 0;
+	virtual void start() = 0;
+	virtual g2::NodeStats stats() const = 0;
+	virtual g2::NodeInfo info() const = 0;
 };
 
-#endif //G2PACKETSENDER_HPP
-
+#endif //G2NODE_HPP

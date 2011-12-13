@@ -17,8 +17,6 @@ set (SHARELIN_SRC
 		g2packet
 		g2tools
 		g2connector_impl
-		g2packetsender
-		g2packetreceiver
 		security
 		updateswatch
 		httpant
@@ -28,7 +26,6 @@ set (SHARELIN_SRC
 		downloadrequest
 		asyncwork
 		verb
-		g2sequencesender
 		logger
 		directorywalk
 		settings
@@ -62,7 +59,6 @@ set (SHARELIN_SRC
 		downloader_impl
 		uploader_impl
 		discovery
-		g2node_impl
 		main
 		gatekeeper_impl
 		transceiver
@@ -76,6 +72,10 @@ set (G2NET_SRC
 		g2net/packethandler
 		g2net/hubcache
 		g2net/neighbors
+		g2net/g2packetsender
+		g2net/g2packetreceiver
+		g2net/g2node_impl
+		g2net/g2sequencesender
     )
 
 set (SHARE_SRC

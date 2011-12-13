@@ -37,7 +37,7 @@
 #include "g2connector.hpp"
 #include "gatekeeper.hpp"
 #include "app.hpp"
-#include "g2node.hpp"
+#include "g2net/g2node.hpp"
 #include "g2packet.hpp"
 
 class Transceiver;

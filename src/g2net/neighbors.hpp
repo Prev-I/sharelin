@@ -22,7 +22,7 @@
 #include <cstddef>
 #include <map>
 
-#include "../g2node.hpp"
+#include "g2node.hpp"
 #include "ip.hpp"
 
 class G2Net;

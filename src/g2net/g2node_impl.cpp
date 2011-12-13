@@ -22,16 +22,18 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/bind.hpp>
 
-#include "g2node_impl.hpp"
-#include "g2tools.hpp"
-#include "appdefs.hpp"
-#include "g2packet.hpp"
-#include "staticname.hpp"
-#include "app.hpp"
-#include "share.hpp"
-#include "verb.hpp"
 #include "foreach.hpp"
-#include "g2net/neighbors.hpp"
+#include "staticname.hpp"
+
+#include "../appdefs.hpp"
+#include "../g2tools.hpp"
+#include "../g2packet.hpp"
+#include "../app.hpp"
+#include "../share.hpp"
+#include "../verb.hpp"
+
+#include "neighbors.hpp"
+#include "g2node_impl.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;

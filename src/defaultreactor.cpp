@@ -30,7 +30,6 @@
 #include "uploadmanager.hpp"
 #include "uitools.hpp"
 #include "foreach.hpp"
-#include "g2node.hpp"
 #include "g2connector.hpp"
 #include "updateswatch.hpp"
 #include "uicomparers.hpp"
