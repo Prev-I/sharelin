@@ -19,55 +19,71 @@
 #ifndef CONNECTIONMANAGER_HPP
 #define CONNECTIONMANAGER_HPP
 
-#include <set>
+#include <map>
 #include <algorithm>
+#include <stdexcept>
 
-#include <boost/shared_ptr.hpp>
 #include <boost/noncopyable.hpp>
 
-template <typename ConnectionType>
+template <typename ConnectionPtr>
 class ConnectionManager: public boost::noncopyable
 {
 public:
-	typedef boost::shared_ptr<ConnectionType> ConnectionPtr;
 
-	void Attach(ConnectionPtr p)
+	struct AlreadyConnectedException: public std::logic_error
 	{
-		connections_.insert(p);
+		AlreadyConnectedException(): std::logic_error("Already connected") {}
+	};
+
+	struct NotConnectedException: public std::logic_error
+	{
+		NotConnectedException(): std::logic_error("Host is not connected") {}
+	};
+
+	void attach(ConnectionPtr p)
+	{
+		const ip::Address addr = p->endpoint().address;
+		if(connections_.find(addr) != connections_.end())
+			throw AlreadyConnectedException();
+		connections_[addr] = p;
 	}
 
-	void Detach(ConnectionPtr p)
+	void detach(ConnectionPtr p)
 	{
-		connections_.erase(p);
+		const ip::Address addr = p->endpoint().address;
+		if(connections_.find(addr) == connections_.end())
+			throw NotConnectedException();
+		connections_.erase(addr);
 	}
 
-	void CloseAll()
+	ConnectionPtr get(ip::Address addr) const 
+	{
+		typename Connections::const_iterator i = connections_.find(addr);
+		if(i == connections_.end())
+			throw NotConnectedException();
+		return i->second;
+	}
+
+	void closeAll()
 	{
 		for(typename Connections::iterator i = connections_.begin(); i != connections_.end(); ++i)
-			(*i)->close();
+			i->second->close();
 		connections_.clear();
 	}
 
-	unsigned int Count() const
-	{
-		return connections_.size();
-	}
+	unsigned int count() const { return connections_.size(); }
 
 	template <typename T>
-	void Dump(T begin)
+	void dump(T begin)
 	{
-		std::copy(connections_.begin(), connections_.end(), begin);
+		for(typename Connections::iterator i = connections_.begin(); i != connections_.end(); ++i)
+			*begin++ = i->second;
 	}
 
-	bool IsConnected(ip::Address addr) const
-	{
-		for(typename Connections::const_iterator i = connections_.begin(); i != connections_.end(); ++i)
-			if((*i)->endpoint().address == addr) return true;
-		return false;
-	}
+	bool isConnected(ip::Address addr) const { return connections_.find(addr) != connections_.end(); }
 
 protected:
-	typedef std::set<ConnectionPtr> Connections;
+	typedef std::map<ip::Address, ConnectionPtr> Connections;
 	Connections connections_;
 
 };

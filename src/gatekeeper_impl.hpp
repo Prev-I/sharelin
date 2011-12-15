@@ -32,7 +32,7 @@ public:
 	~GatekeeperImpl();
 	void Push(ip::Endpoint);
 	ba::ip::tcp::socket& Socket() { return *pSock_; }
-	ip::Endpoint GetEndpoint() const { return endpoint_; }
+	ip::Endpoint endpoint() const { return endpoint_; }
 	TcpSocketPtr ReleaseSocket() { return pSock_; }
 	void Start();
 	void close(); 

@@ -75,19 +75,16 @@ public:
 	void discovered(ip::Endpoint, std::time_t);
 	void debug();
 	Endpoints getNeighbors() const;
+	Endpoints getConnectors() const;
+
 	g2::NodeInfoEx getNeighborInfo(ip::Address) const;
+	g2::ConnectorInfo getConnectorInfo(ip::Address) const;
 
 	void onPacketPUSH(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
 
-	template <typename T> void CopyHandshakes(T begin) const
-	{
-		pConnectors_->Dump(begin);
-
-	}
-
 private:
-	typedef ConnectionManager<G2Connector> G2Connectors;
+	typedef ConnectionManager<G2Connector::Ptr> G2Connectors;
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();

@@ -79,6 +79,12 @@ g2::NodeInfoEx G2Net::getNeighborInfo(ip::Address addr) const
 	return g2::NodeInfoEx(p->info(), p->stats());
 }
 
+g2::ConnectorInfo G2Net::getConnectorInfo(ip::Address addr) const
+{
+	const G2Connector::Ptr p = pConnectors_->get(addr);
+	return p->info();
+}
+
 G2Net::Endpoints G2Net::getNeighbors() const
 {
 	std::vector <G2Node::Ptr> nodes;
@@ -87,6 +93,17 @@ G2Net::Endpoints G2Net::getNeighbors() const
 	Endpoints v;
 	foreach(G2Node::Ptr p, nodes)
 		v.push_back(p->info().endpoint);
+	return v;
+}
+
+G2Net::Endpoints G2Net::getConnectors() const
+{
+	std::vector <G2Connector::Ptr> nodes;
+	pConnectors_->dump(std::back_inserter(nodes));
+
+	Endpoints v;
+	foreach(G2Connector::Ptr p, nodes)
+		v.push_back(p->endpoint());
 	return v;
 }
 
@@ -105,7 +122,7 @@ void G2Net::Shutdown()
 		verb1::net << "Couldn't save hub cache to " << app::hubsFile() << std::endl;
 
 	pNeighbors_->shutdown();
-	pConnectors_->CloseAll();
+	pConnectors_->closeAll();
 	pTransceiver_->shutdown();
 	pDiscovery_->shutdown();
 }
@@ -168,7 +185,7 @@ void G2Net::discovered(ip::Endpoint e, std::time_t t)
 
 void G2Net::Detach(G2Connector::Ptr p)
 {
-	pConnectors_->Detach(p);
+	pConnectors_->detach(p);
 }
 
 ip::Endpoint G2Net::randomNeighborHub() const
@@ -208,7 +225,7 @@ void G2Net::OnTimer()
 
 	const bool mayConnect = 
 		pNeighbors_->countHubs() < app::settings()->net.maxHubs &&
-		pConnectors_->Count() < 10 &&
+		pConnectors_->count() < 10 &&
 		periodConnect_.set();
 
 	if(mayConnect) ConnectRandomHub();
@@ -255,13 +272,13 @@ void G2Net::ConnectRandomHub()
 	}
 
 
-	const bool connected = pNeighbors_->isConnected(e.address) || pConnectors_->IsConnected(e.address);
+	const bool connected = pNeighbors_->isConnected(e.address) || pConnectors_->isConnected(e.address);
 
 	if( !connected)
 	{
 		G2Connector::Ptr p(new G2ConnectorImpl);
 		p->start(e);
-		pConnectors_->Attach(p);
+		pConnectors_->attach(p);
 	}
 }
 
@@ -274,15 +291,15 @@ void G2Net::selfAddress(ip::Address addr)
 
 void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 {
-	verb1::g2 << "Connected to G2 hub " << pConnector->endpoint() << " (" << pConnector->agent() << ")" << std::endl;
+	verb1::g2 << "Connected to G2 hub " << pConnector->info().endpoint << " (" << pConnector->info().agent << ")" << std::endl;
 
-	const ip::Endpoint endpoint = pConnector->endpoint();
+	const ip::Endpoint endpoint = pConnector->info().endpoint;
 	const ip::Address address = endpoint.address;
 	
-	pConnectors_->Detach(pConnector);
+	pConnectors_->detach(pConnector);
 
 	assert(!pNeighbors_->isConnected(address));
-	assert(!pConnectors_->IsConnected(address));
+	assert(!pConnectors_->isConnected(address));
 
 	try
 	{
@@ -298,7 +315,7 @@ void G2Net::OnHubConnected(G2Connector::Ptr pConnector)
 //	handshakes_.erase(address);
 
 	if(pNeighbors_->countHubs() == app::settings()->net.maxHubs)
-		pConnectors_->CloseAll();
+		pConnectors_->closeAll();
 	/*
 	{
 		for(Handshakes::iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)

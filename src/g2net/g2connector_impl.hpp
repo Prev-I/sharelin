@@ -33,10 +33,9 @@ public:
 	~G2ConnectorImpl();
 	void start(ip::Endpoint);
 	TcpSocketPtr releaseSocket() { return pSocket_; }
-	ip::Endpoint endpoint() const { return endpoint_; }
-	bool connecting() const { return connecting_; }
-	std::string agent() const { return agent_; }
 	void close();
+	g2::ConnectorInfo info() const { return info_; }
+	ip::Endpoint endpoint() const { return info_.endpoint; }
 
 private:
 	void onConnected(const bs::error_code& err);
@@ -52,10 +51,8 @@ private:
 	ba::deadline_timer timer_;
 	ba::streambuf request_;
 	ba::streambuf reply_;
-	bool connecting_;
 	bool closed_;
-	ip::Endpoint endpoint_;
-	std::string agent_;
+	g2::ConnectorInfo info_;
 };
 
 #endif //G2HANDSHAKE_HPP

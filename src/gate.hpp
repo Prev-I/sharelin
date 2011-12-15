@@ -50,7 +50,7 @@ private:
 	void onAccept(Gatekeeper::Ptr, const bs::error_code&);
 
 	ba::ip::tcp::acceptor acceptor_;
-	ConnectionManager<Gatekeeper> gatekeepers_;
+	ConnectionManager<Gatekeeper::Ptr> gatekeepers_;
 };
 
 #endif //GATE_HPP

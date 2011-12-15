@@ -51,7 +51,7 @@ G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector, g2::Neighbors& neighbors):
 	receiver_(*pSock_)
 {
 	myInfo_.endpoint = pConnector->endpoint();
-	myInfo_.agent = pConnector->agent();
+	myInfo_.agent = pConnector->info().agent;
 }
 	
 G2NodeImpl::~G2NodeImpl()

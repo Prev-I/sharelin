@@ -35,7 +35,7 @@ GateReactor& GateReactor::instance()
 GateReactor::Result GateReactor::react(Gatekeeper::Ptr p)
 {
 	const std::string& m = p->message();
-	const ip::Endpoint ep = p->GetEndpoint();
+	const ip::Endpoint ep = p->endpoint();
 	const std::string::size_type npos = std::string::npos;
 	
 	Result r = INCOMPLETE;

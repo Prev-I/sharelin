@@ -993,16 +993,15 @@ void DefaultReactor::QNeighbors()
 		Put("h_connected_time", Ui::TimeRange(app::now() - h.stats.startTime));
 	}
 
-	typedef std::vector <G2Connector::Ptr > Handshakes;
-	Handshakes handshakes;
-	app::g2net()->CopyHandshakes(std::back_inserter(handshakes));
+	G2Net::Endpoints connectors = app::g2net()->getConnectors();
 	counter = 0;
-	foreach(G2Connector::Ptr p, handshakes)
+	foreach(ip::Endpoint e, connectors)
 	{
+		const g2::ConnectorInfo h = app::g2net()->getConnectorInfo(e.address);
 		Put("hs_num", ++counter);
-		Put("hs_address", p->endpoint().toString());
-		Put("hs_agent", p->agent());
-		if(p->connecting()) Put("hs_connection_status", "connecting");
+		Put("hs_address", e.toString());
+		Put("hs_agent", h.agent.empty() ? "Unknown" : h.agent);
+		if(h.connecting) Put("hs_connection_status", "connecting");
 		else Put("hs_connection_status", "handshaking");
 	}
 }

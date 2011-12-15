@@ -63,6 +63,15 @@ struct NodeInfoEx
 	NodeStats stats;
 };
 
+struct ConnectorInfo
+{
+	ConnectorInfo(): connecting(false) {}
+	ip::Endpoint endpoint;
+	std::string agent;
+	bool connecting;
+};
+
+
 } //namespace G2
 
 bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2);

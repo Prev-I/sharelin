@@ -22,6 +22,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "../io.hpp"
+#include "../g2nodeinfo.hpp"
 #include "ip.hpp"
 
 class G2Connector
@@ -31,10 +32,9 @@ public:
 
 	virtual void start(ip::Endpoint) = 0;
 	virtual TcpSocketPtr releaseSocket() = 0;
-	virtual ip::Endpoint endpoint() const = 0;
-	virtual std::string agent() const = 0;
-	virtual bool connecting() const = 0;
 	virtual void close() = 0;
+	virtual g2::ConnectorInfo info() const = 0;
+	virtual ip::Endpoint endpoint() const = 0;
 	virtual ~G2Connector() {}
 };
 

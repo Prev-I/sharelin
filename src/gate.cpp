@@ -61,14 +61,14 @@ void Gate::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
-	gatekeepers_.Attach(p);
+	gatekeepers_.attach(p);
 	p->Push(e);
 }
 
 void Gate::detach(Gatekeeper::Ptr p)
 {
-	verb2::net << "Detaching gatekeeper " << p->GetEndpoint() << std::endl;
-	gatekeepers_.Detach(p);
+	verb2::net << "Detaching gatekeeper " << p->endpoint() << std::endl;
+	gatekeepers_.detach(p);
 }
 
 void Gate::startAccept()
@@ -81,7 +81,7 @@ void Gate::startAccept()
 void Gate::shutdown()
 {
 	acceptor_.cancel();
-	gatekeepers_.CloseAll();
+	gatekeepers_.closeAll();
 }
 
 void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
@@ -94,7 +94,7 @@ void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 			try
 			{
 				p->Start();
-				gatekeepers_.Attach(p);
+				gatekeepers_.attach(p);
 			}
 			catch(std::exception& e)
 			{
