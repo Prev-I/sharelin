@@ -25,19 +25,25 @@
 #include <boost/bind.hpp>
 
 #include "discovery.hpp"
-#include "appdefs.hpp"
-#include "g2net.hpp"
+#include "../appdefs.hpp"
+#include "manager.hpp"
 #include "url.hpp"
 #include "ip.hpp"
-#include "settings.hpp"
-#include "app.hpp"
-#include "verb.hpp"
+#include "../settings.hpp"
+#include "../app.hpp"
+#include "../verb.hpp"
 
-Discovery::Discovery(ba::io_service& io, G2Net& net):
-	pAnt_(new HttpAnt(io, 64 * 1024)),
-	net_(net),
+namespace g2 { 
+
+Discovery::Discovery(Manager& manager):
+	manager_(manager),
+	pAnt_(new HttpAnt(app::io(), 64 * 1024)),
 	period_(boost::posix_time::seconds(1)),
 	discover_(false)
+{
+}
+
+Discovery::~Discovery()
 {
 }
 
@@ -207,7 +213,7 @@ void Discovery::HandleGwcReply()
 	{
 		verb1::app << "Discovered " << hubs.size() << " hub(s) and " << webcaches.size() << " web cache(s)" << std::endl;
 		for(Endpoints::iterator i = hubs.begin(); i != hubs.end(); ++i)
-			net_.discovered(i->first, i->second);
+			manager_.touch(i->first, i->second);
 		for(WebCaches::iterator i = webcaches.begin(); i != webcaches.end(); ++i)
 			AddCache(i->first);
 	}
@@ -285,3 +291,6 @@ void Discovery::Save()
 		f << gwc.timestamp << std::endl;
 	}
 }
+
+} // namespace g2
+

@@ -22,16 +22,33 @@
 #include "g2connector_impl.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
-#include "../g2net.hpp"
 #include "../verb.hpp"
 #include "util.hpp"
+#include "manager.hpp"
 
 using boost::iequals;
 using boost::trim;
 
-namespace {
 
-void extractHubs(const std::string& line)
+
+
+namespace g2 {
+
+ConnectorImpl::ConnectorImpl(Manager& manager):
+	manager_(manager),
+	pSocket_(new ba::ip::tcp::socket(app::io())),
+	timer_(app::io()),
+	request_(64 * 1024),
+	reply_(64 * 1024),
+	closed_(false)
+{
+}
+
+ConnectorImpl::~ConnectorImpl()
+{
+}
+
+void ConnectorImpl::extractHubs(const std::string& line)
 {
 	std::stringstream s(line);
 	std::string hub;
@@ -42,27 +59,12 @@ void extractHubs(const std::string& line)
 
 		ip::Endpoint endpoint;
 		if(endpoint.fromString(hub.substr(0, pos)))
-			app::g2net()->discovered(endpoint, util::now());
+			manager_.touch(endpoint, util::now());
 		//FIXME timestamp
 	}
 }
 
-}
-
-G2ConnectorImpl::G2ConnectorImpl():
-	pSocket_(new ba::ip::tcp::socket(app::io())),
-	timer_(app::io()),
-	request_(64 * 1024),
-	reply_(64 * 1024),
-	closed_(false)
-{
-}
-
-G2ConnectorImpl::~G2ConnectorImpl()
-{
-}
-
-void G2ConnectorImpl::start(ip::Endpoint e)
+void ConnectorImpl::start(ip::Endpoint e)
 {
 	info_.endpoint = e;
 	verb2::g2 << "Connecting to hub " << e << std::endl;
@@ -70,13 +72,13 @@ void G2ConnectorImpl::start(ip::Endpoint e)
 	info_.connecting = true;
 
 	timer_.expires_from_now(boost::posix_time::seconds(5));
-	timer_.async_wait(boost::bind(&G2ConnectorImpl::onTimeout, shared_from_this(), ba::placeholders::error));
+	timer_.async_wait(boost::bind(&ConnectorImpl::onTimeout, shared_from_this(), ba::placeholders::error));
 
 	ba::ip::tcp::endpoint ep(ba::ip::address_v4(info_.endpoint.address.reversed()), info_.endpoint.port);
-	pSocket_->async_connect(ep, boost::bind(&G2ConnectorImpl::onConnected, shared_from_this(), ba::placeholders::error));
+	pSocket_->async_connect(ep, boost::bind(&ConnectorImpl::onConnected, shared_from_this(), ba::placeholders::error));
 }
 
-void G2ConnectorImpl::onConnected(const bs::error_code& err)
+void ConnectorImpl::onConnected(const bs::error_code& err)
 {
 	if(!err && pSocket_->is_open())
 	{
@@ -100,34 +102,34 @@ void G2ConnectorImpl::onConnected(const bs::error_code& err)
 
 		ba::async_write(*pSocket_, request_, 
 				boost::bind(
-					&G2ConnectorImpl::onGreetingSent, shared_from_this(), ba::placeholders::error)
+					&ConnectorImpl::onGreetingSent, shared_from_this(), ba::placeholders::error)
 				);
 	}
 	else if(err != ba::error::operation_aborted)
 		onSocketError(err);
 }
 
-void G2ConnectorImpl::onSocketError(const bs::error_code& err)
+void ConnectorImpl::onSocketError(const bs::error_code& err)
 {
-	verb3::g2 << "G2ConnectorImpl socket error. Endpoint: " << info_.endpoint << " error => " << err.message() << std::endl;
+	verb3::g2 << "ConnectorImpl socket error. Endpoint: " << info_.endpoint << " error => " << err.message() << std::endl;
 	timer_.cancel();
 	detachMe();
 }
 
-void G2ConnectorImpl::onGreetingSent(const bs::error_code& err)
+void ConnectorImpl::onGreetingSent(const bs::error_code& err)
 {
 	if(!err && pSocket_->is_open())
 	{
 		assert(!closed_);
 		assert(request_.size() == 0);
 		ba::async_read_until(*pSocket_, reply_, "\r\n\r\n", 
-				boost::bind(&G2ConnectorImpl::onGreetingResponse, shared_from_this(), ba::placeholders::error));
+				boost::bind(&ConnectorImpl::onGreetingResponse, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 		onSocketError(err);
 }
 
-void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
+void ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 {
 	if(!pSocket_->is_open()) return;
 	if(err == ba::error::operation_aborted) return;
@@ -150,7 +152,7 @@ void G2ConnectorImpl::onGreetingResponse(const bs::error_code& err)
 	}
 }
 	
-void G2ConnectorImpl::handleReply()
+void ConnectorImpl::handleReply()
 {
 	std::istream r(&reply_);
 	std::string line;
@@ -176,7 +178,7 @@ void G2ConnectorImpl::handleReply()
 		{
 			ip::Address addr;
 			addr.fromString(value);
-			app::g2net()->selfAddress(addr);
+			manager_.selfAddress(addr);
 		}
 		else if(iequals(header, "X-Try-Hubs:"))
 			extractHubs(value);
@@ -191,24 +193,24 @@ void G2ConnectorImpl::handleReply()
 		r << "Content-Type: application/x-gnutella2\r\n";
 		r << "X-Hub: False\r\n";
 		r << "\r\n";
-		ba::async_write(*pSocket_, request_, boost::bind(&G2ConnectorImpl::onG2Connected, shared_from_this(), ba::placeholders::error));
+		ba::async_write(*pSocket_, request_, boost::bind(&ConnectorImpl::onG2Connected, shared_from_this(), ba::placeholders::error));
 	}
 	else throw std::runtime_error(message);
 }
 
-void G2ConnectorImpl::onG2Connected(const bs::error_code& err)
+void ConnectorImpl::onG2Connected(const bs::error_code& err)
 {
 	if(!err && pSocket_->is_open())
 	{
 		assert(!closed_);
 		timer_.cancel();
-		app::g2net()->OnHubConnected(shared_from_this());
+		manager_.hubConnected(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
 		onSocketError(err);
 }
 
-void G2ConnectorImpl::onTimeout(const bs::error_code& err)
+void ConnectorImpl::onTimeout(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -223,10 +225,10 @@ void G2ConnectorImpl::onTimeout(const bs::error_code& err)
 		detachMe();
 	}
 	else if(err != ba::error::operation_aborted)
-		verb3::g2 << "G2ConnectorImpl::OnTimer " << info_.endpoint << " error => " << err.message() << std::endl;
+		verb3::g2 << "ConnectorImpl::OnTimer " << info_.endpoint << " error => " << err.message() << std::endl;
 }
 
-void G2ConnectorImpl::close()
+void ConnectorImpl::close()
 {
 	if(!closed_)
 	{	
@@ -234,15 +236,16 @@ void G2ConnectorImpl::close()
 		boost::system::error_code err;
 	    	pSocket_->shutdown(ba::ip::tcp::socket::shutdown_both, err);	
 		if(pSocket_->is_open()) pSocket_->close(err);
-		if(err) verb2::g2 << "There was an error closing socket of G2ConnectorImpl " << info_.endpoint << std::endl;
+		if(err) verb2::g2 << "There was an error closing socket of ConnectorImpl " << info_.endpoint << std::endl;
 		timer_.cancel();
 		closed_ = true;
 	}
 }
 
-void G2ConnectorImpl::detachMe()
+void ConnectorImpl::detachMe()
 {
 	verb3::g2 << "Detaching connector socket " << info_.endpoint << std::endl;
-	app::g2net()->Detach(shared_from_this());
+	manager_.detach(shared_from_this());
 }
 
+} // namespace g2

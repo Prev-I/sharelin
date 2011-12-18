@@ -186,7 +186,7 @@ void Application::init()
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
-	pNet->Start();
+	pNet->start();
 	startWebui();
 	startTelnet();
 	pDownloadManager->Start();
@@ -215,7 +215,7 @@ void Application::tick(std::time_t n)
 {
 	now = n;
 	SearchMan::instance().tick();
-	pNet->OnTimer();
+	pNet->tick();
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
 	pUploadTraf->OnTimer(now);
@@ -251,7 +251,7 @@ void Application::stop()
 	pTelnet->stop();
 
 	verb1::app << "Shutting down G2 network" << std::endl;
-	pNet->Shutdown();
+	pNet->shutdown();
 
 	verb1::app << "Shutting down download manager" << std::endl;
 	pDownloadManager->Shutdown();

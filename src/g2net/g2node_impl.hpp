@@ -42,7 +42,7 @@ namespace g2 { class Neighbors; }
 class G2NodeImpl: public G2Node, public boost::enable_shared_from_this<G2NodeImpl>
 {
 public:
-	G2NodeImpl(G2Connector::Ptr, g2::Neighbors&);
+	G2NodeImpl(g2::Connector::Ptr, g2::Neighbors&);
 	~G2NodeImpl();
 
 	void close();

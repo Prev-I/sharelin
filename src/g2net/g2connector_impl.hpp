@@ -19,6 +19,8 @@
 #ifndef G2HANDSHAKE_HPP
 #define G2HANDSHAKE_HPP
 
+#include <string>
+
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
@@ -26,11 +28,15 @@
 #include "../io.hpp"
 #include "ip.hpp"
 
-class G2ConnectorImpl: public G2Connector, public boost::enable_shared_from_this<G2ConnectorImpl>
+namespace g2 {
+
+class Manager;
+
+class ConnectorImpl: public Connector, public boost::enable_shared_from_this<ConnectorImpl>
 {
 public:
-	G2ConnectorImpl();
-	~G2ConnectorImpl();
+	ConnectorImpl(Manager&);
+	~ConnectorImpl();
 	void start(ip::Endpoint);
 	TcpSocketPtr releaseSocket() { return pSocket_; }
 	void close();
@@ -46,14 +52,18 @@ private:
 	void onSocketError(const bs::error_code& err);
 	void detachMe();
 	void handleReply();
+	void extractHubs(const std::string&);
 
+	Manager& manager_;
 	TcpSocketPtr pSocket_;
 	ba::deadline_timer timer_;
 	ba::streambuf request_;
 	ba::streambuf reply_;
 	bool closed_;
-	g2::ConnectorInfo info_;
+	ConnectorInfo info_;
 };
+
+} // namespace g2
 
 #endif //G2HANDSHAKE_HPP
 

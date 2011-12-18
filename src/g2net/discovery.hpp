@@ -24,18 +24,20 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "io.hpp"
+#include "../io.hpp"
 #include "url.hpp"
-#include "httpant.hpp"
+#include "../httpant.hpp"
 #include "period.hpp"
 
-class HubCache;
-class G2Net;
+namespace g2 {
+
+class Manager;
 
 class Discovery
 {
 public:
-	Discovery(ba::io_service&, G2Net&);
+	Discovery(Manager&);
+	~Discovery();
 	void start();
 	void tick();
 	void shutdown();
@@ -62,12 +64,14 @@ private:
 	bool SelectGwc();
 	void OnFinished(const HttpAnt::Error&);
 
+	Manager& manager_;
 	boost::shared_ptr<HttpAnt> pAnt_;
-	G2Net& net_;
 	Caches caches_;
 	std::string address_;
 	util::Period period_;
 	bool discover_;
 };
+
+} // namespace g2
 
 #endif //DISCOVERY_HPP

@@ -25,12 +25,14 @@
 #include "g2node.hpp"
 #include "ip.hpp"
 
-class G2Net;
 namespace g2 {
+
+class Manager;
+
 class Neighbors
 {
 public:
-	Neighbors(G2Net&);
+	Neighbors(Manager&);
 	void shutdown();
 	void attach(G2Node::Ptr);
 	void detach(G2Node::Ptr);
@@ -52,7 +54,7 @@ public:
 
 private:
 	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
-	G2Net& net_;
+	Manager& manager_;
 	Nodes hubs_;
 };
 

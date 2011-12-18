@@ -25,18 +25,22 @@
 #include "../g2nodeinfo.hpp"
 #include "ip.hpp"
 
-class G2Connector
+namespace g2 {
+
+class Connector
 {
 public:
-	typedef boost::shared_ptr<G2Connector> Ptr;
+	typedef boost::shared_ptr<Connector> Ptr;
 
 	virtual void start(ip::Endpoint) = 0;
 	virtual TcpSocketPtr releaseSocket() = 0;
 	virtual void close() = 0;
-	virtual g2::ConnectorInfo info() const = 0;
+	virtual ConnectorInfo info() const = 0;
 	virtual ip::Endpoint endpoint() const = 0;
-	virtual ~G2Connector() {}
+	virtual ~Connector() {}
 };
+
+} // namespace g2
 
 #endif //G2CONNECTOR_HPP
 

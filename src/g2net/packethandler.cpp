@@ -17,8 +17,11 @@
 */
 
 #include "packethandler.hpp"
+#include "manager.hpp"
+#include "hubcache.hpp"
 #include "../verb.hpp"
 #include "../app.hpp"
+#include "../gate.hpp"
 #include "../g2net.hpp"
 #include "../search.hpp"
 #include "../share.hpp"
@@ -27,14 +30,21 @@
 #include "foreach.hpp"
 #include "util.hpp"
 
+namespace g2 {
+
+PacketHandler::PacketHandler(Manager& manager):
+	manager_(manager)
+{
+}
+
 void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
 	g2::Reader r(pk);
 
 	switch (r.type())
 	{
-		case g2::PO: app::g2net()->onPacketPO(pk, ep, proto); break;
-		case g2::PUSH: app::g2net()->onPacketPUSH(pk, ep, proto); break;
+		case g2::PO: manager_.onPacketPO(pk, ep, proto); break;
+		case g2::PUSH: onPacketPUSH(pk, ep, proto); break;
 		case g2::Q2: onPacketQ2(pk, ep, proto); break;
 		case g2::KHL: onPacketKHL(pk, ep, proto); break;
 		case g2::QKA: SearchMan::instance().onPacketQKA(pk, ep, proto); break;
@@ -47,6 +57,37 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 			 << endpoint << " via " << (proto == ip::protocol::UDP ? "UDP" : "TCP") << std::endl;
 			 */
 	}
+
+	if(proto == ip::protocol::TCP)
+		manager_.touch(ep.address, util::now());
+
+}
+
+void PacketHandler::onPacketPUSH(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
+{
+	verb2::g2 << "Got push from " << ep << std::endl;
+	g2::Reader r(pk);
+	Guid guid;
+	while (r.next())
+	{
+		if(r.type() == g2::TO)
+		{
+			g2::Reader rc(r.child(), g2::Reader::payload);
+			rc.read(guid.bytes(), 16);
+		}
+	}
+
+	if(guid != app::guid())
+	{
+		verb2::g2 << "Pushed wrong guid from " << ep << std::endl;
+		return;
+	}
+
+	ip::Endpoint to;
+	to.address = r.pod<uint32>();
+	to.port = r.pod<uint16>();
+
+	app::gate()->push(to);
 }
 
 void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
@@ -227,4 +268,5 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 	else app::g2net()->sendUdp(returnEndpoint, qh);
 }
 
+} // namespace g2
 

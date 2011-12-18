@@ -24,6 +24,8 @@
 #include "debug.hpp"
 #include "hubcache.hpp"
 
+namespace g2 {
+
 bool HubCache::save(const std::string& fname) const
 {
 	std::ofstream f(fname.c_str());
@@ -124,4 +126,6 @@ g2::HubInfo HubCache::random() const
 
 	return i->info;
 }
+
+} // namespace g2
 

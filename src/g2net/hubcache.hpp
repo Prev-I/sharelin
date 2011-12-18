@@ -32,6 +32,8 @@
 #include "../g2nodeinfo.hpp"
 #include "../g2defs.hpp"
 
+namespace g2 {
+
 class HubCache 
 {
 private:
@@ -68,5 +70,7 @@ public:
 private:
 	Cache cache_;
 };
+
+} // namespace g2
 	
 #endif //G2_HUBCACHE_HPP

@@ -39,7 +39,7 @@ namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2NodeImpl::G2NodeImpl(G2Connector::Ptr pConnector, g2::Neighbors& neighbors):
+G2NodeImpl::G2NodeImpl(g2::Connector::Ptr pConnector, g2::Neighbors& neighbors):
 	pSock_(pConnector->releaseSocket()),
 	neighbors_(neighbors),
 	timestamp_(0),

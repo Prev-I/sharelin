@@ -54,7 +54,6 @@ set (SHARELIN_SRC
 		downloader
 		downloader_impl
 		uploader_impl
-		discovery
 		main
 		gatekeeper_impl
 		uiserver
@@ -77,6 +76,7 @@ set (G2NET_SRC
 		g2net/udp
 		g2net/g2connector_impl
 		g2net/manager
+		g2net/discovery
     )
 
 set (SHARE_SRC

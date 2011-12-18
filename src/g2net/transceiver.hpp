@@ -25,15 +25,17 @@
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
 
-namespace G2 { class Packet; }
+namespace g2 {
+
+class Manager;
 
 class Transceiver
 {
 public:
-	Transceiver(ba::io_service&);
+	Transceiver(Manager&);
 	void Start(uint16 port);
 	void shutdown();
-	void Send(const g2::Packet& packet, ip::Endpoint endpoint);
+	void send(ip::Endpoint, const g2::Packet&);
 
 private:
 	void OnTimer(const bs::error_code&);
@@ -47,6 +49,8 @@ private:
 
 	char sendBuffer_[udp::MTU];
 
+	Manager& manager_;
+
 	ba::ip::udp::socket socket_;
 	ba::deadline_timer timer_;
 
@@ -57,5 +61,7 @@ private:
 	bool throttle_;
 	TrafManager traffin_;
 };
+
+} // namespace g2
 
 #endif //TRANSCEIVER_HPP

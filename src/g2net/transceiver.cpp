@@ -20,15 +20,19 @@
 
 #include "transceiver.hpp"
 #include "../g2packet.hpp"
-#include "../g2net.hpp"
-#include "../app.hpp"
+#include "packethandler.hpp"
+#include "manager.hpp"
 #include "../settings.hpp"
 #include "debug.hpp"
 #include "../verb.hpp"
+#include "../app.hpp"
 
-Transceiver::Transceiver(ba::io_service& io):
-	socket_(io, ba::ip::udp::v4()),
-	timer_(io, boost::posix_time::seconds(1)),
+namespace g2 {
+
+Transceiver::Transceiver(Manager& manager):
+	manager_(manager),
+	socket_(app::io(), ba::ip::udp::v4()),
+	timer_(app::io(), boost::posix_time::seconds(1)),
 	sending_(false),
 	throttle_(false)
 {
@@ -98,7 +102,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
-				app::g2net()->onPacket(pk, endpoint, ip::protocol::UDP);
+				manager_.packetHandler()->handle(pk, endpoint, ip::protocol::UDP);
 		}
 		catch(std::exception& e) 
 		{
@@ -122,9 +126,9 @@ void Transceiver::StartReceive()
 	else throttle_ = true;
 }
 
-void Transceiver::Send(const g2::Packet& packet, ip::Endpoint endpoint)
+void Transceiver::send(ip::Endpoint ep, const g2::Packet& packet)
 {
-	departure_.Put(packet, endpoint);	
+	departure_.Put(packet, ep);	
 }
 
 void Transceiver::OnTimer(const bs::error_code& err)
@@ -163,3 +167,5 @@ void Transceiver::OnSent(const bs::error_code& err, std::size_t bytesSent)
 	sending_ = false;
 	Dispatch();
 }
+
+} // namespace g2

@@ -22,15 +22,26 @@
 #include "ip.hpp"
 #include "../g2packet.hpp"
 
+namespace g2 {
+
+class Manager;
+
 class PacketHandler
 {
 public:
+	PacketHandler(Manager&);
+
 	void handle(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 
 private:
+	void onPacketPUSH(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 	void onPacketQ2(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 	void onPacketKHL(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
+
+	Manager& manager_;
 };
+
+} // namespace g2
 
 #endif //PACKETHANDLER_HPP
 

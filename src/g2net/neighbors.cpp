@@ -19,11 +19,13 @@
 #include "neighbors.hpp"
 #include "../verb.hpp"
 #include "../g2net.hpp"
+#include "packethandler.hpp"
+#include "manager.hpp"
 
 namespace g2 {
 
-Neighbors::Neighbors(G2Net& net): 
-	net_(net) 
+Neighbors::Neighbors(Manager& manager): 
+	manager_(manager) 
 {
 }
 
@@ -39,7 +41,7 @@ G2Node::Ptr Neighbors::get(ip::Address addr) const
 
 void Neighbors::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 {
-	net_.onPacket(pk, e, ip::protocol::TCP);
+	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 
 void Neighbors::attach(G2Node::Ptr p)
