@@ -151,7 +151,7 @@ void Application::init()
 {
 	pHeartbeat_.reset(new Heartbeat(this, 100));
 	pSettingsMgr.reset(new Settings::Manager);
-	pNet.reset(new G2Net);
+	pNet.reset(new g2::Network);
 	pDownloadManager.reset(new DownloadManager);
 	pUploadManager.reset(new UploadManager);
 	pWebui.reset(new WebuiServer(io));
@@ -279,7 +279,7 @@ namespace app
 	ba::io_service& io() { return pApplication->io; }
 	Settings::Manager* settingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
-	G2Net* g2net() { return pApplication->pNet.get(); }
+	g2::Network* g2net() { return pApplication->pNet.get(); }
 	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }

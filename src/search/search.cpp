@@ -142,7 +142,7 @@ bool Search::localSearch(SearcherPtr p)
 {
 	ip::Address addr;
 
-	G2Net::Endpoints neighbors = app::g2net()->getNeighbors();
+	g2::Endpoints neighbors = app::g2net()->getNeighbors();
 
 	for (std::size_t i = 0; addr.empty() && i < neighbors.size(); ++i)
 	{

@@ -31,7 +31,7 @@
 #include "settings/storage.hpp"
 
 class Gate;
-class G2Net;
+namespace g2 { class Network; }
 class Security;
 class TrafLimit;
 class Heartbeat;
@@ -68,7 +68,7 @@ public:
 	void updateSettings();
 
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
-	boost::scoped_ptr <G2Net> pNet;
+	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <DownloadManager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <WebuiServer> pWebui;
@@ -103,7 +103,7 @@ namespace app
 	ba::io_service& io();
 	const Settings::Storage* settings();
 	Settings::Manager* settingsMgr();
-	G2Net* g2net();
+	g2::Network* g2net();
 	DownloadManager* downloads();
 	UploadManager* uploads();
 	Security* security();

@@ -19,44 +19,6 @@
 #ifndef G2NET_HPP
 #define G2NET_HPP
  
-#include <memory>
-#include <vector>
-
-#include "ip.hpp"
-#include "g2nodeinfo.hpp"
-#include "g2packet.hpp"
-
-namespace g2 { class Manager; }
-
-class G2Net
-{
-public:
-	typedef std::vector<ip::Endpoint> Endpoints;
-
-	G2Net();
-	~G2Net();
-
-	void start();
-	void debug();
-	void tick();
-	void shutdown();
-	void sendUdp(ip::Endpoint, const g2::Packet&);
-	void sendTcp(ip::Address, const g2::Packet&);
-	void discovered(ip::Endpoint, std::time_t);
-
-	ip::Endpoint selfEndpoint() const;
-	bool firewalled() const;
-	Endpoints getNeighbors() const;
-	Endpoints getConnectors() const;
-	g2::NodeInfoEx getNeighborInfo(ip::Address) const;
-	g2::ConnectorInfo getConnectorInfo(ip::Address) const;
-	bool online() const;
-	ip::Endpoint randomHub() const;
-	ip::Endpoint randomNeighborHub() const;
-	bool isConnected(ip::Address) const;
-
-private:
-	std::auto_ptr <g2::Manager> pManager_;
-};
+#include "g2net/network.hpp"
 
 #endif //G2NET_HPP

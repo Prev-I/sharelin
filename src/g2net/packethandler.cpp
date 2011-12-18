@@ -22,13 +22,14 @@
 #include "../verb.hpp"
 #include "../app.hpp"
 #include "../gate.hpp"
-#include "../g2net.hpp"
 #include "../search.hpp"
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "../g2tools.hpp"
 #include "foreach.hpp"
 #include "util.hpp"
+#include "neighbors.hpp"
+#include "transceiver.hpp"
 
 namespace g2 {
 
@@ -116,7 +117,7 @@ void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::proto
 			ip::Endpoint e;
 			e.address = rc.pod<uint32>();
 			e.port = rc.pod<uint16>();
-			app::g2net()->discovered(e, now);
+			manager_.touch(e, now);
 		}
 		if (r.type() == g2::CH)
 		{
@@ -132,7 +133,7 @@ void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::proto
 			if (senderTime > now) ts -= senderTime - now;
 			else ts += now - senderTime;
 
-			app::g2net()->discovered(e, ts);
+			manager_.touch(e, ts);
 		}
 	}
 }
@@ -201,8 +202,8 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 	w.Begin( g2::QH2 );
 		w.Begin( g2::NA );
-			w.Pod(app::g2net()->selfEndpoint().address.value);
-			w.Pod(app::g2net()->selfEndpoint().port);
+			w.Pod(manager_.selfEndpoint().address.value);
+			w.Pod(manager_.selfEndpoint().port);
 			//std::cout << endpoint << std::endl;
 		w.Close( g2::NA );
 
@@ -210,13 +211,16 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 			w.Write( app::guid().bytes(), 16 );
 		w.Close( g2::GU );
 
-		G2Net::Endpoints hubs = app::g2net()->getNeighbors();
+		//Endpoints hubs = app::g2net()->getNeighbors();
 //		app::g2net()->CopyHubs(std::back_inserter(hubs));
-		foreach (const ip::Endpoint ep, hubs)
+		std::vector<G2Node::Ptr> neighbors;
+		manager_.neighbors()->dump(std::back_inserter(neighbors));
+		foreach (const G2Node::Ptr p, neighbors)
 		{
+			const ip::Endpoint e = p->info().endpoint;
 			w.Begin(g2::NH);
-				w.Pod(ep.address.value);
-				w.Pod(ep.port);
+				w.Pod(e.address.value);
+				w.Pod(e.port);
 			w.Close(g2::NH);
 		}
 
@@ -264,8 +268,8 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		w.Write( guid.bytes(), 16 );
 	w.Close( g2::QH2 );
 
-	if( returnEndpoint.empty() ) app::g2net()->sendTcp(ep.address, qh);
-	else app::g2net()->sendUdp(returnEndpoint, qh);
+	if( returnEndpoint.empty() ) manager_.neighbors()->send(ep.address, qh);
+	else manager_.transceiver()->send(returnEndpoint, qh);
 }
 
 } // namespace g2

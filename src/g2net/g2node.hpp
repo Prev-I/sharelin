@@ -24,7 +24,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "../g2packet.hpp"
-#include "../g2nodeinfo.hpp"
+#include "g2nodeinfo.hpp"
 #include "ip.hpp"
 
 class G2Node

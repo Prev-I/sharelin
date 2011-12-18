@@ -980,7 +980,7 @@ void DefaultReactor::QNeighbors()
 {
 	int counter = 0;
 
-	G2Net::Endpoints neighbors = app::g2net()->getNeighbors();
+	g2::Endpoints neighbors = app::g2net()->getNeighbors();
 	foreach(ip::Endpoint e, neighbors)
 	{
 		const g2::NodeInfoEx h = app::g2net()->getNeighborInfo(e.address);
@@ -993,7 +993,7 @@ void DefaultReactor::QNeighbors()
 		Put("h_connected_time", Ui::TimeRange(app::now() - h.stats.startTime));
 	}
 
-	G2Net::Endpoints connectors = app::g2net()->getConnectors();
+	g2::Endpoints connectors = app::g2net()->getConnectors();
 	counter = 0;
 	foreach(ip::Endpoint e, connectors)
 	{

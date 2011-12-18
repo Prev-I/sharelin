@@ -19,11 +19,12 @@
 #ifndef G2NODEINFO_HPP
 #define G2NODEINFO_HPP
 
+#include <ctime>
+
 #include "ip.hpp"
 #include "guid.hpp"
 #include "types.hpp"
-#include <ctime>
-#include "g2defs.hpp"
+#include "../g2defs.hpp"
 
 namespace g2 {
 

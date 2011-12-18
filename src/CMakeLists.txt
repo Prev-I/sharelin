@@ -10,7 +10,6 @@ set (SHARELIN_SRC
 		sourcehost
 		g2net.cpp
 		streamlog
-		g2nodeinfo
 		g2packet
 		g2tools
 		security
@@ -77,6 +76,8 @@ set (G2NET_SRC
 		g2net/g2connector_impl
 		g2net/manager
 		g2net/discovery
+		g2net/network
+		g2net/g2nodeinfo
     )
 
 set (SHARE_SRC
