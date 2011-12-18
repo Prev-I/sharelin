@@ -8,7 +8,6 @@ set (SHARELIN_SRC
 		history
 		contenttype
 		sourcehost
-		g2net.cpp
 		streamlog
 		g2packet
 		g2tools
