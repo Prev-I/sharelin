@@ -43,6 +43,7 @@
 #include "packethandler.hpp"
 #include "../appdefs.hpp"
 #include "neighbors.hpp"
+#include "firewalldetector.hpp"
 
 using util::since;
 using util::now;
@@ -65,7 +66,8 @@ Manager::Manager():
 	pHubCache_(new HubCache),
 	pDiscovery_(new Discovery(*this)),
 	pHandler_(new PacketHandler(*this)),
-	pNeighbors_(new Neighbors(*this))
+	pNeighbors_(new Neighbors(*this)),
+	pFirewallDetector_(new FirewallDetector(*this))
 {
 }
 

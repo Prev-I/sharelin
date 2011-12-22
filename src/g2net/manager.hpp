@@ -45,6 +45,7 @@ class Transceiver;
 class Discovery;
 class HubCache;
 class PacketHandler;
+class FirewallDetector;
 
 class Manager
 {
@@ -96,6 +97,7 @@ private:
 	std::auto_ptr <Discovery> pDiscovery_;
 	std::auto_ptr <PacketHandler> pHandler_;
 	std::auto_ptr <Neighbors> pNeighbors_;
+	std::auto_ptr <FirewallDetector> pFirewallDetector_;
 
 };
 
