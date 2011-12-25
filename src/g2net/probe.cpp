@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "firewalldetector.hpp"
+#include "probe.hpp"
 #include "manager.hpp"
 #include "neighbors.hpp"
 #include "../settings.hpp"
@@ -29,7 +29,7 @@ using util::now;
 
 namespace g2 {
 
-FirewallDetector::FirewallDetector(Manager& manager):
+Probe::Probe(Manager& manager):
 	manager_(manager),
 	detect_(false),
 	firewalled_(true),
@@ -37,7 +37,7 @@ FirewallDetector::FirewallDetector(Manager& manager):
 {
 }
 
-void FirewallDetector::start()
+void Probe::start()
 {
 	detect_ = false;
 	firewalled_ = true;
@@ -50,7 +50,7 @@ void FirewallDetector::start()
 	};                          
 }
 
-void FirewallDetector::onPacketPO(const Packet& po, ip::Endpoint endpoint, ip::protocol::Type proto)
+void Probe::onPacketPO(const Packet& po, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
 	if(!detect_) return;
 
@@ -59,7 +59,7 @@ void FirewallDetector::onPacketPO(const Packet& po, ip::Endpoint endpoint, ip::p
 		firewalled_ = false;
 }
 
-void FirewallDetector::probe(ip::Address addr)
+void Probe::probe(ip::Address addr)
 {
 
 	verb2::g2 << "Checking if we are firewalled via " << addr << std::endl;
@@ -78,7 +78,7 @@ void FirewallDetector::probe(ip::Address addr)
 	probed_ = now();
 }
 
-void FirewallDetector::tick()
+void Probe::tick()
 {
 	if(detect_ && firewalled_ && since(probed_) > PROBE_PERIOD)
 	{

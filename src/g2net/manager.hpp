@@ -45,7 +45,7 @@ class Transceiver;
 class Discovery;
 class HubCache;
 class PacketHandler;
-class FirewallDetector;
+class Probe;
 
 class Manager
 {
@@ -76,7 +76,7 @@ public:
 	Transceiver* transceiver() const;
 	PacketHandler* packetHandler() const;
 	HubCache* hubCache() const;
-	FirewallDetector* firewallDetector() const;
+	Probe* probe() const;
 
 private:
 
@@ -95,7 +95,7 @@ private:
 	std::auto_ptr <Discovery> pDiscovery_;
 	std::auto_ptr <PacketHandler> pHandler_;
 	std::auto_ptr <Neighbors> pNeighbors_;
-	std::auto_ptr <FirewallDetector> pFirewallDetector_;
+	std::auto_ptr <Probe> pProbe_;
 
 };
 

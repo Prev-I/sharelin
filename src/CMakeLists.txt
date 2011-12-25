@@ -77,7 +77,7 @@ set (G2NET_SRC
 		g2net/discovery
 		g2net/network
 		g2net/g2nodeinfo
-		g2net/firewalldetector
+		g2net/probe
     )
 
 set (SHARE_SRC

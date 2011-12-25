@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIREWALLDETECTOR
-#define FIREWALLDETECTOR
+#ifndef G2NET_PROBE_HPP
+#define G2NET_PROBE_HPP
 
 #include <ctime>
 
@@ -28,12 +28,12 @@ namespace g2 {
 
 class Manager;
 
-class FirewallDetector
+class Probe
 {
 public:
 	enum { PROBE_PERIOD = 20 };
 
-	FirewallDetector(Manager&);
+	Probe(Manager&);
 
 	void start();
 	void tick();
@@ -52,5 +52,5 @@ private:
 
 } // namespace g2
 
-#endif //FIREWALLDETECTOR
+#endif // G2NET_PROBE_HPP
 

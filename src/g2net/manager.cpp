@@ -43,7 +43,7 @@
 #include "packethandler.hpp"
 #include "../appdefs.hpp"
 #include "neighbors.hpp"
-#include "firewalldetector.hpp"
+#include "probe.hpp"
 
 namespace {
 
@@ -60,7 +60,7 @@ Manager::Manager():
 	pDiscovery_(new Discovery(*this)),
 	pHandler_(new PacketHandler(*this)),
 	pNeighbors_(new Neighbors(*this)),
-	pFirewallDetector_(new FirewallDetector(*this))
+	pProbe_(new Probe(*this))
 {
 }
 
@@ -93,9 +93,9 @@ Manager::Connectors* Manager::connectors() const
 	return pConnectors_.get();
 }
 
-FirewallDetector* Manager::firewallDetector() const
+Probe* Manager::probe() const
 {
-	return pFirewallDetector_.get();
+	return pProbe_.get();
 }
 
 Neighbors* Manager::neighbors() const
@@ -123,7 +123,7 @@ void Manager::start()
 
 	pTransceiver_->Start(port);
 	pDiscovery_->start();
-	pFirewallDetector_->start();
+	pProbe_->start();
 }
 
 void Manager::touch(ip::Endpoint e, std::time_t t)
@@ -151,7 +151,7 @@ void Manager::tick()
 	if(periodNodesTimer_.set())
 		pNeighbors_->tick();
 
-	pFirewallDetector_->tick();
+	pProbe_->tick();
 }
 
 void Manager::dispatch(const g2::Packet& packet) const
