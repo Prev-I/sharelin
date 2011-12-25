@@ -159,16 +159,6 @@ void Manager::dispatch(const g2::Packet& packet) const
 	pNeighbors_->dispatch(packet);
 }
 
-void Manager::sendTcp(ip::Address addr, const g2::Packet& pk) const
-{
-	pNeighbors_->send(addr, pk);
-}
-
-void Manager::sendUdp(ip::Endpoint endpoint, const g2::Packet& packet)
-{
-	pTransceiver_->send(endpoint, packet);
-}
-
 void Manager::ConnectRandomHub()
 {
 	const g2::HubInfo hub = pHubCache_->random();

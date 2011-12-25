@@ -59,8 +59,6 @@ public:
 	void hubConnected(Connector::Ptr);
 	void detach(Connector::Ptr);
 	void dispatch(const g2::Packet& packet) const;
-	void sendTcp(ip::Address, const g2::Packet&) const;
-	void sendUdp(ip::Endpoint, const g2::Packet& packet);
 	void tick();
 	void shutdown();
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
