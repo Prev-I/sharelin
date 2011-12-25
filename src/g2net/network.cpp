@@ -23,6 +23,7 @@
 #include "transceiver.hpp"
 #include "neighbors.hpp"
 #include "hubcache.hpp"
+#include "firewalldetector.hpp"
 
 namespace g2 {
 
@@ -96,7 +97,7 @@ ip::Endpoint Network::selfEndpoint() const
 
 bool Network::firewalled() const
 {
-	return pManager_->firewalled();
+	return pManager_->firewallDetector()->firewalled();
 }
 
 Endpoints Network::getNeighbors() const

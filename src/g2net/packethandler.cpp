@@ -30,6 +30,7 @@
 #include "util.hpp"
 #include "neighbors.hpp"
 #include "transceiver.hpp"
+#include "firewalldetector.hpp"
 
 namespace g2 {
 
@@ -44,7 +45,7 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 
 	switch (r.type())
 	{
-		case g2::PO: manager_.onPacketPO(pk, ep, proto); break;
+		case g2::PO: manager_.firewallDetector()->onPacketPO(pk, ep, proto); break;
 		case g2::PUSH: onPacketPUSH(pk, ep, proto); break;
 		case g2::Q2: onPacketQ2(pk, ep, proto); break;
 		case g2::KHL: onPacketKHL(pk, ep, proto); break;

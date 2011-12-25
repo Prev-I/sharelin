@@ -65,7 +65,6 @@ public:
 	void shutdown();
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
 	bool isConnected(ip::Address) const;
-	bool firewalled() const;
 	void selfAddress(ip::Address);
 	void touch(ip::Endpoint, std::time_t);
 	void debug();
@@ -77,6 +76,7 @@ public:
 	Transceiver* transceiver() const;
 	PacketHandler* packetHandler() const;
 	HubCache* hubCache() const;
+	FirewallDetector* firewallDetector() const;
 
 private:
 
@@ -87,9 +87,7 @@ private:
 
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
-	bool firewalled_;
 	ip::Endpoint endpoint_;
-	std::time_t tsFirewall_;
 	util::Period periodNodesTimer_;
 	util::Period periodConnect_;
 	std::auto_ptr <Connectors> pConnectors_;

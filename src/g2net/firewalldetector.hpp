@@ -19,6 +19,11 @@
 #ifndef FIREWALLDETECTOR
 #define FIREWALLDETECTOR
 
+#include <ctime>
+
+#include "../g2packet.hpp"
+#include "ip.hpp"
+
 namespace g2 {
 
 class Manager;
@@ -26,11 +31,23 @@ class Manager;
 class FirewallDetector
 {
 public:
+	enum { PROBE_PERIOD = 20 };
+
 	FirewallDetector(Manager&);
 
-private:
-	Manager& manager_;
+	void start();
+	void tick();
+	void onPacketPO(const Packet&, ip::Endpoint, ip::protocol::Type);
 
+	bool firewalled() const { return firewalled_; }
+
+private:
+	void probe(ip::Address);
+
+	Manager& manager_;
+	bool detect_;
+	bool firewalled_;
+	std::time_t probed_;
 };
 
 } // namespace g2

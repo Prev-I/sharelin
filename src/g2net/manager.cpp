@@ -45,12 +45,7 @@
 #include "neighbors.hpp"
 #include "firewalldetector.hpp"
 
-using util::since;
-using util::now;
-
 namespace {
-
-const std::time_t FIREWALL_TEST_PERIOD = 20;
 
 } //namespace
 
@@ -58,8 +53,6 @@ namespace g2 {
 
 Manager::Manager():
 	pTransceiver_(new Transceiver(*this)),
-	firewalled_(true),
-	tsFirewall_(0),
 	periodNodesTimer_(boost::posix_time::seconds(5)),
 	periodConnect_(boost::posix_time::millisec(250)),
 	pConnectors_(new Connectors),
@@ -100,6 +93,11 @@ Manager::Connectors* Manager::connectors() const
 	return pConnectors_.get();
 }
 
+FirewallDetector* Manager::firewallDetector() const
+{
+	return pFirewallDetector_.get();
+}
+
 Neighbors* Manager::neighbors() const
 {
 	return pNeighbors_.get();
@@ -125,13 +123,7 @@ void Manager::start()
 
 	pTransceiver_->Start(port);
 	pDiscovery_->start();
-}
-
-void Manager::onPacketPO(const g2::Packet& packet, ip::Endpoint endpoint, ip::protocol::Type proto)
-{
-	g2::Reader r(packet);
-	if(r.contains(g2::RELAY) && proto == ip::protocol::UDP)
-		firewalled_ = false;
+	pFirewallDetector_->start();
 }
 
 void Manager::touch(ip::Endpoint e, std::time_t t)
@@ -144,26 +136,6 @@ void Manager::detach(Connector::Ptr p)
 	pConnectors_->detach(p);
 }
 
-void Manager::testFirewall()
-{
-	ip::Endpoint e = neighbors()->randomHub();
-	if (e.empty()) return;
-
-	verb2::g2 << "Checking if we are firewalled via " << e.address << std::endl;
-	g2::Packet pi;
-	g2::Writer w(pi);
-
-	w.Begin(g2::PI);
-	w.Begin(g2::UDP);
-	w.Pod(endpoint_.address.value);
-	w.Pod(endpoint_.port);
-	w.Close(g2::UDP);
-	w.Close(g2::PI);
-
-	pNeighbors_->send(e.address, pi);
-
-	tsFirewall_ = now();
-}
 
 void Manager::tick()
 {
@@ -179,7 +151,7 @@ void Manager::tick()
 	if(periodNodesTimer_.set())
 		pNeighbors_->tick();
 
-	if (firewalled_ && since(tsFirewall_) > FIREWALL_TEST_PERIOD) testFirewall();
+	pFirewallDetector_->tick();
 }
 
 void Manager::dispatch(const g2::Packet& packet) const
@@ -262,17 +234,6 @@ void Manager::hubConnected(Connector::Ptr pConnector)
 	}
 	*/
 
-}
-
-bool Manager::firewalled() const
-{
-	const Settings::Storage* p = app::settings();
-
-	if (endpoint_.empty()) return true;
-	if (p->net.firewalled == Settings::YES) return true;
-	if (p->net.firewalled == Settings::NO) return false;
-
-	return firewalled_;
 }
 
 } // namespace g2
