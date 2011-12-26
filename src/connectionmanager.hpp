@@ -40,7 +40,7 @@ public:
 		NotConnectedException(): std::logic_error("Host is not connected") {}
 	};
 
-	void attach(ConnectionPtr p)
+	virtual void attach(ConnectionPtr p)
 	{
 		const ip::Address addr = p->endpoint().address;
 		if(connections_.find(addr) != connections_.end())
@@ -48,7 +48,7 @@ public:
 		connections_[addr] = p;
 	}
 
-	void detach(ConnectionPtr p)
+	virtual void detach(ConnectionPtr p)
 	{
 		const ip::Address addr = p->endpoint().address;
 		if(connections_.find(addr) == connections_.end())
@@ -73,8 +73,7 @@ public:
 
 	unsigned int count() const { return connections_.size(); }
 
-	template <typename T>
-	void dump(T begin)
+	template <typename T> void dump(T begin)
 	{
 		for(typename Connections::iterator i = connections_.begin(); i != connections_.end(); ++i)
 			*begin++ = i->second;
@@ -84,6 +83,14 @@ public:
 
 protected:
 	typedef std::map<ip::Address, ConnectionPtr> Connections;
+
+	template <typename F> void apply(F f)
+	{
+		Connections tmp(connections_);
+		for(typename Connections::iterator i = tmp.begin(); i != tmp.end(); ++i)
+			f(i->second);
+	}
+
 	Connections connections_;
 
 };

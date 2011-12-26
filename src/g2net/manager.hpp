@@ -67,8 +67,6 @@ public:
 	void touch(ip::Endpoint, std::time_t);
 	void debug();
 
-	void onPacketPO(const g2::Packet& packet, ip::Endpoint, ip::protocol::Type proto);
-
 	Connectors* connectors() const;
 	Neighbors* neighbors() const;
 	Transceiver* transceiver() const;
@@ -80,8 +78,6 @@ private:
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
 	void ConnectRandomHub();
-	void PingHost(ip::Endpoint);
-	void testFirewall();
 
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
