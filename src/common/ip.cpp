@@ -93,7 +93,9 @@ bool operator< (const Address& ip1, const Address& ip2)
 
 bool operator< (const Endpoint& ep1, const Endpoint& ep2)
 {
-	return ep1.address.value < ep2.address.value;
+	if(ep1.address < ep2.address) return true;
+	if(ep1.address != ep2.address) return false;
+	return ep1.port < ep2.port;
 }
 
 bool operator== (const Address& ip1, const Address& ip2)
@@ -108,7 +110,7 @@ bool operator!= (const Address& ip1, const Address& ip2)
 
 bool operator== (const Endpoint& ep1, const Endpoint& ep2)
 {
-	return ep1.address == ep2.address;
+	return (ep1.address == ep2.address) && (ep1.port == ep2.port);
 }
 
 bool operator!= (const Endpoint& ep1, const Endpoint& ep2)
