@@ -51,7 +51,7 @@ struct Address
 struct Endpoint
 {
 	Endpoint(): port(0) {}
-	Endpoint(Address addr): address(addr), port(0) {}
+	//Endpoint(Address addr): address(addr), port(0) {}
 	Endpoint(Address addr, uint16 pp): address(addr), port(pp) {}
 
 	bool empty() const { return address.empty(); }

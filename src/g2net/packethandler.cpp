@@ -61,7 +61,7 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 	}
 
 	if(proto == ip::protocol::TCP)
-		manager_.touch(ep.address, util::now());
+		manager_.touch(ep, util::now());
 
 }
 

@@ -24,7 +24,7 @@ namespace srch {
 
 ip::Endpoint Neighbors::random() const
 {
-	if (hubs_.empty()) return ip::Address();
+	if (hubs_.empty()) return ip::Endpoint();
 
 	Hubs::const_iterator i = hubs_.begin();
 	std::advance(i, std::rand() % hubs_.size()); 

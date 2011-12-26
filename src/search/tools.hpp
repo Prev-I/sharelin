@@ -44,7 +44,7 @@ struct HasProxy: public std::unary_function <const std::pair<ip::Address, srch::
 {
 	HasProxy(ip::Address proxy): proxy_(proxy) {}
 
-	bool operator()(const std::pair<ip::Address, srch::QueriableHub>& h) const { return h.second.proxy == proxy_; }
+	bool operator()(const std::pair<ip::Address, srch::QueriableHub>& h) const { return h.second.proxy.address == proxy_; }
 
 	ip::Address proxy_;
 };
