@@ -20,12 +20,11 @@
 #define G2NET_CONNECTIONS_HPP
 
 #include <functional>
+#include <map>
+#include <stdexcept>
+#include <cstddef>
 
 #include <boost/iterator/transform_iterator.hpp>
-
-#include <map>
-#include <algorithm>
-#include <stdexcept>
 
 namespace g2 {
 
@@ -100,9 +99,8 @@ public:
 	const_iterator end() const { return const_iterator(container_.end()); }
 	bool empty() const { return container_.empty(); }
 	void clear() { container_.clear(); }
-	unsigned int count() const { return container_.size(); }
+	std::size_t count() const { return container_.size(); }
 	bool isConnected(ip::Address addr) const { return container_.find(addr) != container_.end(); }
-
 
 protected:
 	Container container_;
