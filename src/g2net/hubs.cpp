@@ -16,12 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/bind.hpp>
+
 #include "hubs.hpp"
 #include "../verb.hpp"
 #include "../g2net.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "foreach.hpp"
+
+using boost::bind;
 
 namespace g2 {
 
@@ -54,8 +58,7 @@ void Hubs::detach(Node::Ptr p)
 
 void Hubs::dispatch(const g2::Packet& packet)
 {
-	foreach(Node& node, nodes_)
-		node.send(packet);
+	nodes_.apply(bind(&Node::send, _1, packet));
 }
 
 ip::Endpoint Hubs::randomNode() const
@@ -75,16 +78,13 @@ void Hubs::send(ip::Address addr, const Packet& pk)
 
 void Hubs::shutdown()
 {
-	for(Hubs::iterator i = nodes_.begin(); i != nodes_.end(); ++i)
-		i->close();
+	nodes_.apply(bind(&Node::close, _1));
 	nodes_.clear();
 }
 
 void Hubs::tick()
 {
-	Nodes tmp = nodes_;
-	for(Hubs::iterator i = tmp.begin(); i != tmp.end(); ++i)
-		i->tick();
+	nodes_.apply(bind(&Node::tick, _1));
 }
 
 bool Hubs::isConnected(ip::Address addr) const

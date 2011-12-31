@@ -91,7 +91,7 @@ public:
 	{
 		Container c(container_);
 		for(typename Container::iterator i = c.begin(); i != c.end(); ++i)
-			f(i->second);
+			f(*i->second);
 	}
 
 	iterator begin() { return iterator(container_.begin()); }
