@@ -142,7 +142,7 @@ void Manager::tick()
 	pDiscovery_->tick();
 
 	const bool mayConnect = 
-		pNeighbors_->countHubs() < app::settings()->net.maxHubs &&
+		pNeighbors_->count() < app::settings()->net.maxHubs &&
 		pConnectors_->count() < 10 &&
 		periodConnect_.set();
 
@@ -214,7 +214,7 @@ void Manager::hubConnected(Connector::Ptr pConnector)
 
 //	handshakes_.erase(address);
 
-	if(pNeighbors_->countHubs() == app::settings()->net.maxHubs)
+	if(pNeighbors_->count() == app::settings()->net.maxHubs)
 		pConnectors_->closeAll();
 	/*
 	{

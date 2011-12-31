@@ -47,7 +47,7 @@ void Network::start()
 
 bool Network::online() const
 {
-	return pManager_->neighbors()->countHubs();
+	return pManager_->neighbors()->count();
 }
 
 ip::Endpoint Network::randomHub() const
@@ -102,12 +102,9 @@ bool Network::firewalled() const
 
 Endpoints Network::getNeighbors() const
 {
-	std::vector <G2Node::Ptr> nodes;
-	pManager_->neighbors()->dump(std::back_inserter(nodes));
-
 	Endpoints v;
-	foreach(G2Node::Ptr p, nodes)
-		v.push_back(p->info().endpoint);
+	foreach(G2Node& node, *pManager_->neighbors())
+		v.push_back(node.info().endpoint);
 	return v;
 }
 

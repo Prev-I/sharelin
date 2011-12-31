@@ -29,7 +29,6 @@ template <typename ConnectionPtr>
 class ConnectionManager: public boost::noncopyable
 {
 public:
-
 	struct AlreadyConnectedException: public std::logic_error
 	{
 		AlreadyConnectedException(): std::logic_error("Already connected") {}

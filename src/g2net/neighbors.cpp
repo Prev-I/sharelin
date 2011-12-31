@@ -21,6 +21,7 @@
 #include "../g2net.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
+#include "foreach.hpp"
 
 namespace g2 {
 
@@ -31,12 +32,7 @@ Neighbors::Neighbors(Manager& manager):
 
 G2Node::Ptr Neighbors::get(ip::Address addr) const
 {
-	Nodes::const_iterator i = hubs_.find(addr);
-
-	if(i == hubs_.end()) 
-		throw std::runtime_error("Node not found");
-
-	return i->second;
+	return hubs_.get(addr);
 }
 
 void Neighbors::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
@@ -46,20 +42,20 @@ void Neighbors::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 
 void Neighbors::attach(G2Node::Ptr p)
 {
-	hubs_[p->info().endpoint.address] = p;
+	hubs_.attach(p->info().endpoint.address, p);
 }
 
 void Neighbors::detach(G2Node::Ptr p)
 {
 	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
-	hubs_.erase(addr);
+	hubs_.detach(addr);
 }
 
-void Neighbors::dispatch(const g2::Packet& packet) const
+void Neighbors::dispatch(const g2::Packet& packet)
 {
-	for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->send(packet);
+	foreach(G2Node& node, hubs_)
+		node.send(packet);
 }
 
 ip::Endpoint Neighbors::randomHub() const
@@ -67,25 +63,20 @@ ip::Endpoint Neighbors::randomHub() const
 	if(hubs_.empty()) return ip::Endpoint();
 
 	Nodes::const_iterator i = hubs_.begin();
-	std::advance(i, rand() % hubs_.size());
+	std::advance(i, rand() % hubs_.count());
 
-	return i->second->info().endpoint;
+	return i->info().endpoint;
 }
 
-void Neighbors::send(ip::Address addr, const Packet& pk) const
+void Neighbors::send(ip::Address addr, const Packet& pk)
 {
-	Nodes::const_iterator i = hubs_.find(addr);
-
-	if(i == hubs_.end()) 
-		throw std::runtime_error("Node not found");
-
-	i->second->send(pk);
+	hubs_.get(addr)->send(pk);
 }
 
 void Neighbors::shutdown()
 {
 	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-		i->second->close();
+		i->close();
 	hubs_.clear();
 }
 
@@ -93,15 +84,12 @@ void Neighbors::tick()
 {
 	Nodes tmp = hubs_;
 	for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
-	{
-		G2Node::Ptr p = i->second;
-		p->tick();
-	}
+		i->tick();
 }
 
 bool Neighbors::isConnected(ip::Address addr) const
 {
-	return hubs_.find(addr) != hubs_.end();
+	return hubs_.isConnected(addr);
 }
 
 } //namespace g2

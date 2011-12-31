@@ -214,6 +214,15 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		//Endpoints hubs = app::g2net()->getNeighbors();
 //		app::g2net()->CopyHubs(std::back_inserter(hubs));
+		foreach (const G2Node& node, *manager_.neighbors())
+		{
+			const ip::Endpoint e = node.info().endpoint;
+			w.Begin(g2::NH);
+				w.Pod(e.address.value);
+				w.Pod(e.port);
+			w.Close(g2::NH);
+		}
+		/*
 		std::vector<G2Node::Ptr> neighbors;
 		manager_.neighbors()->dump(std::back_inserter(neighbors));
 		foreach (const G2Node::Ptr p, neighbors)
@@ -224,6 +233,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 				w.Pod(e.port);
 			w.Close(g2::NH);
 		}
+		*/
 
 		w.Begin( g2::UPRO );
 			w.Begin( g2::NICK );

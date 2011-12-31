@@ -24,6 +24,7 @@
 
 #include "g2node.hpp"
 #include "ip.hpp"
+#include "connections.hpp"
 
 namespace g2 {
 
@@ -32,28 +33,36 @@ class Manager;
 class Neighbors
 {
 public:
+	typedef Connections<ip::Address, G2Node::Ptr> Nodes;
+	typedef Nodes::iterator iterator;
+	typedef Nodes::const_iterator const_iterator;
+
 	Neighbors(Manager&);
 	void shutdown();
 	void attach(G2Node::Ptr);
 	void detach(G2Node::Ptr);
 	void tick();
 
-	std::size_t countHubs() const { return hubs_.size(); }
+	iterator begin() { return hubs_.begin(); }
+	iterator end() { return hubs_.end(); }
+	const_iterator begin() const { return hubs_.begin(); }
+	const_iterator end() const { return hubs_.end(); }
+
+	std::size_t count() const { return hubs_.count(); }
 	bool isConnected(ip::Address addr) const;
 	G2Node::Ptr get(ip::Address) const;
 	ip::Endpoint randomHub() const;
-	void dispatch(const Packet&) const; 
-	void send(ip::Address, const Packet&) const;
+	void dispatch(const Packet&); 
+	void send(ip::Address, const Packet&);
 	void onPacket(const g2::Packet&, const ip::Endpoint&);
 
 	template <typename T> void dump(T out) const
 	{
 		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			*out++ = i->second;
+			*out++ = *i;
 	}
 
 private:
-	typedef std::map<ip::Address, G2Node::Ptr> Nodes;
 	Manager& manager_;
 	Nodes hubs_;
 };
