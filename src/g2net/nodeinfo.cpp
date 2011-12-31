@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "g2nodeinfo.hpp"
+#include "nodeinfo.hpp"
 
 bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2)
 {

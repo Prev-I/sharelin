@@ -29,7 +29,7 @@
 
 #include "types.hpp"
 #include "ip.hpp"
-#include "g2nodeinfo.hpp"
+#include "nodeinfo.hpp"
 #include "../g2defs.hpp"
 
 namespace g2 {

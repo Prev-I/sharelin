@@ -22,7 +22,7 @@
 #include <boost/shared_ptr.hpp>
 
 #include "../io.hpp"
-#include "g2nodeinfo.hpp"
+#include "nodeinfo.hpp"
 #include "ip.hpp"
 
 namespace g2 {

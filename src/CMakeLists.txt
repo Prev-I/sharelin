@@ -76,7 +76,7 @@ set (G2NET_SRC
 		g2net/manager
 		g2net/discovery
 		g2net/network
-		g2net/g2nodeinfo
+		g2net/nodeinfo
 		g2net/probe
     )
 

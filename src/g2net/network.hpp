@@ -23,7 +23,7 @@
 #include <vector>
 
 #include "ip.hpp"
-#include "g2nodeinfo.hpp"
+#include "nodeinfo.hpp"
 #include "../g2packet.hpp"
 #include "defs.hpp"
 

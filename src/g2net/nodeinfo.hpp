@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2NODEINFO_HPP
-#define G2NODEINFO_HPP
+#ifndef G2NET_NODEINFO_HPP
+#define G2NET_NODEINFO_HPP
 
 #include <ctime>
 
@@ -79,4 +79,4 @@ bool operator< (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
 bool operator== (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
 bool operator!= (const g2::HubInfo& hub1, const g2::HubInfo& hub2);
 
-#endif //G2NODEINFO_HPP
+#endif //G2NET_NODEINFO_HPP
