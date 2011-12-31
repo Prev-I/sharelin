@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "../verb.hpp"
 #include "../g2net.hpp"
 #include "packethandler.hpp"
@@ -25,71 +25,71 @@
 
 namespace g2 {
 
-Neighbors::Neighbors(Manager& manager): 
+Hubs::Hubs(Manager& manager): 
 	manager_(manager) 
 {
 }
 
-G2Node::Ptr Neighbors::get(ip::Address addr) const
+G2Node::Ptr Hubs::get(ip::Address addr) const
 {
-	return hubs_.get(addr);
+	return nodes_.get(addr);
 }
 
-void Neighbors::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
+void Hubs::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 {
 	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 
-void Neighbors::attach(G2Node::Ptr p)
+void Hubs::attach(G2Node::Ptr p)
 {
-	hubs_.attach(p->info().endpoint.address, p);
+	nodes_.attach(p->info().endpoint.address, p);
 }
 
-void Neighbors::detach(G2Node::Ptr p)
+void Hubs::detach(G2Node::Ptr p)
 {
 	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
-	hubs_.detach(addr);
+	nodes_.detach(addr);
 }
 
-void Neighbors::dispatch(const g2::Packet& packet)
+void Hubs::dispatch(const g2::Packet& packet)
 {
-	foreach(G2Node& node, hubs_)
+	foreach(G2Node& node, nodes_)
 		node.send(packet);
 }
 
-ip::Endpoint Neighbors::randomHub() const
+ip::Endpoint Hubs::randomHub() const
 {
-	if(hubs_.empty()) return ip::Endpoint();
+	if(nodes_.empty()) return ip::Endpoint();
 
-	Nodes::const_iterator i = hubs_.begin();
-	std::advance(i, rand() % hubs_.count());
+	Hubs::const_iterator i = nodes_.begin();
+	std::advance(i, rand() % nodes_.count());
 
 	return i->info().endpoint;
 }
 
-void Neighbors::send(ip::Address addr, const Packet& pk)
+void Hubs::send(ip::Address addr, const Packet& pk)
 {
-	hubs_.get(addr)->send(pk);
+	nodes_.get(addr)->send(pk);
 }
 
-void Neighbors::shutdown()
+void Hubs::shutdown()
 {
-	for(Nodes::iterator i = hubs_.begin(); i != hubs_.end(); ++i)
+	for(Hubs::iterator i = nodes_.begin(); i != nodes_.end(); ++i)
 		i->close();
-	hubs_.clear();
+	nodes_.clear();
 }
 
-void Neighbors::tick()
+void Hubs::tick()
 {
-	Nodes tmp = hubs_;
-	for(Nodes::iterator i = tmp.begin(); i != tmp.end(); ++i)
+	Nodes tmp = nodes_;
+	for(Hubs::iterator i = tmp.begin(); i != tmp.end(); ++i)
 		i->tick();
 }
 
-bool Neighbors::isConnected(ip::Address addr) const
+bool Hubs::isConnected(ip::Address addr) const
 {
-	return hubs_.isConnected(addr);
+	return nodes_.isConnected(addr);
 }
 
 } //namespace g2

@@ -42,7 +42,7 @@
 //#include "../search/manager.hpp"
 #include "packethandler.hpp"
 #include "../appdefs.hpp"
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "probe.hpp"
 
 namespace {
@@ -59,7 +59,7 @@ Manager::Manager():
 	pHubCache_(new HubCache),
 	pDiscovery_(new Discovery(*this)),
 	pHandler_(new PacketHandler(*this)),
-	pNeighbors_(new Neighbors(*this)),
+	pHubs_(new Hubs(*this)),
 	pProbe_(new Probe(*this))
 {
 }
@@ -77,7 +77,7 @@ void Manager::shutdown()
 	if (!pHubCache_->save(app::hubsFile()))
 		verb1::net << "Couldn't save hub cache to " << app::hubsFile() << std::endl;
 
-	pNeighbors_->shutdown();
+	pHubs_->shutdown();
 	pConnectors_->closeAll();
 	pTransceiver_->shutdown();
 	pDiscovery_->shutdown();
@@ -98,9 +98,9 @@ Probe* Manager::probe() const
 	return pProbe_.get();
 }
 
-Neighbors* Manager::neighbors() const
+Hubs& Manager::hubs() const
 {
-	return pNeighbors_.get();
+	return *pHubs_.get();
 }
 
 Transceiver* Manager::transceiver() const
@@ -142,21 +142,21 @@ void Manager::tick()
 	pDiscovery_->tick();
 
 	const bool mayConnect = 
-		pNeighbors_->count() < app::settings()->net.maxHubs &&
+		pHubs_->count() < app::settings()->net.maxHubs &&
 		pConnectors_->count() < 10 &&
 		periodConnect_.set();
 
 	if(mayConnect) ConnectRandomHub();
 
 	if(periodNodesTimer_.set())
-		pNeighbors_->tick();
+		pHubs_->tick();
 
 	pProbe_->tick();
 }
 
 void Manager::dispatch(const g2::Packet& packet) const
 {
-	pNeighbors_->dispatch(packet);
+	pHubs_->dispatch(packet);
 }
 
 void Manager::ConnectRandomHub()
@@ -172,7 +172,7 @@ void Manager::ConnectRandomHub()
 	}
 
 
-	const bool connected = pNeighbors_->isConnected(e.address) || pConnectors_->isConnected(e.address);
+	const bool connected = pHubs_->isConnected(e.address) || pConnectors_->isConnected(e.address);
 
 	if( !connected)
 	{
@@ -198,14 +198,14 @@ void Manager::hubConnected(Connector::Ptr pConnector)
 	
 	pConnectors_->detach(pConnector);
 
-	assert(!pNeighbors_->isConnected(address));
+	assert(!pHubs_->isConnected(address));
 	assert(!pConnectors_->isConnected(address));
 
 	try
 	{
-		G2Node::Ptr p(new G2NodeImpl(pConnector, *pNeighbors_));
+		G2Node::Ptr p(new G2NodeImpl(pConnector, *pHubs_));
 		p->start();
-		pNeighbors_->attach(p);
+		pHubs_->attach(p);
 	}
 	catch (std::exception& e)
 	{
@@ -214,7 +214,7 @@ void Manager::hubConnected(Connector::Ptr pConnector)
 
 //	handshakes_.erase(address);
 
-	if(pNeighbors_->count() == app::settings()->net.maxHubs)
+	if(pHubs_->count() == app::settings()->net.maxHubs)
 		pConnectors_->closeAll();
 	/*
 	{

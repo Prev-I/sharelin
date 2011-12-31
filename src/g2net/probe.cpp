@@ -18,7 +18,7 @@
 
 #include "probe.hpp"
 #include "manager.hpp"
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "../settings.hpp"
 #include "../app.hpp"
 #include "util.hpp"
@@ -73,7 +73,7 @@ void Probe::probe(ip::Address addr)
 	w.Close(g2::UDP);
 	w.Close(g2::PI);
 
-	manager_.neighbors()->send(addr, pi);
+	manager_.hubs().send(addr, pi);
 
 	probed_ = now();
 }
@@ -82,7 +82,7 @@ void Probe::tick()
 {
 	if(detect_ && firewalled_ && since(probed_) > PROBE_PERIOD)
 	{
-		const ip::Endpoint e = manager_.neighbors()->randomHub();
+		const ip::Endpoint e = manager_.hubs().randomHub();
 		if(!e.empty()) probe(e.address);
 	}
 

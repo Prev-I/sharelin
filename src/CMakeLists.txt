@@ -63,7 +63,7 @@ set (SHARELIN_SRC
 set (G2NET_SRC
 		g2net/packethandler
 		g2net/hubcache
-		g2net/neighbors
+		g2net/hubs
 		g2net/g2packetsender
 		g2net/g2packetreceiver
 		g2net/g2node_impl

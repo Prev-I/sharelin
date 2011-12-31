@@ -40,7 +40,7 @@
 
 namespace g2 {
 
-class Neighbors;
+class Hubs;
 class Transceiver;
 class Discovery;
 class HubCache;
@@ -68,7 +68,7 @@ public:
 	void debug();
 
 	Connectors* connectors() const;
-	Neighbors* neighbors() const;
+	Hubs& hubs() const;
 	Transceiver* transceiver() const;
 	PacketHandler* packetHandler() const;
 	HubCache* hubCache() const;
@@ -88,7 +88,7 @@ private:
 	std::auto_ptr <HubCache> pHubCache_;
 	std::auto_ptr <Discovery> pDiscovery_;
 	std::auto_ptr <PacketHandler> pHandler_;
-	std::auto_ptr <Neighbors> pNeighbors_;
+	std::auto_ptr <Hubs> pHubs_;
 	std::auto_ptr <Probe> pProbe_;
 
 };

@@ -32,16 +32,16 @@
 #include "../share.hpp"
 #include "../verb.hpp"
 
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "g2node_impl.hpp"
 
 namespace {
 	const std::time_t ALIVE_TIMEOUT = 20;
 }
 
-G2NodeImpl::G2NodeImpl(g2::Connector::Ptr pConnector, g2::Neighbors& neighbors):
+G2NodeImpl::G2NodeImpl(g2::Connector::Ptr pConnector, g2::Hubs& hubs):
 	pSock_(pConnector->releaseSocket()),
-	neighbors_(neighbors),
+	hubs_(hubs),
 	timestamp_(0),
 	periodLNI_(boost::posix_time::minutes(1)),
 	periodPing_(boost::posix_time::seconds(15)),
@@ -135,7 +135,7 @@ void G2NodeImpl::handlePacket(const g2::Packet& pk)
 
 	}
 
-	neighbors_.onPacket(pk, myInfo_.endpoint);
+	hubs_.onPacket(pk, myInfo_.endpoint);
 
 	stats_.goodPackets++;
 	timestamp_ = app::now();
@@ -205,5 +205,5 @@ void G2NodeImpl::close()
 void G2NodeImpl::detachMe()
 {
 	close();
-	neighbors_.detach(shared_from_this());
+	hubs_.detach(shared_from_this());
 }

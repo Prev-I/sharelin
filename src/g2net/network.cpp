@@ -21,7 +21,7 @@
 #include "g2node.hpp"
 #include "foreach.hpp"
 #include "transceiver.hpp"
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "hubcache.hpp"
 #include "probe.hpp"
 
@@ -47,7 +47,7 @@ void Network::start()
 
 bool Network::online() const
 {
-	return pManager_->neighbors()->count();
+	return pManager_->hubs().count();
 }
 
 ip::Endpoint Network::randomHub() const
@@ -57,12 +57,12 @@ ip::Endpoint Network::randomHub() const
 
 ip::Endpoint Network::randomNeighborHub() const
 {
-	return pManager_->neighbors()->randomHub();
+	return pManager_->hubs().randomHub();
 }
 
 bool Network::isConnected(ip::Address addr) const
 {
-	return pManager_->neighbors()->isConnected(addr);
+	return pManager_->hubs().isConnected(addr);
 }
 
 void Network::sendUdp(ip::Endpoint ep, const g2::Packet& pk)
@@ -72,7 +72,7 @@ void Network::sendUdp(ip::Endpoint ep, const g2::Packet& pk)
 
 void Network::sendTcp(ip::Address addr, const g2::Packet& pk)
 {
-	pManager_->neighbors()->send(addr, pk);
+	pManager_->hubs().send(addr, pk);
 }
 
 void Network::discovered(ip::Endpoint ep, std::time_t t)
@@ -103,7 +103,7 @@ bool Network::firewalled() const
 Endpoints Network::getNeighbors() const
 {
 	Endpoints v;
-	foreach(G2Node& node, *pManager_->neighbors())
+	foreach(G2Node& node, pManager_->hubs())
 		v.push_back(node.info().endpoint);
 	return v;
 }
@@ -121,7 +121,7 @@ Endpoints Network::getConnectors() const
 
 NodeInfoEx Network::getNeighborInfo(ip::Address addr) const
 {
-	const G2Node::Ptr p = pManager_->neighbors()->get(addr);
+	const G2Node::Ptr p = pManager_->hubs().get(addr);
 	return g2::NodeInfoEx(p->info(), p->stats());
 }
 

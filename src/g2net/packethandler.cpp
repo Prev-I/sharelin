@@ -28,7 +28,7 @@
 #include "../g2tools.hpp"
 #include "foreach.hpp"
 #include "util.hpp"
-#include "neighbors.hpp"
+#include "hubs.hpp"
 #include "transceiver.hpp"
 #include "probe.hpp"
 
@@ -214,7 +214,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		//Endpoints hubs = app::g2net()->getNeighbors();
 //		app::g2net()->CopyHubs(std::back_inserter(hubs));
-		foreach (const G2Node& node, *manager_.neighbors())
+		foreach (const G2Node& node, manager_.hubs())
 		{
 			const ip::Endpoint e = node.info().endpoint;
 			w.Begin(g2::NH);
@@ -279,7 +279,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		w.Write( guid.bytes(), 16 );
 	w.Close( g2::QH2 );
 
-	if( returnEndpoint.empty() ) manager_.neighbors()->send(ep.address, qh);
+	if( returnEndpoint.empty() ) manager_.hubs().send(ep.address, qh);
 	else manager_.transceiver()->send(returnEndpoint, qh);
 }
 

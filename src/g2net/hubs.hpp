@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2_NEIGHBORS_HPP
-#define G2_NEIGHBORS_HPP
+#ifndef G2_HUBS_HPP
+#define G2_HUBS_HPP
 
 #include <cstddef>
 #include <map>
@@ -30,25 +30,25 @@ namespace g2 {
 
 class Manager;
 
-class Neighbors
+class Hubs
 {
 public:
 	typedef Connections<ip::Address, G2Node::Ptr> Nodes;
 	typedef Nodes::iterator iterator;
 	typedef Nodes::const_iterator const_iterator;
 
-	Neighbors(Manager&);
+	Hubs(Manager&);
 	void shutdown();
 	void attach(G2Node::Ptr);
 	void detach(G2Node::Ptr);
 	void tick();
 
-	iterator begin() { return hubs_.begin(); }
-	iterator end() { return hubs_.end(); }
-	const_iterator begin() const { return hubs_.begin(); }
-	const_iterator end() const { return hubs_.end(); }
+	iterator begin() { return nodes_.begin(); }
+	iterator end() { return nodes_.end(); }
+	const_iterator begin() const { return nodes_.begin(); }
+	const_iterator end() const { return nodes_.end(); }
 
-	std::size_t count() const { return hubs_.count(); }
+	std::size_t count() const { return nodes_.count(); }
 	bool isConnected(ip::Address addr) const;
 	G2Node::Ptr get(ip::Address) const;
 	ip::Endpoint randomHub() const;
@@ -56,15 +56,9 @@ public:
 	void send(ip::Address, const Packet&);
 	void onPacket(const g2::Packet&, const ip::Endpoint&);
 
-	template <typename T> void dump(T out) const
-	{
-		for(Nodes::const_iterator i = hubs_.begin(); i != hubs_.end(); ++i)
-			*out++ = *i;
-	}
-
 private:
 	Manager& manager_;
-	Nodes hubs_;
+	Nodes nodes_;
 };
 
 } // namespace g2
