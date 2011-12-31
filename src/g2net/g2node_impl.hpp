@@ -32,7 +32,7 @@
 #include "period.hpp"
 #include "../g2packet.hpp"
 #include "nodeinfo.hpp"
-#include "g2connector.hpp"
+#include "connector.hpp"
 #include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
 #include "g2node.hpp"

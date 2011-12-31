@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2CONNECTOR_HPP
-#define G2CONNECTOR_HPP
+#ifndef G2NET_CONNECTOR_HPP
+#define G2NET_CONNECTOR_HPP
 
 #include <boost/shared_ptr.hpp>
 
@@ -42,5 +42,5 @@ public:
 
 } // namespace g2
 
-#endif //G2CONNECTOR_HPP
+#endif //G2NET_CONNECTOR_HPP
 

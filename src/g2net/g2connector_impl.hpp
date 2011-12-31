@@ -24,7 +24,7 @@
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
-#include "g2connector.hpp"
+#include "connector.hpp"
 #include "../io.hpp"
 #include "ip.hpp"
 

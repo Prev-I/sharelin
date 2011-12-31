@@ -33,7 +33,7 @@
 #include "../io.hpp"
 #include "../netfwd.hpp"
 #include "../connectionmanager.hpp"
-#include "g2connector.hpp"
+#include "connector.hpp"
 #include "../gatekeeper.hpp"
 #include "g2node.hpp"
 #include "../g2packet.hpp"
