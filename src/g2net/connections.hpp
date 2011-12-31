@@ -58,10 +58,6 @@ public:
 		NotConnectedException(): std::logic_error("Host is not connected") {}
 	};
 
-	iterator begin() { return iterator(container_.begin()); }
-	iterator end() { return iterator(container_.end()); }
-	const_iterator begin() const { return const_iterator(container_.begin()); }
-	const_iterator end() const { return const_iterator(container_.end()); }
 	/*
 	iterator begin() { return container_.begin(); }
 	iterator end() { return container_.end(); }
@@ -91,22 +87,6 @@ public:
 		return i->second;
 	}
 	
-	bool empty() const { return container_.empty(); }
-	void clear() { container_.clear(); }
-
-	/*
-	void closeAll()
-	{
-		for(typename Connections::iterator i = container_.begin(); i != container_.end(); ++i)
-			i->second->close();
-		container_.clear();
-	}
-	*/
-
-	unsigned int count() const { return container_.size(); }
-
-	bool isConnected(ip::Address addr) const { return container_.find(addr) != container_.end(); }
-
 	template <typename F> void apply(F f)
 	{
 		Container c(container_);
@@ -114,9 +94,17 @@ public:
 			f(i->second);
 	}
 
+	iterator begin() { return iterator(container_.begin()); }
+	iterator end() { return iterator(container_.end()); }
+	const_iterator begin() const { return const_iterator(container_.begin()); }
+	const_iterator end() const { return const_iterator(container_.end()); }
+	bool empty() const { return container_.empty(); }
+	void clear() { container_.clear(); }
+	unsigned int count() const { return container_.size(); }
+	bool isConnected(ip::Address addr) const { return container_.find(addr) != container_.end(); }
+
 
 protected:
-
 	Container container_;
 };
 
