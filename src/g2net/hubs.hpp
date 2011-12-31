@@ -51,7 +51,7 @@ public:
 	std::size_t count() const { return nodes_.count(); }
 	bool isConnected(ip::Address addr) const;
 	Node::Ptr get(ip::Address) const;
-	ip::Endpoint randomHub() const;
+	ip::Endpoint randomNode() const;
 	void dispatch(const Packet&); 
 	void send(ip::Address, const Packet&);
 	void onPacket(const g2::Packet&, const ip::Endpoint&);

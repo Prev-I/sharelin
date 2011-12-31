@@ -57,7 +57,7 @@ ip::Endpoint Network::randomHub() const
 
 ip::Endpoint Network::randomNeighborHub() const
 {
-	return pManager_->hubs().randomHub();
+	return pManager_->hubs().randomNode();
 }
 
 bool Network::isConnected(ip::Address addr) const

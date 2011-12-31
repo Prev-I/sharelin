@@ -58,7 +58,7 @@ void Hubs::dispatch(const g2::Packet& packet)
 		node.send(packet);
 }
 
-ip::Endpoint Hubs::randomHub() const
+ip::Endpoint Hubs::randomNode() const
 {
 	if(nodes_.empty()) return ip::Endpoint();
 
