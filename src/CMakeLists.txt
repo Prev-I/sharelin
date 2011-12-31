@@ -72,7 +72,7 @@ set (G2NET_SRC
 		g2net/arrivalcache
 		g2net/departurecache
 		g2net/udp
-		g2net/g2connector_impl
+		g2net/connector_impl
 		g2net/manager
 		g2net/discovery
 		g2net/network

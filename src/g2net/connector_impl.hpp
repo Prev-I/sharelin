@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2HANDSHAKE_HPP
-#define G2HANDSHAKE_HPP
+#ifndef G2NET_CONNECTORIMPL_HPP
+#define G2NET_CONNECTORIMPL_HPP
 
 #include <string>
 
@@ -65,5 +65,5 @@ private:
 
 } // namespace g2
 
-#endif //G2HANDSHAKE_HPP
+#endif //G2NET_CONNECTORIMPL_HPP
 

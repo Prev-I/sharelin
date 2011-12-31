@@ -32,7 +32,7 @@
 #include "../share.hpp"
 #include "../g2tools.hpp"
 #include "debug.hpp"
-#include "g2connector_impl.hpp"
+#include "connector_impl.hpp"
 #include "../gate.hpp"
 #include "g2node_impl.hpp"
 #include "util.hpp"

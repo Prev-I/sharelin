@@ -19,7 +19,7 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "g2connector_impl.hpp"
+#include "connector_impl.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
 #include "../verb.hpp"
