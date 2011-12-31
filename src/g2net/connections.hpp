@@ -29,14 +29,14 @@
 
 namespace g2 {
 
-template <typename Key, typename ConnectionPtr>
+template <typename Key, typename Ptr>
 class Connections
 {
 public:
-	typedef std::map<Key, ConnectionPtr> Container;
-	struct IteratorAdaptor: public std::unary_function<const std::pair<Key, ConnectionPtr>&, G2Node&>
+	typedef std::map<Key, Ptr> Container;
+	struct IteratorAdaptor: public std::unary_function<const std::pair<Key, Ptr>&, typename Ptr::element_type&>
 	{
-		G2Node& operator() (const std::pair<Key, ConnectionPtr>& p) const
+		typename Ptr::element_type& operator() (const std::pair<Key, Ptr>& p) const
 		{
 			return *p.second;
 		}
@@ -65,7 +65,7 @@ public:
 	const_iterator end() const { return container_.end(); }
 	*/
 
-	virtual void attach(const Key& k, ConnectionPtr p)
+	virtual void attach(const Key& k, Ptr p)
 	{
 		if(container_.find(k) != container_.end())
 			throw AlreadyConnectedException();
@@ -79,7 +79,7 @@ public:
 		container_.erase(k);
 	}
 
-	ConnectionPtr get(const Key& k) const 
+	Ptr get(const Key& k) const 
 	{
 		typename Container::const_iterator i = container_.find(k);
 		if(i == container_.end())

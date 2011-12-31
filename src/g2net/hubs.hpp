@@ -22,7 +22,7 @@
 #include <cstddef>
 #include <map>
 
-#include "g2node.hpp"
+#include "node.hpp"
 #include "ip.hpp"
 #include "connections.hpp"
 
@@ -33,14 +33,14 @@ class Manager;
 class Hubs
 {
 public:
-	typedef Connections<ip::Address, G2Node::Ptr> Nodes;
+	typedef Connections<ip::Address, Node::Ptr> Nodes;
 	typedef Nodes::iterator iterator;
 	typedef Nodes::const_iterator const_iterator;
 
 	Hubs(Manager&);
 	void shutdown();
-	void attach(G2Node::Ptr);
-	void detach(G2Node::Ptr);
+	void attach(Node::Ptr);
+	void detach(Node::Ptr);
 	void tick();
 
 	iterator begin() { return nodes_.begin(); }
@@ -50,7 +50,7 @@ public:
 
 	std::size_t count() const { return nodes_.count(); }
 	bool isConnected(ip::Address addr) const;
-	G2Node::Ptr get(ip::Address) const;
+	Node::Ptr get(ip::Address) const;
 	ip::Endpoint randomHub() const;
 	void dispatch(const Packet&); 
 	void send(ip::Address, const Packet&);

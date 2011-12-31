@@ -18,7 +18,7 @@
 
 #include "network.hpp"
 #include "manager.hpp"
-#include "g2node.hpp"
+#include "node.hpp"
 #include "foreach.hpp"
 #include "transceiver.hpp"
 #include "hubs.hpp"
@@ -103,7 +103,7 @@ bool Network::firewalled() const
 Endpoints Network::getNeighbors() const
 {
 	Endpoints v;
-	foreach(G2Node& node, pManager_->hubs())
+	foreach(Node& node, pManager_->hubs())
 		v.push_back(node.info().endpoint);
 	return v;
 }
@@ -121,7 +121,7 @@ Endpoints Network::getConnectors() const
 
 NodeInfoEx Network::getNeighborInfo(ip::Address addr) const
 {
-	const G2Node::Ptr p = pManager_->hubs().get(addr);
+	const Node::Ptr p = pManager_->hubs().get(addr);
 	return g2::NodeInfoEx(p->info(), p->stats());
 }
 

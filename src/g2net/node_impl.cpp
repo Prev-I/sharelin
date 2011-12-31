@@ -33,13 +33,13 @@
 #include "../verb.hpp"
 
 #include "hubs.hpp"
-#include "g2node_impl.hpp"
+#include "node_impl.hpp"
 
-namespace {
-	const std::time_t ALIVE_TIMEOUT = 20;
-}
+namespace g2 {
 
-G2NodeImpl::G2NodeImpl(g2::Connector::Ptr pConnector, g2::Hubs& hubs):
+const std::time_t ALIVE_TIMEOUT = 20;
+
+NodeImpl::NodeImpl(Connector::Ptr pConnector, Hubs& hubs):
 	pSock_(pConnector->releaseSocket()),
 	hubs_(hubs),
 	timestamp_(0),
@@ -54,18 +54,18 @@ G2NodeImpl::G2NodeImpl(g2::Connector::Ptr pConnector, g2::Hubs& hubs):
 	myInfo_.agent = pConnector->info().agent;
 }
 	
-G2NodeImpl::~G2NodeImpl()
+NodeImpl::~NodeImpl()
 {
 }
 
-void G2NodeImpl::send(const g2::Packet& packet)
+void NodeImpl::send(const Packet& packet)
 {
 	sender_.push(packet);
 	if (!sender_.sending()) 
-		sender_.send(boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
+		sender_.send(boost::bind(&NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 }
 
-void G2NodeImpl::onPacket(const g2::Packet& pk, const bs::error_code& err)
+void NodeImpl::onPacket(const Packet& pk, const bs::error_code& err)
 {
 	if (!pSock_->is_open()) return;
 
@@ -81,7 +81,7 @@ void G2NodeImpl::onPacket(const g2::Packet& pk, const bs::error_code& err)
 			stats_.badPackets++;
 		}
 
-		receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
+		receiver_.receive(boost::bind(&NodeImpl::onPacket, shared_from_this(), _1, _2));
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
@@ -90,7 +90,7 @@ void G2NodeImpl::onPacket(const g2::Packet& pk, const bs::error_code& err)
 	}
 }
 
-void G2NodeImpl::onSent(const bs::error_code& err)
+void NodeImpl::onSent(const bs::error_code& err)
 {
 	if (!pSock_->is_open()) return;
 
@@ -98,7 +98,7 @@ void G2NodeImpl::onSent(const bs::error_code& err)
 	{
 		stats_.sentPackets++;
 		if (!sender_.empty())
-			sender_.send(boost::bind(&G2NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
+			sender_.send(boost::bind(&NodeImpl::onSent, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted) 
 	{
@@ -107,26 +107,26 @@ void G2NodeImpl::onSent(const bs::error_code& err)
 	}
 }
 
-void G2NodeImpl::start()
+void NodeImpl::start()
 {
 	timestamp_ = app::now();
 	stats_.startTime = app::now();
 	updateQht();
-	receiver_.receive(boost::bind(&G2NodeImpl::onPacket, shared_from_this(), _1, _2));
+	receiver_.receive(boost::bind(&NodeImpl::onPacket, shared_from_this(), _1, _2));
 }
 
-void G2NodeImpl::handlePacket(const g2::Packet& pk)
+void NodeImpl::handlePacket(const Packet& pk)
 {
-	g2::Reader r(pk);
-	if(r.type() == g2::LNI)
+	Reader r(pk);
+	if(r.type() == LNI)
 	{
 		while (r.next())
 		{
 			switch(r.type())
 			{
-				case g2::GU:
+				case GU:
 				{
-					g2::Reader rc(r.child(), g2::Reader::payload);
+					Reader rc(r.child(), Reader::payload);
 					rc.read(myInfo_.guid.bytes(), 16);
 					break;
 				}
@@ -141,7 +141,7 @@ void G2NodeImpl::handlePacket(const g2::Packet& pk)
 	timestamp_ = app::now();
 }
 
-void G2NodeImpl::updateQht()
+void NodeImpl::updateQht()
 {
 	if(qhtTime_ == ShareMan::instance().qhtTime()) return;
 	qhtTime_ = std::time(0);
@@ -151,15 +151,15 @@ void G2NodeImpl::updateQht()
 	const share::QueryHashTable& qht = ShareMan::instance().qht();
 
 	//sending reset
-	g2::Packet reset;
-	g2::composeQhtReset(reset, qht.SizeInBits());
+	Packet reset;
+	composeQhtReset(reset, qht.SizeInBits());
 	send(reset);
 
 	//creating parts of QHT
-	std::vector <g2::Packet> qhtPackets;
+	std::vector <Packet> qhtPackets;
 	try
 	{
-		g2::composeQht(ShareMan::instance().qht(), 1024, std::back_inserter(qhtPackets));
+		composeQht(ShareMan::instance().qht(), 1024, std::back_inserter(qhtPackets));
 	}
 	catch (std::exception& e)
 	{
@@ -167,11 +167,11 @@ void G2NodeImpl::updateQht()
 	}
 
 	//sending QHT
-	foreach (const g2::Packet& pk, qhtPackets) send(pk);
+	foreach (const Packet& pk, qhtPackets) send(pk);
 }
 
 
-void G2NodeImpl::tick()
+void NodeImpl::tick()
 {
 	if(app::since(timestamp_) > ALIVE_TIMEOUT)
 	{
@@ -182,8 +182,8 @@ void G2NodeImpl::tick()
 
 	if (periodLNI_.set()) 
 	{
-		g2::Packet lni;
-		g2::composeLni(lni, app::endpoint(), app::guid(), app::vid);
+		Packet lni;
+		composeLni(lni, app::endpoint(), app::guid(), app::vid);
 		send(lni);
 	}
 
@@ -191,19 +191,21 @@ void G2NodeImpl::tick()
 
 	if(periodPing_.set()) 
 	{
-		g2::Packet pk;
-		g2::composePi(pk);
+		Packet pk;
+		composePi(pk);
 		send(pk);
 	}
 }
 
-void G2NodeImpl::close()
+void NodeImpl::close()
 {
 	if(pSock_->is_open()) pSock_->close();
 }
 	
-void G2NodeImpl::detachMe()
+void NodeImpl::detachMe()
 {
 	close();
 	hubs_.detach(shared_from_this());
 }
+
+} // namespace g2

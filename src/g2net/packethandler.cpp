@@ -214,7 +214,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		//Endpoints hubs = app::g2net()->getNeighbors();
 //		app::g2net()->CopyHubs(std::back_inserter(hubs));
-		foreach (const G2Node& node, manager_.hubs())
+		foreach (const Node& node, manager_.hubs())
 		{
 			const ip::Endpoint e = node.info().endpoint;
 			w.Begin(g2::NH);

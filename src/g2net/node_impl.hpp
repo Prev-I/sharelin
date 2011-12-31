@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2NODE_IMPL_HPP
-#define G2NODE_IMPL_HPP
+#ifndef G2NET_NODEIMPL_HPP
+#define G2NET_NODEIMPL_HPP
 
 #include <vector>
 #include <queue>
@@ -35,42 +35,46 @@
 #include "connector.hpp"
 #include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
-#include "g2node.hpp"
+#include "node.hpp"
 
-namespace g2 { class Hubs; }
+namespace g2 { 
 
-class G2NodeImpl: public G2Node, public boost::enable_shared_from_this<G2NodeImpl>
+class Hubs; 
+
+class NodeImpl: public Node, public boost::enable_shared_from_this<NodeImpl>
 {
 public:
-	G2NodeImpl(g2::Connector::Ptr, g2::Hubs&);
-	~G2NodeImpl();
+	NodeImpl(Connector::Ptr, Hubs&);
+	~NodeImpl();
 
 	void close();
 	void send(const g2::Packet& pk);
 	void tick();
 	void start();
-	g2::NodeStats stats() const { return stats_; }
-	g2::NodeInfo info() const { return myInfo_; }
+	NodeStats stats() const { return stats_; }
+	NodeInfo info() const { return myInfo_; }
 
 private:
 	void detachMe();
-	void handlePacket(const g2::Packet&);
+	void handlePacket(const Packet&);
 	void onSent(const bs::error_code& err);
 	void updateQht();
-	void onPacket(const g2::Packet&, const bs::error_code&);
+	void onPacket(const Packet&, const bs::error_code&);
 
 	TcpSocketPtr pSock_;
-	g2::Hubs& hubs_;
+	Hubs& hubs_;
 	std::time_t timestamp_;
 	std::time_t startTime_;
 	util::Period periodLNI_;
 	util::Period periodPing_;
-	g2::NodeInfo myInfo_;
+	NodeInfo myInfo_;
 	util::Period periodQHT_;
 	std::time_t qhtTime_;
-	g2::NodeStats stats_;
+	NodeStats stats_;
 	G2SequenceSender sender_;
 	G2PacketReceiver receiver_;
 };
 
-#endif //G2NODE_IMPL_HPP
+} // namespace g2
+
+#endif //G2NET_NODEIMPL_HPP

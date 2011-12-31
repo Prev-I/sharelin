@@ -66,7 +66,7 @@ set (G2NET_SRC
 		g2net/hubs
 		g2net/g2packetsender
 		g2net/g2packetreceiver
-		g2net/g2node_impl
+		g2net/node_impl
 		g2net/g2sequencesender
 		g2net/transceiver
 		g2net/arrivalcache

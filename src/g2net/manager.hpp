@@ -35,7 +35,7 @@
 #include "../connectionmanager.hpp"
 #include "connector.hpp"
 #include "../gatekeeper.hpp"
-#include "g2node.hpp"
+#include "node.hpp"
 #include "../g2packet.hpp"
 
 namespace g2 {

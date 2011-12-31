@@ -24,7 +24,7 @@
 #include "foreach.hpp"
 #include "discovery.hpp"
 #include "../settings.hpp"
-#include "g2node.hpp"
+#include "node.hpp"
 #include "../g2packet.hpp"
 #include "transceiver.hpp"
 #include "../app.hpp"
@@ -34,7 +34,7 @@
 #include "debug.hpp"
 #include "connector_impl.hpp"
 #include "../gate.hpp"
-#include "g2node_impl.hpp"
+#include "node_impl.hpp"
 #include "util.hpp"
 #include "../verb.hpp"
 //#include "../search/criteria.hpp"
@@ -203,7 +203,7 @@ void Manager::hubConnected(Connector::Ptr pConnector)
 
 	try
 	{
-		G2Node::Ptr p(new G2NodeImpl(pConnector, *pHubs_));
+		Node::Ptr p(new NodeImpl(pConnector, *pHubs_));
 		p->start();
 		pHubs_->attach(p);
 	}

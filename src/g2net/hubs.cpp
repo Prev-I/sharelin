@@ -30,7 +30,7 @@ Hubs::Hubs(Manager& manager):
 {
 }
 
-G2Node::Ptr Hubs::get(ip::Address addr) const
+Node::Ptr Hubs::get(ip::Address addr) const
 {
 	return nodes_.get(addr);
 }
@@ -40,12 +40,12 @@ void Hubs::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 
-void Hubs::attach(G2Node::Ptr p)
+void Hubs::attach(Node::Ptr p)
 {
 	nodes_.attach(p->info().endpoint.address, p);
 }
 
-void Hubs::detach(G2Node::Ptr p)
+void Hubs::detach(Node::Ptr p)
 {
 	ip::Address addr = p->info().endpoint.address;
 	verb2::g2 << "Terminating connection to hub " << addr << std::endl;
@@ -54,7 +54,7 @@ void Hubs::detach(G2Node::Ptr p)
 
 void Hubs::dispatch(const g2::Packet& packet)
 {
-	foreach(G2Node& node, nodes_)
+	foreach(Node& node, nodes_)
 		node.send(packet);
 }
 

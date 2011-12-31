@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2NODE_HPP
-#define G2NODE_HPP
+#ifndef G2NET_NODE_HPP
+#define G2NET_NODE_HPP
 
 #include <string>
 
@@ -27,18 +27,22 @@
 #include "nodeinfo.hpp"
 #include "ip.hpp"
 
-class G2Node
+namespace g2 {
+
+class Node
 {
 public:
-	typedef boost::shared_ptr<G2Node> Ptr;
-	virtual ~G2Node() {} 
+	typedef boost::shared_ptr<Node> Ptr;
+	virtual ~Node() {} 
 
 	virtual void close() = 0;
-	virtual void send(const g2::Packet& pk) = 0;
+	virtual void send(const Packet& pk) = 0;
 	virtual void tick() = 0;
 	virtual void start() = 0;
-	virtual g2::NodeStats stats() const = 0;
-	virtual g2::NodeInfo info() const = 0;
+	virtual NodeStats stats() const = 0;
+	virtual NodeInfo info() const = 0;
 };
 
-#endif //G2NODE_HPP
+} // namespace g2
+
+#endif //G2NET_NODE_HPP
