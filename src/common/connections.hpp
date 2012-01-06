@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2NET_CONNECTIONS_HPP
-#define G2NET_CONNECTIONS_HPP
+#ifndef CONNECTIONS_HPP
+#define CONNECTIONS_HPP
 
 #include <functional>
 #include <map>
@@ -25,8 +25,6 @@
 #include <cstddef>
 
 #include <boost/iterator/transform_iterator.hpp>
-
-namespace g2 {
 
 template <typename Key, typename Ptr>
 class Connections
@@ -106,7 +104,5 @@ protected:
 	Container container_;
 };
 
-} // namespace g2
-
-#endif //G2NET_CONNECTIONS_HPP
+#endif // CONNECTIONS_HPP
 
