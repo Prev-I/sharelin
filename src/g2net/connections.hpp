@@ -100,7 +100,7 @@ public:
 	bool empty() const { return container_.empty(); }
 	void clear() { container_.clear(); }
 	std::size_t count() const { return container_.size(); }
-	bool isConnected(ip::Address addr) const { return container_.find(addr) != container_.end(); }
+	bool isConnected(Key key) const { return container_.find(key) != container_.end(); }
 
 protected:
 	Container container_;
