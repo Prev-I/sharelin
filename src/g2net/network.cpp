@@ -53,7 +53,7 @@ bool Network::online() const
 
 ip::Endpoint Network::randomHub() const
 {
-	return pManager_->hubCache()->random().endpoint;
+	return pManager_->hubCache().random().endpoint;
 }
 
 ip::Endpoint Network::randomNeighborHub() const

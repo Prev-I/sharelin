@@ -65,7 +65,7 @@ public:
 	Hubs& hubs() const;
 	Transceiver* transceiver() const;
 	PacketHandler* packetHandler() const;
-	HubCache* hubCache() const;
+	HubCache& hubCache() const;
 	Probe* probe() const;
 	Discovery& discovery() const;
 

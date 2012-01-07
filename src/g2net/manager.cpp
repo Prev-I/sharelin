@@ -114,9 +114,9 @@ Transceiver* Manager::transceiver() const
 	return pTransceiver_.get();
 }
 
-HubCache* Manager::hubCache() const
+HubCache& Manager::hubCache() const
 {
-	return pHubCache_.get();
+	return *pHubCache_.get();
 }
 
 void Manager::start()

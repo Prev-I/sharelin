@@ -20,15 +20,17 @@
 
 #include "connectorsmanager.hpp"
 #include "hubs.hpp"
-#include "../verb.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "hubs.hpp"
 #include "foreach.hpp"
 #include "discovery.hpp"
 #include "connector_impl.hpp"
+#include "hubcache.hpp"
+
 #include "../app.hpp"
 #include "../settings.hpp"
+#include "../verb.hpp"
 
 using boost::bind;
 
@@ -46,7 +48,7 @@ void ConnectorsManager::discovered(ip::Endpoint e, std::time_t t)
 
 void ConnectorsManager::connect()
 {
-	const HubInfo hub = manager_.hubs().random();
+	const HubInfo hub = manager_.hubCache().random();
 
 	const ip::Endpoint e = hub.endpoint;
 
