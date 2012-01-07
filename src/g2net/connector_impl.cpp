@@ -77,7 +77,9 @@ void ConnectorImpl::start(ip::Endpoint e)
 
 void ConnectorImpl::onConnected(const bs::error_code& err)
 {
-	if(!err && pSocket_->is_open())
+	if(!pSocket_->is_open()) return;
+
+	if(!err)
 	{
 		assert(!closed_);
 		info_.connecting = false;
@@ -115,7 +117,9 @@ void ConnectorImpl::onSocketError(const bs::error_code& err)
 
 void ConnectorImpl::onGreetingSent(const bs::error_code& err)
 {
-	if(!err && pSocket_->is_open())
+	if(!pSocket_->is_open()) return;
+
+	if(!err)
 	{
 		assert(!closed_);
 		assert(request_.size() == 0);
@@ -201,7 +205,9 @@ void ConnectorImpl::handleReply()
 
 void ConnectorImpl::onG2Connected(const bs::error_code& err)
 {
-	if(!err && pSocket_->is_open())
+	if(!pSocket_->is_open()) return;
+
+	if(!err)
 	{
 		assert(!closed_);
 		timer_.cancel();
