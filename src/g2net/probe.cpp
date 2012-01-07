@@ -82,7 +82,7 @@ void Probe::tick()
 {
 	if(detect_ && firewalled_ && since(probed_) > PROBE_PERIOD)
 	{
-		const ip::Endpoint e = manager_.hubs().randomNode();
+		const ip::Endpoint e = manager_.hubs().random();
 		if(!e.empty()) probe(e.address);
 	}
 

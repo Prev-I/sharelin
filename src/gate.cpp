@@ -26,6 +26,8 @@
 #include "uploadmanager.hpp"
 #include "debug.hpp"
 
+using boost::bind;
+
 Gate::Gate():
 	acceptor_(app::io(), ba::ip::tcp::v4())
 {
@@ -61,7 +63,7 @@ void Gate::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
-	gatekeepers_.attach(p);
+	gatekeepers_.attach(e, p);
 	p->Push(e);
 }
 
@@ -81,7 +83,8 @@ void Gate::startAccept()
 void Gate::shutdown()
 {
 	acceptor_.cancel();
-	gatekeepers_.closeAll();
+	gatekeepers_.apply(bind(&Gatekeeper::close, _1));
+	gatekeepers_.clear();
 }
 
 void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
@@ -94,7 +97,7 @@ void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 			try
 			{
 				p->Start();
-				gatekeepers_.attach(p);
+				gatekeepers_.attach(p->endpoint(), p);
 			}
 			catch(std::exception& e)
 			{

@@ -20,10 +20,10 @@
 
 #include "hubs.hpp"
 #include "../verb.hpp"
-#include "../g2net.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "foreach.hpp"
+#include "node_impl.hpp"
 
 using boost::bind;
 
@@ -34,19 +34,16 @@ Hubs::Hubs(Manager& manager):
 {
 }
 
-Node::Ptr Hubs::get(ip::Address addr) const
-{
-	return nodes_.get(addr);
-}
-
 void Hubs::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 {
 	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 
-void Hubs::attach(Node::Ptr p)
+void Hubs::attach(Connector::Ptr p)
 {
-	nodes_.attach(p->info().endpoint.address, p);
+	Node::Ptr pNode(new NodeImpl(p, *this));
+	pNode->start();
+	nodes_.attach(pNode->info().endpoint.address, pNode);
 }
 
 void Hubs::detach(Node::Ptr p)
@@ -61,7 +58,7 @@ void Hubs::dispatch(const g2::Packet& packet)
 	nodes_.apply(bind(&Node::send, _1, packet));
 }
 
-ip::Endpoint Hubs::randomNode() const
+ip::Endpoint Hubs::random() const
 {
 	if(nodes_.empty()) return ip::Endpoint();
 
@@ -76,20 +73,9 @@ void Hubs::send(ip::Address addr, const Packet& pk)
 	nodes_.get(addr)->send(pk);
 }
 
-void Hubs::shutdown()
-{
-	nodes_.apply(bind(&Node::close, _1));
-	nodes_.clear();
-}
-
 void Hubs::tick()
 {
 	nodes_.apply(bind(&Node::tick, _1));
-}
-
-bool Hubs::isConnected(ip::Address addr) const
-{
-	return nodes_.isConnected(addr);
 }
 
 } //namespace g2

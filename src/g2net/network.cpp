@@ -24,6 +24,7 @@
 #include "hubs.hpp"
 #include "hubcache.hpp"
 #include "probe.hpp"
+#include "connectorsmanager.hpp"
 
 namespace g2 {
 
@@ -57,7 +58,7 @@ ip::Endpoint Network::randomHub() const
 
 ip::Endpoint Network::randomNeighborHub() const
 {
-	return pManager_->hubs().randomNode();
+	return pManager_->hubs().random();
 }
 
 bool Network::isConnected(ip::Address addr) const
@@ -110,12 +111,9 @@ Endpoints Network::getNeighbors() const
 
 Endpoints Network::getConnectors() const
 {
-	std::vector <g2::Connector::Ptr> nodes;
-	pManager_->connectors()->dump(std::back_inserter(nodes));
-
 	Endpoints v;
-	foreach(g2::Connector::Ptr p, nodes)
-		v.push_back(p->endpoint());
+	foreach(Connector& c, pManager_->connectors())
+		v.push_back(c.endpoint());
 	return v;
 }
 
@@ -127,8 +125,7 @@ NodeInfoEx Network::getNeighborInfo(ip::Address addr) const
 
 ConnectorInfo Network::getConnectorInfo(ip::Address addr) const
 {
-	const Connector::Ptr p = pManager_->connectors()->get(addr);
-	return p->info();
+	return pManager_->connectors().get(addr)->info();
 }
 
 } // namespace g2

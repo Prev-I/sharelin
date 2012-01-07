@@ -32,7 +32,6 @@
 #include "period.hpp"
 #include "../io.hpp"
 #include "../netfwd.hpp"
-#include "../connectionmanager.hpp"
 #include "connector.hpp"
 #include "../gatekeeper.hpp"
 #include "node.hpp"
@@ -46,45 +45,40 @@ class Discovery;
 class HubCache;
 class PacketHandler;
 class Probe;
+class ConnectorsManager;
 
 class Manager
 {
 public:
-	typedef ConnectionManager<Connector::Ptr> Connectors;
-
 	Manager();
 	~Manager();
 
 	void start();
-	void hubConnected(Connector::Ptr);
-	void detach(Connector::Ptr);
-	void dispatch(const g2::Packet& packet) const;
 	void tick();
 	void shutdown();
 	ip::Endpoint selfEndpoint() const { return endpoint_; }
-	bool isConnected(ip::Address) const;
-	void selfAddress(ip::Address);
+	void onSelf(ip::Address);
 	void touch(ip::Endpoint, std::time_t);
 	void debug();
 
-	Connectors* connectors() const;
+	ConnectorsManager& connectors() const;
 	Hubs& hubs() const;
 	Transceiver* transceiver() const;
 	PacketHandler* packetHandler() const;
 	HubCache* hubCache() const;
 	Probe* probe() const;
+	Discovery& discovery() const;
 
 private:
 
 	void OnAccept(Gatekeeper::Ptr, const bs::error_code& error);
-	void ConnectRandomHub();
 
 	//Handshakes handshakes_;
 	std::auto_ptr<Transceiver> pTransceiver_;
 	ip::Endpoint endpoint_;
 	util::Period periodNodesTimer_;
 	util::Period periodConnect_;
-	std::auto_ptr <Connectors> pConnectors_;
+	std::auto_ptr <ConnectorsManager> pConnectors_;
 	std::auto_ptr <HubCache> pHubCache_;
 	std::auto_ptr <Discovery> pDiscovery_;
 	std::auto_ptr <PacketHandler> pHandler_;

@@ -78,6 +78,7 @@ set (G2NET_SRC
 		g2net/network
 		g2net/nodeinfo
 		g2net/probe
+		g2net/connectorsmanager
     )
 
 set (SHARE_SRC

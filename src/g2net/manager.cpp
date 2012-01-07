@@ -44,6 +44,7 @@
 #include "../appdefs.hpp"
 #include "hubs.hpp"
 #include "probe.hpp"
+#include "connectorsmanager.hpp"
 
 namespace {
 
@@ -55,7 +56,7 @@ Manager::Manager():
 	pTransceiver_(new Transceiver(*this)),
 	periodNodesTimer_(boost::posix_time::seconds(5)),
 	periodConnect_(boost::posix_time::millisec(250)),
-	pConnectors_(new Connectors),
+	pConnectors_(new ConnectorsManager(*this)),
 	pHubCache_(new HubCache),
 	pDiscovery_(new Discovery(*this)),
 	pHandler_(new PacketHandler(*this)),
@@ -78,7 +79,7 @@ void Manager::shutdown()
 		verb1::net << "Couldn't save hub cache to " << app::hubsFile() << std::endl;
 
 	pHubs_->shutdown();
-	pConnectors_->closeAll();
+	pConnectors_->shutdown();
 	pTransceiver_->shutdown();
 	pDiscovery_->shutdown();
 }
@@ -88,14 +89,19 @@ PacketHandler* Manager::packetHandler() const
 	return pHandler_.get();
 }
 
-Manager::Connectors* Manager::connectors() const 
+ConnectorsManager& Manager::connectors() const 
 {
-	return pConnectors_.get();
+	return *pConnectors_.get();
 }
 
 Probe* Manager::probe() const
 {
 	return pProbe_.get();
+}
+
+Discovery& Manager::discovery() const
+{
+	return *pDiscovery_.get();
 }
 
 Hubs& Manager::hubs() const
@@ -131,22 +137,10 @@ void Manager::touch(ip::Endpoint e, std::time_t t)
 	pHubCache_->touch(e, t);
 }
 
-void Manager::detach(Connector::Ptr p)
-{
-	pConnectors_->detach(p);
-}
-
-
 void Manager::tick()
 {
 	pDiscovery_->tick();
-
-	const bool mayConnect = 
-		pHubs_->count() < app::settings()->net.maxHubs &&
-		pConnectors_->count() < 10 &&
-		periodConnect_.set();
-
-	if(mayConnect) ConnectRandomHub();
+	pConnectors_->tick();
 
 	if(periodNodesTimer_.set())
 		pHubs_->tick();
@@ -154,76 +148,17 @@ void Manager::tick()
 	pProbe_->tick();
 }
 
-void Manager::dispatch(const g2::Packet& packet) const
+/*void Manager::dispatch(const g2::Packet& packet) const
 {
 	pHubs_->dispatch(packet);
 }
+*/
 
-void Manager::ConnectRandomHub()
-{
-	const g2::HubInfo hub = pHubCache_->random();
-
-	const ip::Endpoint e = hub.endpoint;
-
-	if (e.empty()) 
-	{
-		pDiscovery_->discover();
-		return;
-	}
-
-
-	const bool connected = pHubs_->isConnected(e.address) || pConnectors_->isConnected(e.address);
-
-	if( !connected)
-	{
-		Connector::Ptr p(new ConnectorImpl(*this));
-		p->start(e);
-		pConnectors_->attach(p);
-	}
-}
-
-void Manager::selfAddress(ip::Address addr)
+void Manager::onSelf(ip::Address addr)
 {
 	if(endpoint_.empty())
 		verb1::g2 << "Discovered self address: " << addr << std::endl;
 	endpoint_.address = addr;
-}
-
-void Manager::hubConnected(Connector::Ptr pConnector)
-{
-	verb1::g2 << "Connected to G2 hub " << pConnector->info().endpoint << " (" << pConnector->info().agent << ")" << std::endl;
-
-	const ip::Endpoint endpoint = pConnector->info().endpoint;
-	const ip::Address address = endpoint.address;
-	
-	pConnectors_->detach(pConnector);
-
-	assert(!pHubs_->isConnected(address));
-	assert(!pConnectors_->isConnected(address));
-
-	try
-	{
-		Node::Ptr p(new NodeImpl(pConnector, *pHubs_));
-		p->start();
-		pHubs_->attach(p);
-	}
-	catch (std::exception& e)
-	{
-		verb1::g2 << "Couldn't connect to hub " << endpoint << " => " << e.what() << std::endl;
-	}
-
-//	handshakes_.erase(address);
-
-	if(pHubs_->count() == app::settings()->net.maxHubs)
-		pConnectors_->closeAll();
-	/*
-	{
-		for(Handshakes::iterator i = handshakes_.begin(); i != handshakes_.end(); ++i)
-			i->second->Close();
-		handshakes_.clear();
-	}
-	*/
-
 }
 
 } // namespace g2

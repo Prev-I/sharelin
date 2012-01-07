@@ -69,11 +69,22 @@ public:
 		container_[k] = p;
 	}
 
-	virtual void detach(const Key& k)
+	void detach(const Key& k)
 	{
 		if(container_.find(k) == container_.end())
 			throw NotConnectedException();
 		container_.erase(k);
+	}
+
+	void detach(const Ptr& p)
+	{
+		for(typename Container::iterator i = container_.begin(); i != container_.end(); ++i)
+			if(i->second == p)
+			{
+				container_.erase(i);
+				return;
+			}
+		throw NotConnectedException();
 	}
 
 	Ptr get(const Key& k) const 

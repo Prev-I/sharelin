@@ -30,12 +30,12 @@
 
 namespace g2 {
 
-class Manager;
+class ConnectorsManager;
 
 class ConnectorImpl: public Connector, public boost::enable_shared_from_this<ConnectorImpl>
 {
 public:
-	ConnectorImpl(Manager&);
+	ConnectorImpl(ConnectorsManager&);
 	~ConnectorImpl();
 	void start(ip::Endpoint);
 	TcpSocketPtr releaseSocket() { return pSocket_; }
@@ -54,7 +54,7 @@ private:
 	void handleReply();
 	void extractHubs(const std::string&);
 
-	Manager& manager_;
+	ConnectorsManager& connectors_;
 	TcpSocketPtr pSocket_;
 	ba::deadline_timer timer_;
 	ba::streambuf request_;

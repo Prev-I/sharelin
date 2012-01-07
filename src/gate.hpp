@@ -27,7 +27,7 @@
 
 #include "io.hpp"
 #include "ip.hpp"
-#include "connectionmanager.hpp"
+#include "connections.hpp"
 #include "gatekeeper.hpp"
 #include "guid.hpp"
 
@@ -50,7 +50,7 @@ private:
 	void onAccept(Gatekeeper::Ptr, const bs::error_code&);
 
 	ba::ip::tcp::acceptor acceptor_;
-	ConnectionManager<Gatekeeper::Ptr> gatekeepers_;
+	Connections<ip::Endpoint, Gatekeeper::Ptr> gatekeepers_;
 };
 
 #endif //GATE_HPP

@@ -24,18 +24,15 @@
 #include "../appdefs.hpp"
 #include "../verb.hpp"
 #include "util.hpp"
-#include "manager.hpp"
+#include "connectorsmanager.hpp"
 
 using boost::iequals;
 using boost::trim;
 
-
-
-
 namespace g2 {
 
-ConnectorImpl::ConnectorImpl(Manager& manager):
-	manager_(manager),
+ConnectorImpl::ConnectorImpl(ConnectorsManager& connectors):
+	connectors_(connectors),
 	pSocket_(new ba::ip::tcp::socket(app::io())),
 	timer_(app::io()),
 	request_(64 * 1024),
@@ -59,7 +56,7 @@ void ConnectorImpl::extractHubs(const std::string& line)
 
 		ip::Endpoint endpoint;
 		if(endpoint.fromString(hub.substr(0, pos)))
-			manager_.touch(endpoint, util::now());
+			connectors_.discovered(endpoint, util::now());
 		//FIXME timestamp
 	}
 }
@@ -178,7 +175,7 @@ void ConnectorImpl::handleReply()
 		{
 			ip::Address addr;
 			addr.fromString(value);
-			manager_.selfAddress(addr);
+			connectors_.onSelf(addr);
 		}
 		else if(iequals(header, "X-Try-Hubs:"))
 			extractHubs(value);
@@ -204,7 +201,7 @@ void ConnectorImpl::onG2Connected(const bs::error_code& err)
 	{
 		assert(!closed_);
 		timer_.cancel();
-		manager_.hubConnected(shared_from_this());
+		connectors_.onConnected(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
 		onSocketError(err);
@@ -245,7 +242,7 @@ void ConnectorImpl::close()
 void ConnectorImpl::detachMe()
 {
 	verb3::g2 << "Detaching connector socket " << info_.endpoint << std::endl;
-	manager_.detach(shared_from_this());
+	connectors_.detach(shared_from_this());
 }
 
 } // namespace g2

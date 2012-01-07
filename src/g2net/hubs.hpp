@@ -25,43 +25,31 @@
 #include "node.hpp"
 #include "ip.hpp"
 #include "connections.hpp"
+#include "connector.hpp"
+#include "nodesmanager.hpp"
 
 namespace g2 {
 
 class Manager;
 
-class Hubs
+class Hubs:public NodesManager<ip::Address, Node::Ptr>
 {
 public:
-	typedef Connections<ip::Address, Node::Ptr> Nodes;
-	typedef Nodes::iterator iterator;
-	typedef Nodes::const_iterator const_iterator;
-
 	Hubs(Manager&);
-	void shutdown();
-	void attach(Node::Ptr);
+	void attach(Connector::Ptr);
 	void detach(Node::Ptr);
 	void tick();
 
-	iterator begin() { return nodes_.begin(); }
-	iterator end() { return nodes_.end(); }
-	const_iterator begin() const { return nodes_.begin(); }
-	const_iterator end() const { return nodes_.end(); }
-
-	std::size_t count() const { return nodes_.count(); }
-	bool isConnected(ip::Address addr) const;
-	Node::Ptr get(ip::Address) const;
-	ip::Endpoint randomNode() const;
+	ip::Endpoint random() const;
 	void dispatch(const Packet&); 
 	void send(ip::Address, const Packet&);
 	void onPacket(const g2::Packet&, const ip::Endpoint&);
 
 private:
 	Manager& manager_;
-	Nodes nodes_;
 };
 
 } // namespace g2
 
-#endif //G2_NEIGHBORS_HPP
+#endif //G2_HUBS_HPP
 
