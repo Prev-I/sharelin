@@ -31,6 +31,7 @@ public:
 	typedef typename Nodes::iterator iterator;
 	typedef typename Nodes::const_iterator const_iterator;
 
+	virtual ~NodesManager() {}
 	iterator begin() { return nodes_.begin(); }
 	iterator end() { return nodes_.end(); }
 	const_iterator begin() const { return nodes_.begin(); }
