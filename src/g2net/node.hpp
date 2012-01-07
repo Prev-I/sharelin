@@ -23,9 +23,9 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "../g2packet.hpp"
 #include "nodeinfo.hpp"
 #include "ip.hpp"
+#include "../g2packet.hpp"
 
 namespace g2 {
 

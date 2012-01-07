@@ -24,16 +24,14 @@
 
 #include "foreach.hpp"
 #include "staticname.hpp"
-
+#include "hubs.hpp"
+#include "node_impl.hpp"
 #include "../appdefs.hpp"
 #include "../g2tools.hpp"
 #include "../g2packet.hpp"
 #include "../app.hpp"
 #include "../share.hpp"
 #include "../verb.hpp"
-
-#include "hubs.hpp"
-#include "node_impl.hpp"
 
 namespace g2 {
 

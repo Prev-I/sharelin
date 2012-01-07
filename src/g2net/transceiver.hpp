@@ -20,10 +20,10 @@
 #define TRANSCEIVER_HPP
 
 #include "types.hpp"
-#include "../io.hpp"
-#include "../trafmanager.hpp"
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
+#include "../io.hpp"
+#include "../trafmanager.hpp"
 
 namespace g2 {
 

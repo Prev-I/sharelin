@@ -20,11 +20,11 @@
 #include <boost/algorithm/string.hpp>
 
 #include "connector_impl.hpp"
+#include "util.hpp"
+#include "connectorsmanager.hpp"
 #include "../app.hpp"
 #include "../appdefs.hpp"
 #include "../verb.hpp"
-#include "util.hpp"
-#include "connectorsmanager.hpp"
 
 using boost::iequals;
 using boost::trim;

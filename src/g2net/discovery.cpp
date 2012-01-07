@@ -25,10 +25,10 @@
 #include <boost/bind.hpp>
 
 #include "discovery.hpp"
-#include "../appdefs.hpp"
 #include "manager.hpp"
 #include "url.hpp"
 #include "ip.hpp"
+#include "../appdefs.hpp"
 #include "../settings.hpp"
 #include "../app.hpp"
 #include "../verb.hpp"

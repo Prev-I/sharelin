@@ -26,16 +26,16 @@
 
 #include <boost/enable_shared_from_this.hpp>
 
-#include "../io.hpp"
 #include "types.hpp"
 #include "ip.hpp"
 #include "period.hpp"
-#include "../g2packet.hpp"
 #include "nodeinfo.hpp"
 #include "connector.hpp"
 #include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
 #include "node.hpp"
+#include "../io.hpp"
+#include "../g2packet.hpp"
 
 namespace g2 { 
 

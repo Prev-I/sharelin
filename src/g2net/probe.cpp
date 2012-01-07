@@ -19,10 +19,10 @@
 #include "probe.hpp"
 #include "manager.hpp"
 #include "hubs.hpp"
-#include "../settings.hpp"
-#include "../app.hpp"
 #include "util.hpp"
 #include "../verb.hpp"
+#include "../settings.hpp"
+#include "../app.hpp"
 
 using util::since;
 using util::now;

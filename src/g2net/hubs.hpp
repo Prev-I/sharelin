@@ -32,7 +32,7 @@ namespace g2 {
 
 class Manager;
 
-class Hubs:public NodesManager<ip::Address, Node::Ptr>
+class Hubs: public NodesManager<ip::Address, Node::Ptr>
 {
 public:
 	Hubs(Manager&);

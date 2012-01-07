@@ -24,8 +24,8 @@
 
 #include "ip.hpp"
 #include "nodeinfo.hpp"
-#include "../g2packet.hpp"
 #include "defs.hpp"
+#include "../g2packet.hpp"
 
 namespace g2 { 
 

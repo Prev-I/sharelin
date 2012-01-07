@@ -24,10 +24,10 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "../io.hpp"
 #include "url.hpp"
-#include "../httpant.hpp"
 #include "period.hpp"
+#include "../httpant.hpp"
+#include "../io.hpp"
 
 namespace g2 {
 

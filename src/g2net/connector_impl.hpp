@@ -25,8 +25,8 @@
 #include <boost/enable_shared_from_this.hpp>
 
 #include "connector.hpp"
-#include "../io.hpp"
 #include "ip.hpp"
+#include "../io.hpp"
 
 namespace g2 {
 

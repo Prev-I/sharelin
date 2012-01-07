@@ -20,6 +20,7 @@
 #define G2NET_DEFS_HPP
 
 #include <vector>
+
 #include "ip.hpp"
 
 namespace g2 {

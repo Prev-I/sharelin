@@ -19,13 +19,13 @@
 #include <boost/bind.hpp>
 
 #include "transceiver.hpp"
-#include "../g2packet.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
-#include "../settings.hpp"
 #include "debug.hpp"
 #include "../verb.hpp"
 #include "../app.hpp"
+#include "../g2packet.hpp"
+#include "../settings.hpp"
 
 namespace g2 {
 

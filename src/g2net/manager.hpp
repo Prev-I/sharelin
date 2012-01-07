@@ -30,12 +30,12 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "period.hpp"
+#include "connector.hpp"
+#include "node.hpp"
+#include "../gatekeeper.hpp"
+#include "../g2packet.hpp"
 #include "../io.hpp"
 #include "../netfwd.hpp"
-#include "connector.hpp"
-#include "../gatekeeper.hpp"
-#include "node.hpp"
-#include "../g2packet.hpp"
 
 namespace g2 {
 

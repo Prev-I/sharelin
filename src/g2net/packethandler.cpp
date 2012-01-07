@@ -19,6 +19,11 @@
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "hubcache.hpp"
+#include "foreach.hpp"
+#include "util.hpp"
+#include "hubs.hpp"
+#include "transceiver.hpp"
+#include "probe.hpp"
 #include "../verb.hpp"
 #include "../app.hpp"
 #include "../gate.hpp"
@@ -26,11 +31,6 @@
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "../g2tools.hpp"
-#include "foreach.hpp"
-#include "util.hpp"
-#include "hubs.hpp"
-#include "transceiver.hpp"
-#include "probe.hpp"
 
 namespace g2 {
 
