@@ -158,12 +158,15 @@ void ConnectorImpl::handleReply()
 
 	if(!(r >> line >> code))
 		throw std::runtime_error("First line parsing error");
+//	verb3::g2 << "Gote reply from host: " << info_.endpoint << " => " << line << " " << code << std::endl;
 	if(!iequals(line, "GNUTELLA/0.6"))
 		throw std::runtime_error("Not G2 host");
 	std::getline(r, message);
+//	verb3::g2 << "Headers:" << std::endl;
 
 	while(std::getline(r, line) && line != "\r")
 	{
+//		verb3::g2 << line << std::endl;
 		std::stringstream s(line);
 		std::string header;
 		std::string value;
@@ -182,6 +185,7 @@ void ConnectorImpl::handleReply()
 		else if (iequals(header, "User-Agent:"))
 			info_.agent = value;
 	}
+//	verb3::g2 << "End of headers" << std::endl;
 
 	if(code == 200)
 	{
