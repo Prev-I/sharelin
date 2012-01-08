@@ -1,0 +1,367 @@
+0.2.6	
+	(bugfix) Some compile problems fixed
+	(bugfix) Fixed file opening mode which caused crash on start.
+	(bugfix) Fixed "item is already shared" crash after scanning shared folders.
+
+0.2.5	
+	(wui) Additional information (mouseover) in search results and local share list
+	(wui) Agent software in neighbors list
+	(app) Better hubs discovery (improves searching for files and connecting to new hubs)
+	(app) Search stop & resume disabled. All searches are endless now (until cancelled). 
+		New searches are more active (1 query per second). Then the rate is slowly 
+		decreasing to 1 query per 5 minutes.
+	(app) Section separation in logging (easier to watch for specific messages)
+	(app) Improved multithreading facilities in local share manager 
+	(bugfix) Fixed bug with uploading of small files (reported by Jeff Thomson: 
+			http://sourceforge.net/apps/phpbb/shareaza/viewtopic.php?f=3&t=1230)
+	(bugfix) Saving of discovered web caches
+	(bugfix) Fixed bug in reading of G2 packets
+	(bugfix) Fixed file descriptors leak during closing of neighboring hub connections
+
+0.2.4	
+	(app) Removed deprecated settings
+	(app) Default log file size set to 1mb
+	(wui) Added status bar to all pages
+	(bugfix) Fixed rare crash during G2 handshake
+	(bugfix) Fixed memory (and file descriptors) leak during file closing
+	(bugfix) Fixed memory leak in updates watching code
+	(bugfix) Fixed outgoing packet corruption in transceiver.
+
+0.2.3	
+	(app) Added interactive settings configurer. It can be started with -c option
+	(net) Reduced HDD usage during file uploads
+	(ui) Added manual share synchronization function
+		See Share section in web interface, or use sync command in telnet
+	(ui) Fixed Share sorting
+	(ui) Added connection time and packet counters (good, bad, sent) to hub lists
+	(ui) More accurate data rate reporting
+	(webui) Added app uptime information
+	(webui) Menu in default style moved to center
+	(bugfix) Fixed bug with invalidating of downloaded files when they have already been downloaded
+	(bugfix) Fixed bug with detecting completion of 100% downloaded file
+	
+0.2.2	
+	(app) Fixed bug with tiger tree validation. The last chunk of file was incorrectly verified. This led to
+		invalidating of chunk, thus it's redownloading.
+	(app) Fixed some compiling errors
+	(ui)  Increased numbers precision
+	(webui) Fixed bugs in templates
+
+0.2.1
+	(app) Fixed crash when user tries to stop already stopped download 
+	(tui) Restored Telnet User Interface
+
+0.2.0
+	(app) Fixed several crashes
+	(wui) Clear history of uploads/downloads
+
+0.2.0-rc1
+	(app) Fixed start option -v
+	(app) Moved many messages from Basic to Advanced
+	(app) Fixed crash on malformatted g2 packet
+	(app) Improved exception safety
+	(app) Banned Foxy, Wru
+	(app) Unbanned LimeWire
+	(net) Improved firewall detection in auto mode
+	(net) Fixed crash on timeout when connecting by push request
+	(net) Restored search in local library by descriptive names
+	(webui) Restored Dos template
+	(webui) Added preferences for pages (see page menu in the upper right corner for Default template or under the menu in Dos)
+	(webui) Page reload (Proposed by Datz)
+	(webui) UTF-8 supported
+	(webui) Fixed menu highlight
+
+0.2.0-alpha
+	Almost everything has been rewritten.
+	Telnet is temporary disabled.
+	Added "make install" and "make uninstall"
+	Data pages in webui. If there are many lines of data, it will be separated into several pages.
+	Configuration, log and Wui themes moved are stored in user's home/.sharelin folder.
+	All searches are endless now.
+
+0.1.8	
+	Fixed some crashes and compiling errors
+
+0.1.7
+	(webui) Notification if the new version is available. See Home section. Version is checket at startup and once per day.
+	(webui) Fixed some glitches in Dos template.
+
+0.1.6	
+	(bugfix) Freeze during search if there are non alphanumeric characters in descriptive name.
+
+0.1.5
+	(dl) New downloading mechanism. File ranges handling improved. Validatable chunks are obtained faster.
+	(dl) Download priorities: (L)ow, (B)elow normal, (N)ormal, (A)bove normal, (H)igh
+	(net) GWebCache discovery services. Kudos to Brov for the initial version of discovery.
+	(webui) Endless search mode.
+	(webui) Columns sorting in several sections
+	(webui) Tooltips for some items 
+	(webui) File deletion confirmation dialog
+	(webui) Search results refresh link
+	(webui) Media types in search criteria in webui
+	(webui) Connection test link in settings page
+	(bugfix) Download name changing
+	(bugfix) Pushing sources
+	(bugfix) Search results overgrowth
+	WARNING: Please remove incomplete downloads from previous versions of Sharelin.
+
+0.1.4
+	Shared files view in webui
+	Better signal handling. Hubcache won't be corrupded after SIGINT.
+	Fixed huge bug in sockets events handling.
+	WARNING: shared files info is now stored in share.dat in xml format. No need to worry about anything, files will be rehashed. Lib.dat is obsolete.
+	
+0.1.3
+	Webui rewritten (templates has been fully implemented, no more semi-html mess, data-transferring abilities)
+	Completed files can be downloaded directly from webui
+	Icons for file types in webui, other eye-candy improvements
+	Search hits filtering with descriptive name
+	Bugfix: save and load paused state in downloads
+	
+0.1.2
+	G2 packets rewritten (less cpu usage)
+	Files handling improved (expecting more stability)
+	Downloading improved: if there's no tiger tree, the file will be verified with either sha1 or ttr or md5 or ed2k hashes. Corrupted files will be renamed to CORRUPT_filename automatically.
+	xs parameter in magnet links supported (domain names are ignored, only IP addresses though)
+	Bugfix: segmentation failure in webui downloads section
+	Bugfix: l < r assertion crash in uploads
+	Bugfix: multiple connections to one hub
+	
+0.1.1
+	Partly rewritten downloading and searching parts
+	More effective BW usage and searching
+
+0.1.0
+	Minor fixes
+	New telnet command: statistics
+	
+0.1.0-alpha9
+	Resume stopped searches (web UI)
+	Background hashing speed control (use HashRate option or web UI settings page)
+	Recently downloaded files list in web UI
+	Folder names for downloaded files fixed.
+
+0.1.0-alpha8
+	Minor web UI improvements
+	Settings page in web UI
+	Framed web UI (it's better to allow using javascript on web UI pages, though it's not necessary)
+	Template oriented features (web UI is build using html-based files)
+
+0.1.0-alpha7
+	Automatically detection of direct connection. 
+	SIGINT handling
+	WebUI: pause downloads
+	WebUI: total number of known sources shown for each download (in brackets by connected sources counter).
+	Changed some internal parts of downloading system in order to increase stability.
+
+0.1.0-alpha6
+	Source search has been slightly changed. Now the new sources are added to download list faster.
+	Fixed 2 crashes in tiger tree request 
+	Fixed "verification failed" bug.
+
+
+
+0.1.0-alpha5
+	Downloads using ed2k links. In home section of WebUI.
+	Partly supported magnet links (parameters: xl, xt, dn). Proposed by Alex H. Thanks for info on magnets.
+	Extended information for each downloading file.
+	WebUI command syntax has been changed to take advantage of the POST methods.
+
+
+(below information is in old format)
+***Sharelin 0.1.0-alpha4 release notes***
+Bugfixes:
+*resolved #include problems (http://pantheraproject.net/forum/viewtopic.php?f=62&t=2594). Thanks, Krat3r.
+*added -I for boost (http://pantheraproject.net/forum/viewtopic.php?f=62&t=2594). Thanks, Coldfirex.
+*telnet fixed to work with Windows telnet client
+
+
+
+***Sharelin 0.1.0-alpha3 release notes***
+
+New:
+*ed2k hashes has been implemented.
+*Telnet is back (it's brand new, so see readme file for syntax).
+*History of uploads in web UI (see uploads section).
+
+
+
+***Sharelin 0.1.0-alpha2 release notes***
+
+This release contains web UI visual improvements only.
+
+
+
+***Sharelin 0.1.0-alpha1 release notes***
+
+New:
+*Alt-Location handling. (More sources for download)
+*Remote UI allowed ip ranges (proposed by Datz). NO MORE WebUIAllowIP option. Use RemoteRanges (see sharelin.conf_sample).
+*New webUI icons from http://gnome-look.org/content/show.php/Blended+Crystal?content=58001
+
+Telnet has been removed for some time. Now only web UI is available.
+
+Bugfixes:
+*Autosearch on sharelin start fixed. (Searched for sources for only one download)
+*Crash on complete download fixed.
+*Various bugfixes in web UI (page generation, image blinks and so on).
+*Options for complete and incomplete folders are fixed.
+
+Technical details
+*Sharelin core components interaction changed to be more modular-like.
+*Partly implemented remote UI manager (disabled now). It will allow to easily implement Ailurophobe's proposal(http://pantheraproject.net/forum/viewtopic.php?p=14811#p14811)
+
+
+
+***Sharelin 0.1.0-pre-alpha13 release notes***
+
+New:
+*Downloading of partly-available files.
+*Indirect connections with PUSH request. Marked with (p) in webUI.
+
+All core features that were planned for 0.1.0 are now implemented.
+
+Bugfixes:
+*Download deletion in webUI fixed.
+*Deadlock that stopped Sharelin's main and socket threads is fixed.
+*Download file name preserved (no more file name changing during download).
+
+Please remember that Sharelin was planned only to support Gnutella2 network by providing a tool to upload files for *nix users. Now it has downloading functionality but it can't automatically share files that you are downloading/downloaded. So if you want to use Sharelin as downloading client of Gnutella2, please be sure to share something usable to other users.
+
+
+
+***Sharelin 0.1.0-pre-alpha12 release notes***
+
+All testing limitations has been removed. There is SHA1 full hash check after file is downloaded. So it will be shown with 100% complete in webUI for a few minutes. Don't worry. =) Basically SHA1 checking doesn't need, because every part of file is checked against tiger tree during download, but it should be tested (and tested hard), so there will be double verification for a while.
+
+New:
+*Downloading queues are supported.
+*WebUI lists all downloaders in Downloads section
+*Added strict size match criteria. All query hits that doesn't match SZR criteria of Sharelin's Q2 request (if SZR child was present) are dropped.
+*Maximum search results limited by 5000.
+
+Bugfixes:
+*Fixed bug which crashed Sharelin when if socket was destroyed during event handling.
+*Fix for bug with realloc crash when download respond is followed by data.
+*Fixed bug with only minimal size in search criteria in webUI.
+*Fixed tables alignment in webUI.
+*Fixed printing sizes in webUI.
+
+
+
+***Sharelin 0.1.0-pre-alpha11 release notes***
+
+This release is only for testing purpose. Downloading mechanism has been rebuilt from scratch. It needs testing before implementing something new.
+
+UKHL partly supported. Implemented by dcat (http://pantheraproject.net/forum/viewtopic.php?f=20&t=2302)
+Human readable values in WebUI.
+Maximum search results limited by 2000.
+Search duration limited by 5 mins.
+
+Bugfixes:
+Fix for potential crash if socket object deleted during event handling.
+Fix for potential vulnerability in udp transceiver.
+Fixed deleting of active download.
+
+Sorry for rich verbosity. It is temporary.
+
+This version of Sharelin must handle simultaneous downloads, automatically search for new sources and load/save downloads. (This is what should be tested).
+
+
+***Sharelin 0.1.0-pre-alpha10 release notes***
+
+This release is only for testing purpose. 
+
+Introducing webUI.
+
+To use webUI add options WebUIAllowIP and WebUIPort to sharelin.conf. See sharelin.conf_sample for example.
+
+Bugfixes:
+*Fixed packed sending over UDP. QH2 packets send over TCP only. (bug of pre-alpha9 only)
+*Fixed search result sending. QH2/H packets didn't have URL child. (bug of pre-alpha9 only)
+
+
+***Sharelin 0.1.0-pre-alpha9 release notes***
+
+This release is only for testing purpose. 
+
+Introducing searching and downloading features.
+
+1. Searching functionality
+   *Supported direct and indirect connections (thanks to dcat for information)
+   *500 results max (limited while testing)
+   *No spam filtering (will be in upcoming releases)
+   *Search criteria: keywords and size limits, hashes (only for automatic searches)
+   *New sources for downloads are searched automatically every 10 minutes. Search duration -- 2 minutes
+   *Only 12 top results are displayed (limited while testing)
+
+2. Downloading functionality
+   *PUSH requests are not supported (will be in upcoming releases)
+   *Supported tiger tree consistency verification while downloading (needs testing) (thanks to Neglacio for information)
+   *Queues are not supported (will be in upcoming releases)
+   *Downloading of partly-available files are not supported (won't be supported in upcoming releases)
+   *SHA1 check after downloading (ONLY WHILE TESTING). Don't download large (>200mb) files. Hashing will hang up Sharelin for a while so all it's connections will stall. After tiger tree verification is tested enough, the SHA1 checking at the end of downloading process will be disabled.
+   *No automatic sharing of downloaded files. (will be some day)
+
+3. New telnet commands
+   *search -- search management. Parameters: kw = "my favorite avi movie" - keywords to search for, min = 500kb - min file size (you can use kb or mb postfix, or leave neither of them), max = 700mb - max file size, del = 5 - remove search with ID = 5, show = 5 - show results of search with ID = 5
+   *searches -- show current searches (built-in searches are not shown)
+   *dls -- show current downloads
+   *dl -- create new download. Parameters: sid = 5 - use search with ID = 5, rid = 1 - use result ID = 1, del = 1 - kill downloading with ID = 1. Here's an example of downloading Shareaza:
+
+search kw = shareaza
+(Sharelin will create a new search and print it's ID, let it be 5)
+search show = 5
+(Sharelin will list all results sorted by number of sources in descending order. Each line has it's own ID. Suppose we want to download the item with id 3)
+dl sid = 5 rid = 3
+(If everything is ok, the new download for result 3 from search 5 will be created).
+
+4. Bugfixes:
+   *Fixed bug with memory leak in udp transceiver
+   *Optimized file info removing in lib cache (it had complexity O(N*logN), now -- approx. O(logN))
+
+5. Miscellaneous
+Default verbose level is changed to 3(DEV)
+
+Well, those where things that should work in theory. This release introducing only basic downloading features. Features that are marked "will be in upcoming releases" can be easily implemented, but won't until all new major bugs are found. There are too many new untested lines of code, so help in testing is appreciated (as always =) ). To move forward, the next end-user features are need to be tested: 
+   *search with keywords with or without size restrictions (telnet command "search")
+   *adding new uploads (telnet command "dl")
+   *every 10 minutes a new search must be automatically started to search for new sources
+   *loading and saving downloads. These are automatic operations, but very complex, so the testing is needed.
+
+Be sure to set DirectAble 0 or 1 in sharelin.conf. If you can accept incomming connections, set 1, otherwise -- 0. This option will be disabled in the next releases (after ping-pong is implemented).
+
+6. Testing
+If you've found a bug that hangs up or crashes Sharelin, please, could you send me a copy of output from gdb? It's very easy:
+Run sharelin:
+gdb ./sharelin
+(do all the things you need to invoke a bug)
+if stalled, press CTRL+C
+type "where", copy the output and send it to gtsy@mail.ru or post on forum. Thanks =)
+type "q" to exit gdb
+
+***Sharelin 0.1.0-pre-alpha8 release notes***
+This is a pre-alpha release of Sharelin -- a unix/linux leaf-mode uploading-only client for gnutella2 network.
+
+*Added uploads by HEAD request
+*Fixed bug with only SHA1 hash in uploading request. TTR, BP, MD5 added
+*Fixed bug with all-uploaders-in-queue. Uploaders moving in queue delay reduced form poll_max to poll_min
+
+
+***Sharelin 0.1.0-pre-alpha7 release notes***
+
+*Fix for a bug http://www.shareazasecurity.be/forum/viewtopic.php?p=14131#p14131
+*Fix for INVALID_SOCKET assertion at close
+*Slightly changed telnet parser
+
+
+***Sharelin 0.1.0-pre-alpha6 release notes***
+
+*Added uploading queues (X-Queue)
+*Added uploading history (telnet command "uh")
+*New config file options: UploadsPerHost (limits uploaders from one IP), QueueSize (maximum queued uploaders)
+*Fixed bug with stalled uploaders removal (when stalled uploader is detected but can't be deleted for hours)
+*Fixed bug with big files uploads (bigger than 2^31)
+*Fixed some network bugs
+*Logging verbose messages level changed from 2(ADVanced) to 3(DEVeloper).
+
