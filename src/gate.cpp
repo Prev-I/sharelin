@@ -63,8 +63,8 @@ void Gate::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
-	gatekeepers_.attach(e, p);
 	p->Push(e);
+	gatekeepers_.attach(e, p);
 }
 
 void Gate::detach(Gatekeeper::Ptr p)
