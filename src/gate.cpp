@@ -63,7 +63,7 @@ void Gate::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
-	p->Push(e);
+	p->push(e);
 	gatekeepers_.attach(e, p);
 }
 
@@ -77,7 +77,7 @@ void Gate::startAccept()
 {
 	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl(this));
 	verb2::net << "Waiting for new connection. Id: " << pGatekeeper.get() << std::endl;
-	acceptor_.async_accept(pGatekeeper->Socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
+	acceptor_.async_accept(pGatekeeper->socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
 }
 
 void Gate::shutdown()
@@ -96,7 +96,7 @@ void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
 		{
 			try
 			{
-				p->Start();
+				p->start();
 				gatekeepers_.attach(p->endpoint(), p);
 			}
 			catch(std::exception& e)
