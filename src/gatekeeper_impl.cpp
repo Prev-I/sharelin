@@ -37,7 +37,8 @@ GatekeeperImpl::GatekeeperImpl(Gate* pGate):
 	pGate_(pGate),
 	pSock_(new TcpSocket(app::io())),
 	timer_(app::io()),
-	buffer_(BUFFER_SIZE)
+	buffer_(BUFFER_SIZE),
+	active_(false)
 {
 	message_.reserve(BUFFER_SIZE);
 }
@@ -58,6 +59,8 @@ void GatekeeperImpl::Start()
 
 	read();
 
+	active_ = true;
+
 	verb2::net << "Accepted incomming connection from " << endpoint_ << std::endl;
 }
 
@@ -71,12 +74,15 @@ void GatekeeperImpl::Push(ip::Endpoint endpoint)
 
 	pSock_->async_connect(asioEndpoint, boost::bind( &GatekeeperImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 
+	active_ = true;
+
 	verb2::net << "Connecting by push request to " << endpoint_ << std::endl;
 }
 
 void GatekeeperImpl::OnConnected(const bs::error_code& err)
 {
-	if(!pSock_->is_open()) return;
+	if( !active_ ) return ;
+//	if(!pSock_->is_open()) return;
 
 	if(!err) 
 	{
@@ -94,7 +100,8 @@ void GatekeeperImpl::OnConnected(const bs::error_code& err)
 
 void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 {
-	if(!pSock_->is_open()) return;
+	if( !active_ ) return;
+//	if(!pSock_->is_open()) return;
 
 	if(!err) read();
 	else if(err != ba::error::operation_aborted)
@@ -103,23 +110,24 @@ void GatekeeperImpl::OnGreetingSent(const bs::error_code& err)
 
 void GatekeeperImpl::close()
 {
+	active_ = false;
 	pSock_->close();
 	timer_.cancel(); 
 }
 
 void GatekeeperImpl::Timeout(const bs::error_code& err)
 {
-	if (err != ba::error::operation_aborted)
-	{
-		verb2::net << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
-		pSock_->close(); 
-		pGate_->detach(shared_from_this());
-	}
+	if( !active_ ) return;
+	//if (err != ba::error::operation_aborted && pSock_->is_open())
+	verb2::net << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
+	pSock_->close(); 
+	pGate_->detach(shared_from_this());
 }
 
 void GatekeeperImpl::onSocketError(const bs::error_code& err)
 {
 	verb3::net << "GatekeeperImpl socket error " << endpoint_ << " error => " << err.message() << std::endl;
+	active_ = false;
 	timer_.cancel();
 	pGate_->detach(shared_from_this());
 }
@@ -131,7 +139,8 @@ void GatekeeperImpl::read()
 
 void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 {
-	if(!pSock_->is_open()) return;
+	if( !active_ ) return;
+//	if(!pSock_->is_open()) return;
 
 	if(!err) 
 	{
@@ -145,11 +154,14 @@ void GatekeeperImpl::OnData(const bs::error_code& err, std::size_t length)
 		switch (GateReactor::instance().react(shared_from_this()))
 		{
 			case GateReactor::ACCEPTED:
+				active_ = false;
 				timer_.cancel();
 				pGate_->detach(shared_from_this());
 				break;
 			case GateReactor::REJECTED:
-				verb2::net << "Can't handle incomming request from " << endpoint_ << ". Handler not found for " << message_ << std::endl;
+				verb2::net << "Can't handle incomming request from " << endpoint_ 
+					<< ". Handler not found for " << message_ << std::endl;
+				active_ = false;
 				timer_.cancel();
 				pSock_->close();
 				pGate_->detach(shared_from_this());

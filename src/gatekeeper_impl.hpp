@@ -54,6 +54,7 @@ private:
 	std::string message_;
 	ip::Endpoint endpoint_;
 	ba::streambuf buffer_;
+	bool active_;
 };
 
 #endif //GATEKEEPERIMPL_HPP
