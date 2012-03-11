@@ -58,7 +58,7 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 
 	r.seekPayload();
 	Guid guid;
-	r.read(guid.bytes(), 16);
+	r.read(guid.begin(), 16);
 
 	SearcherPtr p = holder_.get(guid);
 	if(!p) return;
@@ -107,7 +107,7 @@ void Search::onQH2(const g2::Packet& qh2, ip::Endpoint ep)
 	Guid guid;
 	g2::Reader r(qh2, g2::Reader::payload);
 	r.advance(1);
-	r.read(guid.bytes(), 16);
+	r.read(guid.begin(), 16);
 
 	PrivateSearcher::Ptr p = holder_.get(guid);
 	if (p) p->hit(qh2, ep);

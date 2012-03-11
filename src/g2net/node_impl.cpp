@@ -125,7 +125,7 @@ void NodeImpl::handlePacket(const Packet& pk)
 				case GU:
 				{
 					Reader rc(r.child(), Reader::payload);
-					rc.read(myInfo_.guid.bytes(), 16);
+					rc.read(myInfo_.guid.begin(), 16);
 					break;
 				}
 			}
