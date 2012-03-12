@@ -35,10 +35,9 @@ public:
 	Guid( const char* );
 
 	Guid& operator=( const Guid& );
-	void copy_from( const Guid& );
 
 	void generate();
-	void clear();
+	void reset();
 
 	bool trivial() const;
 
@@ -55,6 +54,7 @@ public:
 	}
 
 private:
+	void copy_from( const Guid& );
 	char bytes_[ length ];
 };
 

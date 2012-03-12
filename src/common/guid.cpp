@@ -22,37 +22,37 @@
 
 Guid::Guid()
 {
-	clear();
+	reset();
 }
 
 Guid::Guid( const Guid& g )
 {
-	copy_from( g );
+	copy_from(g);
 }
 
 Guid::Guid( const char* p )
 {
-	assign( p );
+	assign(p);
 }
 
 Guid& Guid::operator=( const Guid& g )
 {
-	if( &g != this )  
+	if(&g != this)  
 		copy_from( g );
 
 	return *this;
 }
 
-void Guid::clear()
+void Guid::reset()
 {
-	std::fill( bytes_, bytes_ + length, 0 );
+	std::fill(bytes_, bytes_ + length, 0);
 }
 
 bool Guid::trivial() const
 {
 	const char* b = bytes_;
 
-	while( b != bytes_ + length && *b == 0 ) ++b;
+	while(b != bytes_ + length && *b == 0) ++b;
 
 	return b == bytes_ + length;
 }
