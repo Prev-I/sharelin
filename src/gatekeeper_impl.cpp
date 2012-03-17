@@ -119,6 +119,7 @@ void GatekeeperImpl::onTimeout(const bs::error_code& err)
 {
 	if( !active_ ) return;
 	//if (err != ba::error::operation_aborted && pSock_->is_open())
+	active_ = false;
 	verb2::net << "Gatekeeper " << endpoint_ << " timed out" << std::endl;
 	pSock_->close(); 
 	pGate_->detach(shared_from_this());
