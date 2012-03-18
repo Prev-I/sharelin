@@ -244,7 +244,7 @@ void PrivateSearcher::buildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 q
 	if(!criteria_.ed2k.empty())
 		InsertHash(w, criteria_.ed2k, "ed2k");
 
-	w.Write(guid_.get(), Guid::size());
+	w.Write(guid_.begin(), Guid::length);
 	w.Close(g2::Q2);
 
 }
@@ -283,7 +283,7 @@ void PrivateSearcher::hit(const g2::Packet& qh2, ip::Endpoint from)
 			case g2::GU:
 			{
 				g2::Reader rc(r.child(), g2::Reader::payload);
-				rc.read(senderGuid.bytes(), 16);
+				rc.read(senderGuid.begin(), 16);
 				if(guids_.find(senderGuid) != guids_.end()) return;
 				if(senderGuid == app::guid()) return;
 				break;

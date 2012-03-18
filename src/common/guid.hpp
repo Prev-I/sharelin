@@ -16,42 +16,50 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef Guid_HPP
-#define Guid_HPP
+#ifndef GUID_HPP
+#define GUID_HPP
+
+#include <cstddef>
+#include <algorithm>
 
 class Guid
 {
 public:
+	enum { length = 16 };
+
 	typedef char* iterator;
 	typedef const char* const_iterator;
-	Guid() { clear(); }
-	Guid(const Guid& g) { copyFrom(g); }
-	Guid(const char*);
-	Guid& operator= (const Guid&);
+
+	Guid();
+	Guid( const Guid& );
+	Guid( const char* );
+
+	Guid& operator=( const Guid& );
+
 	void generate();
-	void copyFrom(const Guid& g);
-	bool empty() const;
-	void clear();
-	const char* get() const { return bytes_; }
-	char* bytes() { return bytes_; }
-	static unsigned int size() { return 16; }
-	iterator begin() { return bytes_; }
-	iterator end() { return bytes_ + 16; };
-	const_iterator begin() const { return bytes_; }
-	const_iterator end() const { return bytes_ + 16; };
+	void reset();
+
+	bool trivial() const;
+
+	//char* get_buffer() 		{ return bytes_; }
+	iterator begin() 		{ return bytes_; }
+	iterator end() 			{ return bytes_ + length; };
+	const_iterator begin() const 	{ return bytes_; }
+	const_iterator end() const 	{ return bytes_ + length; };
 
 	template <typename T> 
-	void assign(T from) {
-		for(int i = 0; i < 16; ++i) 
-			bytes_[i] = *from++;
+	void assign( T from ) 
+	{
+		std::copy( from, from + length, bytes_ );
 	}
 
 private:
-	char bytes_[16];
+	void copy_from( const Guid& );
+	char bytes_[ length ];
 };
 
-bool operator< (const Guid&, const Guid&);
-bool operator== (const Guid&, const Guid&);
-bool operator!= (const Guid&, const Guid&);
+bool operator<( const Guid&, const Guid& );
+bool operator==( const Guid&, const Guid& );
+bool operator!= (const Guid&, const Guid& );
 
-#endif //Guid_HPP
+#endif //GUID_HPP

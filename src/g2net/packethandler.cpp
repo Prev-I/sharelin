@@ -75,7 +75,7 @@ void PacketHandler::onPacketPUSH(const g2::Packet& pk, ip::Endpoint ep, ip::prot
 		if(r.type() == g2::TO)
 		{
 			g2::Reader rc(r.child(), g2::Reader::payload);
-			rc.read(guid.bytes(), 16);
+			rc.read(guid.begin(), 16);
 		}
 	}
 
@@ -177,7 +177,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		}
 	}
 
-	r.read(guid.bytes(), 16);
+	r.read(guid.begin(), 16);
 
 	share::Container results;
 
@@ -209,7 +209,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		w.Close( g2::NA );
 
 		w.Begin( g2::GU );
-			w.Write( app::guid().bytes(), 16 );
+			w.Write( app::guid().begin(), 16 );
 		w.Close( g2::GU );
 
 		//Endpoints hubs = app::g2net()->getNeighbors();
@@ -276,7 +276,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		}
 				
 		w.Pod( char(0) );
-		w.Write( guid.bytes(), 16 );
+		w.Write( guid.begin(), 16 );
 	w.Close( g2::QH2 );
 
 	if( returnEndpoint.empty() ) manager_.hubs().send(ep.address, qh);

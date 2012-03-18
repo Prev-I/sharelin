@@ -148,7 +148,7 @@ void Download::Cancel()
 void Download::Push(SourceHostEx::Ptr pHost)
 {
 	if(app::firewalled()) return;
-	if(pHost->guid.empty()) return;
+	if(pHost->guid.trivial()) return;
 	if(pHost->hubs.empty()) return;
 
 	const ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
@@ -161,7 +161,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 	w.Begin(g2::PUSH);
 
 	w.Begin(g2::TO);
-	w.Write(pHost->guid.get(), 16);
+	w.Write(pHost->guid.begin(), 16);
 	w.Close(g2::TO);
 
 	w.Pod(self.address.value);

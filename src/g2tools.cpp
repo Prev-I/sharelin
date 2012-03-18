@@ -75,7 +75,7 @@ void composeLni(g2::Packet& pk, ip::Endpoint self, const Guid& guid, g2::VendorI
 	w.Close(g2::NA);
 
 	w.Begin(g2::GU);
-	w.Write(guid.get(), 16);
+	w.Write(guid.begin(), 16);
 	w.Close(g2::GU);
 
 	w.Begin(g2::V);

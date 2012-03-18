@@ -30,19 +30,19 @@ class GatekeeperImpl: public Gatekeeper, public boost::enable_shared_from_this<G
 public:
 	GatekeeperImpl(Gate*);
 	~GatekeeperImpl();
-	void Push(ip::Endpoint);
-	ba::ip::tcp::socket& Socket() { return *pSock_; }
+	void push(ip::Endpoint);
+	ba::ip::tcp::socket& socket() { return *pSock_; }
 	ip::Endpoint endpoint() const { return endpoint_; }
-	TcpSocketPtr ReleaseSocket() { return pSock_; }
-	void Start();
+	TcpSocketPtr releaseSocket() { return pSock_; }
+	void start();
 	void close(); 
 	const std::string& message() const { return message_; }
 
 private:
-	void OnData(const bs::error_code& err, std::size_t);
-	void OnConnected(const bs::error_code& err);
-	void OnGreetingSent(const bs::error_code& err);
-	void Timeout(const bs::error_code& err);
+	void onData(const bs::error_code& err, std::size_t);
+	void onConnected(const bs::error_code& err);
+	void onGreetingSent(const bs::error_code& err);
+	void onTimeout(const bs::error_code& err);
 	void onSocketError(const bs::error_code&);
 	void read();
 
@@ -54,6 +54,7 @@ private:
 	std::string message_;
 	ip::Endpoint endpoint_;
 	ba::streambuf buffer_;
+	bool active_;
 };
 
 #endif //GATEKEEPERIMPL_HPP

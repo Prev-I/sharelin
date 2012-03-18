@@ -17,62 +17,69 @@
 */
 
 #include <cstdlib>
-#include <algorithm>
 
 #include "guid.hpp"
 
-Guid& Guid::operator=(const Guid& g)
+Guid::Guid()
 {
-	if(&g != this) copyFrom(g);
-
-	return *this;
+	reset();
 }
 
-void Guid::clear()
+Guid::Guid( const Guid& g )
 {
-	for(int i = 0; i < 16; ++i)
-		bytes_[i] = 0;
+	copy_from(g);
 }
 
-Guid::Guid(const char* p)
+Guid::Guid( const char* p )
 {
 	assign(p);
 }
 
+Guid& Guid::operator=( const Guid& g )
+{
+	if(&g != this)  
+		copy_from( g );
+
+	return *this;
+}
+
+void Guid::reset()
+{
+	std::fill(bytes_, bytes_ + length, 0);
+}
+
+bool Guid::trivial() const
+{
+	const char* b = bytes_;
+
+	while(b != bytes_ + length && *b == 0) ++b;
+
+	return b == bytes_ + length;
+}
+
 void Guid::generate()
 {
-	for(int i = 0; i < 16; ++i)
+	for(int i = 0; i < length; ++i)
 		bytes_[i] = std::rand() & 0xFF;
 }
 
-void Guid::copyFrom(const Guid& g)
+void Guid::copy_from( const Guid& g )
 {
-	for(int i = 0; i < 16; ++i)
-		bytes_[i] = g.bytes_[i];
+	std::copy( g.begin(), g.end(), bytes_ );
 }
 
-bool Guid::empty() const 
+bool operator<( const Guid& g1, const Guid& g2 )
 {
-	return !(
-			bytes_[0] || bytes_[1] || bytes_[2] || bytes_[3] ||
-			bytes_[4] || bytes_[5] || bytes_[6] || bytes_[7] ||
-			bytes_[8] || bytes_[9] || bytes_[10] || bytes_[11] ||
-			bytes_[12] || bytes_[13] || bytes_[14] || bytes_[15]
-		);
-}	
-
-bool operator< (const Guid& g1, const Guid& g2)
-{
-	return std::lexicographical_compare(g1.get(), g1.get() + 16, g2.get(), g2.get() + 16);
+	return std::lexicographical_compare( g1.begin(), g1.end(), g2.begin(), g2.end() );
 }
 
-bool operator== (const Guid& g1, const Guid& g2)
+bool operator==( const Guid& g1, const Guid& g2 )
 {
-	return std::equal(g1.get(), g1.get() + 16, g2.get());
+	return std::equal( g1.begin(), g1.end(), g2.begin() );
 }
 
-bool operator!= (const Guid& g1, const Guid& g2)
+bool operator!=( const Guid& g1, const Guid& g2 )
 {
-	return !(g1 == g2);
+	return !( g1 == g2 );
 }
 

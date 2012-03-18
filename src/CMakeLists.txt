@@ -120,8 +120,8 @@ set(COMMON_SRC
 		common/debug
 		common/ip
 		common/media
-		common/guid
 		common/env
+		common/guid
 		common/zlib
 		common/period
 		common/url

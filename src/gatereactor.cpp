@@ -47,7 +47,7 @@ GateReactor::Result GateReactor::react(Gatekeeper::Ptr p)
 			if(m.size() >= 6 + 32) 
 			{
 				verb2::net << "Accepting GIV request from " << ep << std::endl;
-				app::downloads()->onGiv(p->ReleaseSocket(), ep, m);
+				app::downloads()->onGiv(p->releaseSocket(), ep, m);
 				r = ACCEPTED;
 			}
 		}
@@ -56,7 +56,7 @@ GateReactor::Result GateReactor::react(Gatekeeper::Ptr p)
 			if(m.find("\r\n\r\n") != npos) 
 			{
 				verb2::net << "Accepting GET request from " << ep << std::endl;
-				app::uploads()->onGet(p->ReleaseSocket(), ep, m);
+				app::uploads()->onGet(p->releaseSocket(), ep, m);
 				r = ACCEPTED;
 			}
 		}
