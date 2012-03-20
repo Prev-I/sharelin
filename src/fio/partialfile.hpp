@@ -23,8 +23,10 @@
 #include <set>
 #include <stdexcept>
 
-#include "filemap.hpp"
+#include "../filemap.hpp"
 #include "asyncfile.hpp"
+
+namespace fio {
 
 class FileBuffer;
 
@@ -49,6 +51,8 @@ private:
 	std::string& name_;
 	Buffers buffers_;
 };
+
+} // namespace fio
 
 #endif // PARTIALFILE_HPP
 

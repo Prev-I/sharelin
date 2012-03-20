@@ -19,6 +19,8 @@
 #include "filebuffer.hpp"
 #include "partialfile.hpp"
 
+namespace fio {
+
 FileBuffer::~FileBuffer()
 {
 	if(file_) file_->release(this);
@@ -59,3 +61,4 @@ void FileBuffer::release()
 	file_ptr()->release(this);
 }
 
+} // namespace fio

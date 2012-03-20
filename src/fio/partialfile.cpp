@@ -19,6 +19,8 @@
 #include "partialfile.hpp"
 #include "filebuffer.hpp"
 
+namespace fio {
+
 void PartialFile::assign(const std::string& name, Mode mode)
 {
 	name_ = name;
@@ -27,12 +29,12 @@ void PartialFile::assign(const std::string& name, Mode mode)
 
 void PartialFile::read(char* buf, std::size_t len, file_offset_t offset)
 {
-	file_.Read(buf, len, offset);
+	file_.read(buf, len, offset);
 }
 
 void PartialFile::write(const char* buf, std::size_t len, file_offset_t offset)
 {
-	file_.Write(buf, len, offset);
+	file_.write(buf, len, offset);
 }
 
 void PartialFile::set_integrity(FileRange r, Integrity::Type i)
@@ -47,3 +49,4 @@ void PartialFile::release(FileBuffer* p)
 	p->file_ = 0;
 }
 
+} // namespace fio

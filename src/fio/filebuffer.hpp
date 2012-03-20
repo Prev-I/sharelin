@@ -24,7 +24,9 @@
 #include <boost/noncopyable.hpp>
 
 #include "filerange.hpp"
-#include "filemap.hpp"
+#include "../filemap.hpp"
+
+namespace fio { 
 
 class PartialFile;
 
@@ -61,6 +63,8 @@ private:
 	file_offset_t offset_;
 	Integrity::Type integrity_;
 };
+
+} // namespace fio
 
 #endif // FILEBUFFER_HPP
 
