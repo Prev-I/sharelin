@@ -37,6 +37,8 @@ set (SHARELIN_SRC
 		telnettools
 		asyncfile
 		file
+		partialfile
+		filebuffer
 		uploadbuffer
 		uploadfilebuffer
 		filemanager
@@ -90,6 +92,7 @@ set (SHARE_SRC
 		share/storage
 		share/syncer
 		share/hasher
+		share/file
     )
 
 set (SEARCH_SRC

@@ -136,11 +136,10 @@ public:
 	//std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
 	file_offset_t FileSize() const { return ranges_.empty() ? 0 : ranges_.rbegin()->last() + 1; }
 
+	void ModifyRange(FileRange r, Integrity::Type s);
 
 private:
 	typedef std::set <FileRangeEx> RangesContainer;
-
-	void ModifyRange(FileRange r, Integrity::Type s);
 
 	mutable Integrity::Type status_;
 	RangesContainer::iterator FindRange(file_offset_t offset);
