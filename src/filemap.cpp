@@ -258,7 +258,7 @@ void FileMap::ModifyRange(FileRange range, Integrity::Type st)
 		if(next != ranges_.end() && i->last() == next->first() - 1 && i->Status() == next->Status())
 		{
 			FileRangeEx part = *i;
-			part.setBoundary(part.first(), next->last());
+			part.set_bound(part.first(), next->last());
 			ranges_.erase(i, ++next);
 			std::pair<RangesContainer::iterator, bool> result = ranges_.insert(part);
 			assert(result.second);

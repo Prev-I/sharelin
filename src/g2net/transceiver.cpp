@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cassert>
+
 #include <boost/bind.hpp>
 
 #include "transceiver.hpp"
@@ -26,6 +28,7 @@
 #include "../app.hpp"
 #include "../g2packet.hpp"
 #include "../settings.hpp"
+#include "connections.hpp"
 
 namespace g2 {
 
@@ -98,17 +101,20 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 			departure_.Put(ackHeader, endpoint);
 		}
 
-			g2::Packet pk;
-		try
+		g2::Packet pk;
+		//try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
 				manager_.packetHandler()->handle(pk, endpoint, ip::protocol::UDP);
 		}
+		/*
 		catch(std::exception& e) 
 		{
+			//g2::Reader r(pk);
 			verb1::g2 << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
 	//		Debug::PrintHex(pk.GetBuffer()->begin(), pk.GetBuffer()->end());
 		}
+		*/
 	}
 
 	if(traffin_.Use(ip::Endpoint(), bytesReceived) == 0)

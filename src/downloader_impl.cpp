@@ -54,7 +54,7 @@ void ExtractAvailableRanges(std::string value, T out)
 	while((s >> first >> last) && first <= last)
 	{
 		FileRange r;
-		r.setBoundary(first, last);
+		r.set_bound(first, last);
 		*out++ = r;
 	}
 }

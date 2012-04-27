@@ -26,6 +26,16 @@
 
 #include <boost/iterator/transform_iterator.hpp>
 
+struct AlreadyConnectedException: public std::logic_error
+{
+	AlreadyConnectedException(): std::logic_error("Already connected") {}
+};
+
+struct NotConnectedException: public std::logic_error
+{
+	NotConnectedException(): std::logic_error("Host is not connected") {}
+};
+
 template <typename Key, typename Ptr>
 class Connections
 {
@@ -45,15 +55,6 @@ public:
 	//typedef typename Container::iterator iterator;
 	//typedef typename Container::const_iterator const_iterator;
 
-	struct AlreadyConnectedException: public std::logic_error
-	{
-		AlreadyConnectedException(): std::logic_error("Already connected") {}
-	};
-
-	struct NotConnectedException: public std::logic_error
-	{
-		NotConnectedException(): std::logic_error("Host is not connected") {}
-	};
 
 	/*
 	iterator begin() { return container_.begin(); }
