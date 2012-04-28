@@ -22,38 +22,12 @@
 #include <map>
 #include <stdexcept>
 #include <cassert>
-#include <functional>
 
 #include <boost/iterator/transform_iterator.hpp>
 
-namespace FragmentsMapTools
-{
+#include "fragments_map_util.hpp"
 
-template <class F> 
-inline typename F::IndexType first(const F& f)
-{
-	return f.offset();
-}
-
-template <class F> 
-inline typename F::IndexType last(const F& f)
-{
-	assert(f.length() > 0);
-	return f.offset() + f.length() - 1;
-}
-
-template <class F>
-struct DefaultComparer: std::binary_function<const F&, const F&, bool>
-{
-	bool operator()(const F& f1, const F& f2) const  
-	{
-		return &f1 == &f2;
-	}
-};
-
-}
-
-template <class F, class ColorComparer = FragmentsMapTools::DefaultComparer<F> >
+template <class F, class ColorComparer = FragmentsMapUtil::DefaultComparer<F> >
 class FragmentsMap
 {
 public:
@@ -75,8 +49,8 @@ public:
 
 	void add(const F& f)
 	{
-		using FragmentsMapTools::first;
-		using FragmentsMapTools::last;
+		using FragmentsMapUtil::first;
+		using FragmentsMapUtil::last;
 
 		if(f.length() == 0) 
 			throw std::range_error("empty range");
@@ -118,8 +92,8 @@ private:
 
 	void merge(typename Map::iterator i)
 	{
-		using FragmentsMapTools::first;
-		using FragmentsMapTools::last;
+		using FragmentsMapUtil::first;
+		using FragmentsMapUtil::last;
 
 		ColorComparer comp;
 
@@ -147,8 +121,8 @@ private:
 
 	void fix_prev(typename Map::iterator i)
 	{
-		using FragmentsMapTools::first;
-		using FragmentsMapTools::last;
+		using FragmentsMapUtil::first;
+		using FragmentsMapUtil::last;
 
 		if(i == map_.begin()) return;
 
@@ -181,8 +155,8 @@ private:
 
 	void fix_next(typename Map::iterator i)
 	{
-		using FragmentsMapTools::first;
-		using FragmentsMapTools::last;
+		using FragmentsMapUtil::first;
+		using FragmentsMapUtil::last;
 
 		const F& f(i->second);
 
