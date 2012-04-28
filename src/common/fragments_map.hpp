@@ -42,9 +42,18 @@ inline typename F::IndexType last(const F& f)
 	return f.offset() + f.length() - 1;
 }
 
+template <class F>
+struct DefaultComparer: std::binary_function<const F&, const F&, bool>
+{
+	bool operator()(const F& f1, const F& f2) const  
+	{
+		return &f1 == &f2;
+	}
+};
+
 }
 
-template <class F>
+template <class F, class ColorComparer = FragmentsMapTools::DefaultComparer<F> >
 class FragmentsMap
 {
 public:
@@ -93,14 +102,10 @@ public:
 		i = insert(f);
 		fix_prev(i);
 		fix_next(i);
+		merge(i);
 	}
+
 	void clear() { map_.clear(); }
-
-	//iterator begin() { return fragments_.begin(); }
-	//iterator end() { return fragments_.end(); }
-
-	//const_iterator begin() const { return fragments_.begin(); }
-	//const_iterator end() const { return fragments_.end(); }
 
 private:
 
@@ -109,6 +114,35 @@ private:
 		const std::pair<typename Map::iterator, bool> r = map_.insert(std::make_pair(f.offset(), f));
 		assert(r.second);
 		return r.first;
+	}
+
+	void merge(typename Map::iterator i)
+	{
+		using FragmentsMapTools::first;
+		using FragmentsMapTools::last;
+
+		ColorComparer comp;
+
+		typename Map::iterator ileft(i);
+		while(ileft != map_.begin() && comp(ileft->second, i->second))
+			--ileft;
+
+		if(!comp(ileft->second, i->second))
+			++ileft;
+
+		typename Map::iterator iright(i);
+		while(iright != map_.end() && comp(i->second, iright->second))
+			++iright;
+		--iright;
+
+		if(ileft == iright)
+			return;
+
+		F& f = ileft->second;
+		f.set_bound(first(f), last(iright->second));
+		++ileft;
+		++iright;
+		map_.erase(ileft, iright);
 	}
 
 	void fix_prev(typename Map::iterator i)
