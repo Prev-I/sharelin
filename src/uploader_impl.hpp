@@ -28,7 +28,7 @@
 #include "io.hpp"
 #include "types.hpp"
 #include "filerange.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "file.hpp"
 #include "uploader.hpp"
 #include "trafmeter.hpp"

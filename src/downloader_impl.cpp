@@ -27,7 +27,7 @@
 #include "download.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"

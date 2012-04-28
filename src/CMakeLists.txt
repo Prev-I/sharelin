@@ -40,7 +40,6 @@ set (SHARELIN_SRC
 		uploadbuffer
 		uploadfilebuffer
 		filemanager
-		filemap
 		uitools
 		uireactor
 		webuireactor
@@ -153,6 +152,9 @@ set (G2PACKET_SRC
 		g2packet/header
     )
 
+set (FIO_SRC
+		fio/filemap
+    )
 set (UI_SRC
 		ui/query
 		ui/tag
@@ -165,7 +167,7 @@ set (SETTINGS_SRC
     )
 
 
-add_executable (sharelin ${SHARELIN_SRC} ${G2NET_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${UI_SRC} ${SETTINGS_SRC})
+add_executable (sharelin ${SHARELIN_SRC} ${G2NET_SRC} ${SHARE_SRC} ${SEARCH_SRC} ${COMMON_SRC} ${G2PACKET_SRC} ${FIO_SRC} ${UI_SRC} ${SETTINGS_SRC})
 
 target_link_libraries ( sharelin 
 		${Boost_THREAD_LIBRARY} 

@@ -34,7 +34,7 @@
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "search.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
 #include "app.hpp"

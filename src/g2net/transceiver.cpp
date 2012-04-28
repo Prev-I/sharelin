@@ -102,19 +102,17 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		}
 
 		g2::Packet pk;
-		//try
+		try
 		{
 			if(arrival_.Put(receiveBuffer_, bytesReceived, endpoint, pk))
 				manager_.packetHandler()->handle(pk, endpoint, ip::protocol::UDP);
 		}
-		/*
 		catch(std::exception& e) 
 		{
 			//g2::Reader r(pk);
 			verb1::g2 << "Couldn't handle udp packet from " << endpoint << " => " << e.what() << std::endl;
 	//		Debug::PrintHex(pk.GetBuffer()->begin(), pk.GetBuffer()->end());
 		}
-		*/
 	}
 
 	if(traffin_.Use(ip::Endpoint(), bytesReceived) == 0)
