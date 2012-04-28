@@ -196,7 +196,7 @@ private:
 			map_.erase(itmp);
 		}
 
-		if(inext != map_.end() && last(f) > first(inext->second))
+		if(inext != map_.end() && last(f) >= first(inext->second))
 		{
 			F r(inext->second);
 			map_.erase(inext);
