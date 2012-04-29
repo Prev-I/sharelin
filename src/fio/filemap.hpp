@@ -19,44 +19,31 @@
 #ifndef FILEMAP_HPP
 #define FILEMAP_HPP
 
-#include "types.hpp"
 #include <vector>
 #include <set>
 #include <assert.h>
 #include <stdexcept>
 #include <istream>
 #include <ostream>
+
+#include "types.hpp"
 #include "filerange.hpp"
+#include "integrity.hpp"
 
 namespace fio {
 
-namespace Integrity {
-
-typedef unsigned char Type;
-
-enum {
-	NONE = 0, 
-	VALID = 1, 
-	INVALID = 1 << 1, 
-	ACTIVE = 1 << 2, 
-	EMPTY = 1 << 3,
-	FULL = 1 << 4,
-	VALIDATABLE = 1 << 5
-};
-
-} //namespace Integrity
 
 class FileRangeEx: public FileRange
 {
 public:
-	FileRangeEx(const FileRange& r, Integrity::Type s = Integrity::NONE): FileRange(r), status_(s) {}
-	FileRangeEx(file_offset_t offset, file_offset_t length, Integrity::Type s = Integrity::NONE): FileRange(offset, length), status_(s) {}
-	FileRangeEx(): status_(Integrity::NONE) {}
-	Integrity::Type Status() const { return status_; };
-	void Status(Integrity::Type s) { status_ = s; }
+	FileRangeEx(const FileRange& r, integrity::Type s = integrity::NONE): FileRange(r), status_(s) {}
+	FileRangeEx(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): FileRange(offset, length), status_(s) {}
+	FileRangeEx(): status_(integrity::NONE) {}
+	integrity::Type Status() const { return status_; };
+	void Status(integrity::Type s) { status_ = s; }
 
 protected:
-	Integrity::Type status_;
+	integrity::Type status_;
 };
 
 class FileMap
@@ -67,11 +54,11 @@ public:
 	void Init(file_offset_t size);
 	void SetVerificationSize(file_offset_t size) { versize_ = size; }
 	
-	void SetValid(FileRange r) { ModifyRange(r, Integrity::VALID); }
-	void SetFull(FileRange r) { ModifyRange(r, Integrity::FULL); }
-	void SetInvalid(FileRange r) { ModifyRange(r, Integrity::INVALID); }
-	void SetActive(FileRange r) { ModifyRange(r, Integrity::ACTIVE); }
-	void SetEmpty(FileRange r) { ModifyRange(r, Integrity::EMPTY); }
+	void SetValid(FileRange r) { ModifyRange(r, integrity::VALID); }
+	void SetFull(FileRange r) { ModifyRange(r, integrity::FULL); }
+	void SetInvalid(FileRange r) { ModifyRange(r, integrity::INVALID); }
+	void SetActive(FileRange r) { ModifyRange(r, integrity::ACTIVE); }
+	void SetEmpty(FileRange r) { ModifyRange(r, integrity::EMPTY); }
 
 	bool IsRangeEmpty(FileRange) const;
 	bool Empty() const { return ranges_.empty(); }
@@ -87,7 +74,7 @@ public:
 
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 		{
-			if(i->Status() != Integrity::EMPTY && i->Status() != Integrity::INVALID) continue;
+			if(i->Status() != integrity::EMPTY && i->Status() != integrity::INVALID) continue;
 
 			for(AvailIter avit = avBegin; avit != avEnd; ++avit)
 			{
@@ -121,17 +108,17 @@ public:
 	}
 
 	template <typename Iter>
-	void Dump(Iter iout, Integrity::Type s = 0xFF) const
+	void Dump(Iter iout, integrity::Type s = 0xFF) const
 	{
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 			if(i->Status() & s)
 				*iout++ = *i;
 	}
 
-	Integrity::Type Status() const;
-	Integrity::Type Status(FileRange r) const;
+	integrity::Type Status() const;
+	integrity::Type Status(FileRange r) const;
 
-	file_offset_t CountBytes(Integrity::Type s = 0xFF) const;
+	file_offset_t CountBytes(integrity::Type s = 0xFF) const;
 	void Print() const;
 
 	void FromStream(std::istream& s);
@@ -143,9 +130,9 @@ public:
 private:
 	typedef std::set <FileRangeEx> RangesContainer;
 
-	void ModifyRange(FileRange r, Integrity::Type s);
+	void ModifyRange(FileRange r, integrity::Type s);
 
-	mutable Integrity::Type status_;
+	mutable integrity::Type status_;
 	RangesContainer::iterator FindRange(file_offset_t offset);
 	RangesContainer ranges_;
 	file_offset_t versize_;

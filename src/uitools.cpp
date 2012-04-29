@@ -193,7 +193,7 @@ std::string AdaptString(std::string s)
 
 uint DownloadProgress(DownloadPtr p)
 {
-	return Progress(p->GetFileMap()->CountBytes(fio::Integrity::FULL | fio::Integrity::VALID), p->GetFileMap()->CountBytes());
+	return Progress(p->GetFileMap()->CountBytes(fio::integrity::FULL | fio::integrity::VALID), p->GetFileMap()->CountBytes());
 }
 
 uint Progress(uint64 n, uint64 total)

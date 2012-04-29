@@ -22,9 +22,9 @@
 
 namespace fio {
 
-Integrity::Type FileMap::Status() const
+integrity::Type FileMap::Status() const
 {
-	if(status_ == Integrity::NONE)
+	if(status_ == integrity::NONE)
 	{
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 			status_ |= i->Status();
@@ -32,9 +32,9 @@ Integrity::Type FileMap::Status() const
 	return status_;
 }
 
-Integrity::Type FileMap::Status(FileRange r) const
+integrity::Type FileMap::Status(FileRange r) const
 {
-	Integrity::Type s = Integrity::NONE;
+	integrity::Type s = integrity::NONE;
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 		if(r.intersects(*i))
 			s |= i->Status();
@@ -44,14 +44,14 @@ Integrity::Type FileMap::Status(FileRange r) const
 
 bool FileMap::IsRangeEmpty(FileRange r) const
 {
-	const Integrity::Type s = Status(r);
-	return s == Integrity::EMPTY || s == Integrity::INVALID || s == (Integrity::EMPTY | Integrity::INVALID);
+	const integrity::Type s = Status(r);
+	return s == integrity::EMPTY || s == integrity::INVALID || s == (integrity::EMPTY | integrity::INVALID);
 }
 
 FileMap::FileMap()
 {
 	versize_ = 0;
-	status_ = Integrity::NONE;
+	status_ = integrity::NONE;
 }
 
 /*
@@ -77,7 +77,7 @@ FileRange FileMap::GetForValidation()
 	
 	for(RangesContainer::iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		if(i->Status() == Integrity::FULL)
+		if(i->Status() == integrity::FULL)
 		{	
 			file_offset_t offset = i->first();
 			if(offset % versize_) offset += versize_ - offset % versize_;
@@ -112,7 +112,7 @@ FileRange FileMap::GetForValidation()
 		*/
 /*
 	FileRangeEx lastRange = *ranges_.rbegin();
-	if(lastRange.Status() == Integrity::FULL && lastRange.length() < versize_)
+	if(lastRange.Status() == integrity::FULL && lastRange.length() < versize_)
 		return FileRange(lastRange); //BUG here. Range offset is not multiplier of versize_
 		*/
 
@@ -120,7 +120,7 @@ FileRange FileMap::GetForValidation()
 	return FileRange();
 }
 
-file_offset_t FileMap::CountBytes(Integrity::Type s) const
+file_offset_t FileMap::CountBytes(integrity::Type s) const
 {
 	file_offset_t count = 0;
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
@@ -136,12 +136,12 @@ void FileMap::Print() const
 		std::cout << "   " << i->first() << "-" << i->last() << ":";
 		switch(i->Status())
 		{
-			case Integrity::NONE: std::cout << "N"; break;
-			case Integrity::VALID: std::cout << "V"; break;
-			case Integrity::INVALID: std::cout << "I"; break;
-			case Integrity::ACTIVE: std::cout << "A"; break;
-			case Integrity::EMPTY: std::cout << "E"; break;
-			case Integrity::FULL: std::cout << "F"; break;
+			case integrity::NONE: std::cout << "N"; break;
+			case integrity::VALID: std::cout << "V"; break;
+			case integrity::INVALID: std::cout << "I"; break;
+			case integrity::ACTIVE: std::cout << "A"; break;
+			case integrity::EMPTY: std::cout << "E"; break;
+			case integrity::FULL: std::cout << "F"; break;
 		}
 	}
 	std::cout << std::endl;
@@ -159,7 +159,7 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 	
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		if(i->Status() == Integrity::EMPTY || i->Status() == Integrity::INVALID) 
+		if(i->Status() == integrity::EMPTY || i->Status() == integrity::INVALID) 
 		{
 			if(versize_ && (i->first() % versize_ || (i->last() + 1) % versize_))
 			{
@@ -211,7 +211,7 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 
 void FileMap::Init(file_offset_t size)
 {
-	ranges_.insert(FileRangeEx(FileRange(0, size), Integrity::EMPTY));
+	ranges_.insert(FileRangeEx(FileRange(0, size), integrity::EMPTY));
 }
 
 FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
@@ -224,16 +224,16 @@ FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
 	return i;
 }
 
-void FileMap::ModifyRange(FileRange range, Integrity::Type st)
+void FileMap::ModifyRange(FileRange range, integrity::Type st)
 {
 	if(range.empty()) return;
 
-	if(st & Integrity::EMPTY) assert(Status(range) == Integrity::ACTIVE);
-	if(st & Integrity::FULL) assert(Status(range) == Integrity::ACTIVE);
-	if(st & Integrity::VALID) assert(Status(range) == Integrity::FULL);
-	if(st & Integrity::INVALID) assert(Status(range) == Integrity::FULL);
-	if(st & Integrity::ACTIVE) 
-		assert(Status(range) == Integrity::EMPTY || Status(range) == Integrity::INVALID || Status(range) == (Integrity::EMPTY | Integrity::INVALID));
+	if(st & integrity::EMPTY) assert(Status(range) == integrity::ACTIVE);
+	if(st & integrity::FULL) assert(Status(range) == integrity::ACTIVE);
+	if(st & integrity::VALID) assert(Status(range) == integrity::FULL);
+	if(st & integrity::INVALID) assert(Status(range) == integrity::FULL);
+	if(st & integrity::ACTIVE) 
+		assert(Status(range) == integrity::EMPTY || Status(range) == integrity::INVALID || Status(range) == (integrity::EMPTY | integrity::INVALID));
 
 	RangesContainer::iterator it_first = FindRange(range.first());
 	RangesContainer::iterator it_last = FindRange(range.last());	
@@ -269,7 +269,7 @@ void FileMap::ModifyRange(FileRange range, Integrity::Type st)
 		else
 			++i;
 	}
-	status_ = Integrity::NONE;
+	status_ = integrity::NONE;
 }
 
 void FileMap::FromStream(std::istream& s)
@@ -294,8 +294,8 @@ void FileMap::ToStream(std::ostream& s) const
 {
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		Integrity::Type t = i->Status();
-	       	if(t == Integrity::ACTIVE) t = Integrity::EMPTY;
+		integrity::Type t = i->Status();
+	       	if(t == integrity::ACTIVE) t = integrity::EMPTY;
 		//std::cout << "S: " << i->First() << " " << i->last() << std::endl;
 		s << i->first() << " " << i->last() << " " << uint(t) << " ";
 	}
