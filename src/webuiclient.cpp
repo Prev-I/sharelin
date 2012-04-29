@@ -157,7 +157,7 @@ void WebUIClient::TranslateHeaders()
 				fileRange_.offset(first);
 				fileRange_.length(0);
 			}
-			if( result == 2 ) fileRange_.setBoundary( first, last );
+			if( result == 2 ) fileRange_.set_bound( first, last );
 		}
 	}
 

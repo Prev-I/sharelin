@@ -24,6 +24,8 @@
 template <class T> class Range
 {
 public:
+	typedef T IndexType;
+
 	Range(): offset_(T()), length_(T()) {}
 	Range(const T& off, const T& len): offset_(off), length_(len) {} 
 
@@ -39,7 +41,7 @@ public:
 		length_ = len;
 	}
 
-	void setBoundary(const T& first, const T& last)
+	void set_bound(const T& first, const T& last)
 	{
 		if(first > last) throw std::range_error("first > last");
 

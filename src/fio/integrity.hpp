@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,24 +16,30 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_FILE_HPP
-#define SHARE_FILE_HPP
+#ifndef FIO_INTEGRITY_HPP
+#define FIO_INTEGRITY_HPP
 
-#include "../asyncfile.hpp"
+namespace fio {
 
-namespace share {
 
-class File
-{
-public:
-private:
-	AsyncFile file_;
-	FileInfo info_;
+namespace integrity {
+
+typedef char Type;
+
+enum {
+	NONE = 0, 
+	VALID = 1, 
+	INVALID = 1 << 1, 
+	ACTIVE = 1 << 2, 
+	EMPTY = 1 << 3,
+	FULL = 1 << 4,
+	VALIDATABLE = 1 << 5
 };
 
+} //namespace integrity
 
+} // namespace fio
 
-} // namespace share
+#endif // FIO_INTEGRITY_HPP
 
-#endif // SHARE_FILE_HPP
 

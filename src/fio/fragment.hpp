@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2010 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,21 +16,33 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SF_FILE_HPP
-#define SF_FILE_HPP
+#ifndef FIO_FRAGMENT_HPP
+#define FIO_FRAGMENT_HPP
 
-namespace sf {
+#include "integrity.hpp"
 
-class Core;
+namespace fio {
 
-class File
+class Fragment: public FileRange
 {
 public:
+	Fragment(): 
+		status_(integrity::NONE) {}
+
+	Fragment(const FileRange& r, integrity::Type s = integrity::NONE): 
+		FileRange(r), status_(s) {}
+
+	Fragment(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): 
+		FileRange(offset, length), status_(s) {}
+
+	integrity::Type status() const { return status_; };
+	void status(integrity::Type s) { status_ = s; }
+
 private:
-	Core* core_;
+	integrity::Type status_;
 };
 
-} // namespace sf 
+} // namespace fio
 
-#endif // SF_FILE_HPP
+#endif // FIO_FRAGMENT_HPP
 

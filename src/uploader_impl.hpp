@@ -28,7 +28,7 @@
 #include "io.hpp"
 #include "types.hpp"
 #include "filerange.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "file.hpp"
 #include "uploader.hpp"
 #include "trafmeter.hpp"
@@ -88,7 +88,7 @@ private:
 	std::vector< char > outData_;
 
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
-	boost::shared_ptr< FileMap > pMap_;
+	boost::shared_ptr< fio::FileMap > pMap_;
 	share::WeakInfo fileInfo_;
 
 	std::time_t timestamp_;

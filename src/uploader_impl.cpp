@@ -148,8 +148,8 @@ void UploaderImp::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) request_.range.setBoundary( first, fileInfo_->size - 1);
-			if( result == 2 ) request_.range.setBoundary( first, last );
+			if( result == 1 ) request_.range.set_bound( first, fileInfo_->size - 1);
+			if( result == 2 ) request_.range.set_bound( first, last );
 		}
 	}
 

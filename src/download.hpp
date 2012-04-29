@@ -32,7 +32,7 @@
 #include "period.hpp"
 #include "file.hpp"
 #include "filemapptr.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "tigertree.hpp"
 #include "asynchash.hpp"
 #include "asynccopy.hpp"

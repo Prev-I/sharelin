@@ -27,7 +27,7 @@
 #include "download.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"
@@ -54,7 +54,7 @@ void ExtractAvailableRanges(std::string value, T out)
 	while((s >> first >> last) && first <= last)
 	{
 		FileRange r;
-		r.setBoundary(first, last);
+		r.set_bound(first, last);
 		*out++ = r;
 	}
 }

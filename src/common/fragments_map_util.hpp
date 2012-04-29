@@ -1,3 +1,4 @@
+
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
     Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
@@ -15,4 +16,38 @@
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
+
+#ifndef FRAGMENTS_MAP_UTIL_HPP
+#define FRAGMENTS_MAP_UTIL_HPP
+
+#include <functional>
+
+namespace FragmentsMapUtil
+{
+
+template <class F> 
+inline typename F::IndexType first(const F& f)
+{
+	return f.offset();
+}
+
+template <class F> 
+inline typename F::IndexType last(const F& f)
+{
+	assert(f.length() > 0);
+	return f.offset() + f.length() - 1;
+}
+
+template <class F>
+struct DefaultComparer: std::binary_function<const F&, const F&, bool>
+{
+	bool operator()(const F& f1, const F& f2) const  
+	{
+		return &f1 == &f2;
+	}
+};
+
+} // namespace FragmentsMapUtil
+
+#endif // FRAGMENTS_MAP_UTIL_HPP
 

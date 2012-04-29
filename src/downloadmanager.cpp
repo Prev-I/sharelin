@@ -26,7 +26,7 @@
 #include "settings.hpp"
 #include "filesystem.hpp"
 #include "share.hpp"
-#include "filemap.hpp"
+#include "fio/filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
 #include "trafmanager.hpp"

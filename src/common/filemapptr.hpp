@@ -21,9 +21,11 @@
 
 #include <boost/shared_ptr.hpp>
 
+namespace fio {
 class FileMap;
+}
 
-typedef boost::shared_ptr<FileMap> FileMapPtr;
+typedef boost::shared_ptr<fio::FileMap> FileMapPtr;
 
 #endif //FILEMAPPTR_HPP
 
