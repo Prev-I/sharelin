@@ -64,7 +64,7 @@ const std::time_t SOURCE_REST_TIME = 15 * 60;
 
 Download::Download(Id id):
 	id_(id),
-	pFileMap_(new FileMap),
+	pFileMap_(new fio::FileMap),
 	status_(STOP),
 	priority_(NORMAL),
 	periodSources_(boost::posix_time::seconds(5)),
@@ -248,7 +248,7 @@ bool Download::AllowDownloader() const
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
 		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
 		!app::GetTraffIn()->ThresholdReached() && 
-		(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID));
+		(pFileMap_->Status() & (fio::Integrity::EMPTY | fio::Integrity::INVALID));
 }
 
 void Download::ConnectSource()
@@ -280,15 +280,15 @@ void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
 
-	const Integrity::Type s = pFileMap_->Status();
+	const fio::Integrity::Type s = pFileMap_->Status();
 
-	if(s == Integrity::VALID || s == Integrity::INVALID)
+	if(s == fio::Integrity::VALID || s == fio::Integrity::INVALID)
 	{
 		assert(!work_.Busy());
 		CloseDownloaders();
 		FileComplete();
 	}
-	else if(s == Integrity::FULL)
+	else if(s == fio::Integrity::FULL)
 	{
 		CloseDownloaders();
 		status_ = HASH;
@@ -296,7 +296,7 @@ void Download::FileUpdated()
 		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, FileRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
-	else if(s & Integrity::FULL)
+	else if(s & fio::Integrity::FULL)
 	{
 		if(!fileInfo_->tigerTree.empty())
 		{
@@ -321,14 +321,14 @@ void Download::FileComplete()
 {
 	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
-	if(pFileMap_->Status() == Integrity::INVALID)
+	if(pFileMap_->Status() == fio::Integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(pFileMap_->Status() == Integrity::VALID);
+		assert(pFileMap_->Status() == fio::Integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
@@ -491,7 +491,7 @@ void Download::OnIdle(DownloaderPtr p)
 	{
 		if(p->HasTiger() && fileInfo_->tigerTree.empty())
 			p->FetchTiger();
-		else if(pFileMap_->Status() & (Integrity::EMPTY | Integrity::INVALID) )
+		else if(pFileMap_->Status() & (fio::Integrity::EMPTY | fio::Integrity::INVALID) )
 		{
 			std::string uri = p->HostInfo()->uri;
 			if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
@@ -546,7 +546,7 @@ void Download::LoadParams()
 		}
 		else if(boost::iequals(first, "map"))
 		{
-			FileMap fmap;
+			fio::FileMap fmap;
 			try { fmap.FromStream(ss); }
 			catch (std::runtime_error&)
 			{

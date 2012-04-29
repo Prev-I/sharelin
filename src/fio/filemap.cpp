@@ -20,6 +20,8 @@
 #include <iostream>
 #include <algorithm>
 
+namespace fio {
+
 Integrity::Type FileMap::Status() const
 {
 	if(status_ == Integrity::NONE)
@@ -299,3 +301,4 @@ void FileMap::ToStream(std::ostream& s) const
 	}
 }
 
+} // namespace fio

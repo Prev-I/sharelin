@@ -18,6 +18,7 @@
 
 #ifndef FILEMAP_HPP
 #define FILEMAP_HPP
+
 #include "types.hpp"
 #include <vector>
 #include <set>
@@ -26,6 +27,8 @@
 #include <istream>
 #include <ostream>
 #include "filerange.hpp"
+
+namespace fio {
 
 namespace Integrity {
 
@@ -147,6 +150,8 @@ private:
 	RangesContainer ranges_;
 	file_offset_t versize_;
 };
+
+} // namespace fio
 
 #endif //FILEMAP_HPP
 
