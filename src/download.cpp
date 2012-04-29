@@ -248,7 +248,7 @@ bool Download::AllowDownloader() const
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
 		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
 		!app::GetTraffIn()->ThresholdReached() && 
-		(pFileMap_->Status() & (fio::integrity::EMPTY | fio::integrity::INVALID));
+		(pFileMap_->status() & (fio::integrity::EMPTY | fio::integrity::INVALID));
 }
 
 void Download::ConnectSource()
@@ -280,7 +280,7 @@ void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
 
-	const fio::integrity::Type s = pFileMap_->Status();
+	const fio::integrity::Type s = pFileMap_->status();
 
 	if(s == fio::integrity::VALID || s == fio::integrity::INVALID)
 	{
@@ -321,14 +321,14 @@ void Download::FileComplete()
 {
 	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
-	if(pFileMap_->Status() == fio::integrity::INVALID)
+	if(pFileMap_->status() == fio::integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(pFileMap_->Status() == fio::integrity::VALID);
+		assert(pFileMap_->status() == fio::integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
@@ -491,7 +491,7 @@ void Download::OnIdle(DownloaderPtr p)
 	{
 		if(p->HasTiger() && fileInfo_->tigerTree.empty())
 			p->FetchTiger();
-		else if(pFileMap_->Status() & (fio::integrity::EMPTY | fio::integrity::INVALID) )
+		else if(pFileMap_->status() & (fio::integrity::EMPTY | fio::integrity::INVALID) )
 		{
 			std::string uri = p->HostInfo()->uri;
 			if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();

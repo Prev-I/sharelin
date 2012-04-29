@@ -472,13 +472,13 @@ void DefaultReactor::QDownloadInfo()
 	Put("tiger_min", inf.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.minimalRange()));
 	
 
-	std::vector<fio::FileRangeEx> ranges;
+	std::vector<fio::Fragment> ranges;
 	pdl->GetFileMap()->Dump(std::back_inserter(ranges));
-	foreach(fio::FileRangeEx r, ranges)
+	foreach(fio::Fragment r, ranges)
 	{
 		uint percent = 100 * double(double(r.length()) / inf.size);
 		Put("chunk_size", percent);
-		switch(r.Status())
+		switch(r.status())
 		{
 			case fio::integrity::EMPTY: Put("chunk_status", "empty"); break;
 			case fio::integrity::FULL: Put("chunk_status", "full"); break;
@@ -490,10 +490,10 @@ void DefaultReactor::QDownloadInfo()
 	}
 
 	std::map<fio::integrity::Type, std::pair<uint, file_offset_t> > table;
-	foreach(fio::FileRangeEx r, ranges)
+	foreach(fio::Fragment r, ranges)
 	{
-		table[r.Status()].first++;
-		table[r.Status()].second += r.length();
+		table[r.status()].first++;
+		table[r.status()].second += r.length();
 	}
 
 	Put("parts_empty", table[fio::integrity::EMPTY].first);

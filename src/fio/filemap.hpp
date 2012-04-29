@@ -29,22 +29,9 @@
 #include "types.hpp"
 #include "filerange.hpp"
 #include "integrity.hpp"
+#include "fragment.hpp"
 
 namespace fio {
-
-
-class FileRangeEx: public FileRange
-{
-public:
-	FileRangeEx(const FileRange& r, integrity::Type s = integrity::NONE): FileRange(r), status_(s) {}
-	FileRangeEx(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): FileRange(offset, length), status_(s) {}
-	FileRangeEx(): status_(integrity::NONE) {}
-	integrity::Type Status() const { return status_; };
-	void Status(integrity::Type s) { status_ = s; }
-
-protected:
-	integrity::Type status_;
-};
 
 class FileMap
 {
@@ -74,7 +61,7 @@ public:
 
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 		{
-			if(i->Status() != integrity::EMPTY && i->Status() != integrity::INVALID) continue;
+			if(i->status() != integrity::EMPTY && i->status() != integrity::INVALID) continue;
 
 			for(AvailIter avit = avBegin; avit != avEnd; ++avit)
 			{
@@ -111,12 +98,12 @@ public:
 	void Dump(Iter iout, integrity::Type s = 0xFF) const
 	{
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-			if(i->Status() & s)
+			if(i->status() & s)
 				*iout++ = *i;
 	}
 
-	integrity::Type Status() const;
-	integrity::Type Status(FileRange r) const;
+	integrity::Type status() const;
+	integrity::Type status(FileRange r) const;
 
 	file_offset_t CountBytes(integrity::Type s = 0xFF) const;
 	void Print() const;
@@ -128,7 +115,7 @@ public:
 
 
 private:
-	typedef std::set <FileRangeEx> RangesContainer;
+	typedef std::set <Fragment> RangesContainer;
 
 	void ModifyRange(FileRange r, integrity::Type s);
 
