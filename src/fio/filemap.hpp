@@ -16,18 +16,9 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FILEMAP_HPP
-#define FILEMAP_HPP
+#ifndef FIO_FILEMAP_HPP
+#define FIO_FILEMAP_HPP
 
-#include <vector>
-#include <set>
-#include <assert.h>
-#include <stdexcept>
-#include <istream>
-#include <ostream>
-
-#include "types.hpp"
-#include "filerange.hpp"
 #include "integrity.hpp"
 #include "fragment.hpp"
 
@@ -36,96 +27,12 @@ namespace fio {
 class FileMap
 {
 public:
-	FileMap();
-	FileMap(file_offset_t size) { Init(size); }
-	void Init(file_offset_t size);
-	void SetVerificationSize(file_offset_t size) { versize_ = size; }
-	
-	void SetValid(FileRange r) { ModifyRange(r, integrity::VALID); }
-	void SetFull(FileRange r) { ModifyRange(r, integrity::FULL); }
-	void SetInvalid(FileRange r) { ModifyRange(r, integrity::INVALID); }
-	void SetActive(FileRange r) { ModifyRange(r, integrity::ACTIVE); }
-	void SetEmpty(FileRange r) { ModifyRange(r, integrity::EMPTY); }
-
-	bool IsRangeEmpty(FileRange) const;
-	bool Empty() const { return ranges_.empty(); }
-	FileRange GetEmptyRange(file_offset_t max = 128 * 1024) const;
-	FileRange GetForValidation();
-
-	template <typename AvailIter>
-	FileRange GetEmptyRange(AvailIter avBegin, AvailIter avEnd, file_offset_t max = 128 * 1024) const
-	{
-		if(avBegin == avEnd) return GetEmptyRange(max);
-		
-		FileRange range;
-
-		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-		{
-			if(i->status() != integrity::EMPTY && i->status() != integrity::INVALID) continue;
-
-			for(AvailIter avit = avBegin; avit != avEnd; ++avit)
-			{
-				if(avit->intersects(*i)) 
-				{
-					//std::cout << "FileMap: ir: " << irange->first_byte << "-" 
-					//<< irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
-
-					const file_offset_t offset = std::max(avit->offset(), i->offset());
-					assert(std::min(avit->last(), i->last()) >= offset);
-
-					file_offset_t length = std::min(avit->last(), i->last()) - offset + 1;
-					length = std::min(max, length);
-					//length = std::min(max - offset % max, length);
-					range.set(offset, length);
-
-
-					//range.Offset(std::max(avit->Offset(), i->Offset()));
-					//range.Last(std::min(avit->Last(), i->Last()));
-					///range.Length(std::min(max, range.Length()));
-					///range.Length(std::min(max - range.Offset() % max, range.Length()));
-					//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
-					//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
-					//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-					//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
-					return range;
-				}
-			}
-		}
-		return FileRange();
-	}
-
-	template <typename Iter>
-	void Dump(Iter iout, integrity::Type s = 0xFF) const
-	{
-		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-			if(i->status() & s)
-				*iout++ = *i;
-	}
-
-	integrity::Type status() const;
-	integrity::Type status(FileRange r) const;
-
-	file_offset_t CountBytes(integrity::Type s = 0xFF) const;
-	void Print() const;
-
-	void FromStream(std::istream& s);
-	void ToStream(std::ostream& s) const;
-	//std::size_t BytesSize() const { return parts_.size() * (sizeof(file_offset_t) * 2 + sizeof(FilePart::StatusType)); }
-	file_offset_t FileSize() const { return ranges_.empty() ? 0 : ranges_.rbegin()->last() + 1; }
-
 
 private:
-	typedef std::set <Fragment> RangesContainer;
 
-	void ModifyRange(FileRange r, integrity::Type s);
-
-	mutable integrity::Type status_;
-	RangesContainer::iterator FindRange(file_offset_t offset);
-	RangesContainer ranges_;
-	file_offset_t versize_;
 };
 
 } // namespace fio
 
-#endif //FILEMAP_HPP
+#endif //FIO_FILEMAP_HPP
 
