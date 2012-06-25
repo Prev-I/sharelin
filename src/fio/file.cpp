@@ -16,8 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_SHAREDFILE_HPP
-#define FIO_SHAREDFILE_HPP
+#include "file.hpp"
 
 namespace fio {
 
@@ -25,6 +24,5 @@ namespace fio {
 
 } // namespace fio
 
-#endif // FIO_SHAREDFILE_HPP
 
 

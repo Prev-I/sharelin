@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_SHAREDFILE_HPP
-#define FIO_SHAREDFILE_HPP
+#ifndef FIO_FILE_HPP
+#define FIO_FILE_HPP
 
 #include "ticket.hpp"
 #include "filerange.hpp"
@@ -26,10 +26,10 @@
 
 namespace fio {
 
-class SharedFile
+class File
 {
 public:
-	SharedFile(const std::string&);
+	File(const std::string&);
 
 	Ticket make_ticket(const FileRange&, Ticket::Type);
 	void read(char*, const FileRange&, const Ticket&);
@@ -43,6 +43,6 @@ private:
 
 } // namespace fio
 
-#endif // FIO_SHAREDFILE_HPP
+#endif // FIO_FILE_HPP
 
 

@@ -16,15 +16,29 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_SHAREDFILE_HPP
-#define FIO_SHAREDFILE_HPP
+#ifndef FIO_TICKET_HPP
+#define FIO_TICKET_HPP
+
+#include "filerange.hpp"
+class PartialFile;
 
 namespace fio {
 
+class Ticket 
+{
+public:
+	friend class PartialFile;
+	enum Type { write, read, scan };
+
+private:
+	PartialFile* file_;
+	Type type_;
+	FileRange range_;
+};
 
 
 } // namespace fio
 
-#endif // FIO_SHAREDFILE_HPP
+#endif // FIO_TICKET_HPP
 
 

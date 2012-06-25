@@ -40,6 +40,10 @@ public:
 
 	~PartialFile();
 private:
+	void validate_ticket(const Ticket&);
+	void validate_read(const FileRange&, const Ticket&);
+	void validate_write(const FileRange&, const Ticket&);
+
 	typedef std::set<Ticket*> Tickets;
 
 	FileMap map_;
