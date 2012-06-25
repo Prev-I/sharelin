@@ -19,36 +19,20 @@
 #ifndef FIO_PARTIALFILE_HPP
 #define FIO_PARTIALFILE_HPP
 
-#include <set>
-
 #include "filemap.hpp"
-#include "rcfile.hpp"
-#include "ticket.hpp"
+#include "asyncfile.hpp"
 
 namespace fio {
 
 class PartialFile
 {
 public:
-	void read(char*, const FileRange&, const Ticket&);
-	void write(char*, const FileRange&, const Ticket&);
+	void read(char*, const FileRange&);
+	void write(char*, const FileRange&);
 
-	Ticket make_ticket(const FileRange&, Ticket::Type);
-
-	void commit(Ticket&);
-	void cancel(Ticket&);
-
-	~PartialFile();
 private:
-	void validate_ticket(const Ticket&);
-	void validate_read(const FileRange&, const Ticket&);
-	void validate_write(const FileRange&, const Ticket&);
-
-	typedef std::set<Ticket*> Tickets;
-
 	FileMap map_;
-	RcFile file_;
-	Tickets tickets_;
+	AsyncFile file_;
 };
 
 } // namespace fio

@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_FILEINFO_HPP
-#define SHARE_FILEINFO_HPP
+#ifndef SHARE_FILEMETADATA_HPP
+#define SHARE_FILEMETADATA_HPP
 
 #include <string>
 
@@ -27,10 +27,10 @@
 
 namespace share {
 
-struct FileInfo
+struct FileMetadata
 {
-	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
-	FileInfo(const std::string& p): path(p), size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	FileMetadata(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	FileMetadata(const std::string& p): path(p), size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
 
 	std::string title() const
 	{
@@ -53,10 +53,10 @@ struct FileInfo
 	uint requests;
 	Id id;
 	Id partial;
-	TigerTree tigerTree; 
+	TigerTree tigertree; 
 };
 
 } //namespace share
 
-#endif //SHARE_FILEINFO_HPP
+#endif //SHARE_FILEMETADATA_HPP
 

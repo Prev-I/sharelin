@@ -19,26 +19,26 @@
 #ifndef FIO_FILE_HPP
 #define FIO_FILE_HPP
 
-#include "ticket.hpp"
 #include "filerange.hpp"
 #include "partialfile.hpp"
 #include "fileinfo.hpp"
 
 namespace fio {
 
+template <class Metadata>
 class File
 {
 public:
 	File(const std::string&);
 
-	Ticket make_ticket(const FileRange&, Ticket::Type);
-	void read(char*, const FileRange&, const Ticket&);
-	void write(char*, const FileRange&, const Ticket&);
-	void commit(Ticket&);
+	void read(char*, const FileRange&);
+	void write(char*, const FileRange&);
+	Metadata& meta() { return meta_; }
+	const Metadata& meta() const { return meta_; } 
 
 private:
+	Metadata meta_;
 	PartialFile file_;
-	FileInfo info_;
 };
 
 } // namespace fio

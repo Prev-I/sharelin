@@ -35,11 +35,8 @@ set (SHARELIN_SRC
 		telnetclient
 		telnetserver
 		telnettools
-		asyncfile
-		file
 		uploadbuffer
 		uploadfilebuffer
-		filemanager
 		uitools
 		uireactor
 		webuireactor
@@ -154,6 +151,9 @@ set (G2PACKET_SRC
 
 set (FIO_SRC
 		fio/filemap
+		fio/asyncfile
+		fio/file
+		fio/partialfile
     )
 set (UI_SRC
 		ui/query

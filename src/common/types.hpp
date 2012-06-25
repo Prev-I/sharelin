@@ -33,7 +33,7 @@ typedef unsigned int uint;
 typedef unsigned char byte;
 typedef uint32 vendor_t;
 typedef uint32 Id;
-typedef uint64 file_offset_t;
+typedef uint64 file_size_t;
 
 const Id INVALID_ID = 0;
 
