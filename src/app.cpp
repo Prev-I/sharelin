@@ -25,7 +25,6 @@
 #include "g2net.hpp"
 #include "downloadmanager.hpp"
 #include "webuiserver.hpp"
-#include "filemanager.hpp"
 #include "share.hpp"
 #include "settings.hpp"
 #include "appdefs.hpp"
@@ -290,7 +289,6 @@ namespace app
 	async_task::Server* GetTaskServer() { return pApplication->pTaskServer.get(); }
 	TrafManager* GetTraffIn() { return pApplication->pDownloadTraf.get(); }
 	TrafManager* GetTraffOut() { return pApplication->pUploadTraf.get(); }
-	FileManager* GetFileMgr() { return pApplication->pFileManager.get(); }
 	WebuiServer* GetWebui() { return pApplication->pWebui.get(); }
 	TelnetServer* GetTelnet() { return pApplication->pTelnet.get(); }
 

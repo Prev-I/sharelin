@@ -31,7 +31,7 @@ public:
 	enum { HASH_SIZE = 24 };
 	enum { BLOCK_SIZE = 1024 };
 
-	typedef file_offset_t size_type;
+	typedef file_size_t size_type;
 	struct BadRange: public std::logic_error
 	{
 		BadRange(const char* s): std::logic_error(s) {}
@@ -53,7 +53,7 @@ public:
 	const char* get(size_type offset, size_type length) const;
 	void clear();
 
-	bool isValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
+	bool isValidRange(size_type offset, size_type length, const char* p_hash);
 	bool empty() const;
 	void copyFrom(const TigerTree& tt);
 	std::size_t sizeInBytes() const;
@@ -72,7 +72,7 @@ public:
 	
 		uint height = 1;
 		uint nodes = 1;
-		file_offset_t pwr = 1;
+		size_type pwr = 1;
 		while(nodes < nbytes / HASH_SIZE) 
 		{
 			height ++;
@@ -124,7 +124,7 @@ private:
 
 	std::vector <Node*> tree_;
 	uint totalBlocks_;
-	file_offset_t blockSize_;
+	size_type blockSize_;
 };
 
 #endif //TIGERTREE_HPP

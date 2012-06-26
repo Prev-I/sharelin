@@ -23,6 +23,7 @@
 #include <memory>
 
 #include <boost/shared_ptr.hpp>
+#include <boost/scoped_ptr.hpp>
 #include <boost/noncopyable.hpp>
 
 #include "io.hpp"
@@ -36,7 +37,6 @@ class Security;
 class TrafLimit;
 class Heartbeat;
 class WebuiServer;
-class FileManager;
 class TrafManager;
 class ShareManager;
 class UpdatesWatch;
@@ -73,7 +73,6 @@ public:
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
-	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <TrafManager> pDownloadTraf;
 	boost::scoped_ptr <TrafManager> pUploadTraf;
@@ -113,7 +112,6 @@ namespace app
 	async_task::Server* GetTaskServer();
 	TrafManager* GetTraffIn();
 	TrafManager* GetTraffOut();
-	FileManager* GetFileMgr();
 	WebuiServer* GetWebui();
 	TelnetServer* GetTelnet();
 

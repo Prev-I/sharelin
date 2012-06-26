@@ -47,7 +47,7 @@ struct FileMetadata
 	Hashes::ED2K ed2k;
 	Hashes::TTR ttr;
 	Hashes::BP bp;
-	file_offset_t size;
+	file_size_t size;
 	time_t hashed;
 	uint hits;
 	uint requests;

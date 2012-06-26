@@ -24,7 +24,6 @@
 
 #include <boost/noncopyable.hpp>
 
-#include "weakinfo.hpp"
 #include "queryhashtable.hpp"
 #include "container.hpp"
 
@@ -46,23 +45,21 @@ public:
 	void start();
 	void tick();
 	void updateSettings();
-	WeakInfo add(const FileInfo&);
-	void update(const FileInfo&);
 	void sync();
 	void dump(Container&);
-	void remove(WeakInfo);
-	void finalize(WeakInfo, const std::string&);
-	void requested(WeakInfo);
-	void hit(WeakInfo);
+	void remove(Id);
+//	void finalize(WeakInfo, const std::string&);
+	void requested(Id);
+	void hit(Id);
 
-	WeakInfo findPath(const std::string& path);
-	WeakInfo findUrn(const std::string&);
-	WeakInfo findId(Id);
-	WeakInfo findHash(const Hashes::SHA1&);
-	WeakInfo findHash(const Hashes::TTR&);
-	WeakInfo findHash(const Hashes::MD5&);
-	WeakInfo findHash(const Hashes::ED2K&);
-	WeakInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
+	FileMetadata findPath(const std::string& path);
+	FileMetadata findUrn(const std::string&);
+	FileMetadata findId(Id);
+	FileMetadata findHash(const Hashes::SHA1&);
+	FileMetadata findHash(const Hashes::TTR&);
+	FileMetadata findHash(const Hashes::MD5&);
+	FileMetadata findHash(const Hashes::ED2K&);
+	FileMetadata findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
 	void findDn(const std::string&, Container&, std::size_t maxResults = 0);
 
 	const QueryHashTable& qht();

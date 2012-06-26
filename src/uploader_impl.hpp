@@ -54,7 +54,7 @@ public:
 	StatusType Status() const 	{ return status_; }
 	uint AvrRate() const 		{ return trafmet_.Rate(); }
 	uint64 Sent() const 		{ return trafmet_.Transferred(); }
-	share::WeakInfo GetFileInfo() const { return  fileInfo_; }
+	Id file_id() const 		{ return file_id_; }
 
 private:
 	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
@@ -89,7 +89,7 @@ private:
 
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
 	boost::shared_ptr< fio::FileMap > pMap_;
-	share::WeakInfo fileInfo_;
+	Id file_id_;
 
 	std::time_t timestamp_;
 	std::time_t transferStarted_;
