@@ -155,7 +155,6 @@ void Application::init()
 	pUploadManager.reset(new UploadManager);
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
-	pFileManager.reset(new FileManager);
 	pTaskServer.reset(new async_task::Server(io, 5));
 	pDownloadTraf.reset(new TrafManager);
 	pUploadTraf.reset(new TrafManager);

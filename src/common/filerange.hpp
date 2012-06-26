@@ -22,7 +22,7 @@
 #include "range.hpp"
 #include "types.hpp"
 
-typedef Range<file_offset_t> FileRange;
+typedef Range<file_size_t> FileRange;
 
 #endif //FILERANGE_HPP
 

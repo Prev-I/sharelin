@@ -41,7 +41,7 @@ struct Hit
 	bool available;
 	uint32 partial;
 	uint32 id;
-	file_offset_t size;
+	file_size_t size;
 	char group;
 	Hashes::SHA1 sha1;
 	Hashes::MD5 md5;

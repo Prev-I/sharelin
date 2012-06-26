@@ -21,7 +21,7 @@
 #include <boost/thread.hpp>
 
 #include "asynchash2.hpp"
-#include "asyncfile.hpp"
+#include "fio/asyncfile.hpp"
 #include "hash/sha1.h"
 #include "hash/ttr.h"
 #include "hash/md5.h"
@@ -34,10 +34,10 @@ AsyncHash::AsyncHash(ba::io_service& io):
 
 void AsyncHash::work()
 {
-	AsyncFile f;
+	fio::AsyncFile f;
 	try
 	{ 
-		f.Open(path_, fio::read); 
+		f.open(path_, fio::mode::read); 
 	}
 	catch( std::exception& e ) 
 	{ 
@@ -61,20 +61,20 @@ void AsyncHash::work()
 	const bool doMd5 = mask_ & Hashes::Mask::MD5;
 	const bool doEd2k = mask_ & Hashes::Mask::ED2K;
 
-	const file_offset_t BUF_SIZE = 1024;
+	const file_size_t BUF_SIZE = 1024;
     	char buf[BUF_SIZE];
 
 	uint amount = 0;
 	std::time_t now = std::time(0);
 	std::time_t startTime = std::time(0);
  
-	for(file_offset_t i = 0; i < range_.length();)
+	for(file_size_t i = 0; i < range_.length();)
 	{
 		if(safeStopped()) return;
 
-		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
+		const file_size_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.Read(buf, n, range_.offset() + i); }
+		try { f.read(buf, n, range_.offset() + i); }
 		catch (std::exception& e) 
 		{  
 			//TODO support error codes in asyncfile
@@ -102,7 +102,7 @@ void AsyncHash::work()
 	const std::time_t duration = std::time(0) - startTime;
 	rate_ = range_.length() / (duration + 1);
 
-	f.Close();
+	f.close();
 
 	assert(Hashes::SHA1::size() <= BUF_SIZE);
 	assert(Hashes::TTR::size() <= BUF_SIZE);

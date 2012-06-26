@@ -26,9 +26,9 @@ typedef unsigned char mode_t;
 namespace mode 
 {
 	enum {
-		none 	= 0;
-		read 	= 1 << 0;
-		write 	= 1 << 1;
+		none 	= 0,
+		read 	= 1 << 0,
+		write 	= 1 << 1
 	};
 }
 

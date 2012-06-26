@@ -28,9 +28,9 @@ namespace History {
 struct Download
 {
 	Download(): size(0) {}
-	Download(const std::string& p, file_offset_t s): path(p), size(s) {}
+	Download(const std::string& p, file_size_t s): path(p), size(s) {}
 	std::string path;
-	file_offset_t size;
+	file_size_t size;
 };
 
 struct Upload

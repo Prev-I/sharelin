@@ -30,7 +30,6 @@
 #include "types.hpp"
 #include "asynctask.hpp"
 #include "period.hpp"
-#include "file.hpp"
 #include "filemapptr.hpp"
 #include "fio/filemap.hpp"
 #include "tigertree.hpp"
@@ -39,11 +38,11 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "netfwd.hpp"
-#include "share/weakinfo.hpp"
 #include "search/defs.hpp"
 #include "sourcehost.hpp"
 #include "io.hpp"
 #include "search/searcher.hpp"
+#include "share/file.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -61,7 +60,7 @@ public:
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
 	Id GetId() const { return id_; }
-	share::WeakInfo GetFileInfo() const { return fileInfo_; }
+	Id file_id() const { return file_id_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
@@ -115,11 +114,11 @@ private:
 	static std::time_t moment_;
 
 	Id id_;
-	share::WeakInfo fileInfo_;
+	Id file_id_;
 	FileMapPtr pFileMap_;
 	StatusType status_;
 	uint priority_;
-	File file_;
+	share::File file_;
 	util::Period periodSources_;
 	util::Period periodSave_;
 	srch::Searcher searcher_;
