@@ -25,9 +25,9 @@
 
 #include "search/privatesearcher.hpp"
 #include "ui/template.hpp"
-#include "share/weakinfo.hpp"
-#include "netfwd.hpp"
 #include "ui/sortoption.hpp"
+#include "share/file_metadata.hpp"
+#include "netfwd.hpp"
 
 namespace Ui {
 
@@ -72,28 +72,25 @@ struct Writer
 	}
 	Ui::Template* p_;
 };
-
 	
 struct ShareWriter: public Writer
 {
 	ShareWriter(Ui::Template* p): Writer(p) {}
 
-	void operator()(share::WeakInfo inf)
+	void operator()(const share::FileMetadata& m)
 	{
-		Put("name", inf->title());
-		Put("path", inf->path);
-		Put("size", Ui::HumanReadable(inf->size));
-		Put("actual_size", inf->size);
-		Put("type", Ui::FileType(inf->title()));
-		Put("hits", inf->hits);
-		Put("requests", inf->requests);
-		Put("sha1", inf->sha1.toString());
-		Put("ttr", inf->ttr.toString());
-		Put("md5", inf->md5.toString());
-		Put("ed2k", inf->ed2k.toString());
+		Put("name", m.title());
+		Put("path", m.path);
+		Put("size", Ui::HumanReadable(m.size));
+		Put("actual_size", m.size);
+		Put("type", Ui::FileType(m.title()));
+		Put("hits", m.hits);
+		Put("requests", m.requests);
+		Put("sha1", m.sha1.toString());
+		Put("ttr", m.ttr.toString());
+		Put("md5", m.md5.toString());
+		Put("ed2k", m.ed2k.toString());
 	}
-
-
 };
 
 template <typename Iter, typename Output> void PagedOutput(uint page, uint perPage, Iter begin, Iter end, Output out)

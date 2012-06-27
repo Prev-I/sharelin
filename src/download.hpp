@@ -78,7 +78,7 @@ public:
 	void OnIdle(DownloaderPtr);
 	void Cancel();
 	void AddSource(const SourceHost& host);
-	void OnFileSize(file_offset_t size);
+	void OnFileSize(file_size_t size);
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const TigerTree& t);

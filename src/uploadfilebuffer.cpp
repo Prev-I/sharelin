@@ -18,8 +18,8 @@
 
 #include "uploadfilebuffer.hpp"
 
-void UploadFileBuffer::PopulateBuffer(char* buffer, uint length, file_offset_t offset)
+void UploadFileBuffer::PopulateBuffer(char* buffer, uint length, file_size_t offset)
 {
-	file_.Read(buffer, length, offset);
+	file_.read(buffer, length, offset);
 }
 

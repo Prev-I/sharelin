@@ -22,6 +22,7 @@
 #include "uicomparers.hpp"
 #include "download.hpp"
 #include "uitools.hpp"
+#include "share.hpp"
 
 namespace Ui {
 namespace Comparers {
@@ -30,18 +31,22 @@ bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
 {
 	if(!opt_.Forward()) p1.swap(p2);
 
+	const share::FileMetadata& m1 = ShareManager::inst().find_id(p1->file_id());
+	const share::FileMetadata& m2 = ShareManager::inst().find_id(p2->file_id());
+	
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
-		case Tags::size: return p1->GetFileInfo()->size < p2->GetFileInfo()->size;
+		case Tags::name: return m1.title() < m2.title();
+		case Tags::size: return m1.size < m2.size;
 		case Tags::done: return DownloadProgress(p1) < DownloadProgress(p2);
 		case Tags::rate: return p1->AvrRate() < p2->AvrRate();
 		case Tags::sources: return p1->CountDownloaders() < p2->CountDownloaders();
 		case Tags::priority: return p1->Priority() < p2->Priority();
-		default: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
+		default: return m1.title() < m2.title();
 	}
 }
 
+/*
 bool SharedFiles::operator()(share::WeakInfo e1, share::WeakInfo e2) const
 {
 	if(!opt_.Forward()) std::swap(e1, e2);
@@ -55,6 +60,7 @@ bool SharedFiles::operator()(share::WeakInfo e1, share::WeakInfo e2) const
 		default: return e1->title() < e2->title();
 	}
 }
+*/
 
 } //namespace Comparers
 } //namespace UiTools

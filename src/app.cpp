@@ -93,7 +93,7 @@ void Application::updateSettings()
 	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
 	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
-	ShareMan::instance().updateSettings();
+	ShareManager::inst().updateSettings();
 }
 
 void Application::startWebui()
@@ -138,7 +138,7 @@ void Application::loadHubs()
 
 void Application::debug() const
 {
-	SearchMan::instance().debug();
+	SearchMan::inst().debug();
 	pWebui->debug();
 	pGate->debug();
 	pNet->debug();
@@ -178,7 +178,7 @@ void Application::init()
 	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
-	ShareMan::instance().start();
+	ShareManager::inst().start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -212,12 +212,12 @@ int Application::run()
 void Application::tick(std::time_t n)
 {
 	now = n;
-	SearchMan::instance().tick();
+	SearchMan::inst().tick();
 	pNet->tick();
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->OnTimer(now);
 	pUploadTraf->OnTimer(now);
-	ShareMan::instance().tick();
+	ShareManager::inst().tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 }
@@ -258,7 +258,7 @@ void Application::stop()
 	pUploadManager->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
-	ShareMan::instance().shutdown();
+	ShareManager::inst().shutdown();
 
 	pUpdates->Shutdown();
 

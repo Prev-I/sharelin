@@ -89,7 +89,7 @@ WeakInfo Interface::findPath(const std::string& path)
 	return manager_->storage().find<tag::path>(path);
 }
 
-WeakInfo Interface::findId(Id id)
+WeakInfo Interface::find_id(Id id)
 {
 	return manager_->storage().find<tag::id>(id);
 }

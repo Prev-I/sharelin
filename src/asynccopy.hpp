@@ -21,7 +21,6 @@
 
 #include "asynctask.hpp"
 #include "types.hpp"
-#include "file.hpp"
 #include <boost/function.hpp>
 #include <string>
 

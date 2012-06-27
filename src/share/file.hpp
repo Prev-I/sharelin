@@ -16,20 +16,26 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_SHAREDFILE_HPP
-#define FIO_SHAREDFILE_HPP
+#ifndef SHARE_FILE_HPP
+#define SHARE_FILE_HPP
 
-namespace fio {
+#include "sharedfile.hpp"
 
-class SharedFile
+namespace share {
+
+class File
 {
 public:
+	void read(char*, const ByteRange&); 
+	void write(const char*, const ByteRange&);
 
 private:
+
+
 };
 
 } // namespace fio
 
-#endif // FIO_SHAREDFILE_HPP
+#endif // SHARE_FILE_HPP
 
 

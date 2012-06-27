@@ -22,7 +22,7 @@
 #include "share/interface.hpp"
 #include "singleton.hpp"
 
-typedef Singleton <share::Interface> ShareMan;
+typedef Singleton <share::Interface> ShareManager;
 
 #endif //SHARE_HPP
 

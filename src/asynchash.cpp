@@ -21,7 +21,7 @@
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
-#include "asyncfile.hpp"
+#include "fio/asyncfile.hpp"
 #include <boost/thread.hpp>
 #include <ctime>
 
@@ -29,8 +29,8 @@ namespace async_hash {
 
 void Task::Run()
 {
-	AsyncFile f;
-	try{ f.Open(path_, fio::read); }
+	fio::AsyncFile f;
+	try{ f.open(path_, fio::mode::read); }
 	catch( std::exception& e )
 	{
 		result_.message = e.what();
@@ -53,20 +53,20 @@ void Task::Run()
 	const bool doMD5 = mask_ & Hashes::Mask::MD5;
 	const bool doED2K = mask_ & Hashes::Mask::ED2K;
 
-	const file_offset_t BUF_SIZE = 1024;
+	const file_size_t BUF_SIZE = 1024;
     	char buf[BUF_SIZE];
 
 	uint amount = 0;
 	std::time_t now = std::time(0);
 	std::time_t startTime = std::time(0);
  
-	for(file_offset_t i = 0; i < range_.length();)
+	for(file_size_t i = 0; i < range_.length();)
 	{
 		if(Aborted()) return;
 
-		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
+		const file_size_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.Read(buf, n, range_.offset() + i); }
+		try { f.read(buf, n, range_.offset() + i); }
 		catch (std::exception& e)
 		{
 			result_.message = e.what();
@@ -94,7 +94,7 @@ void Task::Run()
 	const std::time_t duration = std::time(0) - startTime;
 	result_.rate = range_.length() / (duration + 1);
 
-	f.Close();
+	f.close();
 
 	assert(Hashes::SHA1::size() <= BUF_SIZE);
 	assert(Hashes::TTR::size() <= BUF_SIZE);

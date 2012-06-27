@@ -16,33 +16,25 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_FILE_HPP
-#define FIO_FILE_HPP
+#ifndef SHARE_SHAREDFILE_HPP
+#define SHARE_SHAREDFILE_HPP
 
-#include "filerange.hpp"
-#include "partialfile.hpp"
-#include "fileinfo.hpp"
+#include "../fio/partialfile.hpp"
+#include "file_metadata.hpp"
 
-namespace fio {
+namespace share {
 
-template <class Metadata>
-class File
+class SharedFile
 {
 public:
-	File(const std::string&);
-
-	void read(char*, const FileRange&);
-	void write(char*, const FileRange&);
-	Metadata& meta() { return meta_; }
-	const Metadata& meta() const { return meta_; } 
 
 private:
-	Metadata meta_;
-	PartialFile file_;
+	fio::PartialFile file_;
+	FileMetadata meta_;
 };
 
 } // namespace fio
 
-#endif // FIO_FILE_HPP
+#endif // SHARE_SHAREDFILE_HPP
 
 

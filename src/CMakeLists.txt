@@ -86,6 +86,8 @@ set (SHARE_SRC
 		share/storage
 		share/syncer
 		share/hasher
+		share/file
+		share/sharedfile
     )
 
 set (SEARCH_SRC
@@ -152,7 +154,6 @@ set (G2PACKET_SRC
 set (FIO_SRC
 		fio/filemap
 		fio/asyncfile
-		fio/file
 		fio/partialfile
     )
 set (UI_SRC

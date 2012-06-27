@@ -27,8 +27,8 @@ namespace fio {
 class PartialFile
 {
 public:
-	void read(char*, const FileRange&);
-	void write(char*, const FileRange&);
+	void read(char*, const ByteRange&);
+	void write(const char*, const ByteRange&);
 
 private:
 	FileMap map_;

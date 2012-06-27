@@ -54,7 +54,7 @@ public:
 
 	FileMetadata findPath(const std::string& path);
 	FileMetadata findUrn(const std::string&);
-	FileMetadata findId(Id);
+	FileMetadata find_id(Id);
 	FileMetadata findHash(const Hashes::SHA1&);
 	FileMetadata findHash(const Hashes::TTR&);
 	FileMetadata findHash(const Hashes::MD5&);

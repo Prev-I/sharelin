@@ -23,6 +23,7 @@
 
 #include "ui/sortoption.hpp"
 #include "netfwd.hpp"
+#include "share/file_metadata.hpp"
 
 namespace Ui {
 namespace Comparers {

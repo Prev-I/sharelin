@@ -20,6 +20,7 @@
 #define FIO_FRAGMENT_HPP
 
 #include "integrity.hpp"
+#include "filerange.hpp"
 
 namespace fio {
 
@@ -32,7 +33,7 @@ public:
 	Fragment(const FileRange& r, integrity::Type s = integrity::NONE): 
 		FileRange(r), status_(s) {}
 
-	Fragment(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): 
+	Fragment(file_size_t offset, file_size_t length, integrity::Type s = integrity::NONE): 
 		FileRange(offset, length), status_(s) {}
 
 	integrity::Type status() const { return status_; };

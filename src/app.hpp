@@ -38,7 +38,6 @@ class TrafLimit;
 class Heartbeat;
 class WebuiServer;
 class TrafManager;
-class ShareManager;
 class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
