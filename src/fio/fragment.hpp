@@ -29,17 +29,17 @@ public:
 	Fragment(): 
 		status_(integrity::NONE) {}
 
-	Fragment(const ByteRange& r, integrity::Type s = integrity::NONE): 
+	Fragment(const ByteRange& r, integrity_t s = integrity::NONE): 
 		ByteRange(r), status_(s) {}
 
-	Fragment(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): 
+	Fragment(file_offset_t offset, file_offset_t length, integrity_t s = integrity::NONE): 
 		ByteRange(offset, length), status_(s) {}
 
-	integrity::Type status() const { return status_; };
-	void status(integrity::Type s) { status_ = s; }
+	integrity_t status() const { return status_; };
+	void status(integrity_t s) { status_ = s; }
 
 private:
-	integrity::Type status_;
+	integrity_t status_;
 };
 
 } // namespace fio

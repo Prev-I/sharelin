@@ -489,7 +489,7 @@ void DefaultReactor::QDownloadInfo()
 		}
 	}
 
-	std::map<fio::integrity::Type, std::pair<uint, file_offset_t> > table;
+	std::map<fio::integrity_t, std::pair<uint, file_offset_t> > table;
 	foreach(fio::Fragment r, ranges)
 	{
 		table[r.status()].first++;

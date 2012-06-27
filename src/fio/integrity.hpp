@@ -21,10 +21,9 @@
 
 namespace fio {
 
+typedef unsigned char integrity_t;
 
 namespace integrity {
-
-typedef char Type;
 
 enum {
 	NONE = 0, 

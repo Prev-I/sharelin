@@ -22,7 +22,7 @@
 
 namespace fio {
 
-integrity::Type FileMap::status() const
+integrity_t FileMap::status() const
 {
 	if(status_ == integrity::NONE)
 	{
@@ -32,9 +32,9 @@ integrity::Type FileMap::status() const
 	return status_;
 }
 
-integrity::Type FileMap::status(ByteRange r) const
+integrity_t FileMap::status(ByteRange r) const
 {
-	integrity::Type s = integrity::NONE;
+	integrity_t s = integrity::NONE;
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 		if(r.intersects(*i))
 			s |= i->status();
@@ -44,7 +44,7 @@ integrity::Type FileMap::status(ByteRange r) const
 
 bool FileMap::IsRangeEmpty(ByteRange r) const
 {
-	const integrity::Type s = status(r);
+	const integrity_t s = status(r);
 	return s == integrity::EMPTY || s == integrity::INVALID || s == (integrity::EMPTY | integrity::INVALID);
 }
 
@@ -120,7 +120,7 @@ ByteRange FileMap::GetForValidation()
 	return ByteRange();
 }
 
-file_offset_t FileMap::CountBytes(integrity::Type s) const
+file_offset_t FileMap::CountBytes(integrity_t s) const
 {
 	file_offset_t count = 0;
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
@@ -224,7 +224,7 @@ FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
 	return i;
 }
 
-void FileMap::ModifyRange(ByteRange range, integrity::Type st)
+void FileMap::ModifyRange(ByteRange range, integrity_t st)
 {
 	if(range.empty()) return;
 
@@ -294,7 +294,7 @@ void FileMap::ToStream(std::ostream& s) const
 {
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
-		integrity::Type t = i->status();
+		integrity_t t = i->status();
 	       	if(t == integrity::ACTIVE) t = integrity::EMPTY;
 		//std::cout << "S: " << i->First() << " " << i->last() << std::endl;
 		s << i->first() << " " << i->last() << " " << uint(t) << " ";

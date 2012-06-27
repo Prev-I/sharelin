@@ -280,7 +280,7 @@ void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
 
-	const fio::integrity::Type s = pFileMap_->status();
+	const fio::integrity_t s = pFileMap_->status();
 
 	if(s == fio::integrity::VALID || s == fio::integrity::INVALID)
 	{

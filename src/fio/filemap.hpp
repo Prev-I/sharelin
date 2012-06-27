@@ -95,17 +95,17 @@ public:
 	}
 
 	template <typename Iter>
-	void Dump(Iter iout, integrity::Type s = 0xFF) const
+	void Dump(Iter iout, integrity_t s = 0xFF) const
 	{
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 			if(i->status() & s)
 				*iout++ = *i;
 	}
 
-	integrity::Type status() const;
-	integrity::Type status(ByteRange r) const;
+	integrity_t status() const;
+	integrity_t status(ByteRange r) const;
 
-	file_offset_t CountBytes(integrity::Type s = 0xFF) const;
+	file_offset_t CountBytes(integrity_t s = 0xFF) const;
 	void Print() const;
 
 	void FromStream(std::istream& s);
@@ -117,9 +117,9 @@ public:
 private:
 	typedef std::set <Fragment> RangesContainer;
 
-	void ModifyRange(ByteRange r, integrity::Type s);
+	void ModifyRange(ByteRange r, integrity_t s);
 
-	mutable integrity::Type status_;
+	mutable integrity_t status_;
 	RangesContainer::iterator FindRange(file_offset_t offset);
 	RangesContainer ranges_;
 	file_offset_t versize_;
