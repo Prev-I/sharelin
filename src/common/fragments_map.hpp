@@ -30,10 +30,7 @@
 template <class F, class ColorComparer = FragmentsMapUtil::DefaultComparer<F> >
 class FragmentsMap
 {
-public:
-	typedef typename F::IndexType IndexType;
-	typedef std::map<IndexType, F> Map;
-
+private:
 	struct Adaptor: std::unary_function<std::pair<IndexType, F>, const F&>
 	{
 		const F& operator()(const std::pair<IndexType, F>& p) const
@@ -42,6 +39,10 @@ public:
 		}
 	};	
 
+	typedef std::map<IndexType, F> Map;
+
+public:
+	typedef typename F::IndexType IndexType;
 	typedef boost::transform_iterator<Adaptor, typename Map::const_iterator> iterator;
 
 	iterator begin() const { return iterator(map_.begin()); }
