@@ -19,11 +19,13 @@
 #ifndef WEBUICLIENT_HPP
 #define WEBUICLIENT_HPP
 
-#include "io.hpp"
-#include "boost/enable_shared_from_this.hpp"
 #include <string>
+
+#include <boost/enable_shared_from_this.hpp>
+
+#include "io.hpp"
 #include "ip.hpp"
-#include "filerange.hpp"
+#include "byterange.hpp"
 #include "asyncfile.hpp"
 #include "uiclient.hpp"
 
@@ -60,7 +62,7 @@ private:
 	bool keepAlive_;
 	std::string object_;
 	file_offset_t offset_;
-	FileRange fileRange_;
+	ByteRange fileRange_;
 	bool closed_;
 	AsyncFile file_;
 	Method method_;

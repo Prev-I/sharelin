@@ -19,12 +19,14 @@
 #ifndef ASYNCHASH_HPP
 #define ASYNCHASH_HPP
 
+#include <string>
+
+#include <boost/function.hpp>
+
 #include "asynctask.hpp"
 #include "hashes.hpp"
 #include "types.hpp"
-#include "filerange.hpp"
-#include <boost/function.hpp>
-#include <string>
+#include "byterange.hpp"
 
 namespace async_hash {
 
@@ -36,7 +38,7 @@ struct Result: public async_task::Result
 	Hashes::TTR ttr;
 	Hashes::MD5 md5;
 	Hashes::ED2K ed2k;
-	FileRange range;
+	ByteRange range;
 	std::string path;
 	uint rate;
 };
@@ -45,7 +47,7 @@ class Task: public async_task::Task
 {
 public:
 	typedef boost::function< void(Result) > Handler;
-	Task(const std::string& path, Hashes::Mask::Type m, FileRange r, Handler h, uint rate = 0):
+	Task(const std::string& path, Hashes::Mask::Type m, ByteRange r, Handler h, uint rate = 0):
 		path_(path), mask_(m), range_(r), handler_ (h), rate_(rate) 
 	{
 		result_.range = r;
@@ -57,7 +59,7 @@ protected:
 
 	std::string path_;
 	Hashes::Mask::Type mask_;
-	FileRange range_;
+	ByteRange range_;
 	Handler handler_;
 	Result result_;
 	uint rate_; //bps

@@ -25,7 +25,7 @@
 #include "io.hpp"
 #include "asyncwork.hpp"
 #include "hashes.hpp"
-#include "filerange.hpp"
+#include "byterange.hpp"
 
 class AsyncHash: public AsyncWork
 {
@@ -34,7 +34,7 @@ public:
 
 	AsyncHash(ba::io_service&);
 
-	void run(const std::string& path, FileRange range, Hashes::Mask::Type mask, unsigned int rate, Handler handler)
+	void run(const std::string& path, ByteRange range, Hashes::Mask::Type mask, unsigned int rate, Handler handler)
 	{
 		sha1_.clear();
 		ttr_.clear();
@@ -54,14 +54,14 @@ public:
 	Hashes::ED2K ed2k() const { test(); return ed2k_; }
 	Hashes::MD5 md5() const { test(); return md5_; }
 	unsigned int rate() const { test(); return rate_; }
-	FileRange range() const { test(); return range_; }
+	ByteRange range() const { test(); return range_; }
 
 private:
 	void work();
 	void done() { handler_(error_); }
 
 	std::string path_;
-	FileRange range_;
+	ByteRange range_;
 	Hashes::Mask::Type mask_;
 	Handler handler_;
 	unsigned int rate_;

@@ -19,7 +19,7 @@
 #ifndef G2HTTPREQUEST_HPP
 #define G2HTTPREQUEST_HPP
 
-#include "filerange.hpp"
+#include "byterange.hpp"
 
 namespace g2 {
 
@@ -34,7 +34,7 @@ struct HttpRequest
 	std::string urn;
 	std::string nick;
 	std::string client;
-	FileRange range;
+	ByteRange range;
 };
 
 } //namespace G2

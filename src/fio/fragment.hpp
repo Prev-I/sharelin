@@ -23,17 +23,17 @@
 
 namespace fio {
 
-class Fragment: public FileRange
+class Fragment: public ByteRange
 {
 public:
 	Fragment(): 
 		status_(integrity::NONE) {}
 
-	Fragment(const FileRange& r, integrity::Type s = integrity::NONE): 
-		FileRange(r), status_(s) {}
+	Fragment(const ByteRange& r, integrity::Type s = integrity::NONE): 
+		ByteRange(r), status_(s) {}
 
 	Fragment(file_offset_t offset, file_offset_t length, integrity::Type s = integrity::NONE): 
-		FileRange(offset, length), status_(s) {}
+		ByteRange(offset, length), status_(s) {}
 
 	integrity::Type status() const { return status_; };
 	void status(integrity::Type s) { status_ = s; }

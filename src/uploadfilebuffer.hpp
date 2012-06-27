@@ -25,7 +25,7 @@
 class UploadFileBuffer: public UploadBuffer
 {
 	public:
-	UploadFileBuffer(File f, FileRange r): UploadBuffer(r), file_(f) {}
+	UploadFileBuffer(File f, ByteRange r): UploadBuffer(r), file_(f) {}
 	virtual ~UploadFileBuffer() {}
 	
 	protected:

@@ -50,7 +50,7 @@ void Hasher::run(WeakInfo w)
 
 	verb2::shr << "Running async hash for: " << w->path << std::endl;
 
-	ahash_.run(w->path, FileRange(0, FileSystem::FileSize(w->path)), Hashes::Mask::ANY, rate_, boost::bind(&Hasher::done, this, _1));
+	ahash_.run(w->path, ByteRange(0, FileSystem::FileSize(w->path)), Hashes::Mask::ANY, rate_, boost::bind(&Hasher::done, this, _1));
 
 	target_ = w;
 }

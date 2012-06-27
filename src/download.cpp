@@ -293,14 +293,14 @@ void Download::FileUpdated()
 		CloseDownloaders();
 		status_ = HASH;
 		file_.Sync();
-		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, FileRange(0, fileInfo_->size),
+		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
 	else if(s & fio::integrity::FULL)
 	{
 		if(!fileInfo_->tigerTree.empty())
 		{
-			FileRange r = pFileMap_->GetForValidation();
+			ByteRange r = pFileMap_->GetForValidation();
 			if( !r.empty() )
 			{
 				file_.Sync();
@@ -379,7 +379,7 @@ void Download::Copied(const async_copy::Result& result)
 void Download::Hashed(const async_hash::Result& result)
 {
 	assert(!work_.Busy());
-	FileRange r = result.range;
+	ByteRange r = result.range;
 
 	if(result.status == async_hash::FILE_ERROR)
 	{

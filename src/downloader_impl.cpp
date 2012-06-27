@@ -53,7 +53,7 @@ void ExtractAvailableRanges(std::string value, T out)
 	file_offset_t first, last;
 	while((s >> first >> last) && first <= last)
 	{
-		FileRange r;
+		ByteRange r;
 		r.set_bound(first, last);
 		*out++ = r;
 	}

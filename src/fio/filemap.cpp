@@ -32,7 +32,7 @@ integrity::Type FileMap::status() const
 	return status_;
 }
 
-integrity::Type FileMap::status(FileRange r) const
+integrity::Type FileMap::status(ByteRange r) const
 {
 	integrity::Type s = integrity::NONE;
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
@@ -42,7 +42,7 @@ integrity::Type FileMap::status(FileRange r) const
 	return s;
 }
 
-bool FileMap::IsRangeEmpty(FileRange r) const
+bool FileMap::IsRangeEmpty(ByteRange r) const
 {
 	const integrity::Type s = status(r);
 	return s == integrity::EMPTY || s == integrity::INVALID || s == (integrity::EMPTY | integrity::INVALID);
@@ -70,10 +70,10 @@ bool FileMap::Validatable(const FilePart& part)
 }
 */
 
-FileRange FileMap::GetForValidation()
+ByteRange FileMap::GetForValidation()
 {
-	if(versize_ == 0) return FileRange();
-	if(ranges_.empty()) return FileRange();
+	if(versize_ == 0) return ByteRange();
+	if(ranges_.empty()) return ByteRange();
 	
 	for(RangesContainer::iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 	{
@@ -90,13 +90,13 @@ FileRange FileMap::GetForValidation()
 			file_offset_t length = (next == ranges_.end() ? i->last() - offset + 1 : versize_);
 
 			if(offset + length - 1 <= i->last())
-				return FileRange(offset, length);
+				return ByteRange(offset, length);
 		}
 	}
 
 	/*
 
-			FileRange range;
+			ByteRange range;
 			range.Offset(i->First() - i->First() % versize_);
 			range.Length(versize_);
 
@@ -113,11 +113,11 @@ FileRange FileMap::GetForValidation()
 /*
 	Fragment lastRange = *ranges_.rbegin();
 	if(lastRange.status() == integrity::FULL && lastRange.length() < versize_)
-		return FileRange(lastRange); //BUG here. Range offset is not multiplier of versize_
+		return ByteRange(lastRange); //BUG here. Range offset is not multiplier of versize_
 		*/
 
 	//std::cout << "nothing";
-	return FileRange();
+	return ByteRange();
 }
 
 file_offset_t FileMap::CountBytes(integrity::Type s) const
@@ -147,12 +147,12 @@ void FileMap::Print() const
 	std::cout << std::endl;
 }
 
-FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
+ByteRange FileMap::GetEmptyRange(file_offset_t max_length) const
 {
 	//std::cout << "GetEmptyPart: " << std::endl;
 	//Show(parts_);
 	assert(max_length);
-	FileRange range;
+	ByteRange range;
 	
 	std::vector<Fragment> empty_parts;
 	//empty_parts.reserve(parts_.size());
@@ -175,10 +175,10 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 	if(empty_parts.empty()) 
 	{
 		std::cout << "no empty parts" << std::endl;
-		return FileRange();
+		return ByteRange();
 	}
 	
-	FileRange r(empty_parts[rand() % empty_parts.size()]);
+	ByteRange r(empty_parts[rand() % empty_parts.size()]);
 	
 	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
 	if(versize_ && r.first() % versize_)
@@ -211,7 +211,7 @@ FileRange FileMap::GetEmptyRange(file_offset_t max_length) const
 
 void FileMap::Init(file_offset_t size)
 {
-	ranges_.insert(Fragment(FileRange(0, size), integrity::EMPTY));
+	ranges_.insert(Fragment(ByteRange(0, size), integrity::EMPTY));
 }
 
 FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
@@ -224,7 +224,7 @@ FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
 	return i;
 }
 
-void FileMap::ModifyRange(FileRange range, integrity::Type st)
+void FileMap::ModifyRange(ByteRange range, integrity::Type st)
 {
 	if(range.empty()) return;
 

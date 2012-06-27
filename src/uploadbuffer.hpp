@@ -21,17 +21,17 @@
 
 #include <stdexcept>
 #include <vector>
-#include <assert.h>
+#include <cassert>
 
-#include "filerange.hpp"
+#include "byterange.hpp"
 #include "types.hpp"
 
 class UploadBuffer
 {
 	public:
 	typedef std::vector<char> Container;
-	UploadBuffer(FileRange r): range_(r), globalOffset_(r.offset()), localOffset_(0), reserved_(0) {}
-	FileRange GetRange() const { return range_; }
+	UploadBuffer(ByteRange r): range_(r), globalOffset_(r.offset()), localOffset_(0), reserved_(0) {}
+	ByteRange GetRange() const { return range_; }
 	file_offset_t Offset() const { return globalOffset_ + localOffset_; }
 	bool AtEnd() const { return Offset() == range_.offset() + range_.length(); }
 	uint BytesLeft() const { return range_.offset() + range_.length() - globalOffset_ - localOffset_; }
@@ -55,7 +55,7 @@ class UploadBuffer
 	private:
 	void UpdateBuffer();
 	Container buffer_;
-	FileRange range_;
+	ByteRange range_;
 	file_offset_t globalOffset_;
 	unsigned int localOffset_;
 	unsigned int reserved_;

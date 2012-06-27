@@ -19,14 +19,16 @@
 #ifndef DOWNLOADER_HPP
 #define DOWNLOADER_HPP
 
-#include <boost/enable_shared_from_this.hpp>
-#include "types.hpp"
+#include <ctime>
 #include <string>
+
+#include <boost/enable_shared_from_this.hpp>
+
+#include "types.hpp"
 #include "filemapptr.hpp"
-#include "filerange.hpp"
+#include "byterange.hpp"
 #include "sourcehost.hpp"
 #include "file.hpp"
-#include <ctime>
 
 class Download;
 
@@ -48,7 +50,7 @@ public:
 	virtual TaskType Task() const = 0;
 	virtual uint QueuePos() const = 0;
 	virtual StatusType Status() const = 0;
-	virtual FileRange GetRange() const = 0;
+	virtual ByteRange GetRange() const = 0;
        	virtual uint QueueTotal() const = 0;	
 	virtual bool HasTiger() const = 0;
 	virtual uint64 Transferred() const = 0;

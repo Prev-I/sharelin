@@ -29,7 +29,7 @@
 #include "ip.hpp"
 #include "io.hpp"
 #include "filemapptr.hpp"
-#include "filerange.hpp"
+#include "byterange.hpp"
 #include "sourcehost.hpp"
 #include "downloader.hpp"
 #include "trafmeter.hpp"
@@ -49,7 +49,7 @@ public:
 	TaskType Task() const { return task_; }
 	uint QueuePos() const { return qinfo_.position; }
 	StatusType Status() const { return status_; }
-	FileRange GetRange() const { return myRange_; }
+	ByteRange GetRange() const { return myRange_; }
        	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	uint64 Transferred() const { return trafmet_.Transferred(); }
@@ -66,7 +66,7 @@ public:
 	
 private:
 	typedef std::vector<char> BytesContainer;
-	typedef FileRange DataRange;
+	typedef ByteRange DataRange;
 	enum {CONNECT_EXPIRED = 10};
 	enum {BUFFER_SIZE = 10*1024};
 

@@ -27,7 +27,7 @@
 #include <ostream>
 
 #include "types.hpp"
-#include "filerange.hpp"
+#include "byterange.hpp"
 #include "integrity.hpp"
 #include "fragment.hpp"
 
@@ -41,23 +41,23 @@ public:
 	void Init(file_offset_t size);
 	void SetVerificationSize(file_offset_t size) { versize_ = size; }
 	
-	void SetValid(FileRange r) { ModifyRange(r, integrity::VALID); }
-	void SetFull(FileRange r) { ModifyRange(r, integrity::FULL); }
-	void SetInvalid(FileRange r) { ModifyRange(r, integrity::INVALID); }
-	void SetActive(FileRange r) { ModifyRange(r, integrity::ACTIVE); }
-	void SetEmpty(FileRange r) { ModifyRange(r, integrity::EMPTY); }
+	void SetValid(ByteRange r) { ModifyRange(r, integrity::VALID); }
+	void SetFull(ByteRange r) { ModifyRange(r, integrity::FULL); }
+	void SetInvalid(ByteRange r) { ModifyRange(r, integrity::INVALID); }
+	void SetActive(ByteRange r) { ModifyRange(r, integrity::ACTIVE); }
+	void SetEmpty(ByteRange r) { ModifyRange(r, integrity::EMPTY); }
 
-	bool IsRangeEmpty(FileRange) const;
+	bool IsRangeEmpty(ByteRange) const;
 	bool Empty() const { return ranges_.empty(); }
-	FileRange GetEmptyRange(file_offset_t max = 128 * 1024) const;
-	FileRange GetForValidation();
+	ByteRange GetEmptyRange(file_offset_t max = 128 * 1024) const;
+	ByteRange GetForValidation();
 
 	template <typename AvailIter>
-	FileRange GetEmptyRange(AvailIter avBegin, AvailIter avEnd, file_offset_t max = 128 * 1024) const
+	ByteRange GetEmptyRange(AvailIter avBegin, AvailIter avEnd, file_offset_t max = 128 * 1024) const
 	{
 		if(avBegin == avEnd) return GetEmptyRange(max);
 		
-		FileRange range;
+		ByteRange range;
 
 		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
 		{
@@ -91,7 +91,7 @@ public:
 				}
 			}
 		}
-		return FileRange();
+		return ByteRange();
 	}
 
 	template <typename Iter>
@@ -103,7 +103,7 @@ public:
 	}
 
 	integrity::Type status() const;
-	integrity::Type status(FileRange r) const;
+	integrity::Type status(ByteRange r) const;
 
 	file_offset_t CountBytes(integrity::Type s = 0xFF) const;
 	void Print() const;
@@ -117,7 +117,7 @@ public:
 private:
 	typedef std::set <Fragment> RangesContainer;
 
-	void ModifyRange(FileRange r, integrity::Type s);
+	void ModifyRange(ByteRange r, integrity::Type s);
 
 	mutable integrity::Type status_;
 	RangesContainer::iterator FindRange(file_offset_t offset);
