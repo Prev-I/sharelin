@@ -111,7 +111,6 @@ set(COMMON_SRC
 		common/range
 		common/segment
 		common/ipsegment
-		common/filerange
 		common/buffer
 		common/util
 		common/types
@@ -154,6 +153,7 @@ set (G2PACKET_SRC
 
 set (FIO_SRC
 		fio/filemap
+		fio/integrity
     )
 set (UI_SRC
 		ui/query

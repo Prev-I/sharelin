@@ -35,6 +35,8 @@ enum {
 	VALIDATABLE = 1 << 5
 };
 
+void throw_if_nonsense(integrity_t from, integrity_t to);
+
 } //namespace integrity
 
 } // namespace fio
