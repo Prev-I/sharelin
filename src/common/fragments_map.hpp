@@ -80,6 +80,17 @@ public:
 		merge(i);
 	}
 
+	iterator find_holder(const IndexType& n) const
+	{
+		typename Map::iterator i = map_.upper_bound(n);
+		if(i == map_.begin() || map_.empty())
+			return end();
+
+		--i;
+		assert(n >= first(i->second) && n <= last(i->second));
+		return iterator(i);
+	}
+
 	void clear() { map_.clear(); }
 
 private:
