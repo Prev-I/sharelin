@@ -302,14 +302,10 @@ void Download::FileUpdated()
 
 void Download::validate()
 {
-	verb1::dl << "trying to validate something" << std::endl;
-	pFileMap_->print();
-
 	if(fileInfo_->tigerTree.empty())
 		return;
 
 	const file_offset_t versize = fileInfo_->tigerTree.minimalRange();
-	verb1::dl << "versize: " << versize << std::endl;
 
 	ByteRange r;
 	for(fio::FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
@@ -330,8 +326,6 @@ void Download::validate()
 		if(offset + length - 1 <= i->last())
 			r.set(offset, length);
 	}
-
-	verb1::dl << "Found full range: " << r.offset() << ":" << r.length() << std::endl;
 
 	if( !r.empty() )
 	{

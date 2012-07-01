@@ -509,25 +509,10 @@ void DownloaderImpl::set_random_range()
 	std::vector<fio::Fragment> empty_parts;
 	//empty_parts.reserve(parts_.size());
 	
-	pFileMap_->print();
+//	pFileMap_->print();
 	for(fio::FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
 		if(i->status() == fio::integrity::EMPTY || i->status() == fio::integrity::INVALID) 
-		{
-			std::cout << "Found: " << i->first() << "-" << i->last() << std::endl;
-			//std::cout << "Found2: " << (*i).first() << "-" << (*i).last() << std::endl;
-//			std::cout << "BEGIN" << std::endl;
-//			std::raise(SIGINT);
-//			fio::Fragment f(i->offset(), i->length(), i->status());
-//			std::cout << "END" << std::endl;
-//			fio::Fragment g(*i);
 			empty_parts.push_back(*i);
-			std::cout << "Saved: " << empty_parts[0].first() << "-" << empty_parts[0].last() << std::endl;
-//			std::cout << "f RANGE: " << f.first() << "-" << f.last() << std::endl;
-//			std::cout << "g RANGE: " << g.first() << "-" << g.last() << std::endl;
-//			std::cout <<empty_parts.size() << std::endl;
-//			f = empty_parts[0];
-//			std::cout << "RANGE: " << f.first() << "-" << f.last() << std::endl;
-		}
 	
 	if(empty_parts.empty()) 
 		return;
@@ -540,16 +525,11 @@ void DownloaderImpl::set_random_range()
 		myRange_.length(MAX_LENGTH);
 		myRange_.offset(myRange_.offset() + rand() % diff);
 	}
-
-	std::cout << "RANGE: " << empty_parts[0].first() << "-" << empty_parts[0].last() << std::endl;
 }
 
 void DownloaderImpl::set_my_range()
 {
 	myRange_.reset();
-	std::cout << "Selecing range: " << std::endl;
-	pFileMap_->print();
-	std::cout << "1my_range: " << myRange_.first() << ":" << myRange_.length() << std::endl;
 		
 	for(fio::FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
 	{
@@ -559,9 +539,6 @@ void DownloaderImpl::set_my_range()
 		{
 			if(avit->intersects(*i)) 
 			{
-				//std::cout << "FileMap: ir: " << irange->first_byte << "-" 
-				//<< irange->last_byte << "   i: " << i->first_byte << "-" << i->last_byte;
-
 				const file_offset_t offset = std::max(avit->offset(), i->offset());
 				assert(std::min(avit->last(), i->last()) >= offset);
 
@@ -569,23 +546,11 @@ void DownloaderImpl::set_my_range()
 				length = std::min(file_offset_t(128*1024), length); //TODO fix it
 				//length = std::min(max - offset % max, length);
 				myRange_.set(offset, length);
-
-
-				//range.Offset(std::max(avit->Offset(), i->Offset()));
-				//range.Last(std::min(avit->Last(), i->Last()));
-				///range.Length(std::min(max, range.Length()));
-				///range.Length(std::min(max - range.Offset() % max, range.Length()));
-				//std::cout << "   giving: " << offset << "-" << offset + length - 1 << std::endl;
-				//FilePartStatus tmp_st = RangeInfo(offset, offset + length - 1);
-				//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-				//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
 				return;
 			}
 		}
 	}
-	std::cout << "2my_range: " << myRange_.first() << ":" << myRange_.length() << std::endl;
 	set_random_range();
-	std::cout << "3my_range: " << myRange_.first() << ":" << myRange_.length() << std::endl;
 }
 
 void DownloaderImpl::FetchFile(std::string uri, File file, FileMapPtr p)
