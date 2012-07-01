@@ -26,32 +26,13 @@
 
 #include "types.hpp"
 #include "fio.hpp"
+#include "error.hpp"
 
 namespace fio {
 
 class AsyncFile
 {
 public:
-
-	class Error: public std::runtime_error
-	{
-	public:
-		Error(const char* s, int n): std::runtime_error(s), n_(n) {}
-		int value() const { return n_; }
-	private:
-		int n_;
-	};
-
-	struct AlreadyOpened: public std::logic_error
-	{
-		AlreadyOpened(): std::logic_error("File is already opened") {}
-	};
-
-	struct BadMode: public std::logic_error
-	{
-		BadMode(): std::logic_error("Bad open mode") {}
-	};
-
 	AsyncFile();
 	virtual ~AsyncFile();
 

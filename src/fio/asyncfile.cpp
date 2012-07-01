@@ -43,20 +43,20 @@ void AsyncFile::Open(const std::string& fileName, fio::Flags flags)
 	int posixFlags = 0;
 	const mode_t mode = S_IRUSR | S_IWUSR;
 
-	if(Opened()) throw AlreadyOpened();
+	if(Opened()) throw error::AlreadyOpened();
 
 	switch (flags)
 	{
 		case fio::read: posixFlags = O_RDONLY; break;
 		case fio::write: posixFlags = O_WRONLY | O_CREAT; break;
 		case fio::rw: posixFlags = O_RDWR | O_CREAT; break;
-		default: throw BadMode();
+		default: throw error::BadMode();
 	}
 
 	fd_ = open(fileName.c_str(), posixFlags, mode);
 
 	if(fd_ != -1) flags_ = flags;
-	else throw Error("open() failed", errno);
+	else throw error::SystemError(errno, "open() failed");
 }
 
 void AsyncFile::Sync()
@@ -78,13 +78,13 @@ AsyncFile::~AsyncFile()
 void AsyncFile::Read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
-		throw Error("pread() failed", errno);
+		throw error::SystemError(errno, "pread() failed");
 }
 
 void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
 {
 	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
-		throw Error("pwrite() failed", errno);
+		throw error::SystemError(errno, "pwrite() failed");
 }
 
 void AsyncFile::Close()

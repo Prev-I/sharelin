@@ -49,7 +49,7 @@ File FileManager::Open(const std::string& path, fio::Flags flags)
 			try {
 				p->Open(path, flags);
 			}
-			catch (fio::AsyncFile::Error&)
+			catch (fio::error::SystemError&)
 			{
 				p->Open(path, oldFlags);
 				throw;
