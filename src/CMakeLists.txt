@@ -36,6 +36,8 @@ set (SHARELIN_SRC
 		telnetserver
 		telnettools
 		file
+		filemap
+		integrity
 		uploadbuffer
 		uploadfilebuffer
 		filemanager
@@ -125,7 +127,6 @@ set(COMMON_SRC
 		common/increment
 		common/idgen
 		common/foreach
-		common/fio
 		common/filemapptr
 		common/tigertree
 		common/hash/ed2khash
@@ -151,8 +152,6 @@ set (G2PACKET_SRC
     )
 
 set (FIO_SRC
-		fio/filemap
-		fio/integrity
 		fio/util
 		fio/common
 		fio/asyncfile

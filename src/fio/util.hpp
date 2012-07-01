@@ -22,7 +22,6 @@
 #include <istream>
 #include <ostream>
 
-#include "filemap.hpp"
 
 namespace fio {
 

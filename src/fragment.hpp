@@ -19,14 +19,9 @@
 #ifndef FIO_FRAGMENT_HPP
 #define FIO_FRAGMENT_HPP
 
-#include <functional>
-
 #include "integrity.hpp"
 #include <byterange.hpp>
-#include <iostream>
 #include <assert.h>
-
-namespace fio {
 
 class Fragment: public ByteRange
 {
@@ -42,30 +37,6 @@ public:
 		ByteRange(offset, length), status_(s) {}
 
 	Fragment(const Fragment& f): ByteRange(f.offset(), f.length()), status_(f.status_) {} 
-	/*
-	{
-		std::cout << std::endl;
-		std::cout << "Copying fragment: " << f.offset() << ":" << f.length() << std::endl;
-		std::cout << "Addr: " << &f << " " << this << std::endl;
-		offset(f.offset());
-		length(f.length());
-		status_ = f.status_;
-		std::cout << "Got: " << offset() << ":" << length() << std::endl;
-		assert(offset() == f.offset() && length() == f.length());
-	}
-
-	Fragment& operator=(const Fragment& f)
-	{
-		if(&f != this)
-		{
-			std::cout << "COPY" << std::endl;
-			offset(f.offset());
-			length(f.length());
-			status_ = f.status_;
-		}
-		return *this;
-	}
-	*/
 
 	inline integrity_t status() const { return status_; };
 	void status(integrity_t s) { status_ = s; }
@@ -73,16 +44,6 @@ public:
 private:
 	integrity_t status_;
 };
-
-struct ColorComparer: public std::binary_function<const Fragment&, const Fragment&, bool>
-{
-	bool operator()(const Fragment& f1, const Fragment& f2) const 
-	{
-		return f1.status() == f2.status();
-	}
-};
-
-} // namespace fio
 
 #endif // FIO_FRAGMENT_HPP
 

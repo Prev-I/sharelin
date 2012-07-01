@@ -175,7 +175,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		status_ = TRANSFER;
 		if(request_.method == g2::HttpRequest::GET)
 		{
-			File f = app::GetFileMgr()->Open( fileInfo_->path, fio::iom::READ );
+			File f = app::GetFileMgr()->Open( fileInfo_->path, fio::READ );
 			pBuffer_.reset(new UploadFileBuffer(f, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
 		}

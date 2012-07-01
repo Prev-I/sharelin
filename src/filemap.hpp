@@ -21,16 +21,22 @@
 
 #include <istream>
 #include <ostream>
+#include <functional>
 
 #include "integrity.hpp"
 #include "fragment.hpp"
 #include <fragments_map.hpp>
 
-namespace fio {
-
 class FileMap
 {
 private:
+	struct ColorComparer: public std::binary_function<const Fragment&, const Fragment&, bool>
+	{
+		bool operator()(const Fragment& f1, const Fragment& f2) const 
+		{
+			return f1.status() == f2.status();
+		}
+	};
 	typedef FragmentsMap<Fragment, ColorComparer> Map;
 
 public:
@@ -67,8 +73,6 @@ private:
 	Map map_;
 	file_offset_t file_size_;
 };
-
-} // namespace fio
 
 #endif //FILEMAP_HPP
 

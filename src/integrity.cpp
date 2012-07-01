@@ -16,31 +16,24 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_INTEGRITY_HPP
-#define FIO_INTEGRITY_HPP
+#include <cassert>
 
-#include <string>
-
-namespace fio {
-
-typedef unsigned char integrity_t;
+#include "integrity.hpp"
 
 namespace integrity {
 
-enum {
-	VALID = 1, 
-	INVALID = 1 << 1, 
-	WRITE = 1 << 2, 
-	EMPTY = 1 << 3,
-	FULL = 1 << 4
-};
+std::string to_string(integrity_t s)
+{
+	std::string r;
 
-std::string to_string(integrity_t);
+	if(s & VALID) r.push_back('V');
+	if(s & INVALID) r.push_back('I');
+	if(s & WRITE) r.push_back('W');
+	if(s & EMPTY) r.push_back('E');
+	if(s & FULL) r.push_back('F');
 
-} //namespace integrity
+	return r;
+}
 
-} // namespace fio
-
-#endif // FIO_INTEGRITY_HPP
-
+} // namespace integrity
 

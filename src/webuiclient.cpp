@@ -254,7 +254,7 @@ void WebUIClient::ServeFile()
 		return;
 	}
 
-	file_.Open(object_, fio::iom::READ);
+	file_.Open(object_, fio::READ);
 	if(!file_.Opened())
 		throw std::runtime_error("Couldn't open file " + object_);
 

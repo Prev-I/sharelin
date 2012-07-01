@@ -23,15 +23,12 @@ namespace fio {
 	
 typedef unsigned char mode_t;
 	
-namespace iom 
-{
-	enum {
-		NONE 	= 0,
-		READ 	= 1 << 0,
-		WRITE 	= 1 << 1,
-		RW 	= 0x3
-	};
-}
+enum {
+	NONE 	= 0,
+	READ 	= 1 << 0,
+	WRITE 	= 1 << 1,
+	RW 	= 0x3
+};
 
 } // namespace fio
 

@@ -473,38 +473,38 @@ void DefaultReactor::QDownloadInfo()
 	
 
 //	std::vector<fio::Fragment> ranges;
-	for(fio::FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
+	for(FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
 	{
 		uint percent = 100 * double(double(i->length()) / inf.size);
 		Put("chunk_size", percent);
 		switch(i->status())
 		{
-			case fio::integrity::EMPTY: Put("chunk_status", "empty"); break;
-			case fio::integrity::FULL: Put("chunk_status", "full"); break;
-			case fio::integrity::VALID: Put("chunk_status", "valid"); break;
-			case fio::integrity::INVALID: Put("chunk_status", "invalid"); break;
-			case fio::integrity::WRITE: Put("chunk_status", "active"); break;
+			case integrity::EMPTY: Put("chunk_status", "empty"); break;
+			case integrity::FULL: Put("chunk_status", "full"); break;
+			case integrity::VALID: Put("chunk_status", "valid"); break;
+			case integrity::INVALID: Put("chunk_status", "invalid"); break;
+			case integrity::WRITE: Put("chunk_status", "active"); break;
 			default: Put("chunk_status", "mixed");
 		}
 	}
 
-	std::map<fio::integrity_t, std::pair<uint, file_offset_t> > table;
-	for(fio::FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
+	std::map<integrity_t, std::pair<uint, file_offset_t> > table;
+	for(FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
 	{
 		table[i->status()].first++;
 		table[i->status()].second += i->length();
 	}
 
-	Put("parts_empty", table[fio::integrity::EMPTY].first);
-	Put("parts_empty_p", Ui::Progress(table[fio::integrity::EMPTY].second, inf.size));
-	Put("parts_full", table[fio::integrity::FULL].first);
-	Put("parts_full_p", Ui::Progress(table[fio::integrity::FULL].second, inf.size));
-	Put("parts_valid", table[fio::integrity::VALID].first);
-	Put("parts_valid_p", Ui::Progress(table[fio::integrity::VALID].second, inf.size));
-	Put("parts_invalid", table[fio::integrity::INVALID].first);
-	Put("parts_invalid_p", Ui::Progress(table[fio::integrity::INVALID].second, inf.size));
-	Put("parts_active", table[fio::integrity::WRITE].first);
-	Put("parts_active_p", Ui::Progress(table[fio::integrity::WRITE].second, inf.size));
+	Put("parts_empty", table[integrity::EMPTY].first);
+	Put("parts_empty_p", Ui::Progress(table[integrity::EMPTY].second, inf.size));
+	Put("parts_full", table[integrity::FULL].first);
+	Put("parts_full_p", Ui::Progress(table[integrity::FULL].second, inf.size));
+	Put("parts_valid", table[integrity::VALID].first);
+	Put("parts_valid_p", Ui::Progress(table[integrity::VALID].second, inf.size));
+	Put("parts_invalid", table[integrity::INVALID].first);
+	Put("parts_invalid_p", Ui::Progress(table[integrity::INVALID].second, inf.size));
+	Put("parts_active", table[integrity::WRITE].first);
+	Put("parts_active_p", Ui::Progress(table[integrity::WRITE].second, inf.size));
 
 	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 

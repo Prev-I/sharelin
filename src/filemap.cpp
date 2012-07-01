@@ -20,8 +20,6 @@
 
 #include "filemap.hpp"
 
-namespace fio {
-
 integrity_t FileMap::status() const
 {
 	integrity_t s = 0;
@@ -143,4 +141,3 @@ void FileMap::print() const
 	std::cout << std::endl;
 }
 
-} // namespace fio

@@ -27,7 +27,7 @@
 #include "download.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "fio/filemap.hpp"
+#include "filemap.hpp"
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"
@@ -506,12 +506,12 @@ void DownloaderImpl::FetchTiger()
 
 void DownloaderImpl::set_random_range()
 {
-	std::vector<fio::Fragment> empty_parts;
+	std::vector<Fragment> empty_parts;
 	//empty_parts.reserve(parts_.size());
 	
 //	pFileMap_->print();
-	for(fio::FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
-		if(i->status() == fio::integrity::EMPTY || i->status() == fio::integrity::INVALID) 
+	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
+		if(i->status() == integrity::EMPTY || i->status() == integrity::INVALID) 
 			empty_parts.push_back(*i);
 	
 	if(empty_parts.empty()) 
@@ -531,9 +531,9 @@ void DownloaderImpl::set_my_range()
 {
 	myRange_.reset();
 		
-	for(fio::FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
+	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
 	{
-		if(i->status() != fio::integrity::EMPTY && i->status() != fio::integrity::INVALID) continue;
+		if(i->status() != integrity::EMPTY && i->status() != integrity::INVALID) continue;
 
 		for(Ranges::const_iterator avit = ranges_.begin(); avit != ranges_.end(); ++avit)
 		{

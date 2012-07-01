@@ -32,7 +32,7 @@ namespace fio {
 
 AsyncFile::AsyncFile():
 	fd_(-1),
-	mode_(iom::NONE)
+	mode_(NONE)
 {
 }
 
@@ -47,9 +47,9 @@ void AsyncFile::Open(const std::string& fileName, mode_t mode)
 
 	switch (mode)
 	{
-		case iom::READ: posixFlags = O_RDONLY; break;
-		case iom::WRITE: posixFlags = O_WRONLY | O_CREAT; break;
-		case iom::RW: posixFlags = O_RDWR | O_CREAT; break;
+		case READ: posixFlags = O_RDONLY; break;
+		case WRITE: posixFlags = O_WRONLY | O_CREAT; break;
+		case RW: posixFlags = O_RDWR | O_CREAT; break;
 		default: throw error::BadMode();
 	}
 
@@ -66,7 +66,7 @@ void AsyncFile::Sync()
 
 AsyncFile::~AsyncFile()
 {
-	if(mode_ == iom::NONE) assert(fd_ == -1);
+	if(mode_ == NONE) assert(fd_ == -1);
 	else
 	{
 		assert(fd_ != -1);
@@ -92,14 +92,14 @@ void AsyncFile::Close()
 	if(Opened())
 	{
 		close(fd_);
-		mode_ = iom::NONE;
+		mode_ = NONE;
 		fd_ = -1;
 	}
 }
 
 bool AsyncFile::Opened() const
 {
-	return mode_ != iom::NONE;
+	return mode_ != NONE;
 }
 
 } // namespace fio

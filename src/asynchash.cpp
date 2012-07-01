@@ -30,7 +30,7 @@ namespace async_hash {
 void Task::Run()
 {
 	fio::AsyncFile f;
-	try{ f.Open(path_, fio::iom::READ); }
+	try{ f.Open(path_, fio::READ); }
 	catch( std::exception& e )
 	{
 		result_.message = e.what();

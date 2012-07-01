@@ -34,7 +34,7 @@
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "search.hpp"
-#include "fio/filemap.hpp"
+#include "filemap.hpp"
 #include "asynchash.hpp"
 #include "downloadmanager.hpp"
 #include "app.hpp"
@@ -42,7 +42,6 @@
 #include "g2net.hpp"
 #include "history.hpp"
 #include "verb.hpp"
-#include "fio/util.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -65,7 +64,7 @@ const std::time_t SOURCE_REST_TIME = 15 * 60;
 
 Download::Download(Id id):
 	id_(id),
-	pFileMap_(new fio::FileMap),
+	pFileMap_(new FileMap),
 	status_(STOP),
 	priority_(NORMAL),
 	periodSources_(boost::posix_time::seconds(5)),
@@ -229,7 +228,7 @@ void Download::OnFileSize(file_offset_t size)
 		{ 
 			char empty = 0;
 			fio::AsyncFile file;
-			file.Open(fileInfo_->path, fio::iom::RW); 
+			file.Open(fileInfo_->path, fio::RW); 
 			file.Write(&empty, 1, size - 1);
 		}
 		catch(std::exception&)
@@ -249,7 +248,7 @@ bool Download::AllowDownloader() const
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
 		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
 		!app::GetTraffIn()->ThresholdReached() && 
-		(pFileMap_->status() & (fio::integrity::EMPTY | fio::integrity::INVALID));
+		(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID));
 }
 
 void Download::ConnectSource()
@@ -280,15 +279,15 @@ void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
 
-	const fio::integrity_t s = pFileMap_->status();
+	const integrity_t s = pFileMap_->status();
 
-	if(s == fio::integrity::VALID || s == fio::integrity::INVALID)
+	if(s == integrity::VALID || s == integrity::INVALID)
 	{
 		assert(!work_.Busy());
 		CloseDownloaders();
 		FileComplete();
 	}
-	else if(s == fio::integrity::FULL)
+	else if(s == integrity::FULL)
 	{
 		CloseDownloaders();
 		status_ = HASH;
@@ -308,9 +307,9 @@ void Download::validate()
 	const file_offset_t versize = fileInfo_->tigerTree.minimalRange();
 
 	ByteRange r;
-	for(fio::FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
+	for(FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
 	{
-		if(i->status() != fio::integrity::FULL)
+		if(i->status() != integrity::FULL)
 			continue;
 
 		file_offset_t offset = i->first();
@@ -318,7 +317,7 @@ void Download::validate()
 		assert(offset % versize == 0);
 		if(offset > i->last()) continue;
 
-		fio::FileMap::iterator next = i;
+		FileMap::iterator next = i;
 		++next;
 		file_offset_t length = (next == pFileMap_->end() ? i->last() - offset + 1 : versize);
 		length = std::min(length, versize);
@@ -346,14 +345,14 @@ void Download::FileComplete()
 {
 	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
-	if(pFileMap_->status() == fio::integrity::INVALID)
+	if(pFileMap_->status() == integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(pFileMap_->status() == fio::integrity::VALID);
+		assert(pFileMap_->status() == integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
@@ -516,7 +515,7 @@ void Download::OnIdle(DownloaderPtr p)
 	{
 		if(p->HasTiger() && fileInfo_->tigerTree.empty())
 			p->FetchTiger();
-		else if(pFileMap_->status() & (fio::integrity::EMPTY | fio::integrity::INVALID) )
+		else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
 		{
 			std::string uri = p->HostInfo()->uri;
 			if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
@@ -571,7 +570,7 @@ void Download::LoadParams()
 		}
 		else if(boost::iequals(first, "map"))
 		{
-			fio::FileMap fmap;
+			FileMap fmap;
 			try { fmap.from_stream(ss); }
 			catch (std::runtime_error&)
 			{
@@ -672,7 +671,7 @@ void Download::Resume()
 	//assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
-		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::iom::RW); 
+		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
 
 		srch::Criteria crt;
 		crt.sha1 = fileInfo_->sha1;
