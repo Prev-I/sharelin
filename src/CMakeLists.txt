@@ -35,7 +35,6 @@ set (SHARELIN_SRC
 		telnetclient
 		telnetserver
 		telnettools
-		asyncfile
 		file
 		uploadbuffer
 		uploadfilebuffer
@@ -156,6 +155,7 @@ set (FIO_SRC
 		fio/integrity
 		fio/util
 		fio/common
+		fio/asyncfile
     )
 set (UI_SRC
 		ui/query

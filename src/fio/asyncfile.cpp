@@ -28,6 +28,8 @@
 
 #include "asyncfile.hpp"
 
+namespace fio {
+
 AsyncFile::AsyncFile():
 	fd_(-1),
 	flags_(fio::none)
@@ -100,3 +102,4 @@ bool AsyncFile::Opened() const
 	return flags_ != fio::none;
 }
 
+} // namespace fio

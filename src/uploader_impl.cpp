@@ -309,7 +309,7 @@ void UploaderImp::Transfer()
 		bwlimit_ = false;
 		outData_.resize(reserved);
 		try{ pBuffer_->Read(outData_.begin(), reserved); }
-		catch(AsyncFile::Error& err)
+		catch(fio::AsyncFile::Error& err)
 		{
 			verb1::upl << "File reading error in uploader: " << err.what() << std::endl;
 			throw;

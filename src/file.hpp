@@ -23,11 +23,11 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "asyncfile.hpp"
+#include "fio/asyncfile.hpp"
 #include "types.hpp"
 
 class FileManager;
-typedef boost::shared_ptr<AsyncFile> AsyncFilePtr;
+typedef boost::shared_ptr<fio::AsyncFile> AsyncFilePtr;
 
 class File
 {

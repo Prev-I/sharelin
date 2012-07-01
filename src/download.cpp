@@ -228,11 +228,11 @@ void Download::OnFileSize(file_offset_t size)
 		try 
 		{ 
 			char empty = 0;
-			AsyncFile file;
+			fio::AsyncFile file;
 			file.Open(fileInfo_->path, fio::rw); 
 			file.Write(&empty, 1, size - 1);
 		}
-		catch(AsyncFile::Error&)
+		catch(fio::AsyncFile::Error&)
 		{
 			verb1::dl << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
 			status_ = ERROR;

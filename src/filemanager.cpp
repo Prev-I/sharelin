@@ -49,7 +49,7 @@ File FileManager::Open(const std::string& path, fio::Flags flags)
 			try {
 				p->Open(path, flags);
 			}
-			catch (AsyncFile::Error&)
+			catch (fio::AsyncFile::Error&)
 			{
 				p->Open(path, oldFlags);
 				throw;
@@ -58,7 +58,7 @@ File FileManager::Open(const std::string& path, fio::Flags flags)
 	}
 	else
 	{
-		p = AsyncFilePtr(new AsyncFile);
+		p = AsyncFilePtr(new fio::AsyncFile);
 		p->Open(path, flags);
 		pointers_[path] = p;
 	}

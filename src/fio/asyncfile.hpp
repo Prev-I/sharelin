@@ -27,6 +27,8 @@
 #include "types.hpp"
 #include "fio.hpp"
 
+namespace fio {
+
 class AsyncFile
 {
 public:
@@ -65,6 +67,8 @@ private:
 	int fd_;
 	fio::Flags flags_;
 };
+
+} // namespace fio
 
 #endif //ASYNCFILE_HPP
 

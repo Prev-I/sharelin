@@ -17,10 +17,8 @@
 */
 
 #include "asynccopy.hpp"
-#include "asyncfile.hpp"
 #include "filesystem.hpp"
 #include <stdexcept>
-#include <iostream>
 
 namespace async_copy {
 

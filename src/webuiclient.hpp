@@ -26,7 +26,7 @@
 #include "io.hpp"
 #include "ip.hpp"
 #include "byterange.hpp"
-#include "asyncfile.hpp"
+#include "fio/asyncfile.hpp"
 #include "uiclient.hpp"
 
 class WebuiServer;
@@ -64,7 +64,7 @@ private:
 	file_offset_t offset_;
 	ByteRange fileRange_;
 	bool closed_;
-	AsyncFile file_;
+	fio::AsyncFile file_;
 	Method method_;
 	WebuiServer* pServer_;
 };

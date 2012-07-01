@@ -21,7 +21,7 @@
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
-#include "asyncfile.hpp"
+#include "fio/asyncfile.hpp"
 #include <boost/thread.hpp>
 #include <ctime>
 
@@ -29,7 +29,7 @@ namespace async_hash {
 
 void Task::Run()
 {
-	AsyncFile f;
+	fio::AsyncFile f;
 	try{ f.Open(path_, fio::read); }
 	catch( std::exception& e )
 	{
