@@ -34,6 +34,7 @@ class Reactor
 {
 public:
 	Reactor(): pTpl_(0) {}
+	virtual ~Reactor() {}
 	void Root(const std::string& root);
 	std::string Root() const;
 	void ProcessQuery(const Query&, std::string&);

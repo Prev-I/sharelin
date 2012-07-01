@@ -461,7 +461,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("path", inf.path);
 	Put("size", inf.size);
 	Put("hrsize", Ui::HumanReadable(inf.size));
-	Put("progress", Ui::Progress(pdl->GetFileMap()->CountBytes(fio::integrity::FULL | fio::integrity::VALID), pdl->GetFileMap()->CountBytes()));
+	Put("progress", Ui::DownloadProgress(pdl));
 	Put("downloaders", pdl->CountSources());
 	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
 	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.toString());
@@ -472,28 +472,27 @@ void DefaultReactor::QDownloadInfo()
 	Put("tiger_min", inf.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.minimalRange()));
 	
 
-	std::vector<fio::Fragment> ranges;
-	pdl->GetFileMap()->Dump(std::back_inserter(ranges));
-	foreach(fio::Fragment r, ranges)
+//	std::vector<fio::Fragment> ranges;
+	for(fio::FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
 	{
-		uint percent = 100 * double(double(r.length()) / inf.size);
+		uint percent = 100 * double(double(i->length()) / inf.size);
 		Put("chunk_size", percent);
-		switch(r.status())
+		switch(i->status())
 		{
 			case fio::integrity::EMPTY: Put("chunk_status", "empty"); break;
 			case fio::integrity::FULL: Put("chunk_status", "full"); break;
 			case fio::integrity::VALID: Put("chunk_status", "valid"); break;
 			case fio::integrity::INVALID: Put("chunk_status", "invalid"); break;
-			case fio::integrity::ACTIVE: Put("chunk_status", "active"); break;
+			case fio::integrity::WRITE: Put("chunk_status", "active"); break;
 			default: Put("chunk_status", "mixed");
 		}
 	}
 
 	std::map<fio::integrity_t, std::pair<uint, file_offset_t> > table;
-	foreach(fio::Fragment r, ranges)
+	for(fio::FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
 	{
-		table[r.status()].first++;
-		table[r.status()].second += r.length();
+		table[i->status()].first++;
+		table[i->status()].second += i->length();
 	}
 
 	Put("parts_empty", table[fio::integrity::EMPTY].first);
@@ -504,8 +503,8 @@ void DefaultReactor::QDownloadInfo()
 	Put("parts_valid_p", Ui::Progress(table[fio::integrity::VALID].second, inf.size));
 	Put("parts_invalid", table[fio::integrity::INVALID].first);
 	Put("parts_invalid_p", Ui::Progress(table[fio::integrity::INVALID].second, inf.size));
-	Put("parts_active", table[fio::integrity::ACTIVE].first);
-	Put("parts_active_p", Ui::Progress(table[fio::integrity::ACTIVE].second, inf.size));
+	Put("parts_active", table[fio::integrity::WRITE].first);
+	Put("parts_active_p", Ui::Progress(table[fio::integrity::WRITE].second, inf.size));
 
 	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 
@@ -729,7 +728,7 @@ void DefaultReactor::QDownloads()
 		Put("download_rate", Ui::HumanReadable(p->AvrRate()));
 		Put("sources", p->CountSources());
 		Put("active_sources", p->CountDownloaders());
-		Put("progress", Ui::Progress(p->GetFileMap()->CountBytes(fio::integrity::FULL | fio::integrity::VALID), p->GetFileMap()->CountBytes()));
+		Put("progress", Ui::DownloadProgress(p));
 		Put("download_id", inf.partial);
 		Put("priority", int(p->Priority()));
 		Put("dl_paused", p->Status() == Download::PAUSE);

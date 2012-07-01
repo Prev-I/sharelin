@@ -29,6 +29,7 @@
 #include <cassert>
 
 #include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
 
 #include "types.hpp"
 	
@@ -54,9 +55,11 @@ public:
 	template <typename T>
 	void Put(const std::string& key, const T& value)
 	{
-		std::stringstream tmp;
-		tmp << value;
-		values_[boost::to_lower_copy(key)].push_back(tmp.str());
+		const std::string sval = boost::lexical_cast<std::string>(value);
+//		std::stringstream tmp;
+//		tmp << value;
+		//values_[boost::to_lower_copy(key)].push_back(tmp.str());
+		values_[boost::to_lower_copy(key)].push_back(sval);
 	}
 	
 private:
@@ -104,10 +107,12 @@ private:
 		}
 		return true;
 	}
+	friend std::ostream& operator<<(std::ostream&, const Template&);
 };
 
 } //namespace Ui
 
+/*
 template <typename Elem, typename Traits > 
 std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& os, const Ui::Template& tpl)
 {
@@ -116,5 +121,8 @@ std::basic_ostream<Elem, Traits>& operator<<(std::basic_ostream<Elem, Traits>& o
 	os << result;
 	return os;
 }	
+*/
+
+//std::ostream& operator<<(std::ostream& , const Ui::Template& t);
 
 #endif //TEMPLATE_HPP

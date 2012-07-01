@@ -37,6 +37,7 @@ public:
 	void Start();
 	void stop();
 	ip::Endpoint GetEndpoint();
+	virtual ~TelnetClient() {}
 
 private:
 	void OnReplySent(const bs::error_code&);

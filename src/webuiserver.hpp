@@ -37,7 +37,7 @@ public:
 //	void ExpandDownloads(bool);
 //	bool ExpandDownloads() const;
 	void UpdateSettings();
-	void Start();
+	virtual void Start();
 	void debug() const;
 
 private:

@@ -154,6 +154,8 @@ set (G2PACKET_SRC
 set (FIO_SRC
 		fio/filemap
 		fio/integrity
+		fio/util
+		fio/common
     )
 set (UI_SRC
 		ui/query

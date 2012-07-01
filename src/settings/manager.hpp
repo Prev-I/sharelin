@@ -23,7 +23,7 @@
 
 namespace Settings {
 
-class Storage;
+struct Storage;
 
 class Manager
 {

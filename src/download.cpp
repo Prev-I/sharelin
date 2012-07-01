@@ -42,6 +42,7 @@
 #include "g2net.hpp"
 #include "history.hpp"
 #include "verb.hpp"
+#include "fio/util.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -222,7 +223,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 
 void Download::OnFileSize(file_offset_t size)
 {
-	if(pFileMap_->Empty())
+	if(pFileMap_->empty())
 	{
 		try 
 		{ 
@@ -237,7 +238,7 @@ void Download::OnFileSize(file_offset_t size)
 			status_ = ERROR;
 			return;
 		}
-		pFileMap_->Init(size);
+		pFileMap_->init(size);
 	}
 }
 
@@ -275,7 +276,6 @@ void Download::ConnectSource()
 
 }
 
-
 void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
@@ -296,18 +296,49 @@ void Download::FileUpdated()
 		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
-	else if(s & fio::integrity::FULL)
+
+	validate(); // TODO put somewhere else
+}
+
+void Download::validate()
+{
+	verb1::dl << "trying to validate something" << std::endl;
+	pFileMap_->print();
+
+	if(fileInfo_->tigerTree.empty())
+		return;
+
+	const file_offset_t versize = fileInfo_->tigerTree.minimalRange();
+	verb1::dl << "versize: " << versize << std::endl;
+
+	ByteRange r;
+	for(fio::FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
 	{
-		if(!fileInfo_->tigerTree.empty())
-		{
-			ByteRange r = pFileMap_->GetForValidation();
-			if( !r.empty() )
-			{
-				file_.Sync();
-				work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
-			}
-		}
+		if(i->status() != fio::integrity::FULL)
+			continue;
+
+		file_offset_t offset = i->first();
+		if(offset % versize) offset += versize - offset % versize;
+		assert(offset % versize == 0);
+		if(offset > i->last()) continue;
+
+		fio::FileMap::iterator next = i;
+		++next;
+		file_offset_t length = (next == pFileMap_->end() ? i->last() - offset + 1 : versize);
+		length = std::min(length, versize);
+
+		if(offset + length - 1 <= i->last())
+			r.set(offset, length);
 	}
+
+	verb1::dl << "Found full range: " << r.offset() << ":" << r.length() << std::endl;
+
+	if( !r.empty() )
+	{
+		file_.Sync();
+		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
+	}
+
 }
 
 void Download::DetachMe()
@@ -409,14 +440,14 @@ void Download::Hashed(const async_hash::Result& result)
 	if(match)
 	{
 	//	verb.bas << "Setting range VALID: " << r.First() << "-" << r.Last() << verb.flush;
-		pFileMap_->SetValid(r);
+		pFileMap_->set_valid(r);
 	}
 	else
 	{
 		verb2::dl << "Invalidating " << fileInfo_->title() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
-		pFileMap_->SetInvalid(r);
+		pFileMap_->set_invalid(r);
 	}
 
 	FileUpdated();
@@ -431,7 +462,7 @@ void Download::OnTiger(const TigerTree& t)
 		ShareMan::instance().update(f);
 
 		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
-		pFileMap_->SetVerificationSize(t.minimalRange());
+		//pFileMap_->SetVerificationSize(t.minimalRange());
 	}
 	catch (std::exception& err)
 	{
@@ -547,13 +578,14 @@ void Download::LoadParams()
 		else if(boost::iequals(first, "map"))
 		{
 			fio::FileMap fmap;
-			try { fmap.FromStream(ss); }
+			try { fmap.from_stream(ss); }
 			catch (std::runtime_error&)
 			{
 				verb1::dl << "Filemap load error from " << InfPath() << std::endl;
 				continue;
 			}
 
+			/*
 			if(!pFileMap_)
 			{
 				verb1::dl << "Loaded file map. File is not ready. Fixing." << std::endl;
@@ -565,11 +597,12 @@ void Download::LoadParams()
 				verb1::dl << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
 				continue;
 			}
+			*/
 
 			*pFileMap_ = fmap;
 
-			if(!fileInfo_->tigerTree.empty())
-				pFileMap_->SetVerificationSize(fileInfo_->tigerTree.minimalRange());
+			//if(!fileInfo_->tigerTree.empty())
+			//	pFileMap_->SetVerificationSize(fileInfo_->tigerTree.minimalRange());
 		}
 		else if(iequals(first, "source"))
 		{
@@ -602,10 +635,11 @@ void Download::SaveParams()
 	}
 	f << std::endl;
 
-	if(!pFileMap_->Empty())
+	if(!pFileMap_->empty())
 	{
 		f << "map ";
-		pFileMap_->ToStream(f);
+		pFileMap_->to_stream(f);
+		//pFileMap_->ToStream(f);
 		f << std::endl;
 		/*
 		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;

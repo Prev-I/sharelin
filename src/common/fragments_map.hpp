@@ -26,27 +26,31 @@
 #include <boost/iterator/transform_iterator.hpp>
 
 #include "fragments_map_util.hpp"
+#include "map_value_iterator.hpp"
 
 template <class F, class ColorComparer = FragmentsMapUtil::DefaultComparer<F> >
 class FragmentsMap
 {
+public:
+	typedef typename F::IndexType IndexType;
+	typedef std::map<IndexType, F> Map;
+
 private:
-	struct Adaptor: std::unary_function<std::pair<IndexType, F>, const F&>
+	struct Adaptor: public std::unary_function<const typename Map::value_type&, const F&>
 	{
-		const F& operator()(const std::pair<IndexType, F>& p) const
+		const F& operator()(const typename Map::value_type& p) const
 		{
 			return p.second;
 		}
 	};	
 
-	typedef std::map<IndexType, F> Map;
 
 public:
-	typedef typename F::IndexType IndexType;
 	typedef boost::transform_iterator<Adaptor, typename Map::const_iterator> iterator;
+//	typedef map_value_const_iterator<IndexType, F> iterator;
 
-	iterator begin() const { return iterator(map_.begin()); }
-	iterator end() const { return iterator(map_.end()); }
+	iterator begin() const { return boost::make_transform_iterator(map_.begin(), Adaptor()); }
+	iterator end() const { return boost::make_transform_iterator(map_.end(), Adaptor()); }
 
 	void add(const F& f)
 	{
@@ -62,6 +66,7 @@ public:
 			if(first(i->second) == first(f) && last(i->second) == last(f))
 			{
 				i->second = f;
+				merge(i);
 				return;
 			}
 
@@ -92,6 +97,7 @@ public:
 	}
 
 	void clear() { map_.clear(); }
+	bool empty() const { return map_.empty(); }
 
 private:
 

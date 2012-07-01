@@ -324,4 +324,15 @@ void Template::Run(uint first, uint last) const
 	}
 }
 
+std::ostream& operator<<(std::ostream& s, const Template& t)
+{
+	std::string result;
+	t.Format(result);
+	s << result;
+	return s;
+
+}
+
 } //namespace Ui
+
+

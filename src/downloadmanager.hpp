@@ -27,7 +27,7 @@
 #include "netfwd.hpp"
 
 
-class DownloadRequest;
+struct DownloadRequest;
 
 class DownloadManager
 {

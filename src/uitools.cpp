@@ -191,9 +191,26 @@ std::string AdaptString(std::string s)
  	return s;
 }
 
+file_offset_t count_bytes(const fio::FileMap& m, fio::integrity_t)
+{
+	file_offset_t s = 0;
+
+	for(fio::FileMap::iterator i = m.begin(); i != m.end(); ++i)
+		if(i->status() == fio::integrity::FULL || i->status() == fio::integrity::VALID)
+			s += i->length();
+
+	return s;
+}
+
 uint DownloadProgress(DownloadPtr p)
 {
-	return Progress(p->GetFileMap()->CountBytes(fio::integrity::FULL | fio::integrity::VALID), p->GetFileMap()->CountBytes());
+	file_offset_t s = 0;
+
+	s += count_bytes(*p->GetFileMap(), fio::integrity::FULL);
+	s += count_bytes(*p->GetFileMap(), fio::integrity::VALID);
+
+	return Progress(s, p->GetFileInfo()->size);
+//	return Progress(p->GetFileMap()->CountBytes(fio::integrity::FULL | fio::integrity::VALID), p->GetFileMap()->CountBytes());
 }
 
 uint Progress(uint64 n, uint64 total)

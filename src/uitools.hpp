@@ -28,6 +28,7 @@
 #include "share/weakinfo.hpp"
 #include "netfwd.hpp"
 #include "ui/sortoption.hpp"
+#include "fio/filemap.hpp"
 
 namespace Ui {
 
@@ -44,9 +45,7 @@ std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);
 std::string NameFromCriteria(const srch::Criteria& criteria);
 std::string FindStyle(const std::string& style, const std::string& parent);
-
-
-
+file_offset_t count_bytes(const fio::FileMap&, fio::integrity_t);
 
 template <typename T>
 std::string FormatExtensions(T begin, T end)

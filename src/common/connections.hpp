@@ -23,6 +23,7 @@
 #include <map>
 #include <stdexcept>
 #include <cstddef>
+#include "map_value_iterator.hpp"
 
 #include <boost/iterator/transform_iterator.hpp>
 
@@ -41,9 +42,10 @@ class Connections
 {
 public:
 	typedef std::map<Key, Ptr> Container;
-	struct IteratorAdaptor: public std::unary_function<const std::pair<Key, Ptr>&, typename Ptr::element_type&>
+
+	struct IteratorAdaptor: public std::unary_function<const typename Container::value_type&, typename Ptr::element_type&>
 	{
-		typename Ptr::element_type& operator() (const std::pair<Key, Ptr>& p) const
+		typename Ptr::element_type& operator() (const typename Container::value_type& p) const
 		{
 			return *p.second;
 		}
@@ -51,6 +53,8 @@ public:
 	
 	typedef boost::transform_iterator<IteratorAdaptor, typename Container::iterator> iterator;
 	typedef boost::transform_iterator<IteratorAdaptor, typename Container::const_iterator> const_iterator;
+//	typedef map_value_iterator<Key, Ptr> iterator;
+//	typedef map_value_const_iterator<Key, Ptr> const_iterator;
 
 	//typedef typename Container::iterator iterator;
 	//typedef typename Container::const_iterator const_iterator;

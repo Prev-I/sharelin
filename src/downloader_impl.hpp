@@ -66,9 +66,9 @@ public:
 	
 private:
 	typedef std::vector<char> BytesContainer;
-	typedef ByteRange DataRange;
 	enum {CONNECT_EXPIRED = 10};
 	enum {BUFFER_SIZE = 10*1024};
+	enum {MAX_LENGTH = 128*1024};
 
 	void Push();
 	void OnData();
@@ -83,6 +83,10 @@ private:
 	void ComposeCommonHeaders(std::ostream&);
 	void OnHeadersSent(const bs::error_code&);
 	void OnHeadersReceived(const bs::error_code&);
+	void set_my_range();
+	void set_random_range();
+
+	typedef std::vector<ByteRange> Ranges;
 
 	TcpSocketPtr pSocket_;
 	Download& download_;
@@ -92,9 +96,9 @@ private:
 	FileMapPtr pFileMap_;
 	BytesContainer buffer_;
 	std::time_t timestamp_;
-	std::vector<DataRange> ranges_;
+	Ranges ranges_;
 	std::vector<char> tigerBuffer_;
-	DataRange myRange_;
+	ByteRange myRange_;
 	std::string tigerUri_;
 	bool active_;
 	std::time_t transferStart_;

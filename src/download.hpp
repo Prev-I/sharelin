@@ -109,6 +109,7 @@ private:
 	void DetachMe();
 	bool AllowDownloader() const;
 	void Push(SourceHostEx::Ptr);
+	void validate();
 	std::string InfPath();
 
 	static uint momentDlrs_;

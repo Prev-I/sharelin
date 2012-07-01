@@ -72,8 +72,8 @@ void G2PacketReceiver::onHeader(const bs::error_code& err)
 		try{ hd.Decode(packet_.Bytes(), packet_.Size()); }
 		catch( std::exception& e)
 		{
-			bs::error_code e(ba::error::eof);
-			handler_(packet_, e);
+			bs::error_code ec(ba::error::eof);
+			handler_(packet_, ec);
 			return;
 		}
 

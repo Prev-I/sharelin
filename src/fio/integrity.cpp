@@ -22,14 +22,17 @@
 
 namespace fio { namespace integrity {
 
-void assert_legal_change(integrity_t from, integrity_t to)
+std::string to_string(integrity_t s)
 {
-	if(to & EMPTY) assert(from == ACTIVE);
-	if(to & FULL) assert(from == ACTIVE);
-	if(to & VALID) assert(from == FULL);
-	if(to & INVALID) assert(from == FULL);
-	if(to & ACTIVE) 
-		assert(from == EMPTY || from == INVALID || from == (EMPTY | INVALID));
+	std::string r;
+
+	if(s & VALID) r.push_back('V');
+	if(s & INVALID) r.push_back('I');
+	if(s & WRITE) r.push_back('W');
+	if(s & EMPTY) r.push_back('E');
+	if(s & FULL) r.push_back('F');
+
+	return r;
 }
 
 } // namespace integrity

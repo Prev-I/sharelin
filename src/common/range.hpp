@@ -28,9 +28,9 @@ public:
 
 	Range(): offset_(T()), length_(T()) {}
 	Range(const T& off, const T& len): offset_(off), length_(len) {} 
+	virtual ~Range() {}
 
-	template <class Compatible> 
-	Range(const Compatible& r): offset_(r.offset()), length_(r.length()) {}
+	Range(const Range<T>& r): offset_(r.offset_), length_(r.length_) {}
 
 	void reset() { set(T(), T()); }
 	bool empty() const { return length_ == T(); }

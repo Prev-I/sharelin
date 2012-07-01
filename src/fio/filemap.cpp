@@ -16,119 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "filemap.hpp"
 #include <iostream>
-#include <algorithm>
+
+#include "filemap.hpp"
 
 namespace fio {
 
 integrity_t FileMap::status() const
 {
-	if(status_ == integrity::NONE)
-	{
-		for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-			status_ |= i->status();
-	}
-	return status_;
+	integrity_t s = 0;
+
+	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
+		s |= i->status();
+
+	return s;
 }
 
-integrity_t FileMap::status(ByteRange r) const
+integrity_t FileMap::status(const ByteRange& r) const
 {
-	integrity_t s = integrity::NONE;
-	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+	integrity_t s = 0;
+
+	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
 		if(r.intersects(*i))
 			s |= i->status();
 
 	return s;
 }
 
-bool FileMap::IsRangeEmpty(ByteRange r) const
-{
-	const integrity_t s = status(r);
-	return s == integrity::EMPTY || s == integrity::INVALID || s == (integrity::EMPTY | integrity::INVALID);
-}
-
-FileMap::FileMap()
-{
-	versize_ = 0;
-	status_ = integrity::NONE;
-}
 
 /*
-bool FileMap::Validatable(const FilePart& part)
-{
-	uint64 firstByte = part.first_byte;
-	const uint64 lastByte = part.last_byte;
-	if(part.status == FilePart::FULL && versize_)
-	{
-		firstByte += firstByte % versize_ ? versize_ - firstByte % versize_ : 0;
-		assert(firstByte % versize_ == 0);
-		return (firstByte + versize_ - 1 <= lastByte) || (firstByte <= lastByte && lastByte == parts_.rbegin()->last_byte);
-	}
-	else
-		return false;
-}
-*/
-
-ByteRange FileMap::GetForValidation()
-{
-	if(versize_ == 0) return ByteRange();
-	if(ranges_.empty()) return ByteRange();
-	
-	for(RangesContainer::iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-	{
-		if(i->status() == integrity::FULL)
-		{	
-			file_offset_t offset = i->first();
-			if(offset % versize_) offset += versize_ - offset % versize_;
-			assert(offset % versize_ == 0);
-			if(offset > i->last()) continue;
-
-			RangesContainer::iterator next = i;
-			++next;
-
-			file_offset_t length = (next == ranges_.end() ? i->last() - offset + 1 : versize_);
-
-			if(offset + length - 1 <= i->last())
-				return ByteRange(offset, length);
-		}
-	}
-
-	/*
-
-			ByteRange range;
-			range.Offset(i->First() - i->First() % versize_);
-			range.Length(versize_);
-
-			if(range.offset() < i->offset()) 
-				range.Offset(range.offset() + versize_);
-			if(range.offset() + versize_ - 1 <= i->last()) 
-				return range;
-			//if(result)
-				//std::cout << "give: " << offset << "-" << offset + length - 1 << std::endl;
-			//else
-				//std::cout << "nothing";
-		}
-		*/
-/*
-	Fragment lastRange = *ranges_.rbegin();
-	if(lastRange.status() == integrity::FULL && lastRange.length() < versize_)
-		return ByteRange(lastRange); //BUG here. Range offset is not multiplier of versize_
-		*/
-
-	//std::cout << "nothing";
-	return ByteRange();
-}
-
-file_offset_t FileMap::CountBytes(integrity_t s) const
-{
-	file_offset_t count = 0;
-	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-		if(i->status() & s)
-			count += i->length();
-	return count;
-}
-
 void FileMap::Print() const
 {
 	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
@@ -146,136 +62,32 @@ void FileMap::Print() const
 	}
 	std::cout << std::endl;
 }
+*/
 
-ByteRange FileMap::GetEmptyRange(file_offset_t max_length) const
+void FileMap::init(file_offset_t size)
 {
-	//std::cout << "GetEmptyPart: " << std::endl;
-	//Show(parts_);
-	assert(max_length);
-	ByteRange range;
-	
-	std::vector<Fragment> empty_parts;
-	//empty_parts.reserve(parts_.size());
-	
-	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
-	{
-		if(i->status() == integrity::EMPTY || i->status() == integrity::INVALID) 
-		{
-			if(versize_ && (i->first() % versize_ || (i->last() + 1) % versize_))
-			{
-				empty_parts.clear();
-				empty_parts.push_back(*i);
-				break;
-			}
-			else
-				empty_parts.push_back(*i);
-		}
-	}
-	
-	if(empty_parts.empty()) 
-	{
-		std::cout << "no empty parts" << std::endl;
-		return ByteRange();
-	}
-	
-	ByteRange r(empty_parts[rand() % empty_parts.size()]);
-	
-	//std::cout << "FileMap: vs: " << versize_ << " r: " << part.first_byte << "-" << part.last_byte;
-	if(versize_ && r.first() % versize_)
-		range = r;
-	else if(versize_ && (r.last() + 1) % versize_)
-	{
-		range.offset(std::max(r.first(), r.last() - r.last() % versize_));
-		range.length(r.last() - range.offset() + 1);
-	}
-	else if(versize_ && r.length() > versize_)
-	{
-		range.offset(r.first() + versize_ * (rand() % (r.length() / versize_)));
-		range.length(r.last() - range.offset() + 1);	
-	}
-	else
-		range = r;
-	
-	//std::cout << "FOUND RANGE: " << range.First() << "-" << range.last() << std::endl;
-	range.length(std::min(range.length(), max_length));
-	//std::cout << "NOW RANGE: " << range.First() << "-" << range.last() << std::endl;
-	range.length(std::min(max_length - range.offset() % max_length, range.length()));
-	//std::cout << "  giving: " << range.First() << "-" << range.last() << std::endl;
-	return range;
-	//FilePartstatus tmp_st = RangeInfo(offset, offset + length - 1);
-	//assert( tmp_st == FP_EMPTY || tmp_st  == FP_INVALID || tmp_st  == (FP_INVALID | FP_EMPTY));
-	//SetRange(offset, offset + length - 1, FilePart::ACTIVE);
-	
-	//return true;
+	if(!map_.empty())
+		throw std::runtime_error("map is not empty");
+
+	map_.add(Fragment(ByteRange(0, size), integrity::EMPTY));
+
+	file_size_ = size;
 }
 
-void FileMap::Init(file_offset_t size)
+void FileMap::modify(const ByteRange& range, integrity_t st)
 {
-	ranges_.insert(Fragment(ByteRange(0, size), integrity::EMPTY));
+	if(map_.empty())
+		throw std::runtime_error("map is empty");
+
+	assert(range.last() < file_size_);
+
+	debug_validate_change(range, st);
+
+	map_.add(Fragment(range, st));
 }
 
-FileMap::RangesContainer::iterator FileMap::FindRange(file_offset_t offset)
+void FileMap::from_stream(std::istream& s)
 {
-	Fragment p;
-	p.offset(offset);
-	RangesContainer::iterator i = std::lower_bound(ranges_.begin(), ranges_.end(), p);  
-	if(i == ranges_.end() || i->offset() > offset)
-		--i;
-	return i;
-}
-
-void FileMap::ModifyRange(ByteRange range, integrity_t st)
-{
-	if(range.empty()) return;
-
-	if(st & integrity::EMPTY) assert(status(range) == integrity::ACTIVE);
-	if(st & integrity::FULL) assert(status(range) == integrity::ACTIVE);
-	if(st & integrity::VALID) assert(status(range) == integrity::FULL);
-	if(st & integrity::INVALID) assert(status(range) == integrity::FULL);
-	if(st & integrity::ACTIVE) 
-		assert(status(range) == integrity::EMPTY || status(range) == integrity::INVALID || status(range) == (integrity::EMPTY | integrity::INVALID));
-
-	RangesContainer::iterator it_first = FindRange(range.first());
-	RangesContainer::iterator it_last = FindRange(range.last());	
-	Fragment first_part = *it_first;
-	Fragment last_part = *it_last;
-
-	ranges_.erase(it_first, ++it_last);
-	
-	if(range.offset() > first_part.offset())
-		ranges_.insert(Fragment(first_part.offset(), range.offset() - first_part.offset(), first_part.status()));
-	if(range.last() < last_part.last())
-		ranges_.insert(Fragment(range.last() + 1, last_part.last()- range.last(), last_part.status()));
-	
-	it_first = ranges_.insert(Fragment(range, st)).first; 
-
-	if(it_first != ranges_.begin())
-		--it_first;
-
-	std::size_t affected_ranges = 3;
-	for(RangesContainer::iterator i = it_first; affected_ranges && i != ranges_.end(); --affected_ranges)
-	{
-		RangesContainer::iterator next = i;
-		++next;
-		if(next != ranges_.end() && i->last() == next->first() - 1 && i->status() == next->status())
-		{
-			Fragment part = *i;
-			part.set_bound(part.first(), next->last());
-			ranges_.erase(i, ++next);
-			std::pair<RangesContainer::iterator, bool> result = ranges_.insert(part);
-			assert(result.second);
-			i = result.first;
-		}
-		else
-			++i;
-	}
-	status_ = integrity::NONE;
-}
-
-void FileMap::FromStream(std::istream& s)
-{
-	ranges_.clear();
-
 	file_offset_t offset = 0;
 	file_offset_t first, last;
 	uint status;
@@ -285,20 +97,50 @@ void FileMap::FromStream(std::istream& s)
 		//std::cout << "L: " << first << " " << last << " " << offset << std::endl;
 		if(first != offset || last < first) 
 			throw std::runtime_error("Bytes range hole");
-		ranges_.insert(Fragment(first, last - first + 1, status));
+		map_.add(Fragment(first, last - first + 1, status));
 		offset = last + 1;
 	}
+	file_size_ = offset;
 }
 
-void FileMap::ToStream(std::ostream& s) const
+void FileMap::to_stream(std::ostream& s) const
 {
-	for(RangesContainer::const_iterator i = ranges_.begin(); i != ranges_.end(); ++i)
+	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
 	{
 		integrity_t t = i->status();
-	       	if(t == integrity::ACTIVE) t = integrity::EMPTY;
+	       	if(t == integrity::WRITE) t = integrity::EMPTY;
 		//std::cout << "S: " << i->First() << " " << i->last() << std::endl;
 		s << i->first() << " " << i->last() << " " << uint(t) << " ";
 	}
+}
+
+void FileMap::debug_validate_change(const ByteRange& r, integrity_t to)
+{
+	const integrity_t from = status(r);
+	bool b = true;
+	if(to & integrity::EMPTY) b = (from == integrity::WRITE);
+	else if(to & integrity::FULL) b = (from == integrity::WRITE);
+	else if(to & integrity::VALID) b = (from == integrity::FULL);
+	else if(to & integrity::INVALID) b = (from == integrity::FULL);
+	else if (to & integrity::WRITE) 
+		b = (from == integrity::EMPTY || from == integrity::INVALID || from == (integrity::EMPTY | integrity::INVALID));
+	else b = true;
+
+	if(b) return;
+
+	std::cout << "File map error. Range change illegal" << std::endl;
+	print();
+	std::cout << "changing range " << r.first() << '-' << r.last() << " from " 
+		<< integrity::to_string(from) << " to " << integrity::to_string(to) << std::endl;
+	assert(!"can't continue");
+}
+
+void FileMap::print() const
+{
+	std::cout << "Map dump:" << std::endl;
+	for(iterator i = begin(); i != end(); ++i)
+		std::cout << i->first() << "-" << i->last() << ":" << integrity::to_string(i->status()) << "   ";
+	std::cout << std::endl;
 }
 
 } // namespace fio

@@ -19,6 +19,8 @@
 #ifndef FIO_INTEGRITY_HPP
 #define FIO_INTEGRITY_HPP
 
+#include <string>
+
 namespace fio {
 
 typedef unsigned char integrity_t;
@@ -26,16 +28,14 @@ typedef unsigned char integrity_t;
 namespace integrity {
 
 enum {
-	NONE = 0, 
 	VALID = 1, 
 	INVALID = 1 << 1, 
-	ACTIVE = 1 << 2, 
+	WRITE = 1 << 2, 
 	EMPTY = 1 << 3,
-	FULL = 1 << 4,
-	VALIDATABLE = 1 << 5
+	FULL = 1 << 4
 };
 
-void throw_if_nonsense(integrity_t from, integrity_t to);
+std::string to_string(integrity_t);
 
 } //namespace integrity
 
