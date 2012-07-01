@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,14 +16,25 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_HPP
-#define FIO_HPP
+#ifndef FIO_MODE_HPP
+#define FIO_MODE_HPP
 
-namespace fio {
+namespace fio { 
+	
+typedef unsigned char mode_t;
+	
+namespace iom 
+{
+	enum {
+		NONE 	= 0,
+		READ 	= 1 << 0,
+		WRITE 	= 1 << 1,
+		RW 	= 0x3
+	};
+}
 
-enum Flags {none, read, write, rw};
+} // namespace fio
 
-} //namespace fio
+#endif // FIO_MODE_HPP
 
-#endif //FIO_HPP
 

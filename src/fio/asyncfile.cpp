@@ -32,30 +32,30 @@ namespace fio {
 
 AsyncFile::AsyncFile():
 	fd_(-1),
-	flags_(fio::none)
+	mode_(iom::NONE)
 {
 }
 
-void AsyncFile::Open(const std::string& fileName, fio::Flags flags)
+void AsyncFile::Open(const std::string& fileName, mode_t mode)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
 
 	int posixFlags = 0;
-	const mode_t mode = S_IRUSR | S_IWUSR;
+	const ::mode_t md = S_IRUSR | S_IWUSR;
 
 	if(Opened()) throw error::AlreadyOpened();
 
-	switch (flags)
+	switch (mode)
 	{
-		case fio::read: posixFlags = O_RDONLY; break;
-		case fio::write: posixFlags = O_WRONLY | O_CREAT; break;
-		case fio::rw: posixFlags = O_RDWR | O_CREAT; break;
+		case iom::READ: posixFlags = O_RDONLY; break;
+		case iom::WRITE: posixFlags = O_WRONLY | O_CREAT; break;
+		case iom::RW: posixFlags = O_RDWR | O_CREAT; break;
 		default: throw error::BadMode();
 	}
 
-	fd_ = open(fileName.c_str(), posixFlags, mode);
+	fd_ = open(fileName.c_str(), posixFlags, md);
 
-	if(fd_ != -1) flags_ = flags;
+	if(fd_ != -1) mode_ = mode;
 	else throw error::SystemError(errno, "open() failed");
 }
 
@@ -66,7 +66,7 @@ void AsyncFile::Sync()
 
 AsyncFile::~AsyncFile()
 {
-	if(flags_ == fio::none) assert(fd_ == -1);
+	if(mode_ == iom::NONE) assert(fd_ == -1);
 	else
 	{
 		assert(fd_ != -1);
@@ -92,14 +92,14 @@ void AsyncFile::Close()
 	if(Opened())
 	{
 		close(fd_);
-		flags_ = fio::none;
+		mode_ = iom::NONE;
 		fd_ = -1;
 	}
 }
 
 bool AsyncFile::Opened() const
 {
-	return flags_ != fio::none;
+	return mode_ != iom::NONE;
 }
 
 } // namespace fio

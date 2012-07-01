@@ -25,7 +25,7 @@
 #include <boost/system/error_code.hpp>
 
 #include "types.hpp"
-#include "fio.hpp"
+#include "mode.hpp"
 #include "error.hpp"
 
 namespace fio {
@@ -36,17 +36,17 @@ public:
 	AsyncFile();
 	virtual ~AsyncFile();
 
-	void Open(const std::string& fileName, fio::Flags);
+	void Open(const std::string& fileName, mode_t);
 	void Close();
 	void Read(char* buffer, int64 length, int64 offset);
 	void Write(const char* buffer, int64 length, int64 offset);
 	bool Opened() const;
-	fio::Flags flags() const { return flags_; }
+	mode_t mode() const { return mode_; }
 	void Sync();
 
 private:
 	int fd_;
-	fio::Flags flags_;
+	mode_t mode_;
 };
 
 } // namespace fio

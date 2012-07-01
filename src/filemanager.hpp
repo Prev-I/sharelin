@@ -22,12 +22,12 @@
 #include <map>
 #include <string>
 #include "file.hpp"
-#include "fio.hpp"
+#include "fio/mode.hpp"
 
 class FileManager
 {
 public:
-	File Open(const std::string& path, fio::Flags);
+	File Open(const std::string& path, fio::mode_t);
 	void Transfer(const std::string& from, const std::string& to);
 	void Close(AsyncFilePtr& pFile);
 

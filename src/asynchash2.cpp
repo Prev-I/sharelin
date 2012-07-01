@@ -37,7 +37,7 @@ void AsyncHash::work()
 	fio::AsyncFile f;
 	try
 	{ 
-		f.Open(path_, fio::read); 
+		f.Open(path_, fio::iom::READ); 
 	}
 	catch( std::exception& e ) 
 	{ 

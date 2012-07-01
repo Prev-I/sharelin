@@ -229,7 +229,7 @@ void Download::OnFileSize(file_offset_t size)
 		{ 
 			char empty = 0;
 			fio::AsyncFile file;
-			file.Open(fileInfo_->path, fio::rw); 
+			file.Open(fileInfo_->path, fio::iom::RW); 
 			file.Write(&empty, 1, size - 1);
 		}
 		catch(std::exception&)
@@ -672,7 +672,7 @@ void Download::Resume()
 	//assert(status_ == STOP || status_ == PAUSE);
 	try
 	{ 
-		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::rw); 
+		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::iom::RW); 
 
 		srch::Criteria crt;
 		crt.sha1 = fileInfo_->sha1;
