@@ -36,14 +36,14 @@ AsyncFile::AsyncFile():
 {
 }
 
-void AsyncFile::Open(const std::string& fileName, mode_t mode)
+void AsyncFile::open(const std::string& fileName, mode_t mode)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
 
 	int posixFlags = 0;
 	const ::mode_t md = S_IRUSR | S_IWUSR;
 
-	if(Opened()) throw error::AlreadyOpened();
+	if(opened()) throw error::AlreadyOpened();
 
 	switch (mode)
 	{
@@ -53,13 +53,13 @@ void AsyncFile::Open(const std::string& fileName, mode_t mode)
 		default: throw error::BadMode();
 	}
 
-	fd_ = open(fileName.c_str(), posixFlags, md);
+	fd_ = ::open(fileName.c_str(), posixFlags, md);
 
 	if(fd_ != -1) mode_ = mode;
 	else throw error::SystemError(errno, "open() failed");
 }
 
-void AsyncFile::Sync()
+void AsyncFile::sync()
 {
 	fsync(fd_);
 }
@@ -70,34 +70,34 @@ AsyncFile::~AsyncFile()
 	else
 	{
 		assert(fd_ != -1);
-		close(fd_);
+		::close(fd_);
 	}
 }
 
 
-void AsyncFile::Read(char* buffer, int64 length, int64 offset)
+void AsyncFile::read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
 		throw error::SystemError(errno, "pread() failed");
 }
 
-void AsyncFile::Write(const char* buffer, int64 length, int64 offset)
+void AsyncFile::write(const char* buffer, int64 length, int64 offset)
 {
 	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
 		throw error::SystemError(errno, "pwrite() failed");
 }
 
-void AsyncFile::Close()
+void AsyncFile::close()
 {
-	if(Opened())
+	if(opened())
 	{
-		close(fd_);
+		::close(fd_);
 		mode_ = NONE;
 		fd_ = -1;
 	}
 }
 
-bool AsyncFile::Opened() const
+bool AsyncFile::opened() const
 {
 	return mode_ != NONE;
 }

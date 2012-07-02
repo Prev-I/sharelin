@@ -183,7 +183,7 @@ void WebUIClient::stop()
 {
 	if(!closed_)
 	{
-		if(file_.Opened()) file_.Close();
+		if(file_.opened()) file_.close();
 		if(socket_.is_open()) socket_.close();
 		closed_ = true;
 	}
@@ -254,8 +254,8 @@ void WebUIClient::ServeFile()
 		return;
 	}
 
-	file_.Open(object_, fio::READ);
-	if(!file_.Opened())
+	file_.open(object_, fio::READ);
+	if(!file_.opened())
 		throw std::runtime_error("Couldn't open file " + object_);
 
 	const file_offset_t fileSize = FileSize(object_);
@@ -294,7 +294,7 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 	}
 
 	buffer_.resize(length);
-	file_.Read(&buffer_[0], buffer_.size(), fileRange_.offset());
+	file_.read(&buffer_[0], buffer_.size(), fileRange_.offset());
 	ba::async_write(socket_, ba::buffer(buffer_), boost::bind( &WebUIClient::OnFileTransfer, shared_from_this(), ba::placeholders::error));
 	fileRange_.offset(fileRange_.offset() + length);
 	fileRange_.length(fileRange_.length() - length);

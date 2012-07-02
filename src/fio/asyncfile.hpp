@@ -36,13 +36,13 @@ public:
 	AsyncFile();
 	virtual ~AsyncFile();
 
-	void Open(const std::string& fileName, mode_t);
-	void Close();
-	void Read(char* buffer, int64 length, int64 offset);
-	void Write(const char* buffer, int64 length, int64 offset);
-	bool Opened() const;
+	void open(const std::string& fileName, mode_t);
+	void close();
+	void read(char* buffer, int64 length, int64 offset);
+	void write(const char* buffer, int64 length, int64 offset);
+	bool opened() const;
 	mode_t mode() const { return mode_; }
-	void Sync();
+	void sync();
 
 private:
 	int fd_;

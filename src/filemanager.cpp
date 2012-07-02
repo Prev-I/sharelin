@@ -25,11 +25,11 @@ void FileManager::Transfer(const std::string& from, const std::string& to)
 	if(i == pointers_.end()) return;
 	AsyncFilePtr p = i->second;
 	fio::mode_t mode = p->mode();
-	p->Close();
-	try { p->Open(to, mode); }
+	p->close();
+	try { p->open(to, mode); }
 	catch( std::exception& e )
 	{
-		p->Open(from, mode);
+		p->open(from, mode);
 		throw;
 	}
 }
@@ -45,13 +45,13 @@ File FileManager::Open(const std::string& path, fio::mode_t mode)
 		if((mode & i->second->mode()) != mode)
 		{
 			fio::mode_t oldMode = p->mode();
-			p->Close();
+			p->close();
 			try {
-				p->Open(path, mode);
+				p->open(path, mode);
 			}
 			catch (fio::error::SystemError&)
 			{
-				p->Open(path, oldMode);
+				p->open(path, oldMode);
 				throw;
 			}
 		}
@@ -59,7 +59,7 @@ File FileManager::Open(const std::string& path, fio::mode_t mode)
 	else
 	{
 		p = AsyncFilePtr(new fio::AsyncFile);
-		p->Open(path, mode);
+		p->open(path, mode);
 		pointers_[path] = p;
 	}
 
@@ -74,7 +74,7 @@ void FileManager::Close(AsyncFilePtr& pFile)
 	{
 		if(i->second.unique())
 		{
-			i->second->Close();
+			i->second->close();
 			pointers_.erase(i);
 			break;
 		}

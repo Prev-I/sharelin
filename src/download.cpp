@@ -228,8 +228,8 @@ void Download::OnFileSize(file_offset_t size)
 		{ 
 			char empty = 0;
 			fio::AsyncFile file;
-			file.Open(fileInfo_->path, fio::RW); 
-			file.Write(&empty, 1, size - 1);
+			file.open(fileInfo_->path, fio::RW); 
+			file.write(&empty, 1, size - 1);
 		}
 		catch(std::exception&)
 		{

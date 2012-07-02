@@ -30,7 +30,7 @@ namespace async_hash {
 void Task::Run()
 {
 	fio::AsyncFile f;
-	try{ f.Open(path_, fio::READ); }
+	try{ f.open(path_, fio::READ); }
 	catch( std::exception& e )
 	{
 		result_.message = e.what();
@@ -66,7 +66,7 @@ void Task::Run()
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.Read(buf, n, range_.offset() + i); }
+		try { f.read(buf, n, range_.offset() + i); }
 		catch (std::exception& e)
 		{
 			result_.message = e.what();
@@ -94,7 +94,7 @@ void Task::Run()
 	const std::time_t duration = std::time(0) - startTime;
 	result_.rate = range_.length() / (duration + 1);
 
-	f.Close();
+	f.close();
 
 	assert(Hashes::SHA1::size() <= BUF_SIZE);
 	assert(Hashes::TTR::size() <= BUF_SIZE);

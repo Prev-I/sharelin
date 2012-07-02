@@ -37,7 +37,7 @@ void AsyncHash::work()
 	fio::AsyncFile f;
 	try
 	{ 
-		f.Open(path_, fio::READ); 
+		f.open(path_, fio::READ); 
 	}
 	catch( std::exception& e ) 
 	{ 
@@ -74,7 +74,7 @@ void AsyncHash::work()
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.Read(buf, n, range_.offset() + i); }
+		try { f.read(buf, n, range_.offset() + i); }
 		catch (std::exception& e) 
 		{  
 			//TODO support error codes in asyncfile
@@ -102,7 +102,7 @@ void AsyncHash::work()
 	const std::time_t duration = std::time(0) - startTime;
 	rate_ = range_.length() / (duration + 1);
 
-	f.Close();
+	f.close();
 
 	assert(Hashes::SHA1::size() <= BUF_SIZE);
 	assert(Hashes::TTR::size() <= BUF_SIZE);

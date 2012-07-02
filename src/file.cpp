@@ -28,12 +28,12 @@ File::File(FileManager* pMan, AsyncFilePtr pFile):
 
 void File::Read(char* buffer, int64 length, file_offset_t offset)
 {
-	Get()->Read(buffer, length, offset);	
+	Get()->read(buffer, length, offset);	
 }
 
 void File::Write(const char* buffer, int64 length, file_offset_t offset)
 {
-	Get()->Write(buffer, length, offset);
+	Get()->write(buffer, length, offset);
 }
 
 AsyncFilePtr File::Get()

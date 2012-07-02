@@ -45,7 +45,7 @@ public:
 	void Write(const char* buffer, int64 length, file_offset_t);	
 	void Close();
 	bool IsClosed() const { return !pFile_; }
-	void Sync() { Get()->Sync(); }
+	void Sync() { Get()->sync(); }
 
 private:
 	AsyncFilePtr Get();
