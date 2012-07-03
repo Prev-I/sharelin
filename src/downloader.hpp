@@ -26,7 +26,6 @@
 #include <boost/enable_shared_from_this.hpp>
 
 #include "types.hpp"
-#include "filemapptr.hpp"
 #include "byterange.hpp"
 #include "sourcehost.hpp"
 #include "file.hpp"
