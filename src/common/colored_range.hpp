@@ -27,8 +27,7 @@ template <class I, class C>
 class ColoredRange: public Range<I>
 {
 public:
-	template<class, class>
-	friend struct ColoredRangeComparer;
+	template<class, class> friend struct ColoredRangeComparer;
 
 	ColoredRange(): color_(C()) {}
 	ColoredRange(const Range<I>& r, const C c): Range<I>(r), color_(c) {}

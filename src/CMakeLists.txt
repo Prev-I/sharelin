@@ -58,6 +58,7 @@ set (SHARELIN_SRC
 		webuiclient
 		webuiserver
 		io
+		range_destribute
     )
 
 set (G2NET_SRC

@@ -83,6 +83,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	pushed_(false),
 	status_(CONNECT),
 	pHost_(pHost),
+	task_(NONE),
 	tasksCount_(0)
 {
 	++instanceCount_;
@@ -226,6 +227,7 @@ void DownloaderImpl::TaskComplete()
 
 	myRange_.reset();
 	status_ = IDLE;
+	task_ = NONE;
 	download_.OnIdle(shared_from_this());
 }
 
@@ -557,6 +559,7 @@ void DownloaderImpl::set_my_range()
 
 void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 {
+	assert(!range.empty());
 	task_ = FETCH_FILE;
 	file_ = file;
 	myRange_ = range;

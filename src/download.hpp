@@ -46,6 +46,7 @@
 #include "search/searcher.hpp"
 #include "downloader.hpp"
 #include "downloaders.hpp"
+#include "range_destribute.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -116,8 +117,6 @@ private:
 	std::string InfPath();
 	bool fetch_file(Downloader::Ptr);
 	void cancel_write(ByteRange);
-	ByteRange select_random_range();
-	ByteRange select_range(Downloader::Ptr);
 
 
 
@@ -136,6 +135,7 @@ private:
 	SourcesContainer sources_;
 	Downloaders downloaders_;
 	async_task::Work work_;
+	RangeDestribute range_destribute_;
 };
 
 
