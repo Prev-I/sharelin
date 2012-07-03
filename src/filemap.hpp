@@ -26,10 +26,12 @@
 #include "integrity.hpp"
 #include "fragment.hpp"
 #include <fragments_map.hpp>
+#include "byterange.hpp"
 
 class FileMap
 {
 private:
+	/*
 	struct ColorComparer: public std::binary_function<const Fragment&, const Fragment&, bool>
 	{
 		bool operator()(const Fragment& f1, const Fragment& f2) const 
@@ -37,7 +39,8 @@ private:
 			return f1.status() == f2.status();
 		}
 	};
-	typedef FragmentsMap<Fragment, ColorComparer> Map;
+	*/
+	typedef FragmentsMap<Fragment, FragmentColorComparer> Map;
 
 public:
 	typedef Map::iterator iterator;
@@ -50,16 +53,16 @@ public:
 
 	void init(file_offset_t size);
 	
-	void set_valid(const ByteRange& r) { modify(r, integrity::VALID); }
-	void set_full(const ByteRange& r) { modify(r, integrity::FULL); }
-	void set_invalid(const ByteRange& r) { modify(r, integrity::INVALID); }
-	void set_write(const ByteRange& r) { modify(r, integrity::WRITE); }
-	void set_empty(const ByteRange& r) { modify(r, integrity::EMPTY); }
+	void set_valid(const ByteRange& r) { modify(r, Integrity::VALID); }
+	void set_full(const ByteRange& r) { modify(r, Integrity::FULL); }
+	void set_invalid(const ByteRange& r) { modify(r, Integrity::INVALID); }
+	void set_write(const ByteRange& r) { modify(r, Integrity::WRITE); }
+	void set_empty(const ByteRange& r) { modify(r, Integrity::EMPTY); }
 
 	bool empty() const { return map_.empty(); }
 
-	integrity_t status() const;
-	integrity_t status(const ByteRange& r) const;
+	Integrity status() const;
+	Integrity status(const ByteRange& r) const;
 
 	void from_stream(std::istream&);
 	void to_stream(std::ostream&) const;
@@ -67,8 +70,8 @@ public:
 	void print() const;
 
 private:
-	void modify(const ByteRange&, integrity_t);
-	void debug_validate_change(const ByteRange& r, integrity_t to);
+	void modify(const ByteRange&, Integrity::Color);
+	void debug_validate_change(const ByteRange& r, Integrity::Color to);
 
 	Map map_;
 	file_offset_t file_size_;

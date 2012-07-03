@@ -20,30 +20,11 @@
 #define FIO_FRAGMENT_HPP
 
 #include "integrity.hpp"
-#include <byterange.hpp>
-#include <assert.h>
+#include "colored_range.hpp"
+#include "types.hpp"
 
-class Fragment: public ByteRange
-{
-public:
-	Fragment(): ByteRange(), status_(integrity::EMPTY) {}
-
-	virtual ~Fragment() {}
-
-	Fragment(const ByteRange& r, integrity_t s): 
-		ByteRange(r), status_(s) {}
-
-	Fragment(file_offset_t offset, file_offset_t length, integrity_t s): 
-		ByteRange(offset, length), status_(s) {}
-
-	Fragment(const Fragment& f): ByteRange(f.offset(), f.length()), status_(f.status_) {} 
-
-	inline integrity_t status() const { return status_; };
-	void status(integrity_t s) { status_ = s; }
-
-private:
-	integrity_t status_;
-};
+typedef ColoredRange<file_offset_t, Integrity> Fragment;
+typedef ColoredRangeComparer<file_offset_t, Integrity> FragmentColorComparer;
 
 #endif // FIO_FRAGMENT_HPP
 

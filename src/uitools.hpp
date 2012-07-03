@@ -45,7 +45,7 @@ std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);
 std::string NameFromCriteria(const srch::Criteria& criteria);
 std::string FindStyle(const std::string& style, const std::string& parent);
-file_offset_t count_bytes(const FileMap&, integrity_t);
+file_offset_t count_bytes(const FileMap&, Integrity::Color);
 
 template <typename T>
 std::string FormatExtensions(T begin, T end)

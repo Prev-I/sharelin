@@ -83,6 +83,8 @@ public:
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const TigerTree& t);
+	void on_queued(DownloaderPtr);
+	void on_fetched(ByteRange);
 
 	template <typename T> void Dump(T out) 
 	{ 
@@ -111,6 +113,12 @@ private:
 	void Push(SourceHostEx::Ptr);
 	void validate();
 	std::string InfPath();
+	bool fetch_file(DownloaderPtr);
+	void cancel_write(ByteRange);
+	ByteRange select_random_range();
+	ByteRange select_range(DownloaderPtr);
+
+
 
 	static uint momentDlrs_;
 	static std::time_t moment_;

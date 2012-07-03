@@ -20,23 +20,23 @@
 
 #include "filemap.hpp"
 
-integrity_t FileMap::status() const
+Integrity FileMap::status() const
 {
-	integrity_t s = 0;
+	Integrity s;
 
 	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
-		s |= i->status();
+		s.add(i->color().value());
 
 	return s;
 }
 
-integrity_t FileMap::status(const ByteRange& r) const
+Integrity FileMap::status(const ByteRange& r) const
 {
-	integrity_t s = 0;
+	Integrity s;
 
 	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
 		if(r.intersects(*i))
-			s |= i->status();
+			s.add(i->color().value());
 
 	return s;
 }
@@ -67,19 +67,19 @@ void FileMap::init(file_offset_t size)
 	if(!map_.empty())
 		throw std::runtime_error("map is not empty");
 
-	map_.add(Fragment(ByteRange(0, size), integrity::EMPTY));
+	map_.add(Fragment(ByteRange(0, size), Integrity::EMPTY));
 
 	file_size_ = size;
 }
 
-void FileMap::modify(const ByteRange& range, integrity_t st)
+void FileMap::modify(const ByteRange& range, Integrity::Color st)
 {
 	if(map_.empty())
 		throw std::runtime_error("map is empty");
 
 	assert(range.last() < file_size_);
 
-	debug_validate_change(range, st);
+//	debug_validate_change(range, st);
 
 	map_.add(Fragment(range, st));
 }
@@ -95,7 +95,7 @@ void FileMap::from_stream(std::istream& s)
 		//std::cout << "L: " << first << " " << last << " " << offset << std::endl;
 		if(first != offset || last < first) 
 			throw std::runtime_error("Bytes range hole");
-		map_.add(Fragment(first, last - first + 1, status));
+		map_.add(Fragment(ByteRange(first, last - first + 1), status));
 		offset = last + 1;
 	}
 	file_size_ = offset;
@@ -105,23 +105,24 @@ void FileMap::to_stream(std::ostream& s) const
 {
 	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
 	{
-		integrity_t t = i->status();
-	       	if(t == integrity::WRITE) t = integrity::EMPTY;
+		Integrity t = i->color();
+	       	if(t.value() == Integrity::WRITE) t.value(Integrity::EMPTY);
 		//std::cout << "S: " << i->First() << " " << i->last() << std::endl;
-		s << i->first() << " " << i->last() << " " << uint(t) << " ";
+		s << i->first() << " " << i->last() << " " << uint(t.value()) << " ";
 	}
 }
 
-void FileMap::debug_validate_change(const ByteRange& r, integrity_t to)
+/*
+void FileMap::debug_validate_change(const ByteRange& r, Integrity to)
 {
-	const integrity_t from = status(r);
+	const Integrity from = status(r);
 	bool b = true;
-	if(to & integrity::EMPTY) b = (from == integrity::WRITE);
-	else if(to & integrity::FULL) b = (from == integrity::WRITE);
-	else if(to & integrity::VALID) b = (from == integrity::FULL);
-	else if(to & integrity::INVALID) b = (from == integrity::FULL);
+	if(to & Integrity::EMPTY) b = (from == Integrity::WRITE);
+	else if(to & Integrity::FULL) b = (from == Integrity::WRITE);
+	else if(to & Integrity::VALID) b = (from == Integrity::FULL);
+	else if(to & Integrity::INVALID) b = (from == Integrity::FULL);
 	else if (to & integrity::WRITE) 
-		b = (from == integrity::EMPTY || from == integrity::INVALID || from == (integrity::EMPTY | integrity::INVALID));
+		b = (from == Integrity::EMPTY || from == Integrity::INVALID || from == (Integrity::EMPTY | Integrity::INVALID));
 	else b = true;
 
 	if(b) return;
@@ -129,15 +130,16 @@ void FileMap::debug_validate_change(const ByteRange& r, integrity_t to)
 	std::cout << "File map error. Range change illegal" << std::endl;
 	print();
 	std::cout << "changing range " << r.first() << '-' << r.last() << " from " 
-		<< integrity::to_string(from) << " to " << integrity::to_string(to) << std::endl;
+		<< from.to_string() << " to " << to.to_string() << std::endl;
 	assert(!"can't continue");
 }
+*/
 
 void FileMap::print() const
 {
 	std::cout << "Map dump:" << std::endl;
 	for(iterator i = begin(); i != end(); ++i)
-		std::cout << i->first() << "-" << i->last() << ":" << integrity::to_string(i->status()) << "   ";
+		std::cout << i->first() << "-" << i->last() << ":" << i->color().to_string() << "   ";
 	std::cout << std::endl;
 }
 

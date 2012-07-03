@@ -16,27 +16,50 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FIO_INTEGRITY_HPP
-#define FIO_INTEGRITY_HPP
+#ifndef INTEGRITY_HPP
+#define INTEGRITY_HPP
 
 #include <string>
 
-typedef unsigned char integrity_t;
+class Integrity 
+{
+public:
+	typedef unsigned char Color;
 
-namespace integrity {
+	enum {
+		NONE = 0,
+		VALID = 1, 
+		INVALID = 1 << 1, 
+		WRITE = 1 << 2, 
+		EMPTY = 1 << 3,
+		FULL = 1 << 4
+	};
 
-enum {
-	VALID = 1, 
-	INVALID = 1 << 1, 
-	WRITE = 1 << 2, 
-	EMPTY = 1 << 3,
-	FULL = 1 << 4
+	Integrity(): color_(NONE) {}
+	Integrity(Color c): color_(c) {}
+	Integrity(const Integrity& i): color_(i.color_) {}
+
+	void value(Color c) { color_ = c; }
+	Color value() const { return color_; }
+
+	void add(Color c) { color_ |= c; }
+	void remove(Color c) { color_ &= ~c; }
+
+	std::string to_string() const;
+	bool operator== (const Integrity& rhs) const { return color_ == rhs.color_; }
+	bool operator!= (const Integrity& rhs) const { return color_ != rhs.color_; }
+
+private:
+//	friend bool operator==(const Integrity&, const Color&);
+
+	Color color_;
 };
 
-std::string to_string(integrity_t);
+/*
+bool operator==(const Integrity&, const Color&);
+*/
 
-} //namespace integrity
 
-#endif // FIO_INTEGRITY_HPP
+#endif // INTEGRITY_HPP
 
 

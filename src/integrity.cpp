@@ -16,15 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <cassert>
-
 #include "integrity.hpp"
 
-namespace integrity {
-
-std::string to_string(integrity_t s)
+std::string Integrity::to_string() const
 {
 	std::string r;
+
+	const Color s = color_;
 
 	if(s & VALID) r.push_back('V');
 	if(s & INVALID) r.push_back('I');
@@ -35,5 +33,4 @@ std::string to_string(integrity_t s)
 	return r;
 }
 
-} // namespace integrity
 

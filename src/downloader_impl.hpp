@@ -28,7 +28,6 @@
 #include "types.hpp"
 #include "ip.hpp"
 #include "io.hpp"
-#include "filemapptr.hpp"
 #include "byterange.hpp"
 #include "sourcehost.hpp"
 #include "downloader.hpp"
@@ -46,21 +45,22 @@ public:
 
 	uint AvrRate() const { return trafmet_.Rate(); }
 	bool Pushed() const { return pushed_; }
-	TaskType Task() const { return task_; }
+	TaskType task() const { return task_; }
 	uint QueuePos() const { return qinfo_.position; }
-	StatusType Status() const { return status_; }
-	ByteRange GetRange() const { return myRange_; }
+	StatusType status() const { return status_; }
+	ByteRange range() const { return myRange_; }
        	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	uint64 Transferred() const { return trafmet_.Transferred(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
 	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();
+	Ranges ranges() const { return ranges_; }
 
 	void Close();
 	void OnTimer( std::time_t );
 	void FetchTiger();
-	void FetchFile(std::string, File, FileMapPtr);
+	void fetch_file(std::string, File, ByteRange);
 
 	static uint Count() { return instanceCount_; }
 	
@@ -74,7 +74,7 @@ private:
 	void OnData();
 	void DetachMe();
 	void Transfer();
-	void CancelTask();
+	//void CancelTask();
 	void TaskComplete();
 	void HandleResponse();
 	void UpdateQueue(const std::string&);
@@ -83,17 +83,15 @@ private:
 	void ComposeCommonHeaders(std::ostream&);
 	void OnHeadersSent(const bs::error_code&);
 	void OnHeadersReceived(const bs::error_code&);
-	void set_my_range();
-	void set_random_range();
+	//void set_my_range();
+	//void set_random_range();
 
-	typedef std::vector<ByteRange> Ranges;
 
 	TcpSocketPtr pSocket_;
 	Download& download_;
 	ba::streambuf response_;
 	ba::streambuf request_;
 	File file_;
-	FileMapPtr pFileMap_;
 	BytesContainer buffer_;
 	std::time_t timestamp_;
 	Ranges ranges_;

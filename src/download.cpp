@@ -189,6 +189,11 @@ bool Download::hasSource(Guid guid)
 	return false;
 }
 
+void Download::on_fetched(ByteRange r)
+{
+	pFileMap_->set_full(r);
+}
+
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
 	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
@@ -248,7 +253,7 @@ bool Download::AllowDownloader() const
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
 		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
 		!app::GetTraffIn()->ThresholdReached() && 
-		(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID));
+		(pFileMap_->status().value() & (Integrity::EMPTY | Integrity::INVALID));
 }
 
 void Download::ConnectSource()
@@ -279,15 +284,15 @@ void Download::FileUpdated()
 {
 	if(work_.Busy()) return;
 
-	const integrity_t s = pFileMap_->status();
+	const Integrity s = pFileMap_->status();
 
-	if(s == integrity::VALID || s == integrity::INVALID)
+	if(s == Integrity::VALID || s == Integrity::INVALID)
 	{
 		assert(!work_.Busy());
 		CloseDownloaders();
 		FileComplete();
 	}
-	else if(s == integrity::FULL)
+	else if(s == Integrity::FULL)
 	{
 		CloseDownloaders();
 		status_ = HASH;
@@ -309,7 +314,7 @@ void Download::validate()
 	ByteRange r;
 	for(FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
 	{
-		if(i->status() != integrity::FULL)
+		if(i->color() != Integrity::FULL)
 			continue;
 
 		file_offset_t offset = i->first();
@@ -345,14 +350,14 @@ void Download::FileComplete()
 {
 	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
-	if(pFileMap_->status() == integrity::INVALID)
+	if(pFileMap_->status() == Integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(pFileMap_->status() == integrity::VALID);
+		assert(pFileMap_->status() == Integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
@@ -508,26 +513,99 @@ void Download::Detach(DownloaderPtr p)
 
 void Download::OnIdle(DownloaderPtr p)
 {
-	if(status_ == TRANSFER && p->Task() == Downloader::FETCH_FILE)
+	if(status_ == TRANSFER && p->task() == Downloader::FETCH_FILE)
 		FileUpdated();
 
 	if(status_ == TRANSFER)
 	{
 		if(p->HasTiger() && fileInfo_->tigerTree.empty())
 			p->FetchTiger();
-		else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
-		{
-			std::string uri = p->HostInfo()->uri;
-			if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
-			p->FetchFile(uri, file_, pFileMap_);
-		}
 		else 
 		{
-			p->Close();
-			downloaders_.erase(p);
+			if(!fetch_file(p))
+			{
+				p->Close();
+				downloaders_.erase(p);
+			}
 		}
 	}
 	else assert(downloaders_.empty());
+}
+
+ByteRange Download::select_range(DownloaderPtr p)
+{
+	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
+	{
+		if(i->color() != Integrity::EMPTY && i->color() != Integrity::INVALID) continue;
+
+		foreach(const ByteRange& r, p->ranges())
+		{
+			if(r.intersects(*i)) 
+			{
+				const file_offset_t offset = std::max(r.offset(), i->offset());
+				assert(std::min(r.last(), i->last()) >= offset);
+
+				file_offset_t length = std::min(r.last(), i->last()) - offset + 1;
+				length = std::min(file_offset_t(128*1024), length); //TODO fix it
+				//length = std::min(max - offset % max, length);
+			//	range.set(offset, length);
+				return ByteRange(offset, length);
+			}
+		}
+	}
+	return ByteRange();
+}
+
+ByteRange Download::select_random_range()
+{
+	std::vector<Fragment> empty_parts;
+	//empty_parts.reserve(parts_.size());
+	
+//	pFileMap_->print();
+	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
+		if(i->color() == Integrity::EMPTY || i->color() == Integrity::INVALID) 
+			empty_parts.push_back(*i);
+	
+	if(empty_parts.empty()) 
+		return ByteRange();
+	
+	ByteRange r = empty_parts[rand() % empty_parts.size()];
+
+	const file_offset_t max_length = 128*1024;
+	if(r.length() > max_length)
+	{
+		const file_offset_t diff = r.length() - max_length; 
+		r.length(max_length);
+		r.offset(r.offset() + rand() % diff);
+	}
+
+	return r;
+}
+
+void Download::cancel_write(ByteRange r)
+{
+	if(!r.empty() && pFileMap_) pFileMap_->set_empty(r);
+}
+
+void Download::on_queued(DownloaderPtr p)
+{
+	if(p->task() == Downloader::FETCH_FILE)
+		cancel_write(p->range());
+}
+
+bool Download::fetch_file(DownloaderPtr p)
+{
+		//else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
+	std::string uri = p->HostInfo()->uri;
+	if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
+	ByteRange r = select_range(p);
+
+	if(r.empty()) r = select_random_range();
+	if(r.empty()) return false;
+
+	pFileMap_->set_write(r);
+	p->fetch_file(uri, file_, r);
+	return true;
 }
 
 std::string Download::DefaultURN() const
@@ -705,7 +783,11 @@ void Download::Stop()
 void Download::CloseDownloaders()
 {
 	foreach(DownloaderPtr p, downloaders_)
+	{
+		if(p->task() == Downloader::FETCH_FILE)
+			cancel_write(p->range());
 		p->Close();
+	}
 	downloaders_.clear();
 }
 

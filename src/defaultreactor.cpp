@@ -477,34 +477,34 @@ void DefaultReactor::QDownloadInfo()
 	{
 		uint percent = 100 * double(double(i->length()) / inf.size);
 		Put("chunk_size", percent);
-		switch(i->status())
+		switch(i->color().value())
 		{
-			case integrity::EMPTY: Put("chunk_status", "empty"); break;
-			case integrity::FULL: Put("chunk_status", "full"); break;
-			case integrity::VALID: Put("chunk_status", "valid"); break;
-			case integrity::INVALID: Put("chunk_status", "invalid"); break;
-			case integrity::WRITE: Put("chunk_status", "active"); break;
+			case Integrity::EMPTY: Put("chunk_status", "empty"); break;
+			case Integrity::FULL: Put("chunk_status", "full"); break;
+			case Integrity::VALID: Put("chunk_status", "valid"); break;
+			case Integrity::INVALID: Put("chunk_status", "invalid"); break;
+			case Integrity::WRITE: Put("chunk_status", "active"); break;
 			default: Put("chunk_status", "mixed");
 		}
 	}
 
-	std::map<integrity_t, std::pair<uint, file_offset_t> > table;
+	std::map<Integrity::Color, std::pair<uint, file_offset_t> > table;
 	for(FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
 	{
-		table[i->status()].first++;
-		table[i->status()].second += i->length();
+		table[i->color().value()].first++;
+		table[i->color().value()].second += i->length();
 	}
 
-	Put("parts_empty", table[integrity::EMPTY].first);
-	Put("parts_empty_p", Ui::Progress(table[integrity::EMPTY].second, inf.size));
-	Put("parts_full", table[integrity::FULL].first);
-	Put("parts_full_p", Ui::Progress(table[integrity::FULL].second, inf.size));
-	Put("parts_valid", table[integrity::VALID].first);
-	Put("parts_valid_p", Ui::Progress(table[integrity::VALID].second, inf.size));
-	Put("parts_invalid", table[integrity::INVALID].first);
-	Put("parts_invalid_p", Ui::Progress(table[integrity::INVALID].second, inf.size));
-	Put("parts_active", table[integrity::WRITE].first);
-	Put("parts_active_p", Ui::Progress(table[integrity::WRITE].second, inf.size));
+	Put("parts_empty", table[Integrity::EMPTY].first);
+	Put("parts_empty_p", Ui::Progress(table[Integrity::EMPTY].second, inf.size));
+	Put("parts_full", table[Integrity::FULL].first);
+	Put("parts_full_p", Ui::Progress(table[Integrity::FULL].second, inf.size));
+	Put("parts_valid", table[Integrity::VALID].first);
+	Put("parts_valid_p", Ui::Progress(table[Integrity::VALID].second, inf.size));
+	Put("parts_invalid", table[Integrity::INVALID].first);
+	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.size));
+	Put("parts_active", table[Integrity::WRITE].first);
+	Put("parts_active_p", Ui::Progress(table[Integrity::WRITE].second, inf.size));
 
 	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 
@@ -771,20 +771,20 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.toString());
 		tpl.Put("dlr_pushed", pDlr->Pushed());
 		
-		switch (pDlr->Status()) 
+		switch (pDlr->status()) 
 		{
 			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
 			case Downloader::ERROR: tpl.Put("dlr_status", "error"); break;
 			case Downloader::CONNECT: tpl.Put("dlr_status", "connect"); break;
-			case Downloader::TRANSFER: tpl.Put("dlr_status", pDlr->Task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
+			case Downloader::TRANSFER: tpl.Put("dlr_status", pDlr->task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
 			case Downloader::CHAT: tpl.Put("dlr_status", "talking"); break;
 			case Downloader::QUEUE: tpl.Put("dlr_status", "queued"); break;
 			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
 		};
 			
-		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->GetRange().first(), SpaceString()));
-		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->GetRange().last(), SpaceString()));
-		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->GetRange().length(), SpaceString()));
+		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->range().first(), SpaceString()));
+		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->range().last(), SpaceString()));
+		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->range().length(), SpaceString()));
 		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Transferred()));
 		tpl.Put("dlr_qnum", pDlr->QueuePos());
 		tpl.Put("dlr_qsize", pDlr->QueueTotal());;

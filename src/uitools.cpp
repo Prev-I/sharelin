@@ -191,12 +191,12 @@ std::string AdaptString(std::string s)
  	return s;
 }
 
-file_offset_t count_bytes(const FileMap& m, integrity_t)
+file_offset_t count_bytes(const FileMap& m, Integrity::Color color)
 {
 	file_offset_t s = 0;
 
 	for(FileMap::iterator i = m.begin(); i != m.end(); ++i)
-		if(i->status() == integrity::FULL || i->status() == integrity::VALID)
+		if(i->color() == color)
 			s += i->length();
 
 	return s;
@@ -206,8 +206,8 @@ uint DownloadProgress(DownloadPtr p)
 {
 	file_offset_t s = 0;
 
-	s += count_bytes(*p->GetFileMap(), integrity::FULL);
-	s += count_bytes(*p->GetFileMap(), integrity::VALID);
+	s += count_bytes(*p->GetFileMap(), Integrity::FULL);
+	s += count_bytes(*p->GetFileMap(), Integrity::VALID);
 
 	return Progress(s, p->GetFileInfo()->size);
 //	return Progress(p->GetFileMap()->CountBytes(integrity::FULL | integrity::VALID), p->GetFileMap()->CountBytes());

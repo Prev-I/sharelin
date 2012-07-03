@@ -20,6 +20,7 @@
 #define DOWNLOADER_HPP
 
 #include <ctime>
+#include <vector>
 #include <string>
 
 #include <boost/enable_shared_from_this.hpp>
@@ -38,24 +39,27 @@ public:
 	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE, CLOSED};
 
+	typedef std::vector<ByteRange> Ranges;
+
 	virtual ~Downloader() = 0;
 	virtual void Connect() = 0;
 	virtual void Close() = 0;
 	virtual void OnTimer( std::time_t ) = 0;
 	virtual void FetchTiger() = 0;
-	virtual void FetchFile(std::string, File, FileMapPtr) = 0;
+	virtual void fetch_file(std::string, File, ByteRange) = 0;
 
 	virtual uint AvrRate() const = 0;
 	virtual bool Pushed() const = 0;
-	virtual TaskType Task() const = 0;
+	virtual TaskType task() const = 0;
 	virtual uint QueuePos() const = 0;
-	virtual StatusType Status() const = 0;
-	virtual ByteRange GetRange() const = 0;
+	virtual StatusType status() const = 0;
+	virtual ByteRange range() const = 0;
        	virtual uint QueueTotal() const = 0;	
 	virtual bool HasTiger() const = 0;
 	virtual uint64 Transferred() const = 0;
 	virtual SourceHostEx::Ptr HostInfo() const = 0;
 	virtual uint CompletedTasks() const = 0;
+	virtual Ranges ranges() const  = 0;
 };
 
 #endif //DOWNLOADER_HPP

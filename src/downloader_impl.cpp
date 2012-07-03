@@ -27,7 +27,6 @@
 #include "download.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "filemap.hpp"
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"
@@ -119,6 +118,7 @@ void DownloaderImpl::Connect()
 	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
+/*
 void DownloaderImpl::CancelTask()
 {
 	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.empty())
@@ -127,6 +127,7 @@ void DownloaderImpl::CancelTask()
 		myRange_.reset();
 	}
 }
+*/
 
 /*
 void DownloaderImpl::Push()
@@ -207,9 +208,7 @@ void DownloaderImpl::TaskComplete()
 {
 	++tasksCount_;
 	if(task_ == FETCH_FILE)
-	{
-		pFileMap_->set_full(myRange_);
-	}
+		download_.on_fetched(myRange_);
 	else if(task_ == FETCH_TIGER)
 	{
 		TigerTree t;
@@ -287,7 +286,7 @@ void DownloaderImpl::Close()
 {
 	if(status_ == CLOSED) return;
 	status_ = CLOSED;
-	CancelTask();
+	//CancelTask();
 	pHost_->connections--;
 	file_.Close();
 	if(pSocket_->is_open()) pSocket_->close();
@@ -365,9 +364,10 @@ void DownloaderImpl::HandleResponse()
 		{
 			if(code == 503)
 			{
-				CancelTask();
-				status_ = QUEUE;
 				qinfo_.FromString( value );
+				download_.on_queued(shared_from_this());
+				//CancelTask();
+				status_ = QUEUE;
 			}
 		}
 		else if(istarts_with(header, "Content-Range:"))
@@ -504,6 +504,7 @@ void DownloaderImpl::FetchTiger()
 	status_ = CHAT;
 }
 
+/*
 void DownloaderImpl::set_random_range()
 {
 	std::vector<Fragment> empty_parts;
@@ -552,33 +553,24 @@ void DownloaderImpl::set_my_range()
 	}
 	set_random_range();
 }
+*/
 
-void DownloaderImpl::FetchFile(std::string uri, File file, FileMapPtr p)
+void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 {
 	task_ = FETCH_FILE;
 	file_ = file;
-	pFileMap_ = p;
-	set_my_range();
+	myRange_ = range;
 	timestamp_ = app::now();
 //	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
-	if(myRange_.empty())
-	{
-		verb2::dl << "Downloader " << pHost_->endpoint << " has no work." << std::endl;
-		DetachMe();
-	}
-	else
-	{
-		//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
-		pFileMap_->set_write(myRange_);
-		std::ostream r(&request_);
-		r << "GET " << uri << " HTTP/1.1" << "\r\n";
-		r << "Range: bytes=" << myRange_.first() << "-" << myRange_.last() << "\r\n";
-		ComposeCommonHeaders(r);
-		r << "\r\n";
+	//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
+	std::ostream r(&request_);
+	r << "GET " << uri << " HTTP/1.1" << "\r\n";
+	r << "Range: bytes=" << myRange_.first() << "-" << myRange_.last() << "\r\n";
+	ComposeCommonHeaders(r);
+	r << "\r\n";
 
-		ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
-		status_ = CHAT;
-	}
+	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
+	status_ = CHAT;
 }
 
