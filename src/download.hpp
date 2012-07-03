@@ -44,6 +44,7 @@
 #include "sourcehost.hpp"
 #include "io.hpp"
 #include "search/searcher.hpp"
+#include "downloader.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -75,15 +76,15 @@ public:
 	void Stop();
 	void Pause();
 	void OnTimer( std::time_t now );
-	void Detach(DownloaderPtr);
-	void OnIdle(DownloaderPtr);
+	void Detach(Downloader::Ptr);
+	void OnIdle(Downloader::Ptr);
 	void Cancel();
 	void AddSource(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const TigerTree& t);
-	void on_queued(DownloaderPtr);
+	void on_queued(Downloader::Ptr);
 	void on_fetched(ByteRange);
 
 	template <typename T> void Dump(T out) 
@@ -98,7 +99,7 @@ public:
 	}
 
 private:
-	typedef std::set<DownloaderPtr> DownloadersContainer;
+	typedef std::set<Downloader::Ptr> DownloadersContainer;
 	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
@@ -113,10 +114,10 @@ private:
 	void Push(SourceHostEx::Ptr);
 	void validate();
 	std::string InfPath();
-	bool fetch_file(DownloaderPtr);
+	bool fetch_file(Downloader::Ptr);
 	void cancel_write(ByteRange);
 	ByteRange select_random_range();
-	ByteRange select_range(DownloaderPtr);
+	ByteRange select_range(Downloader::Ptr);
 
 
 

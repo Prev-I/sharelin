@@ -203,7 +203,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 		{
 			if(AllowDownloader() && p->connections <= p->maxConnections)
 			{
-				DownloaderPtr pDownloader(new DownloaderImpl(*this, pSock, p));
+				Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSock, p));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
 				++momentDlrs_;
@@ -216,7 +216,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 		SourceHostEx::Ptr pHost = sources_[guid];
 		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
 		{
-			DownloaderPtr p(new Downloader(*this, pGatekeeper->GetSocketPtr(), pHost));
+			Downloader::Ptr p(new Downloader(*this, pGatekeeper->GetSocketPtr(), pHost));
 			downloaders_.insert(p);
 			OnIdle(p);
 		}
@@ -274,7 +274,7 @@ void Download::ConnectSource()
 	verb2::dl << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
-	DownloaderPtr pDownloader(new DownloaderImpl(*this, pSource));
+	Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSource));
 	downloaders_.insert(pDownloader);
 	pDownloader->Connect();
 
@@ -473,10 +473,10 @@ void Download::OnTimer( std::time_t now )
 	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
 	{
-		std::vector<DownloaderPtr> ptrs;
+		std::vector<Downloader::Ptr> ptrs;
 		ptrs.reserve(downloaders_.size());
 		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
-		foreach(DownloaderPtr p, ptrs) p->OnTimer( now );
+		foreach(Downloader::Ptr p, ptrs) p->OnTimer( now );
 
 		assert(searcher_.attached());
 		std::vector<srch::Result> results;
@@ -497,7 +497,7 @@ void Download::OnTimer( std::time_t now )
 	}
 }
 
-void Download::Detach(DownloaderPtr p)
+void Download::Detach(Downloader::Ptr p)
 {
 	if(p->CompletedTasks() == 0)
 	{
@@ -511,7 +511,7 @@ void Download::Detach(DownloaderPtr p)
 }
 
 
-void Download::OnIdle(DownloaderPtr p)
+void Download::OnIdle(Downloader::Ptr p)
 {
 	if(status_ == TRANSFER && p->task() == Downloader::FETCH_FILE)
 		FileUpdated();
@@ -532,7 +532,7 @@ void Download::OnIdle(DownloaderPtr p)
 	else assert(downloaders_.empty());
 }
 
-ByteRange Download::select_range(DownloaderPtr p)
+ByteRange Download::select_range(Downloader::Ptr p)
 {
 	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
 	{
@@ -587,13 +587,13 @@ void Download::cancel_write(ByteRange r)
 	if(!r.empty() && pFileMap_) pFileMap_->set_empty(r);
 }
 
-void Download::on_queued(DownloaderPtr p)
+void Download::on_queued(Downloader::Ptr p)
 {
 	if(p->task() == Downloader::FETCH_FILE)
 		cancel_write(p->range());
 }
 
-bool Download::fetch_file(DownloaderPtr p)
+bool Download::fetch_file(Downloader::Ptr p)
 {
 		//else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
 	std::string uri = p->HostInfo()->uri;
@@ -735,7 +735,7 @@ void Download::SaveParams()
 uint Download::AvrRate() const
 {
 	uint rate = 0;
-	foreach(DownloaderPtr p, downloaders_)
+	foreach(Downloader::Ptr p, downloaders_)
 		rate += p->AvrRate();
 
 	return rate;
@@ -782,7 +782,7 @@ void Download::Stop()
 
 void Download::CloseDownloaders()
 {
-	foreach(DownloaderPtr p, downloaders_)
+	foreach(Downloader::Ptr p, downloaders_)
 	{
 		if(p->task() == Downloader::FETCH_FILE)
 			cancel_write(p->range());

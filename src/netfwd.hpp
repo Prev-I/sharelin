@@ -22,11 +22,9 @@
 #include <boost/shared_ptr.hpp>
 
 class Download;
-class Downloader;
 class NetClient;
 
 typedef boost::shared_ptr<Download> DownloadPtr;
-typedef boost::shared_ptr<Downloader> DownloaderPtr;
 typedef boost::shared_ptr<NetClient> NetClientPtr;
 
 #endif //G2NETDEFS_HPP

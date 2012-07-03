@@ -40,6 +40,7 @@ public:
 	enum StatusType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE, CLOSED};
 
 	typedef std::vector<ByteRange> Ranges;
+	typedef boost::shared_ptr<Downloader> Ptr;
 
 	virtual ~Downloader() = 0;
 	virtual void Connect() = 0;
