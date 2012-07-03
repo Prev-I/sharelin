@@ -45,6 +45,7 @@
 #include "io.hpp"
 #include "search/searcher.hpp"
 #include "downloader.hpp"
+#include "downloaders.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -99,7 +100,6 @@ public:
 	}
 
 private:
-	typedef std::set<Downloader::Ptr> DownloadersContainer;
 	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
 
 	void LoadParams();
@@ -134,7 +134,7 @@ private:
 	util::Period periodSave_;
 	srch::Searcher searcher_;
 	SourcesContainer sources_;
-	DownloadersContainer downloaders_;
+	Downloaders downloaders_;
 	async_task::Work work_;
 };
 
