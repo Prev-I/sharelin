@@ -104,12 +104,7 @@ void FileMap::from_stream(std::istream& s)
 void FileMap::to_stream(std::ostream& s) const
 {
 	for(Map::iterator i = map_.begin(); i != map_.end(); ++i)
-	{
-		Integrity t = i->color();
-	       	if(t.value() == Integrity::WRITE) t.value(Integrity::EMPTY);
-		//std::cout << "S: " << i->First() << " " << i->last() << std::endl;
-		s << i->first() << " " << i->last() << " " << uint(t.value()) << " ";
-	}
+		s << i->first() << " " << i->last() << " " << uint(i->color().value()) << " ";
 }
 
 /*

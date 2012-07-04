@@ -26,7 +26,6 @@ std::string Integrity::to_string() const
 
 	if(s & VALID) r.push_back('V');
 	if(s & INVALID) r.push_back('I');
-	if(s & WRITE) r.push_back('W');
 	if(s & EMPTY) r.push_back('E');
 	if(s & FULL) r.push_back('F');
 

@@ -483,7 +483,7 @@ void DefaultReactor::QDownloadInfo()
 			case Integrity::FULL: Put("chunk_status", "full"); break;
 			case Integrity::VALID: Put("chunk_status", "valid"); break;
 			case Integrity::INVALID: Put("chunk_status", "invalid"); break;
-			case Integrity::WRITE: Put("chunk_status", "active"); break;
+			//case Integrity::WRITE: Put("chunk_status", "active"); break;
 			default: Put("chunk_status", "mixed");
 		}
 	}
@@ -503,8 +503,8 @@ void DefaultReactor::QDownloadInfo()
 	Put("parts_valid_p", Ui::Progress(table[Integrity::VALID].second, inf.size));
 	Put("parts_invalid", table[Integrity::INVALID].first);
 	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.size));
-	Put("parts_active", table[Integrity::WRITE].first);
-	Put("parts_active_p", Ui::Progress(table[Integrity::WRITE].second, inf.size));
+//	Put("parts_active", table[Integrity::WRITE].first);
+//	Put("parts_active_p", Ui::Progress(table[Integrity::WRITE].second, inf.size));
 
 	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 

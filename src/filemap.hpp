@@ -56,7 +56,6 @@ public:
 	void set_valid(const ByteRange& r) { modify(r, Integrity::VALID); }
 	void set_full(const ByteRange& r) { modify(r, Integrity::FULL); }
 	void set_invalid(const ByteRange& r) { modify(r, Integrity::INVALID); }
-	void set_write(const ByteRange& r) { modify(r, Integrity::WRITE); }
 	void set_empty(const ByteRange& r) { modify(r, Integrity::EMPTY); }
 
 	bool empty() const { return map_.empty(); }

@@ -30,9 +30,8 @@ public:
 		NONE = 0,
 		VALID = 1, 
 		INVALID = 1 << 1, 
-		WRITE = 1 << 2, 
-		EMPTY = 1 << 3,
-		FULL = 1 << 4
+		EMPTY = 1 << 2,
+		FULL = 1 << 3
 	};
 
 	Integrity(): color_(NONE) {}
