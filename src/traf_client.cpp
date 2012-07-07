@@ -22,17 +22,18 @@
 #include "trafmanager.hpp"
 
 TrafClient::TrafClient(TrafManager& m):
-	manager_(m),
+	manager_(&m),
 	used_(0),
 	reserved_(0),
 	throttle_(false)
 {
-	manager_.attach(this);
+	manager_->attach(this);
 }
 
 TrafClient::~TrafClient()
 {
-	manager_.detach(this);
+	if(manager_)
+		manager_->detach(this);
 }
 
 

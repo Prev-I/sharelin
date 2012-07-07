@@ -43,7 +43,7 @@ public:
 private:
 	friend class TrafManager;
 
-	TrafManager& manager_;
+	TrafManager* manager_;
 
 	std::size_t used_;
 	std::size_t reserved_;

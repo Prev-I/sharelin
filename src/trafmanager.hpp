@@ -32,6 +32,7 @@ class TrafManager
 {
 public:
 	TrafManager(std::size_t max_quota = 1024);
+	~TrafManager();
 	void tick(std::time_t);
 
 	void quota(std::size_t max) { max_quota_ = max; }

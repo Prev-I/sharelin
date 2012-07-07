@@ -26,6 +26,12 @@ TrafManager::TrafManager(std::size_t max_quota):
 {
 }
 
+TrafManager::~TrafManager()
+{
+	foreach(TrafClient* c, clients_)
+		c->manager_ = 0;
+}
+
 void TrafManager::attach(TrafClient* c)
 {
 	clients_.insert(c);
