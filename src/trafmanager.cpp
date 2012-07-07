@@ -60,15 +60,23 @@ void TrafManager::tick(std::time_t now)
 		if(quota)
 		{
 			const double mult = c->used_ == c->reserved_ ? 1.5 : 1.1;
-			reserved = std::min(std::size_t(c->used_ * mult), quota);
+			reserved = c->used_ * mult;
 		}
 
+		reserved = std::min(reserved, quota);
 		reserved = std::max(reserved, minimal_reserved);
 		quota -= std::min(quota, reserved); 
 
 		c->used_ = 0;
 		c->reserved_ = reserved;
 		c->throttle_ = quota == 0;
+	}
+
+	if(quota)
+	{
+		const std::size_t q = quota / clients_.size();
+		foreach(TrafClient* c, clients_)
+			c->reserved_ += q;
 	}
 
 	meter_.update();
