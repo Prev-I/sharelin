@@ -84,7 +84,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	status_(CONNECT),
 	pHost_(pHost),
 	task_(NONE),
-	tasksCount_(0)
+	tasksCount_(0),
+	traf_(*app::GetTraffIn())
 {
 	++instanceCount_;
 
@@ -99,7 +100,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 	pushed_(true),
 	status_(CONNECT),
 	pHost_(pHost),
-	tasksCount_(0)
+	tasksCount_(0),
+	traf_(*app::GetTraffIn())
 {
 	++instanceCount_;
 
@@ -141,8 +143,6 @@ void DownloaderImpl::Push()
 
 void DownloaderImpl::OnTimer( std::time_t now )
 {
-	trafmet_.update();
-
 	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && app::since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
@@ -235,7 +235,7 @@ void DownloaderImpl::TaskComplete()
 void DownloaderImpl::OnData()
 {
 	timestamp_ = app::now();
-	trafmet_.add(buffer_.size());
+	traf_.consume(buffer_.size());
 
 	if(task_ == FETCH_FILE)
 		file_.write(&buffer_[0], buffer_.size(), myRange_.offset() + offset_);

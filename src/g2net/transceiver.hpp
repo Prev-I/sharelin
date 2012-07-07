@@ -23,7 +23,7 @@
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
 #include "../io.hpp"
-#include "../trafmanager.hpp"
+#include "../traf_client.hpp"
 
 namespace g2 {
 
@@ -59,7 +59,8 @@ private:
 	bool sending_;
 	ba::ip::udp::endpoint sender_;
 	bool throttle_;
-//	TrafManager traffin_;
+	TrafClient traf_in_;
+	TrafClient traf_out_;
 };
 
 } // namespace g2

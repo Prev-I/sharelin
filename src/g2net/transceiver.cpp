@@ -29,6 +29,7 @@
 #include "../g2packet.hpp"
 #include "../settings.hpp"
 #include "connections.hpp"
+#include "../trafmanager.hpp"
 
 namespace g2 {
 
@@ -44,6 +45,8 @@ Transceiver::Transceiver(Manager& manager):
 void Transceiver::Start(uint16 port)
 {
 	//traffin_.SetShare(app::settings()->net.maxBwIn * 0.05);
+	app::GetTraffIn()->attach(&traf_in_);
+	app::GetTraffOut()->attach(&traf_out_);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this, ba::placeholders::error));
 	if(app::settings()->net.firewalled != Settings::YES)
 	{
@@ -115,6 +118,7 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 		}
 	}
 
+	traf_in_.consume(bytesReceived);
 	/*
 	if(traffin_.use(ip::Endpoint(), bytesReceived) == 0)
 		app::GetTraffIn()->use(ip::Endpoint(), bytesReceived);
@@ -126,10 +130,10 @@ void Transceiver::OnReceived(const bs::error_code& err, std::size_t bytesReceive
 void Transceiver::StartReceive()
 {
 	throttle_ = false;
-	//if(traffin_.Use(ip::Endpoint(), 1) || app::GetTraffIn()->Use(ip::Endpoint(), 1))
+	if(traf_in_.quota())
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 
 			boost::bind(&Transceiver::OnReceived, this, ba::placeholders::error, ba::placeholders::bytes_transferred));
-//	else throttle_ = true;
+	else throttle_ = true;
 }
 
 void Transceiver::send(ip::Endpoint ep, const g2::Packet& packet)

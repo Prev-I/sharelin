@@ -31,7 +31,7 @@
 #include "byterange.hpp"
 #include "sourcehost.hpp"
 #include "downloader.hpp"
-#include "trafmeter.hpp"
+#include "traf_client.hpp"
 #include "g2queueinfo.hpp"
 
 class TrafManager;
@@ -43,7 +43,7 @@ public:
 	DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr);	
 	~DownloaderImpl();
 
-	uint AvrRate() const { return trafmet_.rate(); }
+	uint AvrRate() const { return traf_.rate(); }
 	bool Pushed() const { return pushed_; }
 	TaskType task() const { return task_; }
 	uint QueuePos() const { return qinfo_.position; }
@@ -51,7 +51,7 @@ public:
 	ByteRange range() const { return myRange_; }
        	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
-	uint64 Transferred() const { return trafmet_.total(); }
+	uint64 Transferred() const { return traf_.total(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
 	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();
@@ -108,7 +108,7 @@ private:
 	SourceHostEx::Ptr pHost_;
 	TaskType task_;
 	uint tasksCount_;
-	TrafMeter<uint64> trafmet_;
+	TrafClient traf_;
 	
 	static uint instanceCount_;
 };

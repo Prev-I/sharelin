@@ -20,7 +20,6 @@
 #define TRAFCLIENT_HPP
 
 #include <cstddef>
-#include <cassert>
 
 #include "trafmeter.hpp"
 #include "types.hpp"
@@ -30,10 +29,11 @@ class TrafManager;
 class TrafClient
 {
 public:
+	TrafClient(): manager_(0), used_(0), reserved_(0), throttle_(false) {}
 	TrafClient(TrafManager&);
 	~TrafClient();
 
-	std::size_t quota() const { assert(reserved_ >= used_); return reserved_ - used_; }
+	std::size_t quota() const { return reserved_ >= used_ ? reserved_ - used_ : 0; }
 	
 	bool throttle() const { return throttle_; }
 
@@ -42,7 +42,6 @@ public:
 		meter_.add(n);
 		meter_.update();
 		used_ += n;
-		reserved_ = reserved_ >= n ? reserved_ - n : 0;
 	}
 
 	uint64 total() const { return meter_.total(); }

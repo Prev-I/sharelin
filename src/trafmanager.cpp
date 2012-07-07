@@ -46,6 +46,7 @@ void TrafManager::detach(TrafClient* c)
 void TrafManager::tick(std::time_t now)
 {
 	if(timestamp_ == now) return;
+	timestamp_ = now;
 
 	const std::size_t minimal_reserved = 32;
 
