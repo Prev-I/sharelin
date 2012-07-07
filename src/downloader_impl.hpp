@@ -43,7 +43,7 @@ public:
 	DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr);	
 	~DownloaderImpl();
 
-	uint AvrRate() const { return trafmet_.Rate(); }
+	uint AvrRate() const { return trafmet_.rate(); }
 	bool Pushed() const { return pushed_; }
 	TaskType task() const { return task_; }
 	uint QueuePos() const { return qinfo_.position; }
@@ -51,7 +51,7 @@ public:
 	ByteRange range() const { return myRange_; }
        	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
-	uint64 Transferred() const { return trafmet_.Transferred(); }
+	uint64 Transferred() const { return trafmet_.total(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
 	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();

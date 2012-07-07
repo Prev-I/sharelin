@@ -2,63 +2,80 @@ link_directories ( ${Boost_LIBRARY_DIRS} )
 
 set (SHARELIN_SRC
 		app	
-		heartbeat
-		trafmanager
 		appdefs
-		history
-		contenttype
-		sourcehost
-		streamlog
-		g2packet
-		g2tools
-		security
-		updateswatch
-		httpant
 		asynchash2
-		gatereactor
-		uicomparers
-		downloadrequest
 		asyncwork
-		verb
-		logger
-		directorywalk
-		settings
-		configurer
-		gate
-		filesystem
-		g2queueinfo
-		sourcehost
 		asynctaskserver
 		asynctask
 		asynchash
 		asynccopy
-		telnetclient
-		telnetserver
-		telnettools
-		file
-		filemap
-		integrity
-		uploadbuffer
-		uploadfilebuffer
-		filemanager
-		uitools
-		uireactor
-		webuireactor
+
+		contenttype
+		configurer
+
+		downloadrequest
+		directorywalk
 		downloadmanager
 		defaultreactor
-		uploadmanager
-		telnetreactor
 		download
 		downloader
 		downloader_impl
-		uploader_impl
-		main
+
+		filesystem
+		file
+		filemap
+		file_receive_buffer
+		filemanager
+
+		g2packet
+		g2tools
+		gatereactor
+		gate
+		g2queueinfo
 		gatekeeper_impl
+
+		history
+		heartbeat
+		httpant
+
+		integrity
+		io
+
+		logger
+
+		main
+
+		range_destribute
+
+		sourcehost
+		streamlog
+		security
+		settings
+		sourcehost
+
+		trafmanager
+		traf_client
+		telnetclient
+		telnetserver
+		telnettools
+		telnetreactor
+
+		updateswatch
+		uicomparers
+		uploadbuffer
+		uploadfilebuffer
+		uitools
+		uireactor
+		uploadmanager
+		uploader_impl
 		uiserver
+
+		verb
+
+		webuireactor
 		webuiclient
 		webuiserver
-		io
-		range_destribute
+
     )
 
 set (G2NET_SRC

@@ -47,6 +47,7 @@
 #include "downloader.hpp"
 #include "downloaders.hpp"
 #include "range_destribute.hpp"
+#include "traf_client.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -136,6 +137,7 @@ private:
 	Downloaders downloaders_;
 	async_task::Work work_;
 	RangeDestribute range_destribute_;
+	TrafClient traf_;
 };
 
 

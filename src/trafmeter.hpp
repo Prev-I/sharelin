@@ -26,31 +26,34 @@
 template<typename NumericType>
 class TrafMeter
 {
-	public:
+public:
+	TrafMeter() { reset(); }
 
-	enum {HISTORY_SIZE = 5};
-
-	TrafMeter() 
-	{ 
-		Reset(); 
-	}
-	void Reset()
+	void reset()
 	{
 		timestamp_ = 0;
 		transferred_ = 0;
 		current_ = 0;
 		rate_ = 0;
-		for(unsigned int i = 0; i < HISTORY_SIZE; ++i) history_[i] = 0;
+
+		v_[0] = 0;
+		v_[1] = 0;
+		v_[2] = 0;
 	}
 
-	void Add(NumericType n)
+	void add(NumericType n)
 	{
 		current_ += n;
 		transferred_ += n;
 	}
 
-	void Update(std::time_t now)
+	NumericType total() const { return transferred_; }
+	NumericType rate() const { return rate_; }
+
+	void update()
 	{
+		const std::time_t now = std::time(0);
+
 		if(timestamp_ == 0) timestamp_ = now;
 
 		if(now < timestamp_) throw std::runtime_error("TrafMeter::Update: now < timestamp");
@@ -58,29 +61,23 @@ class TrafMeter
 		const std::time_t delay = now - timestamp_;
 		assert(delay >= 0);
 
-		if(delay == 0) return;
-
-		for(unsigned int i = 0; i < HISTORY_SIZE; ++i)
+		switch(delay)
 		{
-			if(int(i) >= delay) history_[i - delay] = history_[i];
-			history_[i] = 0;
-		}	
+			case 0: return;
+			case 1: v_[0] = v_[1]; v_[1] = v_[2]; v_[2] = current_;
+			case 2: v_[0] = v_[2]; v_[1] = v_[2] = current_ / 2;
+			case 3: v_[0] = v_[1] = v_[2] = current_ / 3;
+			default: v_[0] = v_[1] = v_[2] = 0;
+		}
 
-		if(delay < HISTORY_SIZE)
-			history_[HISTORY_SIZE - delay] = current_;
 		current_ = 0;
+		rate_ = (v_[0] + v_[1] + v_[2]) / 3;
 
-		rate_ = 0;
-		for(unsigned int i = 0; i < HISTORY_SIZE; ++i)
-			rate_ += history_[i] / HISTORY_SIZE;
 		timestamp_ = now;
 	}
 
-	NumericType Transferred() const { return transferred_; }
-	NumericType Rate() const { return rate_; }
-
-	private:
-	NumericType history_[HISTORY_SIZE];
+private:
+	NumericType v_[3];
 	NumericType current_;
 	std::time_t timestamp_;
 	NumericType transferred_;

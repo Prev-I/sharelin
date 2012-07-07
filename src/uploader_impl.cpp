@@ -206,10 +206,10 @@ void UploaderImp::ProcessRequest()
 	{
 		verb1::upl << "Host " << endpoint_ << " requested file: " << fileInfo_->title() << std::endl;
 
-		trafmet_.Reset();
+		trafmet_.reset();
 
-		if(!lastFile.empty() && trafmet_.Transferred())
-			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.Transferred(), endpoint_));
+		if(!lastFile.empty() && trafmet_.total())
+			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.total(), endpoint_));
 
 		ShareMan::instance().requested(fileInfo_);
 	}
@@ -302,7 +302,7 @@ void UploaderImp::Transfer()
 
 	assert(pBuffer_);
 	const file_offset_t want = std::min(pBuffer_->BytesLeft(), BULK_SIZE); 
-	const uint reserved = app::GetTraffOut()->Use(endpoint_, want);
+	const uint reserved = want;//app::GetTraffOut()->Use(endpoint_, want);
 
 	if(reserved)
 	{
@@ -315,7 +315,7 @@ void UploaderImp::Transfer()
 			throw;
 		}
 
-		trafmet_.Add(outData_.size());
+		trafmet_.add(outData_.size());
 		//totalSent_ += outData_.size();
 
 		ba::async_write( *pSock_, ba::buffer( outData_ ), boost::bind( &UploaderImp::OnTransfer, shared_from_this(), ba::placeholders::error ) );
@@ -378,7 +378,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 
 void UploaderImp::OnTimer( std::time_t now )
 {
-	trafmet_.Update( now );
+	trafmet_.update();
 
 	try
 	{
@@ -420,8 +420,8 @@ void UploaderImp::DetachMe()
 
 void UploaderImp::Close()
 {
-	if(!fileInfo_.expired() && trafmet_.Transferred())
-		app::history()->Add(History::Upload(request_.nick, fileInfo_->path, request_.client, trafmet_.Transferred(), endpoint_));
+	if(!fileInfo_.expired() && trafmet_.total())
+		app::history()->Add(History::Upload(request_.nick, fileInfo_->path, request_.client, trafmet_.total(), endpoint_));
 
 	if(status_ != CLOSED)
 	{

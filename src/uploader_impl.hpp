@@ -51,8 +51,8 @@ public:
 	std::string Client() const 	{ return request_.client; }
 	ip::Endpoint Address() const 	{ return endpoint_; }
 	StatusType Status() const 	{ return status_; }
-	uint AvrRate() const 		{ return trafmet_.Rate(); }
-	uint64 Sent() const 		{ return trafmet_.Transferred(); }
+	uint AvrRate() const 		{ return trafmet_.rate(); }
+	uint64 Sent() const 		{ return trafmet_.total(); }
 	share::WeakInfo GetFileInfo() const { return  fileInfo_; }
 
 private:

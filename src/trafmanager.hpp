@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,43 +19,35 @@
 #ifndef TRAFMANAGER_HPP
 #define TRAFMANAGER_HPP
 
-#include <map>
-#include "ip.hpp"
+#include <set>
 #include <ctime>
+#include <cstddef>
+
+#include "trafmeter.hpp"
 #include "types.hpp"
+
+class TrafClient;
 
 class TrafManager
 {
 public:
-	TrafManager(uint maxShare = 0);
-	void OnTimer(std::time_t);
-	uint Use(ip::Endpoint, uint);
-	void SetShare(uint max) { maxShare_ = max; }
-	uint Usage() const; 
-	uint Amount() const { return share_; }
-	bool ThresholdReached() const { return threshold_; }
-	uint CountClients() const { return clients_.size(); }
+	TrafManager(std::size_t max_quota = 1024);
+	void tick(std::time_t);
+
+	void quota(std::size_t max) { max_quota_ = max; }
+	uint64 rate() const { return meter_.rate(); } 
+	uint64 total() const { return meter_.total(); }
+	void attach(TrafClient*);
+	void detach(TrafClient*);
 
 private:
-	struct Quota
-	{
-		Quota(): amount(0), timestamp(0) {}
-		Quota(uint n, std::time_t t): amount(n), timestamp(t) {}
-		uint amount;
-		std::time_t timestamp;
-	};
-	typedef std::map<ip::Endpoint, Quota> Container;
+	
+	typedef std::set<TrafClient*> Clients;
 
-	void Sweep();
-
-	uint maxShare_;
-	uint share_;
-	std::time_t now_;
-	uint usage0_;
-	uint usage1_;
-	uint usage2_;
-	Container clients_;
-	bool threshold_;
+	Clients clients_;
+	std::size_t max_quota_;
+	std::time_t timestamp_;
+	TrafMeter<uint64> meter_;
 };
 
 #endif //TRAFMANAGER_HPP

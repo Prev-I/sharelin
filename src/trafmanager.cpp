@@ -17,76 +17,54 @@
 */
 
 #include "trafmanager.hpp"
+#include "traf_client.hpp"
+#include "foreach.hpp"
 
-TrafManager::TrafManager(uint maxShare):
-	maxShare_(maxShare),
-	share_(0),
-	now_(0),
-	usage0_(0),
-	usage1_(0),
-	usage2_(0),
-	threshold_(false)
+TrafManager::TrafManager(std::size_t max_quota):
+	max_quota_(max_quota),
+	timestamp_(0)
 {
 }
 
-void TrafManager::OnTimer(std::time_t now)
+void TrafManager::attach(TrafClient* c)
 {
-	if(now_ == now) return;
-
-	now_ = now;
-	threshold_ = share_ == 0;
-	share_ = maxShare_;
-
-	usage2_ = usage1_;
-	usage1_ = usage0_;
-	usage0_ = 0;
-
-	Sweep();
-
-	if(clients_.empty()) return;
-
-	const uint reserved = share_ / 10;
-	share_ -= reserved;
-
-	const uint minQuota = reserved / clients_.size();
-
-	for(Container::iterator i = clients_.begin(); i != clients_.end(); ++i)
-		i->second.amount = minQuota;
+	clients_.insert(c);
 }
 
-uint TrafManager::Usage() const
+void TrafManager::detach(TrafClient* c)
 {
-	return (usage0_ + usage1_ + usage2_) / 3;
+	clients_.erase(c);
 }
 
-uint TrafManager::Use(ip::Endpoint endpoint, uint want)
+
+void TrafManager::tick(std::time_t now)
 {
-	Quota& q = clients_[endpoint];
-	q.timestamp = now_;
-	
-	const uint useShare = std::min(share_, want);
-	share_ -= useShare;
-	q.amount += useShare;
-	const uint use = std::min(want, q.amount);
-	q.amount -= use;
+	if(timestamp_ == now) return;
 
-	usage0_ += use;
+	const std::size_t minimal_reserved = 32;
 
-	return use;
-}
+	std::size_t quota = max_quota_;
 
-void TrafManager::Sweep()
-{
-	for(Container::iterator i = clients_.begin(); i != clients_.end();)
+	foreach(TrafClient* c, clients_)
 	{
-		if(now_ - i->second.timestamp > 3)
+		meter_.add(c->used_);
+
+		std::size_t reserved = 0;
+
+		if(quota)
 		{
-			Container::iterator next = i;
-			++next;
-			clients_.erase(i);
-			i = next;
+			const double mult = c->used_ == c->reserved_ ? 1.5 : 1.1;
+			reserved = std::min(std::size_t(c->used_ * mult), quota);
 		}
-		else ++i;
+
+		reserved = std::max(reserved, minimal_reserved);
+		quota -= std::min(quota, reserved); 
+
+		c->used_ = 0;
+		c->reserved_ = reserved;
+		c->throttle_ = quota == 0;
 	}
+
+	meter_.update();
 }
 

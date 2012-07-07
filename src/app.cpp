@@ -91,8 +91,8 @@ const Settings::Storage* Application::getSettings() const
 void Application::updateSettings()
 {
 	pSettingsMgr->Save();
-	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
+	pDownloadTraf->quota(app::settings()->net.maxBwIn * 0.95);
+	pUploadTraf->quota(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
 	ShareMan::instance().updateSettings();
 }
@@ -176,8 +176,8 @@ void Application::init()
 	FileSystem::PrepareFolder(app::settings()->general.incomplete);
 	FileSystem::PrepareFolder(app::settings()->general.incomplete + "/inf");
 
-	pDownloadTraf->SetShare(app::settings()->net.maxBwIn * 0.95);
-	pUploadTraf->SetShare(app::settings()->net.maxBwOut * 0.95);
+	pDownloadTraf->quota(app::settings()->net.maxBwIn * 0.95);
+	pUploadTraf->quota(app::settings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	ShareMan::instance().start();
@@ -217,8 +217,8 @@ void Application::tick(std::time_t n)
 	SearchMan::instance().tick();
 	pNet->tick();
 	pDownloadManager->OnTimer( now );
-	pDownloadTraf->OnTimer(now);
-	pUploadTraf->OnTimer(now);
+	pDownloadTraf->tick(now);
+	pUploadTraf->tick(now);
 	ShareMan::instance().tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();

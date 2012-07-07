@@ -70,7 +70,8 @@ Download::Download(Id id):
 	periodSources_(boost::posix_time::seconds(5)),
 	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer()),
-	range_destribute_(downloaders_)
+	range_destribute_(downloaders_),
+	traf_(*app::GetTraffIn())
 {
 }
 
@@ -254,7 +255,7 @@ bool Download::AllowDownloader() const
 		status_ == TRANSFER && 
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
 		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
-		!app::GetTraffIn()->ThresholdReached() && 
+		!traf_.throttle() && 
 		(pFileMap_->status().value() & (Integrity::EMPTY | Integrity::INVALID));
 }
 

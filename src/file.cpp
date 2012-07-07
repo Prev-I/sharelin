@@ -31,7 +31,7 @@ void File::Read(char* buffer, int64 length, file_offset_t offset)
 	Get()->read(buffer, length, offset);	
 }
 
-void File::Write(const char* buffer, int64 length, file_offset_t offset)
+void File::write(const char* buffer, int64 length, file_offset_t offset)
 {
 	Get()->write(buffer, length, offset);
 }

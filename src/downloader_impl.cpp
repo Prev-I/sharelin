@@ -141,7 +141,8 @@ void DownloaderImpl::Push()
 
 void DownloaderImpl::OnTimer( std::time_t now )
 {
-	trafmet_.Update( now );
+	trafmet_.update();
+
 	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && app::since(timestamp_) > 10 ) 
 	{
 		if(status_ == CONNECT)
@@ -194,7 +195,7 @@ void DownloaderImpl::DetachMe()
 void DownloaderImpl::Transfer()
 {
 	const file_offset_t want = std::min(myRange_.length() - offset_, file_offset_t(16 * 1024));
-	const uint reserved = app::GetTraffIn()->Use(pHost_->endpoint, want);
+	const uint reserved = want; //app::GetTraffIn()->Use(pHost_->endpoint, want);
 	if(reserved)
 	{
 		active_ = true;
@@ -234,10 +235,10 @@ void DownloaderImpl::TaskComplete()
 void DownloaderImpl::OnData()
 {
 	timestamp_ = app::now();
-	trafmet_.Add(buffer_.size());
+	trafmet_.add(buffer_.size());
 
 	if(task_ == FETCH_FILE)
-		file_.Write(&buffer_[0], buffer_.size(), myRange_.offset() + offset_);
+		file_.write(&buffer_[0], buffer_.size(), myRange_.offset() + offset_);
 	else if(task_ == FETCH_TIGER)
 		tigerBuffer_.insert(tigerBuffer_.end(), buffer_.begin(), buffer_.end());
 	else assert(0);

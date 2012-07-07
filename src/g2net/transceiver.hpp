@@ -59,7 +59,7 @@ private:
 	bool sending_;
 	ba::ip::udp::endpoint sender_;
 	bool throttle_;
-	TrafManager traffin_;
+//	TrafManager traffin_;
 };
 
 } // namespace g2

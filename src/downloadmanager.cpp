@@ -130,7 +130,8 @@ void DownloadManager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std
 void DownloadManager::OnTimer( std::time_t now )
 {
 	DownloadsContainer::iterator i = downloads_.begin();
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
+//	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
+	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER)
 	{
 		(*i)->OnTimer( now );
 		++i;
