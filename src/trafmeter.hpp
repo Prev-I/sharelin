@@ -34,7 +34,6 @@ public:
 		timestamp_ = 0;
 		transferred_ = 0;
 		current_ = 0;
-		rate_ = 0;
 
 		v_[0] = 0;
 		v_[1] = 0;
@@ -48,32 +47,27 @@ public:
 	}
 
 	NumericType total() const { return transferred_; }
-	NumericType rate() const { return rate_; }
+	NumericType rate() const { return (v_[0] + v_[1] + v_[2]) / 3; }
 
 	void update()
 	{
 		const std::time_t now = std::time(0);
-
-		if(timestamp_ == 0) timestamp_ = now;
-
-		if(now < timestamp_) throw std::runtime_error("TrafMeter::Update: now < timestamp");
+		if(timestamp_ == now) return;
 
 		const std::time_t delay = now - timestamp_;
-		assert(delay >= 0);
 
 		switch(delay)
 		{
-			case 0: return;
-			case 1: v_[0] = v_[1]; v_[1] = v_[2]; v_[2] = current_;
-			case 2: v_[0] = v_[2]; v_[1] = v_[2] = current_ / 2;
-			case 3: v_[0] = v_[1] = v_[2] = current_ / 3;
+			case 1: v_[0] = v_[1]; v_[1] = v_[2]; v_[2] = current_; break;
+			case 2: v_[0] = v_[2]; v_[1] = v_[2] = current_ / 2; break;
+			case 3: v_[0] = v_[1] = v_[2] = current_ / 3; break;
 			default: v_[0] = v_[1] = v_[2] = 0;
 		}
 
 		current_ = 0;
-		rate_ = (v_[0] + v_[1] + v_[2]) / 3;
 
 		timestamp_ = now;
+
 	}
 
 private:
@@ -81,7 +75,6 @@ private:
 	NumericType current_;
 	std::time_t timestamp_;
 	NumericType transferred_;
-	NumericType rate_;
 };
 
 #endif //TRAFMETER_HPP

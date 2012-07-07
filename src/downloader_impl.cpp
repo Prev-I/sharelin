@@ -195,7 +195,8 @@ void DownloaderImpl::DetachMe()
 void DownloaderImpl::Transfer()
 {
 	const file_offset_t want = std::min(myRange_.length() - offset_, file_offset_t(16 * 1024));
-	const uint reserved = want; //app::GetTraffIn()->Use(pHost_->endpoint, want);
+	const std::size_t reserved = std::min(std::size_t(want), traf_.quota());
+	traf_.consume(reserved);
 	if(reserved)
 	{
 		active_ = true;
