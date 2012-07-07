@@ -22,6 +22,9 @@
 #include <cstddef>
 #include <cassert>
 
+#include "trafmeter.hpp"
+#include "types.hpp"
+
 class TrafManager;
 
 class TrafClient
@@ -36,9 +39,14 @@ public:
 
 	void consume(std::size_t n)
 	{
+		meter_.add(n);
+		meter_.update();
 		used_ += n;
 		reserved_ = reserved_ >= n ? reserved_ - n : 0;
 	}
+
+	uint64 total() const { return meter_.total(); }
+	uint64 rate() const { return meter_.rate(); }
 
 private:
 	friend class TrafManager;
@@ -48,6 +56,7 @@ private:
 	std::size_t used_;
 	std::size_t reserved_;
 	bool throttle_;
+	TrafMeter<uint64> meter_;
 };
 
 #endif // TRAFCLIENT_HPP
