@@ -771,7 +771,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.toString());
 		tpl.Put("dlr_pushed", pDlr->Pushed());
 		
-		switch (pDlr->status()) 
+		switch (pDlr->state()) 
 		{
 			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
 			case Downloader::ERROR: tpl.Put("dlr_status", "error"); break;

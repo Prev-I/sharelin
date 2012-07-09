@@ -50,7 +50,7 @@ public:
 	bool Pushed() const { return pushed_; }
 	TaskType task() const { return task_; }
 	uint QueuePos() const { return qinfo_.position; }
-	StatusType status() const { return status_; }
+	StateType state() const { return state_; }
 	ByteRange range() const { return myRange_; }
 	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
@@ -98,7 +98,7 @@ private:
 	std::string tigerUri_;
 	g2::QueueInfo qinfo_;
 	bool pushed_;
-	StatusType status_;
+	StateType state_;
 	SourceHostEx::Ptr pHost_;
 	TaskType task_;
 	uint tasksCount_;
