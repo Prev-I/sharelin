@@ -46,6 +46,7 @@ public:
 
 	uint64 total() const { return meter_.total(); }
 	uint64 rate() const { return meter_.rate(); }
+	std::time_t last_activity() const { return meter_.last_activity(); }
 
 private:
 	friend class TrafManager;

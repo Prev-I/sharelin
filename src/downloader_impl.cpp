@@ -73,7 +73,18 @@ void ExtractAltLocation(const std::string& value, Download& download)
 	}
 }
 
+template <typename S, typename T> void flush(S& s, T& buffer)
+{
+	std::vector<char> v;
+	while (s.good())
+	{
+		const char c = s.get();
+		if(s.good()) v.push_back(c);
+	}
+	buffer.put(&v[0], v.size());
 }
+
+} // namespace 
 
 
 DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
@@ -85,7 +96,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	pHost_(pHost),
 	task_(NONE),
 	tasksCount_(0),
-	traf_(*app::GetTraffIn())
+	traf_(*app::GetTraffIn()),
+	receiver_(*pSocket_, traf_)
 {
 	++instanceCount_;
 
@@ -101,7 +113,8 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 	status_(CONNECT),
 	pHost_(pHost),
 	tasksCount_(0),
-	traf_(*app::GetTraffIn())
+	traf_(*app::GetTraffIn()),
+	receiver_(*pSocket_, traf_)
 {
 	++instanceCount_;
 
@@ -121,41 +134,19 @@ void DownloaderImpl::Connect()
 	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 }
 
-/*
-void DownloaderImpl::CancelTask()
-{
-	if(task_ == FETCH_FILE && pFileMap_ && !myRange_.empty())
-	{
-		pFileMap_->set_empty(myRange_);
-		myRange_.reset();
-	}
-}
-*/
-
-/*
-void DownloaderImpl::Push()
-{
-	const GUID guid = pHost_->guid;
-	if(!guid.Empty() && !pHost_->hubs.empty())
-		download_.Push(guid, pHost_->hubs[rand() % pHost_->hubs.size()]);
-}
-*/
-
 void DownloaderImpl::OnTimer( std::time_t now )
 {
-	if( (status_ == CHAT || status_ == CONNECT || status_ == TRANSFER) && app::since(timestamp_) > 10 ) 
+	const bool stalled = 
+		( (status_ == CHAT || status_ == CONNECT) && app::since(timestamp_) > 10 ) ||
+		(status_ == TRANSFER && now - traf_.last_activity() > 10);
+
+	if( stalled ) 
 	{
 		if(status_ == CONNECT)
 			verb2::dl << "Download connection timeout: " << pHost_->endpoint << std::endl;
 		else 
 			verb2::dl << "Download connection stalled: " << pHost_->endpoint << std::endl;
 		DetachMe();
-		return;
-	}
-
-	if( status_ == TRANSFER )
-	{
-		if(!active_) Transfer();
 	}
 	else if( status_ == QUEUE )
 	{
@@ -192,108 +183,51 @@ void DownloaderImpl::DetachMe()
 	download_.Detach(me);
 }
 
-void DownloaderImpl::Transfer()
+void DownloaderImpl::on_tiger(const bs::error_code& err, BytesBufferPtr p)
 {
-	const file_offset_t want = std::min(myRange_.length() - offset_, file_offset_t(16 * 1024));
-	const std::size_t reserved = std::min(std::size_t(want), traf_.quota());
-	traf_.consume(reserved);
-	if(reserved)
-	{
-		active_ = true;
-		buffer_.resize(reserved);
-		ba::async_read(*pSocket_, ba::buffer(buffer_), ba::transfer_all(), 
-				boost::bind(&DownloaderImpl::OnTransfer, shared_from_this(), ba::placeholders::error));
-	}
-	else active_ = false;
-}
-
-void DownloaderImpl::TaskComplete()
-{
-	++tasksCount_;
-	if(task_ == FETCH_FILE)
-		download_.on_fetched(myRange_);
-	else if(task_ == FETCH_TIGER)
+	if(!err)
 	{
 		TigerTree t;
 		try
 		{
-			t.fromBytes(tigerBuffer_.begin(), tigerBuffer_.size(), download_.GetFileInfo()->size);
+			t.fromBytes(p->bytes(), p->size(), download_.GetFileInfo()->size);
 			download_.OnTiger(t);
 		}
 		catch(TigerTree::Invalid&)
 		{
 			verb2::dl << "Can't compose tiger tree" << std::endl;
 		}
-	}
-	else assert(!"we shouldn't be there");
-
-	myRange_.reset();
-	status_ = IDLE;
-	task_ = NONE;
-	download_.OnIdle(shared_from_this());
-}
-
-void DownloaderImpl::OnData()
-{
-	timestamp_ = app::now();
-	traf_.consume(buffer_.size());
-
-	if(task_ == FETCH_FILE)
-		file_.write(&buffer_[0], buffer_.size(), myRange_.offset() + offset_);
-	else if(task_ == FETCH_TIGER)
-		tigerBuffer_.insert(tigerBuffer_.end(), buffer_.begin(), buffer_.end());
-	else assert(0);
-
-	offset_ += buffer_.size();
-	//if(task_ == FETCH_TIGER) std::cout << offset_ << "/" << myRange_.Length() << std::endl;
-	if(offset_ == myRange_.length())
-		TaskComplete();
-	else 
-	{
-		assert(offset_ < myRange_.length());
-		Transfer();
-	}
-}
-
-/*
-uint DownloaderImpl::AvrRate() const 
-{
-	if(status_ == TRANSFER)
-	{
-		std::time_t duration = app::now() - transferStart_;
-		return duration == 0 ? offset_ : offset_ / duration;
-	}
-	return 0;
-}
-*/
-
-
-void DownloaderImpl::OnTransfer(const bs::error_code& err)
-{
-	if(status_ == CLOSED) return;
-
-	if(!err)
-	{
-		//assert(socket_.is_open());
-		active_ = false;
-		OnData();
+		myRange_.reset();
+		status_ = IDLE;
+		task_ = NONE;
+		download_.OnIdle(shared_from_this());
 	}
 	else if(err != ba::error::operation_aborted)
+			verb1::dl << "on_tiger error: " << err.message() << std::endl;
+}
+
+void DownloaderImpl::on_file(const bs::error_code& err, FileBufferPtr p)
+{
+	if(!err)
 	{
-		status_ = ERROR;
-		verb2::dl << "Downloader::OnTransfer " << pHost_->endpoint << " error => " << err.message() << std::endl;;
-		DetachMe();
+		download_.on_fetched(myRange_);
+		myRange_.reset();
+		status_ = IDLE;
+		task_ = NONE;
+		download_.OnIdle(shared_from_this());
 	}
+	else if(err != ba::error::operation_aborted)
+			verb1::dl << "on_file error: " << err.message() << std::endl;
 }
 
 void DownloaderImpl::Close()
 {
 	if(status_ == CLOSED) return;
-	status_ = CLOSED;
-	//CancelTask();
 	pHost_->connections--;
 	file_.Close();
-	if(pSocket_->is_open()) pSocket_->close();
+	if(status_ == TRANSFER) receiver_.close();
+	else if(pSocket_->is_open()) pSocket_->close();
+	status_ = CLOSED;
 }
 
 void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
@@ -319,7 +253,6 @@ void DownloaderImpl::HandleResponse()
 {
 	std::istream s(&response_);
 	int code;
-	offset_ = 0;
 
 	std::string header;
 	if( !(s >> header >> code) )
@@ -409,20 +342,22 @@ void DownloaderImpl::HandleResponse()
 
 			}
 			status_ = TRANSFER;
-			offset_ = 0;
-			transferStart_ = app::now();
-			buffer_.clear();
-
-			if(response_.size() > 0)
+			if(task_ == FETCH_TIGER)
 			{
-				uint n = response_.size();
-				buffer_.reserve(n);
-				while(n --> 0 ) buffer_.push_back(s.get());
-				OnData();
+				BytesBufferPtr p(new BytesReceiveBuffer(contentLength));
+				flush(s, *p);
+				receiver_.receive(p->remain(), *p, boost::bind(&DownloaderImpl::on_tiger, shared_from_this(), _1, p));
 			}
-			else Transfer();
+			else
+			{
+				assert(task_ == FETCH_FILE);
+				FileBufferPtr p(new FileReceiveBuffer(file_, myRange_));
+				flush(s, *p);
+				receiver_.receive(p->remain(), *p, boost::bind(&DownloaderImpl::on_file, shared_from_this(), _1, p));
+			}
 
 			break;
+
 		}
 		case 503:
  		{
@@ -494,7 +429,6 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 void DownloaderImpl::FetchTiger()
 {
 	task_ = FETCH_TIGER;
-	tigerBuffer_.clear();
 	assert(HasTiger());
 	timestamp_ = app::now();
 	verb2::dl << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
@@ -507,57 +441,6 @@ void DownloaderImpl::FetchTiger()
 	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
 	status_ = CHAT;
 }
-
-/*
-void DownloaderImpl::set_random_range()
-{
-	std::vector<Fragment> empty_parts;
-	//empty_parts.reserve(parts_.size());
-	
-//	pFileMap_->print();
-	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
-		if(i->status() == integrity::EMPTY || i->status() == integrity::INVALID) 
-			empty_parts.push_back(*i);
-	
-	if(empty_parts.empty()) 
-		return;
-	
-	myRange_ = empty_parts[rand() % empty_parts.size()];
-
-	if(myRange_.length() > MAX_LENGTH)
-	{
-		const file_offset_t diff = myRange_.length() - MAX_LENGTH; 
-		myRange_.length(MAX_LENGTH);
-		myRange_.offset(myRange_.offset() + rand() % diff);
-	}
-}
-
-void DownloaderImpl::set_my_range()
-{
-	myRange_.reset();
-		
-	for(FileMap::iterator i = pFileMap_->begin(); i != pFileMap_->end(); ++i)
-	{
-		if(i->status() != integrity::EMPTY && i->status() != integrity::INVALID) continue;
-
-		for(Ranges::const_iterator avit = ranges_.begin(); avit != ranges_.end(); ++avit)
-		{
-			if(avit->intersects(*i)) 
-			{
-				const file_offset_t offset = std::max(avit->offset(), i->offset());
-				assert(std::min(avit->last(), i->last()) >= offset);
-
-				file_offset_t length = std::min(avit->last(), i->last()) - offset + 1;
-				length = std::min(file_offset_t(128*1024), length); //TODO fix it
-				//length = std::min(max - offset % max, length);
-				myRange_.set(offset, length);
-				return;
-			}
-		}
-	}
-	set_random_range();
-}
-*/
 
 void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 {

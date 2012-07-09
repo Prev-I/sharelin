@@ -33,6 +33,9 @@
 #include "downloader.hpp"
 #include "traf_client.hpp"
 #include "g2queueinfo.hpp"
+#include "receiver.hpp"
+#include "bytes_receive_buffer.hpp"
+#include "file_receive_buffer.hpp"
 
 class TrafManager;
 
@@ -49,7 +52,7 @@ public:
 	uint QueuePos() const { return qinfo_.position; }
 	StatusType status() const { return status_; }
 	ByteRange range() const { return myRange_; }
-       	uint QueueTotal() const { return qinfo_.length; }	
+	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	uint64 Transferred() const { return traf_.total(); }
 	SourceHostEx::Ptr HostInfo() const { return pHost_; }
@@ -65,26 +68,23 @@ public:
 	static uint Count() { return instanceCount_; }
 	
 private:
-	typedef std::vector<char> BytesContainer;
+	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
+	typedef boost::shared_ptr<FileReceiveBuffer> FileBufferPtr;
+
 	enum {CONNECT_EXPIRED = 10};
 	enum {BUFFER_SIZE = 10*1024};
 	enum {MAX_LENGTH = 128*1024};
 
 	void Push();
-	void OnData();
 	void DetachMe();
-	void Transfer();
-	//void CancelTask();
-	void TaskComplete();
 	void HandleResponse();
 	void UpdateQueue(const std::string&);
-	void OnTransfer(const bs::error_code&);
 	void OnConnected(const bs::error_code&);
 	void ComposeCommonHeaders(std::ostream&);
 	void OnHeadersSent(const bs::error_code&);
 	void OnHeadersReceived(const bs::error_code&);
-	//void set_my_range();
-	//void set_random_range();
+	void on_tiger(const bs::error_code&, BytesBufferPtr);
+	void on_file(const bs::error_code&, FileBufferPtr);
 
 
 	TcpSocketPtr pSocket_;
@@ -92,23 +92,18 @@ private:
 	ba::streambuf response_;
 	ba::streambuf request_;
 	File file_;
-	BytesContainer buffer_;
 	std::time_t timestamp_;
 	Ranges ranges_;
-	std::vector<char> tigerBuffer_;
 	ByteRange myRange_;
 	std::string tigerUri_;
-	bool active_;
-	std::time_t transferStart_;
-	file_offset_t offset_;
 	g2::QueueInfo qinfo_;
 	bool pushed_;
-	file_offset_t received_;
 	StatusType status_;
 	SourceHostEx::Ptr pHost_;
 	TaskType task_;
 	uint tasksCount_;
 	TrafClient traf_;
+	Receiver receiver_;
 	
 	static uint instanceCount_;
 };

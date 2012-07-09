@@ -31,9 +31,10 @@ public:
 
 	void reset()
 	{
-		timestamp_ = 0;
+		updated_ = 0;
 		transferred_ = 0;
 		current_ = 0;
+		timestamp_ = std::time(0);
 
 		v_[0] = 0;
 		v_[1] = 0;
@@ -42,19 +43,21 @@ public:
 
 	void add(NumericType n)
 	{
+		timestamp_ = std::time(0);
 		current_ += n;
 		transferred_ += n;
 	}
 
 	NumericType total() const { return transferred_; }
 	NumericType rate() const { return (v_[0] + v_[1] + v_[2]) / 3; }
+	std::time_t last_activity() const { return timestamp_; }
 
 	void update()
 	{
 		const std::time_t now = std::time(0);
-		if(timestamp_ == now) return;
+		if(updated_ == now) return;
 
-		const std::time_t delay = now - timestamp_;
+		const std::time_t delay = now - updated_;
 
 		switch(delay)
 		{
@@ -66,15 +69,16 @@ public:
 
 		current_ = 0;
 
-		timestamp_ = now;
+		updated_ = now;
 
 	}
 
 private:
 	NumericType v_[3];
 	NumericType current_;
-	std::time_t timestamp_;
+	std::time_t updated_;
 	NumericType transferred_;
+	std::time_t timestamp_;
 };
 
 #endif //TRAFMETER_HPP

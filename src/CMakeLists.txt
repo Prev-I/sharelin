@@ -10,6 +10,8 @@ set (SHARELIN_SRC
 		asynchash
 		asynccopy
 
+		bytes_receive_buffer
+
 		contenttype
 		configurer
 
