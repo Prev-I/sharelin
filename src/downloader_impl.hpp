@@ -92,7 +92,6 @@ private:
 	ba::streambuf response_;
 	ba::streambuf request_;
 	File file_;
-	std::time_t timestamp_;
 	Ranges ranges_;
 	ByteRange myRange_;
 	std::string tigerUri_;
