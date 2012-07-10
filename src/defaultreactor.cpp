@@ -768,7 +768,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 
 	foreach(DownloaderPtr pDlr, downloaders)
 	{
-		tpl.Put("dlr_address", pDlr->HostInfo()->endpoint.toString());
+		tpl.Put("dlr_address", pDlr->endpoint().toString());
 		tpl.Put("dlr_pushed", pDlr->Pushed());
 		
 		switch (pDlr->state()) 

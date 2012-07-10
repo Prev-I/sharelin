@@ -97,12 +97,12 @@ public:
 
 	template <typename T> void CopySources(T out)
 	{
-		for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+		for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 			*out++ = *(i->second);
 	}
 
 private:
-	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> SourcesContainer;
+	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> Sources;
 
 	void LoadParams();
 	void FileComplete();
@@ -113,11 +113,12 @@ private:
 	void Copied(const async_copy::Result&);
 	void DetachMe();
 	bool AllowDownloader() const;
-	void Push(SourceHostEx::Ptr);
+	void Push(ip::Endpoint);
 	void validate();
 	std::string InfPath();
 	bool fetch_file(Downloader::Ptr);
 	void cancel_write(ByteRange);
+	bool is_connected(ip::Endpoint) const;
 
 
 
@@ -133,7 +134,7 @@ private:
 	util::Period periodSources_;
 	util::Period periodSave_;
 	srch::Searcher searcher_;
-	SourcesContainer sources_;
+	Sources sources_;
 	Downloaders downloaders_;
 	async_task::Work work_;
 	RangeDestribute range_destribute_;

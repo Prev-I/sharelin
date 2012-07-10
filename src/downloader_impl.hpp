@@ -29,7 +29,6 @@
 #include "ip.hpp"
 #include "io.hpp"
 #include "byterange.hpp"
-#include "sourcehost.hpp"
 #include "downloader.hpp"
 #include "traf_client.hpp"
 #include "g2queueinfo.hpp"
@@ -42,8 +41,8 @@ class TrafManager;
 class DownloaderImpl: public Downloader, public boost::enable_shared_from_this<DownloaderImpl>
 {
 public:
-	DownloaderImpl(Download& dl, SourceHostEx::Ptr);	
-	DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr);	
+	DownloaderImpl(Download& dl, ip::Endpoint);	
+	DownloaderImpl(Download& dl, TcpSocketPtr pSock, ip::Endpoint);	
 	~DownloaderImpl();
 
 	uint AvrRate() const { return traf_.rate(); }
@@ -55,10 +54,10 @@ public:
 	uint QueueTotal() const { return qinfo_.length; }	
 	bool HasTiger() const { return !tigerUri_.empty(); }
 	uint64 Transferred() const { return traf_.total(); }
-	SourceHostEx::Ptr HostInfo() const { return pHost_; }
 	uint CompletedTasks() const { return tasksCount_; }
 	void Connect();
 	Ranges ranges() const { return ranges_; }
+	ip::Endpoint endpoint() const { return endpoint_; }
 
 	void Close();
 	void OnTimer( std::time_t );
@@ -89,6 +88,7 @@ private:
 
 	TcpSocketPtr pSocket_;
 	Download& download_;
+	ip::Endpoint endpoint_;
 	ba::streambuf response_;
 	ba::streambuf request_;
 	File file_;
@@ -98,13 +98,12 @@ private:
 	g2::QueueInfo qinfo_;
 	bool pushed_;
 	StateType state_;
-	SourceHostEx::Ptr pHost_;
 	TaskType task_;
 	uint tasksCount_;
 	TrafClient traf_;
 	Receiver receiver_;
 	
-	static uint instances_;
+	static std::size_t instances_;
 };
 
 #endif //DOWNLOADER_IMPL_HPP

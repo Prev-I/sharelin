@@ -27,8 +27,8 @@
 
 #include "types.hpp"
 #include "byterange.hpp"
-#include "sourcehost.hpp"
 #include "file.hpp"
+#include "ip.hpp"
 
 class Download;
 
@@ -47,6 +47,7 @@ public:
 	virtual void OnTimer( std::time_t ) = 0;
 	virtual void FetchTiger() = 0;
 	virtual void fetch_file(std::string, File, ByteRange) = 0;
+	virtual ip::Endpoint endpoint() const = 0;
 
 	virtual uint AvrRate() const = 0;
 	virtual bool Pushed() const = 0;
@@ -57,7 +58,6 @@ public:
 	virtual uint QueueTotal() const = 0;	
 	virtual bool HasTiger() const = 0;
 	virtual uint64 Transferred() const = 0;
-	virtual SourceHostEx::Ptr HostInfo() const = 0;
 	virtual uint CompletedTasks() const = 0;
 	virtual Ranges ranges() const  = 0;
 };

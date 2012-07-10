@@ -42,6 +42,7 @@
 #include "g2net.hpp"
 #include "history.hpp"
 #include "verb.hpp"
+#include "util.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -50,6 +51,8 @@ using FileSystem::Unlink;
 
 using boost::starts_with;
 using boost::iequals;
+
+using util::now;
 
 uint Download::momentDlrs_ = 0;
 std::time_t Download::moment_ = 0;
@@ -147,8 +150,18 @@ void Download::Cancel()
 	DetachMe();
 }
 
-void Download::Push(SourceHostEx::Ptr pHost)
+bool Download::is_connected(ip::Endpoint e) const
 {
+	foreach(Downloader::Ptr p, downloaders_)
+		if(p->endpoint() == e)
+			return true;
+	return false;
+}
+void Download::Push(ip::Endpoint ep)
+{
+	Sources::iterator i = sources_.find(ep);
+	if(i == sources_.end()) return;
+	SourceHostEx::Ptr pHost(i->second);
 	if(app::firewalled()) return;
 	if(pHost->guid.trivial()) return;
 	if(pHost->hubs.empty()) return;
@@ -181,7 +194,7 @@ void Download::Push(SourceHostEx::Ptr pHost)
 
 bool Download::hasSource(Guid guid)
 {
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
 		if(p->guid == guid)
@@ -198,14 +211,14 @@ void Download::on_fetched(ByteRange r)
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
 		if(p->endpoint == endpoint)
 		{
-			if(AllowDownloader() && p->connections <= p->maxConnections)
+			if(AllowDownloader())
 			{
-				Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSock, p));
+				Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSock, p->endpoint));
 				downloaders_.insert(pDownloader);
 				OnIdle(pDownloader);
 				++momentDlrs_;
@@ -262,11 +275,11 @@ bool Download::AllowDownloader() const
 void Download::ConnectSource()
 {
 	SourceHostEx::Ptr pSource;
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		SourceHostEx::Ptr p = i->second;
 		if(app::now() < p->connectAfter) continue;
-		if(p->connections >= p->maxConnections) continue;
+		if(is_connected(p->endpoint)) continue;
 
 		pSource = p;
 		break;
@@ -277,7 +290,7 @@ void Download::ConnectSource()
 	verb2::dl << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
-	Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSource));
+	Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSource->endpoint));
 	downloaders_.insert(pDownloader);
 	pDownloader->Connect();
 
@@ -504,10 +517,9 @@ void Download::Detach(Downloader::Ptr p)
 {
 	if(p->CompletedTasks() == 0)
 	{
-		SourceHostEx::Ptr pHost = p->HostInfo();
-		pHost->connectAfter = app::now() + SOURCE_REST_TIME;
+		sources_[p->endpoint()]->connectAfter = now() + SOURCE_REST_TIME;
 
-		if(!p->Pushed()) Push(pHost);
+		if(!p->Pushed()) Push(p->endpoint());
 	}
 
 	downloaders_.erase(p);
@@ -549,7 +561,7 @@ void Download::on_queued(Downloader::Ptr p)
 bool Download::fetch_file(Downloader::Ptr p)
 {
 		//else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
-	std::string uri = p->HostInfo()->uri;
+	std::string uri = sources_[p->endpoint()]->uri;
 	if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
 
 	ByteRange r = range_destribute_.select_range(p);
@@ -678,7 +690,7 @@ void Download::SaveParams()
 		*/
 	}
 
-	for(SourcesContainer::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
 		f << "source " << i->first << std::endl;
 	}
@@ -752,7 +764,7 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
-	SourcesContainer::iterator i = sources_.find(source.endpoint);
+	Sources::iterator i = sources_.find(source.endpoint);
 	if(i == sources_.end())
 		sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
 	else

@@ -39,7 +39,7 @@ using boost::trim;
 using util::since;
 using util::now;
 
-uint DownloaderImpl::instances_ = 0;
+std::size_t DownloaderImpl::instances_ = 0;
 
 namespace {
 
@@ -89,37 +89,33 @@ template <typename S, typename T> void flush(S& s, T& buffer)
 } // namespace 
 
 
-DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
+DownloaderImpl::DownloaderImpl(Download& dl, ip::Endpoint e):
 	pSocket_(new ba::ip::tcp::socket(app::io())),
 	download_(dl),
+	endpoint_(e),
 	response_(BUFFER_SIZE),
 	pushed_(false),
 	state_(CLOSED),
-	pHost_(pHost),
 	task_(NONE),
 	tasksCount_(0),
 	traf_(*app::GetTraffIn()),
 	receiver_(*pSocket_, traf_)
 {
 	++instances_;
-
-	pHost_->connections++;
 }
 
-DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr pHost):
+DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, ip::Endpoint e):
 	pSocket_(pSock),
 	download_(dl),
+	endpoint_(e),
 	response_(BUFFER_SIZE),
 	pushed_(true),
 	state_(IDLE),
-	pHost_(pHost),
 	tasksCount_(0),
 	traf_(*app::GetTraffIn()),
 	receiver_(*pSocket_, traf_)
 {
 	++instances_;
-
-	pHost_->connections++;
 }
 
 DownloaderImpl::~DownloaderImpl()
@@ -130,7 +126,7 @@ DownloaderImpl::~DownloaderImpl()
 
 void DownloaderImpl::Connect()
 {
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.reversed()), pHost_->endpoint.port);
+	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint_.address.reversed()), endpoint_.port);
 	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
 	state_ = CONNECT;
 }
@@ -140,9 +136,9 @@ void DownloaderImpl::OnTimer( std::time_t now )
 	if((state_ == CONNECT || state_ == TRANSFER) && since(traf_.last_activity()) > EXPIRE_TIME)
 	{
 		if(state_ == CONNECT)
-			verb2::dl << "Download connection timeout: " << pHost_->endpoint << std::endl;
+			verb2::dl << "Download connection timeout: " << endpoint_ << std::endl;
 		else 
-			verb2::dl << "Download stalled: " << pHost_->endpoint << std::endl;
+			verb2::dl << "Download stalled: " << endpoint_ << std::endl;
 		DetachMe();
 	}
 	else if( state_ == QUEUED )
@@ -166,7 +162,7 @@ void DownloaderImpl::OnConnected(const bs::error_code& err)
 	if(!err) on_idle();
 	else if(err != ba::error::operation_aborted)
 	{
-		verb2::dl << "Error connecting to " << pHost_->endpoint << " " << err.message() << std::endl;
+		verb2::dl << "Error connecting to " << endpoint_ << " " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -214,7 +210,6 @@ void DownloaderImpl::on_file(const bs::error_code& err, FileBufferPtr p)
 void DownloaderImpl::Close()
 {
 	if(state_ == CLOSED) return;
-	pHost_->connections--;
 	file_.Close();
 	if(state_ == TRANSFER) receiver_.close();
 	else if(pSocket_->is_open()) pSocket_->close();
@@ -232,7 +227,7 @@ void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		verb2::dl << "DownloaderImpl::OnHeadersSent " << pHost_->endpoint << " error => " << err.message() << std::endl;
+		verb2::dl << "DownloaderImpl::OnHeadersSent " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
@@ -277,8 +272,7 @@ void DownloaderImpl::HandleResponse()
 		}
 		else if(istarts_with(header, "X-PerHost:"))
 		{
-			uint n = lexical_cast<uint>(value);
-			if( n < 4 ) pHost_->maxConnections = n;
+			//not supported
 		}
 		else if(istarts_with(header, "Retry-After:"))
 		{
@@ -316,7 +310,7 @@ void DownloaderImpl::HandleResponse()
 			{
 				if(myRange_.first() != first || myRange_.last() != last)
 				{
-					verb2::dl << "Host " << pHost_->endpoint << " is forcing range " << first << "-" << last <<
+					verb2::dl << "Host " << endpoint_ << " is forcing range " << first << "-" << last <<
 						" instead of " << myRange_.first() << "-" << myRange_.last() << std::endl;
 					throw std::range_error("Forced ranges are not allowed");
 				}
@@ -329,7 +323,7 @@ void DownloaderImpl::HandleResponse()
 				if(contentLength == 0) throw std::range_error("Length of tiger tree is 0");
 				if(contentLength >= 24 * 1024) throw std::range_error("Tiger tree is too large");
 				myRange_.set(0, contentLength);
-				verb2::dl << "Getting tiger tree from " << pHost_->endpoint << std::endl;
+				verb2::dl << "Getting tiger tree from " << endpoint_ << std::endl;
 
 			}
 			state_ = TRANSFER;
@@ -352,7 +346,7 @@ void DownloaderImpl::HandleResponse()
 		}
 		case 503:
  		{
-			verb2::dl << "Host " << pHost_->endpoint << " busy to upload.";
+			verb2::dl << "Host " << endpoint_ << " busy to upload.";
 			if(state_ == QUEUED) verb2::dl << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
 			verb2::dl << std::endl;
 			if(state_ != QUEUED) throw std::runtime_error("Refused");
@@ -392,20 +386,20 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{
-			verb2::dl << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
+			verb2::dl << "Error in downloader " << endpoint_ << " => " << e.what() << std::endl; 
 			DetachMe();
 		}
 	}
 	else if (err != ba::error::operation_aborted)
 	{
-		verb3::dl << "Downloader::OnHeadersReceived " << pHost_->endpoint << " error => " << err.message() << std::endl;
+		verb3::dl << "Downloader::OnHeadersReceived " << endpoint_ << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
 }
 
 void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 {
-	ostr << "Host: " << pHost_->endpoint << "\r\n";
+	ostr << "Host: " << endpoint_ << "\r\n";
 	ostr << "Connection: Keep-Alive" << "\r\n";
 	ostr << "X-Features: g2/1.0" << "\r\n";
 	ostr << "User-Agent: " << app::fullname << "\r\n";
@@ -418,7 +412,7 @@ void DownloaderImpl::FetchTiger()
 {
 	task_ = FETCH_TIGER;
 	assert(HasTiger());
-	verb2::dl << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
+	verb2::dl << "Requesting tiger tree from " << endpoint_ << std::endl;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
 	r << "Accept: application/tigertree-breadthfirst" << "\r\n";
@@ -437,7 +431,6 @@ void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 	file_ = file;
 	myRange_ = range;
 //	std::cout << "Requesting: " << uri << std::endl;
-	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
 	std::ostream r(&request_);
 	r << "GET " << uri << " HTTP/1.1" << "\r\n";
