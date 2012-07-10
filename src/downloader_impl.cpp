@@ -39,7 +39,7 @@ using boost::trim;
 using util::since;
 using util::now;
 
-uint DownloaderImpl::instanceCount_ = 0;
+uint DownloaderImpl::instances_ = 0;
 
 namespace {
 
@@ -101,7 +101,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	traf_(*app::GetTraffIn()),
 	receiver_(*pSocket_, traf_)
 {
-	++instanceCount_;
+	++instances_;
 
 	pHost_->connections++;
 }
@@ -117,7 +117,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 	traf_(*app::GetTraffIn()),
 	receiver_(*pSocket_, traf_)
 {
-	++instanceCount_;
+	++instances_;
 
 	pHost_->connections++;
 }
@@ -125,7 +125,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 DownloaderImpl::~DownloaderImpl()
 {
 	assert(state_ == CLOSED);
-	--instanceCount_;
+	--instances_;
 }
 
 void DownloaderImpl::Connect()

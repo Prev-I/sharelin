@@ -65,7 +65,7 @@ public:
 	void FetchTiger();
 	void fetch_file(std::string, File, ByteRange);
 
-	static uint Count() { return instanceCount_; }
+	static uint Count() { return instances_; }
 	
 private:
 	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
@@ -104,7 +104,7 @@ private:
 	TrafClient traf_;
 	Receiver receiver_;
 	
-	static uint instanceCount_;
+	static uint instances_;
 };
 
 #endif //DOWNLOADER_IMPL_HPP
