@@ -69,6 +69,7 @@ void QueueInfo::Reset()
 	pollMin = 0;
 	pollMax = 0;
 	id.clear();
+	timestamp = 0;
 }
 
 } //namespace G2

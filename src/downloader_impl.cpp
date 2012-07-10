@@ -30,12 +30,14 @@
 #include "tigertree.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"
-#include <csignal>
+#include "util.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::istarts_with;
 using boost::trim;
+using util::since;
+using util::now;
 
 uint DownloaderImpl::instanceCount_ = 0;
 
@@ -92,7 +94,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(false),
-	state_(CONNECT),
+	state_(CLOSED),
 	pHost_(pHost),
 	task_(NONE),
 	tasksCount_(0),
@@ -102,7 +104,6 @@ DownloaderImpl::DownloaderImpl(Download& dl, SourceHostEx::Ptr pHost):
 	++instanceCount_;
 
 	pHost_->connections++;
-	timestamp_ = app::now();
 }
 
 DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::Ptr pHost):
@@ -110,7 +111,7 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 	download_(dl),
 	response_(BUFFER_SIZE),
 	pushed_(true),
-	state_(CONNECT),
+	state_(IDLE),
 	pHost_(pHost),
 	tasksCount_(0),
 	traf_(*app::GetTraffIn()),
@@ -119,7 +120,6 @@ DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, SourceHostEx::P
 	++instanceCount_;
 
 	pHost_->connections++;
-	timestamp_ = app::now();
 }
 
 DownloaderImpl::~DownloaderImpl()
@@ -132,45 +132,40 @@ void DownloaderImpl::Connect()
 {
 	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(pHost_->endpoint.address.reversed()), pHost_->endpoint.port);
 	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
+	state_ = CONNECT;
 }
 
 void DownloaderImpl::OnTimer( std::time_t now )
 {
-	const bool stalled = 
-		( (state_ == CHAT || state_ == CONNECT) && app::since(timestamp_) > 10 ) ||
-		(state_ == TRANSFER && now - traf_.last_activity() > 10);
-
-	if( stalled ) 
+	if((state_ == CONNECT || state_ == TRANSFER) && since(traf_.last_activity()) > EXPIRE_TIME)
 	{
 		if(state_ == CONNECT)
 			verb2::dl << "Download connection timeout: " << pHost_->endpoint << std::endl;
 		else 
-			verb2::dl << "Download connection stalled: " << pHost_->endpoint << std::endl;
+			verb2::dl << "Download stalled: " << pHost_->endpoint << std::endl;
 		DetachMe();
 	}
-	else if( state_ == QUEUE )
+	else if( state_ == QUEUED )
 	{
-		if(uint(app::since(timestamp_)) > qinfo_.pollMin + 3)
-		{
-			state_ = IDLE;
-			download_.OnIdle( shared_from_this() );
-		}
+		if(uint(since(qinfo_.timestamp)) > qinfo_.pollMin + 3)
+			on_idle();
 	}
+}
+
+void DownloaderImpl::on_idle()
+{
+	task_ = NONE;
+	state_ = IDLE;
+	download_.OnIdle(shared_from_this());
 }
 
 void DownloaderImpl::OnConnected(const bs::error_code& err)
 {
 	if(state_ == CLOSED) return;
 
-	if(!err)
-	{
-		timestamp_ = app::now();
-		state_ = IDLE;
-		download_.OnIdle(shared_from_this());
-	}
+	if(!err) on_idle();
 	else if(err != ba::error::operation_aborted)
 	{
-		state_ = ERROR;
 		verb2::dl << "Error connecting to " << pHost_->endpoint << " " << err.message() << std::endl;
 		DetachMe();
 	}
@@ -198,9 +193,7 @@ void DownloaderImpl::on_tiger(const bs::error_code& err, BytesBufferPtr p)
 			verb2::dl << "Can't compose tiger tree" << std::endl;
 		}
 		myRange_.reset();
-		state_ = IDLE;
-		task_ = NONE;
-		download_.OnIdle(shared_from_this());
+		on_idle();
 	}
 	else if(err != ba::error::operation_aborted)
 			verb1::dl << "on_tiger error: " << err.message() << std::endl;
@@ -212,9 +205,7 @@ void DownloaderImpl::on_file(const bs::error_code& err, FileBufferPtr p)
 	{
 		download_.on_fetched(myRange_);
 		myRange_.reset();
-		state_ = IDLE;
-		task_ = NONE;
-		download_.OnIdle(shared_from_this());
+		on_idle();
 	}
 	else if(err != ba::error::operation_aborted)
 			verb1::dl << "on_file error: " << err.message() << std::endl;
@@ -236,13 +227,11 @@ void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
 
 	if(!err) 
 	{
-		timestamp_ = app::now();
 		ba::async_read_until(*pSocket_, response_, "\r\n\r\n", 
 				boost::bind(&DownloaderImpl::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 	{
-		state_ = ERROR;
 		verb2::dl << "DownloaderImpl::OnHeadersSent " << pHost_->endpoint << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
@@ -252,6 +241,7 @@ void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
 void DownloaderImpl::HandleResponse()
 {
 	std::istream s(&response_);
+	traf_.consume(response_.size());
 	int code;
 
 	std::string header;
@@ -302,9 +292,10 @@ void DownloaderImpl::HandleResponse()
 			if(code == 503)
 			{
 				qinfo_.FromString( value );
+				qinfo_.timestamp = now();
 				download_.on_queued(shared_from_this());
 				//CancelTask();
-				state_ = QUEUE;
+				state_ = QUEUED;
 			}
 		}
 		else if(istarts_with(header, "Content-Range:"))
@@ -362,9 +353,9 @@ void DownloaderImpl::HandleResponse()
 		case 503:
  		{
 			verb2::dl << "Host " << pHost_->endpoint << " busy to upload.";
-			if(state_ == QUEUE) verb2::dl << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
+			if(state_ == QUEUED) verb2::dl << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
 			verb2::dl << std::endl;
-			if(state_ != QUEUE) throw std::runtime_error("Refused");
+			if(state_ != QUEUED) throw std::runtime_error("Refused");
 			break;
 		}
 		default: throw std::runtime_error("Refused");
@@ -398,18 +389,15 @@ void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
 
 	if(!err)
 	{
-		timestamp_ = app::now();
 		try { HandleResponse(); }
 		catch (std::exception& e)
 		{
 			verb2::dl << "Error in downloader " << pHost_->endpoint << " => " << e.what() << std::endl; 
-			state_ = ERROR;
 			DetachMe();
 		}
 	}
 	else if (err != ba::error::operation_aborted)
 	{
-		state_ = ERROR;
 		verb3::dl << "Downloader::OnHeadersReceived " << pHost_->endpoint << " error => " << err.message() << std::endl;
 		DetachMe();
 	}
@@ -430,7 +418,6 @@ void DownloaderImpl::FetchTiger()
 {
 	task_ = FETCH_TIGER;
 	assert(HasTiger());
-	timestamp_ = app::now();
 	verb2::dl << "Requesting tiger tree from " << pHost_->endpoint << std::endl;
 	std::ostream r(&request_);
 	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
@@ -438,6 +425,7 @@ void DownloaderImpl::FetchTiger()
 	r << "Range: bytes=0-" << "\r\n";
 	ComposeCommonHeaders(r);
 	r << "\r\n";
+	traf_.consume(request_.size());
 	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
 	state_ = CHAT;
 }
@@ -448,7 +436,6 @@ void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 	task_ = FETCH_FILE;
 	file_ = file;
 	myRange_ = range;
-	timestamp_ = app::now();
 //	std::cout << "Requesting: " << uri << std::endl;
 	if(!pHost_->uri.empty()) uri = pHost_->uri;
 	//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
@@ -458,6 +445,7 @@ void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 	ComposeCommonHeaders(r);
 	r << "\r\n";
 
+	traf_.consume(request_.size());
 	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
 	state_ = CHAT;
 }

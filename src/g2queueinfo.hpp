@@ -26,7 +26,7 @@ namespace g2 {
 
 struct QueueInfo
 {
-	QueueInfo(): position(0), length(0), limit(0), pollMin(0), pollMax(0) {}
+	QueueInfo(): position(0), length(0), limit(0), pollMin(0), pollMax(0), timestamp(0) {}
 	std::string Header() const;
 	void FromString( const std::string& );
 	bool Enqueued() const { return position; }
@@ -38,6 +38,7 @@ struct QueueInfo
 	unsigned int pollMin;
 	unsigned int pollMax;
 	std::string id;
+	std::time_t timestamp;
 };
 
 } //namespace G2

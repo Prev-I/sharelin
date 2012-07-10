@@ -774,11 +774,10 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 		switch (pDlr->state()) 
 		{
 			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
-			case Downloader::ERROR: tpl.Put("dlr_status", "error"); break;
 			case Downloader::CONNECT: tpl.Put("dlr_status", "connect"); break;
 			case Downloader::TRANSFER: tpl.Put("dlr_status", pDlr->task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
 			case Downloader::CHAT: tpl.Put("dlr_status", "talking"); break;
-			case Downloader::QUEUE: tpl.Put("dlr_status", "queued"); break;
+			case Downloader::QUEUED: tpl.Put("dlr_status", "queued"); break;
 			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
 		};
 			

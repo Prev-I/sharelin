@@ -36,7 +36,7 @@ class Downloader
 {
 public:
 	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
-	enum StateType {IDLE, ERROR, CONNECT, TRANSFER, CHAT, QUEUE, CLOSED};
+	enum StateType {IDLE, CONNECT, TRANSFER, CHAT, QUEUED, CLOSED};
 
 	typedef std::vector<ByteRange> Ranges;
 	typedef boost::shared_ptr<Downloader> Ptr;
@@ -54,7 +54,7 @@ public:
 	virtual uint QueuePos() const = 0;
 	virtual StateType state() const = 0;
 	virtual ByteRange range() const = 0;
-       	virtual uint QueueTotal() const = 0;	
+	virtual uint QueueTotal() const = 0;	
 	virtual bool HasTiger() const = 0;
 	virtual uint64 Transferred() const = 0;
 	virtual SourceHostEx::Ptr HostInfo() const = 0;

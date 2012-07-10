@@ -71,9 +71,8 @@ private:
 	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
 	typedef boost::shared_ptr<FileReceiveBuffer> FileBufferPtr;
 
-	enum {CONNECT_EXPIRED = 10};
+	enum {EXPIRE_TIME = 10};
 	enum {BUFFER_SIZE = 10*1024};
-	enum {MAX_LENGTH = 128*1024};
 
 	void Push();
 	void DetachMe();
@@ -85,6 +84,7 @@ private:
 	void OnHeadersReceived(const bs::error_code&);
 	void on_tiger(const bs::error_code&, BytesBufferPtr);
 	void on_file(const bs::error_code&, FileBufferPtr);
+	void on_idle();
 
 
 	TcpSocketPtr pSocket_;
