@@ -22,18 +22,19 @@
 #include <vector>
 #include <cstddef>
 #include <memory>
+#include <boost/asio/ip/tcp.hpp>
 
 #include <boost/function.hpp>
 #include <boost/bind.hpp>
 
-#include "io.hpp"
 
 class Receiver
 {
 public:
+	typedef boost::asio::ip::tcp::socket Socket;
 	typedef boost::function<void (const bs::error_code&)> Handler;
 
-	template<typename T> Receiver(TcpSocket& s, T& bandwidth):
+	template<typename T> Receiver(Socket& s, T& bandwidth):
 		socket_(s),
 		timer_(s.get_io_service()),
 		bandwidth_(new TBandwidth<T>(bandwidth)),
@@ -183,7 +184,7 @@ private:
 		h(err);
 	}
 
-	TcpSocket& socket_;
+	Socket& socket_;
 	ba::deadline_timer timer_;
 
 	std::auto_ptr<IBandwidth> bandwidth_;
