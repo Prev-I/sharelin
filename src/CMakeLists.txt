@@ -20,7 +20,6 @@ set (SHARELIN_SRC
 		downloadmanager
 		defaultreactor
 		download
-		downloader
 		downloader_impl
 
 		filesystem

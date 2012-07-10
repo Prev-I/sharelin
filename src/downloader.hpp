@@ -41,7 +41,7 @@ public:
 	typedef std::vector<ByteRange> Ranges;
 	typedef boost::shared_ptr<Downloader> Ptr;
 
-	virtual ~Downloader() = 0;
+	virtual ~Downloader() {}
 	virtual void Connect() = 0;
 	virtual void Close() = 0;
 	virtual void OnTimer( std::time_t ) = 0;
