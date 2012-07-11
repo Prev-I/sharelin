@@ -25,6 +25,7 @@
 #include "downloader.hpp"
 #include "download.hpp"
 #include "util.hpp"
+#include "receiver.hpp"
 #include "../net_err.hpp"
 #include "../type2stream.hpp"
 #include "../app.hpp"
@@ -101,7 +102,7 @@ Downloader::Downloader(Download& dl, ip::Endpoint e):
 	message_(16 * 1024),
 	endpoint_(e),
 	traf_(*app::GetTraffIn()),
-	receiver_(*socket_, traf_),
+	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(false),
 	state_(CLOSED)
@@ -115,7 +116,7 @@ Downloader::Downloader(Download& dl, TcpSocketPtr sock, ip::Endpoint e):
 	message_(16 * 1024),
 	endpoint_(e),
 	traf_(*app::GetTraffIn()),
-	receiver_(*socket_, traf_),
+	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(true),
 	state_(IDLE)
@@ -148,7 +149,7 @@ void Downloader::close()
 {
 	if(closed()) return;
 
-	if(state_ == TRANSFER) receiver_.close();
+	if(state_ == TRANSFER) receiver_->close();
 	else if(socket_->is_open()) socket_->close();
 
 	state_ = CLOSED;
@@ -242,7 +243,7 @@ void Downloader::process_request()
 			assert(task_.range.length() >= message_.size());
 			const std::size_t remain = task_.range.length() - message_.size();
 			flush(s, *buffer_);
-			receiver_.receive(remain, *buffer_, bind(&Downloader::done, this, _1));
+			receiver_->receive(remain, *buffer_, bind(&Downloader::done, this, _1));
 
 			break;
 

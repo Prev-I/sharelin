@@ -23,18 +23,20 @@
 #include <vector>
 #include <string>
 #include <ostream>
+#include <memory>
 
 #include <boost/function.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
 #include "byterange.hpp"
-#include "receiver.hpp"
 #include "ip.hpp"
 #include "io.hpp"
 #include "../traf_client.hpp"
 #include "../g2queueinfo.hpp"
 #include "dlr_state.hpp"
 #include "http_task.hpp"
+
+class Receiver;
 
 namespace dl {
 
@@ -116,7 +118,7 @@ private:
 	ba::streambuf message_;
 	ip::Endpoint endpoint_;
 	TrafClient traf_;
-	Receiver receiver_;
+	std::auto_ptr<Receiver> receiver_;
 
 	dl::HttpTask task_;
 	Handler handler_;
