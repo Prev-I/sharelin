@@ -228,7 +228,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	ShareMan::instance().sync();
+	ShareMan::inst().sync();
 	Put("status", "Share synchronization has been requested");
 }
 
@@ -370,7 +370,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	srch::Searcher s = SearchMan::instance().get(CurrentQuery().Get<Id>(Ui::Tags::sr));
+	srch::Searcher s = SearchMan::inst().get(CurrentQuery().Get<Id>(Ui::Tags::sr));
 	if (!s) 
 	{
 		Put("status", "Bad search");
@@ -529,7 +529,7 @@ void DefaultReactor::QDownloadInfo()
 void DefaultReactor::QSearchResults()
 {
 	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
-	srch::Searcher s = SearchMan::instance().get(id);
+	srch::Searcher s = SearchMan::inst().get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
 	srch::Criteria criteria = s.criteria();
@@ -591,8 +591,8 @@ void DefaultReactor::QResumeSearch()
 
 void DefaultReactor::QRemoveSearch()
 {
-	srch::Searcher s = SearchMan::instance().get(CurrentQuery().Get<Id>(Ui::Tags::id));
-	SearchMan::instance().detach(s);
+	srch::Searcher s = SearchMan::inst().get(CurrentQuery().Get<Id>(Ui::Tags::id));
+	SearchMan::inst().detach(s);
 	Put("status", "done");
 }
 
@@ -627,7 +627,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		SearchMan::instance().create(criteria, srch::USER);
+		SearchMan::inst().create(criteria, srch::USER);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)
@@ -639,7 +639,7 @@ void DefaultReactor::QNewSearch()
 std::size_t DefaultReactor::CountUserSearches()
 {
 	srch::Container v;
-	SearchMan::instance().dump(v);
+	SearchMan::inst().dump(v);
 	
 	std::size_t n = 0;
 	for (std::size_t i = 0; i < v.size(); ++i)
@@ -930,7 +930,7 @@ void DefaultReactor::QShare()
 {
 	share::Container v;
 
-	ShareMan::instance().dump(v);
+	ShareMan::inst().dump(v);
 
 	WritePage(
 			v.begin(), 
@@ -949,7 +949,7 @@ void DefaultReactor::QShare()
 void DefaultReactor::QSearches()
 {
 	srch::Container searchers;
-	SearchMan::instance().dump(searchers);
+	SearchMan::inst().dump(searchers);
 
 	Put("total_searches", CountUserSearches());
 

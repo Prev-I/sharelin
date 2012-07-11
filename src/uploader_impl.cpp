@@ -120,7 +120,7 @@ void UploaderImp::TranslateRequest()
 
 	request_.urn = line.substr(line.find('?') + 1);
 
-	fileInfo_ = ShareMan::instance().findUrn( request_.urn ); 
+	fileInfo_ = ShareMan::inst().findUrn( request_.urn ); 
 	
 	if (!fileInfo_) throw Unhandled(404, "Not found");
 
@@ -211,7 +211,7 @@ void UploaderImp::ProcessRequest()
 		if(!lastFile.empty() && trafmet_.total())
 			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.total(), endpoint_));
 
-		ShareMan::instance().requested(fileInfo_);
+		ShareMan::inst().requested(fileInfo_);
 	}
 
 	if( request_.range.last() >= fileInfo_->size ) 

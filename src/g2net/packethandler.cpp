@@ -49,9 +49,9 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 		case g2::PUSH: onPacketPUSH(pk, ep, proto); break;
 		case g2::Q2: onPacketQ2(pk, ep, proto); break;
 		case g2::KHL: onPacketKHL(pk, ep, proto); break;
-		case g2::QKA: SearchMan::instance().onPacketQKA(pk, ep, proto); break;
-		case g2::QH2: SearchMan::instance().onPacketQH2(pk, ep, proto); break;
-		case g2::QA: SearchMan::instance().onPacketQA(pk, ep, proto); break;
+		case g2::QKA: SearchMan::inst().onPacketQKA(pk, ep, proto); break;
+		case g2::QH2: SearchMan::inst().onPacketQH2(pk, ep, proto); break;
+		case g2::QA: SearchMan::inst().onPacketQA(pk, ep, proto); break;
 
 		/*
 		default: 
@@ -184,17 +184,17 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		share::WeakInfo inf = ShareMan::instance().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		share::WeakInfo inf = ShareMan::inst().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (inf)
 		{ 
-			ShareMan::instance().hit(inf);
+			ShareMan::inst().hit(inf);
 			results.push_back(inf);
 			verb2::g2 << "Successful hit: " << inf->title() << " ";
 			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;
 		}
 	}
 	else if(!dn.empty())
-		ShareMan::instance().findDn(dn, results, 30);
+		ShareMan::inst().findDn(dn, results, 30);
 
 	if( results.empty() ) return;
 	

@@ -25,7 +25,7 @@ template <class T>
 class Singleton: public boost::noncopyable
 {
 public:
-	static T& instance()
+	static T& inst()
 	{
 		static T obj;
 		return obj;
