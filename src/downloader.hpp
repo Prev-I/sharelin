@@ -36,6 +36,7 @@
 #include "http_task.hpp"
 #include "g2queueinfo.hpp"
 #include "receiver.hpp"
+#include "dl/dlr_state.hpp"
 
 class Download;
 
@@ -43,8 +44,6 @@ class Downloader
 {
 public:
 	typedef boost::function<void(const bs::error_code&)> Handler;
-
-	enum State {IDLE, CONNECT, TRANSFER, CHAT, QUEUED, CLOSED};
 
 	typedef std::vector<ByteRange> Ranges;
 	typedef boost::shared_ptr<Downloader> Ptr;
@@ -64,8 +63,8 @@ public:
 	const g2::QueueInfo& queue() 	const { return queue_; }
 	std::string tiger_uri() 		const { return tiger_uri_; }
 	Ranges ranges() 				const { return ranges_; }
-	bool closed()					const { return state_ == CLOSED; }
-	State state()					const { return state_; }
+	bool closed()					const { return state_ == dl::dlr_state::CLOSED; }
+	dl::dlr_state::type state()		const { return state_; }
 
 	template <typename T> void fetch(const HttpTask& t, T& buf, Handler h)
 	{
@@ -127,7 +126,7 @@ private:
 	g2::QueueInfo queue_;
 	std::string tiger_uri_;
 	bool pushed_;
-	State state_;
+	dl::dlr_state::type state_;
 
 	static std::size_t instances_;
 };

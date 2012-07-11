@@ -528,6 +528,8 @@ void Download::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloade
 
 void Download::downloaders_tick()
 {
+	using namespace dl;
+
 	std::set<Downloader::Ptr> ptrs(downloaders_);
 
 	foreach(Downloader::Ptr p, ptrs) 
@@ -536,15 +538,15 @@ void Download::downloaders_tick()
 
 		switch(p->state())
 		{
-			case Downloader::QUEUED:
+			case dlr_state::QUEUED:
 			{
 				if(since(timestamp) > std::time_t(p->queue().pollMin) + 3)
 					assign_task(p);
 				break;
 			}
-			case Downloader::CONNECT:
-			case Downloader::TRANSFER:
-			case Downloader::CHAT:
+			case dlr_state::CONNECT:
+			case dlr_state::TRANSFER:
+			case dlr_state::CHAT:
 			{
 				if(since(timestamp) > 5)
 				{
@@ -554,8 +556,8 @@ void Download::downloaders_tick()
 				}
 				break;
 			}
-			case Downloader::IDLE:
-			case Downloader::CLOSED:
+			case dlr_state::IDLE:
+			case dlr_state::CLOSED:
 			{}
 		}
 	}

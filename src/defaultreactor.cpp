@@ -761,6 +761,7 @@ void DefaultReactor::QDownloads()
 
 void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 {
+	using namespace dl::dlr_state;
 	DownloadPtr pdl = app::downloads()->Get(id);
 	typedef boost::shared_ptr <Downloader> DownloaderPtr;
 	std::vector< DownloaderPtr > downloaders;
@@ -773,12 +774,12 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 		
 		switch (pDlr->state()) 
 		{
-			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
-			case Downloader::CONNECT: tpl.Put("dlr_status", "connect"); break;
-			case Downloader::TRANSFER: tpl.Put("dlr_status", "file"); break;
-			case Downloader::CHAT: tpl.Put("dlr_status", "talking"); break;
-			case Downloader::QUEUED: tpl.Put("dlr_status", "queued"); break;
-			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
+			case IDLE: tpl.Put("dlr_status", "idle"); break;
+			case CONNECT: tpl.Put("dlr_status", "connect"); break;
+			case TRANSFER: tpl.Put("dlr_status", "file"); break;
+			case CHAT: tpl.Put("dlr_status", "talking"); break;
+			case QUEUED: tpl.Put("dlr_status", "queued"); break;
+			case CLOSED: tpl.Put("dlr_status", "closed"); break;
 		};
 //			case Downloader::TRANSFER: tpl.Put("dlr_status", loader::FETCH_FILE ? "file" : "tiger"); break;
 			

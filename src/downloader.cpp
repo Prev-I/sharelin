@@ -41,7 +41,7 @@ using boost::trim_copy;
 using boost::bind;
 using util::since;
 using util::now;
-
+using namespace dl::dlr_state;
 std::size_t Downloader::instances_ = 0;
 
 namespace {
