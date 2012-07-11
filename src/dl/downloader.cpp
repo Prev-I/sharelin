@@ -27,7 +27,7 @@
 #include "util.hpp"
 #include "receiver.hpp"
 #include "../net_err.hpp"
-#include "../type2stream.hpp"
+#include "type2stream.hpp"
 #include "../app.hpp"
 #include "../verb.hpp"
 #include "../appdefs.hpp"
