@@ -26,7 +26,6 @@
 
 #include "connector.hpp"
 #include "ip.hpp"
-#include "../io.hpp"
 
 namespace g2 {
 

@@ -21,7 +21,7 @@
 
 #include <boost/bind.hpp>
 
-#include "../io.hpp"
+#include "io.hpp"
 #include "../directorywalk.hpp"
 #include "../filesystem.hpp"
 

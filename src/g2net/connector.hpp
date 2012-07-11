@@ -21,7 +21,7 @@
 
 #include <boost/shared_ptr.hpp>
 
-#include "../io.hpp"
+#include "io.hpp"
 #include "nodeinfo.hpp"
 #include "ip.hpp"
 

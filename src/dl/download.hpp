@@ -42,7 +42,7 @@
 #include "../share/weakinfo.hpp"
 #include "../search/defs.hpp"
 #include "../sourcehost.hpp"
-#include "../io.hpp"
+#include "io.hpp"
 #include "../search/searcher.hpp"
 #include "downloader.hpp"
 #include "downloaders.hpp"
