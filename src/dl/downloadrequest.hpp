@@ -16,8 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DOWNLOADREQUEST_HPP
-#define DOWNLOADREQUEST_HPP
+#ifndef DL_DOWNLOADREQUEST_HPP
+#define DL_DOWNLOADREQUEST_HPP
+
+namespace dl {
 
 struct DownloadRequest
 {
@@ -29,4 +31,6 @@ struct DownloadRequest
 	std::string name;
 };
 
-#endif //DOWNLOADREQUEST_HPP
+} // namespace dl
+
+#endif //DL_DOWNLOADREQUEST_HPP

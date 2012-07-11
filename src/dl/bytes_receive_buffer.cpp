@@ -16,35 +16,25 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef BYTES_RECEIVE_BUFFER
-#define BYTES_RECEIVE_BUFFER
+#include <stdexcept>
 
-#include <cstddef>
-#include <vector>
+#include "bytes_receive_buffer.hpp"
 
-#include "byterange.hpp"
+namespace dl {
 
-class BytesReceiveBuffer
+void BytesReceiveBuffer::range(ByteRange r)
 {
-public:
-	typedef std::vector<char> Bytes;
-	typedef Bytes::const_iterator iterator;
-	BytesReceiveBuffer(): offset_(0) {}
+	offset_ = 0;
+	range_ = r;
+	bytes_.resize(r.length());
+}
 
-	void put(const char*, std::size_t);
-	void range(ByteRange r);
-	ByteRange range() const { return range_; }
-	std::size_t size() const { return bytes_.size(); }
+void BytesReceiveBuffer::put(const char* buf, std::size_t len)
+{
+	if(offset_ + len > bytes_.size()) throw std::logic_error("BytesReceiveBuffer::put size error");
+	std::copy(buf, buf + len, bytes_.begin() + offset_);
 
-	const char* bytes() const { return bytes_.empty() ? 0 : &bytes_[0]; }
-	iterator begin() const { return bytes_.begin(); }
-	iterator end() const { return bytes_.end(); }
+	offset_ += len;
+}
 
-private:
-	std::vector<char> bytes_;
-	std::size_t offset_;
-	ByteRange range_;
-};
-
-#endif // BYTES_RECEIVE_BUFFER
-
+} // namespace dl

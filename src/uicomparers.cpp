@@ -20,13 +20,13 @@
 #include <algorithm>
 
 #include "uicomparers.hpp"
-#include "download.hpp"
+#include "dl/download.hpp"
 #include "uitools.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-bool Download::operator()(DownloadPtr p1, DownloadPtr p2) const
+bool Download::operator()(dl::DownloadPtr p1, dl::DownloadPtr p2) const
 {
 	if(!opt_.Forward()) p1.swap(p2);
 

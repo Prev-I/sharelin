@@ -21,17 +21,19 @@
 #include <assert.h>
 #include <stdexcept>
 
-#include "app.hpp"
+#include "../app.hpp"
 #include "downloadmanager.hpp"
-#include "settings.hpp"
-#include "filesystem.hpp"
-#include "share.hpp"
-#include "filemap.hpp"
+#include "../settings.hpp"
+#include "../filesystem.hpp"
+#include "../share.hpp"
+#include "../filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
-#include "trafmanager.hpp"
+#include "../trafmanager.hpp"
 #include "downloadrequest.hpp"
-#include "verb.hpp"
+#include "../verb.hpp"
+
+namespace dl {
 
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
@@ -257,4 +259,6 @@ void DownloadManager::Shutdown()
 	foreach(DownloadPtr p, downloads_) p->Stop();
 	downloads_.clear();
 }
+
+} // namespace dl
 

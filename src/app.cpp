@@ -23,7 +23,7 @@
 
 #include "app.hpp"
 #include "g2net.hpp"
-#include "downloadmanager.hpp"
+#include "dl/downloadmanager.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "share.hpp"
@@ -152,7 +152,7 @@ void Application::init()
 	pHeartbeat_.reset(new Heartbeat(this, 100));
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
-	pDownloadManager.reset(new DownloadManager);
+	pDownloadManager.reset(new dl::DownloadManager);
 	pUploadManager.reset(new UploadManager);
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
@@ -280,7 +280,7 @@ namespace app
 	Settings::Manager* settingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
 	g2::Network* g2net() { return pApplication->pNet.get(); }
-	DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
+	dl::DownloadManager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }

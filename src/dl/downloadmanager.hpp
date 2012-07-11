@@ -16,16 +16,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DOWNLOADMANAGER_HPP
-#define DOWNLOADMANAGER_HPP
+#ifndef DL_DOWNLOADMANAGER_HPP
+#define DL_DOWNLOADMANAGER_HPP
 
 #include <ctime>
 #include <vector>
 
 #include "types.hpp"
 #include "idgen.hpp"
-#include "netfwd.hpp"
+#include "../netfwd.hpp"
 
+namespace dl {
 
 struct DownloadRequest;
 
@@ -57,5 +58,8 @@ private:
 	DownloadsContainer downloads_;
 	Misc::IdGenerator idgen_;
 };
-#endif //DOWNLOADMANAGER_HPP
+
+} // namespace dl
+
+#endif //DL_DOWNLOADMANAGER_HPP
 

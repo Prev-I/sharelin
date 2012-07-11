@@ -138,7 +138,7 @@ private:
 		bandwidth_->consume(size);
 		data_.resize(size);
 
-		ba::async_read(socket_, boost::asio::buffer(data_), boost::asio::transfer_all(), 
+		boost::asio::async_read(socket_, boost::asio::buffer(data_), boost::asio::transfer_all(), 
 				boost::bind(&Receiver::on_data, this, boost::asio::placeholders::error));
 	}
 

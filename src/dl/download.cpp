@@ -24,25 +24,27 @@
 #include <boost/algorithm/string.hpp>
 
 #include "download.hpp"
-#include "filesystem.hpp"
+#include "../filesystem.hpp"
 #include "hashes.hpp"
-#include "share.hpp"
-#include "settings.hpp"
+#include "../share.hpp"
+#include "../settings.hpp"
 #include "conv/conv.hpp"
-#include "asynctaskserver.hpp"
+#include "../asynctaskserver.hpp"
 #include "foreach.hpp"
-#include "filemanager.hpp"
-#include "search.hpp"
-#include "filemap.hpp"
-#include "asynchash.hpp"
+#include "../filemanager.hpp"
+#include "../search.hpp"
+#include "../filemap.hpp"
+#include "../asynchash.hpp"
 #include "downloadmanager.hpp"
-#include "app.hpp"
-#include "trafmanager.hpp"
-#include "g2net.hpp"
-#include "history.hpp"
-#include "verb.hpp"
+#include "../app.hpp"
+#include "../trafmanager.hpp"
+#include "../g2net.hpp"
+#include "../history.hpp"
+#include "../verb.hpp"
 #include "util.hpp"
 #include "downloader.hpp"
+
+namespace dl {
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -883,5 +885,5 @@ void Download::AddSource(const SourceHost& source)
 	}
 }
 
-
+} // namespace dl
 	

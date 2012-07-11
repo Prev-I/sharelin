@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DOWNLOAD_HPP
-#define DOWNLOAD_HPP
+#ifndef DL_DOWNLOAD_HPP
+#define DL_DOWNLOAD_HPP
 
 #include <set>
 #include <map>
@@ -28,28 +28,30 @@
 #include <boost/enable_shared_from_this.hpp>
 
 #include "types.hpp"
-#include "asynctask.hpp"
+#include "../asynctask.hpp"
 #include "period.hpp"
-#include "file.hpp"
+#include "../file.hpp"
 #include "filemapptr.hpp"
-#include "filemap.hpp"
+#include "../filemap.hpp"
 #include "tigertree.hpp"
-#include "asynchash.hpp"
-#include "asynccopy.hpp"
+#include "../asynchash.hpp"
+#include "../asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
-#include "netfwd.hpp"
-#include "share/weakinfo.hpp"
-#include "search/defs.hpp"
-#include "sourcehost.hpp"
-#include "io.hpp"
-#include "search/searcher.hpp"
+#include "../netfwd.hpp"
+#include "../share/weakinfo.hpp"
+#include "../search/defs.hpp"
+#include "../sourcehost.hpp"
+#include "../io.hpp"
+#include "../search/searcher.hpp"
 #include "downloader.hpp"
 #include "downloaders.hpp"
 #include "range_destribute.hpp"
-#include "traf_client.hpp"
+#include "../traf_client.hpp"
 #include "bytes_receive_buffer.hpp"
 #include "file_receive_buffer.hpp"
+
+namespace dl {
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -146,6 +148,7 @@ private:
 	TrafClient traf_;
 };
 
+} // namespace dl
 
-#endif //DOWNLOAD_HPP
+#endif //DL_DOWNLOAD_HPP
 

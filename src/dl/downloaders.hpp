@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,25 +16,19 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef HTTP_TASK_HPP
-#define HTTP_TASK_HPP
+#ifndef DL_DOWNLOADERS_HPP
+#define DL_DOWNLOADERS_HPP
 
-#include <string>
+#include <set>
 
-#include "byterange.hpp"
+#include "downloader.hpp"
 
-struct HttpTask
-{
-	enum Type {NONE, FETCH_FILE, FETCH_TIGER};
+namespace dl {
 
-	HttpTask(): type(NONE) {}
-	HttpTask(Type t, const std::string& uri_): type(t), uri(uri_) {}
+typedef std::set<Downloader::Ptr> Downloaders;
 
-	Type type;
-	std::string uri;
-	ByteRange range;
-	std::string accept_type;
-};
+} // namespace dl
 
-#endif // HTTP_TASK_HPP
+#endif // DL_DOWNLOADERS_HPP
+
 

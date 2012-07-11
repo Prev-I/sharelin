@@ -18,20 +18,20 @@
 
 #include <stdexcept>
 
-#include "bytes_receive_buffer.hpp"
+#include "file_receive_buffer.hpp"
 
-void BytesReceiveBuffer::range(ByteRange r)
+namespace dl {
+
+FileReceiveBuffer::FileReceiveBuffer(File& f): file_(&f), offset_(0)
 {
-	offset_ = 0;
-	range_ = r;
-	bytes_.resize(r.length());
 }
 
-void BytesReceiveBuffer::put(const char* buf, std::size_t len)
+void FileReceiveBuffer::put(const char* buf, std::size_t len)
 {
-	if(offset_ + len > bytes_.size()) throw std::logic_error("BytesReceiveBuffer::put size error");
-	std::copy(buf, buf + len, bytes_.begin() + offset_);
+	if(offset_ + len > range_.length()) throw std::logic_error("FileReceiveBuffer::put size error");
 
+	file_->write(buf, len, range_.offset() + file_offset_t(offset_));
 	offset_ += len;
 }
 
+} // namespace dl

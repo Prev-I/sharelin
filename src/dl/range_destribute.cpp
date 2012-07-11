@@ -20,8 +20,10 @@
 
 #include "range_destribute.hpp"
 #include "foreach.hpp"
-#include "filemap.hpp"
+#include "../filemap.hpp"
 #include "downloader.hpp"
+
+namespace dl {
 
 void RangeDestribute::rebuild_cache()
 {
@@ -114,4 +116,6 @@ ByteRange RangeDestribute::select_range(Downloader::Ptr p)
 
 	return r;
 }
+
+} // namespace dl
 

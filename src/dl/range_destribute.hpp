@@ -16,14 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef RANGEDESTRIBUTE_HPP
-#define RANGEDESTRIBUTE_HPP
+#ifndef DL_RANGEDESTRIBUTE_HPP
+#define DL_RANGEDESTRIBUTE_HPP
 
 #include "fragments_map.hpp"
 #include "byterange.hpp"
 #include "downloaders.hpp"
 #include "filemapptr.hpp"
 #include "colored_range.hpp"
+
+namespace dl {
 
 class RangeDestribute
 {
@@ -58,5 +60,7 @@ private:
 	FileMapPtr map_;
 };
 
-#endif // RANGEDESTRIBUTE_HPP
+} // namespace dl
+
+#endif // DL_RANGEDESTRIBUTE_HPP
 

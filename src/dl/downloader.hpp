@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DOWNLOADER_HPP
-#define DOWNLOADER_HPP
+#ifndef DL_DOWNLOADER_HPP
+#define DL_DOWNLOADER_HPP
 
 #include <ctime>
 #include <vector>
@@ -29,14 +29,15 @@
 
 #include "types.hpp"
 #include "byterange.hpp"
-#include "file.hpp"
+#include "../receiver.hpp"
 #include "ip.hpp"
-#include "io.hpp"
-#include "traf_client.hpp"
+#include "../io.hpp"
+#include "../traf_client.hpp"
+#include "../g2queueinfo.hpp"
+#include "dlr_state.hpp"
 #include "http_task.hpp"
-#include "g2queueinfo.hpp"
-#include "receiver.hpp"
-#include "dl/dlr_state.hpp"
+
+namespace dl {
 
 class Download;
 
@@ -59,14 +60,14 @@ public:
 	ip::Endpoint endpoint() 		const { return endpoint_; }
 	const TrafClient& traf() 		const { return traf_; }
 	bool pushed() 					const { return pushed_; }
-	const HttpTask& task() 			const { return task_; }
+	const dl::HttpTask& task()		const { return task_; }
 	const g2::QueueInfo& queue() 	const { return queue_; }
 	std::string tiger_uri() 		const { return tiger_uri_; }
 	Ranges ranges() 				const { return ranges_; }
 	bool closed()					const { return state_ == dl::dlr_state::CLOSED; }
 	dl::dlr_state::type state()		const { return state_; }
 
-	template <typename T> void fetch(const HttpTask& t, T& buf, Handler h)
+	template <typename T> void fetch(const dl::HttpTask& t, T& buf, Handler h)
 	{
 		if(buffer_.get()) throw std::logic_error("buffer is already used");
 		buffer_.reset(new Buffer<T>(buf));
@@ -118,7 +119,7 @@ private:
 	TrafClient traf_;
 	Receiver receiver_;
 
-	HttpTask task_;
+	dl::HttpTask task_;
 	Handler handler_;
 	std::auto_ptr<IBuffer> buffer_;
 
@@ -131,5 +132,7 @@ private:
 	static std::size_t instances_;
 };
 
-#endif //DOWNLOADER_HPP
+} // namespace dl
+
+#endif //DL_DOWNLOADER_HPP
 

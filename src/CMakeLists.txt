@@ -10,22 +10,15 @@ set (SHARELIN_SRC
 		asynchash
 		asynccopy
 
-		bytes_receive_buffer
-
 		contenttype
 		configurer
 
 		defaultreactor
 		directorywalk
-		download
-		downloadrequest
-		downloadmanager
-		downloader
 
 		filesystem
 		file
 		filemap
-		file_receive_buffer
 		filemanager
 
 		g2packet
@@ -47,8 +40,6 @@ set (SHARELIN_SRC
 		main
 
 		net_err
-
-		range_destribute
 
 		sourcehost
 		streamlog
@@ -78,7 +69,6 @@ set (SHARELIN_SRC
 		webuireactor
 		webuiclient
 		webuiserver
-
     )
 
 set (G2NET_SRC
@@ -189,6 +179,12 @@ set (SETTINGS_SRC
     )
 
 set (DL_SRC
+		dl/download
+		dl/downloadmanager
+		dl/downloader
+		dl/bytes_receive_buffer
+		dl/file_receive_buffer
+		dl/range_destribute
     )
 
 add_executable (sharelin 

@@ -18,16 +18,17 @@
 
 #include <iostream>
 
-#include <url.hpp>
+#include <boost/algorithm/string.hpp>
+#include <boost/lexical_cast.hpp>
+
+#include "url.hpp"
 #include "webuireactor.hpp"
 #include "ui/query.hpp"
 #include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
-#include <boost/algorithm/string.hpp>
-#include <boost/lexical_cast.hpp>
-#include "downloadmanager.hpp"
-#include "download.hpp"
+#include "dl/downloadmanager.hpp"
+#include "dl/download.hpp"
 #include "verb.hpp"
 
 using boost::istarts_with;
@@ -193,7 +194,7 @@ void WebuiReactor::QGroupAction() const
 		try
 		{
 			const Id id = lexical_cast<Id>(i->first.substr(2));
-			DownloadPtr pdl = app::downloads()->Get(id);
+			dl::DownloadPtr pdl = app::downloads()->Get(id);
 
 			if(iequals(q, "pause")) pdl->Pause();
 			else if(iequals(q, "resume")) pdl->Resume();

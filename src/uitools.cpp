@@ -23,7 +23,7 @@
 
 #include "uitools.hpp"
 #include "hashes.hpp"
-#include "download.hpp"
+#include "dl/download.hpp"
 #include "app.hpp"
 #include "filesystem.hpp"
 #include "appdefs.hpp"
@@ -202,7 +202,7 @@ file_offset_t count_bytes(const FileMap& m, Integrity::Color color)
 	return s;
 }
 
-uint DownloadProgress(DownloadPtr p)
+uint DownloadProgress(dl::DownloadPtr p)
 {
 	file_offset_t s = 0;
 

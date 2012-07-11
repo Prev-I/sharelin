@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,19 +16,29 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <stdexcept>
+#ifndef DL_HTTP_TASK_HPP
+#define DL_HTTP_TASK_HPP
 
-#include "file_receive_buffer.hpp"
+#include <string>
 
-FileReceiveBuffer::FileReceiveBuffer(File& f): file_(&f), offset_(0)
+#include "byterange.hpp"
+
+namespace dl {
+
+struct HttpTask
 {
-}
+	enum Type {NONE, FETCH_FILE, FETCH_TIGER};
 
-void FileReceiveBuffer::put(const char* buf, std::size_t len)
-{
-	if(offset_ + len > range_.length()) throw std::logic_error("FileReceiveBuffer::put size error");
+	HttpTask(): type(NONE) {}
+	HttpTask(Type t, const std::string& uri_): type(t), uri(uri_) {}
 
-	file_->write(buf, len, range_.offset() + file_offset_t(offset_));
-	offset_ += len;
-}
+	Type type;
+	std::string uri;
+	ByteRange range;
+	std::string accept_type;
+};
+
+} // namespace dl
+
+#endif // DL_HTTP_TASK_HPP
 

@@ -23,7 +23,7 @@
 #include "defaultreactor.hpp"
 #include "appdefs.hpp"
 #include "app.hpp"
-#include "downloadmanager.hpp"
+#include "dl/downloadmanager.hpp"
 #include "search.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
@@ -32,14 +32,14 @@
 #include "foreach.hpp"
 #include "updateswatch.hpp"
 #include "uicomparers.hpp"
-#include "download.hpp"
+#include "dl/download.hpp"
 #include "history.hpp"
-#include "downloader.hpp"
+#include "dl/downloader.hpp"
 #include "filesystem.hpp"
 #include "url.hpp"
 #include "settings.hpp"
 #include "share.hpp"
-#include "downloadrequest.hpp"
+#include "dl/downloadrequest.hpp"
 #include "verb.hpp"
 
 #include "ui/srgroup.hpp"
@@ -273,7 +273,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 {
 	std::stringstream s(link.substr(8));
 	std::string line;
-	DownloadRequest req;
+	dl::DownloadRequest req;
 	std::map<ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
@@ -319,7 +319,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 	if(req.sha1.empty() && req.ed2k.empty() && req.ttr.empty() && req.md5.empty()) 
 		throw std::runtime_error("Link has no hash");
 
-	DownloadPtr pDownload;
+	dl::DownloadPtr pDownload;
 	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
@@ -346,7 +346,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	std::string part;
 	while(std::getline(s, part, '|') && part != "file");
 
-	DownloadRequest req;
+	dl::DownloadRequest req;
 
 	if(!(std::getline(s, req.name, '|'))) 
 		throw std::runtime_error("Can't parse file name");
@@ -357,7 +357,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	std::getline(s, part, '|');
 	req.ed2k.fromString(part);
 
-	DownloadPtr pDownload;
+	dl::DownloadPtr pDownload;
 	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
@@ -387,7 +387,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 		return;
 	}
 
-	DownloadRequest req;
+	dl::DownloadRequest req;
 	req.sha1 = r.hit.sha1;
 	req.ttr = r.hit.ttr;
 	req.md5 = r.hit.md5;
@@ -395,7 +395,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	req.size = r.hit.size;
 	req.name = r.hit.dn;
 
-	DownloadPtr pDownload;
+	dl::DownloadPtr pDownload;
 	try { pDownload = app::downloads()->Create(req); }
 	catch (std::exception& err)
 	{
@@ -453,7 +453,7 @@ void DefaultReactor::QRemoveDownload()
 
 void DefaultReactor::QDownloadInfo()
 {
-	DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
+	dl::DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
 	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.partial);
@@ -712,7 +712,7 @@ void DefaultReactor::QDownloads()
 {
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
-	std::vector<DownloadPtr> dls;
+	std::vector<dl::DownloadPtr> dls;
 	app::downloads()->Dump(std::back_inserter(dls));
 	Ui::Comparers::Download comparer(GetSortOption(Ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
@@ -720,7 +720,7 @@ void DefaultReactor::QDownloads()
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
-		DownloadPtr p = dls[i];
+		dl::DownloadPtr p = dls[i];
 		share::FileInfo inf = *p->GetFileInfo();
 
 		Put("download_name", Ui::AdaptString(inf.name));
@@ -731,16 +731,16 @@ void DefaultReactor::QDownloads()
 		Put("progress", Ui::DownloadProgress(p));
 		Put("download_id", inf.partial);
 		Put("priority", int(p->Priority()));
-		Put("dl_paused", p->Status() == Download::PAUSE);
+		Put("dl_paused", p->Status() == dl::Download::PAUSE);
 
 		switch(p->Status())
 		{
-			case Download::TRANSFER: Put("dl_status", "transfer"); break; 
-			case Download::HASH: Put("dl_status", "hash"); break; 
-			case Download::MOVE: Put("dl_status", "move"); break; 
-			case Download::PAUSE: Put("dl_status", "paused"); break; 
-			case Download::STOP: Put("dl_status", "queued"); break; 
-			case Download::ERROR: Put("dl_status", "error"); break; 
+			case dl::Download::TRANSFER: Put("dl_status", "transfer"); break; 
+			case dl::Download::HASH: Put("dl_status", "hash"); break; 
+			case dl::Download::MOVE: Put("dl_status", "move"); break; 
+			case dl::Download::PAUSE: Put("dl_status", "paused"); break; 
+			case dl::Download::STOP: Put("dl_status", "queued"); break; 
+			case dl::Download::ERROR: Put("dl_status", "error"); break; 
 			default: assert(!"can't be here");
 		}
 
@@ -762,8 +762,8 @@ void DefaultReactor::QDownloads()
 void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 {
 	using namespace dl::dlr_state;
-	DownloadPtr pdl = app::downloads()->Get(id);
-	typedef boost::shared_ptr <Downloader> DownloaderPtr;
+	dl::DownloadPtr pdl = app::downloads()->Get(id);
+	typedef boost::shared_ptr <dl::Downloader> DownloaderPtr;
 	std::vector< DownloaderPtr > downloaders;
 	pdl->Dump(std::back_inserter(downloaders));
 

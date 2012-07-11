@@ -25,13 +25,15 @@
 #include "downloader.hpp"
 #include "download.hpp"
 #include "util.hpp"
-#include "net_err.hpp"
-#include "app.hpp"
-#include "verb.hpp"
-#include "appdefs.hpp"
-#include "settings.hpp"
-#include "trafmanager.hpp"
-#include "type2stream.hpp"
+#include "../net_err.hpp"
+#include "../type2stream.hpp"
+#include "../app.hpp"
+#include "../verb.hpp"
+#include "../appdefs.hpp"
+#include "../settings.hpp"
+#include "../trafmanager.hpp"
+
+namespace dl {
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -41,13 +43,12 @@ using boost::trim_copy;
 using boost::bind;
 using util::since;
 using util::now;
+
 using namespace dl::dlr_state;
+
 std::size_t Downloader::instances_ = 0;
 
-namespace {
-
-template <typename T>
-void extract_ranges(std::string value, T out)
+template <typename T> void extract_ranges(std::string value, T out)
 {
 	if(!boost::istarts_with(value, "bytes")) return;
 	value.erase(0, 7);
@@ -93,9 +94,6 @@ inline void abort(int n)
 {
 	throw bs::error_code(n, net_err::category());
 }
-
-} // namespace 
-
 
 Downloader::Downloader(Download& dl, ip::Endpoint e):
 	download_(dl),
@@ -311,3 +309,4 @@ void Downloader::compose_common_headers(std::ostream& ostr)
 	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
+} // namespace dl

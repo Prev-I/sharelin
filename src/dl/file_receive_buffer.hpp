@@ -16,14 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FILE_RECEIVE_BUFFER
-#define FILE_RECEIVE_BUFFER
+#ifndef DL_FILE_RECEIVE_BUFFER
+#define DL_FILE_RECEIVE_BUFFER
 
 #include <cstddef>
 
-#include "file.hpp"
+#include "../file.hpp"
 #include "byterange.hpp"
 
+namespace dl {
+	
 class FileReceiveBuffer
 {
 public:
@@ -39,5 +41,7 @@ private:
 	std::size_t offset_;
 };
 
-#endif // FILE_RECEIVE_BUFFER
+} // namespace dl
+
+#endif // DL_FILE_RECEIVE_BUFFER
 

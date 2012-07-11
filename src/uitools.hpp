@@ -39,7 +39,7 @@ std::string TimeRange(std::time_t);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);
-uint DownloadProgress(DownloadPtr);
+uint DownloadProgress(dl::DownloadPtr);
 uint64 GetSizeValue(const std::string& s);
 std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);

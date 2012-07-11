@@ -28,10 +28,10 @@
 namespace Ui {
 namespace Comparers {
 
-struct Download: public std::binary_function<DownloadPtr, DownloadPtr, bool>
+struct Download: public std::binary_function<dl::DownloadPtr, dl::DownloadPtr, bool>
 {
 	Download(SortOption opt): opt_(opt) {}
-	bool operator()(DownloadPtr, DownloadPtr) const;
+	bool operator()(dl::DownloadPtr, dl::DownloadPtr) const;
 	SortOption opt_;
 };
 
