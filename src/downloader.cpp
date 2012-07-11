@@ -33,12 +33,6 @@
 #include "trafmanager.hpp"
 #include "type2stream.hpp"
 
-/*
-#include "app.hpp"
-#include "tigertree.hpp"
-#include "verb.hpp"
-*/
-
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::istarts_with;
@@ -151,86 +145,6 @@ void Downloader::connect(Handler h)
 	ba::ip::tcp::endpoint e(ba::ip::address_v4(endpoint_.address.reversed()), endpoint_.port);
 	socket_->async_connect(e, bind(&Downloader::done, this, ba::placeholders::error));
 }
-
-/*
-void DownloaderImpl::tick()
-{
-	if((state_ == CONNECT || state_ == TRANSFER) && since(traf_.last_activity()) > EXPIRE_TIME)
-	{
-		if(state_ == CONNECT)
-			verb2::dl << "Download connection timeout: " << endpoint_ << std::endl;
-		else 
-			verb2::dl << "Download stalled: " << endpoint_ << std::endl;
-		DetachMe();
-	}
-	else if( state_ == QUEUED )
-	{
-		if(uint(since(qinfo_.timestamp)) > qinfo_.pollMin + 3)
-			on_idle();
-	}
-}
-*/
-
-/*
-void DownloaderImpl::on_idle()
-{
-	task_ = NONE;
-	state_ = IDLE;
-	download_.OnIdle(shared_from_this());
-}
-
-void DownloaderImpl::OnConnected(const bs::error_code& err)
-{
-	if(state_ == CLOSED) return;
-
-	if(!err) on_idle();
-	else if(err != ba::error::operation_aborted)
-	{
-		verb2::dl << "Error connecting to " << endpoint_ << " " << err.message() << std::endl;
-		DetachMe();
-	}
-}
-
-void DownloaderImpl::DetachMe()
-{
-	Close();
-	boost::shared_ptr <DownloaderImpl> me(shared_from_this());
-	download_.Detach(me);
-}
-
-void DownloaderImpl::on_tiger(const bs::error_code& err, BytesBufferPtr p)
-{
-	if(!err)
-	{
-		TigerTree t;
-		try
-		{
-			t.fromBytes(p->bytes(), p->size(), download_.GetFileInfo()->size);
-			download_.OnTiger(t);
-		}
-		catch(TigerTree::Invalid&)
-		{
-			verb2::dl << "Can't compose tiger tree" << std::endl;
-		}
-		myRange_.reset();
-		on_idle();
-	}
-	else if(err != ba::error::operation_aborted)
-			verb1::dl << "on_tiger error: " << err.message() << std::endl;
-}
-
-void DownloaderImpl::on_file(const bs::error_code& err, FileBufferPtr p)
-{
-	if(!err)
-	{
-		download_.on_fetched(myRange_);
-		myRange_.reset();
-		on_idle();
-	}
-	else if(err != ba::error::operation_aborted)
-			verb1::dl << "on_file error: " << err.message() << std::endl;
-}
-*/
 
 void Downloader::close()
 {
@@ -397,39 +311,3 @@ void Downloader::compose_common_headers(std::ostream& ostr)
 	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
-/*
-void DownloaderImpl::FetchTiger()
-{
-	task_ = FETCH_TIGER;
-	assert(HasTiger());
-	verb2::dl << "Requesting tiger tree from " << endpoint_ << std::endl;
-	std::ostream r(&request_);
-	r << "GET " << tigerUri_ << " HTTP/1.1" << "\r\n";
-	r << "Accept: application/tigertree-breadthfirst" << "\r\n";
-	r << "Range: bytes=0-" << "\r\n";
-	ComposeCommonHeaders(r);
-	r << "\r\n";
-	traf_.consume(request_.size());
-	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
-	state_ = CHAT;
-}
-
-void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
-{
-	assert(!range.empty());
-	task_ = FETCH_FILE;
-	file_ = file;
-	myRange_ = range;
-//	std::cout << "Requesting: " << uri << std::endl;
-	//verb.bas << "Requesting from " << pHost_->endpoint << " file range " << myRange_.First() << "-" << myRange_.Last() << verb.flush;
-	std::ostream r(&request_);
-	r << "GET " << uri << " HTTP/1.1" << "\r\n";
-	r << "Range: bytes=" << myRange_.first() << "-" << myRange_.last() << "\r\n";
-	ComposeCommonHeaders(r);
-	r << "\r\n";
-
-	traf_.consume(request_.size());
-	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
-	state_ = CHAT;
-}
-*/

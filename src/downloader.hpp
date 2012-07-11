@@ -78,7 +78,6 @@ public:
 	}
 
 	static std::size_t instances() { return instances_; }
-	//virtual StateType state() const = 0;
 
 private:
 	struct IBuffer
