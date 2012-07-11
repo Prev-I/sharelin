@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ECEIVER_HPP
-#define ECEIVER_HPP
+#ifndef RECEIVER_HPP
+#define RECEIVER_HPP
 
 #include <vector>
 #include <cstddef>
@@ -25,15 +25,14 @@
 
 #include <boost/function.hpp>
 #include <boost/bind.hpp>
-#include "io.hpp"
+#include <boost/asio.hpp>
 
 class Receiver
 {
 public:
-	typedef boost::asio::ip::tcp::socket Socket;
-	typedef boost::function<void (const bs::error_code&)> Handler;
+	typedef boost::function<void (const boost::system::error_code&)> Handler;
 
-	template<typename T> Receiver(Socket& s, T& bandwidth):
+	template<typename T> Receiver(boost::asio::ip::tcp::socket& s, T& bandwidth):
 		socket_(s),
 		timer_(s.get_io_service()),
 		bandwidth_(new TBandwidth<T>(bandwidth)),
@@ -139,20 +138,19 @@ private:
 		bandwidth_->consume(size);
 		data_.resize(size);
 
-		ba::async_read(socket_, ba::buffer(data_), ba::transfer_all(), 
-				boost::bind(&Receiver::on_data, this, ba::placeholders::error));
+		ba::async_read(socket_, boost::asio::buffer(data_), boost::asio::transfer_all(), 
+				boost::bind(&Receiver::on_data, this, boost::asio::placeholders::error));
 	}
 
-	void tick(const bs::error_code& err)
+	void tick(const boost::system::error_code& err)
 	{
 		resting_ = false;
 
 		if(err || cancel_) handle(err);
-
 		else receive();
 	}
 
-	void on_data(const bs::error_code& err)
+	void on_data(const boost::system::error_code& err)
 	{
 		if(!err && !cancel_) 
 		{
@@ -160,21 +158,17 @@ private:
 			offset_ += data_.size();
 		}
 
-		if(err || cancel_ || offset_ == length_)
+		if(err || cancel_ || offset_ == length_) handle(err);
+		else
 		{
-			handle(err);
-			return;
+			assert(!err && offset_ < length_);
+			receive();
 		}
-
-		assert(!err && offset_ < length_);
-
-		receive();
 	}
 
-	void handle(const bs::error_code& err)
+	void handle(const boost::system::error_code& err)
 	{
 		buffer_.reset();
-		//bandwidth_.reset();
 		length_ = 0;
 		offset_ = 0;
 
@@ -183,8 +177,8 @@ private:
 		h(err);
 	}
 
-	Socket& socket_;
-	ba::deadline_timer timer_;
+	boost::asio::ip::tcp::socket& socket_;
+	boost::asio::deadline_timer timer_;
 
 	std::auto_ptr<IBandwidth> bandwidth_;
 	std::auto_ptr<IBuffer> buffer_;
