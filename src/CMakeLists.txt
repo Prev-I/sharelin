@@ -46,6 +46,7 @@ set (SHARELIN_SRC
 		security
 		settings
 		sourcehost
+		share.cpp
 
 		trafmanager
 		traf_client

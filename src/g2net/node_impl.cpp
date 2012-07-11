@@ -141,12 +141,12 @@ void NodeImpl::handlePacket(const Packet& pk)
 
 void NodeImpl::updateQht()
 {
-	if(qhtTime_ == ShareMan::inst().qhtTime()) return;
+	if(qhtTime_ == share::inst().qhtTime()) return;
 	qhtTime_ = std::time(0);
 
 	verb2::g2 << "Updating QHT on " << myInfo_.endpoint << std::endl;
 
-	const share::QueryHashTable& qht = ShareMan::inst().qht();
+	const share::QueryHashTable& qht = share::inst().qht();
 
 	//sending reset
 	Packet reset;
@@ -157,7 +157,7 @@ void NodeImpl::updateQht()
 	std::vector <Packet> qhtPackets;
 	try
 	{
-		composeQht(ShareMan::inst().qht(), 1024, std::back_inserter(qhtPackets));
+		composeQht(share::inst().qht(), 1024, std::back_inserter(qhtPackets));
 	}
 	catch (std::exception& e)
 	{

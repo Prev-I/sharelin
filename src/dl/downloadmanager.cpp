@@ -182,7 +182,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	share::WeakInfo wi = ShareMan::inst().add(info);
+	share::WeakInfo wi = share::inst().add(info);
 	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
 
 	DownloadPtr pDownload(new Download(info.partial));
@@ -222,7 +222,7 @@ void DownloadManager::Start()
 		}
 		share::FileInfo f = *pDownload->GetFileInfo();
 		f.partial = id;
-		ShareMan::inst().update(f);
+		share::inst().update(f);
 		downloads_.push_back(pDownload);
 	}	
 

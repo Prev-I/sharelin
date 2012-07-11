@@ -94,7 +94,7 @@ void Application::updateSettings()
 	pDownloadTraf->quota(app::settings()->net.maxBwIn * 0.95);
 	pUploadTraf->quota(app::settings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
-	ShareMan::inst().updateSettings();
+	share::inst().updateSettings();
 }
 
 void Application::startWebui()
@@ -180,7 +180,7 @@ void Application::init()
 	pUploadTraf->quota(app::settings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
-	ShareMan::inst().start();
+	share::inst().start();
 
 	if(app::settings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -219,7 +219,7 @@ void Application::tick(std::time_t n)
 	pDownloadManager->OnTimer( now );
 	pDownloadTraf->tick(now);
 	pUploadTraf->tick(now);
-	ShareMan::inst().tick();
+	share::inst().tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 }
@@ -260,7 +260,7 @@ void Application::stop()
 	pUploadManager->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
-	ShareMan::inst().shutdown();
+	share::inst().shutdown();
 
 	pUpdates->Shutdown();
 
