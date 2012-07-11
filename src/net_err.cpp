@@ -18,11 +18,12 @@
 
 #include "net_err.hpp"
 
-namespace net_err
-{
+namespace net_err {
+
 ErrorCategory& category()
 {
 	static ErrorCategory ec;
 	return ec;
 }
-};
+
+} // namespace net_err

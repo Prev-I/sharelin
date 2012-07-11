@@ -21,38 +21,39 @@
 
 #include <boost/system/error_code.hpp>
 
-namespace net_err
+namespace net_err {
+
+enum net_err_t
 {
-	enum net_err_t
-	{
-		bad_reply,
-		queued,
-		forced_range,
-		busy,
-		denied
-	};
-
-	class ErrorCategory: public boost::system::error_category
-	{
-	public:
-		const char* name() const { return "Network error category"; }
-		std::string message(int e) const
-		{
-			switch(e)
-			{
-				case bad_reply: return "Bad reply";
-				case queued: return "Queued";
-				case forced_range: return "Host is forcing the range which was not requested";
-				case busy: return "Host is busy";
-				case denied: return "Request was denied";
-			}
-
-			return "unknown error code";
-		}
-	};
-
-	ErrorCategory& category();
+	bad_reply,
+	queued,
+	forced_range,
+	busy,
+	denied
 };
+
+class ErrorCategory: public boost::system::error_category
+{
+public:
+	const char* name() const { return "Network error category"; }
+	std::string message(int e) const
+	{
+		switch(e)
+		{
+			case bad_reply: return "Bad reply";
+			case queued: return "Queued";
+			case forced_range: return "Host is forcing the range which was not requested";
+			case busy: return "Host is busy";
+			case denied: return "Request was denied";
+		}
+
+		return "unknown error code";
+	}
+};
+
+ErrorCategory& category();
+
+} // namespace net_err
 
 #endif // NET_ERR_HPP
 
