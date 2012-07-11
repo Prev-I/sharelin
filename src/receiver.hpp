@@ -22,11 +22,10 @@
 #include <vector>
 #include <cstddef>
 #include <memory>
-#include <boost/asio/ip/tcp.hpp>
 
 #include <boost/function.hpp>
 #include <boost/bind.hpp>
-
+#include "io.hpp"
 
 class Receiver
 {
@@ -53,7 +52,7 @@ public:
 		offset_ = 0;
 		cancel_ = false;
 		length_ = length;
-		buffer_.reset(new TBuffer<T>(buffer));
+		buffer_.reset(new Buffer<T>(buffer));
 		handler_ = handler;
 
 		receive();
@@ -87,12 +86,6 @@ private:
 		virtual ~IBandwidth() {}
 	};
 
-	struct IBuffer
-	{
-		virtual void put(const char*, std::size_t) = 0;
-		virtual ~IBuffer() {}
-	};
-
 	template<typename T> class TBandwidth: public IBandwidth
 	{
 	public:
@@ -104,10 +97,16 @@ private:
 		T& obj_;
 	};
 
-	template<typename T> class TBuffer: public IBuffer
+	struct IBuffer
+	{
+		virtual void put(const char*, std::size_t) = 0;
+		virtual ~IBuffer() {}
+	};
+
+	template<typename T> class Buffer: public IBuffer
 	{
 	public:
-		TBuffer(T& obj): obj_(obj) {}
+		Buffer(T& obj): obj_(obj) {}
 
 		void put(const char* v, std::size_t len)
 		{

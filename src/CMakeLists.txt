@@ -15,12 +15,12 @@ set (SHARELIN_SRC
 		contenttype
 		configurer
 
-		downloadrequest
-		directorywalk
-		downloadmanager
 		defaultreactor
+		directorywalk
 		download
-		downloader_impl
+		downloadrequest
+		downloadmanager
+		downloader
 
 		filesystem
 		file
@@ -45,6 +45,8 @@ set (SHARELIN_SRC
 		logger
 
 		main
+
+		net_err
 
 		range_destribute
 

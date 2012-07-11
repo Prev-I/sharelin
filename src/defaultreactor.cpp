@@ -769,25 +769,26 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 	foreach(DownloaderPtr pDlr, downloaders)
 	{
 		tpl.Put("dlr_address", pDlr->endpoint().toString());
-		tpl.Put("dlr_pushed", pDlr->Pushed());
+		tpl.Put("dlr_pushed", pDlr->pushed());
 		
 		switch (pDlr->state()) 
 		{
 			case Downloader::IDLE: tpl.Put("dlr_status", "idle"); break;
 			case Downloader::CONNECT: tpl.Put("dlr_status", "connect"); break;
-			case Downloader::TRANSFER: tpl.Put("dlr_status", pDlr->task() == Downloader::FETCH_FILE ? "file" : "tiger"); break;
+			case Downloader::TRANSFER: tpl.Put("dlr_status", "file"); break;
 			case Downloader::CHAT: tpl.Put("dlr_status", "talking"); break;
 			case Downloader::QUEUED: tpl.Put("dlr_status", "queued"); break;
 			case Downloader::CLOSED: tpl.Put("dlr_status", "closed"); break;
 		};
+//			case Downloader::TRANSFER: tpl.Put("dlr_status", loader::FETCH_FILE ? "file" : "tiger"); break;
 			
-		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->range().first(), SpaceString()));
-		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->range().last(), SpaceString()));
-		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->range().length(), SpaceString()));
-		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->Transferred()));
-		tpl.Put("dlr_qnum", pDlr->QueuePos());
-		tpl.Put("dlr_qsize", pDlr->QueueTotal());;
-		tpl.Put("dlr_rate", Ui::HumanReadable(pDlr->AvrRate()));
+		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->task().range.first(), SpaceString()));
+		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->task().range.last(), SpaceString()));
+		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->task().range.length(), SpaceString()));
+		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->traf().total()));
+		tpl.Put("dlr_qnum", pDlr->queue().position);
+		tpl.Put("dlr_qsize", pDlr->queue().length);
+		tpl.Put("dlr_rate", Ui::HumanReadable(pDlr->traf().rate()));
 	}
 }
 

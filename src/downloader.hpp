@@ -22,44 +22,115 @@
 #include <ctime>
 #include <vector>
 #include <string>
+#include <ostream>
 
+#include <boost/function.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
 #include "types.hpp"
 #include "byterange.hpp"
 #include "file.hpp"
 #include "ip.hpp"
+#include "io.hpp"
+#include "traf_client.hpp"
+#include "http_task.hpp"
+#include "g2queueinfo.hpp"
+#include "receiver.hpp"
 
 class Download;
 
 class Downloader
 {
 public:
-	enum TaskType {NONE, FETCH_TIGER, FETCH_FILE};
-	enum StateType {IDLE, CONNECT, TRANSFER, CHAT, QUEUED, CLOSED};
+	typedef boost::function<void(const bs::error_code&)> Handler;
+
+	enum State {IDLE, CONNECT, TRANSFER, CHAT, QUEUED, CLOSED};
 
 	typedef std::vector<ByteRange> Ranges;
 	typedef boost::shared_ptr<Downloader> Ptr;
 
-	virtual ~Downloader() {}
-	virtual void Connect() = 0;
-	virtual void Close() = 0;
-	virtual void OnTimer( std::time_t ) = 0;
-	virtual void FetchTiger() = 0;
-	virtual void fetch_file(std::string, File, ByteRange) = 0;
-	virtual ip::Endpoint endpoint() const = 0;
+	Downloader(Download&, ip::Endpoint);
+	Downloader(Download&, TcpSocketPtr, ip::Endpoint);
 
-	virtual uint AvrRate() const = 0;
-	virtual bool Pushed() const = 0;
-	virtual TaskType task() const = 0;
-	virtual uint QueuePos() const = 0;
-	virtual StateType state() const = 0;
-	virtual ByteRange range() const = 0;
-	virtual uint QueueTotal() const = 0;	
-	virtual bool HasTiger() const = 0;
-	virtual uint64 Transferred() const = 0;
-	virtual uint CompletedTasks() const = 0;
-	virtual Ranges ranges() const  = 0;
+	~Downloader();
+
+	void connect(Handler);
+	void close();
+
+	ip::Endpoint endpoint() 		const { return endpoint_; }
+	const TrafClient& traf() 		const { return traf_; }
+	bool pushed() 					const { return pushed_; }
+	const HttpTask& task() 			const { return task_; }
+	const g2::QueueInfo& queue() 	const { return queue_; }
+	std::string tiger_uri() 		const { return tiger_uri_; }
+	Ranges ranges() 				const { return ranges_; }
+	bool closed()					const { return state_ == CLOSED; }
+	State state()					const { return state_; }
+
+	template <typename T> void fetch(const HttpTask& t, T& buf, Handler h)
+	{
+		if(buffer_.get()) throw std::logic_error("buffer is already used");
+		buffer_.reset(new Buffer<T>(buf));
+		task_ = t;
+		handler_ = h;
+
+		fetch();
+	}
+
+	static std::size_t instances() { return instances_; }
+	//virtual StateType state() const = 0;
+
+private:
+	struct IBuffer
+	{
+		virtual void put(const char*, std::size_t) = 0;
+		virtual void range(const ByteRange&) = 0;
+	};
+
+	template <typename T> class Buffer: public IBuffer
+	{
+	public:
+		Buffer(T& obj): obj_(obj) {}
+
+		void put(const char* s, std::size_t len)
+		{
+			obj_.put(s, len);
+		}
+
+		void range(const ByteRange& r)
+		{
+			obj_.range(r);
+		}
+
+	private:
+		T& obj_;
+	};
+
+	void fetch();
+	void done(const bs::error_code&);
+	void headers_sent(const bs::error_code&);
+	void process_request();
+	void headers_received(const bs::error_code&);
+	void compose_common_headers(std::ostream&);
+
+	Download& download_;
+	TcpSocketPtr socket_;
+	ba::streambuf message_;
+	ip::Endpoint endpoint_;
+	TrafClient traf_;
+	Receiver receiver_;
+
+	HttpTask task_;
+	Handler handler_;
+	std::auto_ptr<IBuffer> buffer_;
+
+	Ranges ranges_;
+	g2::QueueInfo queue_;
+	std::string tiger_uri_;
+	bool pushed_;
+	State state_;
+
+	static std::size_t instances_;
 };
 
 #endif //DOWNLOADER_HPP

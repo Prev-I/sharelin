@@ -27,13 +27,11 @@
 class FileReceiveBuffer
 {
 public:
-	FileReceiveBuffer(File&, ByteRange);
+	FileReceiveBuffer(File&);
 
-	void set(File&, ByteRange);
 	void put(const char*, std::size_t);
-	std::size_t remain() const { return range_.length() - offset_; }
-
 	ByteRange range() const { return range_; }
+	void range(ByteRange r) { range_ = r; }
 
 private:
 	File* file_;

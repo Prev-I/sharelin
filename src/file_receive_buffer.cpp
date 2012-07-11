@@ -20,16 +20,8 @@
 
 #include "file_receive_buffer.hpp"
 
-FileReceiveBuffer::FileReceiveBuffer(File& f, ByteRange r)
+FileReceiveBuffer::FileReceiveBuffer(File& f): file_(&f), offset_(0)
 {
-	set(f, r);
-}
-
-void FileReceiveBuffer::set(File& f, ByteRange r)
-{
-	file_ = &f;
-	range_ = r;
-	offset_ = 0;
 }
 
 void FileReceiveBuffer::put(const char* buf, std::size_t len)

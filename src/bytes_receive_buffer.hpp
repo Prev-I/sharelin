@@ -22,19 +22,19 @@
 #include <cstddef>
 #include <vector>
 
+#include "byterange.hpp"
+
 class BytesReceiveBuffer
 {
 public:
 	typedef std::vector<char> Bytes;
 	typedef Bytes::const_iterator iterator;
+	BytesReceiveBuffer(): offset_(0) {}
 
-	BytesReceiveBuffer(std::size_t sz = 0);
-
-	void set(std::size_t);
 	void put(const char*, std::size_t);
-	void put(char c);
+	void range(ByteRange r);
+	ByteRange range() const { return range_; }
 	std::size_t size() const { return bytes_.size(); }
-	std::size_t remain() const { return bytes_.size() - offset_; }
 
 	const char* bytes() const { return bytes_.empty() ? 0 : &bytes_[0]; }
 	iterator begin() const { return bytes_.begin(); }
@@ -43,6 +43,7 @@ public:
 private:
 	std::vector<char> bytes_;
 	std::size_t offset_;
+	ByteRange range_;
 };
 
 #endif // BYTES_RECEIVE_BUFFER

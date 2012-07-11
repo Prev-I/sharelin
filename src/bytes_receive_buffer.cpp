@@ -20,14 +20,11 @@
 
 #include "bytes_receive_buffer.hpp"
 
-BytesReceiveBuffer::BytesReceiveBuffer(std::size_t sz): bytes_(sz), offset_(0)
-{
-}
-
-void BytesReceiveBuffer::set(std::size_t sz)
+void BytesReceiveBuffer::range(ByteRange r)
 {
 	offset_ = 0;
-	bytes_.resize(sz);
+	range_ = r;
+	bytes_.resize(r.length());
 }
 
 void BytesReceiveBuffer::put(const char* buf, std::size_t len)
@@ -37,11 +34,4 @@ void BytesReceiveBuffer::put(const char* buf, std::size_t len)
 
 	offset_ += len;
 }
-
-void BytesReceiveBuffer::put(char c)
-{
-	if(offset_ == bytes_.size()) throw std::logic_error("BytesReceiveBuffer::put size error");
-	bytes_[offset_++] = c;
-}
-
 

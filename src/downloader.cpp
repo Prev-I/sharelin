@@ -16,35 +16,44 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <assert.h>
+#include <iostream>
 
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
 
-#include "downloader_impl.hpp"
-#include "appdefs.hpp"
+#include "downloader.hpp"
 #include "download.hpp"
-#include "app.hpp"
-#include "settings.hpp"
-#include "tigertree.hpp"
-#include "trafmanager.hpp"
-#include "verb.hpp"
 #include "util.hpp"
+#include "net_err.hpp"
+#include "app.hpp"
+#include "verb.hpp"
+#include "appdefs.hpp"
+#include "settings.hpp"
+#include "trafmanager.hpp"
+#include "type2stream.hpp"
+
+/*
+#include "app.hpp"
+#include "tigertree.hpp"
+#include "verb.hpp"
+*/
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::istarts_with;
 using boost::trim;
+using boost::trim_copy;
+using boost::bind;
 using util::since;
 using util::now;
 
-std::size_t DownloaderImpl::instances_ = 0;
+std::size_t Downloader::instances_ = 0;
 
 namespace {
 
 template <typename T>
-void ExtractAvailableRanges(std::string value, T out)
+void extract_ranges(std::string value, T out)
 {
 	if(!boost::istarts_with(value, "bytes")) return;
 	value.erase(0, 7);
@@ -61,7 +70,7 @@ void ExtractAvailableRanges(std::string value, T out)
 	}
 }
 
-void ExtractAltLocation(const std::string& value, Download& download)
+void extract_locations(const std::string& value, Download& download)
 {	
 	std::stringstream s(value);
 	std::string line;
@@ -86,52 +95,65 @@ template <typename S, typename T> void flush(S& s, T& buffer)
 	buffer.put(&v[0], v.size());
 }
 
+inline void abort(int n)
+{
+	throw bs::error_code(n, net_err::category());
+}
+
 } // namespace 
 
 
-DownloaderImpl::DownloaderImpl(Download& dl, ip::Endpoint e):
-	pSocket_(new ba::ip::tcp::socket(app::io())),
+Downloader::Downloader(Download& dl, ip::Endpoint e):
 	download_(dl),
+	socket_(new ba::ip::tcp::socket(app::io())),
+	message_(16 * 1024),
 	endpoint_(e),
-	response_(BUFFER_SIZE),
+	traf_(*app::GetTraffIn()),
+	receiver_(*socket_, traf_),
+	buffer_(0),
 	pushed_(false),
-	state_(CLOSED),
-	task_(NONE),
-	tasksCount_(0),
-	traf_(*app::GetTraffIn()),
-	receiver_(*pSocket_, traf_)
+	state_(CLOSED)
 {
 	++instances_;
 }
 
-DownloaderImpl::DownloaderImpl(Download& dl, TcpSocketPtr pSock, ip::Endpoint e):
-	pSocket_(pSock),
+Downloader::Downloader(Download& dl, TcpSocketPtr sock, ip::Endpoint e):
 	download_(dl),
+	socket_(sock),
+	message_(16 * 1024),
 	endpoint_(e),
-	response_(BUFFER_SIZE),
-	pushed_(true),
-	state_(IDLE),
-	tasksCount_(0),
 	traf_(*app::GetTraffIn()),
-	receiver_(*pSocket_, traf_)
+	receiver_(*socket_, traf_),
+	buffer_(0),
+	pushed_(true),
+	state_(IDLE)
 {
 	++instances_;
 }
 
-DownloaderImpl::~DownloaderImpl()
+Downloader::~Downloader()
 {
-	assert(state_ == CLOSED);
 	--instances_;
 }
 
-void DownloaderImpl::Connect()
+void Downloader::done(const bs::error_code& err)
 {
-	ba::ip::tcp::endpoint asioEndpoint(ba::ip::address_v4(endpoint_.address.reversed()), endpoint_.port);
-	pSocket_->async_connect(asioEndpoint, boost::bind(&DownloaderImpl::OnConnected, shared_from_this(), ba::placeholders::error));
-	state_ = CONNECT;
+	buffer_.reset();
+	Handler h;
+	h.swap(handler_);
+	if(!closed()) h(err);
 }
 
-void DownloaderImpl::OnTimer( std::time_t now )
+void Downloader::connect(Handler h)
+{
+	handler_ = h;
+	state_ = CONNECT;
+	ba::ip::tcp::endpoint e(ba::ip::address_v4(endpoint_.address.reversed()), endpoint_.port);
+	socket_->async_connect(e, bind(&Downloader::done, this, ba::placeholders::error));
+}
+
+/*
+void DownloaderImpl::tick()
 {
 	if((state_ == CONNECT || state_ == TRANSFER) && since(traf_.last_activity()) > EXPIRE_TIME)
 	{
@@ -147,7 +169,9 @@ void DownloaderImpl::OnTimer( std::time_t now )
 			on_idle();
 	}
 }
+*/
 
+/*
 void DownloaderImpl::on_idle()
 {
 	task_ = NONE;
@@ -206,140 +230,107 @@ void DownloaderImpl::on_file(const bs::error_code& err, FileBufferPtr p)
 	else if(err != ba::error::operation_aborted)
 			verb1::dl << "on_file error: " << err.message() << std::endl;
 }
+*/
 
-void DownloaderImpl::Close()
+void Downloader::close()
 {
-	if(state_ == CLOSED) return;
-	file_.Close();
+	if(closed()) return;
+
 	if(state_ == TRANSFER) receiver_.close();
-	else if(pSocket_->is_open()) pSocket_->close();
+	else if(socket_->is_open()) socket_->close();
+
 	state_ = CLOSED;
 }
 
-void DownloaderImpl::OnHeadersSent(const bs::error_code& err)
+void Downloader::headers_sent(const bs::error_code& err)
 {
-	if(state_ == CLOSED) return;
-
-	if(!err) 
-	{
-		ba::async_read_until(*pSocket_, response_, "\r\n\r\n", 
-				boost::bind(&DownloaderImpl::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
-	}
-	else if(err != ba::error::operation_aborted)
-	{
-		verb2::dl << "DownloaderImpl::OnHeadersSent " << endpoint_ << " error => " << err.message() << std::endl;
-		DetachMe();
-	}
+	if(err || closed()) done(err);
+	else ba::async_read_until(*socket_, message_, "\r\n\r\n", bind(&Downloader::headers_received, this, ba::placeholders::error));
 }
-
 		
-void DownloaderImpl::HandleResponse()
+void Downloader::process_request()
 {
-	std::istream s(&response_);
-	traf_.consume(response_.size());
-	int code;
+	std::istream s(&message_);
+	traf_.consume(message_.size());
 
+	int code;
 	std::string header;
 	if( !(s >> header >> code) )
-		throw std::runtime_error("Can't parse reply code");
+		abort(net_err::bad_reply);
 	getline(s, header);
 
-	file_offset_t first = 0, last = 0, total = 0, contentLength = 0;
+	//file_offset_t first = 0, last = 0, total = 0, contentLength = 0;
+	file_offset_t content_length = 0;
+	ByteRange offered_range;
 
 	while(std::getline(s, header) && header != "\r")
 	{
-		std::string value = boost::trim_copy(header.substr(header.find(':') + 1));
+		const std::string value = trim_copy(header.substr(header.find(':') + 1));
 
 		if(istarts_with(header, "X-Available-Ranges:"))
 		{
 			ranges_.clear();
-			ExtractAvailableRanges(value, std::back_inserter(ranges_));
+			extract_ranges(value, std::back_inserter(ranges_));
 		}
+		
 		else if(istarts_with(header, "Alt-Location:"))
-		{
-			ExtractAltLocation(value, download_);
-		}
-		else if(tigerUri_.empty() && istarts_with(header, "X-Thex-URI:"))
+			extract_locations(value, download_);
+
+		else if(tiger_uri_.empty() && istarts_with(header, "X-Thex-URI:"))
  		{
  			//urn:tree:tiger/:BASE32HASH
- 			std::string::size_type i = value.find("urn:tree:tiger/:");
+			std::size_t i = value.find("urn:tree:tiger/:");
 			if(i != std::string::npos)
 			{
-				tigerUri_ = "/gnutella/tigertree/v3?";
+				tiger_uri_ = "/gnutella/tigertree/v3?";
 				while(i < value.size() && value[i] != '&' && value[i] != ';')
-					tigerUri_.push_back(value[i++]);
+					tiger_uri_.push_back(value[i++]);
 			}
 		}
-		else if(istarts_with(header, "X-PerHost:"))
-		{
-			//not supported
-		}
-		else if(istarts_with(header, "Retry-After:"))
-		{
-			//pHost_->connectAfter = app::now() + lexical_cast<uint>(value);
-			//handled in downloader
-		}
+
 		else if(istarts_with(header, "Content-Length:"))
-			contentLength = lexical_cast<file_offset_t>(value);
+			content_length = lexical_cast<file_offset_t>(value);
+
 		else if(istarts_with(header, "X-Queue:"))
 		{
+			queue_.FromString( value );
+			queue_.timestamp = now();
+
 			if(code == 503)
-			{
-				qinfo_.FromString( value );
-				qinfo_.timestamp = now();
-				download_.on_queued(shared_from_this());
-				//CancelTask();
-				state_ = QUEUED;
-			}
+				abort(net_err::queued);
 		}
+
 		else if(istarts_with(header, "Content-Range:"))
 		{
+			file_offset_t first = 0, last = 0, total = 0;
 			if(sscanf(value.c_str(), "bytes%*c%llu-%llu/%llu", &first, &last, &total) < 3 || first > last || total == 0)
-				throw std::range_error("Host provided invalid range info");
-		}
-		else
-		{
+				abort(net_err::bad_reply);
+			offered_range.set_bound(first, last);
 		}
 	}
+	
+	if(offered_range.empty()) 
+		offered_range.set(0, content_length);
 
 	switch (code)
 	{
 		case 200: case 206:
 		{
-			if(task_ == FETCH_FILE)
-			{
-				if(myRange_.first() != first || myRange_.last() != last)
-				{
-					verb2::dl << "Host " << endpoint_ << " is forcing range " << first << "-" << last <<
-						" instead of " << myRange_.first() << "-" << myRange_.last() << std::endl;
-					throw std::range_error("Forced ranges are not allowed");
-				}
-				//std::cout << "Getting range " << myRange_.First() << "-" << myRange_.Last() << 
-				//	" from " << pHost_->endpoint << std::endl;
-			}
-			else
-			{
-				assert(task_ == FETCH_TIGER);
-				if(contentLength == 0) throw std::range_error("Length of tiger tree is 0");
-				if(contentLength >= 24 * 1024) throw std::range_error("Tiger tree is too large");
-				myRange_.set(0, contentLength);
-				verb2::dl << "Getting tiger tree from " << endpoint_ << std::endl;
+			if(task_.range.empty()) 
+				task_.range = offered_range;
 
+			if(task_.range != offered_range)
+			{
+				verb2::dl << "Host " << endpoint_ << " is forcing range " << offered_range << " instead of " << task_.range << std::endl;
+				abort(net_err::forced_range);
 			}
+
 			state_ = TRANSFER;
-			if(task_ == FETCH_TIGER)
-			{
-				BytesBufferPtr p(new BytesReceiveBuffer(contentLength));
-				flush(s, *p);
-				receiver_.receive(p->remain(), *p, boost::bind(&DownloaderImpl::on_tiger, shared_from_this(), _1, p));
-			}
-			else
-			{
-				assert(task_ == FETCH_FILE);
-				FileBufferPtr p(new FileReceiveBuffer(file_, myRange_));
-				flush(s, *p);
-				receiver_.receive(p->remain(), *p, boost::bind(&DownloaderImpl::on_file, shared_from_this(), _1, p));
-			}
+			buffer_->range(task_.range);
+			assert(task_.range.length() >= message_.size());
+			const std::size_t remain = task_.range.length() - message_.size();
+			flush(s, *buffer_);
+			receiver_.receive(remain, *buffer_, bind(&Downloader::done, this, _1));
 
 			break;
 
@@ -347,57 +338,55 @@ void DownloaderImpl::HandleResponse()
 		case 503:
  		{
 			verb2::dl << "Host " << endpoint_ << " busy to upload.";
-			if(state_ == QUEUED) verb2::dl << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
-			verb2::dl << std::endl;
-			if(state_ != QUEUED) throw std::runtime_error("Refused");
+			abort(net_err::busy);
+			//if(state_ == QUEUED) verb2::dl << " Waiting in queue " << qinfo_.position << " of " << qinfo_.length;
+			//verb2::dl << std::endl;
+			//if(state_ != QUEUED) throw std::runtime_error("Refused");
 			break;
 		}
-		default: throw std::runtime_error("Refused");
+		default: 
+			abort(net_err::denied);
 	}
 }
 
-/*
-void DownloaderImpl::UpdateQueue(const std::string& info)
+void Downloader::fetch()
 {
-	int pollMin = 0;
-	int pollMax = 0;
-	queue_.timestamp = app::now();
-	std::vector< std::string > v;
-	boost::split(v, info, boost::is_any_of(","));
-	for(uint i = 0; i < v.size(); ++i)
-	{
-		if(v[i].empty()) continue;
-		std::sscanf(v[i].c_str(), "position=%d", &queue_.pos);
-		std::sscanf(v[i].c_str(), "length=%d", &queue_.total);
-		std::sscanf(v[i].c_str(), "pollMin=%d", &pollMin);
-		std::sscanf(v[i].c_str(), "pollMax=%d", &pollMax);
-		queue_.pollMin = pollMin;
-		queue_.pollMax = pollMax;
-	}
-}
-*/
+	state_ = CHAT;
 
-void DownloaderImpl::OnHeadersReceived(const bs::error_code& err)
+	std::ostream r(&message_);
+	r << "GET " << task_.uri << " HTTP/1.1" << "\r\n";
+
+	if(!task_.accept_type.empty())
+		r << "Accept: " << task_.accept_type << "\r\n";
+
+	r << "Range: bytes=" << task_.range.first() << "-";
+	if(task_.range.length()) 
+		r << task_.range.last();
+	r << "\r\n";
+
+	compose_common_headers(r);
+	r << "\r\n";
+
+	traf_.consume(message_.size());
+
+	ba::async_write(*socket_, message_, bind(&Downloader::headers_sent, this, ba::placeholders::error));
+}
+
+void Downloader::headers_received(const bs::error_code& err)
 {
-	if(state_ == CLOSED) return;
-
-	if(!err)
+	try
 	{
-		try { HandleResponse(); }
-		catch (std::exception& e)
-		{
-			verb2::dl << "Error in downloader " << endpoint_ << " => " << e.what() << std::endl; 
-			DetachMe();
-		}
+		if(err || closed()) throw err;
+		
+		process_request();
 	}
-	else if (err != ba::error::operation_aborted)
+	catch(bs::error_code& e)
 	{
-		verb3::dl << "Downloader::OnHeadersReceived " << endpoint_ << " error => " << err.message() << std::endl;
-		DetachMe();
+		done(e);
 	}
 }
 
-void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
+void Downloader::compose_common_headers(std::ostream& ostr)
 {
 	ostr << "Host: " << endpoint_ << "\r\n";
 	ostr << "Connection: Keep-Alive" << "\r\n";
@@ -408,6 +397,7 @@ void DownloaderImpl::ComposeCommonHeaders(std::ostream& ostr)
 	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
+/*
 void DownloaderImpl::FetchTiger()
 {
 	task_ = FETCH_TIGER;
@@ -442,4 +432,4 @@ void DownloaderImpl::fetch_file(std::string uri, File file, ByteRange range)
 	ba::async_write(*pSocket_, request_, boost::bind(&DownloaderImpl::OnHeadersSent, shared_from_this(), ba::placeholders::error));
 	state_ = CHAT;
 }
-
+*/

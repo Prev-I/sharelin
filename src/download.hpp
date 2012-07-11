@@ -48,6 +48,8 @@
 #include "downloaders.hpp"
 #include "range_destribute.hpp"
 #include "traf_client.hpp"
+#include "bytes_receive_buffer.hpp"
+#include "file_receive_buffer.hpp"
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -80,15 +82,12 @@ public:
 	void Pause();
 	void OnTimer( std::time_t now );
 	void Detach(Downloader::Ptr);
-	void OnIdle(Downloader::Ptr);
 	void Cancel();
 	void AddSource(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();
 	void OnTiger(const TigerTree& t);
-	void on_queued(Downloader::Ptr);
-	void on_fetched(ByteRange);
 
 	template <typename T> void Dump(T out) 
 	{ 
@@ -103,6 +102,8 @@ public:
 
 private:
 	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> Sources;
+	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
+	typedef boost::shared_ptr<FileReceiveBuffer> FileBufferPtr;
 
 	void LoadParams();
 	void FileComplete();
@@ -116,9 +117,13 @@ private:
 	void Push(ip::Endpoint);
 	void validate();
 	std::string InfPath();
-	bool fetch_file(Downloader::Ptr);
-	void cancel_write(ByteRange);
 	bool is_connected(ip::Endpoint) const;
+	void on_connected(const bs::error_code&, Downloader::Ptr);
+	void assign_task(Downloader::Ptr);
+	void on_file(const bs::error_code&, FileBufferPtr, Downloader::Ptr);
+	void on_tiger(const bs::error_code&, BytesBufferPtr, Downloader::Ptr);
+	void handle_error(const bs::error_code&, Downloader::Ptr);
+	void downloaders_tick();
 
 
 

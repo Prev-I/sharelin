@@ -30,7 +30,6 @@
 #include "settings.hpp"
 #include "conv/conv.hpp"
 #include "asynctaskserver.hpp"
-#include "downloader_impl.hpp"
 #include "foreach.hpp"
 #include "filemanager.hpp"
 #include "search.hpp"
@@ -43,6 +42,7 @@
 #include "history.hpp"
 #include "verb.hpp"
 #include "util.hpp"
+#include "downloader.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -53,6 +53,7 @@ using boost::starts_with;
 using boost::iequals;
 
 using util::now;
+using util::since;
 
 uint Download::momentDlrs_ = 0;
 std::time_t Download::moment_ = 0;
@@ -204,9 +205,26 @@ bool Download::hasSource(Guid guid)
 	return false;
 }
 
-void Download::on_fetched(ByteRange r)
+void Download::on_file(const bs::error_code& err, FileBufferPtr buf, Downloader::Ptr p)
 {
-	pFileMap_->set_full(r);
+	verb2::dl << "Downloader " << p->endpoint() << " has finished file fetching task: " << err.message() << std::endl;
+
+	if(!err)
+	{
+		pFileMap_->set_full(buf->range());
+		FileUpdated();
+		assign_task(p);
+	}
+	else
+		handle_error(err, p);
+}
+
+void Download::handle_error(const bs::error_code& err, Downloader::Ptr p)
+{
+	if(err != ba::error::operation_aborted)
+		p->close();
+
+	downloaders_.erase(p);
 }
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
@@ -218,9 +236,9 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 		{
 			if(AllowDownloader())
 			{
-				Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSock, p->endpoint));
+				Downloader::Ptr pDownloader(new Downloader(*this, pSock, p->endpoint));
 				downloaders_.insert(pDownloader);
-				OnIdle(pDownloader);
+				assign_task(pDownloader);
 				++momentDlrs_;
 			}
 		}
@@ -267,7 +285,7 @@ bool Download::AllowDownloader() const
 	return 
 		status_ == TRANSFER && 
 		momentDlrs_ < DOWNLOADERS_PER_SECOND &&
-		DownloaderImpl::Count() < app::settings()->net.maxDownloads&&
+		Downloader::instances() < app::settings()->net.maxDownloads&&
 		!traf_.throttle() && 
 		(pFileMap_->status().value() & (Integrity::EMPTY | Integrity::INVALID));
 }
@@ -290,10 +308,22 @@ void Download::ConnectSource()
 	verb2::dl << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
-	Downloader::Ptr pDownloader(new DownloaderImpl(*this, pSource->endpoint));
+	Downloader::Ptr pDownloader(new Downloader(*this, pSource->endpoint));
 	downloaders_.insert(pDownloader);
-	pDownloader->Connect();
+	pDownloader->connect(bind(&Download::on_connected, shared_from_this(), _1, pDownloader));
+}
 
+void Download::on_connected(const bs::error_code& err, Downloader::Ptr p)
+{
+	verb2::dl << "Downloader " << p->endpoint() << " on_connect: " << err.message() << std::endl;
+
+	if(err) 
+	{
+#warning ("restore push");
+		sources_[p->endpoint()]->connectAfter = now() + 5 * 60;
+		downloaders_.erase(p);
+	}
+	else assign_task(p);
 }
 
 void Download::FileUpdated()
@@ -467,10 +497,20 @@ void Download::Hashed(const async_hash::Result& result)
 	FileUpdated();
 }
 
-void Download::OnTiger(const TigerTree& t)
+void Download::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader::Ptr p)
 {
+	verb2::dl << "Downloader " << p->endpoint() << " on_tiger: " << err.message() << std::endl;
+
+	if(err)
+	{
+		handle_error(err, p);
+		return;
+	}
+
 	try
 	{
+		TigerTree t;
+		t.fromBytes(buf->bytes(), buf->size(), fileInfo_->size);
 		share::FileInfo f = *fileInfo_;
 		f.tigerTree = t;
 		ShareMan::instance().update(f);
@@ -482,6 +522,43 @@ void Download::OnTiger(const TigerTree& t)
 	{
 		verb2::dl << "Failed to import tiger tree: " << err.what() << std::endl;
 	}
+
+	assign_task(p);
+}
+
+void Download::downloaders_tick()
+{
+	std::set<Downloader::Ptr> ptrs(downloaders_);
+
+	foreach(Downloader::Ptr p, ptrs) 
+	{
+		const std::time_t timestamp = p->traf().last_activity();
+
+		switch(p->state())
+		{
+			case Downloader::QUEUED:
+			{
+				if(since(timestamp) > std::time_t(p->queue().pollMin) + 3)
+					assign_task(p);
+				break;
+			}
+			case Downloader::CONNECT:
+			case Downloader::TRANSFER:
+			case Downloader::CHAT:
+			{
+				if(since(timestamp) > 5)
+				{
+					verb2::dl << "Downloader " << p->endpoint() << " stalled " << std::endl;
+					p->close();
+					downloaders_.erase(p);
+				}
+				break;
+			}
+			case Downloader::IDLE:
+			case Downloader::CLOSED:
+			{}
+		}
+	}
 }
 
 void Download::OnTimer( std::time_t now )
@@ -489,10 +566,10 @@ void Download::OnTimer( std::time_t now )
 	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
 	{
-		std::vector<Downloader::Ptr> ptrs;
-		ptrs.reserve(downloaders_.size());
-		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
-		foreach(Downloader::Ptr p, ptrs) p->OnTimer( now );
+//		std::vector<Downloader::Ptr> ptrs;
+//		ptrs.reserve(downloaders_.size());
+//		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
+		downloaders_tick();
 
 		assert(searcher_.attached());
 		std::vector<srch::Result> results;
@@ -513,6 +590,7 @@ void Download::OnTimer( std::time_t now )
 	}
 }
 
+/*
 void Download::Detach(Downloader::Ptr p)
 {
 	if(p->CompletedTasks() == 0)
@@ -524,10 +602,47 @@ void Download::Detach(Downloader::Ptr p)
 
 	downloaders_.erase(p);
 }
+*/
 
 
-void Download::OnIdle(Downloader::Ptr p)
+void Download::assign_task(Downloader::Ptr p)
 {
+	verb2::dl << "Assigning task to: " << p->endpoint() << std::endl;
+
+	bool assigned = false;
+
+	if(!p->tiger_uri().empty() && fileInfo_->tigerTree.empty())
+	{
+		verb2::dl << "Assigning tiger fetch: " << p->endpoint() << std::endl;
+		HttpTask t(HttpTask::FETCH_TIGER, p->tiger_uri());
+		t.accept_type = "application/tigertree-breadthfirst";
+		BytesBufferPtr buf(new BytesReceiveBuffer);
+		p->fetch(t, *buf, bind(&Download::on_tiger, shared_from_this(), _1, buf, p));
+		assigned = true;
+	}
+	else
+	{
+		verb2::dl << "Assigning file fetch: " << p->endpoint() << std::endl;
+		std::string uri = sources_[p->endpoint()]->uri;
+		if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
+		HttpTask t(HttpTask::FETCH_FILE, uri);
+		ByteRange r = range_destribute_.select_range(p);
+		if(!r.empty()) 
+		{
+			t.range = r;
+			FileBufferPtr buf(new FileReceiveBuffer(file_));
+			p->fetch(t, *buf, bind(&Download::on_file, shared_from_this(), _1, buf, p));
+			assigned = true;
+		}
+	}
+
+	if(!assigned) 
+	{
+		verb2::dl << "No work for: " << p->endpoint() << std::endl;
+		p->close();
+		downloaders_.erase(p);
+	}
+	/*
 	//if(status_ == TRANSFER && p->task() == Downloader::FETCH_FILE)
 	FileUpdated(); //TODO optimize that
 
@@ -545,19 +660,10 @@ void Download::OnIdle(Downloader::Ptr p)
 		}
 	}
 	else assert(downloaders_.empty());
+	*/
 }
 
-void Download::cancel_write(ByteRange r)
-{
-//	if(!r.empty() && pFileMap_) pFileMap_->set_empty(r);
-}
-
-void Download::on_queued(Downloader::Ptr p)
-{
-//	if(p->task() == Downloader::FETCH_FILE)
-//		cancel_write(p->range());
-}
-
+/*
 bool Download::fetch_file(Downloader::Ptr p)
 {
 		//else if(pFileMap_->status() & (integrity::EMPTY | integrity::INVALID) )
@@ -572,12 +678,13 @@ bool Download::fetch_file(Downloader::Ptr p)
 	p->fetch_file(uri, file_, r);
 	return true;
 }
+*/
 
 std::string Download::DefaultURN() const
 {
-	if( !fileInfo_->sha1.empty() )
+	if(!fileInfo_->sha1.empty() )
 		return "sha1:" + fileInfo_->sha1.toString();
-	if( !fileInfo_->ed2k.empty())
+	if(!fileInfo_->ed2k.empty())
 		return "ed2k:" + fileInfo_->ed2k.toString();
 	if(!fileInfo_->ttr.empty())
 		return "ttr:" + fileInfo_->ttr.toString();
@@ -702,7 +809,7 @@ uint Download::AvrRate() const
 {
 	uint rate = 0;
 	foreach(Downloader::Ptr p, downloaders_)
-		rate += p->AvrRate();
+		rate += p->traf().rate();
 
 	return rate;
 }
@@ -750,9 +857,9 @@ void Download::CloseDownloaders()
 {
 	foreach(Downloader::Ptr p, downloaders_)
 	{
-		if(p->task() == Downloader::FETCH_FILE)
-			cancel_write(p->range());
-		p->Close();
+		//if(p->task() == Downloader::FETCH_FILE)
+		//	cancel_write(p->range());
+		p->close();
 	}
 	downloaders_.clear();
 }
