@@ -24,6 +24,7 @@
 #include <algorithm>
 
 #include <boost/function.hpp>
+#include <boost/enable_shared_from_this.hpp>
 
 #include "io.hpp"
 #include "url.hpp"

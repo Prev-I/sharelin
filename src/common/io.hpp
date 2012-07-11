@@ -21,8 +21,6 @@
 
 #include <memory>
 #include <boost/asio.hpp>
-#include <boost/enable_shared_from_this.hpp>
-#include <boost/shared_ptr.hpp>
 
 namespace ba = boost::asio;
 namespace bs = boost::system;
