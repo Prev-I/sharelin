@@ -29,7 +29,7 @@
 
 #include "types.hpp"
 #include "byterange.hpp"
-#include "../receiver.hpp"
+#include "receiver.hpp"
 #include "ip.hpp"
 #include "io.hpp"
 #include "../traf_client.hpp"
