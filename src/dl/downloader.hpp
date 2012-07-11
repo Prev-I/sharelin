@@ -27,7 +27,6 @@
 #include <boost/function.hpp>
 #include <boost/enable_shared_from_this.hpp>
 
-#include "types.hpp"
 #include "byterange.hpp"
 #include "receiver.hpp"
 #include "ip.hpp"
