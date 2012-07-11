@@ -33,13 +33,10 @@ set (SHARELIN_SRC
 		httpant
 
 		integrity
-		io
 
 		logger
 
 		main
-
-		net_err
 
 		sourcehost
 		streamlog
@@ -138,6 +135,7 @@ set(COMMON_SRC
 		common/url
 		common/increment
 		common/idgen
+		common/net_err.cpp
 		common/foreach
 		common/filemapptr
 		common/tigertree
