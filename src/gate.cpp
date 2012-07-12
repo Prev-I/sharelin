@@ -22,7 +22,7 @@
 #include "app.hpp"
 #include "verb.hpp"
 #include "gatekeeper_impl.hpp"
-#include "dl/downloadmanager.hpp"
+#include "dl/manager.hpp"
 #include "uploadmanager.hpp"
 #include "debug.hpp"
 

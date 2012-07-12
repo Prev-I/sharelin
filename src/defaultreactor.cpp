@@ -23,7 +23,7 @@
 #include "defaultreactor.hpp"
 #include "appdefs.hpp"
 #include "app.hpp"
-#include "dl/downloadmanager.hpp"
+#include "dl/manager.hpp"
 #include "search.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"

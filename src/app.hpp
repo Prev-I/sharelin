@@ -43,7 +43,7 @@ class ShareManager;
 class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
-namespace dl { class DownloadManager; }
+namespace dl { class Manager; }
 
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
@@ -70,7 +70,7 @@ public:
 
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <g2::Network> pNet;
-	boost::scoped_ptr <dl::DownloadManager> pDownloadManager;
+	boost::scoped_ptr <dl::Manager> pDownloadManager;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
@@ -105,7 +105,7 @@ namespace app
 	const Settings::Storage* settings();
 	Settings::Manager* settingsMgr();
 	g2::Network* g2net();
-	dl::DownloadManager* downloads();
+	dl::Manager* downloads();
 	UploadManager* uploads();
 	Security* security();
 	Gate* gate();

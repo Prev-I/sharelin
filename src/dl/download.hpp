@@ -127,8 +127,6 @@ private:
 	void handle_error(const bs::error_code&, Downloader::Ptr);
 	void downloaders_tick();
 
-
-
 	static uint momentDlrs_;
 	static std::time_t moment_;
 

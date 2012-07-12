@@ -35,7 +35,7 @@
 #include "../search.hpp"
 #include "../filemap.hpp"
 #include "../asynchash.hpp"
-#include "downloadmanager.hpp"
+#include "manager.hpp"
 #include "../app.hpp"
 #include "../trafmanager.hpp"
 #include "../g2net.hpp"

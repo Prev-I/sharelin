@@ -22,7 +22,7 @@
 #include <stdexcept>
 
 #include "../app.hpp"
-#include "downloadmanager.hpp"
+#include "manager.hpp"
 #include "../settings.hpp"
 #include "../filesystem.hpp"
 #include "../share.hpp"
@@ -93,11 +93,11 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 
 } //namespace 
 
-DownloadManager::DownloadManager()
+Manager::Manager()
 {
 }
 
-void DownloadManager::Detach(DownloadPtr p)
+void Manager::Detach(DownloadPtr p)
 {
 	for(uint i = 0; i < downloads_.size(); ++i)
 		if(downloads_[i] == p)
@@ -108,7 +108,7 @@ void DownloadManager::Detach(DownloadPtr p)
 	Update();
 }
 
-void DownloadManager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
+void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	const std::string::size_type sep = message.find(":");
 	if(sep == std::string::npos) throw std::range_error("GIV separator not found");
@@ -129,7 +129,7 @@ void DownloadManager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std
 	}
 }
 
-void DownloadManager::OnTimer( std::time_t now )
+void Manager::OnTimer( std::time_t now )
 {
 	DownloadsContainer::iterator i = downloads_.begin();
 //	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
@@ -140,7 +140,7 @@ void DownloadManager::OnTimer( std::time_t now )
 	}
 }
 
-DownloadPtr DownloadManager::Create(const DownloadRequest& req)
+DownloadPtr Manager::Create(const DownloadRequest& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
@@ -194,7 +194,7 @@ DownloadPtr DownloadManager::Create(const DownloadRequest& req)
 	return pDownload;
 }
 
-DownloadPtr DownloadManager::Get(Id id)
+DownloadPtr Manager::Get(Id id)
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
@@ -203,7 +203,7 @@ DownloadPtr DownloadManager::Get(Id id)
 	throw std::runtime_error("Bad Id");
 }
 
-void DownloadManager::Start()
+void Manager::Start()
 {
 	verb1::dl << "Loading downloads" << std::endl;
 	typedef std::vector<std::string> FileNames;
@@ -231,7 +231,7 @@ void DownloadManager::Start()
 	verb1::dl << downloads_.size() << " download(s) created." << std::endl;
 }
 
-void DownloadManager::Update()
+void Manager::Update()
 {
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 	uint active = app::settings()->net.maxFiles;
@@ -254,7 +254,7 @@ void DownloadManager::Update()
 	}
 }
 
-void DownloadManager::Shutdown()
+void Manager::Shutdown()
 {
 	foreach(DownloadPtr p, downloads_) p->Stop();
 	downloads_.clear();

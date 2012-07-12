@@ -179,7 +179,7 @@ set (SETTINGS_SRC
 
 set (DL_SRC
 		dl/download
-		dl/downloadmanager
+		dl/manager
 		dl/downloader
 		dl/bytes_receive_buffer
 		dl/file_receive_buffer

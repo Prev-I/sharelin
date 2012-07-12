@@ -27,7 +27,7 @@
 #include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
-#include "dl/downloadmanager.hpp"
+#include "dl/manager.hpp"
 #include "dl/download.hpp"
 #include "verb.hpp"
 

@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_DOWNLOADMANAGER_HPP
-#define DL_DOWNLOADMANAGER_HPP
+#ifndef DL_MANAGER_HPP
+#define DL_MANAGER_HPP
 
 #include <ctime>
 #include <vector>
@@ -30,10 +30,10 @@ namespace dl {
 
 struct DownloadRequest;
 
-class DownloadManager
+class Manager
 {
 public:
-	DownloadManager();
+	Manager();
 	DownloadPtr Create(const DownloadRequest& request);
 	void Start();
 	void Shutdown();
@@ -61,5 +61,5 @@ private:
 
 } // namespace dl
 
-#endif //DL_DOWNLOADMANAGER_HPP
+#endif //DL_MANAGER_HPP
 

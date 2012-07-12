@@ -21,7 +21,7 @@
 #include "gatereactor.hpp"
 #include "verb.hpp"
 #include "app.hpp"
-#include "dl/downloadmanager.hpp"
+#include "dl/manager.hpp"
 #include "uploadmanager.hpp"
 
 using boost::istarts_with;
