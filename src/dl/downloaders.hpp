@@ -21,11 +21,29 @@
 
 #include <set>
 
+#include <boost/enable_shared_from_this.hpp>
+#include <boost/noncopyable.hpp>
+
 #include "downloader.hpp"
 
 namespace dl {
 
-typedef std::set<Downloader::Ptr> Downloaders;
+class Downloaders: public boost::enable_shared_from_this<Downloaders>, public boost::noncopyable
+{
+public:
+	typedef std::set<Downloader::Ptr> Container;
+	typedef Container::iterator iterator;
+	
+	iterator begin() const { return container_.begin(); }
+	iterator end() const {return container_.end(); }
+	std::size_t size() const { return container_.size(); }
+	void insert(Downloader::Ptr p) { container_.insert(p); }
+	void erase(Downloader::Ptr p) { container_.erase(p); }
+	void clear() { container_.clear(); }
+
+private:
+	Container container_;
+};
 
 } // namespace dl
 

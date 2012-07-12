@@ -41,12 +41,12 @@ void RangeDestribute::rebuild_cache()
 		cache_.add(CachedRange(*i, c));
 	}
 
-	foreach(Downloader::Ptr p, downloaders_)
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
 	{
-		if(p->task().type == HttpTask::FETCH_FILE)
+		if((*i)->task().type == HttpTask::FETCH_FILE)
 		{
-			assert(!p->task().range.empty());
-			cache_.add(CachedRange(p->task().range, Color::BLACK));
+			assert(!(*i)->task().range.empty());
+			cache_.add(CachedRange((*i)->task().range, Color::BLACK));
 		}
 	}
 }

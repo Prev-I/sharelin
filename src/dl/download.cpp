@@ -156,8 +156,8 @@ void Download::Cancel()
 
 bool Download::is_connected(ip::Endpoint e) const
 {
-	foreach(Downloader::Ptr p, downloaders_)
-		if(p->endpoint() == e)
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++ i)
+		if((*i)->endpoint() == e)
 			return true;
 	return false;
 }
@@ -533,7 +533,7 @@ void Download::downloaders_tick()
 {
 	using namespace dl;
 
-	std::set<Downloader::Ptr> ptrs(downloaders_);
+	std::set<Downloader::Ptr> ptrs(downloaders_.begin(), downloaders_.end());
 
 	foreach(Downloader::Ptr p, ptrs) 
 	{
@@ -813,8 +813,8 @@ void Download::SaveParams()
 uint Download::AvrRate() const
 {
 	uint rate = 0;
-	foreach(Downloader::Ptr p, downloaders_)
-		rate += p->traf().rate();
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
+		rate += (*i)->traf().rate();
 
 	return rate;
 }
@@ -860,11 +860,12 @@ void Download::Stop()
 
 void Download::CloseDownloaders()
 {
-	foreach(Downloader::Ptr p, downloaders_)
+
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
 	{
 		//if(p->task() == Downloader::FETCH_FILE)
 		//	cancel_write(p->range());
-		p->close();
+		(*i)->close();
 	}
 	downloaders_.clear();
 }

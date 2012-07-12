@@ -25,8 +25,8 @@
 #include <ostream>
 #include <memory>
 
+#include <boost/shared_ptr.hpp>
 #include <boost/function.hpp>
-#include <boost/enable_shared_from_this.hpp>
 
 #include "byterange.hpp"
 #include "ip.hpp"
@@ -46,9 +46,8 @@ class Downloader
 {
 public:
 	typedef boost::function<void(const bs::error_code&)> Handler;
-
-	typedef std::vector<ByteRange> Ranges;
 	typedef boost::shared_ptr<Downloader> Ptr;
+	typedef std::vector<ByteRange> Ranges;
 
 	Downloader(Download&, ip::Endpoint);
 	Downloader(Download&, TcpSocketPtr, ip::Endpoint);
