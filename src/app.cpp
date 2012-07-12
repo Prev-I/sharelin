@@ -23,7 +23,7 @@
 
 #include "app.hpp"
 #include "g2net.hpp"
-#include "dl/manager.hpp"
+#include "dl.hpp"
 #include "webuiserver.hpp"
 #include "filemanager.hpp"
 #include "share.hpp"
@@ -117,26 +117,6 @@ void Application::startTelnet()
 	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
-/*
-void Application::loadHubs()
-{
-	const std::string hubsFile = app::home() + "/hubs.dat";
-
-	if(!FileSystem::Exists(hubsFile)) return;
-
-	verb1::app << "Loading hubs list" << std::endl;
-	try 
-	{ 
-		pHubCache->Load(app::home() + "/hubs.dat"); 
-		verb1::app << "Hub cache size: " << pHubCache->Size() << std::endl;
-	}
-	catch (std::exception& e)
-	{
-		verb1::app << "Couldn't load hubs list: " << e.what() << std::endl;
-	}
-}
-*/
-
 void Application::debug() const
 {
 	SearchMan::inst().debug();
@@ -152,7 +132,6 @@ void Application::init()
 	pHeartbeat_.reset(new Heartbeat(this, 100));
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
-	pDownloadManager.reset(new dl::Manager);
 	pUploadManager.reset(new UploadManager);
 	pWebui.reset(new WebuiServer(io));
 	pTelnet.reset(new TelnetServer(io));
@@ -189,7 +168,7 @@ void Application::init()
 	pNet->start();
 	startWebui();
 	startTelnet();
-	pDownloadManager->Start();
+	dl::inst().Start();
 	pHeartbeat_->start();
 }
 
@@ -216,7 +195,7 @@ void Application::tick(std::time_t n)
 	now = n;
 	SearchMan::inst().tick();
 	pNet->tick();
-	pDownloadManager->OnTimer( now );
+	dl::inst().OnTimer(now);
 	pDownloadTraf->tick(now);
 	pUploadTraf->tick(now);
 	share::inst().tick();
@@ -254,7 +233,7 @@ void Application::stop()
 	pNet->shutdown();
 
 	verb1::app << "Shutting down download manager" << std::endl;
-	pDownloadManager->Shutdown();
+	dl::inst().Shutdown();
 
 	verb1::app << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();
@@ -264,14 +243,6 @@ void Application::stop()
 
 	pUpdates->Shutdown();
 
-	/*
-	verb1::app << "Saving hubs list" << std::endl;
-	try { pHubCache->Save(app::home() + "/hubs.dat"); }
-	catch(std::exception& e)
-	{
-		verb1::app << "Couldn't save hubs list: " << e.what() << std::endl;
-	}
-	*/
 }
 
 namespace app
@@ -280,7 +251,6 @@ namespace app
 	Settings::Manager* settingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
 	g2::Network* g2net() { return pApplication->pNet.get(); }
-	dl::Manager* downloads() { return pApplication->pDownloadManager.get(); }
 	UploadManager* uploads() { return pApplication->pUploadManager.get(); }
 	History::Keeper* history() { return pApplication->pHistory.get(); }
 	Security* security() { return pApplication->pSecurity.get(); }

@@ -68,7 +68,8 @@ const std::time_t SOURCE_REST_TIME = 15 * 60;
 } //namespace
 
 
-Download::Download(Id id):
+Download::Download(Manager& m, Id id):
+	manager_(m),
 	id_(id),
 	pFileMap_(new FileMap),
 	status_(STOP),
@@ -391,7 +392,7 @@ void Download::DetachMe()
 {
 	work_.Abort();
 	CloseDownloaders();
-	app::downloads()->Detach(shared_from_this());
+	manager_.Detach(shared_from_this());
 }
 
 void Download::FileComplete()

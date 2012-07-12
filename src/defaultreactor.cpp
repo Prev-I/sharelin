@@ -23,7 +23,7 @@
 #include "defaultreactor.hpp"
 #include "appdefs.hpp"
 #include "app.hpp"
-#include "dl/manager.hpp"
+#include "dl.hpp"
 #include "search.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
@@ -320,7 +320,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		throw std::runtime_error("Link has no hash");
 
 	dl::DownloadPtr pDownload;
-	try { pDownload = app::downloads()->Create(req); }
+	try { pDownload = dl::inst().Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -358,7 +358,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	req.ed2k.fromString(part);
 
 	dl::DownloadPtr pDownload;
-	try { pDownload = app::downloads()->Create(req); }
+	try { pDownload = dl::inst().Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -396,7 +396,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	req.name = r.hit.dn;
 
 	dl::DownloadPtr pDownload;
-	try { pDownload = app::downloads()->Create(req); }
+	try { pDownload = dl::inst().Create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -425,35 +425,35 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
-	app::downloads()->Update();
+	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
+	dl::inst().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Pause();
-	app::downloads()->Update();
+	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Pause();
+	dl::inst().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Resume();
-	app::downloads()->Update();
+	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Resume();
+	dl::inst().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Cancel();
-	app::downloads()->Update();
+	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Cancel();
+	dl::inst().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	dl::DownloadPtr pdl = app::downloads()->Get(CurrentQuery().Get<Id>(Ui::Tags::id));
+	dl::DownloadPtr pdl = dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id));
 	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.partial);
@@ -651,7 +651,7 @@ std::size_t DefaultReactor::CountUserSearches()
 void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
-	Put("total_downloads", app::downloads()->Count());
+	Put("total_downloads", dl::inst().Count());
 	Put("total_uploads", app::uploads()->Count());
 	Put("total_searches", CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->rate()));
@@ -713,7 +713,7 @@ void DefaultReactor::QDownloads()
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
 	std::vector<dl::DownloadPtr> dls;
-	app::downloads()->Dump(std::back_inserter(dls));
+	dl::inst().Dump(std::back_inserter(dls));
 	Ui::Comparers::Download comparer(GetSortOption(Ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
 
@@ -762,7 +762,7 @@ void DefaultReactor::QDownloads()
 void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 {
 	using namespace dl::dlr_state;
-	dl::DownloadPtr pdl = app::downloads()->Get(id);
+	dl::DownloadPtr pdl = dl::inst().Get(id);
 	typedef boost::shared_ptr <dl::Downloader> DownloaderPtr;
 	std::vector< DownloaderPtr > downloaders;
 	pdl->Dump(std::back_inserter(downloaders));

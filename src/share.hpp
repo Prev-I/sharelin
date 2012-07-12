@@ -23,7 +23,7 @@
 
 namespace share {
 
-share::Interface& inst();
+Interface& inst();
 
 } // namespace share
 

@@ -5,16 +5,17 @@ set (SHARELIN_SRC
 		appdefs
 		asynchash2
 		asyncwork
-		asynctaskserver
-		asynctask
-		asynchash
-		asynccopy
+		asynctaskserver.cpp
+		asynctask.cpp
+		asynchash.cpp
+		asynccopy.cpp
 
-		contenttype
-		configurer
+		contenttype.cpp
+		configurer.cpp
 
-		defaultreactor
-		directorywalk
+		defaultreactor.cpp
+		directorywalk.cpp
+		dl.cpp
 
 		filesystem
 		file

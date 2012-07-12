@@ -27,7 +27,7 @@
 #include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
-#include "dl/manager.hpp"
+#include "dl.hpp"
 #include "dl/download.hpp"
 #include "verb.hpp"
 
@@ -194,7 +194,7 @@ void WebuiReactor::QGroupAction() const
 		try
 		{
 			const Id id = lexical_cast<Id>(i->first.substr(2));
-			dl::DownloadPtr pdl = app::downloads()->Get(id);
+			dl::DownloadPtr pdl = dl::inst().Get(id);
 
 			if(iequals(q, "pause")) pdl->Pause();
 			else if(iequals(q, "resume")) pdl->Resume();
@@ -204,7 +204,7 @@ void WebuiReactor::QGroupAction() const
 			else if(iequals(q, "priorityn")) pdl->Priority(2);
 			else if(iequals(q, "prioritya")) pdl->Priority(3);
 			else if(iequals(q, "priorityh")) pdl->Priority(4);
-			app::downloads()->Update();
+			dl::inst().Update();
 		}
 		catch(std::exception& e) 
 		{ 

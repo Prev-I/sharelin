@@ -185,7 +185,7 @@ DownloadPtr Manager::Create(const DownloadRequest& req)
 	share::WeakInfo wi = share::inst().add(info);
 	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
 
-	DownloadPtr pDownload(new Download(info.partial));
+	DownloadPtr pDownload(new Download(*this, info.partial));
 	pDownload->Open(info.path);
 	downloads_.push_back(pDownload);
 	pDownload->SaveParams();
@@ -213,7 +213,7 @@ void Manager::Start()
 	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
 	{
 		Id id = idgen_.get();
-		DownloadPtr pDownload(new Download(id));
+		DownloadPtr pDownload(new Download(*this, id));
 		try { pDownload->Open(*i); }
 		catch (std::runtime_error& e)
 		{

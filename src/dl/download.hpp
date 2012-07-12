@@ -53,6 +53,8 @@
 
 namespace dl {
 
+class Manager;
+
 class Download: public boost::enable_shared_from_this<Download>
 {
 public:
@@ -64,7 +66,7 @@ public:
 	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
-	Download(Id);
+	Download(Manager&, Id);
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
@@ -130,6 +132,7 @@ private:
 	static uint momentDlrs_;
 	static std::time_t moment_;
 
+	Manager& manager_;
 	Id id_;
 	share::WeakInfo fileInfo_;
 	FileMapPtr pFileMap_;

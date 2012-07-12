@@ -25,6 +25,8 @@
 #include "types.hpp"
 #include "idgen.hpp"
 #include "../netfwd.hpp"
+#include "io.hpp"
+#include "ip.hpp"
 
 namespace dl {
 

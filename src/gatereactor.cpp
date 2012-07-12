@@ -21,7 +21,7 @@
 #include "gatereactor.hpp"
 #include "verb.hpp"
 #include "app.hpp"
-#include "dl/manager.hpp"
+#include "dl.hpp"
 #include "uploadmanager.hpp"
 
 using boost::istarts_with;
@@ -47,7 +47,7 @@ GateReactor::Result GateReactor::react(Gatekeeper::Ptr p)
 			if(m.size() >= 6 + 32) 
 			{
 				verb2::net << "Accepting GIV request from " << ep << std::endl;
-				app::downloads()->onGiv(p->releaseSocket(), ep, m);
+				dl::inst().onGiv(p->releaseSocket(), ep, m);
 				r = ACCEPTED;
 			}
 		}
