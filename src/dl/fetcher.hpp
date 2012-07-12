@@ -19,30 +19,27 @@
 #ifndef DL_FETCHER_HPP
 #define DL_FETCHER_HPP
 
-#include <set>
-
 #include <boost/enable_shared_from_this.hpp>
 #include <boost/noncopyable.hpp>
 
-#include "downloader.hpp"
+#include "downloaders.hpp"
 
 namespace dl {
 
 class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::noncopyable
 {
 public:
-	typedef std::set<Downloader::Ptr> Container;
-	typedef Container::iterator iterator;
+	typedef Downloaders::iterator iterator;
 	
-	iterator begin() const { return container_.begin(); }
-	iterator end() const {return container_.end(); }
-	std::size_t size() const { return container_.size(); }
-	void insert(Downloader::Ptr p) { container_.insert(p); }
-	void erase(Downloader::Ptr p) { container_.erase(p); }
-	void clear() { container_.clear(); }
+	iterator begin() const { return dlrs_.begin(); }
+	iterator end() const {return dlrs_.end(); }
+	std::size_t size() const { return dlrs_.size(); }
+	void insert(Downloader::Ptr p) { dlrs_.insert(p); }
+	void erase(Downloader::Ptr p) { dlrs_.erase(p); }
+	void clear() { dlrs_.clear(); }
 
 private:
-	Container container_;
+	Downloaders dlrs_;
 };
 
 } // namespace dl
