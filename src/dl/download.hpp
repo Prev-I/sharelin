@@ -45,7 +45,7 @@
 #include "io.hpp"
 #include "../search/searcher.hpp"
 #include "downloader.hpp"
-#include "downloaders.hpp"
+#include "fetcher.hpp"
 #include "range_destribute.hpp"
 #include "../traf_client.hpp"
 #include "bytes_receive_buffer.hpp"
@@ -75,7 +75,7 @@ public:
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
-	uint CountDownloaders() const { return downloaders_.size(); }
+	uint CountDownloaders() const { return fetcher_.size(); }
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
@@ -95,7 +95,7 @@ public:
 
 	template <typename T> void Dump(T out) 
 	{ 
-		std::copy(downloaders_.begin(), downloaders_.end(), out); 
+		std::copy(fetcher_.begin(), fetcher_.end(), out); 
 	}
 
 	template <typename T> void CopySources(T out)
@@ -143,7 +143,7 @@ private:
 	util::Period periodSave_;
 	srch::Searcher searcher_;
 	Sources sources_;
-	Downloaders downloaders_;
+	Fetcher fetcher_;
 	async_task::Work work_;
 	RangeDestribute range_destribute_;
 	TrafClient traf_;

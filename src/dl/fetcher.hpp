@@ -1,0 +1,52 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef DL_FETCHER_HPP
+#define DL_FETCHER_HPP
+
+#include <set>
+
+#include <boost/enable_shared_from_this.hpp>
+#include <boost/noncopyable.hpp>
+
+#include "downloader.hpp"
+
+namespace dl {
+
+class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::noncopyable
+{
+public:
+	typedef std::set<Downloader::Ptr> Container;
+	typedef Container::iterator iterator;
+	
+	iterator begin() const { return container_.begin(); }
+	iterator end() const {return container_.end(); }
+	std::size_t size() const { return container_.size(); }
+	void insert(Downloader::Ptr p) { container_.insert(p); }
+	void erase(Downloader::Ptr p) { container_.erase(p); }
+	void clear() { container_.clear(); }
+
+private:
+	Container container_;
+};
+
+} // namespace dl
+
+#endif // DL_FETCHER_HPP
+
+

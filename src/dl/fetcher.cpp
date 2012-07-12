@@ -16,37 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_DOWNLOADERS_HPP
-#define DL_DOWNLOADERS_HPP
-
-#include <set>
-
-#include <boost/enable_shared_from_this.hpp>
-#include <boost/noncopyable.hpp>
-
-#include "downloader.hpp"
+#include "fetcher.hpp"
 
 namespace dl {
 
-class Downloaders: public boost::enable_shared_from_this<Downloaders>, public boost::noncopyable
-{
-public:
-	typedef std::set<Downloader::Ptr> Container;
-	typedef Container::iterator iterator;
-	
-	iterator begin() const { return container_.begin(); }
-	iterator end() const {return container_.end(); }
-	std::size_t size() const { return container_.size(); }
-	void insert(Downloader::Ptr p) { container_.insert(p); }
-	void erase(Downloader::Ptr p) { container_.erase(p); }
-	void clear() { container_.clear(); }
-
-private:
-	Container container_;
-};
-
 } // namespace dl
-
-#endif // DL_DOWNLOADERS_HPP
-
-

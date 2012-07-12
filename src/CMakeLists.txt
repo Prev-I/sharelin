@@ -179,12 +179,13 @@ set (SETTINGS_SRC
     )
 
 set (DL_SRC
-		dl/download
-		dl/manager
-		dl/downloader
-		dl/bytes_receive_buffer
-		dl/file_receive_buffer
-		dl/range_destribute
+		dl/download.cpp
+		dl/manager.cpp
+		dl/downloader.cpp
+		dl/bytes_receive_buffer.cpp
+		dl/file_receive_buffer.cpp
+		dl/range_destribute.cpp
+		dl/fetcher.cpp
     )
 
 add_executable (sharelin 
