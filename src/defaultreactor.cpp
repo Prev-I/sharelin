@@ -508,6 +508,7 @@ void DefaultReactor::QDownloadInfo()
 
 	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
 
+	/*
 	std::vector<SourceHostEx> sources;
 	pdl->CopySources(std::back_inserter(sources));
 	uint nsource = 0;
@@ -524,6 +525,7 @@ void DefaultReactor::QDownloadInfo()
 		Put("source_after", after);
 		Put("source_nick", Url::encode(host.nick));
 	}
+	*/
 }
 
 void DefaultReactor::QSearchResults()
