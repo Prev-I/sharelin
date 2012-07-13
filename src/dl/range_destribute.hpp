@@ -21,16 +21,16 @@
 
 #include "fragments_map.hpp"
 #include "byterange.hpp"
-#include "fetcher.hpp"
 #include "filemapptr.hpp"
 #include "colored_range.hpp"
+#include "downloaders.hpp"
 
 namespace dl {
 
 class RangeDestribute
 {
 public:
-	RangeDestribute(const Fetcher& d): downloaders_(d) {}
+	RangeDestribute(const Downloaders& d): downloaders_(d) {}
 	void set_map(FileMapPtr p) { map_ = p; }
 	ByteRange select_range(Downloader::Ptr);
 
@@ -55,7 +55,7 @@ private:
 	typedef ColoredRange<file_offset_t, Color> CachedRange;
 	typedef FragmentsMap<CachedRange, ColoredRangeComparer<file_offset_t, Color> > Cache;
 
-	const Fetcher& downloaders_;
+	const Downloaders& downloaders_;
 	Cache cache_;
 	FileMapPtr map_;
 };

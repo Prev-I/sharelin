@@ -77,7 +77,7 @@ Download::Download(Manager& m, Id id):
 	periodSources_(boost::posix_time::seconds(5)),
 	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer()),
-	range_destribute_(fetcher_),
+	range_destribute_(downloaders_),
 	traf_(*app::GetTraffIn())
 {
 }
@@ -156,7 +156,7 @@ void Download::Cancel()
 
 bool Download::is_connected(ip::Endpoint e) const
 {
-	for(Fetcher::iterator i = fetcher_.begin(); i != fetcher_.end(); ++ i)
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++ i)
 		if((*i)->endpoint() == e)
 			return true;
 	return false;
@@ -227,7 +227,7 @@ void Download::handle_error(const bs::error_code& err, Downloader::Ptr p)
 	if(err != ba::error::operation_aborted)
 		p->close();
 
-	fetcher_.erase(p);
+	downloaders_.erase(p);
 }
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
@@ -240,7 +240,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 			if(AllowDownloader())
 			{
 				Downloader::Ptr pDownloader(new Downloader(*this, pSock, p->endpoint));
-				fetcher_.insert(pDownloader);
+				downloaders_.insert(pDownloader);
 				assign_task(pDownloader);
 				++momentDlrs_;
 			}
@@ -253,7 +253,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
 		{
 			Downloader::Ptr p(new Downloader(*this, pGatekeeper->GetSocketPtr(), pHost));
-			fetcher_.insert(p);
+			downloaders_.insert(p);
 			OnIdle(p);
 		}
 		return true;
@@ -312,7 +312,7 @@ void Download::ConnectSource()
 
 	++momentDlrs_;
 	Downloader::Ptr pDownloader(new Downloader(*this, pSource->endpoint));
-	fetcher_.insert(pDownloader);
+	downloaders_.insert(pDownloader);
 	pDownloader->connect(bind(&Download::on_connected, shared_from_this(), _1, pDownloader));
 }
 
@@ -324,7 +324,7 @@ void Download::on_connected(const bs::error_code& err, Downloader::Ptr p)
 	{
 #warning ("restore push");
 		sources_[p->endpoint()]->connectAfter = now() + 5 * 60;
-		fetcher_.erase(p);
+		downloaders_.erase(p);
 	}
 	else assign_task(p);
 }
@@ -533,7 +533,7 @@ void Download::downloaders_tick()
 {
 	using namespace dl;
 
-	std::set<Downloader::Ptr> ptrs(fetcher_.begin(), fetcher_.end());
+	std::set<Downloader::Ptr> ptrs(downloaders_.begin(), downloaders_.end());
 
 	foreach(Downloader::Ptr p, ptrs) 
 	{
@@ -555,7 +555,7 @@ void Download::downloaders_tick()
 				{
 					verb2::dl << "Downloader " << p->endpoint() << " stalled " << std::endl;
 					p->close();
-					fetcher_.erase(p);
+					downloaders_.erase(p);
 				}
 				break;
 			}
@@ -572,8 +572,8 @@ void Download::OnTimer( std::time_t now )
 	if(status_ == TRANSFER)
 	{
 //		std::vector<Downloader::Ptr> ptrs;
-//		ptrs.reserve(fetcher_.size());
-//		std::copy(fetcher_.begin(), fetcher_.end(), std::back_inserter(ptrs));
+//		ptrs.reserve(downloaders_.size());
+//		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
 		downloaders_tick();
 
 		assert(searcher_.attached());
@@ -605,7 +605,7 @@ void Download::Detach(Downloader::Ptr p)
 		if(!p->Pushed()) Push(p->endpoint());
 	}
 
-	fetcher_.erase(p);
+	downloaders_.erase(p);
 }
 */
 
@@ -645,7 +645,7 @@ void Download::assign_task(Downloader::Ptr p)
 	{
 		verb2::dl << "No work for: " << p->endpoint() << std::endl;
 		p->close();
-		fetcher_.erase(p);
+		downloaders_.erase(p);
 	}
 	/*
 	//if(status_ == TRANSFER && p->task() == Downloader::FETCH_FILE)
@@ -660,11 +660,11 @@ void Download::assign_task(Downloader::Ptr p)
 			if(!fetch_file(p))
 			{
 				p->Close();
-				fetcher_.erase(p);
+				downloaders_.erase(p);
 			}
 		}
 	}
-	else assert(fetcher_.empty());
+	else assert(downloaders_.empty());
 	*/
 }
 
@@ -813,7 +813,7 @@ void Download::SaveParams()
 uint Download::AvrRate() const
 {
 	uint rate = 0;
-	for(Fetcher::iterator i = fetcher_.begin(); i != fetcher_.end(); ++i)
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
 		rate += (*i)->traf().rate();
 
 	return rate;
@@ -861,13 +861,13 @@ void Download::Stop()
 void Download::CloseDownloaders()
 {
 
-	for(Fetcher::iterator i = fetcher_.begin(); i != fetcher_.end(); ++i)
+	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
 	{
 		//if(p->task() == Downloader::FETCH_FILE)
 		//	cancel_write(p->range());
 		(*i)->close();
 	}
-	fetcher_.clear();
+	downloaders_.clear();
 }
 
 void Download::CancelTasks()

@@ -21,25 +21,50 @@
 
 #include <boost/enable_shared_from_this.hpp>
 #include <boost/noncopyable.hpp>
+#include <boost/function.hpp>
 
 #include "downloaders.hpp"
+#include "sources.hpp"
+#include "range_destribute.hpp"
+#include "bytes_receive_buffer.hpp"
+#include "file_receive_buffer.hpp"
+#include "../traf_client.hpp"
+#include "range_destribute.hpp"
+#include "downloader.hpp"
+#include "../search/searcher.hpp"
+#include "io.hpp"
+#include "../share/weakinfo.hpp"
+#include "../filemap.hpp"
+#include "filemapptr.hpp"
+#include "../file.hpp"
+#include "period.hpp"
 
 namespace dl {
 
 class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::noncopyable
 {
 public:
-	typedef Downloaders::iterator iterator;
-	
-	iterator begin() const { return dlrs_.begin(); }
-	iterator end() const {return dlrs_.end(); }
-	std::size_t size() const { return dlrs_.size(); }
-	void insert(Downloader::Ptr p) { dlrs_.insert(p); }
-	void erase(Downloader::Ptr p) { dlrs_.erase(p); }
-	void clear() { dlrs_.clear(); }
+	typedef boost::function<void()> Handler;
 
+	Fetcher();
+
+	void start(File, FileMapPtr, share::WeakInfo, Handler);
+	void stop();
+	void tick();
+	void add_source(const SourceHost&);
+	
 private:
-	Downloaders dlrs_;
+	bool active() const { return handler_; }
+
+	Downloaders downloaders_;
+	Sources sources_;
+	RangeDestribute range_destribute_;
+	TrafClient traf_;
+//	srch::Searcher searcher_;
+	File file_;
+	FileMapPtr map_;
+	Handler handler_;
+	share::WeakInfo info_;
 };
 
 } // namespace dl

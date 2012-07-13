@@ -20,6 +20,11 @@
 #include <boost/filesystem.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/version.hpp>
+#include <sys/types.h>
+#include <sys/uio.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
 
 namespace bfs = boost::filesystem;
 using boost::lexical_cast;
@@ -34,6 +39,16 @@ inline bfs::path Path(const std::string& path)
 }
 
 namespace FileSystem {
+
+void create_file(const std::string& name, file_offset_t size)
+{
+	int f = open(name.c_str(), O_CREAT | O_RDWR, S_IRUSR | S_IWUSR);
+
+	if(f == -1) throw std::runtime_error("couldn't create file");
+	char c = 0;
+	pwrite(f, &c, 1, size - 1);
+	close(f);
+}
 
 std::string MakeAvailableName(const std::string& base)
 {

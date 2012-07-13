@@ -35,6 +35,7 @@ TrafManager::~TrafManager()
 void TrafManager::attach(TrafClient* c)
 {
 	clients_.insert(c);
+	++moment_connections_.second;
 }
 
 void TrafManager::detach(TrafClient* c)
@@ -47,6 +48,12 @@ void TrafManager::tick(std::time_t now)
 {
 	if(timestamp_ == now) return;
 	timestamp_ = now;
+
+	if(moment_connections_.first != now)
+	{
+		moment_connections_.first = now;
+		moment_connections_.second = 0;
+	}
 
 	const std::size_t minimal_reserved = 32;
 

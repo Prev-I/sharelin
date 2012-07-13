@@ -41,7 +41,7 @@ void RangeDestribute::rebuild_cache()
 		cache_.add(CachedRange(*i, c));
 	}
 
-	for(Fetcher::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
+	for(Downloaders::const_iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
 	{
 		if((*i)->task().type == HttpTask::FETCH_FILE)
 		{

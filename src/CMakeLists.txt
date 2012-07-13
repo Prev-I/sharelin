@@ -186,6 +186,7 @@ set (DL_SRC
 		dl/file_receive_buffer.cpp
 		dl/range_destribute.cpp
 		dl/fetcher.cpp
+		dl/sources.cpp
     )
 
 add_executable (sharelin 

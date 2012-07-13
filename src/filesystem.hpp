@@ -23,6 +23,7 @@
 #include <boost/cstdint.hpp>
 #include <boost/filesystem.hpp>
 #include <assert.h>
+#include "types.hpp"
 
 namespace FileSystem {
 
@@ -44,6 +45,7 @@ void CreateDirectory(const std::string& path);
 void Unlink(const std::string& path);
 void CopyFile(const std::string& from, const std::string& to);
 void PrepareFolder(const std::string&);
+void create_file(const std::string&, file_offset_t);
 
 bool IsRegularFile(const std::string& path);
 bool IsSymlink(const std::string&);

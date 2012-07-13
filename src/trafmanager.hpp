@@ -22,6 +22,7 @@
 #include <set>
 #include <ctime>
 #include <cstddef>
+#include <utility>
 
 #include "trafmeter.hpp"
 #include "types.hpp"
@@ -33,11 +34,14 @@ class TrafManager
 public:
 	TrafManager(std::size_t max_quota = 1024);
 	~TrafManager();
-	void tick(std::time_t);
 
+	void tick(std::time_t);
 	void quota(std::size_t max) { max_quota_ = max; }
+
 	uint64 rate() const { return meter_.rate(); } 
 	uint64 total() const { return meter_.total(); }
+	std::size_t moment_connections() const { return moment_connections_.second; }
+
 	void attach(TrafClient*);
 	void detach(TrafClient*);
 
@@ -49,6 +53,7 @@ private:
 	std::size_t max_quota_;
 	std::time_t timestamp_;
 	TrafMeter<uint64> meter_;
+	std::pair<std::time_t, std::size_t> moment_connections_;
 };
 
 #endif //TRAFMANAGER_HPP
