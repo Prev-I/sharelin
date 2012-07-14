@@ -88,7 +88,7 @@ public:
 	void OnTimer( std::time_t now );
 	void Detach(Downloader::Ptr);
 	void Cancel();
-	void AddSource(const SourceHost& host);
+	void add_source(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();

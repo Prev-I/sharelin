@@ -76,7 +76,7 @@ void extract_locations(const std::string& value, Download& download)
 		const std::string uri = line.substr(0, line.find(' '));
 		SourceHost host;
 		if(host.FromUri(uri))
-		       	download.AddSource(host);
+		       	download.add_source(host);
 	}
 }
 

@@ -332,7 +332,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 		SourceHost src;
 		src.endpoint = i->first;
 		src.uri = i->second;
-		pDownload->AddSource(src);
+		pDownload->add_source(src);
 	}
 
 	Put("status", "Download created");
@@ -416,7 +416,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 			(!tmp.ed2k.empty() && tmp.ed2k == req.ed2k)
 		  )
 		{
-			pDownload->AddSource(results[i].host);
+			pDownload->add_source(results[i].host);
 		}
 	}
 

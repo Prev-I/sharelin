@@ -565,7 +565,7 @@ void Download::OnTimer( std::time_t now )
 		searcher_.dumpResults(std::back_inserter(results));
 		searcher_.clear();
 		foreach(const srch::Result& r, results)
-			AddSource(r.host);
+			sources_.add(r.host);
 
 		if(moment_ != app::now())
 		{
@@ -745,7 +745,7 @@ void Download::LoadParams()
 			ss >> addr;
 			SourceHost src;
 			if(src.endpoint.fromString(addr))
-				AddSource(src);
+				sources_.add(src);
 		}
 	}
 }
@@ -861,19 +861,9 @@ void Download::CancelTasks()
 	work_.Abort();
 }
 
-void Download::AddSource(const SourceHost& source)
+void Download::add_source(const SourceHost& source)
 {
 	sources_.add(source);
-	/*
-	Sources::iterator i = sources_.find(source.endpoint);
-	if(i == sources_.end())
-		sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
-	else
-	{
-		i->second->hubs = source.hubs;
-		i->second->guid = source.guid;
-	}
-	*/
 }
 
 } // namespace dl
