@@ -122,7 +122,6 @@ private:
 	void DetachMe();
 	bool AllowDownloader() const;
 	void Push(ip::Endpoint);
-	void validate();
 	std::string InfPath();
 	bool is_connected(ip::Endpoint) const;
 	void on_connected(const bs::error_code&, Downloader::Ptr);
@@ -131,6 +130,7 @@ private:
 	void on_tiger(const bs::error_code&, BytesBufferPtr, Downloader::Ptr);
 	void handle_error(const bs::error_code&, Downloader::Ptr);
 	void downloaders_tick();
+	bool is_transfer() const;
 
 	Manager& manager_;
 	Id id_;

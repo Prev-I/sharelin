@@ -19,18 +19,35 @@
 #ifndef DL_VALIDATOR_HPP
 #define DL_VALIDATOR_HPP
 
+#include <string>
+
+#include "tigertree.hpp"
 #include "filemapptr.hpp"
+#include "../asynctask.hpp"
+#include "byterange.hpp"
+#include "../asynchash.hpp"
 
 namespace dl {
 
 class Validator
 {
 public:
-	Validator(FileMapPtr&);
+	Validator();
+	void start(const std::string&, FileMapPtr);
+	void set_tree(const TigerTree&);
+	void stop();
 	void tick();
+	bool busy() const { return work_.Busy(); }
 
 private:
-	FileMapPtr& map_;
+	ByteRange select_range() const;
+	void validate();
+	void on_hashed(const async_hash::Result&);
+
+	FileMapPtr map_;
+	std::string path_;
+	TigerTree tiger_;
+	async_task::Work work_;
 };
 
 } // namespace dl

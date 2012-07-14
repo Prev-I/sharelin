@@ -73,7 +73,7 @@ void Server::Done(Task::Ptr p)
 	io_.post(boost::bind(&Server::Complete, this, p));
 }
 
-bool Server::Has(Task::Ptr p)
+bool Server::Has(Task::Ptr p) const
 {
 	return threads_.find(p) != threads_.end() || std::find(tasks_.begin(), tasks_.end(), p) != tasks_.end();
 }

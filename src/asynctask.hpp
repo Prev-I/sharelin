@@ -72,7 +72,7 @@ public:
 	Work(): pServer_(0) {}
 	Work(Server* pServer): pServer_(pServer) {}
 	void Attach(Server*);
-	bool Busy();
+	bool Busy() const; 
 	void Abort();
 
 	template<typename T>

@@ -76,8 +76,7 @@ Download::Download(Manager& m, Id id):
 	work_(app::GetTaskServer()),
 	range_destribute_(downloaders_),
 	traf_(*app::GetTraffIn()),
-	sources_(downloaders_),
-	validator_(pFileMap_)
+	sources_(downloaders_)
 {
 }
 
@@ -142,6 +141,12 @@ void Download::Priority(unsigned n)
 {
 	if(n > HIGH) throw std::logic_error("Priority is too high");
 	priority_ = n;
+}
+
+bool Download::is_transfer() const
+{
+	return validator_.busy() || !downloaders_.empty() || 
+		( pFileMap_->status() != Integrity::FULL && pFileMap_->status() != Integrity::VALID );
 }
 
 void Download::Cancel()
@@ -304,54 +309,15 @@ void Download::FileUpdated()
 	if(s == Integrity::VALID || s == Integrity::INVALID)
 	{
 		assert(!work_.Busy());
-		CloseDownloaders();
 		FileComplete();
 	}
 	else if(s == Integrity::FULL)
 	{
-		CloseDownloaders();
 		status_ = HASH;
 		file_.Sync();
 		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
 	}
-
-	validate(); // TODO put somewhere else
-}
-
-void Download::validate()
-{
-	if(fileInfo_->tigerTree.empty())
-		return;
-
-	const file_offset_t versize = fileInfo_->tigerTree.minimalRange();
-
-	ByteRange r;
-	for(FileMap::iterator i = pFileMap_->begin(); r.empty() && i != pFileMap_->end(); ++i)
-	{
-		if(i->color() != Integrity::FULL)
-			continue;
-
-		file_offset_t offset = i->first();
-		if(offset % versize) offset += versize - offset % versize;
-		assert(offset % versize == 0);
-		if(offset > i->last()) continue;
-
-		FileMap::iterator next = i;
-		++next;
-		file_offset_t length = (next == pFileMap_->end() ? i->last() - offset + 1 : versize);
-		length = std::min(length, versize);
-
-		if(offset + length - 1 <= i->last())
-			r.set(offset, length);
-	}
-
-	if( !r.empty() )
-	{
-		file_.Sync();
-		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::TTR, r, boost::bind(&Download::Hashed, this, _1)));
-	}
-
 }
 
 void Download::DetachMe()
@@ -434,21 +400,13 @@ void Download::Hashed(const async_hash::Result& result)
 	assert(result.status == async_hash::GOOD);
 
 	bool match = false;
-	if(r.length() == fileInfo_->size)
-	{
-		assert(r.offset() == 0);
+	assert(r.length() == fileInfo_->size);
+	assert(r.offset() == 0);
 
-		match |= !result.sha1.empty() && result.sha1 == fileInfo_->sha1; 
-		match |= !result.ttr.empty() && result.ttr == fileInfo_->ttr; 
-		match |= !result.md5.empty() && result.md5 == fileInfo_->md5; 
-		match |= !result.ed2k.empty() && result.ed2k == fileInfo_->ed2k; 
-
-	}
-	else
-	{
-		assert(!result.ttr.empty());
-		match = result.ttr == Hashes::TTR(fileInfo_->tigerTree.get(r.offset(), r.length()));
-	}
+	match |= !result.sha1.empty() && result.sha1 == fileInfo_->sha1; 
+	match |= !result.ttr.empty() && result.ttr == fileInfo_->ttr; 
+	match |= !result.md5.empty() && result.md5 == fileInfo_->md5; 
+	match |= !result.ed2k.empty() && result.ed2k == fileInfo_->ed2k; 
 
 	if(match)
 	{
@@ -483,6 +441,7 @@ void Download::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloade
 		share::FileInfo f = *fileInfo_;
 		f.tigerTree = t;
 		share::inst().update(f);
+		validator_.set_tree(t);
 
 		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		//pFileMap_->SetVerificationSize(t.minimalRange());
@@ -537,6 +496,7 @@ void Download::OnTimer( std::time_t now )
 	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
 	{
+		validator_.tick();
 //		std::vector<Downloader::Ptr> ptrs;
 //		ptrs.reserve(downloaders_.size());
 //		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
@@ -552,6 +512,9 @@ void Download::OnTimer( std::time_t now )
 		if(AllowDownloader()) ConnectSource();
 
 		if(periodSave_.set()) SaveParams();
+
+		if(!is_transfer())
+			FileUpdated();
 	}
 }
 
@@ -771,6 +734,8 @@ void Download::Resume()
 	}
 
 	status_ = TRANSFER;
+	validator_.start(fileInfo_->path, pFileMap_);
+	validator_.set_tree(fileInfo_->tigerTree);
 
 	FileUpdated();
 }
@@ -778,6 +743,7 @@ void Download::Resume()
 void Download::Stop()
 {
 	SearchMan::inst().detach(searcher_);
+	validator_.stop();
 	CloseDownloaders();
 	CancelTasks();
 	SaveParams();

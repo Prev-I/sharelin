@@ -21,7 +21,7 @@
 
 namespace async_task {
 
-bool Work::Busy()
+bool Work::Busy() const
 {
 	if(!pServer_) throw ServerNotConnected();
 	return pServer_->Has(pTask_.lock());

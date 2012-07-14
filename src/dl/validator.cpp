@@ -16,15 +16,104 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/bind.hpp>
+
 #include "validator.hpp"
 #include "../filemap.hpp"
+#include "../verb.hpp"
+#include "../asynctaskserver.hpp"
+#include "../app.hpp"
+
+using boost::bind;
 
 namespace dl {
 
-Validator::Validator(FileMapPtr& p): map_(p) {}
+Validator::Validator():  
+	work_(app::GetTaskServer())
+	{}
 
 void Validator::tick()
 {
+	if(!map_) return;
+	if(tiger_.empty()) return;
+	if(work_.Busy()) return;
+
+	validate();
+}
+
+void Validator::on_hashed(const async_hash::Result& result)
+{
+	assert(!work_.Busy());
+
+	ByteRange r = result.range;
+
+	if(result.status == async_hash::FILE_ERROR)
+	{
+		verb1::dl << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
+		return;
+	}
+
+	if( result.ttr == Hashes::TTR(tiger_.get(r.offset(), r.length())) )
+		map_->set_valid(r);
+	else
+	{
+		verb2::dl << "Invalidating " << path_ << " Range: " << r.first() << "-" << r.last() << std::endl;
+		map_->set_invalid(r);
+	}
+}
+
+void Validator::set_tree(const TigerTree& tiger)
+{
+	tiger_ = tiger;
+}
+
+void Validator::start(const std::string& path, FileMapPtr map)
+{
+	map_ = map;
+	path_ = path;
+}
+
+void Validator::stop()
+{
+	work_.Abort();
+	map_.reset();
+	path_.clear();
+	tiger_.clear();
+}
+
+void Validator::validate()
+{
+	ByteRange r = select_range();
+	if(r.empty()) return;
+
+	work_.Run(async_hash::Task(path_, Hashes::Mask::TTR, r, bind(&Validator::on_hashed, this, _1)));
+}
+
+ByteRange Validator::select_range() const
+{
+	const file_offset_t versize = tiger_.minimalRange();
+
+	ByteRange r;
+
+	for(FileMap::iterator i = map_->begin(); r.empty() && i != map_->end(); ++i)
+	{
+		if(i->color() != Integrity::FULL) continue;
+
+		file_offset_t offset = i->first();
+		if(offset % versize) offset += versize - offset % versize;
+		assert(offset % versize == 0);
+		if(offset > i->last()) continue;
+
+		FileMap::iterator next = i;
+		++next;
+		file_offset_t length = (next == map_->end() ? i->last() - offset + 1 : versize);
+		length = std::min(length, versize);
+
+		if(offset + length - 1 <= i->last())
+			r.set(offset, length);
+	}
+
+	return r;
 }
 
 } // namespace dl
