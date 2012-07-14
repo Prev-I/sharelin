@@ -51,6 +51,7 @@
 #include "bytes_receive_buffer.hpp"
 #include "file_receive_buffer.hpp"
 #include "sources.hpp"
+#include "validator.hpp"
 
 namespace dl {
 
@@ -146,6 +147,7 @@ private:
 	RangeDestribute range_destribute_;
 	TrafClient traf_;
 	Sources sources_;
+	Validator validator_;
 };
 
 } // namespace dl

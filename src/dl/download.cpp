@@ -76,7 +76,8 @@ Download::Download(Manager& m, Id id):
 	work_(app::GetTaskServer()),
 	range_destribute_(downloaders_),
 	traf_(*app::GetTraffIn()),
-	sources_(downloaders_)
+	sources_(downloaders_),
+	validator_(pFileMap_)
 {
 }
 

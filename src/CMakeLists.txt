@@ -187,6 +187,7 @@ set (DL_SRC
 		dl/range_destribute.cpp
 		dl/fetcher.cpp
 		dl/sources.cpp
+		dl/validator.cpp
     )
 
 add_executable (sharelin 
