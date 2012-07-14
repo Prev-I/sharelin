@@ -30,7 +30,7 @@
 #include "download.hpp"
 #include "foreach.hpp"
 #include "../trafmanager.hpp"
-#include "downloadrequest.hpp"
+#include "recipe.hpp"
 #include "../verb.hpp"
 
 namespace dl {
@@ -140,7 +140,7 @@ void Manager::OnTimer( std::time_t now )
 	}
 }
 
-DownloadPtr Manager::Create(const DownloadRequest& req)
+DownloadPtr Manager::Create(const Recipe& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{

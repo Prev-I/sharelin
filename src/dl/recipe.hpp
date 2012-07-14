@@ -16,12 +16,12 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_DOWNLOADREQUEST_HPP
-#define DL_DOWNLOADREQUEST_HPP
+#ifndef DL_RECIPE_HPP
+#define DL_RECIPE_HPP
 
 namespace dl {
 
-struct DownloadRequest
+struct Recipe
 {
 	Hashes::SHA1 sha1;
 	Hashes::TTR ttr;
@@ -33,4 +33,4 @@ struct DownloadRequest
 
 } // namespace dl
 
-#endif //DL_DOWNLOADREQUEST_HPP
+#endif //DL_RECIPE_HPP

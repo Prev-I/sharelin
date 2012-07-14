@@ -30,13 +30,13 @@
 
 namespace dl {
 
-struct DownloadRequest;
+struct Recipe;
 
 class Manager
 {
 public:
 	Manager();
-	DownloadPtr Create(const DownloadRequest& request);
+	DownloadPtr Create(const Recipe& request);
 	void Start();
 	void Shutdown();
 	void Update();
