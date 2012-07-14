@@ -50,6 +50,7 @@
 #include "../traf_client.hpp"
 #include "bytes_receive_buffer.hpp"
 #include "file_receive_buffer.hpp"
+#include "sources.hpp"
 
 namespace dl {
 
@@ -98,14 +99,15 @@ public:
 		std::copy(downloaders_.begin(), downloaders_.end(), out); 
 	}
 
+	/*
 	template <typename T> void CopySources(T out)
 	{
 		for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 			*out++ = *(i->second);
 	}
+	*/
 
 private:
-	typedef std::map<ip::Endpoint, SourceHostEx::Ptr> Sources;
 	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
 	typedef boost::shared_ptr<FileReceiveBuffer> FileBufferPtr;
 
@@ -142,11 +144,11 @@ private:
 	util::Period periodSources_;
 	util::Period periodSave_;
 	srch::Searcher searcher_;
-	Sources sources_;
 	Downloaders downloaders_;
 	async_task::Work work_;
 	RangeDestribute range_destribute_;
 	TrafClient traf_;
+	Sources sources_;
 };
 
 } // namespace dl

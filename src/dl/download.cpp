@@ -78,7 +78,8 @@ Download::Download(Manager& m, Id id):
 	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer()),
 	range_destribute_(downloaders_),
-	traf_(*app::GetTraffIn())
+	traf_(*app::GetTraffIn()),
+	sources_(downloaders_)
 {
 }
 
@@ -161,16 +162,17 @@ bool Download::is_connected(ip::Endpoint e) const
 			return true;
 	return false;
 }
+
 void Download::Push(ip::Endpoint ep)
 {
-	Sources::iterator i = sources_.find(ep);
-	if(i == sources_.end()) return;
-	SourceHostEx::Ptr pHost(i->second);
 	if(app::firewalled()) return;
-	if(pHost->guid.trivial()) return;
-	if(pHost->hubs.empty()) return;
 
-	const ip::Endpoint hub = pHost->hubs[rand() % pHost->hubs.size()];
+	const Sources::iterator i = sources_.find(ep);
+	if(i == sources_.end()) return;
+	if(i->guid.trivial()) return;
+	if(i->hubs.empty()) return;
+
+	const ip::Endpoint hub = i->hubs[rand() % i->hubs.size()];
 
 	verb2::dl << "Pushing via " << hub << std::endl;
 	ip::Endpoint self = app::endpoint();
@@ -180,7 +182,7 @@ void Download::Push(ip::Endpoint ep)
 	w.Begin(g2::PUSH);
 
 	w.Begin(g2::TO);
-	w.Write(pHost->guid.begin(), 16);
+	w.Write(i->guid.begin(), 16);
 	w.Close(g2::TO);
 
 	w.Pod(self.address.value);
@@ -198,14 +200,11 @@ void Download::Push(ip::Endpoint ep)
 
 bool Download::hasSource(Guid guid)
 {
-	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
-	{
-		SourceHostEx::Ptr p = i->second;
-		if(p->guid == guid)
-			return true;
-	}
+	Sources::iterator i = sources_.begin();
 
-	return false;
+	while(i != sources_.end() && i->guid != guid) ++i;
+
+	return i != sources_.end();
 }
 
 void Download::on_file(const bs::error_code& err, FileBufferPtr buf, Downloader::Ptr p)
@@ -232,33 +231,14 @@ void Download::handle_error(const bs::error_code& err, Downloader::Ptr p)
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
-	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
-	{
-		SourceHostEx::Ptr p = i->second;
-		if(p->endpoint == endpoint)
-		{
-			if(AllowDownloader())
-			{
-				Downloader::Ptr pDownloader(new Downloader(*this, pSock, p->endpoint));
-				downloaders_.insert(pDownloader);
-				assign_task(pDownloader);
-				++momentDlrs_;
-			}
-		}
-	}
-	/*
-	if(sources_.find(guid) != sources_.end())
-	{
-		SourceHostEx::Ptr pHost = sources_[guid];
-		if(AllowDownloader() && pHost->connections <= pHost->maxConnections)
-		{
-			Downloader::Ptr p(new Downloader(*this, pGatekeeper->GetSocketPtr(), pHost));
-			downloaders_.insert(p);
-			OnIdle(p);
-		}
-		return true;
-	}
-	*/
+	Sources::iterator i = sources_.find(endpoint);
+
+	if(i == sources_.end() || !AllowDownloader()) return;
+
+	Downloader::Ptr pDownloader(new Downloader(*this, pSock, i->endpoint));
+	downloaders_.insert(pDownloader);
+	assign_task(pDownloader);
+	++momentDlrs_;
 }
 
 void Download::OnFileSize(file_offset_t size)
@@ -295,6 +275,8 @@ bool Download::AllowDownloader() const
 
 void Download::ConnectSource()
 {
+	Sources::iterator i = sources_.suggest();
+	/*
 	SourceHostEx::Ptr pSource;
 	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
@@ -305,13 +287,15 @@ void Download::ConnectSource()
 		pSource = p;
 		break;
 	}
+	*/
+	if(i == sources_.end()) return;
 
-	if(!pSource) return;
+//	if(!pSource) return;
 
-	verb2::dl << "Connecting to " << pSource->endpoint << " to download " << fileInfo_->title() << std::endl;
+	verb2::dl << "Connecting to " << i->endpoint << " to download " << fileInfo_->title() << std::endl;
 
 	++momentDlrs_;
-	Downloader::Ptr pDownloader(new Downloader(*this, pSource->endpoint));
+	Downloader::Ptr pDownloader(new Downloader(*this, i->endpoint));
 	downloaders_.insert(pDownloader);
 	pDownloader->connect(bind(&Download::on_connected, shared_from_this(), _1, pDownloader));
 }
@@ -322,8 +306,8 @@ void Download::on_connected(const bs::error_code& err, Downloader::Ptr p)
 
 	if(err) 
 	{
-#warning ("restore push");
-		sources_[p->endpoint()]->connectAfter = now() + 5 * 60;
+		sources_.connect_after(p->endpoint(), now() + 5 * 60);
+		Push(p->endpoint());
 		downloaders_.erase(p);
 	}
 	else assign_task(p);
@@ -628,7 +612,9 @@ void Download::assign_task(Downloader::Ptr p)
 	else
 	{
 		verb2::dl << "Assigning file fetch: " << p->endpoint() << std::endl;
-		std::string uri = sources_[p->endpoint()]->uri;
+		Sources::iterator i = sources_.find(p->endpoint());
+		assert(i != sources_.end());
+		std::string uri = i->uri;
 		if(uri.empty()) uri = "/uri-res/N2R?urn:" + DefaultURN();
 		HttpTask t(HttpTask::FETCH_FILE, uri);
 		ByteRange r = range_destribute_.select_range(p);
@@ -804,7 +790,7 @@ void Download::SaveParams()
 
 	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
 	{
-		f << "source " << i->first << std::endl;
+		f << "source " << i->endpoint << std::endl;
 	}
 
 	f.close();
@@ -877,6 +863,8 @@ void Download::CancelTasks()
 
 void Download::AddSource(const SourceHost& source)
 {
+	sources_.add(source);
+	/*
 	Sources::iterator i = sources_.find(source.endpoint);
 	if(i == sources_.end())
 		sources_[source.endpoint] = SourceHostEx::Ptr(new SourceHostEx(source));
@@ -885,6 +873,7 @@ void Download::AddSource(const SourceHost& source)
 		i->second->hubs = source.hubs;
 		i->second->guid = source.guid;
 	}
+	*/
 }
 
 } // namespace dl
