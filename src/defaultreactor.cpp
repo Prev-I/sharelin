@@ -462,7 +462,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("size", inf.size);
 	Put("hrsize", Ui::HumanReadable(inf.size));
 	Put("progress", Ui::DownloadProgress(pdl));
-	Put("downloaders", pdl->CountSources());
+	Put("downloaders", pdl->count_sources());
 	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
 	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.toString());
 	Put("ttr", inf.ttr.empty() ? "n/a" : inf.ttr.toString());
@@ -728,8 +728,8 @@ void DefaultReactor::QDownloads()
 		Put("download_name", Ui::AdaptString(inf.name));
 		Put("download_size", Ui::HumanReadable(inf.size));
 		Put("download_rate", Ui::HumanReadable(p->AvrRate()));
-		Put("sources", p->CountSources());
-		Put("active_sources", p->CountDownloaders());
+		Put("sources", p->count_sources());
+		Put("active_sources", p->count_downloaders());
 		Put("progress", Ui::DownloadProgress(p));
 		Put("download_id", inf.partial);
 		Put("priority", int(p->Priority()));

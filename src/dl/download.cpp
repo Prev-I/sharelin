@@ -32,7 +32,6 @@
 #include "../asynctaskserver.hpp"
 #include "foreach.hpp"
 #include "../filemanager.hpp"
-#include "../search.hpp"
 #include "../filemap.hpp"
 #include "../asynchash.hpp"
 #include "manager.hpp"
@@ -64,12 +63,9 @@ Download::Download(Manager& m, Id id):
 	pFileMap_(new FileMap),
 	status_(STOP),
 	priority_(NORMAL),
-	periodSources_(boost::posix_time::seconds(5)),
+//	periodSources_(boost::posix_time::seconds(5)),
 	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer()),
-	traf_(*app::GetTraffIn()),
-	fetcher_(Fetcher::Ptr(new Fetcher(validator_, sources_))),
-	connector_(Connector::Ptr(new Connector(*fetcher_, sources_))),
 	transfer_(new Transfer)
 {
 }
@@ -141,20 +137,17 @@ void Download::Priority(unsigned n)
 
 std::vector<Downloader::Ptr> Download::dump_downloaders() const
 {
-	std::vector<Downloader::Ptr> v;
-
-	foreach(Downloader::Ptr p, fetcher_->downloaders())
-		v.push_back(p);
-	foreach(Downloader::Ptr p, connector_->downloaders())
-		v.push_back(p);
-
-	return v;
+	return transfer_->dump_downloaders();
 }
 
-bool Download::is_transfer() const
+std::size_t Download::count_downloaders() const
 {
-	return validator_.busy() || fetcher_->active() || connector_->active() || 
-		( pFileMap_->status() != Integrity::FULL && pFileMap_->status() != Integrity::VALID );
+	return transfer_->count_downloaders();
+}
+
+std::size_t Download::count_sources() const
+{
+	return transfer_->count_sources();
 }
 
 void Download::Cancel()
@@ -168,19 +161,13 @@ void Download::Cancel()
 
 bool Download::hasSource(Guid guid)
 {
-	Sources::iterator i = sources_.begin();
-
-	while(i != sources_.end() && i->second.guid != guid) ++i;
-
-	return i != sources_.end();
+	return transfer_->has_source(guid);
 }
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
 	if(status_ != TRANSFER) return;
-
-	Downloader::Ptr p(new Downloader(pSock, endpoint, sources_));
-	fetcher_->insert(p);
+	transfer_->accept(pSock, endpoint);
 }
 
 void Download::OnFileSize(file_offset_t size)
@@ -227,7 +214,7 @@ void Download::FileUpdated()
 void Download::DetachMe()
 {
 	work_.Abort();
-	CloseDownloaders();
+	transfer_->stop();
 	manager_.Detach(shared_from_this());
 }
 
@@ -333,22 +320,11 @@ void Download::OnTimer( std::time_t now )
 	//std::cout << Downloader::Count() << std::endl;
 	if(status_ == TRANSFER)
 	{
-		validator_.tick();
-		fetcher_->tick();
-		connector_->tick();
-
-		assert(searcher_.attached());
-		std::vector<srch::Result> results;
-		searcher_.dumpResults(std::back_inserter(results));
-		searcher_.clear();
-		foreach(const srch::Result& r, results)
-			add_source(r.host);
-
-//		if(AllowDownloader()) ConnectSource();
-
 		if(periodSave_.set()) SaveParams();
 
-		if(!is_transfer())
+		transfer_->tick();
+
+		if(transfer_->is_idle())
 			FileUpdated();
 	}
 }
@@ -469,7 +445,7 @@ void Download::SaveParams()
 		*/
 	}
 
-	for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
+	for(Sources::const_iterator i = transfer_->sources().begin(); i != transfer_->sources().end(); ++i)
 	{
 		f << "source " << i->second.endpoint << std::endl;
 	}
@@ -479,14 +455,7 @@ void Download::SaveParams()
 
 uint Download::AvrRate() const
 {
-	uint rate = 0;
-
-	foreach(Downloader::Ptr p, fetcher_->downloaders())
-		rate += p->traf().rate();
-	foreach(Downloader::Ptr p, connector_->downloaders())
-		rate += p->traf().rate();
-
-	return rate;
+	return transfer_->rate();
 }
 
 void Download::Resume()
@@ -499,13 +468,6 @@ void Download::Resume()
 	{ 
 		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
 
-		srch::Criteria crt;
-		crt.sha1 = fileInfo_->sha1;
-		crt.ttr = fileInfo_->ttr;
-		crt.md5 = fileInfo_->md5;
-		crt.ed2k = fileInfo_->ed2k;
-
-		searcher_ = SearchMan::inst().create(crt, srch::AUTO);
 	}
 	catch (std::exception& e)
 	{
@@ -515,27 +477,17 @@ void Download::Resume()
 	}
 
 	status_ = TRANSFER;
-	validator_.start(fileInfo_->path, pFileMap_);
-	validator_.set_tree(fileInfo_->tigerTree);
-	fetcher_->start(file_, pFileMap_, fileInfo_);
+	transfer_->start(file_, pFileMap_, fileInfo_);
 
 	FileUpdated();
 }
 
 void Download::Stop()
 {
-	SearchMan::inst().detach(searcher_);
-	validator_.stop();
-	CloseDownloaders();
+	transfer_->stop();
 	CancelTasks();
 	SaveParams();
 	status_ = STOP;
-}
-
-void Download::CloseDownloaders()
-{
-	connector_->stop();
-	fetcher_->stop();
 }
 
 void Download::CancelTasks()
@@ -545,7 +497,7 @@ void Download::CancelTasks()
 
 void Download::add_source(const SourceHost& source)
 {
-	sources_[source.endpoint] = source;
+	transfer_->add_source(source);
 }
 
 } // namespace dl

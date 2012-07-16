@@ -36,7 +36,7 @@ bool Download::operator()(dl::DownloadPtr p1, dl::DownloadPtr p2) const
 		case Tags::size: return p1->GetFileInfo()->size < p2->GetFileInfo()->size;
 		case Tags::done: return DownloadProgress(p1) < DownloadProgress(p2);
 		case Tags::rate: return p1->AvrRate() < p2->AvrRate();
-		case Tags::sources: return p1->CountDownloaders() < p2->CountDownloaders();
+		case Tags::sources: return p1->count_downloaders() < p2->count_downloaders();
 		case Tags::priority: return p1->Priority() < p2->Priority();
 		default: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
 	}

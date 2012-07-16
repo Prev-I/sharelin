@@ -39,15 +39,17 @@
 #include "guid.hpp"
 #include "../netfwd.hpp"
 #include "../share/weakinfo.hpp"
-#include "../search/defs.hpp"
 #include "../sourcehost.hpp"
-#include "io.hpp"
+//#include "io.hpp"
+#include "../search/defs.hpp"
 #include "../search/searcher.hpp"
 #include "../traf_client.hpp"
 #include "sources.hpp"
 #include "validator.hpp"
 #include "fetcher.hpp"
 #include "connector.hpp"
+
+#warning "sweep includes"
 
 namespace dl {
 
@@ -74,8 +76,9 @@ public:
 	share::WeakInfo GetFileInfo() const { return fileInfo_; }
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
-	uint CountSources() const { return sources_.size(); }
-	uint CountDownloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
+	std::size_t count_downloaders() const;
+	std::size_t count_sources() const;
+//	uint CountDownloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
@@ -96,13 +99,11 @@ public:
 private:
 	void LoadParams();
 	void FileComplete();
-	void CloseDownloaders();
 	void CancelTasks();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
 	std::string InfPath();
-	bool is_transfer() const;
 
 	Manager& manager_;
 	Id id_;
@@ -111,15 +112,9 @@ private:
 	StatusType status_;
 	uint priority_;
 	File file_;
-	util::Period periodSources_;
+//	util::Period periodSources_;
 	util::Period periodSave_;
-	srch::Searcher searcher_;
 	async_task::Work work_;
-	TrafClient traf_;
-	Sources sources_;
-	Validator validator_;
-	Fetcher::Ptr fetcher_;
-	Connector::Ptr connector_;
 	std::auto_ptr<Transfer> transfer_;
 };
 

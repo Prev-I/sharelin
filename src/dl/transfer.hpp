@@ -19,12 +19,50 @@
 #ifndef DL_TRANSFER_HPP
 #define DL_TRANSFER_HPP
 
+#include "fetcher.hpp"
+#include "connector.hpp"
+#include "sources.hpp"
+#include "../share/weakinfo.hpp"
+#include "../filemap.hpp"
+#include "../file.hpp"
+#include "../sourcehost.hpp"
+#include "guid.hpp"
+#include "../traf_client.hpp"
+#include "validator.hpp"
+#include "../search/searcher.hpp"
+
 namespace dl {
 
 class Transfer
 {
 public:
+	Transfer();
+
+	void start(File, FileMapPtr, share::WeakInfo);
+	void stop();
+	void tick();
+	void accept(TcpSocketPtr, ip::Endpoint);
+	void add_source(const SourceHost&);
+	std::size_t count_downloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
+	std::size_t count_sources() const { return sources_.size(); }
+
+	bool is_idle() const;
+	const Sources& sources() const { return sources_; }
+	std::vector<Downloader::Ptr> dump_downloaders() const;
+	bool has_source(Guid) const;
+	std::size_t rate() const;
+
 private:
+	share::WeakInfo info_;
+	FileMapPtr map_;
+	File file_;
+
+	srch::Searcher searcher_;
+	TrafClient traf_;
+	Sources sources_;
+	Validator validator_;
+	Fetcher::Ptr fetcher_;
+	Connector::Ptr connector_;
 };
 
 } // namespace dl
