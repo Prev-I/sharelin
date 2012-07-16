@@ -766,8 +766,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 	using namespace dl::dlr_state;
 	dl::DownloadPtr pdl = dl::inst().Get(id);
 	typedef boost::shared_ptr <dl::Downloader> DownloaderPtr;
-	std::vector< DownloaderPtr > downloaders;
-	pdl->Dump(std::back_inserter(downloaders));
+	std::vector< DownloaderPtr > downloaders(pdl->dump_downloaders());
 
 	foreach(DownloaderPtr pDlr, downloaders)
 	{

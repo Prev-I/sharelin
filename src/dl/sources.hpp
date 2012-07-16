@@ -20,15 +20,20 @@
 #define DL_SOURCES_HPP
 
 #include <map>
+
+#include "../sourcehost.hpp"
+
+namespace dl {
+
+typedef std::map<ip::Endpoint, SourceHost> Sources;
+
+/*
 #include <vector>
 #include <ctime>
 
 #include <boost/iterator/transform_iterator.hpp>
 
-#include "../sourcehost.hpp"
-#include "downloaders.hpp"
 
-namespace dl {
 
 class Sources
 {
@@ -45,9 +50,7 @@ class Sources
 public:
 	typedef boost::transform_iterator<Adaptor, Map::const_iterator> iterator;
 
-	Sources(Downloaders&);
 	void add(const SourceHost&);
-	iterator suggest();
 	iterator find(const ip::Endpoint& e) const { return iterator(map_.find(e)); }
 	iterator begin() const { return iterator(map_.begin()); }
 	iterator end() const { return iterator(map_.end()); }
@@ -55,11 +58,9 @@ public:
 	void connect_after(ip::Endpoint, std::time_t);
 
 private:
-	void update_cache();
 	Map map_;
-	Downloaders& downloaders_;
-	std::vector<ip::Endpoint> cache_;
 };
+*/
 
 } // namespace dl
 

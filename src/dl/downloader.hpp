@@ -35,6 +35,7 @@
 #include "../g2queueinfo.hpp"
 #include "dlr_state.hpp"
 #include "http_task.hpp"
+#include "sources.hpp"
 
 class Receiver;
 
@@ -49,8 +50,8 @@ public:
 	typedef boost::shared_ptr<Downloader> Ptr;
 	typedef std::vector<ByteRange> Ranges;
 
-	Downloader(Download&, ip::Endpoint);
-	Downloader(Download&, TcpSocketPtr, ip::Endpoint);
+	Downloader(ip::Endpoint, Sources&);
+	Downloader(TcpSocketPtr, ip::Endpoint, Sources&);
 
 	~Downloader();
 
@@ -112,7 +113,6 @@ private:
 	void headers_received(const bs::error_code&);
 	void compose_common_headers(std::ostream&);
 
-	Download& download_;
 	TcpSocketPtr socket_;
 	ba::streambuf message_;
 	ip::Endpoint endpoint_;
@@ -128,6 +128,7 @@ private:
 	std::string tiger_uri_;
 	bool pushed_;
 	dl::dlr_state::type state_;
+	Sources& sources_;
 
 	static std::size_t instances_;
 };

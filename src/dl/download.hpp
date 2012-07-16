@@ -44,14 +44,11 @@
 #include "../sourcehost.hpp"
 #include "io.hpp"
 #include "../search/searcher.hpp"
-#include "downloader.hpp"
-#include "downloaders.hpp"
-#include "range_destribute.hpp"
 #include "../traf_client.hpp"
-#include "bytes_receive_buffer.hpp"
-#include "file_receive_buffer.hpp"
 #include "sources.hpp"
 #include "validator.hpp"
+#include "fetcher.hpp"
+#include "connector.hpp"
 
 namespace dl {
 
@@ -77,7 +74,7 @@ public:
 	FileMapPtr GetFileMap() { return pFileMap_; }
 	uint AvrRate() const;
 	uint CountSources() const { return sources_.size(); }
-	uint CountDownloaders() const { return downloaders_.size(); }
+	uint CountDownloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
@@ -87,49 +84,23 @@ public:
 	void Stop();
 	void Pause();
 	void OnTimer( std::time_t now );
-	void Detach(Downloader::Ptr);
 	void Cancel();
 	void add_source(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();
-	void OnTiger(const TigerTree& t);
 
-	template <typename T> void Dump(T out) 
-	{ 
-		std::copy(downloaders_.begin(), downloaders_.end(), out); 
-	}
-
-	/*
-	template <typename T> void CopySources(T out)
-	{
-		for(Sources::iterator i = sources_.begin(); i != sources_.end(); ++i)
-			*out++ = *(i->second);
-	}
-	*/
+	std::vector<Downloader::Ptr> dump_downloaders() const;
 
 private:
-	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
-	typedef boost::shared_ptr<FileReceiveBuffer> FileBufferPtr;
-
 	void LoadParams();
 	void FileComplete();
 	void CloseDownloaders();
 	void CancelTasks();
-	void ConnectSource();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
-	bool AllowDownloader() const;
-	void Push(ip::Endpoint);
 	std::string InfPath();
-	bool is_connected(ip::Endpoint) const;
-	void on_connected(const bs::error_code&, Downloader::Ptr);
-	void assign_task(Downloader::Ptr);
-	void on_file(const bs::error_code&, FileBufferPtr, Downloader::Ptr);
-	void on_tiger(const bs::error_code&, BytesBufferPtr, Downloader::Ptr);
-	void handle_error(const bs::error_code&, Downloader::Ptr);
-	void downloaders_tick();
 	bool is_transfer() const;
 
 	Manager& manager_;
@@ -142,12 +113,12 @@ private:
 	util::Period periodSources_;
 	util::Period periodSave_;
 	srch::Searcher searcher_;
-	Downloaders downloaders_;
 	async_task::Work work_;
-	RangeDestribute range_destribute_;
 	TrafClient traf_;
 	Sources sources_;
 	Validator validator_;
+	Fetcher::Ptr fetcher_;
+	Connector::Ptr connector_;
 };
 
 } // namespace dl

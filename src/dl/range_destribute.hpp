@@ -33,6 +33,7 @@ public:
 	RangeDestribute(const Downloaders& d): downloaders_(d) {}
 	void set_map(FileMapPtr p) { map_ = p; }
 	ByteRange select_range(Downloader::Ptr);
+	bool need_sources(); 
 
 private:
 	void rebuild_cache();

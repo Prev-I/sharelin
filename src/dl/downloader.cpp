@@ -66,7 +66,7 @@ template <typename T> void extract_ranges(std::string value, T out)
 	}
 }
 
-void extract_locations(const std::string& value, Download& download)
+void extract_locations(const std::string& value, Sources& srcs)
 {	
 	std::stringstream s(value);
 	std::string line;
@@ -76,7 +76,7 @@ void extract_locations(const std::string& value, Download& download)
 		const std::string uri = line.substr(0, line.find(' '));
 		SourceHost host;
 		if(host.FromUri(uri))
-		       	download.add_source(host);
+			srcs.insert(std::make_pair(host.endpoint, host));
 	}
 }
 
@@ -96,8 +96,7 @@ inline void abort(int n)
 	throw bs::error_code(n, net_err::category());
 }
 
-Downloader::Downloader(Download& dl, ip::Endpoint e):
-	download_(dl),
+Downloader::Downloader(ip::Endpoint e, Sources& s):
 	socket_(new ba::ip::tcp::socket(app::io())),
 	message_(16 * 1024),
 	endpoint_(e),
@@ -105,13 +104,13 @@ Downloader::Downloader(Download& dl, ip::Endpoint e):
 	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(false),
-	state_(CLOSED)
+	state_(CLOSED),
+	sources_(s)
 {
 	++instances_;
 }
 
-Downloader::Downloader(Download& dl, TcpSocketPtr sock, ip::Endpoint e):
-	download_(dl),
+Downloader::Downloader(TcpSocketPtr sock, ip::Endpoint e, Sources& s):
 	socket_(sock),
 	message_(16 * 1024),
 	endpoint_(e),
@@ -119,7 +118,8 @@ Downloader::Downloader(Download& dl, TcpSocketPtr sock, ip::Endpoint e):
 	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(true),
-	state_(IDLE)
+	state_(IDLE),
+	sources_(s)
 {
 	++instances_;
 }
@@ -187,7 +187,7 @@ void Downloader::process_request()
 		}
 		
 		else if(istarts_with(header, "Alt-Location:"))
-			extract_locations(value, download_);
+			extract_locations(value, sources_);
 
 		else if(tiger_uri_.empty() && istarts_with(header, "X-Thex-URI:"))
  		{

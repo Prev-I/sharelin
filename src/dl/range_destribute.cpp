@@ -51,6 +51,18 @@ void RangeDestribute::rebuild_cache()
 	}
 }
 
+bool RangeDestribute::need_sources() 
+{
+#warning ("optimize this")
+	rebuild_cache();
+
+	Cache::iterator i = cache_.begin();
+
+	while(i != cache_.end() && i->color() == Color::BLACK) ++i;
+
+	return i != cache_.end();
+}
+
 ByteRange RangeDestribute::find_range(Downloader::Ptr p) const
 {
 	for(Cache::iterator i = cache_.begin(); i != cache_.end(); ++i)
