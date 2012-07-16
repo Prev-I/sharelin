@@ -43,6 +43,7 @@
 #include "../verb.hpp"
 #include "util.hpp"
 #include "downloader.hpp"
+#include "transfer.hpp"
 
 namespace dl {
 
@@ -57,14 +58,6 @@ using boost::iequals;
 using util::now;
 using util::since;
 
-namespace {
-
-const uint DOWNLOADERS_PER_SECOND = 5;
-const std::time_t SOURCE_REST_TIME = 15 * 60;
-
-} //namespace
-
-
 Download::Download(Manager& m, Id id):
 	manager_(m),
 	id_(id),
@@ -76,9 +69,12 @@ Download::Download(Manager& m, Id id):
 	work_(app::GetTaskServer()),
 	traf_(*app::GetTraffIn()),
 	fetcher_(Fetcher::Ptr(new Fetcher(validator_, sources_))),
-	connector_(Connector::Ptr(new Connector(*fetcher_, sources_)))
+	connector_(Connector::Ptr(new Connector(*fetcher_, sources_))),
+	transfer_(new Transfer)
 {
 }
+
+Download::~Download() {}
 
 void Download::Open(const std::string& path)
 {
@@ -170,51 +166,6 @@ void Download::Cancel()
 	DetachMe();
 }
 
-/*
-bool Download::is_connected(ip::Endpoint e) const
-{
-	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++ i)
-		if((*i)->endpoint() == e)
-			return true;
-	return false;
-}
-*/
-/*
-void Download::Push(ip::Endpoint ep)
-{
-	if(app::firewalled()) return;
-
-	const Sources::iterator i = sources_.find(ep);
-	if(i == sources_.end()) return;
-	if(i->guid.trivial()) return;
-	if(i->hubs.empty()) return;
-
-	const ip::Endpoint hub = i->hubs[rand() % i->hubs.size()];
-
-	verb2::dl << "Pushing via " << hub << std::endl;
-	ip::Endpoint self = app::endpoint();
-	g2::Packet push;
-	g2::Writer w(push);
-
-	w.Begin(g2::PUSH);
-
-	w.Begin(g2::TO);
-	w.Write(i->guid.begin(), 16);
-	w.Close(g2::TO);
-
-	w.Pod(self.address.value);
-	w.Pod(self.port);
-
-	w.Close(g2::PUSH);
-*/
-	/*push.payload.write_pod(self.address.value);
-	push.payload.write_pod(self.port);
-	g2::PacketIterator i = push.packets.add(G2::PacketType::TO);
-	i->payload.write(guid.Get(), guid.Get() + 16);
-	*/
-//	app::g2net()->sendUdp(hub, push);
-//}
-
 bool Download::hasSource(Guid guid)
 {
 	Sources::iterator i = sources_.begin();
@@ -226,9 +177,6 @@ bool Download::hasSource(Guid guid)
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
-//	Sources::iterator i = sources_.find(endpoint);
-//
-//	if(i == sources_.end() || !AllowDownloader()) return;
 	if(status_ != TRANSFER) return;
 
 	Downloader::Ptr p(new Downloader(pSock, endpoint, sources_));
@@ -255,45 +203,6 @@ void Download::OnFileSize(file_offset_t size)
 		pFileMap_->init(size);
 	}
 }
-
-/*
-bool Download::AllowDownloader() const
-{
-	return 
-		status_ == TRANSFER && 
-		app::GetTraffIn()->moment_connections() < DOWNLOADERS_PER_SECOND &&
-		Downloader::instances() < app::settings()->net.maxDownloads&&
-		!traf_.throttle() && 
-		(pFileMap_->status().value() & (Integrity::EMPTY | Integrity::INVALID));
-}
-*/
-
-/*
-void Download::ConnectSource()
-{
-	Sources::iterator i = sources_.suggest();
-	if(i == sources_.end()) return;
-
-	verb2::dl << "Connecting to " << i->endpoint << " to download " << fileInfo_->title() << std::endl;
-
-	Downloader::Ptr pDownloader(new Downloader(*this, i->endpoint));
-	downloaders_.insert(pDownloader);
-	pDownloader->connect(bind(&Download::on_connected, shared_from_this(), _1, pDownloader));
-}
-
-void Download::on_connected(const bs::error_code& err, Downloader::Ptr p)
-{
-	verb2::dl << "Downloader " << p->endpoint() << " on_connect: " << err.message() << std::endl;
-	downloaders_.erase(p);
-
-	if(err) 
-	{
-		sources_.connect_after(p->endpoint(), now() + 5 * 60);
-		Push(p->endpoint());
-	}
-	else fetcher_->insert(p);
-}
-*/
 
 void Download::FileUpdated()
 {
@@ -427,9 +336,6 @@ void Download::OnTimer( std::time_t now )
 		validator_.tick();
 		fetcher_->tick();
 		connector_->tick();
-//		std::vector<Downloader::Ptr> ptrs;
-//		ptrs.reserve(downloaders_.size());
-//		std::copy(downloaders_.begin(), downloaders_.end(), std::back_inserter(ptrs));
 
 		assert(searcher_.attached());
 		std::vector<srch::Result> results;
@@ -446,20 +352,6 @@ void Download::OnTimer( std::time_t now )
 			FileUpdated();
 	}
 }
-
-/*
-void Download::Detach(Downloader::Ptr p)
-{
-	if(p->CompletedTasks() == 0)
-	{
-		sources_[p->endpoint()]->connectAfter = now() + SOURCE_REST_TIME;
-
-		if(!p->Pushed()) Push(p->endpoint());
-	}
-
-	downloaders_.erase(p);
-}
-*/
 
 std::string Download::DefaultURN() const
 {
@@ -642,9 +534,6 @@ void Download::Stop()
 
 void Download::CloseDownloaders()
 {
-//	for(Downloaders::iterator i = downloaders_.begin(); i != downloaders_.end(); ++i)
-//		(*i)->close();
-//	downloaders_.clear();
 	connector_->stop();
 	fetcher_->stop();
 }

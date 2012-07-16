@@ -103,7 +103,7 @@ set (SHARE_SRC
     )
 
 set (SEARCH_SRC
-		search/manager
+		search/manager.cpp
 		search/privatesearcher
 		search/searcher
 		search/defs
@@ -175,7 +175,7 @@ set (UI_SRC
     )
 
 set (SETTINGS_SRC
-		settings/manager
+		settings/manager.cpp
     )
 
 set (DL_SRC
@@ -189,6 +189,7 @@ set (DL_SRC
 		dl/sources.cpp
 		dl/connector.cpp
 		dl/validator.cpp
+		dl/transfer.cpp
     )
 
 add_executable (sharelin 

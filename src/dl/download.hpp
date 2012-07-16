@@ -19,10 +19,9 @@
 #ifndef DL_DOWNLOAD_HPP
 #define DL_DOWNLOAD_HPP
 
-#include <set>
-#include <map>
 #include <stdexcept>
 #include <ctime>
+#include <memory>
 
 #include <boost/shared_ptr.hpp>
 #include <boost/enable_shared_from_this.hpp>
@@ -53,6 +52,7 @@
 namespace dl {
 
 class Manager;
+class Transfer;
 
 class Download: public boost::enable_shared_from_this<Download>
 {
@@ -66,6 +66,7 @@ public:
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
 	Download(Manager&, Id);
+	~Download();
 	StatusType Status() const { return status_; }
 	uint Priority() const { return priority_; }
 	void Priority(unsigned); 
@@ -119,6 +120,7 @@ private:
 	Validator validator_;
 	Fetcher::Ptr fetcher_;
 	Connector::Ptr connector_;
+	std::auto_ptr<Transfer> transfer_;
 };
 
 } // namespace dl
