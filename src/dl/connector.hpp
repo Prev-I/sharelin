@@ -25,32 +25,34 @@
 #include "sources.hpp"
 #include "fetcher.hpp"
 #include "downloaders.hpp"
+#include "ticker.hpp"
 
 namespace dl {
 
 class Connector: public boost::enable_shared_from_this<Connector>, public boost::noncopyable
 {
 public:
-	typedef boost::shared_ptr<Connector> Ptr;
-
 	Connector(Fetcher&, Sources&);
-	void tick();
-	bool active() const { return !downloaders_.empty(); }
+
+	void start();
 	void stop();
+	bool active() const { return !downloaders_.empty(); }
 	const Downloaders& downloaders() const { return downloaders_; }
 
 private:
 	//void Push(ip::Endpoint);
 	void on_connected(const bs::error_code&, Downloader::Ptr);
 	void update_cache();
-	void connect_random_host();
 	ip::Endpoint select_endpoint();
 	void push(ip::Endpoint);
+	void tick();
+	void make_connections();
 
 	Downloaders downloaders_;
 	Fetcher& fetcher_;
 	Sources& sources_;
 	std::vector<ip::Endpoint> cache_;
+	Ticker ticker_;
 };
 
 } // namespace dl

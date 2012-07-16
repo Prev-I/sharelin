@@ -37,19 +37,12 @@
 #include "../asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
-#include "../netfwd.hpp"
 #include "../share/weakinfo.hpp"
 #include "../sourcehost.hpp"
-//#include "io.hpp"
-#include "../search/defs.hpp"
-#include "../search/searcher.hpp"
-#include "../traf_client.hpp"
 #include "sources.hpp"
 #include "validator.hpp"
 #include "fetcher.hpp"
 #include "connector.hpp"
-
-#warning "sweep includes"
 
 namespace dl {
 
@@ -78,7 +71,6 @@ public:
 	uint AvrRate() const;
 	std::size_t count_downloaders() const;
 	std::size_t count_sources() const;
-//	uint CountDownloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
@@ -112,7 +104,6 @@ private:
 	StatusType status_;
 	uint priority_;
 	File file_;
-//	util::Period periodSources_;
 	util::Period periodSave_;
 	async_task::Work work_;
 	std::auto_ptr<Transfer> transfer_;

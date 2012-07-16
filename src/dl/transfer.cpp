@@ -25,8 +25,8 @@ namespace dl {
 
 Transfer::Transfer():
 	traf_(*app::GetTraffIn()),
-	fetcher_(Fetcher::Ptr(new Fetcher(validator_, sources_))),
-	connector_(Connector::Ptr(new Connector(*fetcher_, sources_)))
+	fetcher_(new Fetcher(validator_, sources_)),
+	connector_(new Connector(*fetcher_, sources_))
 	{
 	}	
 
@@ -49,6 +49,7 @@ void Transfer::start(File f, FileMapPtr m, share::WeakInfo i)
 	validator_.start(info_->path, map_);
 	validator_.set_tree(info_->tigerTree);
 	fetcher_->start(file_, map_, info_);
+	connector_->start();
 }
 
 void Transfer::stop()
@@ -91,7 +92,6 @@ void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 void Transfer::tick()
 {
 	validator_.tick();
-	connector_->tick();
 
 	assert(searcher_.attached());
 	std::vector<srch::Result> results;

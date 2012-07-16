@@ -62,7 +62,7 @@ private:
 	Sources sources_;
 	Validator validator_;
 	Fetcher::Ptr fetcher_;
-	Connector::Ptr connector_;
+	boost::shared_ptr<Connector> connector_;
 };
 
 } // namespace dl

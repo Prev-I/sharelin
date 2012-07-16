@@ -35,8 +35,14 @@ namespace dl {
 
 Connector::Connector(Fetcher& f, Sources& s):
 	fetcher_(f),
-	sources_(s)
+	sources_(s),
+	ticker_(app::io())
 	{}
+
+void Connector::start()
+{
+	ticker_.tick(boost::posix_time::seconds(3), bind(&Connector::tick, this));
+}
 
 void Connector::stop()
 {
@@ -44,6 +50,7 @@ void Connector::stop()
 		p->close();
 
 	downloaders_.clear();
+	ticker_.cancel();
 }
 
 void Connector::tick()
@@ -61,13 +68,36 @@ void Connector::tick()
 		}
 	}
 
-	const bool need_more = 
-		downloaders_.size() < 5 && 
-		fetcher_.need_sources() &&
-		app::GetTraffIn()->moment_connections() < 5 &&
-		Downloader::instances() < app::settings()->net.maxDownloads; 
+	if(fetcher_.need_sources()) 
+		make_connections();
 
-	if(need_more) connect_random_host();
+	ticker_.tick(boost::posix_time::seconds(3), bind(&Connector::tick, this));
+}
+
+void Connector::make_connections()
+{
+	const int max_connections = 5;
+	const std::size_t max_per_second = 10;
+	const std::size_t max_queue = 5;
+
+	for(int i = 0; i < max_connections; ++i)
+	{
+		const bool allowed = 
+			downloaders_.size() < max_queue && 
+			app::GetTraffIn()->moment_connections() < max_per_second &&
+			Downloader::instances() < app::settings()->net.maxDownloads; 
+
+		if(!allowed) break;
+
+		const ip::Endpoint e = select_endpoint();
+		if(e.empty()) break;
+
+		verb2::dl << "Connecting to " << e << std::endl;
+
+		Downloader::Ptr p(new Downloader(e, sources_));
+		downloaders_.insert(p);
+		p->connect(bind(&Connector::on_connected, shared_from_this(), _1, p));
+	}
 }
 
 void Connector::update_cache()
@@ -76,18 +106,6 @@ void Connector::update_cache()
 		cache_.push_back(i->first);
 
 	std::random_shuffle(cache_.begin(), cache_.end());
-}
-
-void Connector::connect_random_host()
-{
-	const ip::Endpoint e = select_endpoint();
-	if(e.empty()) return;
-
-	verb2::dl << "Connecting to " << e << std::endl;
-
-	Downloader::Ptr p(new Downloader(e, sources_));
-	downloaders_.insert(p);
-	p->connect(bind(&Connector::on_connected, shared_from_this(), _1, p));
 }
 
 void Connector::on_connected(const bs::error_code& err, Downloader::Ptr p)
