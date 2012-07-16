@@ -39,8 +39,6 @@
 #include "sources.hpp"
 #include "ticker.hpp"
 
-class Ticker;
-
 namespace dl {
 
 class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::noncopyable
