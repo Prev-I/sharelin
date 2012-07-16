@@ -19,6 +19,8 @@
 #ifndef DL_FETCHER_HPP
 #define DL_FETCHER_HPP
 
+#include <memory>
+
 #include <boost/enable_shared_from_this.hpp>
 #include <boost/noncopyable.hpp>
 #include <boost/function.hpp>
@@ -35,6 +37,9 @@
 #include "io.hpp"
 #include "validator.hpp"
 #include "sources.hpp"
+#include "ticker.hpp"
+
+class Ticker;
 
 namespace dl {
 
@@ -46,7 +51,6 @@ public:
 
 	void start(File, FileMapPtr, share::WeakInfo);
 	void stop();
-	void tick();
 	void insert(Downloader::Ptr);
 	const Downloaders& downloaders() const { return downloaders_; }
 	bool active() const { return !downloaders_.empty(); }
@@ -60,6 +64,7 @@ private:
 	void handle_error(const bs::error_code&, Downloader::Ptr);
 	void on_tiger(const bs::error_code&, BytesBufferPtr, Downloader::Ptr);
 	void assign_task(Downloader::Ptr);
+	void tick();
 
 	Downloaders downloaders_;
 	RangeDestribute range_destribute_;
@@ -70,6 +75,7 @@ private:
 	bool active_;
 	Validator& validator_;
 	Sources& sources_;
+	Ticker ticker_;
 };
 
 } // namespace dl

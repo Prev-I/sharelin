@@ -91,7 +91,6 @@ void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 void Transfer::tick()
 {
 	validator_.tick();
-	fetcher_->tick();
 	connector_->tick();
 
 	assert(searcher_.attached());

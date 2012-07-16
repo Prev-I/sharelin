@@ -151,6 +151,8 @@ set(COMMON_SRC
 		common/conv/conv
 		common/conv/base32
 		common/conv/common
+		common/ticker.cpp
+		common/ticker_core.cpp
 )
 
 set (G2PACKET_SRC

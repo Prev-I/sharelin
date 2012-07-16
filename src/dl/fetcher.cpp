@@ -39,7 +39,8 @@ Fetcher::Fetcher(Validator& v, Sources& s):
 	traf_(*app::GetTraffIn()),
 	active_(false),
 	validator_(v),
-	sources_(s)
+	sources_(s),
+	ticker_(app::io())
 	{
 	}
 
@@ -51,6 +52,7 @@ void Fetcher::start(File f, FileMapPtr m, share::WeakInfo i)
 	active_ = true;
 
 	range_destribute_.set_map(map_);
+	ticker_.tick(boost::posix_time::seconds(1), bind(&Fetcher::tick, this));
 }
 
 bool Fetcher::need_sources()
@@ -91,6 +93,8 @@ void Fetcher::tick()
 			{}
 		}
 	}
+
+	ticker_.tick(boost::posix_time::seconds(1), bind(&Fetcher::tick, this));
 }
 
 void Fetcher::on_file(const bs::error_code& err, FileBufferPtr buf, Downloader::Ptr p)
@@ -150,6 +154,7 @@ void Fetcher::stop()
 	foreach(Downloader::Ptr p, downloaders_) 
 		p->close();
 
+	ticker_.cancel();
 	downloaders_.clear();
 	file_.Close();
 	map_.reset();
