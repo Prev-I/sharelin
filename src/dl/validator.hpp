@@ -26,6 +26,7 @@
 #include "../asynctask.hpp"
 #include "byterange.hpp"
 #include "../asynchash.hpp"
+#include "ticker.hpp"
 
 namespace dl {
 
@@ -36,18 +37,19 @@ public:
 	void start(const std::string&, FileMapPtr);
 	void set_tree(const TigerTree&);
 	void stop();
-	void tick();
 	bool busy() const { return work_.Busy(); }
 
 private:
 	ByteRange select_range() const;
 	void validate();
 	void on_hashed(const async_hash::Result&);
+	void tick();
 
 	FileMapPtr map_;
 	std::string path_;
 	TigerTree tiger_;
 	async_task::Work work_;
+	Ticker ticker_;
 };
 
 } // namespace dl

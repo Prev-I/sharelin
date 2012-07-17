@@ -91,8 +91,6 @@ void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 
 void Transfer::tick()
 {
-	validator_.tick();
-
 	assert(searcher_.attached());
 	std::vector<srch::Result> results;
 	searcher_.dumpResults(std::back_inserter(results));

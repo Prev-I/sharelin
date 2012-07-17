@@ -29,11 +29,13 @@ using boost::bind;
 namespace dl {
 
 Validator::Validator():  
-	work_(app::GetTaskServer())
+	work_(app::GetTaskServer()),
+	ticker_(app::io())
 	{}
 
 void Validator::tick()
 {
+	ticker_.tick(boost::posix_time::seconds(1), bind(&Validator::tick, this));
 	if(!map_) return;
 	if(tiger_.empty()) return;
 	if(work_.Busy()) return;
@@ -71,6 +73,7 @@ void Validator::start(const std::string& path, FileMapPtr map)
 {
 	map_ = map;
 	path_ = path;
+	ticker_.tick(boost::posix_time::seconds(1), bind(&Validator::tick, this));
 }
 
 void Validator::stop()
@@ -79,6 +82,7 @@ void Validator::stop()
 	map_.reset();
 	path_.clear();
 	tiger_.clear();
+	ticker_.cancel();
 }
 
 void Validator::validate()
