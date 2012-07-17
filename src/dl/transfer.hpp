@@ -50,7 +50,6 @@ public:
 
 	const Sources& sources() const { return sources_; }
 	std::vector<Downloader::Ptr> dump_downloaders() const;
-	bool has_source(Guid) const;
 	std::size_t rate() const;
 
 private:

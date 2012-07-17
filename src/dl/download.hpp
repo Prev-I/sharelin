@@ -66,7 +66,7 @@ public:
 	share::WeakInfo GetFileInfo() const { return fileInfo_; }
 	std::string DefaultURN() const;
 
-	bool hasSource(Guid guid);
+	bool has_source(Guid guid) const;
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint);
 	void Open(const std::string& path);
 	void resume();

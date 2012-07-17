@@ -160,9 +160,14 @@ void Download::cancel()
 	share::inst().remove(fileInfo_);
 }
 
-bool Download::hasSource(Guid guid)
+bool Download::has_source(Guid guid) const
 {
-	return transfer_->has_source(guid);
+	const Sources& s = transfer_->sources();
+	Sources::const_iterator i = s.begin();
+
+	while(i != s.end() && i->second.guid != guid) ++i;
+
+	return i != s.end();
 }
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)

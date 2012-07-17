@@ -123,7 +123,7 @@ void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		if((*i)->hasSource(guid))
+		if((*i)->has_source(guid))
 		{
 			(*i)->onGiv(pSock, endpoint); 
 			return;

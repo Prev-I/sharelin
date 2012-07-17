@@ -96,15 +96,6 @@ std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
 	return v;
 }
 
-bool Transfer::has_source(Guid guid) const
-{
-	Sources::const_iterator i = sources_.begin();
-
-	while(i != sources_.end() && i->second.guid != guid) ++i;
-
-	return i != sources_.end();
-}
-
 void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 {
 	assert(map_);
