@@ -768,12 +768,14 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 	typedef boost::shared_ptr <dl::Downloader> DownloaderPtr;
 	std::vector< DownloaderPtr > downloaders(pdl->dump_downloaders());
 
-	foreach(DownloaderPtr pDlr, downloaders)
+	foreach(DownloaderPtr d, downloaders)
 	{
-		tpl.Put("dlr_address", pDlr->endpoint().toString());
-		tpl.Put("dlr_pushed", pDlr->pushed());
+		dl::inf::Downloader info(d->info());
+
+		tpl.Put("dlr_address", info.endpoint.toString());
+		tpl.Put("dlr_pushed", info.pushed);
 		
-		switch (pDlr->state()) 
+		switch (info.state) 
 		{
 			case IDLE: tpl.Put("dlr_status", "idle"); break;
 			case CONNECT: tpl.Put("dlr_status", "connect"); break;
@@ -784,13 +786,13 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
 		};
 //			case Downloader::TRANSFER: tpl.Put("dlr_status", loader::FETCH_FILE ? "file" : "tiger"); break;
 			
-		tpl.Put("dlr_left", Ui::RankedNumber(pDlr->task().range.first(), SpaceString()));
-		tpl.Put("dlr_right", Ui::RankedNumber(pDlr->task().range.last(), SpaceString()));
-		tpl.Put("dlr_length", Ui::RankedNumber(pDlr->task().range.length(), SpaceString()));
-		tpl.Put("dlr_total", Ui::HumanReadable(pDlr->traf().total()));
-		tpl.Put("dlr_qnum", pDlr->queue().position);
-		tpl.Put("dlr_qsize", pDlr->queue().length);
-		tpl.Put("dlr_rate", Ui::HumanReadable(pDlr->traf().rate()));
+		tpl.Put("dlr_left", Ui::RankedNumber(info.range.first(), SpaceString()));
+		tpl.Put("dlr_right", Ui::RankedNumber(info.range.last(), SpaceString()));
+		tpl.Put("dlr_length", Ui::RankedNumber(info.range.length(), SpaceString()));
+		tpl.Put("dlr_total", Ui::HumanReadable(info.total));
+		tpl.Put("dlr_qnum", info.q_pos);
+		tpl.Put("dlr_qsize", info.q_length);
+		tpl.Put("dlr_rate", Ui::HumanReadable(info.rate));
 	}
 }
 

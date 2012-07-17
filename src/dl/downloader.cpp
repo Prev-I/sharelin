@@ -145,6 +145,22 @@ void Downloader::connect(Handler h)
 	socket_->async_connect(e, bind(&Downloader::done, this, ba::placeholders::error));
 }
 
+inf::Downloader Downloader::info() const
+{
+	inf::Downloader i;
+
+	i.pushed = pushed_;
+	i.endpoint = endpoint_;
+	i.state = state_;
+	i.range = task_.range;
+	i.total = traf_.total();
+	i.rate = traf_.rate();
+	i.q_pos = queue_.position;
+	i.q_length = queue_.length;
+
+	return i;
+}
+
 void Downloader::close()
 {
 	if(closed()) return;
