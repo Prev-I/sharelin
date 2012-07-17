@@ -131,17 +131,6 @@ void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 	}
 }
 
-void Manager::OnTimer( std::time_t now )
-{
-	DownloadsContainer::iterator i = downloads_.begin();
-//	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
-	while(i != downloads_.end() && (*i)->state() == dl_state::TRANSFER)
-	{
-		(*i)->OnTimer( now );
-		++i;
-	}
-}
-
 inf::Manager Manager::info() const
 {
 	inf::Manager i;
@@ -200,7 +189,7 @@ Id Manager::create(const Recipe& req)
 	downloads_.push_back(pDownload);
 	foreach(const SourceHost& h, req.sources)
 		pDownload->add_source(h);
-	pDownload->SaveParams();
+	pDownload->save();
 	update_queue();
 
 	return info.partial;

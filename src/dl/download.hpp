@@ -28,7 +28,6 @@
 
 #include "types.hpp"
 #include "../asynctask.hpp"
-#include "period.hpp"
 #include "../file.hpp"
 #include "filemapptr.hpp"
 #include "../filemap.hpp"
@@ -41,6 +40,7 @@
 #include "inf.hpp"
 #include "states.hpp"
 #include "io.hpp"
+#include "ticker.hpp"
 
 namespace dl {
 
@@ -70,13 +70,12 @@ public:
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint);
 	void Open(const std::string& path);
 	void resume();
+	void save();
 	void Stop();
 	void pause();
-	void OnTimer( std::time_t now );
 	void cancel();
 	void add_source(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
-	void SaveParams();
 	void FileUpdated();
 	inf::Download info() const;
 
@@ -87,6 +86,7 @@ private:
 	void Copied(const async_copy::Result&);
 	void DetachMe();
 	void on_transferred();
+	void tick();
 
 	std::string InfPath();
 
@@ -97,9 +97,9 @@ private:
 	dl_state::state_t state_;
 	uint priority_;
 	File file_;
-	util::Period periodSave_;
 	async_task::Work work_;
 	std::auto_ptr<Transfer> transfer_;
+	Ticker ticker_;
 };
 
 } // namespace dl

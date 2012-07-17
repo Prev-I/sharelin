@@ -62,10 +62,9 @@ Download::Download(Manager& m, Id id):
 	pFileMap_(new FileMap),
 	state_(STOP),
 	priority_(NORMAL),
-//	periodSources_(boost::posix_time::seconds(5)),
-	periodSave_(boost::posix_time::minutes(5)),
 	work_(app::GetTaskServer()),
-	transfer_(new Transfer)
+	transfer_(new Transfer),
+	ticker_(app::io())
 {
 }
 
@@ -317,15 +316,6 @@ void Download::Hashed(const async_hash::Result& result)
 	FileUpdated();
 }
 
-void Download::OnTimer( std::time_t now )
-{
-	//std::cout << Downloader::Count() << std::endl;
-	if(state_ == TRANSFER)
-	{
-		if(periodSave_.set()) SaveParams();
-	}
-}
-
 void Download::on_transferred()
 {
 	FileUpdated();
@@ -409,8 +399,15 @@ void Download::LoadParams()
 	}
 }
 
-void Download::SaveParams()
+void Download::tick()
 {
+	save();
+	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
+}
+
+void Download::save()
+{
+
 	std::ofstream f(InfPath().c_str());
 
 	if(!f.good())
@@ -482,6 +479,7 @@ void Download::resume()
 
 	state_ = TRANSFER;
 	transfer_->start(file_, pFileMap_, fileInfo_, boost::bind(&Download::on_transferred, this));
+	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
 
 	FileUpdated();
 }
@@ -489,8 +487,9 @@ void Download::resume()
 void Download::Stop()
 {
 	transfer_->stop();
+	ticker_.cancel();
 	work_.Abort();
-	SaveParams();
+	save();
 	state_ = STOP;
 }
 

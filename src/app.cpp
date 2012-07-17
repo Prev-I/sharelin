@@ -195,7 +195,6 @@ void Application::tick(std::time_t n)
 	now = n;
 	SearchMan::inst().tick();
 	pNet->tick();
-	dl::inst().OnTimer(now);
 	pDownloadTraf->tick(now);
 	pUploadTraf->tick(now);
 	share::inst().tick();

@@ -40,7 +40,6 @@ public:
 	Id create(const Recipe&);
 	void Start();
 	void Shutdown();
-	void OnTimer( std::time_t );
 	void Detach(DownloadPtr);
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 	void set_priority(Id, uint);
