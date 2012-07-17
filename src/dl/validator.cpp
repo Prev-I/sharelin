@@ -35,7 +35,7 @@ Validator::Validator():
 
 void Validator::tick()
 {
-	ticker_.tick(boost::posix_time::seconds(1), bind(&Validator::tick, this));
+	ticker_.tick(boost::posix_time::seconds(5), bind(&Validator::tick, this));
 	if(!map_) return;
 	if(tiger_.empty()) return;
 	if(work_.Busy()) return;
@@ -62,6 +62,8 @@ void Validator::on_hashed(const async_hash::Result& result)
 		verb2::dl << "Invalidating " << path_ << " Range: " << r.first() << "-" << r.last() << std::endl;
 		map_->set_invalid(r);
 	}
+
+	validate();
 }
 
 void Validator::set_tree(const TigerTree& tiger)

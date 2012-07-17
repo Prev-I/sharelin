@@ -22,8 +22,11 @@
 #include <cstddef>
 
 #include "ip.hpp"
-#include "dlr_state.hpp"
+#include "states.hpp"
 #include "types.hpp"
+#include "byterange.hpp"
+#include "../filemap.hpp"
+#include "../share/fileinfo.hpp"
 
 namespace dl {
 namespace inf {
@@ -32,13 +35,31 @@ struct Downloader
 {
 	bool pushed;
 	ip::Endpoint endpoint;
-	dlr_state::type state;
+	dlr_state::state_t state;
 	ByteRange range;
 	file_offset_t total;
 	std::size_t rate;
 	std::size_t q_pos;
 	std::size_t q_length;
 };
+
+struct Download
+{
+	share::FileInfo f;
+	FileMap file_map;
+	std::vector<Downloader> downloaders;
+	std::size_t rate;
+	std::size_t sources_count;
+	Id id;
+	uint priority;
+	dl_state::state_t state;
+};
+
+struct Manager
+{
+	std::vector<Id> downloads;
+};
+
 
 } // namespace inf
 } // namespace dl

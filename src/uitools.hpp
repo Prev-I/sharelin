@@ -26,7 +26,6 @@
 #include "search/privatesearcher.hpp"
 #include "ui/template.hpp"
 #include "share/weakinfo.hpp"
-#include "netfwd.hpp"
 #include "ui/sortoption.hpp"
 #include "filemap.hpp"
 
@@ -39,7 +38,7 @@ std::string TimeRange(std::time_t);
 std::string FileType(const std::string& name);
 std::string AdaptString(std::string s);
 uint Progress(uint64 n, uint64 total);
-uint DownloadProgress(dl::DownloadPtr);
+uint DownloadProgress(const FileMap&);
 uint64 GetSizeValue(const std::string& s);
 std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);

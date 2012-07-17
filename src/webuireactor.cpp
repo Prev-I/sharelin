@@ -28,7 +28,6 @@
 #include "settings.hpp"
 #include "webuiserver.hpp"
 #include "dl.hpp"
-#include "dl/download.hpp"
 #include "verb.hpp"
 
 using boost::istarts_with;
@@ -194,17 +193,16 @@ void WebuiReactor::QGroupAction() const
 		try
 		{
 			const Id id = lexical_cast<Id>(i->first.substr(2));
-			dl::DownloadPtr pdl = dl::inst().Get(id);
+			//dl::DownloadPtr pdl = dl::inst().Get(id);
 
-			if(iequals(q, "pause")) pdl->Pause();
-			else if(iequals(q, "resume")) pdl->Resume();
-			else if(iequals(q, "remove")) pdl->Cancel();
-			else if(iequals(q, "priorityl")) pdl->Priority(0);
-			else if(iequals(q, "priorityb")) pdl->Priority(1);
-			else if(iequals(q, "priorityn")) pdl->Priority(2);
-			else if(iequals(q, "prioritya")) pdl->Priority(3);
-			else if(iequals(q, "priorityh")) pdl->Priority(4);
-			dl::inst().Update();
+			if(iequals(q, "pause")) dl::inst().pause(id);
+			else if(iequals(q, "resume")) dl::inst().resume(id);
+			else if(iequals(q, "remove")) dl::inst().cancel(id);
+			else if(iequals(q, "priorityl")) dl::inst().set_priority(id, 0);
+			else if(iequals(q, "priorityb")) dl::inst().set_priority(id, 1);
+			else if(iequals(q, "priorityn")) dl::inst().set_priority(id, 2);
+			else if(iequals(q, "prioritya")) dl::inst().set_priority(id, 3);
+			else if(iequals(q, "priorityh")) dl::inst().set_priority(id, 4);
 		}
 		catch(std::exception& e) 
 		{ 

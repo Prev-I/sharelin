@@ -40,7 +40,7 @@ struct SourceHost
 	uint rate;
 	std::time_t connect_after;
 };
-
+/*
 struct SourceHostEx: public SourceHost
 {
 	typedef boost::shared_ptr<SourceHostEx> Ptr;
@@ -56,6 +56,7 @@ struct SourceHostEx: public SourceHost
 
 typedef std::vector<SourceHost> SourceHostsContainer;
 typedef boost::shared_ptr<SourceHost> SourceHostPtr;
+*/
 
 #endif //SOURCEHOST_HPP
 

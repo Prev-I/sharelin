@@ -24,6 +24,7 @@
 #include "ui/tag.hpp"
 #include "types.hpp"
 #include <algorithm>
+#include "dl/inf.hpp"
 
 class DefaultReactor: public Ui::Reactor
 {
@@ -62,7 +63,7 @@ protected:
 	virtual void QUploadsHistory();
 	virtual void QUiset();
 	virtual void QSyncShare();
-	void DumpDownloaders(Ui::Template&, Id);
+	void DumpDownloaders(Ui::Template&, const dl::inf::Download&);
 	std::size_t CountUserSearches();
 
 	template <typename T, typename Writer>

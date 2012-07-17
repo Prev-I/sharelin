@@ -20,25 +20,24 @@
 #include <algorithm>
 
 #include "uicomparers.hpp"
-#include "dl/download.hpp"
 #include "uitools.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-bool Download::operator()(dl::DownloadPtr p1, dl::DownloadPtr p2) const
+bool Download::operator()(dl::inf::Download p1, dl::inf::Download p2) const
 {
-	if(!opt_.Forward()) p1.swap(p2);
+	if(!opt_.Forward()) std::swap(p1, p2);
 
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
-		case Tags::size: return p1->GetFileInfo()->size < p2->GetFileInfo()->size;
-		case Tags::done: return DownloadProgress(p1) < DownloadProgress(p2);
-		case Tags::rate: return p1->AvrRate() < p2->AvrRate();
-		case Tags::sources: return p1->count_downloaders() < p2->count_downloaders();
-		case Tags::priority: return p1->Priority() < p2->Priority();
-		default: return p1->GetFileInfo()->title() < p2->GetFileInfo()->title();
+		case Tags::name: return p1.f.title() < p2.f.title();
+		case Tags::size: return p1.f.size < p2.f.size;
+		case Tags::done: return DownloadProgress(p1.file_map) < DownloadProgress(p2.file_map);
+		case Tags::rate: return p1.rate < p2.rate;
+		case Tags::sources: return p1.downloaders.size() < p2.downloaders.size();
+		case Tags::priority: return p1.priority < p2.priority;
+		default: return p1.f.title() < p2.f.title();
 	}
 }
 

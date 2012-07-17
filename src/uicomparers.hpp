@@ -22,16 +22,16 @@
 #include <functional>
 
 #include "ui/sortoption.hpp"
-#include "netfwd.hpp"
 #include "share/weakinfo.hpp"
+#include "dl/inf.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-struct Download: public std::binary_function<dl::DownloadPtr, dl::DownloadPtr, bool>
+struct Download: public std::binary_function<dl::inf::Download, dl::inf::Download, bool>
 {
 	Download(SortOption opt): opt_(opt) {}
-	bool operator()(dl::DownloadPtr, dl::DownloadPtr) const;
+	bool operator()(dl::inf::Download, dl::inf::Download) const;
 	SortOption opt_;
 };
 

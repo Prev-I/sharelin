@@ -32,9 +32,7 @@
 #include "foreach.hpp"
 #include "updateswatch.hpp"
 #include "uicomparers.hpp"
-#include "dl/download.hpp"
 #include "history.hpp"
-#include "dl/downloader.hpp"
 #include "filesystem.hpp"
 #include "url.hpp"
 #include "settings.hpp"
@@ -319,20 +317,19 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 	if(req.sha1.empty() && req.ed2k.empty() && req.ttr.empty() && req.md5.empty()) 
 		throw std::runtime_error("Link has no hash");
 
-	dl::DownloadPtr pDownload;
-	try { pDownload = dl::inst().Create(req); }
-	catch (std::exception& err)
-	{
-		Put("status", "Can't create download. Reason: " + std::string(err.what()));
-		return; 
-	}
-	
 	for(std::map<ip::Endpoint, std::string>::iterator i = sources.begin(); i != sources.end(); ++i)
 	{
 		SourceHost src;
 		src.endpoint = i->first;
 		src.uri = i->second;
-		pDownload->add_source(src);
+		req.sources.push_back(src);
+	}
+
+	try { dl::inst().create(req); }
+	catch (std::exception& err)
+	{
+		Put("status", "Can't create download. Reason: " + std::string(err.what()));
+		return; 
 	}
 
 	Put("status", "Download created");
@@ -357,8 +354,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	std::getline(s, part, '|');
 	req.ed2k.fromString(part);
 
-	dl::DownloadPtr pDownload;
-	try { pDownload = dl::inst().Create(req); }
+	try { dl::inst().create(req); }
 	catch (std::exception& err)
 	{
 		Put("status", "Can't create download. Reason: " + std::string(err.what()));
@@ -395,15 +391,6 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	req.size = r.hit.size;
 	req.name = r.hit.dn;
 
-	dl::DownloadPtr pDownload;
-	try { pDownload = dl::inst().Create(req); }
-	catch (std::exception& err)
-	{
-		Put("status", "Can't create download. Reason: " + std::string(err.what()));
-		return; 
-	}
-	
-
 	std::vector<srch::Result> results;
 	s.dumpResults(std::back_inserter(results));
 	for(std::size_t i = 0; i < results.size(); ++i)
@@ -416,8 +403,15 @@ void DefaultReactor::QDownloadCreateFromSearch()
 			(!tmp.ed2k.empty() && tmp.ed2k == req.ed2k)
 		  )
 		{
-			pDownload->add_source(results[i].host);
+			req.sources.push_back(results[i].host);
 		}
+	}
+
+	try { dl::inst().create(req); }
+	catch (std::exception& err)
+	{
+		Put("status", "Can't create download. Reason: " + std::string(err.what()));
+		return; 
 	}
 
 	Put("status", "Download created");
@@ -425,57 +419,54 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Priority(CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
-	dl::inst().Update();
+	dl::inst().set_priority(CurrentQuery().Get<Id>(Ui::Tags::id), CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
+//	dl::inst().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
-	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Pause();
-	dl::inst().Update();
+	dl::inst().pause(CurrentQuery().Get<Id>(Ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Resume();
-	dl::inst().Update();
+	dl::inst().resume(CurrentQuery().Get<Id>(Ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id))->Cancel();
-	dl::inst().Update();
+	dl::inst().cancel(CurrentQuery().Get<Id>(Ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	dl::DownloadPtr pdl = dl::inst().Get(CurrentQuery().Get<Id>(Ui::Tags::id));
-	share::FileInfo inf = *pdl->GetFileInfo();
+	dl::inf::Download inf(dl::inst().info_download(CurrentQuery().Get<Id>(Ui::Tags::id)));
+//	share::FileInfo inf = *pdl->GetFileInfo();
 	
-	Put("id", inf.partial);
-	Put("name", inf.name);
-	Put("path", inf.path);
-	Put("size", inf.size);
-	Put("hrsize", Ui::HumanReadable(inf.size));
-	Put("progress", Ui::DownloadProgress(pdl));
-	Put("downloaders", pdl->count_sources());
-	Put("rate", Ui::HumanReadable(pdl->AvrRate()));
-	Put("sha1", inf.sha1.empty() ? "n/a" : inf.sha1.toString());
-	Put("ttr", inf.ttr.empty() ? "n/a" : inf.ttr.toString());
-	Put("md5", inf.md5.empty() ? "n/a" : inf.md5.toString());
-	Put("ed2k", inf.ed2k.empty() ? "n/a" : inf.ed2k.toString());
-	Put("bp", (inf.sha1.empty() || inf.ttr.empty()) ? "n/a" : inf.sha1.toString() + "." + inf.ttr.toString());
-	Put("tiger_min", inf.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.tigerTree.minimalRange()));
+	Put("id", inf.f.partial);
+	Put("name", inf.f.name);
+	Put("path", inf.f.path);
+	Put("size", inf.f.size);
+	Put("hrsize", Ui::HumanReadable(inf.f.size));
+	Put("progress", Ui::DownloadProgress(inf.file_map));
+	Put("downloaders", inf.downloaders.size());
+	Put("rate", Ui::HumanReadable(inf.rate));
+	Put("sha1", inf.f.sha1.empty() ? "n/a" : inf.f.sha1.toString());
+	Put("ttr", inf.f.ttr.empty() ? "n/a" : inf.f.ttr.toString());
+	Put("md5", inf.f.md5.empty() ? "n/a" : inf.f.md5.toString());
+	Put("ed2k", inf.f.ed2k.empty() ? "n/a" : inf.f.ed2k.toString());
+	Put("bp", (inf.f.sha1.empty() || inf.f.ttr.empty()) ? "n/a" : inf.f.sha1.toString() + "." + inf.f.ttr.toString());
+	Put("tiger_min", inf.f.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.f.tigerTree.minimalRange()));
 	
 
 //	std::vector<fio::Fragment> ranges;
-	for(FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
+	for(FileMap::iterator i = inf.file_map.begin(); i != inf.file_map.end(); ++i)
 	{
-		uint percent = 100 * double(double(i->length()) / inf.size);
+		uint percent = 100 * double(double(i->length()) / inf.f.size);
 		Put("chunk_size", percent);
 		switch(i->color().value())
 		{
@@ -489,24 +480,24 @@ void DefaultReactor::QDownloadInfo()
 	}
 
 	std::map<Integrity::Color, std::pair<uint, file_offset_t> > table;
-	for(FileMap::iterator i = pdl->GetFileMap()->begin(); i != pdl->GetFileMap()->end(); ++i)
+	for(FileMap::iterator i = inf.file_map.begin(); i != inf.file_map.end(); ++i)
 	{
 		table[i->color().value()].first++;
 		table[i->color().value()].second += i->length();
 	}
 
 	Put("parts_empty", table[Integrity::EMPTY].first);
-	Put("parts_empty_p", Ui::Progress(table[Integrity::EMPTY].second, inf.size));
+	Put("parts_empty_p", Ui::Progress(table[Integrity::EMPTY].second, inf.f.size));
 	Put("parts_full", table[Integrity::FULL].first);
-	Put("parts_full_p", Ui::Progress(table[Integrity::FULL].second, inf.size));
+	Put("parts_full_p", Ui::Progress(table[Integrity::FULL].second, inf.f.size));
 	Put("parts_valid", table[Integrity::VALID].first);
-	Put("parts_valid_p", Ui::Progress(table[Integrity::VALID].second, inf.size));
+	Put("parts_valid_p", Ui::Progress(table[Integrity::VALID].second, inf.f.size));
 	Put("parts_invalid", table[Integrity::INVALID].first);
-	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.size));
+	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.f.size));
 //	Put("parts_active", table[Integrity::WRITE].first);
 //	Put("parts_active_p", Ui::Progress(table[Integrity::WRITE].second, inf.size));
 
-	DumpDownloaders(*CurrentTemplate(), CurrentQuery().Get<Id>(Tags::id));
+	DumpDownloaders(*CurrentTemplate(), inf);
 
 	/*
 	std::vector<SourceHostEx> sources;
@@ -653,7 +644,7 @@ std::size_t DefaultReactor::CountUserSearches()
 void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
-	Put("total_downloads", dl::inst().Count());
+	Put("total_downloads", dl::inst().info().downloads.size());
 	Put("total_uploads", app::uploads()->Count());
 	Put("total_searches", CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->rate()));
@@ -712,37 +703,41 @@ void DefaultReactor::QUploadsHistory()
 
 void DefaultReactor::QDownloads()
 {
+	using namespace dl::dl_state;
+
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
-	std::vector<dl::DownloadPtr> dls;
-	dl::inst().Dump(std::back_inserter(dls));
+	dl::inf::Manager minf(dl::inst().info());
+	std::vector<dl::inf::Download> dls;
+	for(uint i = 0; i < minf.downloads.size(); ++i)
+		dls.push_back(dl::inst().info_download(minf.downloads[i]));
+
 	Ui::Comparers::Download comparer(GetSortOption(Ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
 
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
-		dl::DownloadPtr p = dls[i];
-		share::FileInfo inf = *p->GetFileInfo();
+		const dl::inf::Download& inf = dls[i];
 
-		Put("download_name", Ui::AdaptString(inf.name));
-		Put("download_size", Ui::HumanReadable(inf.size));
-		Put("download_rate", Ui::HumanReadable(p->AvrRate()));
-		Put("sources", p->count_sources());
-		Put("active_sources", p->count_downloaders());
-		Put("progress", Ui::DownloadProgress(p));
-		Put("download_id", inf.partial);
-		Put("priority", int(p->Priority()));
-		Put("dl_paused", p->Status() == dl::Download::PAUSE);
+		Put("download_name", Ui::AdaptString(inf.f.name));
+		Put("download_size", Ui::HumanReadable(inf.f.size));
+		Put("download_rate", Ui::HumanReadable(inf.rate));
+		Put("sources", inf.sources_count);
+		Put("active_sources", inf.downloaders.size());
+		Put("progress", Ui::DownloadProgress(inf.file_map));
+		Put("download_id", inf.id);
+		Put("priority", int(inf.priority));
+		Put("dl_paused", inf.state == PAUSE);
 
-		switch(p->Status())
+		switch(inf.state)
 		{
-			case dl::Download::TRANSFER: Put("dl_status", "transfer"); break; 
-			case dl::Download::HASH: Put("dl_status", "hash"); break; 
-			case dl::Download::MOVE: Put("dl_status", "move"); break; 
-			case dl::Download::PAUSE: Put("dl_status", "paused"); break; 
-			case dl::Download::STOP: Put("dl_status", "queued"); break; 
-			case dl::Download::ERROR: Put("dl_status", "error"); break; 
+			case TRANSFER: Put("dl_status", "transfer"); break; 
+			case HASH: Put("dl_status", "hash"); break; 
+			case MOVE: Put("dl_status", "move"); break; 
+			case PAUSE: Put("dl_status", "paused"); break; 
+			case STOP: Put("dl_status", "queued"); break; 
+			case ERROR: Put("dl_status", "error"); break; 
 			default: assert(!"can't be here");
 		}
 
@@ -755,23 +750,18 @@ void DefaultReactor::QDownloads()
 	
 
 		tplDlrs.ClearValues();
-		DumpDownloaders(tplDlrs, inf.partial);
+		DumpDownloaders(tplDlrs, inf);
 
 		Put("downloaders", tplDlrs);
 	}
 }
 
-void DefaultReactor::DumpDownloaders(Ui::Template& tpl, Id id)
+void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const dl::inf::Download& download)
 {
 	using namespace dl::dlr_state;
-	dl::DownloadPtr pdl = dl::inst().Get(id);
-	typedef boost::shared_ptr <dl::Downloader> DownloaderPtr;
-	std::vector< DownloaderPtr > downloaders(pdl->dump_downloaders());
 
-	foreach(DownloaderPtr d, downloaders)
+	foreach(const dl::inf::Downloader& info, download.downloaders)
 	{
-		dl::inf::Downloader info(d->info());
-
 		tpl.Put("dlr_address", info.endpoint.toString());
 		tpl.Put("dlr_pushed", info.pushed);
 		

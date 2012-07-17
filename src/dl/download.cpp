@@ -36,8 +36,6 @@
 #include "../asynchash.hpp"
 #include "manager.hpp"
 #include "../app.hpp"
-#include "../trafmanager.hpp"
-#include "../g2net.hpp"
 #include "../history.hpp"
 #include "../verb.hpp"
 #include "util.hpp"
@@ -56,12 +54,13 @@ using boost::iequals;
 
 using util::now;
 using util::since;
+using namespace dl_state;
 
 Download::Download(Manager& m, Id id):
 	manager_(m),
 	id_(id),
 	pFileMap_(new FileMap),
-	status_(STOP),
+	state_(STOP),
 	priority_(NORMAL),
 //	periodSources_(boost::posix_time::seconds(5)),
 	periodSave_(boost::posix_time::minutes(5)),
@@ -123,40 +122,43 @@ void Download::Open(const std::string& path)
 	LoadParams();
 }
 
-void Download::Pause()
+void Download::pause()
 {
 	Stop();
-	status_ = PAUSE;
+	state_ = PAUSE;
 }
 
-void Download::Priority(unsigned n)
+void Download::priority(unsigned n)
 {
 	if(n > HIGH) throw std::logic_error("Priority is too high");
 	priority_ = n;
 }
 
-std::vector<Downloader::Ptr> Download::dump_downloaders() const
+inf::Download Download::info() const 
 {
-	return transfer_->dump_downloaders();
+	inf::Download i;
+
+	i.f = *fileInfo_;
+	i.file_map = *pFileMap_;
+	i.rate = transfer_->rate();
+	i.id = id_;
+	i.priority = priority_;
+	i.state = state_;
+	i.sources_count = transfer_->sources().size();
+
+	std::vector<Downloader::Ptr> tmp(transfer_->dump_downloaders());
+	foreach(Downloader::Ptr p, tmp)
+		i.downloaders.push_back(p->info());
+
+	return i;
 }
 
-std::size_t Download::count_downloaders() const
-{
-	return transfer_->count_downloaders();
-}
-
-std::size_t Download::count_sources() const
-{
-	return transfer_->count_sources();
-}
-
-void Download::Cancel()
+void Download::cancel()
 {
 	Stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_->path);
 	share::inst().remove(fileInfo_);
-	DetachMe();
 }
 
 bool Download::hasSource(Guid guid)
@@ -166,7 +168,7 @@ bool Download::hasSource(Guid guid)
 
 void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 {
-	if(status_ != TRANSFER) return;
+	if(state_ != TRANSFER) return;
 	transfer_->accept(pSock, endpoint);
 }
 
@@ -184,7 +186,7 @@ void Download::OnFileSize(file_offset_t size)
 		catch(std::exception&)
 		{
 			verb1::dl << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
-			status_ = ERROR;
+			state_ = ERROR;
 			return;
 		}
 		pFileMap_->init(size);
@@ -204,7 +206,7 @@ void Download::FileUpdated()
 	}
 	else if(s == Integrity::FULL)
 	{
-		status_ = HASH;
+		state_ = HASH;
 		file_.Sync();
 		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
 					boost::bind(&Download::Hashed, this, _1)));
@@ -233,7 +235,7 @@ void Download::FileComplete()
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
-	status_ = MOVE;
+	state_ = MOVE;
 	file_.Sync();
 	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
 	verb1::dl << "Copying file " << fileInfo_->path << " to " << newName << std::endl;
@@ -273,7 +275,7 @@ void Download::Copied(const async_copy::Result& result)
 	else
 	{
 		verb1::dl << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
-		status_ = ERROR;
+		state_ = ERROR;
 	}
 }
 
@@ -318,7 +320,7 @@ void Download::Hashed(const async_hash::Result& result)
 void Download::OnTimer( std::time_t now )
 {
 	//std::cout << Downloader::Count() << std::endl;
-	if(status_ == TRANSFER)
+	if(state_ == TRANSFER)
 	{
 		if(periodSave_.set()) SaveParams();
 	}
@@ -364,8 +366,8 @@ void Download::LoadParams()
 		{
 			std::string second;
 			ss >> second;
-			if(boost::equals(second, "paused")) status_ = PAUSE;
-			else status_ = STOP;
+			if(boost::equals(second, "paused")) state_ = PAUSE;
+			else state_ = STOP;
 		}
 		else if(boost::iequals(first, "map"))
 		{
@@ -420,7 +422,7 @@ void Download::SaveParams()
 	f << "priority " << priority_ << std::endl;
 	
 	f << "status ";
-	switch (status_)
+	switch (state_)
 	{
 		case PAUSE: f << "paused"; break;
 		default: f << "transfer";
@@ -453,17 +455,19 @@ void Download::SaveParams()
 	f.close();
 }
 
+/*
 uint Download::AvrRate() const
 {
 	return transfer_->rate();
 }
+*/
 
-void Download::Resume()
+void Download::resume()
 {
-	if( !(status_ == STOP || status_ == PAUSE) ) 
+	if( !(state_ == STOP || state_ == PAUSE) ) 
 		throw BadStatus("Download is not stopped or paused");
 
-	//assert(status_ == STOP || status_ == PAUSE);
+	//assert(state_ == STOP || state_ == PAUSE);
 	try
 	{ 
 		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
@@ -472,11 +476,11 @@ void Download::Resume()
 	catch (std::exception& e)
 	{
 		verb1::dl << "Download resume error: " << e.what() << std::endl;
-		status_ = ERROR;
+		state_ = ERROR;
 		return;
 	}
 
-	status_ = TRANSFER;
+	state_ = TRANSFER;
 	transfer_->start(file_, pFileMap_, fileInfo_, boost::bind(&Download::on_transferred, this));
 
 	FileUpdated();
@@ -485,14 +489,9 @@ void Download::Resume()
 void Download::Stop()
 {
 	transfer_->stop();
-	CancelTasks();
-	SaveParams();
-	status_ = STOP;
-}
-
-void Download::CancelTasks()
-{
 	work_.Abort();
+	SaveParams();
+	state_ = STOP;
 }
 
 void Download::add_source(const SourceHost& source)

@@ -58,7 +58,12 @@ public:
 
 private:
 	void work();
-	void done() { handler_(error_); }
+	void done() 
+	{ 
+		Handler h;
+		h.swap(handler_);
+		h(error_); 
+	}
 
 	std::string path_;
 	ByteRange range_;

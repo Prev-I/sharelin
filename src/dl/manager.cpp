@@ -42,21 +42,23 @@ namespace {
 
 inline int GetWeight(DownloadPtr p)
 {
+	using namespace dl_state;
+
 	enum {LOW = 0, AVERAGE = 500, HIGH = 1000};
 
 	int w = 0;
-	switch(p->Status())
+	switch(p->state())
 	{
-		case Download::HASH:
-		case Download::MOVE:
-		case Download::ERROR:
+		case HASH:
+		case MOVE:
+		case ERROR:
 			w = HIGH;
 			break;
-		case Download::STOP:
-		case Download::TRANSFER:
-			w = AVERAGE + p->Priority();
+		case STOP:
+		case TRANSFER:
+			w = AVERAGE + p->priority();
 			break;
-		case Download::PAUSE:
+		case PAUSE:
 			w = LOW;
 			break;
 	}
@@ -105,7 +107,7 @@ void Manager::Detach(DownloadPtr p)
 			downloads_.erase(downloads_.begin() + i);
 			break;
 		}
-	Update();
+	update_queue();
 }
 
 void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
@@ -133,14 +135,22 @@ void Manager::OnTimer( std::time_t now )
 {
 	DownloadsContainer::iterator i = downloads_.begin();
 //	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER && app::GetTraffIn()->Amount())
-	while(i != downloads_.end() && (*i)->Status() == Download::TRANSFER)
+	while(i != downloads_.end() && (*i)->state() == dl_state::TRANSFER)
 	{
 		(*i)->OnTimer( now );
 		++i;
 	}
 }
 
-DownloadPtr Manager::Create(const Recipe& req)
+inf::Manager Manager::info() const
+{
+	inf::Manager i;
+	foreach(DownloadPtr p, downloads_)
+		i.downloads.push_back(p->id());
+	return i;
+}
+
+Id Manager::create(const Recipe& req)
 {
 	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
@@ -188,19 +198,53 @@ DownloadPtr Manager::Create(const Recipe& req)
 	DownloadPtr pDownload(new Download(*this, info.partial));
 	pDownload->Open(info.path);
 	downloads_.push_back(pDownload);
+	foreach(const SourceHost& h, req.sources)
+		pDownload->add_source(h);
 	pDownload->SaveParams();
-	Update();
+	update_queue();
 
-	return pDownload;
+	return info.partial;
 }
 
-DownloadPtr Manager::Get(Id id)
+DownloadPtr Manager::get(Id id) const 
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
 		if(p->GetFileInfo()->partial == id) return p;
 
 	throw std::runtime_error("Bad Id");
+}
+
+void Manager::resume(Id id)
+{
+	get(id)->resume();
+	update_queue();
+}
+
+inf::Download Manager::info_download(Id id) const
+{
+	return get(id)->info();
+}
+
+void Manager::cancel(Id id)
+{
+	DownloadPtr p(get(id));
+	p->cancel();
+	Detach(p);
+
+	update_queue();
+}
+
+void Manager::pause(Id id)
+{
+	get(id)->pause();
+	update_queue();
+}
+
+void Manager::set_priority(Id id, uint n)
+{
+	get(id)->priority(n);
+	update_queue();
 }
 
 void Manager::Start()
@@ -226,13 +270,15 @@ void Manager::Start()
 		downloads_.push_back(pDownload);
 	}	
 
-	Update();
+	update_queue();
 
 	verb1::dl << downloads_.size() << " download(s) created." << std::endl;
 }
 
-void Manager::Update()
+void Manager::update_queue()
 {
+	using namespace dl_state;
+
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
 	uint active = app::settings()->net.maxFiles;
 
@@ -240,16 +286,16 @@ void Manager::Update()
 	for(i = 0; i < downloads_.size() && active; ++i)
 	{
 		DownloadPtr p = downloads_[i];
-		if(p->Status() == Download::STOP)
-			p->Resume();
-		if(p->Status() == Download::TRANSFER)
+		if(p->state() == STOP)
+			p->resume();
+		if(p->state() == TRANSFER)
 			--active;
 	}
 
 	for(; i < downloads_.size(); ++i)
 	{
 		DownloadPtr p = downloads_[i];
-		if(p->Status() == Download::TRANSFER)
+		if(p->state() == TRANSFER)
 			p->Stop();
 	}
 }

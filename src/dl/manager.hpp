@@ -27,6 +27,7 @@
 #include "../netfwd.hpp"
 #include "io.hpp"
 #include "ip.hpp"
+#include "inf.hpp"
 
 namespace dl {
 
@@ -36,26 +37,31 @@ class Manager
 {
 public:
 	Manager();
-	DownloadPtr Create(const Recipe& request);
+	Id create(const Recipe&);
 	void Start();
 	void Shutdown();
-	void Update();
 	void OnTimer( std::time_t );
 	void Detach(DownloadPtr);
-	bool AllowDownloader();
-	unsigned Count() const { return downloads_.size(); }
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
+	void set_priority(Id, uint);
+	void pause(Id);
+	void resume(Id);
+	void cancel(Id);
+	inf::Download info_download(Id) const ;
+	inf::Manager info() const;
 
-	DownloadPtr Get(Id);
-
+	/*
 	template <typename T>
 	void Dump(T out)
 	{
 		std::copy(downloads_.begin(), downloads_.end(), out);
 	}
+	*/
 
 private:
 	typedef std::vector<DownloadPtr> DownloadsContainer;
+	DownloadPtr get(Id) const;
+	void update_queue();
 
 	DownloadsContainer downloads_;
 	Misc::IdGenerator idgen_;

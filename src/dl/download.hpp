@@ -32,17 +32,15 @@
 #include "../file.hpp"
 #include "filemapptr.hpp"
 #include "../filemap.hpp"
-#include "tigertree.hpp"
 #include "../asynchash.hpp"
 #include "../asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 #include "../share/weakinfo.hpp"
 #include "../sourcehost.hpp"
-#include "sources.hpp"
-#include "validator.hpp"
-#include "fetcher.hpp"
-#include "connector.hpp"
+#include "inf.hpp"
+#include "states.hpp"
+#include "io.hpp"
 
 namespace dl {
 
@@ -57,41 +55,34 @@ public:
 		BadStatus(const char* msg): std::runtime_error(msg) {}
 	};
 
-	enum StatusType {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
 	Download(Manager&, Id);
 	~Download();
-	StatusType Status() const { return status_; }
-	uint Priority() const { return priority_; }
-	void Priority(unsigned); 
-	Id GetId() const { return id_; }
+	dl_state::state_t state() const { return state_; }
+	uint priority() const { return priority_; }
+	void priority(uint); 
+	Id id() const { return id_; }
 	share::WeakInfo GetFileInfo() const { return fileInfo_; }
-	FileMapPtr GetFileMap() { return pFileMap_; }
-	uint AvrRate() const;
-	std::size_t count_downloaders() const;
-	std::size_t count_sources() const;
 	std::string DefaultURN() const;
 
 	bool hasSource(Guid guid);
 	void onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint);
 	void Open(const std::string& path);
-	void Resume();
+	void resume();
 	void Stop();
-	void Pause();
+	void pause();
 	void OnTimer( std::time_t now );
-	void Cancel();
+	void cancel();
 	void add_source(const SourceHost& host);
 	void OnFileSize(file_offset_t size);
 	void SaveParams();
 	void FileUpdated();
-
-	std::vector<Downloader::Ptr> dump_downloaders() const;
+	inf::Download info() const;
 
 private:
 	void LoadParams();
 	void FileComplete();
-	void CancelTasks();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
@@ -103,7 +94,7 @@ private:
 	Id id_;
 	share::WeakInfo fileInfo_;
 	FileMapPtr pFileMap_;
-	StatusType status_;
+	dl_state::state_t state_;
 	uint priority_;
 	File file_;
 	util::Period periodSave_;

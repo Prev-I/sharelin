@@ -33,7 +33,7 @@
 #include "io.hpp"
 #include "../traf_client.hpp"
 #include "../g2queueinfo.hpp"
-#include "dlr_state.hpp"
+#include "states.hpp"
 #include "http_task.hpp"
 #include "sources.hpp"
 #include "inf.hpp"
@@ -61,13 +61,12 @@ public:
 
 	ip::Endpoint endpoint() 		const { return endpoint_; }
 	const TrafClient& traf() 		const { return traf_; }
-//	bool pushed() 					const { return pushed_; }
 	const dl::HttpTask& task()		const { return task_; }
 	const g2::QueueInfo& queue() 	const { return queue_; }
 	std::string tiger_uri() 		const { return tiger_uri_; }
 	Ranges ranges() 				const { return ranges_; }
 	bool closed()					const { return state_ == dl::dlr_state::CLOSED; }
-	dl::dlr_state::type state()		const { return state_; }
+	dl::dlr_state::state_t state()	const { return state_; }
 	inf::Downloader info()			const;
 
 	template <typename T> void fetch(const dl::HttpTask& t, T& buf, Handler h)
@@ -129,7 +128,7 @@ private:
 	g2::QueueInfo queue_;
 	std::string tiger_uri_;
 	bool pushed_;
-	dl::dlr_state::type state_;
+	dl::dlr_state::state_t state_;
 	Sources& sources_;
 
 	static std::size_t instances_;

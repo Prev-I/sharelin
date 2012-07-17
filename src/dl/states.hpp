@@ -16,16 +16,23 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_DLR_STATE_HPP
-#define DL_DLR_STATE_HPP
+#ifndef DL_STATES_HPP
+#define DL_STATES_HPP
 
 namespace dl {
 namespace dlr_state {
 
-enum type { IDLE, CONNECT, TRANSFER, CLOSED, QUEUED, CHAT };
+enum state_t { IDLE, CONNECT, TRANSFER, CLOSED, QUEUED, CHAT };
 
 } // namespace dlr_state
+
+namespace dl_state {
+
+enum state_t {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
+
+} // namespace dl_state
+
 } // namespace dl
 
-#endif // DL_DLR_STATE_HPP
+#endif // DL_STATES_HPP
 

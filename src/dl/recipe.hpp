@@ -19,6 +19,12 @@
 #ifndef DL_RECIPE_HPP
 #define DL_RECIPE_HPP
 
+#include <string>
+#include <vector>
+
+#include "types.hpp"
+#include "../sourcehost.hpp"
+
 namespace dl {
 
 struct Recipe
@@ -29,6 +35,7 @@ struct Recipe
 	Hashes::ED2K ed2k;
 	file_offset_t size;
 	std::string name;
+	std::vector<SourceHost> sources;
 };
 
 } // namespace dl
