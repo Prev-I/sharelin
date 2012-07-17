@@ -33,13 +33,14 @@ Transfer::Transfer():
 	{
 	}	
 
-void Transfer::start(File f, FileMapPtr m, share::WeakInfo i)
+void Transfer::start(File f, FileMapPtr m, share::WeakInfo i, Handler h)
 {
 	assert(!map_);
 
 	file_ = f;
 	map_ = m;
 	info_ = i;
+	handler_ = h;
 
 	srch::Criteria crt;
 	crt.sha1 = info_->sha1;
@@ -53,10 +54,10 @@ void Transfer::start(File f, FileMapPtr m, share::WeakInfo i)
 	validator_.set_tree(info_->tigerTree);
 	fetcher_->start(file_, map_, info_);
 	connector_->start();
-	ticker_.tick(boost::posix_time::seconds(5), boost::bind(&Transfer::tick, this));
+	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
 }
 
-void Transfer::stop()
+void Transfer::stop_work()
 {
 	SearchMan::inst().detach(searcher_);
 	validator_.stop();
@@ -64,6 +65,24 @@ void Transfer::stop()
 	connector_->stop();
 	ticker_.cancel();
 }
+
+void Transfer::stop()
+{
+	stop_work();
+
+	Handler h;
+	h.swap(handler_);
+}
+
+void Transfer::done()
+{
+	stop_work();
+
+	Handler h;
+	h.swap(handler_);
+	h();
+}
+
 
 std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
 {
@@ -96,7 +115,14 @@ void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 
 void Transfer::tick()
 {
-	ticker_.tick(boost::posix_time::seconds(5), boost::bind(&Transfer::tick, this));
+	if(is_idle())
+	{
+		done();
+		return;
+	}
+
+	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
+	
 	assert(searcher_.attached());
 	std::vector<srch::Result> results;
 	searcher_.dumpResults(std::back_inserter(results));

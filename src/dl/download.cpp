@@ -321,10 +321,12 @@ void Download::OnTimer( std::time_t now )
 	if(status_ == TRANSFER)
 	{
 		if(periodSave_.set()) SaveParams();
-
-		if(transfer_->is_idle())
-			FileUpdated();
 	}
+}
+
+void Download::on_transferred()
+{
+	FileUpdated();
 }
 
 std::string Download::DefaultURN() const
@@ -475,7 +477,7 @@ void Download::Resume()
 	}
 
 	status_ = TRANSFER;
-	transfer_->start(file_, pFileMap_, fileInfo_);
+	transfer_->start(file_, pFileMap_, fileInfo_, boost::bind(&Download::on_transferred, this));
 
 	FileUpdated();
 }

@@ -37,23 +37,27 @@ namespace dl {
 class Transfer
 {
 public:
+	typedef boost::function<void()> Handler;
+
 	Transfer();
 
-	void start(File, FileMapPtr, share::WeakInfo);
+	void start(File, FileMapPtr, share::WeakInfo, Handler);
 	void stop();
 	void accept(TcpSocketPtr, ip::Endpoint);
 	void add_source(const SourceHost&);
 	std::size_t count_downloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
 	std::size_t count_sources() const { return sources_.size(); }
 
-	bool is_idle() const;
 	const Sources& sources() const { return sources_; }
 	std::vector<Downloader::Ptr> dump_downloaders() const;
 	bool has_source(Guid) const;
 	std::size_t rate() const;
 
 private:
+	bool is_idle() const;
 	void tick();
+	void done();
+	void stop_work();
 
 	share::WeakInfo info_;
 	FileMapPtr map_;
@@ -66,6 +70,7 @@ private:
 	Fetcher::Ptr fetcher_;
 	boost::shared_ptr<Connector> connector_;
 	Ticker ticker_;
+	Handler handler_;
 };
 
 } // namespace dl

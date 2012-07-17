@@ -95,6 +95,8 @@ private:
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
+	void on_transferred();
+
 	std::string InfPath();
 
 	Manager& manager_;
