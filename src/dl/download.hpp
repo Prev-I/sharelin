@@ -71,7 +71,7 @@ public:
 	void Open(const std::string& path);
 	void resume();
 	void save();
-	void Stop();
+	void stop();
 	void pause();
 	void cancel();
 	void add_source(const SourceHost& host);

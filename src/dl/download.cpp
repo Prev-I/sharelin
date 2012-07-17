@@ -123,7 +123,7 @@ void Download::Open(const std::string& path)
 
 void Download::pause()
 {
-	Stop();
+	stop();
 	state_ = PAUSE;
 }
 
@@ -154,7 +154,7 @@ inf::Download Download::info() const
 
 void Download::cancel()
 {
-	Stop();
+	stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_->path);
 	share::inst().remove(fileInfo_);
@@ -251,7 +251,7 @@ void Download::Copied(const async_copy::Result& result)
 	if(result.status == async_copy::GOOD)
 	{
 		assert(FileSystem::Exists(result.to));
-		Stop();
+		stop();
 		try 
 		{ 
 			Unlink(InfPath());
@@ -489,7 +489,7 @@ void Download::resume()
 	FileUpdated();
 }
 
-void Download::Stop()
+void Download::stop()
 {
 	transfer_->stop();
 	ticker_.cancel();

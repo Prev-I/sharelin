@@ -285,13 +285,13 @@ void Manager::update_queue()
 	{
 		DownloadPtr p = downloads_[i];
 		if(p->state() == TRANSFER)
-			p->Stop();
+			p->stop();
 	}
 }
 
 void Manager::Shutdown()
 {
-	foreach(DownloadPtr p, downloads_) p->Stop();
+	foreach(DownloadPtr p, downloads_) p->stop();
 	downloads_.clear();
 }
 
