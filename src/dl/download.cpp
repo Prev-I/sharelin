@@ -322,8 +322,6 @@ void Download::OnTimer( std::time_t now )
 	{
 		if(periodSave_.set()) SaveParams();
 
-		transfer_->tick();
-
 		if(transfer_->is_idle())
 			FileUpdated();
 	}

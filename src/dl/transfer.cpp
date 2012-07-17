@@ -16,6 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/bind.hpp>
+
 #include "transfer.hpp"
 #include "../search.hpp"
 #include "../app.hpp"
@@ -26,7 +28,8 @@ namespace dl {
 Transfer::Transfer():
 	traf_(*app::GetTraffIn()),
 	fetcher_(new Fetcher(validator_, sources_)),
-	connector_(new Connector(*fetcher_, sources_))
+	connector_(new Connector(*fetcher_, sources_)),
+	ticker_(app::io())
 	{
 	}	
 
@@ -50,6 +53,7 @@ void Transfer::start(File f, FileMapPtr m, share::WeakInfo i)
 	validator_.set_tree(info_->tigerTree);
 	fetcher_->start(file_, map_, info_);
 	connector_->start();
+	ticker_.tick(boost::posix_time::seconds(5), boost::bind(&Transfer::tick, this));
 }
 
 void Transfer::stop()
@@ -58,6 +62,7 @@ void Transfer::stop()
 	validator_.stop();
 	fetcher_->stop();
 	connector_->stop();
+	ticker_.cancel();
 }
 
 std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
@@ -91,6 +96,7 @@ void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 
 void Transfer::tick()
 {
+	ticker_.tick(boost::posix_time::seconds(5), boost::bind(&Transfer::tick, this));
 	assert(searcher_.attached());
 	std::vector<srch::Result> results;
 	searcher_.dumpResults(std::back_inserter(results));

@@ -30,6 +30,7 @@
 #include "../traf_client.hpp"
 #include "validator.hpp"
 #include "../search/searcher.hpp"
+#include "ticker.hpp"
 
 namespace dl {
 
@@ -40,7 +41,6 @@ public:
 
 	void start(File, FileMapPtr, share::WeakInfo);
 	void stop();
-	void tick();
 	void accept(TcpSocketPtr, ip::Endpoint);
 	void add_source(const SourceHost&);
 	std::size_t count_downloaders() const { return fetcher_->downloaders().size() + connector_->downloaders().size(); }
@@ -53,6 +53,8 @@ public:
 	std::size_t rate() const;
 
 private:
+	void tick();
+
 	share::WeakInfo info_;
 	FileMapPtr map_;
 	File file_;
@@ -63,6 +65,7 @@ private:
 	Validator validator_;
 	Fetcher::Ptr fetcher_;
 	boost::shared_ptr<Connector> connector_;
+	Ticker ticker_;
 };
 
 } // namespace dl
