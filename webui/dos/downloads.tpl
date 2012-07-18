@@ -90,42 +90,42 @@
 
 			<td align=center>
 			<span title = "Low">
-#if $priority = 0
+#if $priority = -2 
 			<b>L</b>
 #else
-			<a href="/dlpri?id=$download_id&priority=0">l</a>
+			<a href="/dlpri?id=$download_id&priority=-2">l</a>
 #endif
 			</span>
 			&nbsp;
 			<span title = "Below normal">
-#if $priority = 1
+#if $priority = -1
 			<b>B</b>
 #else
-			<a href="/dlpri?id=$download_id&priority=1">b</a>
+			<a href="/dlpri?id=$download_id&priority=-1">b</a>
 #endif
 			</span>
 			&nbsp;
 			<span title = "Normal">
-#if $priority = 2
+#if $priority = 0
 			<b>N</b>
 #else
-			<a href="/dlpri?id=$download_id&priority=2">n</a>
+			<a href="/dlpri?id=$download_id&priority=0">n</a>
 #endif
 			</span>
 			&nbsp;
 			<span title = "Above normal">
-#if $priority = 3
+#if $priority = 1
 			<b>A</b>
 #else
-			<a href="/dlpri?id=$download_id&priority=3">a</a>
+			<a href="/dlpri?id=$download_id&priority=1">a</a>
 #endif
 			</span>
 			&nbsp;
 			<span title = "High">
-#if $priority = 4
+#if $priority = 2
 			<b>H</b>
 #else
-			<a href="/dlpri?id=$download_id&priority=4">h</a>
+			<a href="/dlpri?id=$download_id&priority=2">h</a>
 #endif
 			</span>
 			</td>

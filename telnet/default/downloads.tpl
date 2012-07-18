@@ -2,19 +2,19 @@
 #if $total_downloads
 #foreach download_id download_name download_size dl_status progress download_rate active_sources priority sources downloaders
 
-#if $priority = 0
+#if $priority = -2
 #def pri L
 #endif 
-#if $priority = 1
+#if $priority = -1
 #def pri B
 #endif 
-#if $priority = 2
+#if $priority = 0
 #def pri N
 #endif 
-#if $priority = 3
+#if $priority = 1
 #def pri A
 #endif 
-#if $priority = 4
+#if $priority = 2
 #def pri H
 #endif 
 #def stat A
