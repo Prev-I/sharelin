@@ -75,18 +75,17 @@ public:
 	void pause();
 	void cancel();
 	void add_source(const SourceHost& host);
-	void OnFileSize(file_offset_t size);
-	void FileUpdated();
 	inf::Download info() const;
 
 private:
 	void LoadParams();
-	void FileComplete();
+	void finalize();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
 	void DetachMe();
 	void on_transferred();
 	void tick();
+	void init_file(file_offset_t size);
 
 	std::string InfPath();
 

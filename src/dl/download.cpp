@@ -116,7 +116,7 @@ void Download::Open(const std::string& path)
 		assert(fileInfo_);
 	}
 	
-	OnFileSize(fileInfo_->size);
+	init_file(fileInfo_->size);
 
 	LoadParams();
 }
@@ -170,7 +170,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 	transfer_->accept(pSock, endpoint);
 }
 
-void Download::OnFileSize(file_offset_t size)
+void Download::init_file(file_offset_t size)
 {
 	if(pFileMap_->empty())
 	{
@@ -191,26 +191,6 @@ void Download::OnFileSize(file_offset_t size)
 	}
 }
 
-void Download::FileUpdated()
-{
-	if(work_.Busy()) return;
-
-	const Integrity s = pFileMap_->status();
-
-	if(s == Integrity::VALID || s == Integrity::INVALID)
-	{
-		assert(!work_.Busy());
-		FileComplete();
-	}
-	else if(s == Integrity::FULL)
-	{
-		state_ = HASH;
-		file_.Sync();
-		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
-					boost::bind(&Download::Hashed, this, _1)));
-	}
-}
-
 void Download::DetachMe()
 {
 	work_.Abort();
@@ -218,7 +198,7 @@ void Download::DetachMe()
 	manager_.Detach(shared_from_this());
 }
 
-void Download::FileComplete()
+void Download::finalize()
 {
 	std::string name = fileInfo_->title();
 	if(name.empty()) name = DefaultURN();
@@ -312,12 +292,23 @@ void Download::Hashed(const async_hash::Result& result)
 		pFileMap_->set_invalid(r);
 	}
 
-	FileUpdated();
+	finalize();
 }
 
 void Download::on_transferred()
 {
-	FileUpdated();
+	assert(!work_.Busy());
+
+	const Integrity s = pFileMap_->status();
+
+	if(s == Integrity::FULL)
+	{
+		state_ = HASH;
+		file_.Sync();
+		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
+					boost::bind(&Download::Hashed, this, _1)));
+	}
+	else finalize();
 }
 
 std::string Download::DefaultURN() const
@@ -479,8 +470,6 @@ void Download::resume()
 	state_ = TRANSFER;
 	transfer_->start(file_, pFileMap_, fileInfo_, boost::bind(&Download::on_transferred, this));
 	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
-
-	FileUpdated();
 }
 
 void Download::stop()
