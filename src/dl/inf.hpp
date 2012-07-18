@@ -51,7 +51,7 @@ struct Download
 	std::size_t rate;
 	std::size_t sources_count;
 	Id id;
-	uint priority;
+	int priority;
 	dl_state::state_t state;
 };
 

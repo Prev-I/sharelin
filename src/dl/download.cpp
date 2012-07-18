@@ -61,7 +61,7 @@ Download::Download(Manager& m, Id id):
 	id_(id),
 	pFileMap_(new FileMap),
 	state_(STOP),
-	priority_(NORMAL),
+	priority_(0),
 	work_(app::GetTaskServer()),
 	transfer_(new Transfer),
 	ticker_(app::io())
@@ -125,12 +125,6 @@ void Download::pause()
 {
 	stop();
 	state_ = PAUSE;
-}
-
-void Download::priority(unsigned n)
-{
-	if(n > HIGH) throw std::logic_error("Priority is too high");
-	priority_ = n;
 }
 
 inf::Download Download::info() const 

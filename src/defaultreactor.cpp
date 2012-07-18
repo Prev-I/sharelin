@@ -419,7 +419,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	dl::inst().set_priority(CurrentQuery().Get<Id>(Ui::Tags::id), CurrentQuery().Get<unsigned int>(Ui::Tags::priority));
+	dl::inst().set_priority(CurrentQuery().Get<Id>(Ui::Tags::id), CurrentQuery().Get<int>(Ui::Tags::priority) - 2);
 //	dl::inst().Update();
 	Put("status", "done");
 }

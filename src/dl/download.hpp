@@ -55,13 +55,13 @@ public:
 		BadStatus(const char* msg): std::runtime_error(msg) {}
 	};
 
-	enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
+	//enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
 	Download(Manager&, Id);
 	~Download();
 	dl_state::state_t state() const { return state_; }
-	uint priority() const { return priority_; }
-	void priority(uint); 
+	int priority() const { return priority_; }
+	void priority(int n) { priority_ = n; } 
 	Id id() const { return id_; }
 	share::WeakInfo GetFileInfo() const { return fileInfo_; }
 	std::string DefaultURN() const;
@@ -95,7 +95,7 @@ private:
 	share::WeakInfo fileInfo_;
 	FileMapPtr pFileMap_;
 	dl_state::state_t state_;
-	uint priority_;
+	int priority_;
 	File file_;
 	async_task::Work work_;
 	std::auto_ptr<Transfer> transfer_;
