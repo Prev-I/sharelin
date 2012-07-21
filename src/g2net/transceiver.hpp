@@ -22,7 +22,7 @@
 #include "types.hpp"
 #include "departurecache.hpp"
 #include "arrivalcache.hpp"
-#include "io.hpp"
+#include "../io.hpp"
 #include "../traf_client.hpp"
 
 namespace g2 {

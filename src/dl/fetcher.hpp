@@ -34,7 +34,7 @@
 #include "../share/weakinfo.hpp"
 #include "filemapptr.hpp"
 #include "../file.hpp"
-#include "io.hpp"
+#include "../io.hpp"
 #include "validator.hpp"
 #include "sources.hpp"
 #include "ticker.hpp"

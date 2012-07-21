@@ -34,7 +34,7 @@
 #include "g2sequencesender.hpp"
 #include "g2packetreceiver.hpp"
 #include "node.hpp"
-#include "io.hpp"
+#include "../io.hpp"
 #include "../g2packet.hpp"
 
 namespace g2 { 

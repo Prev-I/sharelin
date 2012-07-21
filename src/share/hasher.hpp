@@ -22,7 +22,7 @@
 #include <boost/noncopyable.hpp>
 
 #include "weakinfo.hpp"
-#include "io.hpp"
+#include "../io.hpp"
 #include "../asynchash2.hpp"
 
 namespace share {
