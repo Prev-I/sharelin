@@ -45,6 +45,7 @@
 #include "gate.hpp"
 #include "verb.hpp"
 #include "search.hpp"
+#include "share_sync.hpp"
 
 namespace {
 Application* pApplication = 0;
@@ -143,6 +144,7 @@ void Application::init()
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(io));
 	pGate.reset(new Gate);
+	share_sync_.reset(new ShareSync);
 
 	started = std::time(0);
 	guid_.generate();
@@ -170,6 +172,7 @@ void Application::init()
 	startTelnet();
 	dl::inst().Start();
 	pHeartbeat_->start();
+	share_sync_->start();
 }
 
 int Application::run()
@@ -239,6 +242,7 @@ void Application::stop()
 
 	verb1::app << "Shutting down share manager" << std::endl;
 	share::inst().shutdown();
+	share_sync_->stop();
 
 	pUpdates->Shutdown();
 

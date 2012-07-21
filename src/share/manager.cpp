@@ -70,14 +70,14 @@ void Manager::start()
 	verb1::shr << "We have " << storage_.size() << " file(s) in share." << std::endl;
 	if(storage_.empty())
 		verb1::shr << "We should share something to support the G2 network." << std::endl; 
-	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+//	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	hasher_.rate(app::settings()->share.hashRate);
 }
 
 void Manager::updateSettings()
 {
 	hasher_.rate(app::settings()->share.hashRate);
-	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+//	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	tsRehash_ = 0;
 }
 
@@ -123,7 +123,7 @@ void Manager::tick()
 	if (periodSync_.set()) 
 	{
 		verb1::shr << "Syncing shared files" << std::endl;
-		syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+		//syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	}
 
 	if (periodSave_.set()) save();
@@ -133,7 +133,7 @@ void Manager::tick()
 
 void Manager::shutdown()
 {
-	syncer_.stop();
+	//syncer_.stop();
 	hasher_.stop();
 
 	save();

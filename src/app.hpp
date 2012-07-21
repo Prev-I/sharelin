@@ -43,6 +43,7 @@ class ShareManager;
 class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
+class ShareSync;
 
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
@@ -93,6 +94,7 @@ private:
 	void stop();
 
 	std::auto_ptr<Heartbeat> pHeartbeat_;
+	std::auto_ptr<ShareSync> share_sync_;
 
 	Guid guid_;
 };

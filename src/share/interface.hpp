@@ -51,6 +51,7 @@ public:
 	void sync();
 	void dump(Container&);
 	void remove(WeakInfo);
+	void remove(const std::string&);
 	void finalize(WeakInfo, const std::string&);
 	void requested(WeakInfo);
 	void hit(WeakInfo);

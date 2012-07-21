@@ -45,6 +45,7 @@ set (SHARELIN_SRC
 		settings
 		sourcehost
 		share.cpp
+		share_sync.cpp
 
 		trafmanager
 		traf_client

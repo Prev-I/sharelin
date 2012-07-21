@@ -119,6 +119,11 @@ void Interface::remove(WeakInfo w)
 	manager_->storage().remove(w);
 }
 
+void Interface::remove(const std::string& path)
+{
+	remove(findPath(path));
+}
+
 void Interface::finalize(WeakInfo w, const std::string& path)
 {
 	manager_->storage().rename(w, path);
