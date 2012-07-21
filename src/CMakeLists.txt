@@ -99,7 +99,6 @@ set (SHARE_SRC
 		share/queryhashtable
 		share/localqht
 		share/storage
-		share/syncer
 		share/hasher
     )
 

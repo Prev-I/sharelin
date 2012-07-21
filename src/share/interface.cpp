@@ -23,7 +23,6 @@
 #include "localqht.hpp"
 #include "storage.hpp"
 #include "hasher.hpp"
-#include "syncer.hpp"
 #include "../querylang.hpp"
 #include "../app.hpp"
 #include "debug.hpp"
@@ -72,11 +71,6 @@ void Interface::update(const FileInfo& f)
 {
 	manager_->storage().update(f);
 	manager_->qht().update(f);
-}
-
-void Interface::sync()
-{
-	manager_->RequestSync();
 }
 
 void Interface::dump(Container& c)

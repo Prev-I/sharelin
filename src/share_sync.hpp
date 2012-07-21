@@ -22,6 +22,7 @@
 #include <set>
 #include <vector>
 #include <string>
+#include <ctime>
 
 #include <boost/thread.hpp>
 #include "ticker.hpp"
@@ -33,15 +34,18 @@ public:
 
 	void start();
 	void stop();
+	void sync() { timestamp_ = 0; }
 
 private:
-	void start_work();
 	void work();
 	void done();
+	void tick();
 
 	boost::thread thread_;
 	Ticker ticker_;
 	bool active_;
+	bool stop_;
+	std::time_t timestamp_;
 
 	std::vector<std::string> scan_;
 	std::set<std::string> found_;

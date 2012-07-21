@@ -34,7 +34,6 @@ class Manager;
 class Storage;
 class LocalQht;
 class Hasher;
-class Syncer;
 
 class Interface: public boost::noncopyable
 {
@@ -48,7 +47,6 @@ public:
 	void updateSettings();
 	WeakInfo add(const FileInfo&);
 	void update(const FileInfo&);
-	void sync();
 	void dump(Container&);
 	void remove(WeakInfo);
 	void remove(const std::string&);

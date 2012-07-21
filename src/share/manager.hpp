@@ -27,7 +27,6 @@
 #include "period.hpp"
 
 #include "localqht.hpp"
-#include "syncer.hpp"
 #include "hasher.hpp"
 #include "storage.hpp"
 
@@ -46,12 +45,10 @@ public:
 	void start();
 	void shutdown();
 	void tick();
-	void RequestSync() { periodSync_.reset(); }
 	void updateSettings();
 
 	LocalQht& qht() 		{ return qht_; }
 	Storage& storage() 	 	{ return storage_; }
-	Syncer& syncer()  		{ return syncer_; }
 	Hasher& hasher() 		{ return hasher_; }
 
 private:
@@ -61,10 +58,8 @@ private:
 
 	LocalQht qht_;
 	Storage storage_;
-	Syncer syncer_;
 	Hasher hasher_;
 
-	util::Period periodSync_;
 	util::Period periodSave_;
 	std::time_t tsRehash_;
 };

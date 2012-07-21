@@ -248,6 +248,11 @@ void Application::stop()
 
 }
 
+void Application::sync_share()
+{
+	share_sync_->sync();
+}
+
 namespace app
 {
 	ba::io_service& io() { return pApplication->io; }
@@ -270,6 +275,7 @@ namespace app
 	void debug()	{ pApplication->debug(); }
 	void shutdown() { return pApplication->shutdown(); }
 	void updateSettings() { pApplication->updateSettings(); }
+	void sync_share() { pApplication->sync_share(); }
 
 	Guid guid() { return pApplication->guid(); }
 	std::time_t now() { return pApplication->now; }

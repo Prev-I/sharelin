@@ -62,6 +62,7 @@ public:
 	void shutdown();
 	void tick(std::time_t);
 	void debug() const;
+	void sync_share();
 
 	Guid guid() const;
 	const Settings::Storage* getSettings() const;
@@ -120,6 +121,7 @@ namespace app
 	void debug();
 	void shutdown();
 	void updateSettings();
+	void sync_share();
 	std::time_t now();
 	std::time_t started();
 	std::time_t since(std::time_t);

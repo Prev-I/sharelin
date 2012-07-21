@@ -226,7 +226,7 @@ void DefaultReactor::QUiset()
 
 void DefaultReactor::QSyncShare()
 {
-	share::inst().sync();
+	app::sync_share();
 	Put("status", "Share synchronization has been requested");
 }
 

@@ -51,9 +51,7 @@ const std::time_t REHASH_RUN_PERIOD = 3600;
 namespace share {
 
 Manager::Manager():
-	syncer_(app::io(), storage_),
 	hasher_(app::io(), storage_, qht_),
-	periodSync_(boost::posix_time::minutes(60)),
 	periodSave_(boost::posix_time::minutes(10)),
 	tsRehash_(0)
 {
@@ -70,14 +68,12 @@ void Manager::start()
 	verb1::shr << "We have " << storage_.size() << " file(s) in share." << std::endl;
 	if(storage_.empty())
 		verb1::shr << "We should share something to support the G2 network." << std::endl; 
-//	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	hasher_.rate(app::settings()->share.hashRate);
 }
 
 void Manager::updateSettings()
 {
 	hasher_.rate(app::settings()->share.hashRate);
-//	syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	tsRehash_ = 0;
 }
 
@@ -120,12 +116,6 @@ void Manager::hashSomething()
 
 void Manager::tick()
 {
-	if (periodSync_.set()) 
-	{
-		verb1::shr << "Syncing shared files" << std::endl;
-		//syncer_.run(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
-	}
-
 	if (periodSave_.set()) save();
 
 	if (util::since(tsRehash_) > REHASH_RUN_PERIOD && !hasher_.active()) hashSomething();
@@ -133,7 +123,6 @@ void Manager::tick()
 
 void Manager::shutdown()
 {
-	//syncer_.stop();
 	hasher_.stop();
 
 	save();

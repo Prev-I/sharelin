@@ -27,12 +27,17 @@
 #include "filesystem.hpp"
 #include "share.hpp"
 #include "verb.hpp"
+#include "util.hpp"
 
 using boost::bind;
+using util::now;
+using util::since;
 
 ShareSync::ShareSync():
 	ticker_(app::io()),
-	active_(false)
+	active_(false),
+	stop_(false),
+	timestamp_(0)
 {
 }
 
@@ -40,19 +45,23 @@ void ShareSync::start()
 {
 	verb2::shr << "Starting share syncer" << std::endl;
 
-	if(active_) throw std::runtime_error("already started");
+	stop_ = false;
 
-	active_ = true;
-
-	start_work();
+	ticker_.tick(boost::posix_time::seconds(1), bind(&ShareSync::tick, this));
 }
 
-void ShareSync::start_work()
+void ShareSync::tick()
 {
+	ticker_.tick(boost::posix_time::seconds(1), bind(&ShareSync::tick, this));
+
+	if(active_ || since(timestamp_) < 60*60) return;
+
 	verb2::shr << "Syncing shared files" << std::endl;
 
 	scan_.clear();
 	found_.clear();
+	active_ = true;;
+	timestamp_ = now();
 
 	scan_.assign(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 
@@ -77,7 +86,9 @@ void ShareSync::work()
 
 void ShareSync::done()
 {
-	if(!active_) return;
+	active_ = false;
+
+	if(stop_) return;
 
 	verb1::shr << "Found items: " << found_.size() << std::endl;
 
@@ -111,13 +122,11 @@ void ShareSync::done()
 	}
 
 	verb1::shr << "Shared files synced" << std::endl;
-
-	ticker_.tick(boost::posix_time::minutes(60), bind(&ShareSync::start_work, this));
 }
 
 void ShareSync::stop()
 {
-	active_ = false;
+	stop_ = true;
 	thread_.join();
 	ticker_.cancel();
 }
