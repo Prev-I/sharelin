@@ -35,6 +35,7 @@
 #include "history.hpp"
 #include "verb.hpp"
 #include "debug.hpp"
+#include "util.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -69,7 +70,7 @@ UploaderImp::~UploaderImp()
 void UploaderImp::Start(const std::string& message)
 {
 	verb3::upl << "Starting uploader " << endpoint_ << std::endl;
-	timestamp_ = app::now();
+	timestamp_ = util::now();
 	std::ostreambuf_iterator<char> out(&requestBuf_);
 	std::copy(message.begin(), message.end(), out);
 	HandleRequest();
@@ -84,7 +85,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 		try
 		{
 			HandleRequest();
-			timestamp_ = app::now();
+			timestamp_ = util::now();
 		}
 		catch(std::exception& e)
 		{
@@ -190,7 +191,7 @@ void UploaderImp::StartSession(std::ostream& r)
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << fileInfo_->size << "\r\n"; 
 		r << "Content-Length: " << (request_.method == g2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
 
-		transferStarted_ = app::now();
+		transferStarted_ = util::now();
 	}
 }
 
@@ -230,7 +231,7 @@ void UploaderImp::HandleRequest()
 	{
 		try
 		{ 
-			if(status_ == QUEUED && app::now() - timestamp_ < std::time_t(qinfo_.pollMin))
+			if(status_ == QUEUED && util::now() - timestamp_ < std::time_t(qinfo_.pollMin))
 				throw Unhandled(503, "Polling too often");
 
 
@@ -298,7 +299,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 
 void UploaderImp::Transfer()
 {
-	timestamp_ = app::now();
+	timestamp_ = util::now();
 
 	assert(pBuffer_);
 	const file_offset_t want = std::min(pBuffer_->BytesLeft(), BULK_SIZE); 
@@ -329,7 +330,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 
 	if(!err && !fileInfo_.expired())
 	{
-		timestamp_ = app::now();
+		timestamp_ = util::now();
 		assert(pBuffer_);
 		if(pBuffer_->AtEnd())
 		{

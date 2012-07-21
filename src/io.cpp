@@ -17,13 +17,13 @@
 */
 
 #include "io.hpp"
+#include "application.hpp"
 
 namespace app {
 
 ba::io_service& io()
 {
-	static ba::io_service s;
-	return s;
+	return Application::inst().io();
 }
 
 } // namespace app

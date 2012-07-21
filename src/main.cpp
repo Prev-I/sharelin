@@ -25,16 +25,15 @@
 
 #include "debug.hpp"
 #include "appdefs.hpp"
-#include "app.hpp"
-#include "io.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
 #include "logger.hpp"
 #include "streamlog.hpp"
+#include "application.hpp"
 
 void onShutdown(int n)
 {
-	app::shutdown();
+	Application::inst().shutdown();
 }
 
 void initSignalHandler()
@@ -99,9 +98,9 @@ int main(int argc, char *argv[])
 
 	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
-	Application application;
 	initSignalHandler();
-	application.run();
+
+	Application::inst().run();
 
 	Logger::Instance()->Shutdown();
 

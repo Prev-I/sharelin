@@ -20,11 +20,6 @@
 #define APP_HPP
 
 #include <ctime>
-#include <memory>
-
-#include <boost/shared_ptr.hpp>
-#include <boost/scoped_ptr.hpp>
-#include <boost/noncopyable.hpp>
 
 #include "ip.hpp"
 #include "guid.hpp"
@@ -48,55 +43,6 @@ namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace async_task 	{ class Server; }
 
-
-class Application: public boost::noncopyable
-{
-public:
-	Application();
-	~Application();
-
-	int run();
-	void shutdown();
-	void tick(std::time_t);
-	void debug() const;
-	void sync_share();
-
-	Guid guid() const;
-	const Settings::Storage* getSettings() const;
-
-	void updateSettings();
-
-	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
-	boost::scoped_ptr <g2::Network> pNet;
-	boost::scoped_ptr <UploadManager> pUploadManager;
-	boost::scoped_ptr <WebuiServer> pWebui;
-	boost::scoped_ptr <TelnetServer> pTelnet;
-	boost::scoped_ptr <FileManager> pFileManager;
-	boost::scoped_ptr <async_task::Server> pTaskServer;
-	boost::scoped_ptr <TrafManager> pDownloadTraf;
-	boost::scoped_ptr <TrafManager> pUploadTraf;
-	boost::scoped_ptr <History::Keeper> pHistory;
-	boost::scoped_ptr <Security> pSecurity;
-	boost::scoped_ptr <UpdatesWatch> pUpdates;
-	std::auto_ptr<Gate> pGate;
-
-
-	std::time_t now;
-	std::time_t started;
-
-
-private:
-	void init();
-	void startWebui();
-	void startTelnet();
-	void stop();
-
-	std::auto_ptr<Heartbeat> pHeartbeat_;
-	std::auto_ptr<ShareSync> share_sync_;
-
-	Guid guid_;
-};
-
 namespace app 
 {
 	const Settings::Storage* settings();
@@ -118,12 +64,11 @@ namespace app
 	void shutdown();
 	void updateSettings();
 	void sync_share();
-	std::time_t now();
 	std::time_t started();
-	std::time_t since(std::time_t);
 	Guid guid();
 	ip::Endpoint endpoint();
 	bool firewalled();
+
 } //namespace app
 
 #endif //APP_HPP

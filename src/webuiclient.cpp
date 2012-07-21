@@ -34,6 +34,7 @@
 
 #include "ui/query.hpp"
 #include "ui/template.hpp"
+#include "util.hpp"
 
 using boost::iequals;
 using boost::starts_with;
@@ -137,7 +138,7 @@ void WebUIClient::TranslateHeaders()
 			std::string value;
 			s >> value;
 			if(iequals(value, "keep-alive"))
-			keepAlive_ = app::now() + ALIVE_TIME + 1;
+			keepAlive_ = util::now() + ALIVE_TIME + 1;
 		}
 		else if(iequals(header, "Content-length:"))
 		{
@@ -373,7 +374,7 @@ void WebUIClient::OnTransferCompleted(const bs::error_code& err)
 
 	if(!err)
 	{
-		if(app::now() > keepAlive_)
+		if(util::now() > keepAlive_)
 		{
 			DetachMe();
 			return;

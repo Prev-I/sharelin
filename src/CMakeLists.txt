@@ -1,6 +1,7 @@
 link_directories ( ${Boost_LIBRARY_DIRS} )
 
 set (SHARELIN_SRC
+		application.cpp	
 		app.cpp	
 		io.cpp
 		appdefs
@@ -31,7 +32,6 @@ set (SHARELIN_SRC
 		gatekeeper_impl
 
 		history
-		heartbeat
 		httpant
 
 		integrity

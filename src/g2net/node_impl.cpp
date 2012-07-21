@@ -32,6 +32,7 @@
 #include "../app.hpp"
 #include "../share.hpp"
 #include "../verb.hpp"
+#include "util.hpp"
 
 namespace g2 {
 
@@ -107,8 +108,8 @@ void NodeImpl::onSent(const bs::error_code& err)
 
 void NodeImpl::start()
 {
-	timestamp_ = app::now();
-	stats_.startTime = app::now();
+	timestamp_ = util::now();
+	stats_.startTime = util::now();
 	updateQht();
 	receiver_.receive(boost::bind(&NodeImpl::onPacket, shared_from_this(), _1, _2));
 }
@@ -136,7 +137,7 @@ void NodeImpl::handlePacket(const Packet& pk)
 	hubs_.onPacket(pk, myInfo_.endpoint);
 
 	stats_.goodPackets++;
-	timestamp_ = app::now();
+	timestamp_ = util::now();
 }
 
 void NodeImpl::updateQht()
@@ -171,7 +172,7 @@ void NodeImpl::updateQht()
 
 void NodeImpl::tick()
 {
-	if(app::since(timestamp_) > ALIVE_TIMEOUT)
+	if(util::since(timestamp_) > ALIVE_TIMEOUT)
 	{
 		verb1::g2 << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		detachMe();

@@ -39,6 +39,7 @@
 #include "share.hpp"
 #include "dl/recipe.hpp"
 #include "verb.hpp"
+#include "util.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -47,6 +48,8 @@ using namespace Ui;
 using boost::istarts_with;
 using boost::lexical_cast;
 using FileSystem::Unlink;
+using util::now;
+using util::since;
 
 DefaultReactor::DefaultReactor()
 {
@@ -651,7 +654,7 @@ void DefaultReactor::QStatus()
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->rate()));
 	Put("address", (app::endpoint().address.toString()));
 	Put("firewalled", (app::firewalled() ? "yes" : "no"));
-	Put("uptime", Ui::TimeRange(app::now() - app::started()));
+	Put("uptime", Ui::TimeRange(now() - app::started()));
 }
 
 void DefaultReactor::QVersion()
@@ -983,7 +986,7 @@ void DefaultReactor::QNeighbors()
 		Put("h_bad_packets", h.stats.badPackets);
 		Put("h_sent_packets", h.stats.sentPackets);
 		Put("h_agent", h.info.agent.empty() ? "Unknown" : h.info.agent);
-		Put("h_connected_time", Ui::TimeRange(app::now() - h.stats.startTime));
+		Put("h_connected_time", Ui::TimeRange(now() - h.stats.startTime));
 	}
 
 	g2::Endpoints connectors = app::g2net()->getConnectors();
