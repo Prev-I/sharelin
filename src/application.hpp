@@ -28,7 +28,6 @@
 #include "trafmanager.hpp"
 #include "filemanager.hpp"
 #include "webuiserver.hpp"
-#include "dl.hpp"
 #include "g2net.hpp"
 #include "share.hpp"
 #include "asynctaskserver.hpp"
@@ -50,7 +49,6 @@ public:
 	void shutdown();
 	void debug() const;
 	void sync_share();
-	boost::asio::io_service& io() { return io_; }
 
 	Guid guid() const;
 	const Settings::Storage* getSettings() const;
@@ -81,8 +79,6 @@ private:
 	void startTelnet();
 	void stop();
 	void tick();
-
-	boost::asio::io_service io_;
 
 	Guid guid_;
 	Ticker ticker_;

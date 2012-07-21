@@ -17,7 +17,7 @@ set (SHARELIN_SRC
 
 		defaultreactor.cpp
 		directorywalk.cpp
-		dl.cpp
+		downloads.cpp
 
 		filesystem
 		file

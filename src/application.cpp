@@ -23,6 +23,8 @@
 #include "filesystem.hpp"
 #include "appdefs.hpp"
 #include "util.hpp"
+#include "downloads.hpp"
+#include "io.hpp"
 
 namespace {
 
@@ -54,7 +56,7 @@ Application& Application::inst()
 }
 
 Application::Application():
-	ticker_(io_)
+	ticker_(app::io())
 {
 }
 
@@ -116,15 +118,15 @@ void Application::init()
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
-	pWebui.reset(new WebuiServer(io_));
-	pTelnet.reset(new TelnetServer(io_));
+	pWebui.reset(new WebuiServer(app::io()));
+	pTelnet.reset(new TelnetServer(app::io()));
 	pFileManager.reset(new FileManager);
-	pTaskServer.reset(new async_task::Server(io_, 5));
+	pTaskServer.reset(new async_task::Server(app::io(), 5));
 	pDownloadTraf.reset(new TrafManager);
 	pUploadTraf.reset(new TrafManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
-	pUpdates.reset(new UpdatesWatch(io_));
+	pUpdates.reset(new UpdatesWatch(app::io()));
 	pGate.reset(new Gate);
 
 	started = std::time(0);
@@ -151,7 +153,7 @@ void Application::init()
 	pNet->start();
 	startWebui();
 	startTelnet();
-	dl::inst().Start();
+	app::downloads().Start();
 	share_sync_.start();
 
 	ticker_.tick(posix_time::milliseconds(100), bind(&Application::tick, this));
@@ -168,7 +170,7 @@ int Application::run()
 	
 	verb1::app << "Running io" << std::endl;
 
-	io_.run();
+	app::io().run();
 
 	verb1::app << "Bye!" << std::endl;
 
@@ -192,7 +194,7 @@ void Application::tick()
 
 void Application::shutdown()
 {
-	io_.post(boost::bind(&Application::stop, this));
+	app::io().post(boost::bind(&Application::stop, this));
 }
 
 void Application::stop()
@@ -220,7 +222,7 @@ void Application::stop()
 	pNet->shutdown();
 
 	verb1::app << "Shutting down download manager" << std::endl;
-	dl::inst().Shutdown();
+	app::downloads().Shutdown();
 
 	verb1::app << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();

@@ -23,7 +23,8 @@ namespace app {
 
 ba::io_service& io()
 {
-	return Application::inst().io();
+	static ba::io_service i;
+	return i;
 }
 
 } // namespace app
