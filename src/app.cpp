@@ -69,8 +69,7 @@ void startService(T& s, const std::string& name)
 
 } //namespace
 
-Application::Application(ba::io_service& ioref):
-	io(ioref)
+Application::Application()
 {
 	pApplication = this;
 }
@@ -134,15 +133,15 @@ void Application::init()
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
-	pWebui.reset(new WebuiServer(io));
-	pTelnet.reset(new TelnetServer(io));
+	pWebui.reset(new WebuiServer(app::io()));
+	pTelnet.reset(new TelnetServer(app::io()));
 	pFileManager.reset(new FileManager);
-	pTaskServer.reset(new async_task::Server(io, 5));
+	pTaskServer.reset(new async_task::Server(app::io(), 5));
 	pDownloadTraf.reset(new TrafManager);
 	pUploadTraf.reset(new TrafManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
-	pUpdates.reset(new UpdatesWatch(io));
+	pUpdates.reset(new UpdatesWatch(app::io()));
 	pGate.reset(new Gate);
 	share_sync_.reset(new ShareSync);
 
@@ -186,7 +185,7 @@ int Application::run()
 	
 	verb1::app << "Running io" << std::endl;
 
-	io.run();
+	app::io().run();
 
 	verb1::app << "Bye!" << std::endl;
 
@@ -207,7 +206,7 @@ void Application::tick(std::time_t n)
 
 void Application::shutdown()
 {
-	io.post(boost::bind(&Application::stop, this));
+	app::io().post(boost::bind(&Application::stop, this));
 }
 
 void Application::stop()
@@ -255,7 +254,6 @@ void Application::sync_share()
 
 namespace app
 {
-	ba::io_service& io() { return pApplication->io; }
 	Settings::Manager* settingsMgr() { return pApplication->pSettingsMgr.get(); }
 	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
 	g2::Network* g2net() { return pApplication->pNet.get(); }

@@ -1,7 +1,8 @@
 link_directories ( ${Boost_LIBRARY_DIRS} )
 
 set (SHARELIN_SRC
-		app	
+		app.cpp	
+		io.cpp
 		appdefs
 		asynchash2
 		asyncwork

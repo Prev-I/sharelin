@@ -21,13 +21,14 @@
 #include <boost/bind.hpp>
 
 #include "share_sync.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 #include "foreach.hpp"
 #include "filesystem.hpp"
 #include "share.hpp"
 #include "verb.hpp"
 #include "util.hpp"
+#include "io.hpp"
+#include "app.hpp"
 
 using boost::bind;
 using util::now;

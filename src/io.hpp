@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2009  Sharelin Project
+    Copyright (C) 2008-2009 Andrew Stroganov
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -27,5 +27,11 @@ namespace bs = boost::system;
 
 typedef ba::ip::tcp::socket TcpSocket;
 typedef std::auto_ptr<TcpSocket> TcpSocketPtr;
+
+namespace app {
+
+ba::io_service& io();
+
+} // namespace app
 
 #endif //IO_HPP

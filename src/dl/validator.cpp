@@ -23,6 +23,7 @@
 #include "../verb.hpp"
 #include "../asynctaskserver.hpp"
 #include "../app.hpp"
+#include "../io.hpp"
 
 using boost::bind;
 

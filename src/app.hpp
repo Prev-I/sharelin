@@ -26,7 +26,6 @@
 #include <boost/scoped_ptr.hpp>
 #include <boost/noncopyable.hpp>
 
-#include "io.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 #include "settings/storage.hpp"
@@ -53,10 +52,8 @@ namespace async_task 	{ class Server; }
 class Application: public boost::noncopyable
 {
 public:
-	Application(ba::io_service&);
+	Application();
 	~Application();
-
-	ba::io_service& io;
 
 	int run();
 	void shutdown();
@@ -102,7 +99,6 @@ private:
 
 namespace app 
 {
-	ba::io_service& io();
 	const Settings::Storage* settings();
 	Settings::Manager* settingsMgr();
 	g2::Network* g2net();

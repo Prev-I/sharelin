@@ -26,6 +26,7 @@
 #include "debug.hpp"
 #include "appdefs.hpp"
 #include "app.hpp"
+#include "io.hpp"
 #include "configurer.hpp"
 #include "filesystem.hpp"
 #include "logger.hpp"
@@ -98,8 +99,7 @@ int main(int argc, char *argv[])
 
 	Logger::Instance()->Init(app::logFile(), 1024 * 1024, verbLevel);
 
-	boost::asio::io_service io;
-	Application application(io);
+	Application application;
 	initSignalHandler();
 	application.run();
 
