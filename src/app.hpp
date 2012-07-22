@@ -24,24 +24,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "settings/storage.hpp"
-
-class Gate;
-namespace g2 { class Network; }
-class Security;
-class TrafLimit;
-class Heartbeat;
-class WebuiServer;
-class FileManager;
-class TrafManager;
-class ShareManager;
-class UpdatesWatch;
-class TelnetServer;
-class UploadManager;
-class ShareSync;
-
-namespace History 	{ class Keeper; }
-namespace Settings 	{ class Manager; }
-namespace async_task 	{ class Server; }
+#include "application.hpp"
 
 namespace app 
 {

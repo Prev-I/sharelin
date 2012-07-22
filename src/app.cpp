@@ -18,6 +18,24 @@
 
 #include "app.hpp"
 #include "application.hpp"
+#include "downloads.hpp"
+#include "io.hpp"
+#include "settings.hpp"
+#include "search.hpp"
+#include "telnetserver.hpp"
+#include "trafmanager.hpp"
+#include "filemanager.hpp"
+#include "webuiserver.hpp"
+#include "g2net.hpp"
+#include "share.hpp"
+#include "asynctaskserver.hpp"
+#include "uploadmanager.hpp"
+#include "history.hpp"
+#include "security.hpp"
+#include "share_sync.hpp"
+#include "gate.hpp"
+#include "updateswatch.hpp"
+#include "ticker.hpp"
 
 namespace {
 

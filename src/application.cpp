@@ -25,6 +25,22 @@
 #include "util.hpp"
 #include "downloads.hpp"
 #include "io.hpp"
+#include "settings.hpp"
+#include "search.hpp"
+#include "telnetserver.hpp"
+#include "trafmanager.hpp"
+#include "filemanager.hpp"
+#include "webuiserver.hpp"
+#include "g2net.hpp"
+#include "share.hpp"
+#include "asynctaskserver.hpp"
+#include "uploadmanager.hpp"
+#include "history.hpp"
+#include "security.hpp"
+#include "share_sync.hpp"
+#include "gate.hpp"
+#include "updateswatch.hpp"
+#include "ticker.hpp"
 
 namespace {
 
@@ -55,8 +71,7 @@ Application& Application::inst()
 	return a;
 }
 
-Application::Application():
-	ticker_(app::io())
+Application::Application()
 {
 }
 
@@ -128,6 +143,8 @@ void Application::init()
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(app::io()));
 	pGate.reset(new Gate);
+	ticker_.reset(new Ticker(app::io()));
+	share_sync_.reset(new ShareSync);
 
 	started = std::time(0);
 	guid_.generate();
@@ -154,9 +171,9 @@ void Application::init()
 	startWebui();
 	startTelnet();
 	app::downloads().Start();
-	share_sync_.start();
+	share_sync_->start();
 
-	ticker_.tick(posix_time::milliseconds(100), bind(&Application::tick, this));
+	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
 }
 
 int Application::run()
@@ -189,7 +206,7 @@ void Application::tick()
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 
-	ticker_.tick(posix_time::milliseconds(100), bind(&Application::tick, this));
+	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
 }
 
 void Application::shutdown()
@@ -201,7 +218,7 @@ void Application::stop()
 {
 	verb1::app << "Shutting down" << std::endl;
 
-	ticker_.cancel();
+	ticker_->cancel();
 
 	verb1::app << "Shutting down connections acceptor" << std::endl;
 	pGate->shutdown();
@@ -229,7 +246,7 @@ void Application::stop()
 
 	verb1::app << "Shutting down share manager" << std::endl;
 	share::inst().shutdown();
-	share_sync_.stop();
+	share_sync_->stop();
 
 	pUpdates->Shutdown();
 
@@ -237,6 +254,6 @@ void Application::stop()
 
 void Application::sync_share()
 {
-	share_sync_.sync();
+	share_sync_->sync();
 }
 

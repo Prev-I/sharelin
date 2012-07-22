@@ -19,25 +19,32 @@
 #ifndef APPLICATION_HPP
 #define APPLICATION_HPP
 
+#include <ctime>
+
 #include <boost/scoped_ptr.hpp>
 #include <boost/noncopyable.hpp>
 
-#include "settings.hpp"
-#include "search.hpp"
-#include "telnetserver.hpp"
-#include "trafmanager.hpp"
-#include "filemanager.hpp"
-#include "webuiserver.hpp"
-#include "g2net.hpp"
-#include "share.hpp"
-#include "asynctaskserver.hpp"
-#include "uploadmanager.hpp"
-#include "history.hpp"
-#include "security.hpp"
-#include "share_sync.hpp"
-#include "gate.hpp"
-#include "updateswatch.hpp"
-#include "ticker.hpp"
+#include "guid.hpp"
+
+class Gate;
+namespace g2 { class Network; }
+class Security;
+class TrafLimit;
+class Heartbeat;
+class WebuiServer;
+class FileManager;
+class TrafManager;
+class ShareManager;
+class UpdatesWatch;
+class TelnetServer;
+class UploadManager;
+class ShareSync;
+class Ticker;
+
+namespace History 	{ class Keeper; }
+namespace Settings 	{ class Manager; }
+namespace Settings 	{ class Storage; }
+namespace async_task 	{ class Server; }
 
 class Application: public boost::noncopyable
 {
@@ -81,8 +88,9 @@ private:
 	void tick();
 
 	Guid guid_;
-	Ticker ticker_;
-	ShareSync share_sync_;
+
+	boost::scoped_ptr<Ticker> ticker_;
+	boost::scoped_ptr<ShareSync> share_sync_;
 };
 
 #endif //APPLICATION_HPP
