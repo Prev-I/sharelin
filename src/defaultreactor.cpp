@@ -652,7 +652,7 @@ void DefaultReactor::QStatus()
 	Put("total_uploads", app::uploads()->Count());
 	Put("total_searches", CountUserSearches());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
-	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->rate()));
+	Put("hr_avr_bw_out", Ui::HumanReadable(app::traf_out().rate()));
 	Put("address", (app::endpoint().address.toString()));
 	Put("firewalled", (app::firewalled() ? "yes" : "no"));
 	Put("uptime", Ui::TimeRange(now() - app::started()));

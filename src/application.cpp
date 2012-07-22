@@ -93,7 +93,7 @@ void Application::updateSettings()
 {
 	pSettingsMgr->Save();
 	traf_in_->quota(getSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->quota(getSettings()->net.maxBwOut * 0.95);
+	traf_out_->quota(getSettings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
 	share_->updateSettings();
 }
@@ -137,7 +137,6 @@ void Application::create_modules()
 	pTelnet.reset(new TelnetServer(app::io()));
 	pFileManager.reset(new FileManager);
 	pTaskServer.reset(new async_task::Server(app::io(), 5));
-	pUploadTraf.reset(new TrafManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(app::io()));
@@ -148,6 +147,7 @@ void Application::create_modules()
 	downloads_.reset(new DownloadMgr);
 	share_.reset(new ShareMgr);
 	traf_in_.reset(new TrafManager);
+	traf_out_.reset(new TrafManager);
 }
 
 void Application::init()
@@ -166,7 +166,7 @@ void Application::init()
 	FileSystem::PrepareFolder(getSettings()->general.incomplete + "/inf");
 
 	traf_in_->quota(getSettings()->net.maxBwIn * 0.95);
-	pUploadTraf->quota(getSettings()->net.maxBwOut * 0.95);
+	traf_out_->quota(getSettings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	share_->start();
@@ -209,7 +209,7 @@ void Application::tick()
 	SearchMan::inst().tick();
 	pNet->tick();
 	traf_in_->tick(now);
-	pUploadTraf->tick(now);
+	traf_out_->tick(now);
 	share_->tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
@@ -225,6 +225,7 @@ void Application::shutdown()
 DownloadMgr& Application::downloads() { return *downloads_; }
 ShareMgr& Application::share() { return *share_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
+TrafManager& Application::traf_out() { return *traf_out_; }
 
 void Application::stop()
 {

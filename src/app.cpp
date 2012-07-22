@@ -23,7 +23,6 @@
 #include "settings.hpp"
 #include "search.hpp"
 #include "telnetserver.hpp"
-#include "trafmanager.hpp"
 #include "filemanager.hpp"
 #include "webuiserver.hpp"
 #include "g2net.hpp"
@@ -35,7 +34,6 @@
 #include "share_sync.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
-#include "ticker.hpp"
 
 namespace {
 
@@ -57,7 +55,6 @@ namespace app
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
 	async_task::Server* GetTaskServer() { return inst().pTaskServer.get(); }
-	TrafManager* GetTraffOut() { return inst().pUploadTraf.get(); }
 	FileManager* GetFileMgr() { return inst().pFileManager.get(); }
 	WebuiServer* GetWebui() { return inst().pWebui.get(); }
 	TelnetServer* GetTelnet() { return inst().pTelnet.get(); }

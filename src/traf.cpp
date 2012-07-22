@@ -26,5 +26,10 @@ TrafManager& traf_in()
 	return Application::inst().traf_in();
 }
 
+TrafManager& traf_out()
+{
+	return Application::inst().traf_out();
+}
+
 } // namespace app
 

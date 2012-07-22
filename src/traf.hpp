@@ -24,6 +24,7 @@
 namespace app {
 
 TrafManager& traf_in();
+TrafManager& traf_out();
 
 } // namespace app
 
