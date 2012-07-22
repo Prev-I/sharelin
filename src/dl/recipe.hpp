@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "types.hpp"
+#include "hashes.hpp"
 #include "../sourcehost.hpp"
 
 namespace dl {

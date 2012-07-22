@@ -40,6 +40,7 @@ class TelnetServer;
 class UploadManager;
 class ShareSync;
 class Ticker;
+class DownloadMgr;
 
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
@@ -58,6 +59,7 @@ public:
 	void sync_share();
 
 	Guid guid() const;
+	std::time_t started() const { return started_; }
 	const Settings::Storage* getSettings() const;
 
 	void updateSettings();
@@ -76,7 +78,7 @@ public:
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	std::auto_ptr<Gate> pGate;
 
-	std::time_t started;
+	DownloadMgr& downloads();
 
 private:
 	Application();
@@ -86,11 +88,14 @@ private:
 	void startTelnet();
 	void stop();
 	void tick();
+	void create_modules();
 
 	Guid guid_;
+	std::time_t started_;
 
 	boost::scoped_ptr<Ticker> ticker_;
 	boost::scoped_ptr<ShareSync> share_sync_;
+	boost::scoped_ptr<DownloadMgr> downloads_;;
 };
 
 #endif //APPLICATION_HPP

@@ -128,7 +128,7 @@ void Application::debug() const
 
 }
 
-void Application::init()
+void Application::create_modules()
 {
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
@@ -145,11 +145,17 @@ void Application::init()
 	pGate.reset(new Gate);
 	ticker_.reset(new Ticker(app::io()));
 	share_sync_.reset(new ShareSync);
+	downloads_.reset(new DownloadMgr);
+}
 
-	started = std::time(0);
+void Application::init()
+{
+	verb1::app << "Starting " << app::name << std::endl;
+
+	started_ = std::time(0);
 	guid_.generate();
 
-	verb1::app << "Starting " << app::name << std::endl;
+	create_modules();
 
 	pSettingsMgr->Start();
 
@@ -170,7 +176,7 @@ void Application::init()
 	pNet->start();
 	startWebui();
 	startTelnet();
-	app::downloads().Start();
+	downloads_->Start();
 	share_sync_->start();
 
 	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
@@ -214,6 +220,11 @@ void Application::shutdown()
 	app::io().post(boost::bind(&Application::stop, this));
 }
 
+DownloadMgr& Application::downloads()
+{
+	return *downloads_;
+}
+
 void Application::stop()
 {
 	verb1::app << "Shutting down" << std::endl;
@@ -239,7 +250,7 @@ void Application::stop()
 	pNet->shutdown();
 
 	verb1::app << "Shutting down download manager" << std::endl;
-	app::downloads().Shutdown();
+	downloads_->Shutdown();
 
 	verb1::app << "Shutting down upload manager" << std::endl;
 	pUploadManager->Shutdown();

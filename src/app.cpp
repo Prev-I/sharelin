@@ -69,7 +69,7 @@ namespace app
 	void sync_share() { inst().sync_share(); }
 
 	Guid guid() { return inst().guid(); }
-	std::time_t started() { return inst().started; }
+	std::time_t started() { return inst().started(); }
 	ip::Endpoint endpoint() { return g2net()->selfEndpoint(); }
 	bool firewalled() { return g2net()->firewalled(); }
 }
