@@ -100,7 +100,7 @@ void Download::Open(const std::string& path)
 
 	const file_offset_t fileSize = FileSize(path);
 
-	fileInfo_ = share::inst().findPath(path);
+	fileInfo_ = app::share().findPath(path);
 	if (!fileInfo_)
 	{
 		verb1::dl << "No shared info for " << path << " creating" << std::endl;
@@ -112,7 +112,7 @@ void Download::Open(const std::string& path)
 		info.ttr = ttr;
 		info.md5 = md5;
 		info.ed2k = ed2k;
-		fileInfo_ = share::inst().add(info); 
+		fileInfo_ = app::share().add(info); 
 		assert(fileInfo_);
 	}
 	
@@ -151,7 +151,7 @@ void Download::cancel()
 	stop();
 	Unlink(InfPath());
 	Unlink(fileInfo_->path);
-	share::inst().remove(fileInfo_);
+	app::share().remove(fileInfo_);
 }
 
 bool Download::has_source(Guid guid) const
@@ -231,7 +231,7 @@ void Download::Copied(const async_copy::Result& result)
 			Unlink(InfPath());
 
 			app::GetFileMgr()->Transfer(result.from, result.to); 
-			share::inst().finalize(fileInfo_, result.to);
+			app::share().finalize(fileInfo_, result.to);
 			assert(fileInfo_->partial == INVALID_ID);
 
 			History::Download hist(result.to, fileInfo_->size);

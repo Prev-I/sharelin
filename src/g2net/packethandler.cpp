@@ -184,17 +184,17 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		share::WeakInfo inf = share::inst().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		share::WeakInfo inf = app::share().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (inf)
 		{ 
-			share::inst().hit(inf);
+			app::share().hit(inf);
 			results.push_back(inf);
 			verb2::g2 << "Successful hit: " << inf->title() << " ";
 			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;
 		}
 	}
 	else if(!dn.empty())
-		share::inst().findDn(dn, results, 30);
+		app::share().findDn(dn, results, 30);
 
 	if( results.empty() ) return;
 	

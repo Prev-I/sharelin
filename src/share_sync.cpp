@@ -94,7 +94,7 @@ void ShareSync::done()
 	verb1::shr << "Found items: " << found_.size() << std::endl;
 
 	std::vector<share::WeakInfo> v;
-	share::inst().dump(v);
+	app::share().dump(v);
 
 	std::set<std::string> storing;
 
@@ -113,13 +113,13 @@ void ShareSync::done()
 	foreach (const std::string& s, removed) 
 	{
 		verb1::shr << "Removing file: " << s << std::endl;
-		share::inst().remove(s);
+		app::share().remove(s);
 	}
 
 	foreach (const std::string& s, created) 
 	{
 		verb1::shr << "Adding file: " << s << std::endl;
-		share::inst().add(s);
+		app::share().add(s);
 	}
 
 	verb1::shr << "Shared files synced" << std::endl;

@@ -135,7 +135,7 @@ void Fetcher::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader
 		t.fromBytes(buf->bytes(), buf->size(), info_->size);
 		share::FileInfo f = *info_;
 		f.tigerTree = t;
-		share::inst().update(f);
+		app::share().update(f);
 		validator_.set_tree(t);
 
 		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;

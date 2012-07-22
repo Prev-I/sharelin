@@ -47,6 +47,7 @@ set (SHARELIN_SRC
 		settings
 		sourcehost
 		share.cpp
+		share_mgr.cpp
 		share_sync.cpp
 
 		trafmanager
@@ -96,7 +97,6 @@ set (G2NET_SRC
 
 set (SHARE_SRC
 		share/manager
-		share/interface
 		share/cache
 		share/queryhashtable
 		share/localqht

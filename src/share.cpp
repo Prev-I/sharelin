@@ -17,14 +17,14 @@
 */
 
 #include "share.hpp"
+#include "application.hpp"
 
-namespace share {
+namespace app {
 
-Interface& inst()
+ShareMgr& share()
 {
-	static Interface i;
-	return i;
+	return Application::inst().share();
 }
 
-} // namespace share
+} // namespace app
 

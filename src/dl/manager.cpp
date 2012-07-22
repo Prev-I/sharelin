@@ -181,7 +181,7 @@ Id Manager::create(const Recipe& req)
 		throw std::runtime_error("Can't create file " + info.path);
 	file.close();
 
-	share::WeakInfo wi = share::inst().add(info);
+	share::WeakInfo wi = app::share().add(info);
 	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
 
 	DownloadPtr pDownload(new Download(*this, info.partial));
@@ -255,7 +255,7 @@ void Manager::Start()
 		}
 		share::FileInfo f = *pDownload->GetFileInfo();
 		f.partial = id;
-		share::inst().update(f);
+		app::share().update(f);
 		downloads_.push_back(pDownload);
 	}	
 

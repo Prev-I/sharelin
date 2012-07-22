@@ -41,6 +41,7 @@ class UploadManager;
 class ShareSync;
 class Ticker;
 class DownloadMgr;
+class ShareMgr;
 
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
@@ -79,6 +80,7 @@ public:
 	std::auto_ptr<Gate> pGate;
 
 	DownloadMgr& downloads();
+	ShareMgr& share();
 
 private:
 	Application();
@@ -96,6 +98,7 @@ private:
 	boost::scoped_ptr<Ticker> ticker_;
 	boost::scoped_ptr<ShareSync> share_sync_;
 	boost::scoped_ptr<DownloadMgr> downloads_;;
+	boost::scoped_ptr<ShareMgr> share_;;
 };
 
 #endif //APPLICATION_HPP

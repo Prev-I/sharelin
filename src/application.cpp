@@ -95,7 +95,7 @@ void Application::updateSettings()
 	pDownloadTraf->quota(getSettings()->net.maxBwIn * 0.95);
 	pUploadTraf->quota(getSettings()->net.maxBwOut * 0.95);
 	pWebui->UpdateSettings();
-	share::inst().updateSettings();
+	share_->updateSettings();
 }
 
 void Application::startWebui()
@@ -146,6 +146,7 @@ void Application::create_modules()
 	ticker_.reset(new Ticker(app::io()));
 	share_sync_.reset(new ShareSync);
 	downloads_.reset(new DownloadMgr);
+	share_.reset(new ShareMgr);
 }
 
 void Application::init()
@@ -167,7 +168,7 @@ void Application::init()
 	pUploadTraf->quota(getSettings()->net.maxBwOut * 0.95);
 
 	pSecurity->Start();
-	share::inst().start();
+	share_->start();
 
 	if(getSettings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -208,7 +209,7 @@ void Application::tick()
 	pNet->tick();
 	pDownloadTraf->tick(now);
 	pUploadTraf->tick(now);
-	share::inst().tick();
+	share_->tick();
 	pUploadManager->OnTimer( now );
 	pUpdates->OnTimer();
 
@@ -220,10 +221,8 @@ void Application::shutdown()
 	app::io().post(boost::bind(&Application::stop, this));
 }
 
-DownloadMgr& Application::downloads()
-{
-	return *downloads_;
-}
+DownloadMgr& Application::downloads() { return *downloads_; }
+ShareMgr& Application::share() { return *share_; }
 
 void Application::stop()
 {
@@ -256,7 +255,7 @@ void Application::stop()
 	pUploadManager->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
-	share::inst().shutdown();
+	share_->shutdown();
 	share_sync_->stop();
 
 	pUpdates->Shutdown();

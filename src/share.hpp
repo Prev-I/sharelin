@@ -19,13 +19,13 @@
 #ifndef SHARE_HPP
 #define SHARE_HPP
 
-#include "share/interface.hpp"
+#include "share_mgr.hpp"
 
-namespace share {
+namespace app {
 
-Interface& inst();
+ShareMgr& share();
 
-} // namespace share
+} // namespace app
 
 #endif //SHARE_HPP
 

@@ -926,7 +926,7 @@ void DefaultReactor::QShare()
 {
 	share::Container v;
 
-	share::inst().dump(v);
+	app::share().dump(v);
 
 	WritePage(
 			v.begin(), 
