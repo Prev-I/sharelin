@@ -40,6 +40,7 @@
 #include "dl/recipe.hpp"
 #include "verb.hpp"
 #include "util.hpp"
+#include "traf.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -650,7 +651,7 @@ void DefaultReactor::QStatus()
 	Put("total_downloads", app::downloads().info().downloads.size());
 	Put("total_uploads", app::uploads()->Count());
 	Put("total_searches", CountUserSearches());
-	Put("hr_avr_bw_in", Ui::HumanReadable(app::GetTraffIn()->rate()));
+	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::GetTraffOut()->rate()));
 	Put("address", (app::endpoint().address.toString()));
 	Put("firewalled", (app::firewalled() ? "yes" : "no"));

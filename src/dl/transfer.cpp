@@ -22,11 +22,13 @@
 #include "../search.hpp"
 #include "../app.hpp"
 #include "foreach.hpp"
+#include "../io.hpp"
+#include "../traf.hpp"
 
 namespace dl {
 
 Transfer::Transfer():
-	traf_(*app::GetTraffIn()),
+	traf_(app::traf_in()),
 	fetcher_(new Fetcher(validator_, sources_)),
 	connector_(new Connector(*fetcher_, sources_)),
 	ticker_(app::io())

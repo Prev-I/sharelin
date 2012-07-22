@@ -30,6 +30,7 @@
 #include "../settings.hpp"
 #include "connections.hpp"
 #include "../trafmanager.hpp"
+#include "../traf.hpp"
 
 namespace g2 {
 
@@ -45,7 +46,7 @@ Transceiver::Transceiver(Manager& manager):
 void Transceiver::Start(uint16 port)
 {
 	//traffin_.SetShare(app::settings()->net.maxBwIn * 0.05);
-	app::GetTraffIn()->attach(&traf_in_);
+	app::traf_in().attach(&traf_in_);
 	app::GetTraffOut()->attach(&traf_out_);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this, ba::placeholders::error));
 	if(app::settings()->net.firewalled != Settings::YES)

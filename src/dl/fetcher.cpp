@@ -19,7 +19,8 @@
 #include <boost/bind.hpp>
 
 #include "fetcher.hpp"
-#include "../app.hpp"
+#include "../traf.hpp"
+#include "../io.hpp"
 #include "../trafmanager.hpp"
 #include "../filemap.hpp"
 #include "../verb.hpp"
@@ -36,7 +37,7 @@ namespace dl {
 
 Fetcher::Fetcher(Validator& v, Sources& s):
 	range_destribute_(downloaders_),
-	traf_(*app::GetTraffIn()),
+	traf_(app::traf_in()),
 	active_(false),
 	validator_(v),
 	sources_(s),

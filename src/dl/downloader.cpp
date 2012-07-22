@@ -32,7 +32,7 @@
 #include "../verb.hpp"
 #include "../appdefs.hpp"
 #include "../settings.hpp"
-#include "../trafmanager.hpp"
+#include "../traf.hpp"
 
 namespace dl {
 
@@ -100,7 +100,7 @@ Downloader::Downloader(ip::Endpoint e, Sources& s):
 	socket_(new ba::ip::tcp::socket(app::io())),
 	message_(16 * 1024),
 	endpoint_(e),
-	traf_(*app::GetTraffIn()),
+	traf_(app::traf_in()),
 	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(false),
@@ -114,7 +114,7 @@ Downloader::Downloader(TcpSocketPtr sock, ip::Endpoint e, Sources& s):
 	socket_(sock),
 	message_(16 * 1024),
 	endpoint_(e),
-	traf_(*app::GetTraffIn()),
+	traf_(app::traf_in()),
 	receiver_(new Receiver(*socket_, traf_)),
 	buffer_(0),
 	pushed_(true),

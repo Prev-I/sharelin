@@ -50,12 +50,13 @@ set (SHARELIN_SRC
 		share_mgr.cpp
 		share_sync.cpp
 
-		trafmanager
-		traf_client
+		trafmanager.cpp
+		traf_client.cpp
 		telnetclient
 		telnetserver
 		telnettools
 		telnetreactor
+		traf.cpp
 
 		updateswatch
 		uicomparers

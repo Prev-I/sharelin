@@ -72,7 +72,6 @@ public:
 	boost::scoped_ptr <TelnetServer> pTelnet;
 	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
-	boost::scoped_ptr <TrafManager> pDownloadTraf;
 	boost::scoped_ptr <TrafManager> pUploadTraf;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
@@ -81,6 +80,7 @@ public:
 
 	DownloadMgr& downloads();
 	ShareMgr& share();
+	TrafManager& traf_in();
 
 private:
 	Application();
@@ -95,10 +95,11 @@ private:
 	Guid guid_;
 	std::time_t started_;
 
-	boost::scoped_ptr<Ticker> ticker_;
-	boost::scoped_ptr<ShareSync> share_sync_;
-	boost::scoped_ptr<DownloadMgr> downloads_;;
-	boost::scoped_ptr<ShareMgr> share_;;
+	boost::scoped_ptr <Ticker> ticker_;
+	boost::scoped_ptr <ShareSync> share_sync_;
+	boost::scoped_ptr <DownloadMgr> downloads_;;
+	boost::scoped_ptr <ShareMgr> share_;;
+	boost::scoped_ptr <TrafManager> traf_in_;
 };
 
 #endif //APPLICATION_HPP

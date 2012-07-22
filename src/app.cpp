@@ -57,7 +57,6 @@ namespace app
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
 	async_task::Server* GetTaskServer() { return inst().pTaskServer.get(); }
-	TrafManager* GetTraffIn() { return inst().pDownloadTraf.get(); }
 	TrafManager* GetTraffOut() { return inst().pUploadTraf.get(); }
 	FileManager* GetFileMgr() { return inst().pFileManager.get(); }
 	WebuiServer* GetWebui() { return inst().pWebui.get(); }
