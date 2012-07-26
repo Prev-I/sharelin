@@ -68,7 +68,7 @@ public:
 	std::size_t size() const { return table_.size(); }
 	
 	template <typename T>
-	void add(const KeyType& key, T begin, T end)
+	void insert(const KeyType& key, T begin, T end)
 	{
 		remove(key);
 

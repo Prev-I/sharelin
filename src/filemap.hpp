@@ -19,10 +19,6 @@
 #ifndef FILEMAP_HPP
 #define FILEMAP_HPP
 
-#include <istream>
-#include <ostream>
-#include <functional>
-
 #include "integrity.hpp"
 #include "fragment.hpp"
 #include <fragments_map.hpp>
@@ -31,21 +27,12 @@
 class FileMap
 {
 private:
-	/*
-	struct ColorComparer: public std::binary_function<const Fragment&, const Fragment&, bool>
-	{
-		bool operator()(const Fragment& f1, const Fragment& f2) const 
-		{
-			return f1.status() == f2.status();
-		}
-	};
-	*/
 	typedef FragmentsMap<Fragment, FragmentColorComparer> Map;
 
 public:
 	typedef Map::iterator iterator;
 	
-	FileMap() {}
+	FileMap(): file_size_(0) {}
 	FileMap(file_offset_t size) { init(size); }
 
 	iterator begin() const { return map_.begin(); }
@@ -59,12 +46,11 @@ public:
 	void set_empty(const ByteRange& r) { modify(r, Integrity::EMPTY); }
 
 	bool empty() const { return map_.empty(); }
+	void clear() { map_.clear(); file_size_ = 0; }
+	file_offset_t file_size() const { return file_size_; }
 
 	Integrity status() const;
 	Integrity status(const ByteRange& r) const;
-
-	void from_stream(std::istream&);
-	void to_stream(std::ostream&) const;
 
 	void print() const;
 

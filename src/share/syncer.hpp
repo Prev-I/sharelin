@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,18 +16,48 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_INFOPTR_HPP
-#define SHARE_INFOPTR_HPP
+#ifndef SHARE_SYNCER_HPP
+#define SHARE_SYNCER_HPP
 
-#include <boost/shared_ptr.hpp>
+#include <set>
+#include <vector>
+#include <string>
+#include <ctime>
 
-#include "fileinfo.hpp"
+#include <boost/thread.hpp>
+#include <boost/function.hpp>
+
+#include "storage.hpp"
 
 namespace share {
 
-typedef boost::shared_ptr <FileInfo> InfoPtr;
+class Syncer
+{
+public:
+	typedef boost::function<void()> CompletionHandler;
 
-} //namespace share
+	Syncer(Storage&);
 
-#endif //SHARE_INFOPTR_HPP
+	void cancel();
+	void sync(CompletionHandler);
+	bool active() const { return handler_; }
+
+private:
+	void work();
+	void done();
+	void process_results();
+
+	Storage& storage_;
+
+	boost::thread thread_;
+	CompletionHandler handler_;
+	bool cancel_;
+
+	std::vector<std::string> scan_;
+	std::set<std::string> found_;
+};
+
+} // namespace share
+
+#endif //SHARE_SYNCER_HPP
 

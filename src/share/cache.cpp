@@ -20,21 +20,5 @@
 
 namespace share {
 
-void Cache::add(InfoPtr p)
-{
-	if( !cache_.insert(p).second ) 
-		throw error::AlreadyShared();
-}
-
-void Cache::remove(InfoPtr p)
-{
-	cache_.get<tag::ptr>().erase(p);
-}
-
-void Cache::update(InfoPtr p)
-{
-	cache_.get<tag::ptr>().replace(getIterator<tag::ptr>(p), CachedInfo(p));
-}
-
 } //namespace share
 

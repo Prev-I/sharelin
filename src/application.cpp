@@ -29,7 +29,6 @@
 #include "search.hpp"
 #include "telnetserver.hpp"
 #include "trafmanager.hpp"
-#include "filemanager.hpp"
 #include "webuiserver.hpp"
 #include "g2net.hpp"
 #include "share.hpp"
@@ -37,7 +36,6 @@
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security.hpp"
-#include "share_sync.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
 #include "ticker.hpp"
@@ -135,7 +133,6 @@ void Application::create_modules()
 	pUploadManager.reset(new UploadManager);
 	pWebui.reset(new WebuiServer(app::io()));
 	pTelnet.reset(new TelnetServer(app::io()));
-	pFileManager.reset(new FileManager);
 	pTaskServer.reset(new async_task::Server(app::io(), 5));
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
@@ -143,7 +140,6 @@ void Application::create_modules()
 	pGate.reset(new Gate);
 
 	ticker_.reset(new Ticker(app::io()));
-	share_sync_.reset(new ShareSync);
 	downloads_.reset(new DownloadMgr);
 	share_.reset(new ShareMgr);
 	traf_in_.reset(new TrafManager);
@@ -179,7 +175,6 @@ void Application::init()
 	startWebui();
 	startTelnet();
 	downloads_->Start();
-	share_sync_->start();
 
 	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
 }
@@ -259,7 +254,6 @@ void Application::stop()
 
 	verb1::app << "Shutting down share manager" << std::endl;
 	share_->shutdown();
-	share_sync_->stop();
 
 	pUpdates->Shutdown();
 
@@ -267,6 +261,6 @@ void Application::stop()
 
 void Application::sync_share()
 {
-	share_sync_->sync();
+	share_->sync();
 }
 

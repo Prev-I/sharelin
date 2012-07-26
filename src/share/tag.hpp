@@ -28,7 +28,7 @@ struct md5{};
 struct ed2k{};
 struct ttr{};
 struct id{};
-struct ptr{};
+struct st{};
 
 } //namespace tag
 } //namespace share

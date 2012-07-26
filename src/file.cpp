@@ -17,41 +17,103 @@
 */
 
 #include "file.hpp"
-#include "filemanager.hpp"
-#include <assert.h>
+#include "util.hpp"
 
-File::File(FileManager* pMan, AsyncFilePtr pFile):
-	pManager_(pMan), pFile_(pFile)
+using util::now;
+
+File::File(const FileInfo& info, CacheNotifier notify):
+	info_(info), refs_(0), notify_(notify)
 {
-	assert(pMan);
 }
 
-void File::Read(char* buffer, int64 length, file_offset_t offset)
+void File::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k, file_offset_t sz)
 {
-	Get()->read(buffer, length, offset);	
+	info_.sha1 = hsha1;
+	info_.ttr = httr;
+	info_.md5 = hmd5;
+	info_.ed2k = hed2k;
+	info_.size = sz;
+	info_.hashed = now();
+	recache();
 }
 
-void File::write(const char* buffer, int64 length, file_offset_t offset)
+void File::create()
 {
-	Get()->write(buffer, length, offset);
-}
+	if(file_.opened()) throw std::logic_error("File is already opened");
 
-AsyncFilePtr File::Get()
-{
-	if(IsClosed()) throw FileClosed();
-	return pFile_;
-}
-
-void File::Close()
-{
-	if(!IsClosed())
+	AsyncFile f;
+	f.open(info_.path, fio::RW);
+	if(info_.size)
 	{
-		assert(pManager_);
-		pManager_->Close(pFile_);
+		char tmp = 0;
+		f.write(&tmp, 1, info_.size - 1);
+		info_.map.init(info_.size);
 	}
+	f.close();
 }
 
-File::~File()
+void File::relink(const std::string& path)
 {
-	Close();
+	info_.path = path;
+
+	if(file_.opened())
+	{
+		file_.close();
+		fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
+		file_.open(info_.path, mode);
+	}
+
+	notify_(info_.id);
 }
+
+void File::sync()
+{
+	file_.sync();
+}
+
+void File::recache()
+{
+	notify_(info_.id);
+}
+
+void File::open()
+{
+	if(refs_)
+	{
+		++refs_;
+		return;
+	}
+
+	fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
+	file_.open(info_.path, mode);
+	++refs_;
+}
+
+void File::close()
+{
+	if(refs_ == 0) throw std::logic_error("file is closed");
+
+	if(--refs_ == 0)
+		file_.close();
+}
+
+void File::read(char* buffer, int64 length, int64 offset)
+{
+	Integrity i = info_.map.status(ByteRange(offset, length));
+	if(i != Integrity::FULL && i != Integrity::VALID)
+		throw std::logic_error("Attemt to read invalid part of file");
+
+	return file_.read(buffer, length, offset);
+}
+
+void File::write(const char* buffer, int64 length, int64 offset)
+{
+	Integrity i = info_.map.status(ByteRange(offset, length));
+	if(i.value() & Integrity::VALID || i.value() & Integrity::FULL)
+		throw std::logic_error("Attemt to write on data");
+
+	file_.write(buffer, length, offset);
+	info_.map.set_full(ByteRange(offset, length));
+}
+
+

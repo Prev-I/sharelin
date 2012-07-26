@@ -16,5 +16,71 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "managedinfo.hpp"
-#include "sharemanager.hpp"
+#include "sharedfile.hpp"
+
+SharedFile::SharedFile(const SharedFile& f): opened_(false)
+{
+	file_ = f.file_;
+	if(f.opened_) open();
+}
+
+SharedFile& SharedFile::operator=(const SharedFile& f)
+{
+	if(&f != this)
+	{
+		close();
+
+		file_ = f.file_;
+		if(f.opened_) open();
+	}
+
+	return *this;
+}
+
+void SharedFile::relink(const std::string& s)
+{
+	lock()->relink(s);
+}
+
+void SharedFile::release()
+{
+	close();
+	file_.reset();
+}
+
+void SharedFile::read(char* buffer, int64 length, int64 offset)
+{
+	lock()->read(buffer, length, offset);
+}
+
+void SharedFile::write(const char* buffer, int64 length, int64 offset)
+{
+	lock()->write(buffer, length, offset);
+}
+
+void SharedFile::open()
+{
+	if(!opened_)
+		lock()->open();
+	opened_ = true;
+}
+
+void SharedFile::close()
+{
+	if(opened_)
+	{
+		if(file_.lock()) file_.lock()->close();
+		opened_ = false;
+	}
+}
+
+void SharedFile::create()
+{
+	lock()->create();
+}
+
+SharedFile::~SharedFile()
+{
+	if(opened_) close();
+}
+

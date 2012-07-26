@@ -21,9 +21,9 @@
 
 #include <boost/noncopyable.hpp>
 
-#include "share/weakinfo.hpp"
 #include "share/queryhashtable.hpp"
 #include "share/container.hpp"
+#include "sharedfile.hpp"
 
 namespace share { class Manager; }
 
@@ -37,23 +37,24 @@ public:
 	void start();
 	void tick();
 	void updateSettings();
-	share::WeakInfo add(const share::FileInfo&);
-	void update(const share::FileInfo&);
+	SharedFile add(const FileInfo&);
+	//void update(const share::FileInfo&);
 	void dump(share::Container&);
-	void remove(share::WeakInfo);
 	void remove(const std::string&);
-	void finalize(share::WeakInfo, const std::string&);
-	void requested(share::WeakInfo);
-	void hit(share::WeakInfo);
+	void remove(Id);
+	void sync();
+	//void finalize(share::WeakInfo, const std::string&);
+	//void requested(share::WeakInfo);
+	//void hit(share::WeakInfo);
 
-	share::WeakInfo findPath(const std::string& path);
-	share::WeakInfo findUrn(const std::string&);
-	share::WeakInfo findId(Id);
-	share::WeakInfo findHash(const Hashes::SHA1&);
-	share::WeakInfo findHash(const Hashes::TTR&);
-	share::WeakInfo findHash(const Hashes::MD5&);
-	share::WeakInfo findHash(const Hashes::ED2K&);
-	share::WeakInfo findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
+	SharedFile get(Id);
+	SharedFile findPath(const std::string& path);
+	SharedFile findUrn(const std::string&);
+	SharedFile findHash(const Hashes::SHA1&);
+	SharedFile findHash(const Hashes::TTR&);
+	SharedFile findHash(const Hashes::MD5&);
+	SharedFile findHash(const Hashes::ED2K&);
+	SharedFile findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
 	void findDn(const std::string&, share::Container&, std::size_t maxResults = 0);
 
 	const share::QueryHashTable& qht();

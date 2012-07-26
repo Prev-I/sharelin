@@ -31,9 +31,7 @@
 #include "file_receive_buffer.hpp"
 #include "../traf_client.hpp"
 #include "downloader.hpp"
-#include "../share/weakinfo.hpp"
-#include "filemapptr.hpp"
-#include "../file.hpp"
+#include "../sharedfile.hpp"
 #include "../io.hpp"
 #include "validator.hpp"
 #include "sources.hpp"
@@ -47,7 +45,7 @@ public:
 	typedef boost::shared_ptr<Fetcher> Ptr;
 	Fetcher(Validator&, Sources&);
 
-	void start(File, FileMapPtr, share::WeakInfo);
+	void start(SharedFile);
 	void stop();
 	void insert(Downloader::Ptr);
 	const Downloaders& downloaders() const { return downloaders_; }
@@ -67,9 +65,7 @@ private:
 	Downloaders downloaders_;
 	RangeDestribute range_destribute_;
 	TrafClient traf_;
-	File file_;
-	FileMapPtr map_;
-	share::WeakInfo info_;
+	SharedFile file_;
 	bool active_;
 	Validator& validator_;
 	Sources& sources_;

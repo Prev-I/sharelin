@@ -23,34 +23,68 @@
 
 #include <boost/weak_ptr.hpp>
 
-#include "sharedefs.hpp"
-#include "fileinfo.hpp"
+#include "file.hpp"
 
-class ManagedInfo
+class SharedFile
 {
 public:
-	struct LockFailedException: public std::logic_error
+	typedef boost::shared_ptr<File> FilePtr;
+
+	struct LockFailed: public std::logic_error
 	{
-		LockFailedException(): std::logic_error("Couldn't lock file info") {}
+		LockFailed(): std::logic_error("Couldn't lock file info") {}
 	};
 
-	ManagedInfo(FileInfoPtr pInfo): pInfo_(pInfo) {}
-	ManagedInfo() {}
+	SharedFile(): opened_(false) {}
+	SharedFile(FilePtr p): file_(p), opened_(false) {}
+	SharedFile(const SharedFile&);
+	SharedFile& operator=(const SharedFile&);
+	~SharedFile();
 
-	bool expired() const { return pInfo_.expired(); }
+	void open();
+	void close();
+	void create();
+
+	bool expired() const { return file_.expired(); }
 	operator bool() const { return !expired(); };
-	const FileInfo* operator->() const { return lock().get(); }
-	const FileInfo& operator*() const { return *lock().get(); }
+	void read(char*, int64, int64);
+	void write(const char*, int64, int64);
 
-	boost::weak_ptr<FileInfo> pInfo_;
+	const FileInfo& info() const { return lock()->info(); }
+	file_offset_t size() const { return info().size; }
+	std::string path() const { return info().path; }
+	std::string title() const { return info().title(); }
+	void requested() { lock()->requested(); }
+	void hit() { lock()->hit(); }
+	Id partial() const { return info().partial; }
+	void partial(Id id) { lock()->partial(id); }
+	Hashes::SHA1 sha1() const { return info().sha1; }
+	Hashes::TTR ttr() const { return info().ttr; }
+	Hashes::MD5 md5() const { return info().md5; }
+	Hashes::ED2K ed2k() const { return info().ed2k; }
+	const FileMap& map() const { return info().map; }
+	void tiger_tree(const TigerTree& t) { lock()->tiger_tree(t); }
+	const TigerTree tiger_tree() const { return info().tigerTree; }
+	void release();
+	void sync() { lock()->sync(); }
+	void set_valid(ByteRange r) { lock()->set_valid(r); }
+	void set_invalid(ByteRange r) { lock()->set_invalid(r); }
+	void relink(const std::string&);
+
+	//const File* operator->() const { return lock().get(); }
+	//const File& operator*() const { return *lock().get(); }
+
 
 protected:
-	FileInfoPtr lock() const
+	FilePtr lock() const
 	{
-		if (!pInfo_.lock()) throw LockFailedException();
+		if (!file_.lock()) throw LockFailed();
 
-		return pInfo_.lock();
+		return file_.lock();
 	}
+
+	boost::weak_ptr<File> file_;
+	bool opened_;
 };
 
 #endif //SHAREDFILE_HPP

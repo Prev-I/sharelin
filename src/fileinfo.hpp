@@ -16,21 +16,20 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_FILEINFO_HPP
-#define SHARE_FILEINFO_HPP
+#ifndef FILEINFO_HPP
+#define FILEINFO_HPP
 
 #include <string>
 
 #include "hashes.hpp"
 #include "types.hpp"
 #include "tigertree.hpp"
-
-namespace share {
+#include "filemap.hpp"
 
 struct FileInfo
 {
-	FileInfo(): size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
-	FileInfo(const std::string& p): path(p), size(0), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	FileInfo(): hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	FileInfo(const std::string& p): path(p), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
 
 	std::string title() const
 	{
@@ -47,16 +46,15 @@ struct FileInfo
 	Hashes::ED2K ed2k;
 	Hashes::TTR ttr;
 	Hashes::BP bp;
-	file_offset_t size;
 	time_t hashed;
 	uint hits;
 	uint requests;
 	Id id;
 	Id partial;
 	TigerTree tigerTree; 
+	FileMap map;
+	file_offset_t size;
 };
 
-} //namespace share
-
-#endif //SHARE_FILEINFO_HPP
+#endif //FILEINFO_HPP
 

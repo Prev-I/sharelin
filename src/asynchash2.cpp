@@ -21,7 +21,7 @@
 #include <boost/thread.hpp>
 
 #include "asynchash2.hpp"
-#include "fio/asyncfile.hpp"
+#include "asyncfile.hpp"
 #include "hash/sha1.h"
 #include "hash/ttr.h"
 #include "hash/md5.h"
@@ -34,7 +34,7 @@ AsyncHash::AsyncHash(ba::io_service& io):
 
 void AsyncHash::work()
 {
-	fio::AsyncFile f;
+	AsyncFile f;
 	try
 	{ 
 		f.open(path_, fio::READ); 

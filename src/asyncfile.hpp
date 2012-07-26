@@ -16,26 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef FILEMANAGER_HPP
-#define FILEMANAGER_HPP
+#ifndef ASYNCFILE_HPP
+#define ASYNCFILE_HPP
 
-#include <map>
 #include <string>
-#include "file.hpp"
-#include "fio/mode.hpp"
+#include <stdexcept>
 
-class FileManager
+#include <boost/system/error_code.hpp>
+
+#include "types.hpp"
+#include "fio.hpp"
+
+class AsyncFile
 {
 public:
-	File Open(const std::string& path, fio::mode_t);
-	void Transfer(const std::string& from, const std::string& to);
-	void Close(AsyncFilePtr& pFile);
+	AsyncFile();
+	virtual ~AsyncFile();
+
+	void open(const std::string& fileName, fio::mode_t);
+	void close();
+	void read(char* buffer, int64 length, int64 offset);
+	void write(const char* buffer, int64 length, int64 offset);
+	bool opened() const;
+	fio::mode_t mode() const { return mode_; }
+	void sync();
 
 private:
-	typedef std::map <std::string, AsyncFilePtr> Pointers;
-	Pointers pointers_;
+	int fd_;
+	fio::mode_t mode_;
 };
 
-#endif //FILEMANAGER_HPP
-
+#endif //ASYNCFILE_HPP
 

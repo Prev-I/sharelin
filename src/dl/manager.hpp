@@ -58,11 +58,11 @@ public:
 	*/
 
 private:
-	typedef std::vector<DownloadPtr> DownloadsContainer;
+	typedef std::vector<DownloadPtr> Downloads;
 	DownloadPtr get(Id) const;
 	void update_queue();
 
-	DownloadsContainer downloads_;
+	Downloads downloads_;
 	Misc::IdGenerator idgen_;
 };
 

@@ -21,6 +21,8 @@
 #include <assert.h>
 #include <stdexcept>
 
+#include <boost/algorithm/string.hpp>
+
 #include "../app.hpp"
 #include "manager.hpp"
 #include "../settings.hpp"
@@ -32,11 +34,13 @@
 #include "../trafmanager.hpp"
 #include "recipe.hpp"
 #include "../verb.hpp"
+#include "tools.hpp"
 
 namespace dl {
 
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
+using boost::starts_with;
 
 namespace {
 
@@ -121,7 +125,7 @@ void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 	Guid guid;
 	conv::Hex::decode(hex.begin(), hex.end(), guid.begin());
 
-	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
+	for(Downloads::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
 		if((*i)->has_source(guid))
 		{
@@ -139,67 +143,62 @@ inf::Manager Manager::info() const
 	return i;
 }
 
-Id Manager::create(const Recipe& req)
+Id Manager::create(const Recipe& r)
 {
-	for(DownloadsContainer::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
+	for(Downloads::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		share::WeakInfo inf = (*i)->GetFileInfo();
+		const FileInfo& inf = (*i)->GetFileInfo();
 		if(
-			(!req.sha1.empty() && req.sha1 == inf->sha1) ||
-			(!req.ttr.empty() && req.ttr == inf->ttr) ||
-			(!req.md5.empty() && req.md5 == inf->md5) ||
-			(!req.ed2k.empty() && req.ed2k == inf->ed2k) 
+			(!r.sha1.empty() && r.sha1 == inf.sha1) ||
+			(!r.ttr.empty() && r.ttr == inf.ttr) ||
+			(!r.md5.empty() && r.md5 == inf.md5) ||
+			(!r.ed2k.empty() && r.ed2k == inf.ed2k) 
 		  )
 		{
 			throw std::runtime_error("Alredy downloaded");
 		}
 	}
 
-	if(req.sha1.empty() && req.ttr.empty() && req.md5.empty() && req.ed2k.empty())
+	if(r.sha1.empty() && r.ttr.empty() && r.md5.empty() && r.ed2k.empty())
 		assert(!"Can't be so");
 
+	FileInfo i;
+
 	std::string name;
-	if(!req.sha1.empty()) name = "sha1_" + req.sha1.toString();
-	else if(!req.ttr.empty()) name = "ttr_" + req.ttr.toString();
-	else if(!req.md5.empty()) name = "md5_" + req.md5.toString();
-	else if(!req.ed2k.empty()) name = "ed2k_" + req.ed2k.toString();
+	if(!r.sha1.empty()) name = "sha1_" + r.sha1.toString();
+	else if(!r.ttr.empty()) name = "ttr_" + r.ttr.toString();
+	else if(!r.md5.empty()) name = "md5_" + r.md5.toString();
+	else if(!r.ed2k.empty()) name = "ed2k_" + r.ed2k.toString();
 	else throw std::runtime_error("No hash");
 
-	share::FileInfo info;
-	info.partial = idgen_.get();
-	info.name = req.name.empty() ? name : req.name;
-	info.path = app::settings()->general.incomplete + "/" + name;
-	info.size = req.size;
-	info.sha1 = req.sha1;
-	info.ttr = req.ttr;
-	info.md5 = req.md5;
-	info.ed2k = req.ed2k;
+	i.name = r.name.empty() ? name : r.name;
+	i.path = app::settings()->general.incomplete + "/" + name;
+	i.size = r.size;
+	i.sha1 = r.sha1;
+	i.ttr = r.ttr;
+	i.md5 = r.md5;
+	i.ed2k = r.ed2k;
+	i.partial = idgen_.get();
 
-	std::fstream file;
-	file.open(info.path.c_str(), std::ios::binary | std::ios::out | std::ios::trunc);
-	if(!file.good())
-		throw std::runtime_error("Can't create file " + info.path);
-	file.close();
+	SharedFile f = app::share().add(i);
+	f.create();
 
-	share::WeakInfo wi = app::share().add(info);
-	if(!wi) throw std::runtime_error("Can't create file info" + info.path);
+	DownloadPtr d(new Download(*this, f));
+	downloads_.push_back(d);
 
-	DownloadPtr pDownload(new Download(*this, info.partial));
-	pDownload->Open(info.path);
-	downloads_.push_back(pDownload);
-	foreach(const SourceHost& h, req.sources)
-		pDownload->add_source(h);
-	pDownload->save();
+	foreach(const SourceHost& h, r.sources)
+		d->add_source(h);
+
 	update_queue();
 
-	return info.partial;
+	return i.partial;
 }
 
 DownloadPtr Manager::get(Id id) const 
 {
 	DownloadPtr p;
 	foreach(DownloadPtr p, downloads_)
-		if(p->GetFileInfo()->partial == id) return p;
+		if(p->GetFileInfo().partial == id) return p;
 
 	throw std::runtime_error("Bad Id");
 }
@@ -239,24 +238,25 @@ void Manager::set_priority(Id id, uint n)
 void Manager::Start()
 {
 	verb1::dl << "Loading downloads" << std::endl;
-	typedef std::vector<std::string> FileNames;
-	FileNames files;
-	ScanDirectory(app::settings()->general.incomplete, std::back_inserter(files), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
-	for(FileNames::iterator i = files.begin(); i != files.end(); ++i) 
+	sync_incomplete_folder();
+
+	std::vector<SharedFile> v;
+	app::share().dump(v);
+
+	for(size_t i = 0; i < v.size(); ++i)
 	{
-		Id id = idgen_.get();
-		DownloadPtr pDownload(new Download(*this, id));
-		try { pDownload->Open(*i); }
-		catch (std::runtime_error& e)
-		{
-			verb1::dl << "Can't create download for file: " << *i << " Error: " << e.what() << std::endl;
-			continue;
-		}
-		share::FileInfo f = *pDownload->GetFileInfo();
-		f.partial = id;
-		app::share().update(f);
-		downloads_.push_back(pDownload);
+		SharedFile f = v[i];
+		assert(f);
+		if(!starts_with(f.path(), app::settings()->general.incomplete)) continue;
+
+		verb1::dl << "Loading: " << f.path() << std::endl;
+		
+		f.partial(idgen_.get());
+		
+		DownloadPtr d(new Download(*this, f));
+		d->load();
+		downloads_.push_back(d);
 	}	
 
 	update_queue();
@@ -291,7 +291,7 @@ void Manager::update_queue()
 
 void Manager::Shutdown()
 {
-	foreach(DownloadPtr p, downloads_) p->stop();
+	foreach(DownloadPtr p, downloads_) p->shutdown();
 	downloads_.clear();
 }
 

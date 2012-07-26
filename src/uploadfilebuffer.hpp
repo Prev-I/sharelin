@@ -20,18 +20,18 @@
 #define UPLOADFILEBUFFER_HPP
 
 #include "uploadbuffer.hpp"
-#include "file.hpp"
+#include "sharedfile.hpp"
 
 class UploadFileBuffer: public UploadBuffer
 {
-	public:
-	UploadFileBuffer(File f, ByteRange r): UploadBuffer(r), file_(f) {}
+public:
+	UploadFileBuffer(SharedFile f, ByteRange r): UploadBuffer(r), file_(f) {}
 	virtual ~UploadFileBuffer() {}
 	
-	protected:
+protected:
 	virtual void PopulateBuffer(char*, uint, file_offset_t);
 
-	File file_;
+	SharedFile file_;
 };
 
 

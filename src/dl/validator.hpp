@@ -22,11 +22,11 @@
 #include <string>
 
 #include "tigertree.hpp"
-#include "filemapptr.hpp"
 #include "../asynctask.hpp"
 #include "byterange.hpp"
 #include "../asynchash.hpp"
 #include "ticker.hpp"
+#include "../sharedfile.hpp"
 
 namespace dl {
 
@@ -34,8 +34,7 @@ class Validator
 {
 public:
 	Validator();
-	void start(const std::string&, FileMapPtr);
-	void set_tree(const TigerTree&);
+	void start(SharedFile);
 	void stop();
 	bool busy() const { return work_.Busy(); }
 
@@ -45,9 +44,7 @@ private:
 	void on_hashed(const async_hash::Result&);
 	void tick();
 
-	FileMapPtr map_;
-	std::string path_;
-	TigerTree tiger_;
+	SharedFile file_;
 	async_task::Work work_;
 	Ticker ticker_;
 };

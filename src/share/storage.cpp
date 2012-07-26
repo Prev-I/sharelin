@@ -18,9 +18,13 @@
 
 #include "storage.hpp"
 #include "../querylang.hpp"
+#include <boost/bind.hpp>
+
+using boost::bind;
 
 namespace share {
 
+	/*
 void testUpdate(const FileInfo& from, const FileInfo& to)
 {
 	typedef error::NotPermited NotPermited;
@@ -35,7 +39,9 @@ void testUpdate(const FileInfo& from, const FileInfo& to)
 	if (from.hits > to.hits) throw NotPermited("Hits decreased");
 	if (from.requests > to.requests) throw NotPermited("Requests decreased");
 }
+*/
 
+/*
 void Storage::requested(WeakInfo m)
 {
 	lock(m)->requests++;
@@ -45,14 +51,18 @@ void Storage::hit(WeakInfo m)
 {
 	lock(m)->hits++;
 }
+*/
 
+/*
 InfoPtr Storage::lock(WeakInfo m)
 {
 	InfoPtr p = m.pInfo_.lock();
 	if(!p) throw error::NotFound();
 	return p;
 }
+*/
 
+/*
 void Storage::rename(WeakInfo w, const std::string& path)
 {
 	InfoPtr p = w.lock();
@@ -60,48 +70,65 @@ void Storage::rename(WeakInfo w, const std::string& path)
 	remove(p);
 	add(p);
 }
+*/
 
+/*
 void Storage::finalize(WeakInfo w)
 {
 	w.lock()->partial = INVALID_ID;
 }
+*/
 	
-void Storage::add(InfoPtr p)
+void Storage::precache(StoredFile f)
 {
-	cache_.add(p);
+	cache_.insert(f);
 
 	std::set <std::string> keywords;
-	G2::ExtractKeywords(p->title(), std::inserter(keywords, keywords.begin()));
-	kwcache_.add(p, keywords.begin(), keywords.end());
+	G2::ExtractKeywords(f.info().title(), std::inserter(keywords, keywords.begin()));
+	kwcache_.insert(f, keywords.begin(), keywords.end());
 }
 
-void Storage::remove(WeakInfo p)
+void Storage::remove(Id id)
 {
-	cache_.remove(lock(p));
-	kwcache_.remove(lock(p));
+	StoredFile f(cache_.get<tag::id>(id));
+	cache_.remove(f);
+	kwcache_.remove(f);
 }
 
-WeakInfo Storage::add(const FileInfo& info)
+StoredFile Storage::add(const FileInfo& info)
 {
-	InfoPtr p(new FileInfo(info));
-	p->id = idgen_.get();
-	add(p);
-	return WeakInfo(p);
+	FileInfo i(info);
+	i.id = idgen_.get();
+	StoredFile f(i, bind(&Storage::recache, this, _1));
+	//InfoPtr p(new FileInfo(info));
+	//p->id = idgen_.get();
+	precache(f);
+	return f;
 }
 
-void Storage::update(const FileInfo& f)
+void Storage::recache(Id id)
 {
+	StoredFile f(cache_.get<tag::id>(id));
+	cache_.remove(f);
+	kwcache_.remove(f);
+	precache(f);
+	/*
+	cache_.update(f);
+
 	InfoPtr p = cache_.get<tag::id>(f.id);
 	testUpdate(*p, f);
 	*p = f;
 	cache_.update(p);
+	*/
 }
 
+/*
 void Storage::replace(const FileInfo& f)
 {
 	InfoPtr p = cache_.get<tag::id>(f.id);
 	*p = f;
 	cache_.update(p);
 }
+*/
 
 } //namespace share

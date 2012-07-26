@@ -22,7 +22,6 @@
 #include "../traf.hpp"
 #include "../io.hpp"
 #include "../trafmanager.hpp"
-#include "../filemap.hpp"
 #include "../verb.hpp"
 #include "http_task.hpp"
 #include "util.hpp"
@@ -45,14 +44,13 @@ Fetcher::Fetcher(Validator& v, Sources& s):
 	{
 	}
 
-void Fetcher::start(File f, FileMapPtr m, share::WeakInfo i)
+void Fetcher::start(SharedFile f)
 {
 	file_ = f;
-	map_ = m;
-	info_ = i;
 	active_ = true;
 
-	range_destribute_.set_map(map_);
+#warning "set_file -> set_map"
+	range_destribute_.set_file(file_);
 	ticker_.tick(boost::posix_time::seconds(1), bind(&Fetcher::tick, this));
 }
 
@@ -104,8 +102,7 @@ void Fetcher::on_file(const bs::error_code& err, FileBufferPtr buf, Downloader::
 
 	if(!err && active_)
 	{
-		file_.Sync();
-		map_->set_full(buf->range());
+		file_.sync();
 		assign_task(p);
 	}
 	else
@@ -133,11 +130,8 @@ void Fetcher::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader
 	try
 	{
 		TigerTree t;
-		t.fromBytes(buf->bytes(), buf->size(), info_->size);
-		share::FileInfo f = *info_;
-		f.tigerTree = t;
-		app::share().update(f);
-		validator_.set_tree(t);
+		t.fromBytes(buf->bytes(), buf->size(), file_.size());
+		file_.tiger_tree(t);
 
 		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
 		//pFileMap_->SetVerificationSize(t.minimalRange());
@@ -157,8 +151,7 @@ void Fetcher::stop()
 
 	ticker_.cancel();
 	downloaders_.clear();
-	file_.Close();
-	map_.reset();
+	file_.release();
 	//info_.reset();
 	active_ = false;
 }
@@ -176,7 +169,7 @@ void Fetcher::assign_task(Downloader::Ptr p)
 
 	bool assigned = false;
 
-	if(!p->tiger_uri().empty() && info_->tigerTree.empty())
+	if(!p->tiger_uri().empty() && file_.tiger_tree().empty())
 	{
 		verb2::dl << "Assigning tiger fetch: " << p->endpoint() << std::endl;
 
@@ -190,17 +183,16 @@ void Fetcher::assign_task(Downloader::Ptr p)
 	}
 	else
 	{
-		verb2::dl << "Assigning file fetch: " << p->endpoint() << std::endl;
-
 		Sources::iterator i = sources_.find(p->endpoint());
 		std::string uri;
 		if(i != sources_.end()) uri = i->second.uri;
-		else uri = "/uri-res/N2R?urn:sha1:" + info_->sha1.toString();
+		else uri = "/uri-res/N2R?urn:sha1:" + file_.sha1().toString();
 
 		HttpTask t(HttpTask::FETCH_FILE, uri);
 		ByteRange r = range_destribute_.select_range(p);
 		if(!r.empty()) 
 		{
+			verb2::dl << "Assigning fetching of file range " << r.first() << "-" << r.last() << " to " << p->endpoint() << std::endl;
 			t.range = r;
 			FileBufferPtr buf(new FileReceiveBuffer(file_));
 			p->fetch(t, *buf, bind(&Fetcher::on_file, shared_from_this(), _1, buf, p));

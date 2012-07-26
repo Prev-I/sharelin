@@ -42,43 +42,55 @@ Hasher::~Hasher()
 {
 }
 
-void Hasher::run(WeakInfo w)
+void Hasher::run(const std::string& path)
 {
 	if(ahash_.active()) throw std::logic_error("Hasher is busy");
 
-	if(!w) throw std::logic_error("Weak info is invalid");
+	//if(!w) throw std::logic_error("Weak info is invalid");
 
-	verb2::shr << "Running async hash for: " << w->path << std::endl;
+	verb2::shr << "Running async hash for: " << path << std::endl;
 
-	ahash_.run(w->path, ByteRange(0, FileSystem::FileSize(w->path)), Hashes::Mask::ANY, rate_, boost::bind(&Hasher::done, this, _1));
+	ahash_.run(path, ByteRange(0, FileSystem::FileSize(path)), Hashes::Mask::ANY, rate_, boost::bind(&Hasher::done, this, _1));
 
-	target_ = w;
+	path_ = path;
 }
 
 void Hasher::done(boost::system::error_code& err)
 {
-	if (!target_) return;
+	StoredFile f;
+
+	try
+	{
+		f = storage_.get<tag::path>(path_);
+	}
+	catch (error::NotFound&) {}
 
 	if(err)
 	{
 		verb1::shr << "There was an error during file scan: " << err.message() << ". File will be removed from share." << std::endl;
-		storage_.remove(target_);
+		storage_.remove(f.id());
 	}
 	else
 	{
-		FileInfo f = *target_;
+		verb1::shr << "File " << f.path() << " hashed. Rate: " << std::setprecision(2) << 
+			double(ahash_.rate()) / (1024 * 1024) << " Mbps" << std::endl;
 
-		verb1::shr << "File " << f.path << " hashed. Rate: " << std::setprecision(2) << double(ahash_.rate()) / (1024 * 1024) << " Mbps" << std::endl;
+		const file_offset_t size = ahash_.range().length();
 
+		f.scanned(ahash_.sha1(), ahash_.ttr(), ahash_.md5(), ahash_.ed2k(), size);
+		qht_.update(f.info());
+
+		/*
 		f.sha1 = ahash_.sha1();
 		f.ttr = ahash_.ttr();
 		f.md5 = ahash_.md5();
 		f.ed2k = ahash_.ed2k();
 		f.size = ahash_.range().length();
 		f.hashed = util::now();
+		*/
 
-		storage_.replace(f);
-		qht_.update(f);
+		//storage_.recache(f);
+		//storage_.replace(f);
 	}
 }
 

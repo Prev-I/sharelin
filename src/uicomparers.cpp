@@ -33,7 +33,7 @@ bool Download::operator()(dl::inf::Download p1, dl::inf::Download p2) const
 	{
 		case Tags::name: return p1.f.title() < p2.f.title();
 		case Tags::size: return p1.f.size < p2.f.size;
-		case Tags::done: return DownloadProgress(p1.file_map) < DownloadProgress(p2.file_map);
+		case Tags::done: return DownloadProgress(p1.f.map) < DownloadProgress(p2.f.map);
 		case Tags::rate: return p1.rate < p2.rate;
 		case Tags::sources: return p1.downloaders.size() < p2.downloaders.size();
 		case Tags::priority: return p1.priority < p2.priority;
@@ -41,18 +41,22 @@ bool Download::operator()(dl::inf::Download p1, dl::inf::Download p2) const
 	}
 }
 
-bool SharedFiles::operator()(share::WeakInfo e1, share::WeakInfo e2) const
+bool SharedFiles::operator()(const FileInfo& e1, const FileInfo& e2) const
 {
-	if(!opt_.Forward()) std::swap(e1, e2);
+	bool less;
 
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return e1->title() < e2->title();
-		case Tags::size: return e1->size < e2->size;
-		case Tags::requests: return e1->requests < e2->requests;
-		case Tags::hits: return e1->hits < e2->hits;
-		default: return e1->title() < e2->title();
+		case Tags::name: less = e1.title() < e2.title(); break;
+		case Tags::size: less = e1.size < e2.size; break;
+		case Tags::requests: less = e1.requests < e2.requests; break;
+		case Tags::hits: less = e1.hits < e2.hits; break;
+		default: less = e1.title() < e2.title();
 	}
+
+	less = opt_.Forward() ? less : !less;
+	return less;
+//	if(!opt_.Forward()) less = !less;
 }
 
 } //namespace Comparers

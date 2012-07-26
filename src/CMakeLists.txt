@@ -11,6 +11,7 @@ set (SHARELIN_SRC
 		asynctask.cpp
 		asynchash.cpp
 		asynccopy.cpp
+		asyncfile.cpp
 
 		contenttype.cpp
 		configurer.cpp
@@ -23,7 +24,6 @@ set (SHARELIN_SRC
 		filesystem
 		file
 		filemap
-		filemanager
 
 		g2packet
 		g2tools
@@ -48,7 +48,7 @@ set (SHARELIN_SRC
 		sourcehost
 		share.cpp
 		share_mgr.cpp
-		share_sync.cpp
+		sharedfile.cpp
 
 		trafmanager.cpp
 		traf_client.cpp
@@ -103,6 +103,9 @@ set (SHARE_SRC
 		share/localqht
 		share/storage
 		share/hasher
+		share/stored_file.cpp
+		share/syncer.cpp
+		share/tools.cpp
     )
 
 set (SEARCH_SRC
@@ -170,7 +173,6 @@ set (G2PACKET_SRC
 set (FIO_SRC
 		fio/util
 		fio/common
-		fio/asyncfile
     )
 set (UI_SRC
 		ui/query
@@ -195,6 +197,7 @@ set (DL_SRC
 		dl/connector.cpp
 		dl/validator.cpp
 		dl/transfer.cpp
+		dl/tools.cpp
     )
 
 add_executable (sharelin 

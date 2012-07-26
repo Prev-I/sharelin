@@ -22,15 +22,13 @@
 #include "fetcher.hpp"
 #include "connector.hpp"
 #include "sources.hpp"
-#include "../share/weakinfo.hpp"
-#include "../filemap.hpp"
-#include "../file.hpp"
 #include "../sourcehost.hpp"
 #include "guid.hpp"
 #include "../traf_client.hpp"
 #include "validator.hpp"
 #include "../search/searcher.hpp"
 #include "ticker.hpp"
+#include "../sharedfile.hpp"
 
 namespace dl {
 
@@ -41,7 +39,7 @@ public:
 
 	Transfer();
 
-	void start(File, FileMapPtr, share::WeakInfo, Handler);
+	void start(SharedFile, Handler);
 	void stop();
 	void accept(TcpSocketPtr, ip::Endpoint);
 	void add_source(const SourceHost&);
@@ -58,9 +56,7 @@ private:
 	void done();
 	void stop_work();
 
-	share::WeakInfo info_;
-	FileMapPtr map_;
-	File file_;
+	SharedFile file_;
 
 	srch::Searcher searcher_;
 	TrafClient traf_;

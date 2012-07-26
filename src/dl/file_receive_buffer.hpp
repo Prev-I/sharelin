@@ -21,7 +21,7 @@
 
 #include <cstddef>
 
-#include "../file.hpp"
+#include "../sharedfile.hpp"
 #include "byterange.hpp"
 
 namespace dl {
@@ -29,14 +29,14 @@ namespace dl {
 class FileReceiveBuffer
 {
 public:
-	FileReceiveBuffer(File&);
+	FileReceiveBuffer(SharedFile);
 
 	void put(const char*, std::size_t);
 	ByteRange range() const { return range_; }
 	void range(ByteRange r) { range_ = r; }
 
 private:
-	File* file_;
+	SharedFile file_;
 	ByteRange range_;
 	std::size_t offset_;
 };

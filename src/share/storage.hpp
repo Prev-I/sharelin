@@ -21,31 +21,33 @@
 
 #include "kwcache.hpp"
 #include "cache.hpp"
-#include "weakinfo.hpp"
 #include "idgen.hpp"
 #include "container.hpp"
+#include "stored_file.hpp"
 
 namespace share {
 
 class Storage 
 {
 public:
-	WeakInfo add(const FileInfo&);
-	void update(const FileInfo&);
+	StoredFile add(const FileInfo&);
 	void replace(const FileInfo&);
-	void remove(WeakInfo);
-	void rename(WeakInfo, const std::string&);
-	void finalize(WeakInfo);
-	void hit(WeakInfo);
-	void requested(WeakInfo);
+	void remove(Id);
+	void rename(Id, const std::string&);
+	void finalize(Id);
 	std::size_t size() const { return cache_.size(); }
 	bool empty() const { return cache_.empty(); }
 
-	template <typename Tag, typename Key> WeakInfo find(Key key)
+	template <typename Tag, typename Key> StoredFile find(Key key)
 	{
-		try { return WeakInfo(cache_.get<Tag>(key)); }
+		try { return cache_.get<Tag>(key); }
 		catch(std::exception&) {}
-		return WeakInfo();
+		return StoredFile();
+	}
+
+	template <typename Tag, typename Key> StoredFile get(Key key)
+	{
+		return cache_.get<Tag>(key); 
 	}
 
 	template <typename I, typename E, typename T> void findDn(I iBegin, I iEnd, E eBegin, E eEnd, T out, std::size_t maxResults = 0)
@@ -56,17 +58,19 @@ public:
 
 	template <class T> void dump(T out) 
 	{
-		Container v;
-		cache_.dump(std::back_inserter(v));
-		std::copy(v.begin(), v.end(), out);
+		//Container v;
+		//cache_.dump(std::back_inserter(v));
+		//std::copy(v.begin(), v.end(), out);
+		cache_.dump(out);
 	}
 
 private:
-	void add(InfoPtr);
-	InfoPtr lock(WeakInfo);
+	void precache(StoredFile);
+//	InfoPtr lock(WeakInfo);
+	void recache(Id);
 
-	Cache cache_;
-	KeywordCache<InfoPtr> kwcache_;
+	Cache<StoredFile> cache_;
+	KeywordCache<StoredFile> kwcache_;
 	Misc::IdGenerator idgen_;
 };
 	

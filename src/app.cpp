@@ -23,7 +23,6 @@
 #include "settings.hpp"
 #include "search.hpp"
 #include "telnetserver.hpp"
-#include "filemanager.hpp"
 #include "webuiserver.hpp"
 #include "g2net.hpp"
 #include "share.hpp"
@@ -31,7 +30,6 @@
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security.hpp"
-#include "share_sync.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
 
@@ -55,7 +53,6 @@ namespace app
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
 	async_task::Server* GetTaskServer() { return inst().pTaskServer.get(); }
-	FileManager* GetFileMgr() { return inst().pFileManager.get(); }
 	WebuiServer* GetWebui() { return inst().pWebui.get(); }
 	TelnetServer* GetTelnet() { return inst().pTelnet.get(); }
 

@@ -16,6 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/system/system_error.hpp>
 #include <boost/static_assert.hpp>
 #include <sys/types.h>
 #include <sys/uio.h>
@@ -28,7 +29,8 @@
 
 #include "asyncfile.hpp"
 
-namespace fio {
+using namespace fio;
+using namespace boost::system;
 
 AsyncFile::AsyncFile():
 	fd_(-1),
@@ -36,27 +38,27 @@ AsyncFile::AsyncFile():
 {
 }
 
-void AsyncFile::open(const std::string& fileName, mode_t mode)
+void AsyncFile::open(const std::string& fileName, fio::mode_t mode)
 {
 	BOOST_STATIC_ASSERT(sizeof(off_t) >= 8);
 
 	int posixFlags = 0;
 	const ::mode_t md = S_IRUSR | S_IWUSR;
 
-	if(opened()) throw error::AlreadyOpened();
+	if(opened()) throw std::logic_error("File is already opened");
 
 	switch (mode)
 	{
 		case READ: posixFlags = O_RDONLY; break;
 		case WRITE: posixFlags = O_WRONLY | O_CREAT; break;
 		case RW: posixFlags = O_RDWR | O_CREAT; break;
-		default: throw error::BadMode();
+		default: throw std::logic_error("Bad file mode");
 	}
 
 	fd_ = ::open(fileName.c_str(), posixFlags, md);
 
 	if(fd_ != -1) mode_ = mode;
-	else throw error::SystemError(errno, "open() failed");
+	else throw system_error(errno, system_category());
 }
 
 void AsyncFile::sync()
@@ -78,13 +80,13 @@ AsyncFile::~AsyncFile()
 void AsyncFile::read(char* buffer, int64 length, int64 offset)
 {
 	if(pread(fd_, static_cast <void*> (buffer), length, offset) != length)
-		throw error::SystemError(errno, "pread() failed");
+		throw system_error(errno, system_category());
 }
 
 void AsyncFile::write(const char* buffer, int64 length, int64 offset)
 {
 	if(pwrite(fd_, static_cast <const void*> (buffer), length, offset) != length)
-		throw error::SystemError(errno, "pwrite() failed");
+		throw system_error(errno, system_category());
 }
 
 void AsyncFile::close()
@@ -102,4 +104,3 @@ bool AsyncFile::opened() const
 	return mode_ != NONE;
 }
 
-} // namespace fio

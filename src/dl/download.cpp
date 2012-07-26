@@ -31,8 +31,6 @@
 #include "conv/conv.hpp"
 #include "../asynctaskserver.hpp"
 #include "foreach.hpp"
-#include "../filemanager.hpp"
-#include "../filemap.hpp"
 #include "../asynchash.hpp"
 #include "manager.hpp"
 #include "../app.hpp"
@@ -56,10 +54,9 @@ using util::now;
 using util::since;
 using namespace dl_state;
 
-Download::Download(Manager& m, Id id):
+Download::Download(Manager& m, SharedFile f):
 	manager_(m),
-	id_(id),
-	pFileMap_(new FileMap),
+	file_(f), 
 	state_(STOP),
 	priority_(0),
 	work_(app::GetTaskServer()),
@@ -70,6 +67,7 @@ Download::Download(Manager& m, Id id):
 
 Download::~Download() {}
 
+/*
 void Download::Open(const std::string& path)
 {
 	const std::string fileName = FileName(path);
@@ -120,21 +118,21 @@ void Download::Open(const std::string& path)
 
 	LoadParams();
 }
+*/
 
 void Download::pause()
 {
 	stop();
 	state_ = PAUSE;
+	save();
 }
 
 inf::Download Download::info() const 
 {
 	inf::Download i;
 
-	i.f = *fileInfo_;
-	i.file_map = *pFileMap_;
+	i.f = file_.info();
 	i.rate = transfer_->rate();
-	i.id = id_;
 	i.priority = priority_;
 	i.state = state_;
 	i.sources_count = transfer_->sources().size();
@@ -149,9 +147,12 @@ inf::Download Download::info() const
 void Download::cancel()
 {
 	stop();
-	Unlink(InfPath());
-	Unlink(fileInfo_->path);
-	app::share().remove(fileInfo_);
+	//Unlink(InfPath());
+	Unlink(file_.path());
+#warning "remove download"
+	/*
+	app::share().remove(file_.id());
+	*/
 }
 
 bool Download::has_source(Guid guid) const
@@ -170,6 +171,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 	transfer_->accept(pSock, endpoint);
 }
 
+/*
 void Download::init_file(file_offset_t size)
 {
 	if(pFileMap_->empty())
@@ -190,6 +192,7 @@ void Download::init_file(file_offset_t size)
 		pFileMap_->init(size);
 	}
 }
+*/
 
 void Download::DetachMe()
 {
@@ -200,24 +203,24 @@ void Download::DetachMe()
 
 void Download::finalize()
 {
-	std::string name = fileInfo_->title();
+	std::string name = file_.title();
 	if(name.empty()) name = DefaultURN();
-	if(pFileMap_->status() == Integrity::INVALID)
+	if(file_.map().status() == Integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(pFileMap_->status() == Integrity::VALID);
+		assert(file_.map().status() == Integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
 	state_ = MOVE;
-	file_.Sync();
+	file_.sync();
 	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
-	verb1::dl << "Copying file " << fileInfo_->path << " to " << newName << std::endl;
-	work_.Run(async_copy::Task(fileInfo_->path, newName, boost::bind(&Download::Copied, this, _1)));
+	verb1::dl << "Copying file " << file_.path() << " to " << newName << std::endl;
+	work_.Run(async_copy::Task(file_.path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
 void Download::Copied(const async_copy::Result& result)
@@ -230,11 +233,9 @@ void Download::Copied(const async_copy::Result& result)
 		{ 
 			Unlink(InfPath());
 
-			app::GetFileMgr()->Transfer(result.from, result.to); 
-			app::share().finalize(fileInfo_, result.to);
-			assert(fileInfo_->partial == INVALID_ID);
-
-			History::Download hist(result.to, fileInfo_->size);
+			file_.relink(result.to);
+			
+			History::Download hist(result.to, file_.size());
 			app::history()->Add(hist);
 
 			verb1::dl << "File " << result.to << " is ready to use" << std::endl;
@@ -264,32 +265,32 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-		verb1::dl << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
+#warning "do something";
 		return;
 	}
 
 	assert(result.status == async_hash::GOOD);
 
 	bool match = false;
-	assert(r.length() == fileInfo_->size);
+	assert(r.length() == file_.size());
 	assert(r.offset() == 0);
 
-	match |= !result.sha1.empty() && result.sha1 == fileInfo_->sha1; 
-	match |= !result.ttr.empty() && result.ttr == fileInfo_->ttr; 
-	match |= !result.md5.empty() && result.md5 == fileInfo_->md5; 
-	match |= !result.ed2k.empty() && result.ed2k == fileInfo_->ed2k; 
+	match |= !result.sha1.empty() && result.sha1 == file_.sha1(); 
+	match |= !result.ttr.empty() && result.ttr == file_.ttr(); 
+	match |= !result.md5.empty() && result.md5 == file_.md5(); 
+	match |= !result.ed2k.empty() && result.ed2k == file_.ed2k(); 
 
 	if(match)
 	{
 	//	verb.bas << "Setting range VALID: " << r.First() << "-" << r.Last() << verb.flush;
-		pFileMap_->set_valid(r);
+		file_.set_valid(r);
 	}
 	else
 	{
-		verb2::dl << "Invalidating " << fileInfo_->title() << " Range: " << r.first() << "-" << r.last() << std::endl;
+		verb2::dl << "Invalidating " << file_.path() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
-		pFileMap_->set_invalid(r);
+		file_.set_invalid(r);
 	}
 
 	finalize();
@@ -299,89 +300,53 @@ void Download::on_transferred()
 {
 	assert(!work_.Busy());
 
-	const Integrity s = pFileMap_->status();
+	const Integrity s = file_.map().status();
 
 	if(s == Integrity::FULL)
 	{
 		state_ = HASH;
-		file_.Sync();
-		work_.Run(async_hash::Task(fileInfo_->path, Hashes::Mask::ANY, ByteRange(0, fileInfo_->size),
-					boost::bind(&Download::Hashed, this, _1)));
+		file_.sync();
+		work_.Run(async_hash::Task(file_.path(), Hashes::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
 	}
 	else finalize();
 }
 
 std::string Download::DefaultURN() const
 {
-	if(!fileInfo_->sha1.empty() )
-		return "sha1:" + fileInfo_->sha1.toString();
-	if(!fileInfo_->ed2k.empty())
-		return "ed2k:" + fileInfo_->ed2k.toString();
-	if(!fileInfo_->ttr.empty())
-		return "ttr:" + fileInfo_->ttr.toString();
-	if(!fileInfo_->md5.empty())
-		return "md5:" + fileInfo_->md5.toString();
+	if(!file_.sha1().empty() )
+		return "sha1:" + file_.sha1().toString();
+	if(!file_.ed2k().empty())
+		return "ed2k:" + file_.ed2k().toString();
+	if(!file_.ttr().empty())
+		return "ttr:" + file_.ttr().toString();
+	if(!file_.md5().empty())
+		return "md5:" + file_.md5().toString();
 	return std::string();
 }
 
 std::string Download::InfPath()
 {
-	return app::settings()->general.incomplete + "/inf/" + FileName(fileInfo_->path) + ".inf";
+	return app::settings()->general.incomplete + "/inf/" + FileName(file_.path()) + ".inf";
 }
 
-void Download::LoadParams()
+void Download::load()
 {
 	std::ifstream f(InfPath().c_str());
-
-	std::string line;
-	while(std::getline(f, line))
+	std::string s;
+	while(f >> s)
 	{
-		std::stringstream ss(line);
-		std::string first;
-		if( !(ss >> first) ) continue;
-
-		if(boost::iequals(first, "priority"))
-			ss >> priority_;
-		else if(boost::iequals(first, "status"))
+		if(s == "priority") f >> priority_;
+		else if(s == "status")
 		{
-			std::string second;
-			ss >> second;
-			if(boost::equals(second, "paused")) state_ = PAUSE;
+			std::string tmp;
+			f >> tmp;
+			if(tmp == "paused") state_ = PAUSE;
 			else state_ = STOP;
 		}
-		else if(boost::iequals(first, "map"))
-		{
-			FileMap fmap;
-			try { fmap.from_stream(ss); }
-			catch (std::runtime_error&)
-			{
-				verb1::dl << "Filemap load error from " << InfPath() << std::endl;
-				continue;
-			}
-
-			/*
-			if(!pFileMap_)
-			{
-				verb1::dl << "Loaded file map. File is not ready. Fixing." << std::endl;
-				OnFileSize(fmap.FileSize());
-			}
-
-			if(fmap.FileSize() != pFileMap_->FileSize())
-			{
-				verb1::dl << "Size of loaded file map differs from file size. File will be redownloaded." << std::endl;
-				continue;
-			}
-			*/
-
-			*pFileMap_ = fmap;
-
-			//if(!fileInfo_->tigerTree.empty())
-			//	pFileMap_->SetVerificationSize(fileInfo_->tigerTree.minimalRange());
-		}
-		else if(iequals(first, "source"))
+		else if(s == "source")
 		{
 			std::string addr;
-			ss >> addr;
+			f >> addr;
 			SourceHost src;
 			if(src.endpoint.fromString(addr))
 				add_source(src);
@@ -391,13 +356,12 @@ void Download::LoadParams()
 
 void Download::tick()
 {
-	save();
-	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
+	//save();
+	//ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
 }
 
 void Download::save()
 {
-
 	std::ofstream f(InfPath().c_str());
 
 	if(!f.good())
@@ -415,24 +379,6 @@ void Download::save()
 		default: f << "transfer";
 	}
 	f << std::endl;
-
-	if(!pFileMap_->empty())
-	{
-		f << "map ";
-		pFileMap_->to_stream(f);
-		//pFileMap_->ToStream(f);
-		f << std::endl;
-		/*
-		std::cout << "TEST FILEMAP SERIALIZATION" << std::endl;
-		std::stringstream s;
-		pFileMap_->ToStream(s);
-		FileMap fmap;
-		fmap.FromStream(s);
-		std::stringstream ss;
-		fmap.ToStream(ss);
-		assert(s.str() == ss.str());
-		*/
-	}
 
 	for(Sources::const_iterator i = transfer_->sources().begin(); i != transfer_->sources().end(); ++i)
 	{
@@ -457,7 +403,8 @@ void Download::resume()
 	//assert(state_ == STOP || state_ == PAUSE);
 	try
 	{ 
-		file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
+	//	file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
+		file_.open();
 
 	}
 	catch (std::exception& e)
@@ -468,17 +415,23 @@ void Download::resume()
 	}
 
 	state_ = TRANSFER;
-	transfer_->start(file_, pFileMap_, fileInfo_, boost::bind(&Download::on_transferred, this));
+	transfer_->start(file_, boost::bind(&Download::on_transferred, this));
 	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
 }
 
 void Download::stop()
 {
+	file_.close();
 	transfer_->stop();
 	ticker_.cancel();
 	work_.Abort();
-	save();
 	state_ = STOP;
+}
+
+void Download::shutdown()
+{
+	stop();
+	save();
 }
 
 void Download::add_source(const SourceHost& source)

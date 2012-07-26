@@ -16,40 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARESYNCE_HPP
-#define SHARESYNCE_HPP
+#ifndef SHARE_TOOLS_HPP
+#define SHARE_TOOLS_HPP
 
-#include <set>
-#include <vector>
-#include <string>
-#include <ctime>
+#include <ostream>
+#include <istream>
 
-#include <boost/thread.hpp>
-#include "ticker.hpp"
+#include "../fileinfo.hpp"
 
-class ShareSync
+namespace share {
+
+std::ostream& operator<<(std::ostream&, const FileInfo&); 
+std::ostream& operator<<(std::ostream&, const TigerTree&);
+std::ostream& operator<<(std::ostream&, const FileMap&);
+
+std::istream& operator>>(std::istream&, FileInfo&); 
+std::istream& operator>>(std::istream&, TigerTree&);
+std::istream& operator>>(std::istream&, FileMap&);
+
+template <typename H, int sz, typename C>
+std::istream& operator>>(std::istream& is, Hash<H, sz, C>& h)
 {
-public:
-	ShareSync();
+	std::string s;
+	is >> s;
+	h.fromString(s);
 
-	void start();
-	void stop();
-	void sync() { timestamp_ = 0; }
+	return is;
+}
 
-private:
-	void work();
-	void done();
-	void tick();
+} // namespace share
 
-	boost::thread thread_;
-	Ticker ticker_;
-	bool active_;
-	bool stop_;
-	std::time_t timestamp_;
-
-	std::vector<std::string> scan_;
-	std::set<std::string> found_;
-};
-
-#endif //SHARE_SYNCER_HPP
+#endif // SHARE_TOOLS_HPP
 

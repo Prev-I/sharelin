@@ -33,12 +33,14 @@
 #include "localqht.hpp"
 #include "hasher.hpp"
 #include "util.hpp"
+#include "tools.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
 using boost::iequals;
 using boost::trim_copy;
 using boost::istarts_with;
+using boost::bind;
 
 namespace share {
 
@@ -52,7 +54,9 @@ namespace share {
 
 Manager::Manager():
 	hasher_(app::io(), storage_, qht_),
+	syncer_(storage_),
 	periodSave_(boost::posix_time::minutes(10)),
+	period_sync_(boost::posix_time::minutes(30)),
 	tsRehash_(0)
 {
 }
@@ -71,32 +75,36 @@ void Manager::start()
 	hasher_.rate(app::settings()->share.hashRate);
 }
 
+void Manager::sync()
+{
+	period_sync_.reset();
+}
+
 void Manager::updateSettings()
 {
 	hasher_.rate(app::settings()->share.hashRate);
 	tsRehash_ = 0;
 }
 
-void Manager::hashSomething()
+void Manager::hash_something()
 {
 	assert(!hasher_.active());
 
-	Container v;
+	std::vector<StoredFile> v;
 	storage_.dump(std::back_inserter(v));
 
 	bool found = false;
 
 	verb2::shr << "Looking for something to hash" << std::endl;
 	const std::time_t now = util::now();
-	foreach (WeakInfo w, v)
+	foreach (StoredFile f, v)
 	{
-		if(boost::starts_with(w->path, app::settings()->general.incomplete))
-			continue;
+		if(f.partial()) continue;
 
-		if (now - w->hashed > HASH_VALID_TIME)
+		if (now - f.hashed() > HASH_VALID_TIME)
 		{
-			verb1::shr << "Hashing file: " << w->path << std::endl;
-			hasher_.run(w);
+			verb1::shr << "Hashing file: " << f.path() << std::endl;
+			hasher_.run(f.path());
 			found = true;
 			break;
 		}
@@ -108,22 +116,33 @@ void Manager::hashSomething()
 
 		verb2::shr << "Rebuilding qht" << std::endl;
 		qht_.clear();
-		foreach (WeakInfo w, v)
-			qht_.update(*w);
+		foreach (StoredFile f, v)
+			qht_.update(f.info());
 	}
 
+}
+
+void Manager::on_synced()
+{
+	if(!hasher_.active())
+		hash_something();
 }
 
 void Manager::tick()
 {
 	if (periodSave_.set()) save();
 
-	if (util::since(tsRehash_) > REHASH_RUN_PERIOD && !hasher_.active()) hashSomething();
+	if(!syncer_.active() && period_sync_.set())
+		syncer_.sync(bind(&Manager::on_synced, this));
+
+
+	if (util::since(tsRehash_) > REHASH_RUN_PERIOD && !hasher_.active()) hash_something();
 }
 
 void Manager::shutdown()
 {
 	hasher_.stop();
+	syncer_.cancel();
 
 	save();
 }
@@ -135,74 +154,27 @@ bool Manager::load()
 	std::ifstream fin(fname.c_str());
 	if(!fin) return false;
 
-	std::string line;
-	int lineNum = 0;
 	while(fin)
 	{
-		while(std::getline(fin, line) && !boost::iequals(line, "[file]")) ++lineNum;
-		
-		FileInfo f;
-
-		std::string strTiger;
-		while(std::getline(fin, line) && !boost::iequals(line, "[/file]"))
+		FileInfo inf;
+		try
 		{
-			++lineNum;
-			std::string::size_type sep = line.find(":");
-			if(sep == std::string::npos) continue;
-			std::string first = trim_copy(line.substr(0, sep));
-			std::string second = trim_copy(line.substr(sep + 1));
+			if(!(fin >> inf)) break;
+			
+			if(inf.path.empty()) 
+				throw std::runtime_error("Path is empty");
 
-			try
-			{
-				if(iequals(first, "path"))
-					f.path = second;
-				else if(iequals(first, "name"))
-					f.name = second;
-				else if(iequals(first, "sha1"))
-					f.sha1.fromString(second);
-				else if(iequals(first, "ttr"))
-					f.ttr.fromString(second);
-				else if(iequals(first, "md5"))
-					f.md5.fromString(second);
-				else if(iequals(first, "ed2k"))
-					f.ed2k.fromString(second);
-				else if(iequals(first, "hits"))
-					f.hits = lexical_cast<uint>(second);
-				else if(iequals(first, "size"))
-					f.size = lexical_cast<int64>(second);
-				else if(iequals(first, "requests"))
-					f.requests = lexical_cast<uint>(second);
-				else if(iequals(first, "hashed"))
-					f.hashed = lexical_cast<std::time_t>(second);
-				else if(iequals(first, "tigertree"))
-					strTiger = second;
-				else 
-					verb1::shr << "Unknown field: " << first << std::endl;
-			}
-			catch(std::exception& err)
-			{
-				verb1::shr << "share.dat: " << lineNum << ": " << err.what() << std::endl;
-			}
+			if(inf.size == 0) 
+				inf.hashed = 0;
+			inf.partial = boost::istarts_with(inf.path, app::settings()->general.incomplete);
+
+			storage_.add(inf);
+			qht_.update(inf);
 		}
-
-		if(f.path.empty()) continue;
-
-		if(f.size > 0 && !strTiger.empty())
+		catch(std::exception& e)
 		{
-			std::vector<char> v;
-			conv::Base32::decode(strTiger.begin(), strTiger.end(), std::back_inserter(v));
-			try
-			{
-				f.tigerTree.fromBytes(v.begin(), v.size(), f.size);
-			}
-			catch (TigerTree::Invalid& e)
-			{
-				verb1::shr << "Tiger tree for " << f.path << " is invalid." << std::endl;
-			}
+			verb1::shr << "Couldn't read file information: " << inf.path << ". Error: " << e.what() << std::endl;
 		}
-
-		storage_.add(f);
-		qht_.update(f);
 	}
 	fin.close();
 
@@ -211,36 +183,18 @@ bool Manager::load()
 
 bool Manager::save()
 {
+#warning "save file map"
+
 	const std::string fname = app::home() + "/share.dat";
 
-	Container ptrs;
-	storage_.dump(std::back_inserter(ptrs));
+	std::vector<StoredFile> v;
+	storage_.dump(std::back_inserter(v));
 
 	std::ofstream f(fname.c_str());
 	if(!f) return false;
 
-	for(uint i = 0; i < ptrs.size(); ++i)
-	{
-		WeakInfo p = ptrs[i];
-		f << "[file]" << std::endl;
-		f << "path: " << p->path << std::endl;
-		f << "name: " << p->name << std::endl;
-		f << "sha1: " << p->sha1.toString() << std::endl;
-		f << "ttr: " << p->ttr.toString() << std::endl;
-		f << "md5: " << p->md5.toString() << std::endl;
-		f << "ed2k: " << p->ed2k.toString() << std::endl;
-		f << "size: " << p->size << std::endl;
-		f << "hashed: " << p->hashed << std::endl;
-		f << "hits: " << p->hits << std::endl;
-		f << "requests: " << p->requests << std::endl;
-		std::vector <char> v; 
-		v.reserve(p->tigerTree.sizeInBytes());
-		p->tigerTree.toBytes(std::back_inserter(v));
-		std::string s;
-		conv::Base32::encode(v.begin(), v.end(), std::back_inserter(s));
-		f << "tigertree: " << s << std::endl;
-		f << "[/file]" << std::endl;
-	}
+	for(uint i = 0; i < v.size(); ++i)
+		f << v[i].info();
 	f.close();
 
 	return true;

@@ -32,13 +32,11 @@ class Security;
 class TrafLimit;
 class Heartbeat;
 class WebuiServer;
-class FileManager;
 class TrafManager;
 class ShareManager;
 class UpdatesWatch;
 class TelnetServer;
 class UploadManager;
-class ShareSync;
 class Ticker;
 class DownloadMgr;
 class ShareMgr;
@@ -70,7 +68,6 @@ public:
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <WebuiServer> pWebui;
 	boost::scoped_ptr <TelnetServer> pTelnet;
-	boost::scoped_ptr <FileManager> pFileManager;
 	boost::scoped_ptr <async_task::Server> pTaskServer;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
@@ -96,7 +93,6 @@ private:
 	std::time_t started_;
 
 	boost::scoped_ptr <Ticker> ticker_;
-	boost::scoped_ptr <ShareSync> share_sync_;
 	boost::scoped_ptr <DownloadMgr> downloads_;;
 	boost::scoped_ptr <ShareMgr> share_;;
 	boost::scoped_ptr <TrafManager> traf_in_;

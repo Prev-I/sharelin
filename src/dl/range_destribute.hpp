@@ -21,9 +21,9 @@
 
 #include "fragments_map.hpp"
 #include "byterange.hpp"
-#include "filemapptr.hpp"
 #include "colored_range.hpp"
 #include "downloaders.hpp"
+#include "../sharedfile.hpp"
 
 namespace dl {
 
@@ -31,7 +31,7 @@ class RangeDestribute
 {
 public:
 	RangeDestribute(const Downloaders& d): downloaders_(d) {}
-	void set_map(FileMapPtr p) { map_ = p; }
+	void set_file(SharedFile f) { file_ = f; }
 	ByteRange select_range(Downloader::Ptr);
 	bool need_sources(); 
 
@@ -58,7 +58,7 @@ private:
 
 	const Downloaders& downloaders_;
 	Cache cache_;
-	FileMapPtr map_;
+	SharedFile file_;
 };
 
 } // namespace dl

@@ -456,7 +456,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("path", inf.f.path);
 	Put("size", inf.f.size);
 	Put("hrsize", Ui::HumanReadable(inf.f.size));
-	Put("progress", Ui::DownloadProgress(inf.file_map));
+	Put("progress", Ui::DownloadProgress(inf.f.map));
 	Put("downloaders", inf.downloaders.size());
 	Put("rate", Ui::HumanReadable(inf.rate));
 	Put("sha1", inf.f.sha1.empty() ? "n/a" : inf.f.sha1.toString());
@@ -468,7 +468,7 @@ void DefaultReactor::QDownloadInfo()
 	
 
 //	std::vector<fio::Fragment> ranges;
-	for(FileMap::iterator i = inf.file_map.begin(); i != inf.file_map.end(); ++i)
+	for(FileMap::iterator i = inf.f.map.begin(); i != inf.f.map.end(); ++i)
 	{
 		uint percent = 100 * double(double(i->length()) / inf.f.size);
 		Put("chunk_size", percent);
@@ -484,7 +484,7 @@ void DefaultReactor::QDownloadInfo()
 	}
 
 	std::map<Integrity::Color, std::pair<uint, file_offset_t> > table;
-	for(FileMap::iterator i = inf.file_map.begin(); i != inf.file_map.end(); ++i)
+	for(FileMap::iterator i = inf.f.map.begin(); i != inf.f.map.end(); ++i)
 	{
 		table[i->color().value()].first++;
 		table[i->color().value()].second += i->length();
@@ -729,8 +729,8 @@ void DefaultReactor::QDownloads()
 		Put("download_rate", Ui::HumanReadable(inf.rate));
 		Put("sources", inf.sources_count);
 		Put("active_sources", inf.downloaders.size());
-		Put("progress", Ui::DownloadProgress(inf.file_map));
-		Put("download_id", inf.id);
+		Put("progress", Ui::DownloadProgress(inf.f.map));
+		Put("download_id", inf.f.partial);
 		Put("priority", int(inf.priority));
 		Put("dl_paused", inf.state == PAUSE);
 
@@ -800,25 +800,24 @@ void DefaultReactor::QUploads()
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{
 		Uploader::Ptr p = ptrs[i];
-		share::WeakInfo inf = p->GetFileInfo();
-		if (inf.expired()) continue;
+		const FileInfo inf = p->file_info();
 
 		if(p->Status() != Uploader::QUEUED)
 		{
-			Put("a_name", Ui::AdaptString(inf->title()));
+			Put("a_name", Ui::AdaptString(inf.title()));
 			Put("a_size", Ui::HumanReadable(p->Sent()));
 			Put("a_rate", p->AvrRate() / 1024);
 			Put("a_address", p->Address().address.toString());
 			Put("a_nick", Url::decode(p->Nick()));
-			Put("a_type", Ui::FileType(inf->title()));
+			Put("a_type", Ui::FileType(inf.title()));
 			Put("a_client", Ui::AdaptString(p->Client()));
 		}
 		else
 		{
-			Put("q_name", Ui::AdaptString(inf->title()));
+			Put("q_name", Ui::AdaptString(inf.title()));
 			Put("q_address", p->Address().address.toString());
 			Put("q_nick", Url::decode(p->Nick()));
-			Put("q_type", Ui::FileType(inf->title()));
+			Put("q_type", Ui::FileType(inf.title()));
 			Put("q_client", Ui::AdaptString(p->Client()));
 		}
 	}
@@ -925,6 +924,8 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
+#warning "fix this"
+	/*
 	share::Container v;
 
 	app::share().dump(v);
@@ -936,6 +937,7 @@ void DefaultReactor::QShare()
 			Ui::Comparers::SharedFiles(GetSortOption(Ui::Tags::sfl))
 			);
 
+			*/
 	/*
 	WritePageInfo(page, pageSize, v.size());
 	Ui::Comparers::Files comparer(GetSortOption(Ui::Tags::sfl));

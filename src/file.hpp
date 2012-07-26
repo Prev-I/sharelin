@@ -19,40 +19,42 @@
 #ifndef FILE_HPP
 #define FILE_HPP
 
-#include <stdexcept>
+#include <boost/function.hpp>
 
-#include <boost/shared_ptr.hpp>
-
-#include "fio/asyncfile.hpp"
-#include "types.hpp"
-
-class FileManager;
-typedef boost::shared_ptr<fio::AsyncFile> AsyncFilePtr;
+#include "fileinfo.hpp"
+#include "asyncfile.hpp"
 
 class File
 {
 public:
-	class FileClosed: public std::runtime_error
-	{
-	public:
-		FileClosed(): std::runtime_error("File is pointer") {}
-	};
+	typedef boost::function<void(Id)> CacheNotifier;
 
-	File(): pManager_(0) {}
-	File(FileManager*, AsyncFilePtr pFile);
-	~File();
-	void Read(char* buffer, int64 length, file_offset_t offset);
-	void write(const char* buffer, int64 length, file_offset_t);	
-	void Close();
-	bool IsClosed() const { return !pFile_; }
-	void Sync() { Get()->sync(); }
+	File(const FileInfo&, CacheNotifier);
+
+	void open();
+	void read(char* buffer, int64 length, int64 offset);
+	void write(const char* buffer, int64 length, int64 offset);
+	void close();
+	void create();
+	void relink(const std::string&);
+	void sync();
+	void requested() { ++info_.requests; }
+	void hit() { ++info_.hits; }
+	void tiger_tree(const TigerTree& t) { info_.tigerTree = t; }
+	void partial(Id id) { info_.partial = id; }
+	void set_valid(ByteRange r) { info_.map.set_valid(r); }
+	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
+	void scanned(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&, file_offset_t);
+
+	const FileInfo& info() const { return info_; }
 
 private:
-	AsyncFilePtr Get();
-
-	FileManager* pManager_;
-	AsyncFilePtr pFile_;
+	void recache();
+	AsyncFile file_;
+	FileInfo info_;
+	std::size_t refs_;
+	CacheNotifier notify_;
 };
 
-#endif //SHAREDFILE_HPP
+#endif //FILE_HPP
 

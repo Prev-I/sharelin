@@ -184,12 +184,12 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 	if( searchUrn )
 	{
 		//std::cout << "." << std::flush;
-		share::WeakInfo inf = app::share().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
-		if (inf)
+		SharedFile f = app::share().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
+		if (f)
 		{ 
-			app::share().hit(inf);
-			results.push_back(inf);
-			verb2::g2 << "Successful hit: " << inf->title() << " ";
+			f.hit();
+			results.push_back(f);
+			verb2::g2 << "Successful hit: " << f.title() << " ";
 			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;
 		}
 	}
@@ -243,33 +243,33 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
-			const share::WeakInfo& inf = results[i];
+			const FileInfo& inf = results[i].info();
 
 			w.Begin( g2::H );
-			if( !inf->sha1.empty() && !inf->ttr.empty() )
+			if( !inf.sha1.empty() && !inf.ttr.empty() )
 			{
-				Hashes::BP bp( inf->sha1, inf->ttr );
+				Hashes::BP bp( inf.sha1, inf.ttr );
 				g2::addUrn( w, "bp", bp.bytes(), Hashes::BP::size() );
 			}
-			else if( !inf->sha1.empty() )
-				g2::addUrn( w, "sha1", inf->sha1.bytes(), Hashes::SHA1::size() );
-			else if( !inf->ttr.empty() )
-				g2::addUrn( w, "ttr", inf->ttr.bytes(), Hashes::TTR::size() );
+			else if( !inf.sha1.empty() )
+				g2::addUrn( w, "sha1", inf.sha1.bytes(), Hashes::SHA1::size() );
+			else if( !inf.ttr.empty() )
+				g2::addUrn( w, "ttr", inf.ttr.bytes(), Hashes::TTR::size() );
 
-			if( !inf->ed2k.empty() )
-				g2::addUrn( w, "ed2k", inf->ed2k.bytes(), Hashes::ED2K::size() );
-			if( !inf->md5.empty() )
-				g2::addUrn( w, "md5", inf->md5.bytes(), Hashes::MD5::size() );
+			if( !inf.ed2k.empty() )
+				g2::addUrn( w, "ed2k", inf.ed2k.bytes(), Hashes::ED2K::size() );
+			if( !inf.md5.empty() )
+				g2::addUrn( w, "md5", inf.md5.bytes(), Hashes::MD5::size() );
 
 			w.Begin( g2::URL );
 			w.Close( g2::URL );
 
 			w.Begin( g2::SZ );
-				w.Pod( inf->size );
+				w.Pod( inf.size );
 			w.Close( g2::SZ );
 
 			w.Begin( g2::DN );
-				w.Write( inf->title() );
+				w.Write( inf.title() );
 			w.Close( g2::DN );
 
 			w.Close( g2::H );

@@ -27,11 +27,9 @@ namespace dl {
 
 void RangeDestribute::rebuild_cache()
 {
-	assert(map_);
-
 	cache_.clear();
 	
-	for(FileMap::iterator i = map_->begin(); i != map_->end(); ++i)
+	for(FileMap::iterator i = file_.map().begin(); i != file_.map().end(); ++i)
 	{
 		Color c(Color::WHITE);
 

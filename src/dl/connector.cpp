@@ -79,7 +79,7 @@ void Connector::make_connections()
 {
 	const int max_connections = 5;
 	const std::size_t max_per_second = 10;
-	const std::size_t max_queue = 5;
+	const std::size_t max_queue = 15;
 
 	for(int i = 0; i < max_connections; ++i)
 	{

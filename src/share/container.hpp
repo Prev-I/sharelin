@@ -20,11 +20,12 @@
 #define SHARE_CONTAINER_HPP
 
 #include <vector>
-#include "weakinfo.hpp"
+
+#include "../sharedfile.hpp"
 
 namespace share {
 
-typedef std::vector <WeakInfo> Container;
+typedef std::vector <SharedFile> Container;
 
 } //namespace share
 

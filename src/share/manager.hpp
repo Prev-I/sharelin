@@ -29,6 +29,7 @@
 #include "localqht.hpp"
 #include "hasher.hpp"
 #include "storage.hpp"
+#include "syncer.hpp"
 
 namespace share {
 
@@ -46,6 +47,7 @@ public:
 	void shutdown();
 	void tick();
 	void updateSettings();
+	void sync();
 
 	LocalQht& qht() 		{ return qht_; }
 	Storage& storage() 	 	{ return storage_; }
@@ -54,13 +56,16 @@ public:
 private:
 	bool load();
 	bool save();
-	void hashSomething();
+	void hash_something();
+	void on_synced();
 
 	LocalQht qht_;
 	Storage storage_;
 	Hasher hasher_;
+	Syncer syncer_;
 
 	util::Period periodSave_;
+	util::Period period_sync_;
 	std::time_t tsRehash_;
 };
 

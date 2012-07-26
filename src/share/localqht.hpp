@@ -22,7 +22,7 @@
 #include <ctime>
 
 #include "queryhashtable.hpp"
-#include "fileinfo.hpp"
+#include "../fileinfo.hpp"
 
 namespace share {
 

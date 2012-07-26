@@ -37,7 +37,6 @@ namespace app
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
 	async_task::Server* GetTaskServer();
-	FileManager* GetFileMgr();
 	WebuiServer* GetWebui();
 	TelnetServer* GetTelnet();
 

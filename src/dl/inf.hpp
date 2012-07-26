@@ -25,8 +25,7 @@
 #include "states.hpp"
 #include "types.hpp"
 #include "byterange.hpp"
-#include "../filemap.hpp"
-#include "../share/fileinfo.hpp"
+#include "../fileinfo.hpp"
 
 namespace dl {
 namespace inf {
@@ -45,12 +44,10 @@ struct Downloader
 
 struct Download
 {
-	share::FileInfo f;
-	FileMap file_map;
+	FileInfo f;
 	std::vector<Downloader> downloaders;
 	std::size_t rate;
 	std::size_t sources_count;
-	Id id;
 	int priority;
 	dl_state::state_t state;
 };

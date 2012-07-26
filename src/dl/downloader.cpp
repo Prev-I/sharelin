@@ -88,7 +88,9 @@ template <typename S, typename T> void flush(S& s, T& buffer)
 		const char c = s.get();
 		if(s.good()) v.push_back(c);
 	}
-	buffer.put(&v[0], v.size());
+
+	if(!v.empty())
+		buffer.put(&v[0], v.size());
 }
 
 inline void abort(int n)
@@ -281,6 +283,9 @@ void Downloader::process_request()
 void Downloader::fetch()
 {
 	state_ = CHAT;
+
+	verb1::dl << "Downloader " << endpoint_ << " requesting " 
+		<< task_.uri << " range: " << task_.range.offset() << ":" << task_.range.length() << std::endl;
 
 	std::ostream r(&message_);
 	r << "GET " << task_.uri << " HTTP/1.1" << "\r\n";

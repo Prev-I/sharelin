@@ -27,8 +27,7 @@
 
 #include "io.hpp"
 #include "types.hpp"
-#include "filemap.hpp"
-#include "file.hpp"
+#include "sharedfile.hpp"
 #include "uploader.hpp"
 #include "trafmeter.hpp"
 #include "g2queueinfo.hpp"
@@ -53,7 +52,7 @@ public:
 	StatusType Status() const 	{ return status_; }
 	uint AvrRate() const 		{ return trafmet_.rate(); }
 	uint64 Sent() const 		{ return trafmet_.total(); }
-	share::WeakInfo GetFileInfo() const { return  fileInfo_; }
+	const FileInfo& file_info() const { return file_.info(); }
 
 private:
 	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
@@ -87,8 +86,6 @@ private:
 	std::vector< char > outData_;
 
 	boost::scoped_ptr<UploadBuffer> pBuffer_;
-	boost::shared_ptr< FileMap > pMap_;
-	share::WeakInfo fileInfo_;
 
 	std::time_t timestamp_;
 	std::time_t transferStarted_;
@@ -96,6 +93,7 @@ private:
 	StatusType status_;
 	g2::QueueInfo qinfo_;
 	g2::HttpRequest request_;
+	SharedFile file_;
 };
 
 #endif //UPLOADER_IMP_HPP

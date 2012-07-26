@@ -21,9 +21,9 @@
 
 #include <boost/noncopyable.hpp>
 
-#include "weakinfo.hpp"
 #include "../io.hpp"
 #include "../asynchash2.hpp"
+#include "stored_file.hpp"
 
 namespace share {
 
@@ -35,8 +35,8 @@ class Hasher: public boost::noncopyable
 public:
 	Hasher(ba::io_service&, Storage&, LocalQht&);
 	~Hasher();
-	void run(WeakInfo);
-	WeakInfo target() { return target_; };
+	void run(const std::string&);
+	std::string path() const { return path_; };
 	bool active() const { return ahash_.active(); }
 	void stop() { ahash_.stop(); }
 	void rate(file_offset_t r) { rate_ = r * 1024 * 1024; }
@@ -47,7 +47,7 @@ private:
 	AsyncHash ahash_;
 	Storage& storage_;
 	LocalQht& qht_;
-	WeakInfo target_;
+	std::string path_;
 	file_offset_t rate_;
 };
 

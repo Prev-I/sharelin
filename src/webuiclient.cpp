@@ -24,7 +24,6 @@
 #include "uiserver.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
-#include "fio/asyncfile.hpp"
 #include "app.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
@@ -42,7 +41,7 @@ using FileSystem::Exists;
 using FileSystem::FileSize;
 using FileSystem::Extension;
 
-typedef boost::shared_ptr <fio::AsyncFile> AsyncFilePtr;
+typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
 namespace {
 

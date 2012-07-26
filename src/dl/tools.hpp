@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,40 +16,23 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ASYNCFILE_HPP
-#define ASYNCFILE_HPP
+#ifndef DL_TOOLS_HPP
+#define DL_TOOLS_HPP
 
-#include <string>
-#include <stdexcept>
+#include <set>
 
-#include <boost/system/error_code.hpp>
+#include "../sharedfile.hpp"
 
-#include "types.hpp"
-#include "mode.hpp"
-#include "error.hpp"
+namespace dl {
 
-namespace fio {
+void sync_incomplete_folder();	
+void fix_missing_info(const std::string&);
+void sync_missing_info(const std::set<std::string>&);
+void fix_missing_file(SharedFile);
+void sync_missing_files(const std::set<std::string>&);
+void sync_incomplete_folder();
 
-class AsyncFile
-{
-public:
-	AsyncFile();
-	virtual ~AsyncFile();
+} // namespace share
 
-	void open(const std::string& fileName, mode_t);
-	void close();
-	void read(char* buffer, int64 length, int64 offset);
-	void write(const char* buffer, int64 length, int64 offset);
-	bool opened() const;
-	mode_t mode() const { return mode_; }
-	void sync();
-
-private:
-	int fd_;
-	mode_t mode_;
-};
-
-} // namespace fio
-
-#endif //ASYNCFILE_HPP
+#endif // DL_TOOLS_HPP
 

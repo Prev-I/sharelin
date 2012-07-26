@@ -20,56 +20,40 @@
 
 #include <boost/bind.hpp>
 
-#include "share_sync.hpp"
-#include "settings.hpp"
+#include "syncer.hpp"
+#include "../settings.hpp"
 #include "foreach.hpp"
-#include "filesystem.hpp"
-#include "share.hpp"
-#include "verb.hpp"
+#include "../filesystem.hpp"
+#include "../share.hpp"
+#include "../verb.hpp"
 #include "util.hpp"
-#include "io.hpp"
-#include "app.hpp"
+#include "../io.hpp"
+#include "../app.hpp"
 
 using boost::bind;
 using util::now;
 using util::since;
 
-ShareSync::ShareSync():
-	ticker_(app::io()),
-	active_(false),
-	stop_(false),
-	timestamp_(0)
+namespace share {
+
+Syncer::Syncer(Storage& s): storage_(s)
 {
 }
 
-void ShareSync::start()
+void Syncer::sync(CompletionHandler h)
 {
-	verb2::shr << "Starting share syncer" << std::endl;
-
-	stop_ = false;
-
-	ticker_.tick(boost::posix_time::seconds(1), bind(&ShareSync::tick, this));
-}
-
-void ShareSync::tick()
-{
-	ticker_.tick(boost::posix_time::seconds(1), bind(&ShareSync::tick, this));
-
-	if(active_ || since(timestamp_) < 60*60) return;
+	if(handler_) throw std::logic_error("Syncer is already active");
 
 	verb2::shr << "Syncing shared files" << std::endl;
-
-	scan_.clear();
-	found_.clear();
-	active_ = true;;
-	timestamp_ = now();
+	handler_ = h;
+	cancel_ = false;
 
 	scan_.assign(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 
-	thread_ = boost::thread(bind(&ShareSync::work, this));
+	thread_ = boost::thread(bind(&Syncer::work, this));
 }
 
-void ShareSync::work()
+void Syncer::work()
 {
 	foreach(const std::string& f, scan_)
 	{
@@ -79,28 +63,26 @@ void ShareSync::work()
 		}
 		catch(std::exception& e) { }
 
-		if (!active_) return;
+		if (cancel_) return;
 	}
 
-	app::io().post(bind(&ShareSync::done, this));
+	app::io().post(bind(&Syncer::done, this));
 }
 
-void ShareSync::done()
+void Syncer::process_results()
 {
-	active_ = false;
-
-	if(stop_) return;
-
 	verb1::shr << "Found items: " << found_.size() << std::endl;
 
-	std::vector<share::WeakInfo> v;
+	std::vector<SharedFile> v;
 	app::share().dump(v);
 
 	std::set<std::string> storing;
 
-	foreach(share::WeakInfo i, v) 
-		if (!i->partial)
-			storing.insert(i->path);
+	foreach(SharedFile f, v) 
+	{
+		if (!f.partial())
+			storing.insert(f.path());
+	}
 
 	std::set <std::string> intersect;
 	std::set <std::string> created;
@@ -125,10 +107,22 @@ void ShareSync::done()
 	verb1::shr << "Shared files synced" << std::endl;
 }
 
-void ShareSync::stop()
+void Syncer::done()
 {
-	stop_ = true;
-	thread_.join();
-	ticker_.cancel();
+	if(!cancel_) process_results();
+
+	scan_.clear();
+	found_.clear();
+
+	CompletionHandler h;
+	h.swap(handler_);
+	h();
 }
 
+void Syncer::cancel()
+{
+	cancel_ = true;
+	thread_.join();
+}
+
+} // namespace share

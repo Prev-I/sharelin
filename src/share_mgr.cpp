@@ -55,79 +55,106 @@ void ShareMgr::tick()
 	impl_->tick();
 }
 
+void ShareMgr::sync()
+{
+	impl_->sync();
+}
+
 void ShareMgr::updateSettings()
 {
 	impl_->updateSettings();
 }
 
-share::WeakInfo ShareMgr::add(const share::FileInfo& f)
+SharedFile ShareMgr::add(const FileInfo& i)
 {
-	share::WeakInfo w = impl_->storage().add(f);
-	impl_->qht().update(*w);
-	return w;
+	return SharedFile(impl_->storage().add(i).get());
+	/*
+	boost::shared_ptr p(File(i));
+	impl_->storage().add(p);
+
+	//share::WeakInfo w = impl_->storage().add(f);
+	impl_->qht().update(i);
+	return SharedFile(p);
+	*/
 }
 
+/*
 void ShareMgr::update(const share::FileInfo& f)
 {
 	impl_->storage().update(f);
 	impl_->qht().update(f);
 }
+*/
+
 
 void ShareMgr::dump(share::Container& c)
 {
-	impl_->storage().dump(std::back_inserter(c));
+	std::vector<StoredFile> v;
+	impl_->storage().dump(std::back_inserter(v));
+	foreach(StoredFile& f, v)
+		c.push_back(f.get());
 }
 
-share::WeakInfo ShareMgr::findPath(const std::string& path)
+
+SharedFile ShareMgr::findPath(const std::string& path)
 {
-	return impl_->storage().find<tag::path>(path);
+	StoredFile f(impl_->storage().find<tag::path>(path));
+	return f.get();
 }
 
-share::WeakInfo ShareMgr::findId(Id id)
+SharedFile ShareMgr::get(Id id)
 {
-	return impl_->storage().find<tag::id>(id);
+	StoredFile f(impl_->storage().get<tag::id>(id));
+	return f.get();
 }
 
-share::WeakInfo ShareMgr::findHash(const Hashes::SHA1& h)
+SharedFile ShareMgr::findHash(const Hashes::SHA1& h)
 {
-	return impl_->storage().find<tag::sha1>(h);
+	StoredFile f(impl_->storage().find<tag::sha1>(h));
+	return f.get();
 }
 
-share::WeakInfo ShareMgr::findHash(const Hashes::TTR& h)
+SharedFile ShareMgr::findHash(const Hashes::TTR& h)
 {
-	return impl_->storage().find<tag::ttr>(h);
+	StoredFile f(impl_->storage().find<tag::ttr>(h));
+	return f.get();
 }
 
-share::WeakInfo ShareMgr::findHash(const Hashes::MD5& h)
+SharedFile ShareMgr::findHash(const Hashes::MD5& h)
 {
-	return impl_->storage().find<tag::md5>(h);
+	StoredFile f(impl_->storage().find<tag::md5>(h));
+	return f.get();
 }
 
-share::WeakInfo ShareMgr::findHash(const Hashes::ED2K& h)
+SharedFile ShareMgr::findHash(const Hashes::ED2K& h)
 {
-	return impl_->storage().find<tag::ed2k>(h);
+	StoredFile f(impl_->storage().find<tag::ed2k>(h));
+	return f.get();
 }
 
-void ShareMgr::remove(share::WeakInfo w)
+void ShareMgr::remove(Id id)
 {
-	impl_->storage().remove(w);
+	impl_->storage().remove(id);
 }
 
 void ShareMgr::remove(const std::string& path)
 {
-	remove(findPath(path));
+	Id id = impl_->storage().find<tag::path>(path).id();
+	impl_->storage().remove(id);
 }
 
-void ShareMgr::finalize(share::WeakInfo w, const std::string& path)
+/*
+void ShareMgr::finalize(Id id, const std::string& path)
 {
-	impl_->storage().rename(w, path);
-	impl_->storage().finalize(w);
+	impl_->storage().rename(id, path);
+	impl_->storage().finalize(id);
 }
+*/
 
-share::WeakInfo ShareMgr::findUrn(const std::string& urn)
+SharedFile ShareMgr::findUrn(const std::string& urn)
 {
 	const std::size_t pos = urn.find_last_of( ':' );
-	if( pos == std::string::npos ) return share::WeakInfo();
+	if( pos == std::string::npos ) return SharedFile();
 
 	try
 	{
@@ -145,9 +172,10 @@ share::WeakInfo ShareMgr::findUrn(const std::string& urn)
 	}
 	catch(std::exception&){}
 
-	return share::WeakInfo();
+	return SharedFile();
 }
 
+/*
 void ShareMgr::requested(share::WeakInfo i)
 {
 	impl_->storage().requested(i);
@@ -157,17 +185,18 @@ void ShareMgr::hit(share::WeakInfo i)
 {
 	impl_->storage().hit(i);
 }
+*/
 
-share::WeakInfo ShareMgr::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, Hashes::MD5& md5)
+SharedFile ShareMgr::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, Hashes::MD5& md5)
 {
-	share::WeakInfo p;
+	SharedFile f;
 
-	if (!p && !sha1.empty()) p = findHash(sha1);
-	if (!p && !ttr.empty()) p = findHash(ttr);
-	if (!p && !md5.empty()) p = findHash(md5);
-	if (!p && !ed2k.empty()) p = findHash(ed2k);
+	if (!f && !sha1.empty()) f = findHash(sha1);
+	if (!f && !ttr.empty()) f = findHash(ttr);
+	if (!f && !md5.empty()) f = findHash(md5);
+	if (!f && !ed2k.empty()) f = findHash(ed2k);
 
-	return p;
+	return f;
 }
 
 void ShareMgr::findDn(const std::string& dn, share::Container& c, std::size_t maxResults)
@@ -177,7 +206,10 @@ void ShareMgr::findDn(const std::string& dn, share::Container& c, std::size_t ma
 
 	G2::KeywordsFromQuery(dn, std::inserter(include, include.begin()), std::inserter(exclude, exclude.begin()));
 
-	impl_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(c), maxResults);
+	std::vector<StoredFile> v;
+	impl_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(v), maxResults);
+	foreach(StoredFile& f, v)
+		c.push_back(f.get());
 }
 
 const share::QueryHashTable& ShareMgr::qht()

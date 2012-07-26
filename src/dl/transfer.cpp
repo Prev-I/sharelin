@@ -24,6 +24,7 @@
 #include "foreach.hpp"
 #include "../io.hpp"
 #include "../traf.hpp"
+#include "../verb.hpp"
 
 namespace dl {
 
@@ -35,26 +36,22 @@ Transfer::Transfer():
 	{
 	}	
 
-void Transfer::start(File f, FileMapPtr m, share::WeakInfo i, Handler h)
+void Transfer::start(SharedFile f, Handler h)
 {
-	assert(!map_);
-
+	assert(!file_);
 	file_ = f;
-	map_ = m;
-	info_ = i;
 	handler_ = h;
 
 	srch::Criteria crt;
-	crt.sha1 = info_->sha1;
-	crt.ttr = info_->ttr;
-	crt.md5 = info_->md5;
-	crt.ed2k = info_->ed2k;
+	crt.sha1 = file_.sha1();
+	crt.ttr = file_.ttr();
+	crt.md5 = file_.md5();
+	crt.ed2k = file_.ed2k();
 
 	searcher_ = SearchMan::inst().create(crt, srch::AUTO);
 
-	validator_.start(info_->path, map_);
-	validator_.set_tree(info_->tigerTree);
-	fetcher_->start(file_, map_, info_);
+	validator_.start(file_);
+	fetcher_->start(file_);
 	connector_->start();
 	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
 }
@@ -66,6 +63,7 @@ void Transfer::stop_work()
 	fetcher_->stop();
 	connector_->stop();
 	ticker_.cancel();
+	file_.release();
 }
 
 void Transfer::stop()
@@ -100,8 +98,6 @@ std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
 
 void Transfer::accept(TcpSocketPtr sock, ip::Endpoint ep)
 {
-	assert(map_);
-
 	Downloader::Ptr p(new Downloader(sock, ep, sources_));
 	fetcher_->insert(p);
 }
@@ -143,12 +139,13 @@ void Transfer::add_source(const SourceHost& source)
 
 bool Transfer::is_idle() const
 {
+#warning "optimize"
 	return 
 		!( 
 			validator_.busy() || 
 			fetcher_->active() || 
 			connector_->active() || 
-			( map_->status() != Integrity::FULL && map_->status() != Integrity::VALID ) 
+			( file_.map().status() != Integrity::FULL && file_.map().status() != Integrity::VALID ) 
 		);
 }
 

@@ -24,70 +24,88 @@
 #include <boost/multi_index_container.hpp>
 #include <boost/multi_index/member.hpp>
 #include <boost/multi_index/ordered_index.hpp>
-#include <boost/weak_ptr.hpp>
 
 #include "hashes.hpp"
 #include "types.hpp"
-#include "infoptr.hpp"
 #include "error.hpp"
 #include "tag.hpp"
 
 namespace share {
 
+template <typename T>
 class Cache
 {
 private:
-	struct CachedInfo
+	struct CachedItem
 	{
-		CachedInfo(InfoPtr p): path(p->path), sha1(p->sha1), ttr(p->ttr),
-			ed2k(p->ed2k), md5(p->md5), id(p->id), ptr(p) {}
+		CachedItem(const T& i):
+			item(i),
+			path(i.path()),
+			sha1(i.sha1()),
+			ttr(i.ttr()),
+			ed2k(i.ed2k()),
+			md5(i.md5()),
+			id(i.id())
+		{}
 
+		T item;
 		std::string path;
 		Hashes::SHA1 sha1;
 		Hashes::TTR ttr;
 		Hashes::ED2K ed2k;
 		Hashes::MD5 md5;
 		Id id;
-		InfoPtr ptr;
 	};
 
 	typedef boost::multi_index_container<
-		CachedInfo, boost::multi_index::indexed_by<
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::path>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, std::string, path)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Id, id)>,
-			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::ptr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, InfoPtr, ptr)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::SHA1, sha1)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::MD5, md5)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::ED2K, ed2k)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedInfo, Hashes::TTR, ttr)>
+		CachedItem, boost::multi_index::indexed_by<
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::path>, BOOST_MULTI_INDEX_MEMBER(CachedItem, std::string, path)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Id, id)>,
+			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::st>, BOOST_MULTI_INDEX_MEMBER(CachedItem, T, item)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::SHA1, sha1)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::MD5, md5)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::ED2K, ed2k)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::TTR, ttr)>
 		> 
 	> Container;
 
 public:
-	void add(InfoPtr);
-	void update(InfoPtr);
-	void remove(InfoPtr);
+	void insert(const T& v)
+	{
+		if( !cache_.insert(CachedItem(v)).second ) 
+			throw error::AlreadyShared();
+	}
+
+	void update(const T& v)
+	{
+		cache_.get<tag::st>().replace(get_iterator<tag::st>(v), CachedItem(v));
+	}
+
+	void remove(const T& v)
+	{
+		cache_.get<tag::st>().erase(v);
+	}
 
 	bool empty() const { return cache_.empty(); }
 	std::size_t size() const { return cache_.size(); }
 
-	template <typename T, typename Key>
-	InfoPtr get(Key key) const { return getIterator<T>(key)->ptr; }
+	template <typename R, typename Key>
+	const T& get(Key key) const { return get_iterator<R>(key)->item; }
 
-	template <typename T>
-	void dump(T begin) const
+	template <typename I>
+	void dump(I begin) const
 	{
-		for(Container::iterator i = cache_.begin(); i != cache_.end(); ++i)
-			*begin++ = i->ptr;
+		for(typename Container::iterator i = cache_.begin(); i != cache_.end(); ++i)
+			*begin++ = i->item;
 	}
 
 private:
 
-	template <typename T, typename Key> 
-	typename Container::index_iterator<T>::type getIterator(Key key) const
+	template <typename Tag, typename Key> 
+	typename Container::template index_iterator<Tag>::type get_iterator(const Key& key) const
 	{
-		typename Container::index_iterator<T>::type i = cache_.get<T>().find(key);
-		if(i != cache_.get<T>().end()) 
+		typename Container::template index_iterator<Tag>::type i = cache_.get<Tag>().find(key);
+		if(i != cache_.get<Tag>().end()) 
 			return i;
 		throw error::NotFound();
 	}

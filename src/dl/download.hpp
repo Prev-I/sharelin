@@ -29,18 +29,16 @@
 #include "types.hpp"
 #include "../asynctask.hpp"
 #include "../file.hpp"
-#include "filemapptr.hpp"
-#include "../filemap.hpp"
 #include "../asynchash.hpp"
 #include "../asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
-#include "../share/weakinfo.hpp"
 #include "../sourcehost.hpp"
 #include "inf.hpp"
 #include "states.hpp"
 #include "../io.hpp"
 #include "ticker.hpp"
+#include "../sharedfile.hpp"
 
 namespace dl {
 
@@ -57,13 +55,13 @@ public:
 
 	//enum PriorityType {LOW = 0, BELOW, NORMAL, ABOVE, HIGH};
 
-	Download(Manager&, Id);
+	Download(Manager&, SharedFile);
 	~Download();
 	dl_state::state_t state() const { return state_; }
 	int priority() const { return priority_; }
 	void priority(int n) { priority_ = n; } 
-	Id id() const { return id_; }
-	share::WeakInfo GetFileInfo() const { return fileInfo_; }
+	Id id() const { return file_.partial(); }
+	const FileInfo& GetFileInfo() const { return file_.info(); }
 	std::string DefaultURN() const;
 
 	bool has_source(Guid guid) const;
@@ -76,9 +74,10 @@ public:
 	void cancel();
 	void add_source(const SourceHost& host);
 	inf::Download info() const;
+	void load();
+	void shutdown(); 
 
 private:
-	void LoadParams();
 	void finalize();
 	void Hashed(const async_hash::Result&);
 	void Copied(const async_copy::Result&);
@@ -90,12 +89,9 @@ private:
 	std::string InfPath();
 
 	Manager& manager_;
-	Id id_;
-	share::WeakInfo fileInfo_;
-	FileMapPtr pFileMap_;
+	SharedFile file_;
 	dl_state::state_t state_;
 	int priority_;
-	File file_;
 	async_task::Work work_;
 	std::auto_ptr<Transfer> transfer_;
 	Ticker ticker_;
