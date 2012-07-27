@@ -118,7 +118,19 @@ void Transfer::tick()
 	searcher_.dumpResults(std::back_inserter(results));
 	searcher_.clear();
 	foreach(const srch::Result& r, results)
-		add_source(r.host);
+		on_search_result(r);
+}
+
+void Transfer::on_search_result(const srch::Result& r)
+{
+	const srch::Hit& h = r.hit;
+	if(file_.name().empty()) file_.name(h.dn);
+	if(file_.sha1().empty()) file_.sha1(h.sha1);
+	if(file_.ttr().empty()) file_.ttr(h.ttr);
+	if(file_.md5().empty()) file_.md5(h.md5);
+	if(file_.ed2k().empty()) file_.ed2k(h.ed2k);
+
+	add_source(r.host);
 }
 
 std::size_t Transfer::rate() const

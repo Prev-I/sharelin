@@ -50,6 +50,11 @@ public:
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
 	void scanned(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&, file_offset_t);
 	void shutdown();
+	void sha1(const Hashes::SHA1&);
+	void ttr(const Hashes::TTR&);
+	void md5(const Hashes::MD5&);
+	void ed2k(const Hashes::ED2K&);
+	void name(const std::string&);
 
 	const FileInfo& info() const { return info_; }
 

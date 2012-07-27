@@ -37,6 +37,44 @@ void File::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Has
 	recache();
 }
 
+void File::name(const std::string& s)
+{
+	info_.name = s;
+	recache();
+}
+
+void File::sha1(const Hashes::SHA1& h) 
+{ 
+	if(!info_.sha1.empty())
+		throw std::logic_error("Hash is already available");
+	info_.sha1 = h;
+	recache();
+}
+
+void File::ttr(const Hashes::TTR& h) 
+{ 
+	if(!info_.ttr.empty())
+		throw std::logic_error("Hash is already available");
+	info_.ttr = h;
+	recache();
+}
+
+void File::md5(const Hashes::MD5& h) 
+{ 
+	if(!info_.md5.empty())
+		throw std::logic_error("Hash is already available");
+	info_.md5 = h;
+	recache();
+}
+
+void File::ed2k(const Hashes::ED2K& h) 
+{ 
+	if(!info_.ed2k.empty())
+		throw std::logic_error("Hash is already available");
+	info_.ed2k = h;
+	recache();
+}
+
 void File::create()
 {
 	if(impl().opened()) throw std::logic_error("File is already opened");

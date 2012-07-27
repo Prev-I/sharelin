@@ -63,6 +63,11 @@ void SharedFile::write(const char* buffer, int64 length, int64 offset)
 	lock()->write(buffer, length, offset);
 }
 
+void SharedFile::sha1(const Hashes::SHA1& h) { lock()->sha1(h); }
+void SharedFile::ttr(const Hashes::TTR& h) { lock()->ttr(h); }
+void SharedFile::md5(const Hashes::MD5& h) { lock()->md5(h); }
+void SharedFile::ed2k(const Hashes::ED2K& h) { lock()->ed2k(h); }
+
 void SharedFile::open()
 {
 	if(!opened_)

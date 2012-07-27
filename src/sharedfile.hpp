@@ -63,6 +63,12 @@ public:
 	Hashes::TTR ttr() const { return info().ttr; }
 	Hashes::MD5 md5() const { return info().md5; }
 	Hashes::ED2K ed2k() const { return info().ed2k; }
+	std::string name() const { return info().name; }
+	void name(const std::string& s) { lock()->name(s); }
+	void sha1(const Hashes::SHA1&);
+	void ttr(const Hashes::TTR&);
+	void md5(const Hashes::MD5&);
+	void ed2k(const Hashes::ED2K&);
 	const FileMap& map() const { return info().map; }
 	void tiger_tree(const TigerTree& t) { lock()->tiger_tree(t); }
 	const TigerTree tiger_tree() const { return info().tigerTree; }
