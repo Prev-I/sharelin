@@ -33,8 +33,8 @@ namespace dl {
 class Validator
 {
 public:
-	Validator();
-	void start(SharedFile);
+	Validator(SharedFile&);
+	void start();
 	void stop();
 	bool busy() const { return work_.Busy(); }
 
@@ -44,7 +44,7 @@ private:
 	void on_hashed(const async_hash::Result&);
 	void tick();
 
-	SharedFile file_;
+	SharedFile& file_;
 	async_task::Work work_;
 	Ticker ticker_;
 };

@@ -29,7 +29,7 @@ void RangeDestribute::rebuild_cache()
 {
 	cache_.clear();
 	
-	for(FileMap::iterator i = file_.map().begin(); i != file_.map().end(); ++i)
+	for(FileMap::iterator i = map_.begin(); i != map_.end(); ++i)
 	{
 		Color c(Color::WHITE);
 

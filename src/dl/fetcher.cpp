@@ -34,8 +34,9 @@ using boost::bind;
 
 namespace dl {
 
-Fetcher::Fetcher(Validator& v, Sources& s):
-	range_destribute_(downloaders_),
+Fetcher::Fetcher(SharedFile& f, Validator& v, Sources& s):
+	file_(f), 
+	range_destribute_(file_.map(), downloaders_),
 	traf_(app::traf_in()),
 	active_(false),
 	validator_(v),
@@ -44,13 +45,10 @@ Fetcher::Fetcher(Validator& v, Sources& s):
 	{
 	}
 
-void Fetcher::start(SharedFile f)
+void Fetcher::start()
 {
-	file_ = f;
 	active_ = true;
 
-#warning "set_file -> set_map"
-	range_destribute_.set_file(file_);
 	ticker_.tick(boost::posix_time::seconds(1), bind(&Fetcher::tick, this));
 }
 
@@ -151,8 +149,6 @@ void Fetcher::stop()
 
 	ticker_.cancel();
 	downloaders_.clear();
-	file_.release();
-	//info_.reset();
 	active_ = false;
 }
 

@@ -43,9 +43,9 @@ class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::non
 {
 public:
 	typedef boost::shared_ptr<Fetcher> Ptr;
-	Fetcher(Validator&, Sources&);
+	Fetcher(SharedFile&, Validator&, Sources&);
 
-	void start(SharedFile);
+	void start();
 	void stop();
 	void insert(Downloader::Ptr);
 	const Downloaders& downloaders() const { return downloaders_; }
@@ -62,10 +62,10 @@ private:
 	void assign_task(Downloader::Ptr);
 	void tick();
 
+	SharedFile& file_;
 	Downloaders downloaders_;
 	RangeDestribute range_destribute_;
 	TrafClient traf_;
-	SharedFile file_;
 	bool active_;
 	Validator& validator_;
 	Sources& sources_;

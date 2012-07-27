@@ -452,7 +452,7 @@ void DefaultReactor::QDownloadInfo()
 //	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.f.partial);
-	Put("name", inf.f.name);
+	Put("name", inf.f.title());
 	Put("path", inf.f.path);
 	Put("size", inf.f.size);
 	Put("hrsize", Ui::HumanReadable(inf.f.size));
@@ -724,7 +724,7 @@ void DefaultReactor::QDownloads()
 	{
 		const dl::inf::Download& inf = dls[i];
 
-		Put("download_name", Ui::AdaptString(inf.f.name));
+		Put("download_name", Ui::AdaptString(inf.f.title()));
 		Put("download_size", Ui::HumanReadable(inf.f.size));
 		Put("download_rate", Ui::HumanReadable(inf.rate));
 		Put("sources", inf.sources_count);

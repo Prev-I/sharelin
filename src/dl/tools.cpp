@@ -75,8 +75,8 @@ void sync_missing_info(const std::set<std::string>& files)
 
 void fix_missing_file(SharedFile f)
 {
-#warning "todo";
-//	verb1::dl << "Missing file " << f.path() << " . Fixing.";
+	verb1::dl << "Missing file " << f.path() << " . Creating." << std::endl;
+	f.create();
 }
 
 void sync_missing_files(const std::set<std::string>& files)

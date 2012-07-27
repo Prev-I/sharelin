@@ -28,18 +28,19 @@
 
 namespace dl {
 
-Transfer::Transfer():
+Transfer::Transfer(SharedFile f):
+	file_(f),
+	fetcher_(new Fetcher(file_, validator_, sources_)),
+	validator_(file_),
 	traf_(app::traf_in()),
-	fetcher_(new Fetcher(validator_, sources_)),
 	connector_(new Connector(*fetcher_, sources_)),
 	ticker_(app::io())
 	{
 	}	
 
-void Transfer::start(SharedFile f, Handler h)
+void Transfer::start(Handler h)
 {
-	assert(!file_);
-	file_ = f;
+	file_.open();
 	handler_ = h;
 
 	srch::Criteria crt;
@@ -50,8 +51,8 @@ void Transfer::start(SharedFile f, Handler h)
 
 	searcher_ = SearchMan::inst().create(crt, srch::AUTO);
 
-	validator_.start(file_);
-	fetcher_->start(file_);
+	validator_.start();
+	fetcher_->start();
 	connector_->start();
 	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
 }
@@ -63,7 +64,7 @@ void Transfer::stop_work()
 	fetcher_->stop();
 	connector_->stop();
 	ticker_.cancel();
-	file_.release();
+	file_.close();
 }
 
 void Transfer::stop()

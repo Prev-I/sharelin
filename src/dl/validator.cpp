@@ -29,7 +29,8 @@ using boost::bind;
 
 namespace dl {
 
-Validator::Validator():  
+Validator::Validator(SharedFile& f):  
+	file_(f),
 	work_(app::GetTaskServer()),
 	ticker_(app::io())
 	{}
@@ -67,9 +68,8 @@ void Validator::on_hashed(const async_hash::Result& result)
 	validate();
 }
 
-void Validator::start(SharedFile f)
+void Validator::start()
 {
-	file_ = f;
 	ticker_.tick(boost::posix_time::seconds(1), bind(&Validator::tick, this));
 }
 
@@ -77,7 +77,6 @@ void Validator::stop()
 {
 	work_.Abort();
 	ticker_.cancel();
-	file_.release();
 }
 
 void Validator::validate()

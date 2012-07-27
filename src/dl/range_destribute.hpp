@@ -30,8 +30,7 @@ namespace dl {
 class RangeDestribute
 {
 public:
-	RangeDestribute(const Downloaders& d): downloaders_(d) {}
-	void set_file(SharedFile f) { file_ = f; }
+	RangeDestribute(const FileMap& m, const Downloaders& d): map_(m), downloaders_(d) {}
 	ByteRange select_range(Downloader::Ptr);
 	bool need_sources(); 
 
@@ -56,9 +55,9 @@ private:
 	typedef ColoredRange<file_offset_t, Color> CachedRange;
 	typedef FragmentsMap<CachedRange, ColoredRangeComparer<file_offset_t, Color> > Cache;
 
+	const FileMap& map_;
 	const Downloaders& downloaders_;
 	Cache cache_;
-	SharedFile file_;
 };
 
 } // namespace dl

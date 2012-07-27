@@ -37,9 +37,9 @@ class Transfer
 public:
 	typedef boost::function<void()> Handler;
 
-	Transfer();
+	Transfer(SharedFile);
 
-	void start(SharedFile, Handler);
+	void start(Handler);
 	void stop();
 	void accept(TcpSocketPtr, ip::Endpoint);
 	void add_source(const SourceHost&);
@@ -57,12 +57,11 @@ private:
 	void stop_work();
 
 	SharedFile file_;
-
+	Fetcher::Ptr fetcher_;
+	Validator validator_;
 	srch::Searcher searcher_;
 	TrafClient traf_;
 	Sources sources_;
-	Validator validator_;
-	Fetcher::Ptr fetcher_;
 	boost::shared_ptr<Connector> connector_;
 	Ticker ticker_;
 	Handler handler_;

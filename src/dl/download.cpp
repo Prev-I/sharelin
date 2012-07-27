@@ -57,10 +57,10 @@ using namespace dl_state;
 Download::Download(Manager& m, SharedFile f):
 	manager_(m),
 	file_(f), 
+	transfer_(new Transfer(f)),
 	state_(STOP),
 	priority_(0),
 	work_(app::GetTaskServer()),
-	transfer_(new Transfer),
 	ticker_(app::io())
 {
 }
@@ -264,7 +264,7 @@ void Download::Hashed(const async_hash::Result& result)
 
 	if(result.status == async_hash::FILE_ERROR)
 	{
-#warning "do something";
+		file_.set_invalid(r);
 		return;
 	}
 
@@ -414,7 +414,7 @@ void Download::resume()
 	}
 
 	state_ = TRANSFER;
-	transfer_->start(file_, boost::bind(&Download::on_transferred, this));
+	transfer_->start(boost::bind(&Download::on_transferred, this));
 	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
 }
 

@@ -90,10 +90,10 @@ private:
 
 	Manager& manager_;
 	SharedFile file_;
+	std::auto_ptr<Transfer> transfer_;
 	dl_state::state_t state_;
 	int priority_;
 	async_task::Work work_;
-	std::auto_ptr<Transfer> transfer_;
 	Ticker ticker_;
 };
 
