@@ -147,12 +147,11 @@ inf::Download Download::info() const
 void Download::cancel()
 {
 	stop();
-	//Unlink(InfPath());
-	Unlink(file_.path());
-#warning "remove download"
-	/*
-	app::share().remove(file_.id());
-	*/
+	Unlink(InfPath());
+	const std::string path(file_.path());
+	file_.shutdown();
+	app::share().remove(path);
+	Unlink(path);
 }
 
 bool Download::has_source(Guid guid) const

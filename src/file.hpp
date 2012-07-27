@@ -19,12 +19,16 @@
 #ifndef FILE_HPP
 #define FILE_HPP
 
+#include <stdexcept>
+
 #include <boost/function.hpp>
+#include <boost/noncopyable.hpp>
+#include <boost/scoped_ptr.hpp>
 
 #include "fileinfo.hpp"
 #include "asyncfile.hpp"
 
-class File
+class File: public boost::noncopyable
 {
 public:
 	typedef boost::function<void(Id)> CacheNotifier;
@@ -45,12 +49,20 @@ public:
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
 	void scanned(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&, file_offset_t);
+	void shutdown();
 
 	const FileInfo& info() const { return info_; }
 
 private:
+	inline AsyncFile& impl()
+	{
+		if(impl_) return *impl_;
+		throw std::logic_error("File is virtual");
+	}
+
 	void recache();
-	AsyncFile file_;
+
+	boost::scoped_ptr<AsyncFile> impl_;
 	FileInfo info_;
 	std::size_t refs_;
 	CacheNotifier notify_;

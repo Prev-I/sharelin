@@ -22,7 +22,7 @@
 using util::now;
 
 File::File(const FileInfo& info, CacheNotifier notify):
-	info_(info), refs_(0), notify_(notify)
+	impl_(new AsyncFile), info_(info), refs_(0), notify_(notify)
 {
 }
 
@@ -39,7 +39,7 @@ void File::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Has
 
 void File::create()
 {
-	if(file_.opened()) throw std::logic_error("File is already opened");
+	if(impl().opened()) throw std::logic_error("File is already opened");
 
 	AsyncFile f;
 	f.open(info_.path, fio::RW);
@@ -56,19 +56,25 @@ void File::relink(const std::string& path)
 {
 	info_.path = path;
 
-	if(file_.opened())
+	if(impl().opened())
 	{
-		file_.close();
-		fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
-		file_.open(info_.path, mode);
+		impl().close();
+		const fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
+		impl().open(info_.path, mode);
 	}
 
 	recache();
 }
 
+void File::shutdown()
+{
+	impl().close();
+	impl_.reset();
+}
+
 void File::sync()
 {
-	file_.sync();
+	impl().sync();
 }
 
 void File::recache()
@@ -78,14 +84,12 @@ void File::recache()
 
 void File::open()
 {
-	if(refs_)
+	if(refs_ == 0)
 	{
-		++refs_;
-		return;
+		const fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
+		impl().open(info_.path, mode);
 	}
 
-	fio::mode_t mode = info_.partial ? fio::RW : fio::READ;
-	file_.open(info_.path, mode);
 	++refs_;
 }
 
@@ -94,7 +98,7 @@ void File::close()
 	if(refs_ == 0) throw std::logic_error("file is closed");
 
 	if(--refs_ == 0)
-		file_.close();
+		impl().close();
 }
 
 void File::read(char* buffer, int64 length, int64 offset)
@@ -103,7 +107,7 @@ void File::read(char* buffer, int64 length, int64 offset)
 	if(i != Integrity::FULL && i != Integrity::VALID)
 		throw std::logic_error("Attemt to read invalid part of file");
 
-	return file_.read(buffer, length, offset);
+	return impl().read(buffer, length, offset);
 }
 
 void File::write(const char* buffer, int64 length, int64 offset)
@@ -112,7 +116,7 @@ void File::write(const char* buffer, int64 length, int64 offset)
 	if(i.value() & Integrity::VALID || i.value() & Integrity::FULL)
 		throw std::logic_error("Attemt to write on data");
 
-	file_.write(buffer, length, offset);
+	impl().write(buffer, length, offset);
 	info_.map.set_full(ByteRange(offset, length));
 }
 

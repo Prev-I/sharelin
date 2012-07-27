@@ -49,6 +49,7 @@ public:
 	operator bool() const { return !expired(); };
 	void read(char*, int64, int64);
 	void write(const char*, int64, int64);
+	void shutdown();
 
 	const FileInfo& info() const { return lock()->info(); }
 	file_offset_t size() const { return info().size; }

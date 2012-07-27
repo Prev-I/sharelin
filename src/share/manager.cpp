@@ -183,8 +183,6 @@ bool Manager::load()
 
 bool Manager::save()
 {
-#warning "save file map"
-
 	const std::string fname = app::home() + "/share.dat";
 
 	std::vector<StoredFile> v;

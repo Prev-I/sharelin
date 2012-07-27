@@ -37,6 +37,11 @@ SharedFile& SharedFile::operator=(const SharedFile& f)
 	return *this;
 }
 
+void SharedFile::shutdown()
+{
+	lock()->shutdown();
+}
+
 void SharedFile::relink(const std::string& s)
 {
 	lock()->relink(s);
