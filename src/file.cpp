@@ -63,7 +63,7 @@ void File::relink(const std::string& path)
 		file_.open(info_.path, mode);
 	}
 
-	notify_(info_.id);
+	recache();
 }
 
 void File::sync()

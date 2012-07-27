@@ -63,7 +63,11 @@ void Hasher::done(boost::system::error_code& err)
 	{
 		f = storage_.get<tag::path>(path_);
 	}
-	catch (error::NotFound&) {}
+	catch (error::NotFound&) 
+	{
+		verb1::shr << "File " << path_ << " is no longer shared." << std::endl;
+		return;
+	}
 
 	if(err)
 	{
@@ -79,18 +83,6 @@ void Hasher::done(boost::system::error_code& err)
 
 		f.scanned(ahash_.sha1(), ahash_.ttr(), ahash_.md5(), ahash_.ed2k(), size);
 		qht_.update(f.info());
-
-		/*
-		f.sha1 = ahash_.sha1();
-		f.ttr = ahash_.ttr();
-		f.md5 = ahash_.md5();
-		f.ed2k = ahash_.ed2k();
-		f.size = ahash_.range().length();
-		f.hashed = util::now();
-		*/
-
-		//storage_.recache(f);
-		//storage_.replace(f);
 	}
 }
 
