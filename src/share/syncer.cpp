@@ -48,7 +48,9 @@ void Syncer::sync(CompletionHandler h)
 	handler_ = h;
 	cancel_ = false;
 
-	scan_.assign(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	std::vector<std::string> v(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
+	v.push_back(app::settings()->general.complete);
+	scan_.assign(v.begin(), v.end());
 
 	thread_ = boost::thread(bind(&Syncer::work, this));
 }
