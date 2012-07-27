@@ -924,11 +924,13 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
-#warning "fix this"
-	/*
-	share::Container v;
+	share::Container c;
 
-	app::share().dump(v);
+	app::share().dump(c);
+
+	std::vector<const FileInfo*> v;
+	foreach(const SharedFile& f, c)
+		v.push_back(&f.info());
 
 	WritePage(
 			v.begin(), 
@@ -937,7 +939,6 @@ void DefaultReactor::QShare()
 			Ui::Comparers::SharedFiles(GetSortOption(Ui::Tags::sfl))
 			);
 
-			*/
 	/*
 	WritePageInfo(page, pageSize, v.size());
 	Ui::Comparers::Files comparer(GetSortOption(Ui::Tags::sfl));

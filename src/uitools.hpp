@@ -28,6 +28,7 @@
 #include "ui/sortoption.hpp"
 #include "filemap.hpp"
 #include "fileinfo.hpp"
+#include "sharedfile.hpp"
 
 namespace Ui {
 
@@ -76,19 +77,19 @@ struct ShareWriter: public Writer
 {
 	ShareWriter(Ui::Template* p): Writer(p) {}
 
-	void operator()(const FileInfo& inf)
+	void operator()(const FileInfo* i)
 	{
-		Put("name", inf.title());
-		Put("path", inf.path);
-		Put("size", Ui::HumanReadable(inf.size));
-		Put("actual_size", inf.size);
-		Put("type", Ui::FileType(inf.title()));
-		Put("hits", inf.hits);
-		Put("requests", inf.requests);
-		Put("sha1", inf.sha1.toString());
-		Put("ttr", inf.ttr.toString());
-		Put("md5", inf.md5.toString());
-		Put("ed2k", inf.ed2k.toString());
+		Put("name", i->title());
+		Put("path", i->path);
+		Put("size", Ui::HumanReadable(i->size));
+		Put("actual_size", i->size);
+		Put("type", Ui::FileType(i->title()));
+		Put("hits", i->hits);
+		Put("requests", i->requests);
+		Put("sha1", i->sha1.toString());
+		Put("ttr", i->ttr.toString());
+		Put("md5", i->md5.toString());
+		Put("ed2k", i->ed2k.toString());
 	}
 };
 

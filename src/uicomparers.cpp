@@ -41,17 +41,17 @@ bool Download::operator()(dl::inf::Download p1, dl::inf::Download p2) const
 	}
 }
 
-bool SharedFiles::operator()(const FileInfo& e1, const FileInfo& e2) const
+bool SharedFiles::operator()(const FileInfo* e1, const FileInfo* e2) const
 {
 	bool less;
 
 	switch(opt_.SortBy())
 	{
-		case Tags::name: less = e1.title() < e2.title(); break;
-		case Tags::size: less = e1.size < e2.size; break;
-		case Tags::requests: less = e1.requests < e2.requests; break;
-		case Tags::hits: less = e1.hits < e2.hits; break;
-		default: less = e1.title() < e2.title();
+		case Tags::name: less = e1->title() < e2->title(); break;
+		case Tags::size: less = e1->size < e2->size; break;
+		case Tags::requests: less = e1->requests < e2->requests; break;
+		case Tags::hits: less = e1->hits < e2->hits; break;
+		default: less = e1->title() < e2->title();
 	}
 
 	less = opt_.Forward() ? less : !less;

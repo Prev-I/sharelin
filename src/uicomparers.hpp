@@ -34,10 +34,10 @@ struct Download: public std::binary_function<dl::inf::Download, dl::inf::Downloa
 	SortOption opt_;
 };
 
-struct SharedFiles: public std::binary_function<const FileInfo&, const FileInfo&, bool>
+struct SharedFiles: public std::binary_function<const FileInfo*, const FileInfo*, bool>
 {
 	SharedFiles(SortOption opt): opt_(opt) {}
-	bool operator()(const FileInfo&, const FileInfo&) const;
+	bool operator()(const FileInfo*, const FileInfo*) const;
 	SortOption opt_;
 };
 
