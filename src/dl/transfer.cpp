@@ -125,10 +125,7 @@ void Transfer::on_search_result(const srch::Result& r)
 {
 	const srch::Hit& h = r.hit;
 	if(file_.name().empty()) file_.name(h.dn);
-	if(file_.sha1().empty()) file_.sha1(h.sha1);
-	if(file_.ttr().empty()) file_.ttr(h.ttr);
-	if(file_.md5().empty()) file_.md5(h.md5);
-	if(file_.ed2k().empty()) file_.ed2k(h.ed2k);
+	file_.resolve_hashes(h.sha1, h.ttr, h.md5, h.ed2k);
 
 	add_source(r.host);
 }

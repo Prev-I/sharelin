@@ -49,6 +49,7 @@ public:
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
 	void scanned(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&, file_offset_t);
+	void resolve_hashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&);
 	void shutdown();
 	void sha1(const Hashes::SHA1&);
 	void ttr(const Hashes::TTR&);

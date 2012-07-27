@@ -69,6 +69,7 @@ public:
 	void ttr(const Hashes::TTR&);
 	void md5(const Hashes::MD5&);
 	void ed2k(const Hashes::ED2K&);
+	void resolve_hashes(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k) { lock()->resolve_hashes(hsha1, httr, hmd5, hed2k); }
 	const FileMap& map() const { return info().map; }
 	void tiger_tree(const TigerTree& t) { lock()->tiger_tree(t); }
 	const TigerTree tiger_tree() const { return info().tigerTree; }

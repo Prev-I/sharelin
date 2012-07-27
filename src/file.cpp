@@ -26,6 +26,15 @@ File::File(const FileInfo& info, CacheNotifier notify):
 {
 }
 
+void File::resolve_hashes(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k)
+{
+	if(info_.sha1.empty()) info_.sha1 = hsha1;
+	if(info_.ttr.empty()) info_.ttr = httr;
+	if(info_.md5.empty()) info_.md5 = hmd5;
+	if(info_.ed2k.empty()) info_.ed2k = hed2k;
+	recache();
+}
+
 void File::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k, file_offset_t sz)
 {
 	info_.sha1 = hsha1;
@@ -42,6 +51,7 @@ void File::name(const std::string& s)
 	info_.name = s;
 	recache();
 }
+
 
 void File::sha1(const Hashes::SHA1& h) 
 { 
