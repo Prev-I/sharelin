@@ -26,7 +26,7 @@ File::File(const FileInfo& info, CacheNotifier notify):
 {
 }
 
-void File::resolve_hashes(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k)
+void File::resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k)
 {
 	if(info_.sha1.empty()) info_.sha1 = hsha1;
 	if(info_.ttr.empty()) info_.ttr = httr;
@@ -35,7 +35,7 @@ void File::resolve_hashes(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, co
 	recache();
 }
 
-void File::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k, file_offset_t sz)
+void File::scanned(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
 {
 	info_.sha1 = hsha1;
 	info_.ttr = httr;
@@ -53,7 +53,7 @@ void File::name(const std::string& s)
 }
 
 
-void File::sha1(const Hashes::SHA1& h) 
+void File::sha1(const hash::SHA1& h) 
 { 
 	if(!info_.sha1.empty())
 		throw std::logic_error("Hash is already available");
@@ -61,7 +61,7 @@ void File::sha1(const Hashes::SHA1& h)
 	recache();
 }
 
-void File::ttr(const Hashes::TTR& h) 
+void File::ttr(const hash::TTR& h) 
 { 
 	if(!info_.ttr.empty())
 		throw std::logic_error("Hash is already available");
@@ -69,7 +69,7 @@ void File::ttr(const Hashes::TTR& h)
 	recache();
 }
 
-void File::md5(const Hashes::MD5& h) 
+void File::md5(const hash::MD5& h) 
 { 
 	if(!info_.md5.empty())
 		throw std::logic_error("Hash is already available");
@@ -77,7 +77,7 @@ void File::md5(const Hashes::MD5& h)
 	recache();
 }
 
-void File::ed2k(const Hashes::ED2K& h) 
+void File::ed2k(const hash::ED2K& h) 
 { 
 	if(!info_.ed2k.empty())
 		throw std::logic_error("Hash is already available");

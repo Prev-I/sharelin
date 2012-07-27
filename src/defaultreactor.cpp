@@ -287,7 +287,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 			req.ed2k.fromString(line.substr(16));
 		else if(istarts_with(line, "xt=urn:bitprint:"))
 		{
-			Hashes::BP bp;
+			hash::BP bp;
 			bp.fromString(line.substr(16)); 
 			bp.split(req.sha1, req.ttr);
 		}

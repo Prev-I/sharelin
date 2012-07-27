@@ -57,7 +57,7 @@ void Validator::on_hashed(const async_hash::Result& result)
 		return;
 	}
 
-	if( result.ttr == Hashes::TTR(file_.tiger_tree().get(r.offset(), r.length())) )
+	if( result.ttr == hash::TTR(file_.tiger_tree().get(r.offset(), r.length())) )
 		file_.set_valid(r);
 	else
 	{
@@ -84,7 +84,7 @@ void Validator::validate()
 	ByteRange r = select_range();
 	if(r.empty()) return;
 
-	work_.Run(async_hash::Task(file_.path(), Hashes::Mask::TTR, r, bind(&Validator::on_hashed, this, _1)));
+	work_.Run(async_hash::Task(file_.path(), hash::Mask::TTR, r, bind(&Validator::on_hashed, this, _1)));
 }
 
 ByteRange Validator::select_range() const

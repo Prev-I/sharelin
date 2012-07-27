@@ -48,10 +48,10 @@ void Task::Run()
  	tt_init		( &ctx_ttr );
  	ed2k_init 	( &ctx_ed2k );
 
-	const bool doSHA1 = mask_ & Hashes::Mask::SHA1;
-	const bool doTTR = mask_ & Hashes::Mask::TTR;
-	const bool doMD5 = mask_ & Hashes::Mask::MD5;
-	const bool doED2K = mask_ & Hashes::Mask::ED2K;
+	const bool doSHA1 = mask_ & hash::Mask::SHA1;
+	const bool doTTR = mask_ & hash::Mask::TTR;
+	const bool doMD5 = mask_ & hash::Mask::MD5;
+	const bool doED2K = mask_ & hash::Mask::ED2K;
 
 	const file_offset_t BUF_SIZE = 1024;
     	char buf[BUF_SIZE];
@@ -96,10 +96,10 @@ void Task::Run()
 
 	f.close();
 
-	assert(Hashes::SHA1::size() <= BUF_SIZE);
-	assert(Hashes::TTR::size() <= BUF_SIZE);
-	assert(Hashes::MD5::size() <= BUF_SIZE);
-	assert(Hashes::ED2K::size() <= BUF_SIZE);
+	assert(hash::SHA1::size() <= BUF_SIZE);
+	assert(hash::TTR::size() <= BUF_SIZE);
+	assert(hash::MD5::size() <= BUF_SIZE);
+	assert(hash::ED2K::size() <= BUF_SIZE);
 
 	SHA1Result(&ctx_sha1, (uint8_t*)buf);
 	if(doSHA1) result_.sha1.assign(buf);

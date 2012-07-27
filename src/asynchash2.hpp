@@ -34,7 +34,7 @@ public:
 
 	AsyncHash(ba::io_service&);
 
-	void run(const std::string& path, ByteRange range, Hashes::Mask::Type mask, unsigned int rate, Handler handler)
+	void run(const std::string& path, ByteRange range, hash::Mask::Type mask, unsigned int rate, Handler handler)
 	{
 		sha1_.clear();
 		ttr_.clear();
@@ -49,10 +49,10 @@ public:
 		AsyncWork::run();
 	}
 
-	Hashes::SHA1 sha1() const { test(); return sha1_; }
-	Hashes::TTR ttr() const { test(); return ttr_; }
-	Hashes::ED2K ed2k() const { test(); return ed2k_; }
-	Hashes::MD5 md5() const { test(); return md5_; }
+	hash::SHA1 sha1() const { test(); return sha1_; }
+	hash::TTR ttr() const { test(); return ttr_; }
+	hash::ED2K ed2k() const { test(); return ed2k_; }
+	hash::MD5 md5() const { test(); return md5_; }
 	unsigned int rate() const { test(); return rate_; }
 	ByteRange range() const { test(); return range_; }
 
@@ -67,14 +67,14 @@ private:
 
 	std::string path_;
 	ByteRange range_;
-	Hashes::Mask::Type mask_;
+	hash::Mask::Type mask_;
 	Handler handler_;
 	unsigned int rate_;
 
-	Hashes::SHA1 sha1_;
-	Hashes::TTR ttr_;
-	Hashes::ED2K ed2k_;
-	Hashes::MD5 md5_;
+	hash::SHA1 sha1_;
+	hash::TTR ttr_;
+	hash::ED2K ed2k_;
+	hash::MD5 md5_;
 	boost::system::error_code error_;
 };
 

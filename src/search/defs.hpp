@@ -43,10 +43,10 @@ struct Hit
 	uint32 id;
 	file_offset_t size;
 	char group;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::TTR ttr;
-	Hashes::ED2K ed2k;
+	hash::SHA1 sha1;
+	hash::MD5 md5;
+	hash::TTR ttr;
+	hash::ED2K ed2k;
 	std::string url;
 	std::string dn;
 	std::string meta;

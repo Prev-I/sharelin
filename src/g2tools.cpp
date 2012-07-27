@@ -20,7 +20,7 @@
 
 namespace g2 {
 
-void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k)
+void extractUrn(g2::Reader r, hash::SHA1& sha1, hash::TTR& ttr, hash::MD5& md5, hash::ED2K& ed2k)
 {
 	r.seekPayload();
 
@@ -29,26 +29,26 @@ void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5&
 	const char* p = r.data();
 	const uint sz = r.left();
 
-	if(std::memcmp(p, "sha1\0", 5) == 0 && sz == 5 + Hashes::SHA1::size())
+	if(std::memcmp(p, "sha1\0", 5) == 0 && sz == 5 + hash::SHA1::size())
  		sha1.assign(p + 5);
 
-	else if(std::memcmp(p, "ttr\0", 4) == 0 && sz == 4 + Hashes::TTR::size())
+	else if(std::memcmp(p, "ttr\0", 4) == 0 && sz == 4 + hash::TTR::size())
  		ttr.assign(p + 4);
 
-	else if(std::memcmp(p, "tree:tiger/\0", 12) == 0 && sz == 12 + Hashes::TTR::size())
+	else if(std::memcmp(p, "tree:tiger/\0", 12) == 0 && sz == 12 + hash::TTR::size())
  		ttr.assign(p + 12);
 
-	else if(std::memcmp(p, "bp\0", 3) == 0 && sz == 3 + Hashes::BP::size())
+	else if(std::memcmp(p, "bp\0", 3) == 0 && sz == 3 + hash::BP::size())
 	{
-		Hashes::BP bp;
+		hash::BP bp;
 		bp.assign(p + 3);
 		bp.split(sha1, ttr);
 	}
 
-	else if(std::memcmp(p, "md5\0", 4) == 0 && sz == 4 + Hashes::MD5::size())
+	else if(std::memcmp(p, "md5\0", 4) == 0 && sz == 4 + hash::MD5::size())
  		md5.assign(p + 4);
 
-	else if(std::memcmp(p, "ed2k\0", 5) == 0 && sz == 5 + Hashes::ED2K::size())
+	else if(std::memcmp(p, "ed2k\0", 5) == 0 && sz == 5 + hash::ED2K::size())
  		ed2k.assign(p + 5);
 }
 

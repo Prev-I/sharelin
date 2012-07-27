@@ -108,25 +108,25 @@ SharedFile ShareMgr::get(Id id)
 	return f.get();
 }
 
-SharedFile ShareMgr::findHash(const Hashes::SHA1& h)
+SharedFile ShareMgr::findHash(const hash::SHA1& h)
 {
 	StoredFile f(impl_->storage().find<tag::sha1>(h));
 	return f.get();
 }
 
-SharedFile ShareMgr::findHash(const Hashes::TTR& h)
+SharedFile ShareMgr::findHash(const hash::TTR& h)
 {
 	StoredFile f(impl_->storage().find<tag::ttr>(h));
 	return f.get();
 }
 
-SharedFile ShareMgr::findHash(const Hashes::MD5& h)
+SharedFile ShareMgr::findHash(const hash::MD5& h)
 {
 	StoredFile f(impl_->storage().find<tag::md5>(h));
 	return f.get();
 }
 
-SharedFile ShareMgr::findHash(const Hashes::ED2K& h)
+SharedFile ShareMgr::findHash(const hash::ED2K& h)
 {
 	StoredFile f(impl_->storage().find<tag::ed2k>(h));
 	return f.get();
@@ -159,16 +159,16 @@ SharedFile ShareMgr::findUrn(const std::string& urn)
 	try
 	{
 		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
-			return findHash( Hashes::SHA1( urn.substr( pos + 1 ) ) );
+			return findHash( hash::SHA1( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
-			return findHash( Hashes::TTR( urn.substr( pos + 1 ) ) );
+			return findHash( hash::TTR( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
-			return findHash( Hashes::ED2K( urn.substr( pos + 1 ) ) );
+			return findHash( hash::ED2K( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
-			return findHash( Hashes::MD5( urn.substr( pos + 1 ) ) );
+			return findHash( hash::MD5( urn.substr( pos + 1 ) ) );
 	}
 	catch(std::exception&){}
 
@@ -187,7 +187,7 @@ void ShareMgr::hit(share::WeakInfo i)
 }
 */
 
-SharedFile ShareMgr::findHashes(const Hashes::SHA1& sha1, const Hashes::TTR& ttr, const Hashes::ED2K& ed2k, Hashes::MD5& md5)
+SharedFile ShareMgr::findHashes(const hash::SHA1& sha1, const hash::TTR& ttr, const hash::ED2K& ed2k, hash::MD5& md5)
 {
 	SharedFile f;
 

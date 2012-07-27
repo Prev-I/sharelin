@@ -72,10 +72,10 @@ void Download::Open(const std::string& path)
 {
 	const std::string fileName = FileName(path);
 
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
+	hash::SHA1 sha1;
+	hash::TTR ttr;
+	hash::MD5 md5;
+	hash::ED2K ed2k;
 
 	try
 	{
@@ -305,7 +305,7 @@ void Download::on_transferred()
 	{
 		state_ = HASH;
 		file_.sync();
-		work_.Run(async_hash::Task(file_.path(), Hashes::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
+		work_.Run(async_hash::Task(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
 	}
 	else finalize();
 }

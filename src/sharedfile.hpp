@@ -59,17 +59,17 @@ public:
 	void hit() { lock()->hit(); }
 	Id partial() const { return info().partial; }
 	void partial(Id id) { lock()->partial(id); }
-	Hashes::SHA1 sha1() const { return info().sha1; }
-	Hashes::TTR ttr() const { return info().ttr; }
-	Hashes::MD5 md5() const { return info().md5; }
-	Hashes::ED2K ed2k() const { return info().ed2k; }
+	hash::SHA1 sha1() const { return info().sha1; }
+	hash::TTR ttr() const { return info().ttr; }
+	hash::MD5 md5() const { return info().md5; }
+	hash::ED2K ed2k() const { return info().ed2k; }
 	std::string name() const { return info().name; }
 	void name(const std::string& s) { lock()->name(s); }
-	void sha1(const Hashes::SHA1&);
-	void ttr(const Hashes::TTR&);
-	void md5(const Hashes::MD5&);
-	void ed2k(const Hashes::ED2K&);
-	void resolve_hashes(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k) { lock()->resolve_hashes(hsha1, httr, hmd5, hed2k); }
+	void sha1(const hash::SHA1&);
+	void ttr(const hash::TTR&);
+	void md5(const hash::MD5&);
+	void ed2k(const hash::ED2K&);
+	void resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k) { lock()->resolve_hashes(hsha1, httr, hmd5, hed2k); }
 	const FileMap& map() const { return info().map; }
 	void tiger_tree(const TigerTree& t) { lock()->tiger_tree(t); }
 	const TigerTree tiger_tree() const { return info().tigerTree; }

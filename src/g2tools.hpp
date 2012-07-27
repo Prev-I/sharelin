@@ -30,7 +30,7 @@
 
 namespace g2 {
 
-void extractUrn(g2::Reader r, Hashes::SHA1& sha1, Hashes::TTR& ttr, Hashes::MD5& md5, Hashes::ED2K& ed2k);
+void extractUrn(g2::Reader r, hash::SHA1& sha1, hash::TTR& ttr, hash::MD5& md5, hash::ED2K& ed2k);
 void composeQhtReset(g2::Packet&, share::QueryHashTable::BitsSize);
 void composeLni(g2::Packet&, ip::Endpoint, const Guid&, VendorId);
 void composePi(g2::Packet&);

@@ -30,10 +30,10 @@ namespace dl {
 
 struct Recipe
 {
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
+	hash::SHA1 sha1;
+	hash::TTR ttr;
+	hash::MD5 md5;
+	hash::ED2K ed2k;
 	file_offset_t size;
 	std::string name;
 	std::vector<SourceHost> sources;

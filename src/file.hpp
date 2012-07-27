@@ -48,13 +48,13 @@ public:
 	void partial(Id id) { info_.partial = id; }
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
-	void scanned(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&, file_offset_t);
-	void resolve_hashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::MD5&, const Hashes::ED2K&);
+	void scanned(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&, file_offset_t);
+	void resolve_hashes(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&);
 	void shutdown();
-	void sha1(const Hashes::SHA1&);
-	void ttr(const Hashes::TTR&);
-	void md5(const Hashes::MD5&);
-	void ed2k(const Hashes::ED2K&);
+	void sha1(const hash::SHA1&);
+	void ttr(const hash::TTR&);
+	void md5(const hash::MD5&);
+	void ed2k(const hash::ED2K&);
 	void name(const std::string&);
 
 	const FileInfo& info() const { return info_; }

@@ -22,7 +22,7 @@
 #include "hash/hash.hpp"
 #include "conv/conv.hpp"
 
-namespace Hashes {
+namespace hash {
 
 namespace Mask 
 {
@@ -178,6 +178,6 @@ public:
 	using Hash<type_bp, BP_SIZE, BPConverter>::operator=;
 };
 
-} //namespace Hashes
+} //namespace hash
 
 #endif //HASHES_HPP

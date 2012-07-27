@@ -29,15 +29,15 @@ StoredFile::StoredFile(const FileInfo& i, Notifier n):
 
 std::string StoredFile::path() const { return file_->info().path; } 
 Id StoredFile::id() const { return file_->info().id; } 
-Hashes::SHA1 StoredFile::sha1() const { return file_->info().sha1; }
-Hashes::TTR StoredFile::ttr() const { return file_->info().ttr; }
-Hashes::MD5 StoredFile::md5() const { return file_->info().md5; }
-Hashes::ED2K StoredFile::ed2k() const { return file_->info().ed2k; }
+hash::SHA1 StoredFile::sha1() const { return file_->info().sha1; }
+hash::TTR StoredFile::ttr() const { return file_->info().ttr; }
+hash::MD5 StoredFile::md5() const { return file_->info().md5; }
+hash::ED2K StoredFile::ed2k() const { return file_->info().ed2k; }
 std::time_t StoredFile::hashed() const { return file_->info().hashed; }
 Id StoredFile::partial() const { return file_->info().partial; }
 const FileInfo& StoredFile::info() const { return file_->info(); }
 
-void StoredFile::scanned(const Hashes::SHA1& hsha1, const Hashes::TTR& httr, const Hashes::MD5& hmd5, const Hashes::ED2K& hed2k, file_offset_t sz)
+void StoredFile::scanned(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
 {
 	file_->scanned(hsha1, httr, hmd5, hed2k, sz);
 }

@@ -103,10 +103,10 @@ public:
 	}
 
 	uint64 FileSize() const { return fileSize_; }
-	Hashes::SHA1 Sha1() const { return sha1_; }
-	Hashes::TTR Ttr() const { return ttr_; }
-	Hashes::ED2K Ed2k() const { return ed2k_; }
-	Hashes::MD5 Md5() const { return md5_; }
+	hash::SHA1 Sha1() const { return sha1_; }
+	hash::TTR Ttr() const { return ttr_; }
+	hash::ED2K Ed2k() const { return ed2k_; }
+	hash::MD5 Md5() const { return md5_; }
 	uint Sources() const { return sources_; }
 	uint Rate() const { return rate_; }
 
@@ -120,10 +120,10 @@ private:
 	}
 
 	uint64 fileSize_;
-	Hashes::SHA1 sha1_;
-	Hashes::TTR ttr_;
-	Hashes::ED2K ed2k_;
-	Hashes::MD5 md5_;
+	hash::SHA1 sha1_;
+	hash::TTR ttr_;
+	hash::ED2K ed2k_;
+	hash::MD5 md5_;
 	unsigned int sources_;
 	unsigned int rate_;
 	Names names_;

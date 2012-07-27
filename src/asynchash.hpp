@@ -34,10 +34,10 @@ enum {GOOD, FILE_ERROR};
 
 struct Result: public async_task::Result
 {
-	Hashes::SHA1 sha1;
-	Hashes::TTR ttr;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
+	hash::SHA1 sha1;
+	hash::TTR ttr;
+	hash::MD5 md5;
+	hash::ED2K ed2k;
 	ByteRange range;
 	std::string path;
 	uint rate;
@@ -47,7 +47,7 @@ class Task: public async_task::Task
 {
 public:
 	typedef boost::function< void(Result) > Handler;
-	Task(const std::string& path, Hashes::Mask::Type m, ByteRange r, Handler h, uint rate = 0):
+	Task(const std::string& path, hash::Mask::Type m, ByteRange r, Handler h, uint rate = 0):
 		path_(path), mask_(m), range_(r), handler_ (h), rate_(rate) 
 	{
 		result_.range = r;
@@ -58,7 +58,7 @@ protected:
 	void Complete() { handler_(result_); }
 
 	std::string path_;
-	Hashes::Mask::Type mask_;
+	hash::Mask::Type mask_;
 	ByteRange range_;
 	Handler handler_;
 	Result result_;

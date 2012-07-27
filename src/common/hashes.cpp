@@ -43,7 +43,7 @@ byte HexByte(char c)
 	return 0xff;
 }
 
-std::string Hashes::GenericHex::Encode(const byte* hash, int size)
+std::string hash::GenericHex::Encode(const byte* hash, int size)
 {
 	const char* digits = "0123456789abcdef";
 	const byte* p = hash;
@@ -57,7 +57,7 @@ std::string Hashes::GenericHex::Encode(const byte* hash, int size)
 	return hex;
 }
 
-bool Hashes::GenericHex::Decode(const std::string& from, byte* hash, int hash_size)
+bool hash::GenericHex::Decode(const std::string& from, byte* hash, int hash_size)
 {
 	int size = from.size() / 2;
 	byte* p = hash;
@@ -78,7 +78,7 @@ bool Hashes::GenericHex::Decode(const std::string& from, byte* hash, int hash_si
 	return true;	
 }
 
-std::string Hashes::GenericBase32::Encode(const byte* hash, int size)
+std::string hash::GenericBase32::Encode(const byte* hash, int size)
 {
 	int encoded_len = CyoEncode::Base32EncodeGetLength(size);
 	char* buf = new char[encoded_len];
@@ -99,7 +99,7 @@ std::string Hashes::GenericBase32::Encode(const byte* hash, int size)
 	return str;
 }
 
-bool Hashes::GenericBase32::Decode(std::string from, byte* hash, int hash_size)
+bool hash::GenericBase32::Decode(std::string from, byte* hash, int hash_size)
 {
 	while((from.size() * 5) % 8) 
 		from.push_back('=');
@@ -127,40 +127,40 @@ bool Hashes::GenericBase32::Decode(std::string from, byte* hash, int hash_size)
 	return true;
 }
 
-std::string Hashes::BPBase32::Encode(const byte* hash, int size)
+std::string hash::BPBase32::Encode(const byte* hash, int size)
 {	
-	assert(size == Hashes::SHA1::Size() + Hashes::TTR::Size());
-	return GenericBase32::Encode(hash, Hashes::SHA1::Size()) + "." + GenericBase32::Encode(hash + Hashes::SHA1::Size(), Hashes::TTR::Size());
+	assert(size == hash::SHA1::Size() + hash::TTR::Size());
+	return GenericBase32::Encode(hash, hash::SHA1::Size()) + "." + GenericBase32::Encode(hash + hash::SHA1::Size(), hash::TTR::Size());
 }
 
-bool Hashes::BPBase32::Decode(std::string from, byte* hash, int hash_size)
+bool hash::BPBase32::Decode(std::string from, byte* hash, int hash_size)
 {
 	std::string::size_type separator = from.find('.');
 	if(separator == std::string::npos || separator == from.size() - 1)
 		return false;
 	
-	if(!GenericBase32::Decode(from.substr(0, separator), hash, Hashes::SHA1::Size()))
+	if(!GenericBase32::Decode(from.substr(0, separator), hash, hash::SHA1::Size()))
 		return false;
 	
-	if(!GenericBase32::Decode(from.substr(separator + 1), hash + Hashes::SHA1::Size(), Hashes::TTR::Size()))
+	if(!GenericBase32::Decode(from.substr(separator + 1), hash + hash::SHA1::Size(), hash::TTR::Size()))
 		return false;
 	
 	return true;
 }
 
-Hashes::BP Hashes::ComposeBP(const Hashes::SHA1& sha1, const Hashes::TTR& ttr)
+hash::BP hash::ComposeBP(const hash::SHA1& sha1, const hash::TTR& ttr)
 {
-	byte* buf = new byte[Hashes::BP::Size()];
-	memcpy(buf, sha1.Get(), Hashes::SHA1::Size());
-	memcpy(buf + Hashes::SHA1::Size(), ttr.Get(), Hashes::TTR::Size());
-	Hashes::BP bp(buf);
+	byte* buf = new byte[hash::BP::Size()];
+	memcpy(buf, sha1.Get(), hash::SHA1::Size());
+	memcpy(buf + hash::SHA1::Size(), ttr.Get(), hash::TTR::Size());
+	hash::BP bp(buf);
 	delete[] buf;
 	return bp;
 }
 
-void Hashes::DecomposeBP(const Hashes::BP& bp, Hashes::SHA1& sha1, Hashes::TTR& ttr)
+void hash::DecomposeBP(const hash::BP& bp, hash::SHA1& sha1, hash::TTR& ttr)
 {
 	sha1.Set(bp.Get());
-	ttr.Set(bp.Get() + Hashes::SHA1::Size());
+	ttr.Set(bp.Get() + hash::SHA1::Size());
 }
 */

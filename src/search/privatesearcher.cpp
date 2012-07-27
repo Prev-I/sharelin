@@ -229,7 +229,7 @@ void PrivateSearcher::buildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 q
 	}
 
 	if(!criteria_.sha1.empty() && !criteria_.ttr.empty())
-		InsertHash(w, Hashes::BP(criteria_.sha1, criteria_.ttr), "bp");
+		InsertHash(w, hash::BP(criteria_.sha1, criteria_.ttr), "bp");
 	else
 	{
 		if(!criteria_.sha1.empty())

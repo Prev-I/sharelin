@@ -41,11 +41,11 @@ struct FileInfo
 	
 	std::string name;
 	std::string path;
-	Hashes::SHA1 sha1;
-	Hashes::MD5 md5;
-	Hashes::ED2K ed2k;
-	Hashes::TTR ttr;
-	Hashes::BP bp;
+	hash::SHA1 sha1;
+	hash::MD5 md5;
+	hash::ED2K ed2k;
+	hash::TTR ttr;
+	hash::BP bp;
 	time_t hashed;
 	uint hits;
 	uint requests;

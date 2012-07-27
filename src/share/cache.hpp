@@ -50,10 +50,10 @@ private:
 
 		T item;
 		std::string path;
-		Hashes::SHA1 sha1;
-		Hashes::TTR ttr;
-		Hashes::ED2K ed2k;
-		Hashes::MD5 md5;
+		hash::SHA1 sha1;
+		hash::TTR ttr;
+		hash::ED2K ed2k;
+		hash::MD5 md5;
 		Id id;
 	};
 
@@ -62,10 +62,10 @@ private:
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::path>, BOOST_MULTI_INDEX_MEMBER(CachedItem, std::string, path)>,
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::id>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Id, id)>,
 			boost::multi_index::ordered_unique< boost::multi_index::tag<tag::st>, BOOST_MULTI_INDEX_MEMBER(CachedItem, T, item)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::SHA1, sha1)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::MD5, md5)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::ED2K, ed2k)>,
-			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedItem, Hashes::TTR, ttr)>
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::sha1>, BOOST_MULTI_INDEX_MEMBER(CachedItem, hash::SHA1, sha1)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::md5>, BOOST_MULTI_INDEX_MEMBER(CachedItem, hash::MD5, md5)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ed2k>, BOOST_MULTI_INDEX_MEMBER(CachedItem, hash::ED2K, ed2k)>,
+			boost::multi_index::ordered_non_unique< boost::multi_index::tag<tag::ttr>, BOOST_MULTI_INDEX_MEMBER(CachedItem, hash::TTR, ttr)>
 		> 
 	> Container;
 

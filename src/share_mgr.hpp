@@ -50,11 +50,11 @@ public:
 	SharedFile get(Id);
 	SharedFile findPath(const std::string& path);
 	SharedFile findUrn(const std::string&);
-	SharedFile findHash(const Hashes::SHA1&);
-	SharedFile findHash(const Hashes::TTR&);
-	SharedFile findHash(const Hashes::MD5&);
-	SharedFile findHash(const Hashes::ED2K&);
-	SharedFile findHashes(const Hashes::SHA1&, const Hashes::TTR&, const Hashes::ED2K&, Hashes::MD5&);
+	SharedFile findHash(const hash::SHA1&);
+	SharedFile findHash(const hash::TTR&);
+	SharedFile findHash(const hash::MD5&);
+	SharedFile findHash(const hash::ED2K&);
+	SharedFile findHashes(const hash::SHA1&, const hash::TTR&, const hash::ED2K&, hash::MD5&);
 	void findDn(const std::string&, share::Container&, std::size_t maxResults = 0);
 
 	const share::QueryHashTable& qht();
