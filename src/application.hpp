@@ -74,7 +74,7 @@ public:
 
 	DownloadMgr& downloads();
 	ShareMgr& share();
-	SearchMgr& search();
+	SearchMgr& searches();
 	TrafManager& traf_in();
 	TrafManager& traf_out();
 
@@ -94,7 +94,7 @@ private:
 	boost::scoped_ptr <ShareMgr> share_;
 	boost::scoped_ptr <TrafManager> traf_in_;
 	boost::scoped_ptr <TrafManager> traf_out_;
-	boost::scoped_ptr <SearchMgr> search_;
+	boost::scoped_ptr <SearchMgr> searches_;
 	boost::scoped_ptr <UiMgr> ui_;
 };
 

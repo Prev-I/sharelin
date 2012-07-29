@@ -19,12 +19,12 @@
 #include <stdexcept>
 
 #include "ui_searches.hpp"
-#include "search.hpp"
+#include "searches.hpp"
 #include "foreach.hpp"
 
 Id UiSearches::create(const srch::Criteria& c)
 {
-	UserSearch::Ptr p(new UserSearch(app::search(), idgen_.get(), c));
+	UserSearch::Ptr p(new UserSearch(app::searches(), idgen_.get(), c));
 	p->search();
 	searches_.insert(p);
 

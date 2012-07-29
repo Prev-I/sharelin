@@ -27,7 +27,7 @@
 #include "../verb.hpp"
 #include "../app.hpp"
 #include "../gate.hpp"
-#include "../search.hpp"
+#include "../searches.hpp"
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "../g2tools.hpp"
@@ -50,9 +50,9 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 		case g2::PUSH: onPacketPUSH(pk, ep, proto); break;
 		case g2::Q2: onPacketQ2(pk, ep, proto); break;
 		case g2::KHL: onPacketKHL(pk, ep, proto); break;
-		case g2::QKA: app::search().onPacketQKA(pk, ep, proto); break;
-		case g2::QH2: app::search().onPacketQH2(pk, ep, proto); break;
-		case g2::QA: app::search().onPacketQA(pk, ep, proto); break;
+		case g2::QKA: app::searches().onPacketQKA(pk, ep, proto); break;
+		case g2::QH2: app::searches().onPacketQH2(pk, ep, proto); break;
+		case g2::QA: app::searches().onPacketQA(pk, ep, proto); break;
 
 		/*
 		default: 

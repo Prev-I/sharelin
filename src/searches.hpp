@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,15 +16,16 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "search.hpp"
-#include "application.hpp"
+#ifndef SEARCH_HPP
+#define SEARCH_HPP
+
+#include "search_mgr.hpp"
 
 namespace app {
 
-SearchMgr& search()
-{
-	return Application::inst().search();
-}
+SearchMgr& searches();
 
 } // namespace app
+
+#endif //SEARCH_HPP
 

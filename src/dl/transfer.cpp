@@ -19,13 +19,12 @@
 #include <boost/bind.hpp>
 
 #include "transfer.hpp"
-#include "../search.hpp"
+#include "../searches.hpp"
 #include "../app.hpp"
 #include "foreach.hpp"
 #include "../io.hpp"
 #include "../traf.hpp"
 #include "../verb.hpp"
-#include "../search.hpp"
 
 using boost::bind;
 
@@ -38,7 +37,7 @@ Transfer::Transfer(SharedFile f):
 	traf_(app::traf_in()),
 	connector_(new Connector(*fetcher_, sources_)),
 	ticker_(app::io()),
-	searcher_(app::search())
+	searcher_(app::searches())
 	{
 	}	
 

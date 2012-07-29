@@ -116,7 +116,7 @@ void Application::create_modules()
 	ticker_.reset(new Ticker(app::io()));
 	downloads_.reset(new DownloadMgr);
 	share_.reset(new ShareMgr);
-	search_.reset(new SearchMgr);
+	searches_.reset(new SearchMgr);
 	traf_in_.reset(new TrafManager);
 	traf_out_.reset(new TrafManager);
 	ui_.reset(new UiMgr);
@@ -142,7 +142,7 @@ void Application::init()
 
 	pSecurity->Start();
 	share_->start();
-	search_->start();
+	searches_->start();
 
 	if(getSettings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
@@ -194,7 +194,7 @@ void Application::shutdown()
 
 DownloadMgr& Application::downloads() { return *downloads_; }
 ShareMgr& Application::share() { return *share_; }
-SearchMgr& Application::search() { return *search_; }
+SearchMgr& Application::searches() { return *searches_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
 TrafManager& Application::traf_out() { return *traf_out_; }
 
@@ -205,7 +205,7 @@ void Application::stop()
 	ticker_->cancel();
 
 	verb1::app << "Stopping searches" << std::endl;
-	search_->shutdown();
+	searches_->shutdown();
 
 	verb1::app << "Shutting down connections acceptor" << std::endl;
 	pGate->shutdown();

@@ -48,7 +48,7 @@ set (SHARELIN_SRC
 		sourcehost
 		share.cpp
 		share_mgr.cpp
-		search.cpp
+		searches.cpp
 		search_mgr.cpp
 		searcher.cpp
 		sharedfile.cpp

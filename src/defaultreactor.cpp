@@ -24,7 +24,6 @@
 #include "appdefs.hpp"
 #include "app.hpp"
 #include "downloads.hpp"
-#include "search.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "uploadmanager.hpp"

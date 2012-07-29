@@ -21,7 +21,6 @@
 #include "downloads.hpp"
 #include "io.hpp"
 #include "settings.hpp"
-#include "search.hpp"
 #include "telnetserver.hpp"
 #include "webuiserver.hpp"
 #include "g2net.hpp"
