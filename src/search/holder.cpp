@@ -25,10 +25,7 @@ SearcherImpl* Holder::get(Guid g) const
 {
 	Searchers::const_iterator i = searchers_.find(g);
 
-	SearcherImpl* p(0);
-	if (i != searchers_.end()) p = i->second;
-
-	return p;
+	return i != searchers_.end() ? i->second : 0;
 }
 
 } // namespace srch
