@@ -22,15 +22,15 @@
 #include <functional>
 
 #include "ui/sortoption.hpp"
-#include "dl/inf.hpp"
+#include "inf/download.hpp"
 
 namespace Ui {
 namespace Comparers {
 
-struct Download: public std::binary_function<dl::inf::Download, dl::inf::Download, bool>
+struct Download: public std::binary_function<const inf::Download&, const inf::Download&, bool>
 {
 	Download(SortOption opt): opt_(opt) {}
-	bool operator()(dl::inf::Download, dl::inf::Download) const;
+	bool operator()(const inf::Download&, const inf::Download&) const;
 	SortOption opt_;
 };
 

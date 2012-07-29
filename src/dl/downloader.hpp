@@ -36,7 +36,7 @@
 #include "states.hpp"
 #include "http_task.hpp"
 #include "sources.hpp"
-#include "inf.hpp"
+#include "inf/download.hpp"
 
 class Receiver;
 

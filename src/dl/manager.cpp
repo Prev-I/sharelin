@@ -135,9 +135,9 @@ void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 	}
 }
 
-inf::Manager Manager::info() const
+inf::DownloadManager Manager::info() const
 {
-	inf::Manager i;
+	inf::DownloadManager i;
 	foreach(DownloadPtr p, downloads_)
 		i.downloads.push_back(p->id());
 	return i;
@@ -147,12 +147,12 @@ Id Manager::create(const Recipe& r)
 {
 	for(Downloads::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{
-		const FileInfo& inf = (*i)->GetFileInfo();
+		const FileInfo& f = (*i)->GetFileInfo();
 		if(
-			(!r.sha1.empty() && r.sha1 == inf.sha1) ||
-			(!r.ttr.empty() && r.ttr == inf.ttr) ||
-			(!r.md5.empty() && r.md5 == inf.md5) ||
-			(!r.ed2k.empty() && r.ed2k == inf.ed2k) 
+			(!r.sha1.empty() && r.sha1 == f.sha1) ||
+			(!r.ttr.empty() && r.ttr == f.ttr) ||
+			(!r.md5.empty() && r.md5 == f.md5) ||
+			(!r.ed2k.empty() && r.ed2k == f.ed2k) 
 		  )
 		{
 			throw std::runtime_error("Alredy downloaded");

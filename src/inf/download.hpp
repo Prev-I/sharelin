@@ -16,25 +16,24 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_INF_HPP
-#define DL_INF_HPP
+#ifndef NSINF_DOWNLOAD_HPP
+#define NSINF_DOWNLOAD_HPP
 
 #include <cstddef>
 
 #include "ip.hpp"
-#include "states.hpp"
+#include "dl/states.hpp"
 #include "types.hpp"
 #include "byterange.hpp"
-#include "../fileinfo.hpp"
+#include "fileinfo.hpp"
 
-namespace dl {
 namespace inf {
 
 struct Downloader
 {
 	bool pushed;
 	ip::Endpoint endpoint;
-	dlr_state::state_t state;
+	dl::dlr_state::state_t state;
 	ByteRange range;
 	file_offset_t total;
 	std::size_t rate;
@@ -49,17 +48,16 @@ struct Download
 	std::size_t rate;
 	std::size_t sources_count;
 	int priority;
-	dl_state::state_t state;
+	dl::dl_state::state_t state;
 };
 
-struct Manager
+struct DownloadManager
 {
 	std::vector<Id> downloads;
 };
 
 
 } // namespace inf
-} // namespace dl
 
-#endif // DL_INF_HPP
+#endif // NSINF_DOWNLOAD_HPP 
 

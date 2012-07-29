@@ -34,7 +34,7 @@
 #include "ip.hpp"
 #include "guid.hpp"
 #include "../sourcehost.hpp"
-#include "inf.hpp"
+#include "inf/download.hpp"
 #include "states.hpp"
 #include "../io.hpp"
 #include "ticker.hpp"

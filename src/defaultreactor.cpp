@@ -451,7 +451,7 @@ void DefaultReactor::QRemoveDownload()
 
 void DefaultReactor::QDownloadInfo()
 {
-	dl::inf::Download inf(app::downloads().info_download(CurrentQuery().Get<Id>(Ui::Tags::id)));
+	inf::Download inf(app::downloads().info_download(CurrentQuery().Get<Id>(Ui::Tags::id)));
 //	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.f.partial);
@@ -674,8 +674,8 @@ void DefaultReactor::QDownloads()
 
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
-	dl::inf::Manager minf(app::downloads().info());
-	std::vector<dl::inf::Download> dls;
+	inf::DownloadManager minf(app::downloads().info());
+	std::vector<inf::Download> dls;
 	for(uint i = 0; i < minf.downloads.size(); ++i)
 		dls.push_back(app::downloads().info_download(minf.downloads[i]));
 
@@ -685,7 +685,7 @@ void DefaultReactor::QDownloads()
 	Put("total_downloads", dls.size());
 	for(uint i = 0; i < dls.size(); ++i)
 	{
-		const dl::inf::Download& inf = dls[i];
+		const inf::Download& inf = dls[i];
 
 		Put("download_name", Ui::AdaptString(inf.f.title()));
 		Put("download_size", Ui::HumanReadable(inf.f.size));
@@ -723,11 +723,11 @@ void DefaultReactor::QDownloads()
 	}
 }
 
-void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const dl::inf::Download& download)
+void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& download)
 {
 	using namespace dl::dlr_state;
 
-	foreach(const dl::inf::Downloader& info, download.downloaders)
+	foreach(const inf::Downloader& info, download.downloaders)
 	{
 		tpl.Put("dlr_address", info.endpoint.toString());
 		tpl.Put("dlr_pushed", info.pushed);

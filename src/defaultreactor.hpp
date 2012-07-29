@@ -19,12 +19,13 @@
 #ifndef DEFAULTREACTOR_HPP
 #define DEFAULTREACTOR_HPP
 
+#include <algorithm>
+
 #include "uireactor.hpp"
 #include "ui/template.hpp"
 #include "ui/tag.hpp"
 #include "types.hpp"
-#include <algorithm>
-#include "dl/inf.hpp"
+#include "inf/download.hpp"
 
 class UiMgr;
 
@@ -65,7 +66,7 @@ protected:
 	virtual void QUploadsHistory();
 	virtual void QUiset();
 	virtual void QSyncShare();
-	void DumpDownloaders(Ui::Template&, const dl::inf::Download&);
+	void DumpDownloaders(Ui::Template&, const inf::Download&);
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)

@@ -27,7 +27,7 @@
 #include "../netfwd.hpp"
 #include "../io.hpp"
 #include "ip.hpp"
-#include "inf.hpp"
+#include "inf/download.hpp"
 
 namespace dl {
 
@@ -47,7 +47,7 @@ public:
 	void resume(Id);
 	void cancel(Id);
 	inf::Download info_download(Id) const ;
-	inf::Manager info() const;
+	inf::DownloadManager info() const;
 
 	/*
 	template <typename T>

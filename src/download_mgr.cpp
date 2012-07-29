@@ -29,7 +29,7 @@ void DownloadMgr::set_priority(Id i, uint p) { impl_->set_priority(i, p); }
 void DownloadMgr::pause(Id id) { impl_->pause(id); }
 void DownloadMgr::resume(Id id) { impl_->resume(id); }
 void DownloadMgr::cancel(Id id) { impl_->cancel(id); }
-dl::inf::Download DownloadMgr::info_download(Id id) const { return impl_->info_download(id); }
-dl::inf::Manager DownloadMgr::info() const { return impl_->info(); }
+inf::Download DownloadMgr::info_download(Id id) const { return impl_->info_download(id); }
+inf::DownloadManager DownloadMgr::info() const { return impl_->info(); }
 void DownloadMgr::onGiv(TcpSocketPtr s, ip::Endpoint e, const std::string& m) { impl_->onGiv(s, e, m); }
 

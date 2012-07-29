@@ -25,20 +25,21 @@
 namespace Ui {
 namespace Comparers {
 
-bool Download::operator()(dl::inf::Download p1, dl::inf::Download p2) const
+bool Download::operator()(const inf::Download& p1, const inf::Download& p2) const
 {
-	if(!opt_.Forward()) std::swap(p1, p2);
-
+	bool r = false;
 	switch(opt_.SortBy())
 	{
-		case Tags::name: return p1.f.title() < p2.f.title();
-		case Tags::size: return p1.f.size < p2.f.size;
-		case Tags::done: return DownloadProgress(p1.f.map) < DownloadProgress(p2.f.map);
-		case Tags::rate: return p1.rate < p2.rate;
-		case Tags::sources: return p1.downloaders.size() < p2.downloaders.size();
-		case Tags::priority: return p1.priority < p2.priority;
-		default: return p1.f.title() < p2.f.title();
+		case Tags::name: r = p1.f.title() < p2.f.title(); break;
+		case Tags::size: r = p1.f.size < p2.f.size; break;
+		case Tags::done: r = DownloadProgress(p1.f.map) < DownloadProgress(p2.f.map); break;
+		case Tags::rate: r = p1.rate < p2.rate; break;
+		case Tags::sources: r = p1.downloaders.size() < p2.downloaders.size(); break;
+		case Tags::priority: r = p1.priority < p2.priority; break;
+		default: r = p1.f.title() < p2.f.title();
 	}
+
+	return opt_.Forward() ? r : !r;
 }
 
 bool SharedFiles::operator()(const FileInfo* e1, const FileInfo* e2) const

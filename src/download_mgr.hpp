@@ -22,7 +22,7 @@
 #include <string>
 
 #include "dl/recipe.hpp"
-#include "dl/inf.hpp"
+#include "inf/download.hpp"
 #include "types.hpp"
 #include "ip.hpp"
 #include "io.hpp"
@@ -42,8 +42,8 @@ public:
 	void pause(Id);
 	void resume(Id);
 	void cancel(Id);
-	dl::inf::Download info_download(Id) const ;
-	dl::inf::Manager info() const;
+	inf::Download info_download(Id) const ;
+	inf::DownloadManager info() const;
 
 private:
 	dl::Manager* impl_;
