@@ -23,10 +23,11 @@
 
 #include "g2packet.hpp"
 #include "hashes.hpp"
-#include "search/defs.hpp"
 #include "share/queryhashtable.hpp"
 #include "zlib.hpp"
 #include "g2defs.hpp"
+#include "guid.hpp"
+#include "ip.hpp"
 
 namespace g2 {
 

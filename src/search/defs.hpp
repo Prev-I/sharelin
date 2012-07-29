@@ -16,21 +16,15 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_DEFS_HPP
-#define SEARCH_DEFS_HPP
+#ifndef NSSEARCH_DEFS_HPP
+#define NSSEARCH_DEFS_HPP
 
-#include <string>
-#include <set>
 #include <ctime>
 
-#include "media.hpp"
 #include "types.hpp"
-#include "hashes.hpp"
-#include "../sourcehost.hpp"
+#include "ip.hpp"
 
 namespace srch {
-
-enum Initiator {USER, AUTO};
 
 typedef uint32 QueryKey;
 
@@ -46,5 +40,5 @@ struct QueriableHub
 
 } //namespace srch
 
-#endif //SEARCH_DEFS_HPP
+#endif //NSSEARCH_DEFS_HPP
 
