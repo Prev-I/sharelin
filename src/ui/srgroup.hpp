@@ -54,7 +54,7 @@ class SearchResultGroup
 public:
 	SearchResultGroup(): fileSize_(0), sources_(0), rate_(0) {}
 
-	bool Add(const srch::Result& r)
+	bool Add(const SearchResult& r)
 	{
 		if(!sha1_.empty() && !r.hit.sha1.empty() && sha1_ != r.hit.sha1) return false;
 		if(!ttr_.empty() && !r.hit.ttr.empty() && ttr_ != r.hit.ttr) return false;
@@ -144,7 +144,7 @@ void CreateOrderedSRGroups(T begin, T end, P out)
 			added = false;
 			for(typename std::list<T>::iterator i = iters.begin(); i != iters.end();)
 			{
-				const srch::Result& r = **i;
+				const SearchResult& r = **i;
 				if(g.Add(r))
 				{
 					added = true;

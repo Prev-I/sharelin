@@ -40,12 +40,12 @@ void UserSearch::cancel()
 	searcher_.cancel();
 }
 
-void UserSearch::on_result(const srch::Result& r)
+void UserSearch::on_result(const SearchResult& r)
 {
 	results_.push_back(r);
 }
 
-const srch::Result& UserSearch::result(Id id) const
+const SearchResult& UserSearch::result(Id id) const
 {
 	if(id > results_.size()) throw std::runtime_error("Bad result ID");
 

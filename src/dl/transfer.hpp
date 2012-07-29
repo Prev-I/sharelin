@@ -55,7 +55,7 @@ private:
 	void tick();
 	void done();
 	void stop_work();
-	void on_search_result(const srch::Result&);
+	void on_search_result(const SearchResult&);
 
 	SharedFile file_;
 	Fetcher::Ptr fetcher_;

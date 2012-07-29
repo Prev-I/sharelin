@@ -33,7 +33,7 @@ using boost::lexical_cast;
 
 namespace Ui {
 
-//typedef std::vector<srch::ResultList::iterator> ResultIterators;
+//typedef std::vector<SearchResultList::iterator> ResultIterators;
 
 std::string FindStyle(const std::string& style, const std::string& parent)
 {

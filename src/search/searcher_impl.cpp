@@ -137,19 +137,6 @@ template <typename T> void InsertHash(g2::Writer& w, const T& hash, const std::s
 	w.Close(g2::URN);
 }
 
-/*
-const Result& SearcherImpl::result(Id id) const
-{
-	std::size_t i = 0;
-	for (i = 0; i < results_.size(); ++i)
-		if (results_[i].id == id) break;
-
-	if(i == results_.size()) throw std::runtime_error("Bad id");
-
-	return results_[i];
-}	
-*/
-
 void TranslateHit(g2::Reader r, Hit& hit)
 {
 	bool hasSZ = false;
@@ -355,7 +342,7 @@ void SearcherImpl::hit(const g2::Packet& qh2, ip::Endpoint from)
 
 	for(std::size_t i = 0; i < hits.size(); i++) 
 	{
-		Result sr;
+		SearchResult sr;
 		sr.host.rate = rate;
 		sr.host.guid = senderGuid;
 		sr.host.nick = nick;

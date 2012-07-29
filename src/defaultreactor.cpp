@@ -382,7 +382,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
 
-	srch::Result r;
+	SearchResult r;
 	try { r = s->result(id); }
 	catch (std::runtime_error&)
 	{
@@ -400,7 +400,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 	for(std::size_t i = 0; i < s->results().size(); ++i)
 	{
-		const srch::Result& r = s->results().at(i);
+		const SearchResult& r = s->results().at(i);
 
 		const srch::Hit& tmp = r.hit;
 		if(
@@ -543,7 +543,7 @@ void DefaultReactor::QSearchResults()
 	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
 
-	//typedef std::vector<srch::Result> ResultsContainer;
+	//typedef std::vector<SearchResult> ResultsContainer;
 	//ResultsContainer results;
 	//s.dumpResults(std::back_inserter(results));
 	std::vector<Ui::SearchResultGroup> groups;

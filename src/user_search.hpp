@@ -25,28 +25,29 @@
 
 #include "types.hpp"
 #include "searcher.hpp"
+#include "search_result.hpp"
 
 class UserSearch
 {
 public:
 	typedef boost::shared_ptr<UserSearch> Ptr;
-	typedef std::vector<srch::Result> Results;
+	typedef std::vector<SearchResult> Results;
 
 	UserSearch(SearchMgr&, Id, const SearchCriteria&);
 	void search();
 	void cancel();
 	Id id() const { return id_; }
 	const Results& results() const { return results_; }
-	const srch::Result& result(Id id) const;
+	const SearchResult& result(Id id) const;
 	const SearchCriteria& criteria() const { return criteria_; }
 
 private:
-	void on_result(const srch::Result&);
+	void on_result(const SearchResult&);
 
 	Searcher searcher_;
 	Id id_;
 	SearchCriteria criteria_;
-	std::vector<srch::Result> results_;
+	std::vector<SearchResult> results_;
 };
 
 #endif // USER_SEARCH_HPP

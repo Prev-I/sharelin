@@ -119,14 +119,14 @@ void Transfer::tick()
 	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
 	
 //	assert(searcher_.attached());
-//	std::vector<srch::Result> results;
+//	std::vector<SearchResult> results;
 //	searcher_.dumpResults(std::back_inserter(results));
 //	searcher_.clear();
-//	foreach(const srch::Result& r, results)
+//	foreach(const SearchResult& r, results)
 //		on_search_result(r);
 }
 
-void Transfer::on_search_result(const srch::Result& r)
+void Transfer::on_search_result(const SearchResult& r)
 {
 	const srch::Hit& h = r.hit;
 	if(file_.name().empty()) file_.name(h.dn);

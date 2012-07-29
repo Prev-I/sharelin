@@ -21,11 +21,11 @@
 
 #include <boost/function.hpp>
 
-#include "defs.hpp"
+#include "search_result.hpp"
 
 namespace srch {
 
-typedef boost::function<void(const Result&)> Handler;
+typedef boost::function<void(const SearchResult&)> Handler;
 
 } // namespace srch
 

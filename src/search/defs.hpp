@@ -54,13 +54,6 @@ struct Hit
 	std::string comment;
 };
 
-struct Result
-{
-	Hit hit;
-	SourceHost host;
-	uint id;
-};
-
 struct QueriableHub
 {
 	QueriableHub(): qkey(0), keyIssued(0), after(0) {}
