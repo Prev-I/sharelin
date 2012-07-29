@@ -26,7 +26,7 @@
 #include "queryhashtable.hpp"
 #include "sharedfile.hpp"
 
-namespace share { class Manager; }
+namespace share_details { class Manager; }
 
 class ShareMgr: private boost::noncopyable
 {
@@ -64,7 +64,7 @@ public:
 	std::time_t qhtTime();
 
 private:
-	share::Manager* impl_;
+	share_details::Manager* impl_;
 };
 
 #endif //SHARE_MGR_HPP

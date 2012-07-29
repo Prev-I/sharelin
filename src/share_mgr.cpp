@@ -27,11 +27,12 @@
 #include "app.hpp"
 #include "share/tag.hpp"
 
+using namespace share_details;
+
 using boost::istarts_with;
-using namespace share;
 
 ShareMgr::ShareMgr():
-	impl_(new share::Manager)
+	impl_(new Manager)
 {
 }
 

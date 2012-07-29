@@ -24,7 +24,7 @@
 #include "queryhashtable.hpp"
 #include "../fileinfo.hpp"
 
-namespace share {
+namespace share_details {
 
 class LocalQht
 {
@@ -41,7 +41,7 @@ private:
 	std::time_t timestamp_;
 };
 
-} //namespace share
+} //namespace share_details
 
 #endif //SHARE_LOCALQHT_HPP
 

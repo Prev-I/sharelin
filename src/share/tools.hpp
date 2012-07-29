@@ -24,7 +24,7 @@
 
 #include "../fileinfo.hpp"
 
-namespace share {
+namespace share_details {
 
 std::ostream& operator<<(std::ostream&, const FileInfo&); 
 std::ostream& operator<<(std::ostream&, const TigerTree&);
@@ -44,7 +44,7 @@ std::istream& operator>>(std::istream& is, Hash<H, sz, C>& h)
 	return is;
 }
 
-} // namespace share
+} // namespace share_details
 
 #endif // SHARE_TOOLS_HPP
 

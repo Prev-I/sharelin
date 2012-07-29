@@ -22,7 +22,7 @@
 
 using boost::bind;
 
-namespace share {
+namespace share_details {
 
 	/*
 void testUpdate(const FileInfo& from, const FileInfo& to)
@@ -131,4 +131,4 @@ void Storage::replace(const FileInfo& f)
 }
 */
 
-} //namespace share
+} //namespace share_details

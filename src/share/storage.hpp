@@ -24,7 +24,7 @@
 #include "idgen.hpp"
 #include "stored_file.hpp"
 
-namespace share {
+namespace share_details {
 
 class Storage 
 {

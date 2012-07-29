@@ -21,7 +21,7 @@
 
 #include <stdexcept>
 
-namespace share { 
+namespace share_details { 
 namespace error {
 
 struct AlreadyShared: public std::logic_error
@@ -40,7 +40,7 @@ struct NotPermited: public std::logic_error
 };
 
 } //namespace error 
-} //namespace share
+} //namespace share_details
 
 #endif //SHARE_ERROR_HPP
 

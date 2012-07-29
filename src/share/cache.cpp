@@ -18,7 +18,7 @@
 
 #include "cache.hpp"
 
-namespace share {
+namespace share_details {
 
-} //namespace share
+} //namespace share_details
 

@@ -29,7 +29,7 @@
 
 #include "storage.hpp"
 
-namespace share {
+namespace share_details {
 
 class Syncer
 {
@@ -57,7 +57,7 @@ private:
 	std::set<std::string> found_;
 };
 
-} // namespace share
+} // namespace share_details
 
 #endif //SHARE_SYNCER_HPP
 

@@ -34,7 +34,7 @@ using boost::bind;
 using util::now;
 using util::since;
 
-namespace share {
+namespace share_details {
 
 Syncer::Syncer(Storage& s): storage_(s)
 {
@@ -127,4 +127,4 @@ void Syncer::cancel()
 	thread_.join();
 }
 
-} // namespace share
+} // namespace share_details

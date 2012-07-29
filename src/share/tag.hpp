@@ -19,7 +19,7 @@
 #ifndef SHARE_TAG_HPP
 #define SHARE_TAG_HPP
 
-namespace share {
+namespace share_details {
 namespace tag {
 
 struct path{};
@@ -31,6 +31,6 @@ struct id{};
 struct st{};
 
 } //namespace tag
-} //namespace share
+} //namespace share_details
 
 #endif //SHARE_TAG_HPP

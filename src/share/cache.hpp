@@ -30,7 +30,7 @@
 #include "error.hpp"
 #include "tag.hpp"
 
-namespace share {
+namespace share_details {
 
 template <typename T>
 class Cache
@@ -113,6 +113,6 @@ private:
 	Container cache_;
 };
 
-} //namespace share
+} //namespace share_details
 
 #endif //SHARE_CACHE_HPP

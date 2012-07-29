@@ -31,7 +31,7 @@
 #include "storage.hpp"
 #include "syncer.hpp"
 
-namespace share {
+namespace share_details {
 
 class Storage;
 class LocalQht;
@@ -69,7 +69,7 @@ private:
 	std::time_t tsRehash_;
 };
 
-} //namespace share
+} //namespace share_details
 
 #endif //SHARE_MANAGER_HPP
 

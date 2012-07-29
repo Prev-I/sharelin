@@ -24,7 +24,7 @@
 using boost::iequals;
 using boost::trim;
 
-namespace share {
+namespace share_details {
 
 std::ostream& operator<<(std::ostream& os, const FileMap& m)
 {
@@ -185,5 +185,5 @@ std::istream& operator>>(std::istream& istr, FileInfo& f)
 	return istr;
 }
 
-} // namespace share
+} // namespace share_details
 

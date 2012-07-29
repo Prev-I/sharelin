@@ -30,7 +30,7 @@
 
 class File;
 
-namespace share {
+namespace share_details {
 
 class StoredFile
 {
@@ -62,6 +62,6 @@ bool operator<(const StoredFile& f1, const StoredFile& f2);
 bool operator==(const StoredFile& f1, const StoredFile& f2);
 bool operator!=(const StoredFile& f1, const StoredFile& f2);
 
-} // namespace share
+} // namespace share_details
 
 #endif // STORED_FILE_HPP

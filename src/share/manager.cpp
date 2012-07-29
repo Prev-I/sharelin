@@ -42,15 +42,15 @@ using boost::trim_copy;
 using boost::istarts_with;
 using boost::bind;
 
-namespace share {
+namespace share_details {
 
 const std::time_t HASH_VALID_TIME = 7 * 24 * 3600;
 const std::time_t REHASH_RUN_PERIOD = 3600;
 
 
-} //namespace share
+} //namespace share_details
 
-namespace share {
+namespace share_details {
 
 Manager::Manager():
 	hasher_(app::io(), storage_, qht_),
@@ -198,5 +198,5 @@ bool Manager::save()
 	return true;
 }
 
-} //namespace share
+} //namespace share_details
 

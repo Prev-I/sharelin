@@ -19,7 +19,7 @@
 #include "stored_file.hpp"
 #include "../file.hpp"
 
-namespace share {
+namespace share_details {
 
 StoredFile::StoredFile(const FileInfo& i, Notifier n):
 	file_(new File(i, n))
@@ -58,5 +58,5 @@ bool operator!=(const StoredFile& f1, const StoredFile& f2)
 	return f1.get() != f2.get();
 }
 
-} // namespace share
+} // namespace share_details
 

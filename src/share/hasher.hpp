@@ -25,7 +25,7 @@
 #include "../asynchash2.hpp"
 #include "stored_file.hpp"
 
-namespace share {
+namespace share_details {
 
 class Storage;
 class LocalQht;
@@ -51,7 +51,7 @@ private:
 	file_offset_t rate_;
 };
 
-} // namespace share
+} // namespace share_details
 
 #endif //SHARE_HASHER_HPP
 

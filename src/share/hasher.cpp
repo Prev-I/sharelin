@@ -28,7 +28,7 @@
 #include "../filesystem.hpp"
 #include "util.hpp"
 
-namespace share {
+namespace share_details {
 
 Hasher::Hasher(ba::io_service& io, Storage& s, LocalQht& q):
 	ahash_(io),
@@ -86,5 +86,5 @@ void Hasher::done(boost::system::error_code& err)
 	}
 }
 
-} //namespace share
+} //namespace share_details
 

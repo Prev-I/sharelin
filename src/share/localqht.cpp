@@ -23,7 +23,7 @@
 #include "util.hpp"
 #include "../querylang.hpp"
 
-namespace share {
+namespace share_details {
 
 void LocalQht::update(const FileInfo& f)
 {
@@ -41,4 +41,4 @@ void LocalQht::update(const FileInfo& f)
 		qht_.Add(kw);
 }
 
-} //namespace share
+} //namespace share_details
