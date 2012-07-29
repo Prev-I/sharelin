@@ -151,15 +151,21 @@ void File::close()
 
 void File::read(char* buffer, int64 length, int64 offset)
 {
-	Integrity i = info_.map.status(ByteRange(offset, length));
-	if(i != Integrity::FULL && i != Integrity::VALID)
-		throw std::logic_error("Attemt to read invalid part of file");
+	if(info_.partial)
+	{
+		Integrity i = info_.map.status(ByteRange(offset, length));
+		if(i != Integrity::FULL && i != Integrity::VALID)
+			throw std::logic_error("Attemt to read invalid part of file");
+	}
 
 	return impl().read(buffer, length, offset);
 }
 
 void File::write(const char* buffer, int64 length, int64 offset)
 {
+	if(!info_.partial)
+		throw std::logic_error("File write error. File is not partial");
+
 	Integrity i = info_.map.status(ByteRange(offset, length));
 	if(i.value() & Integrity::VALID || i.value() & Integrity::FULL)
 		throw std::logic_error("Attemt to write on data");
