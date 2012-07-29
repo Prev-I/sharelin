@@ -34,26 +34,6 @@ enum Initiator {USER, AUTO};
 
 typedef uint32 QueryKey;
 
-struct Hit
-{
-	Hit(): available(false), partial(0), id(0), size(0), group(0){}
-
-	bool available;
-	uint32 partial;
-	uint32 id;
-	file_offset_t size;
-	char group;
-	hash::SHA1 sha1;
-	hash::MD5 md5;
-	hash::TTR ttr;
-	hash::ED2K ed2k;
-	std::string url;
-	std::string dn;
-	std::string meta;
-	uint16 cachedSources;
-	std::string comment;
-};
-
 struct QueriableHub
 {
 	QueriableHub(): qkey(0), keyIssued(0), after(0) {}

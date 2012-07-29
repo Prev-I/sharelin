@@ -402,7 +402,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	{
 		const SearchResult& r = s->results().at(i);
 
-		const srch::Hit& tmp = r.hit;
+		const SearchHit& tmp = r.hit;
 		if(
 			(!tmp.sha1.empty() && tmp.sha1 == req.sha1) || 
 			(!tmp.ttr.empty() && tmp.ttr == req.ttr) || 

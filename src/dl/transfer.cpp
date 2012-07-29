@@ -128,7 +128,7 @@ void Transfer::tick()
 
 void Transfer::on_search_result(const SearchResult& r)
 {
-	const srch::Hit& h = r.hit;
+	const SearchHit& h = r.hit;
 	if(file_.name().empty()) file_.name(h.dn);
 	file_.resolve_hashes(h.sha1, h.ttr, h.md5, h.ed2k);
 

@@ -19,13 +19,13 @@
 #ifndef SEARCH_RESULT_HPP
 #define SEARCH_RESULT_HPP
 
-#include "search/defs.hpp"
 #include "types.hpp"
 #include "sourcehost.hpp"
+#include "search_hit.hpp"
 
 struct SearchResult
 {
-	srch::Hit hit;
+	SearchHit hit;
 	SourceHost host;
 	uint id;
 };

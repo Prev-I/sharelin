@@ -75,7 +75,7 @@ bool ValidateName(const std::string& name, const std::string& test)
 	return 2 * good > bad;
 }
 
-bool ValidateHit(const srch::Hit& hit, const SearchCriteria& criteria)
+bool ValidateHit(const SearchHit& hit, const SearchCriteria& criteria)
 {
 	const file_offset_t min = criteria.minSize;
 	const file_offset_t max = criteria.maxSize;
@@ -137,7 +137,7 @@ template <typename T> void InsertHash(g2::Writer& w, const T& hash, const std::s
 	w.Close(g2::URN);
 }
 
-void TranslateHit(g2::Reader r, Hit& hit)
+void TranslateHit(g2::Reader r, SearchHit& hit)
 {
 	bool hasSZ = false;
 	while(r.next() && !hasSZ) hasSZ |= r.type() == g2::SZ;
@@ -264,7 +264,7 @@ void fun(const g2::Packet& pk)
 void SearcherImpl::hit(const g2::Packet& qh2, ip::Endpoint from)
 {
 //	fun(qh2);
-	std::vector <Hit> hits;
+	std::vector <SearchHit> hits;
 	std::vector <ip::Endpoint> hubs;
 	ip::Endpoint senderEndpoint = from;
 	Guid senderGuid;
@@ -292,7 +292,7 @@ void SearcherImpl::hit(const g2::Packet& qh2, ip::Endpoint from)
 			}
 			case g2::H:
 			{
-				Hit hit;
+				SearchHit hit;
 				TranslateHit(r.child(), hit);
 				if(ValidateHit(hit, criteria_)) hits.push_back(hit);				
 				break;
