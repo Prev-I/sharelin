@@ -25,7 +25,7 @@
 #include "period.hpp"
 #include "searcher_impl.hpp"
 
-namespace srch {
+namespace search_details {
 
 class KeyKeeper
 {
@@ -50,7 +50,7 @@ private:
 	util::Period periodPurge_;
 };
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_KEYKEEPER_HPP
 

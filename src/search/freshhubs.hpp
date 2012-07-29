@@ -24,7 +24,7 @@
 
 #include "ip.hpp"
 
-namespace srch {
+namespace search_details {
 
 class FreshHubs
 {
@@ -49,7 +49,7 @@ private:
 };
 
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_FRESHHUBS_HPP
 

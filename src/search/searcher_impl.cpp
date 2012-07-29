@@ -126,7 +126,7 @@ bool ValidateHit(const SearchHit& hit, const SearchCriteria& criteria)
 
 } //namespace 
 
-namespace srch {
+namespace search_details {
 
 template <typename T> void InsertHash(g2::Writer& w, const T& hash, const std::string& prefix)
 {
@@ -353,4 +353,4 @@ void SearcherImpl::hit(const g2::Packet& qh2, ip::Endpoint from)
 	}
 }
 
-} //namespace srch
+} //namespace search_details

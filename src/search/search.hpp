@@ -26,7 +26,7 @@
 #include "../g2packet.hpp"
 #include "searcher_impl.hpp"
 
-namespace srch {
+namespace search_details {
 
 class KeyKeeper;
 class KeyGather;
@@ -59,6 +59,6 @@ private:
 	util::Period tick_;
 };	
 
-} // namespace srch
+} // namespace search_details
 #endif // SEARCH_SEARCH_HPP
 

@@ -25,13 +25,13 @@
 
 #include "defs.hpp"
 
-namespace srch {
+namespace search_details {
 
-struct OldKey: public std::unary_function <const std::pair<ip::Address, srch::QueriableHub>, bool>
+struct OldKey: public std::unary_function <const std::pair<ip::Address, search_details::QueriableHub>, bool>
 {
 	OldKey(std::time_t now, std::time_t maxAge): now_(now), maxAge_(maxAge) {}
 
-	bool operator()(const std::pair<ip::Address, srch::QueriableHub>& h) const
+	bool operator()(const std::pair<ip::Address, search_details::QueriableHub>& h) const
 	{
 		return h.second.keyIssued + maxAge_ > now_;
 	}
@@ -40,20 +40,20 @@ struct OldKey: public std::unary_function <const std::pair<ip::Address, srch::Qu
 	std::time_t maxAge_;
 };
 
-struct HasProxy: public std::unary_function <const std::pair<ip::Address, srch::QueriableHub>, bool>
+struct HasProxy: public std::unary_function <const std::pair<ip::Address, search_details::QueriableHub>, bool>
 {
 	HasProxy(ip::Address proxy): proxy_(proxy) {}
 
-	bool operator()(const std::pair<ip::Address, srch::QueriableHub>& h) const { return h.second.proxy.address == proxy_; }
+	bool operator()(const std::pair<ip::Address, search_details::QueriableHub>& h) const { return h.second.proxy.address == proxy_; }
 
 	ip::Address proxy_;
 };
 
-struct Rested: public std::unary_function <const std::pair<ip::Address, srch::QueriableHub>, bool>
+struct Rested: public std::unary_function <const std::pair<ip::Address, search_details::QueriableHub>, bool>
 {
 	Rested(std::time_t now): now_(now) {}
 
-	bool operator()(const std::pair<ip::Address, srch::QueriableHub>& h) const { return h.second.after < now_; }
+	bool operator()(const std::pair<ip::Address, search_details::QueriableHub>& h) const { return h.second.after < now_; }
 
 	std::time_t now_;
 };
@@ -71,7 +71,7 @@ template <typename C, typename P> void erase_if(C& c, const P& p)
 		else ++i;
 }
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_TOOLS_HPP
 

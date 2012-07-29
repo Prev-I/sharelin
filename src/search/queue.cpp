@@ -20,7 +20,7 @@
 
 #include "queue.hpp"
 
-namespace srch {
+namespace search_details {
 
 SearcherImpl* Queue::pop()
 {
@@ -63,5 +63,5 @@ std::time_t Queue::after() const
 	return queue_.top().second;
 }
 
-} // namespace srch
+} // namespace search_details
 

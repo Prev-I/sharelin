@@ -26,7 +26,7 @@
 #include "ip.hpp"
 #include "defs.hpp"
 
-namespace srch {
+namespace search_details {
 
 class Neighbors;
 
@@ -51,7 +51,7 @@ private:
 	unsigned int needKeys_;
 };
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_KEYMANAGER_HPP
 

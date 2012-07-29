@@ -20,7 +20,7 @@
 
 #include "neighbors.hpp"
 
-namespace srch {
+namespace search_details {
 
 ip::Endpoint Neighbors::random() const
 {
@@ -40,5 +40,5 @@ bool Neighbors::has(ip::Address addr) const
 	return false;
 }
 
-} // namespace srch
+} // namespace search_details
 

@@ -29,7 +29,7 @@
 #include "../verb.hpp"
 #include "debug.hpp"
 
-namespace srch {
+namespace search_details {
 
 Search::Search(KeyKeeper& k, KeyGather& g):
 	keeper_(k),
@@ -54,7 +54,7 @@ void Search::detach(SearcherImpl* s)
 void Search::debug() const 
 {
 #ifdef DEBUG
-	std::cout << "Holding srchs: " << holder_.size() << " queue size: " << queue_.size() << std::endl;
+	std::cout << "Holding search_detailss: " << holder_.size() << " queue size: " << queue_.size() << std::endl;
 
 //	queue_.debug();
 #endif 
@@ -211,5 +211,5 @@ Searcher Search::create(const Criteria& criteria, Initiator t)
 }
 */
 
-} // namespace srch
+} // namespace search_details
 

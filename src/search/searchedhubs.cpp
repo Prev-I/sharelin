@@ -19,7 +19,7 @@
 #include "searchedhubs.hpp"
 #include "util.hpp"
 
-namespace srch {
+namespace search_details {
 
 void SearchedHubs::purge()
 {
@@ -39,5 +39,5 @@ void SearchedHubs::purge()
 	}
 }
 
-} // namespace srch
+} // namespace search_details
 

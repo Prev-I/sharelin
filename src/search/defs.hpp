@@ -24,7 +24,7 @@
 #include "types.hpp"
 #include "ip.hpp"
 
-namespace srch {
+namespace search_details {
 
 typedef uint32 QueryKey;
 
@@ -38,7 +38,7 @@ struct QueriableHub
 	std::time_t after;
 };
 
-} //namespace srch
+} //namespace search_details
 
 #endif //NSSEARCH_DEFS_HPP
 

@@ -26,7 +26,7 @@
 #include "tools.hpp"
 #include "keykeeper.hpp"
 
-namespace srch {
+namespace search_details {
 
 KeyGather::KeyGather(KeyKeeper& k):
 	keeper_(k),
@@ -169,5 +169,5 @@ void KeyGather::query(ip::Endpoint e)
 //	app::GetHubCache()->Update(hub);
 }
 
-} // namespace srch
+} // namespace search_details
 

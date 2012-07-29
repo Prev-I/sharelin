@@ -24,7 +24,7 @@
 #include "searcher_impl.hpp"
 #include "guid.hpp"
 
-namespace srch {
+namespace search_details {
 
 class Holder
 {
@@ -42,6 +42,6 @@ private:
 	Searchers searchers_;
 };
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_HOLDER_HPP

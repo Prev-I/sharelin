@@ -31,7 +31,7 @@
 #include "keygather.hpp"
 #include "search.hpp"
 
-namespace srch {
+namespace search_details {
 
 class Manager: public boost::noncopyable
 {
@@ -59,7 +59,7 @@ private:
 	Search search_;
 };
 
-} //namespace srch
+} //namespace search_details
 
 #endif //SEARCH_MANAGER_HPP
 

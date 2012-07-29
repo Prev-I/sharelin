@@ -24,7 +24,7 @@
 #include "../g2net.hpp"
 #include "util.hpp"
 
-namespace srch {
+namespace search_details {
 
 KeyManager::KeyManager(Neighbors* p):
 	pNeighbors_(p)
@@ -94,5 +94,5 @@ void KeyManager::query(ip::Endpoint e)
 //	app::GetHubCache()->Update(hub);
 }
 
-} // namespace srch
+} // namespace search_details
 

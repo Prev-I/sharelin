@@ -25,7 +25,7 @@
 #include "g2packet.hpp"
 #include "searcher.hpp"
 
-namespace srch { class Manager; class SearcherImpl; }
+namespace search_details { class Manager; class SearcherImpl; }
 
 class SearchMgr: public boost::noncopyable
 {
@@ -42,10 +42,10 @@ public:
 
 private:
 	friend class Searcher;
-	void attach(srch::SearcherImpl*);
-	void detach(srch::SearcherImpl*);
+	void attach(search_details::SearcherImpl*);
+	void detach(search_details::SearcherImpl*);
 
-	srch::Manager* impl_;
+	search_details::Manager* impl_;
 };
 
 #endif //SEARCH_MGR_HPP

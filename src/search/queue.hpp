@@ -25,7 +25,7 @@
 
 #include "searcher_impl.hpp"
 
-namespace srch {
+namespace search_details {
 
 class Queue
 {
@@ -52,7 +52,7 @@ private:
 };
 
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_QUEUE_HPP
 

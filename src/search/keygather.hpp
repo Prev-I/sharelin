@@ -27,7 +27,7 @@
 #include "period.hpp"
 #include "../g2packet.hpp"
 
-namespace srch {
+namespace search_details {
 
 class KeyKeeper;
 
@@ -57,7 +57,7 @@ private:
 	unsigned int needKeys_;
 };
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_KEYGATHER_HPP
 

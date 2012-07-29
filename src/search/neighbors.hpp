@@ -23,7 +23,7 @@
 
 #include "ip.hpp"
 
-namespace srch {
+namespace search_details {
 
 class Neighbors
 {
@@ -45,7 +45,7 @@ private:
 	Hubs hubs_;
 };
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SEARCH_NEIGHBORS_HPP
 

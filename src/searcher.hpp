@@ -24,28 +24,23 @@
 #include <boost/noncopyable.hpp>
 
 #include "search/handler.hpp"
-#include "search/defs.hpp"
 #include "search_criteria.hpp"
 
 class SearchMgr;
 
-namespace srch {
+namespace search_details { class SearcherImpl; }
 
-class SearcherImpl;
-
-} // namespace srch
-
-class Searcher: public boost::noncopyable
+class Searcher: private boost::noncopyable
 {
 public:
 	Searcher(SearchMgr&);
 	~Searcher();
 
-	void search(const SearchCriteria&, srch::Handler);
+	void search(const SearchCriteria&, search_details::Handler);
 	void cancel();
 
 private:
-	srch::SearcherImpl* impl_;
+	search_details::SearcherImpl* impl_;
 	SearchMgr& manager_;
 	bool attached_;
 };

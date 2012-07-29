@@ -23,7 +23,7 @@
 #include "search/searcher_impl.hpp"
 
 Searcher::Searcher(SearchMgr& m): 
-	impl_(new srch::SearcherImpl),
+	impl_(new search_details::SearcherImpl),
 	manager_(m),
 	attached_(false)
 	{}
@@ -34,7 +34,7 @@ Searcher::~Searcher()
 	delete impl_;
 }
 
-void Searcher::search(const SearchCriteria& c, srch::Handler h)
+void Searcher::search(const SearchCriteria& c, search_details::Handler h)
 {
 	if(attached_) throw std::logic_error("Search is already attached");
 

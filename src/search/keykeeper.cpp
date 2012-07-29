@@ -21,7 +21,7 @@
 #include "util.hpp"
 #include "debug.hpp"
 
-namespace srch {
+namespace search_details {
 
 KeyKeeper::KeyKeeper():
 	periodPurge_(boost::posix_time::minutes(10))
@@ -71,5 +71,5 @@ QueriableHub KeyKeeper::selectFor(SearcherImpl* p) const
 	return QueriableHub();
 }
 
-} // namespace srch
+} // namespace search_details
 

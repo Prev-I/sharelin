@@ -26,7 +26,7 @@
 
 using boost::bind;
 
-namespace srch {
+namespace search_details {
 
 Manager::Manager():
 	ticker_(app::io()), 
@@ -86,5 +86,5 @@ void Manager::attach(SearcherImpl* s)
 	search_.attach(s);
 }
 
-} //namespace srch
+} //namespace search_details
 

@@ -18,7 +18,7 @@
 
 #include "freshhubs.hpp"
 
-namespace srch {
+namespace search_details {
 
 bool FreshHubs::push(ip::Endpoint e)
 {
@@ -31,5 +31,5 @@ bool FreshHubs::push(ip::Endpoint e)
 	return true;
 }
 
-} // namespace srch
+} // namespace search_details
 

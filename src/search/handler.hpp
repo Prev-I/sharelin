@@ -23,11 +23,11 @@
 
 #include "search_result.hpp"
 
-namespace srch {
+namespace search_details {
 
 typedef boost::function<void(const SearchResult&)> Handler;
 
-} // namespace srch
+} // namespace search_details
 
 #endif // SRCH_HANDLER_HPP
 

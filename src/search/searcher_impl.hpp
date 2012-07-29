@@ -33,7 +33,7 @@
 #include "searchedhubs.hpp"
 #include "handler.hpp"
 
-namespace srch {
+namespace search_details {
 
 class SearcherImpl
 {
@@ -60,5 +60,5 @@ private:
 	Handler handler_;
 };
 
-} //namespace srch
+} //namespace search_details
 

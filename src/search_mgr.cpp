@@ -20,7 +20,7 @@
 #include "search/searcher_impl.hpp"
 #include "search_mgr.hpp"
 
-using namespace srch;
+using namespace search_details;
 
 SearchMgr::SearchMgr():
 	impl_(new Manager)

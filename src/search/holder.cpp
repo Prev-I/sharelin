@@ -19,7 +19,7 @@
 #include "holder.hpp"
 #include "util.hpp"
 
-namespace srch {
+namespace search_details {
 
 SearcherImpl* Holder::get(Guid g) const
 {
@@ -28,5 +28,5 @@ SearcherImpl* Holder::get(Guid g) const
 	return i != searchers_.end() ? i->second : 0;
 }
 
-} // namespace srch
+} // namespace search_details
 
