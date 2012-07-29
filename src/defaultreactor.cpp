@@ -560,20 +560,6 @@ void DefaultReactor::QSearchResults()
 			);
 }
 
-/*
-void DefaultReactor::QStopSearch()
-{
-	SearchMan::instance().Get(CurrentQuery().Get<ID>(Tags::id)).rate(0); 
-	Put("status", "done");
-}
-
-void DefaultReactor::QResumeSearch()
-{
-	SearchMan::instance().Get(CurrentQuery().Get<ID>(Tags::id)).rate(srch::Manager::BaseRate()); 
-	Put("status", "done");
-}
-*/
-
 void DefaultReactor::QRemoveSearch()
 {
 	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);

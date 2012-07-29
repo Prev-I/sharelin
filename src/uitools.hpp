@@ -33,8 +33,6 @@
 
 namespace Ui {
 
-//typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
-
 std::string HumanReadable(uint64 x);
 std::string TimeRange(std::time_t);
 std::string FileType(const std::string& name);
