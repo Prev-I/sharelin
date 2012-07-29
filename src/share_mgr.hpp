@@ -19,17 +19,20 @@
 #ifndef SHARE_MGR_HPP
 #define SHARE_MGR_HPP
 
+#include <vector>
+
 #include <boost/noncopyable.hpp>
 
 #include "queryhashtable.hpp"
-#include "share/container.hpp"
 #include "sharedfile.hpp"
 
 namespace share { class Manager; }
 
-class ShareMgr: public boost::noncopyable
+class ShareMgr: private boost::noncopyable
 {
 public:
+	typedef std::vector<SharedFile> Files;
+
 	ShareMgr();
 	~ShareMgr();
 
@@ -39,7 +42,7 @@ public:
 	void updateSettings();
 	SharedFile add(const FileInfo&);
 	//void update(const share::FileInfo&);
-	void dump(share::Container&);
+	void dump(Files&);
 	void remove(const std::string&);
 	void remove(Id);
 	void sync();
@@ -55,7 +58,7 @@ public:
 	SharedFile findHash(const hash::MD5&);
 	SharedFile findHash(const hash::ED2K&);
 	SharedFile findHashes(const hash::SHA1&, const hash::TTR&, const hash::ED2K&, hash::MD5&);
-	void findDn(const std::string&, share::Container&, std::size_t maxResults = 0);
+	void findDn(const std::string&, Files&, std::size_t maxResults = 0);
 
 	const QueryHashTable& qht();
 	std::time_t qhtTime();

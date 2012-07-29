@@ -180,7 +180,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 	r.read(guid.begin(), 16);
 
-	share::Container results;
+	std::vector<SharedFile> results;
 
 	if( searchUrn )
 	{

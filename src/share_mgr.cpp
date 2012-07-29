@@ -87,7 +87,7 @@ void ShareMgr::update(const share::FileInfo& f)
 */
 
 
-void ShareMgr::dump(share::Container& c)
+void ShareMgr::dump(Files& c)
 {
 	std::vector<StoredFile> v;
 	impl_->storage().dump(std::back_inserter(v));
@@ -199,7 +199,7 @@ SharedFile ShareMgr::findHashes(const hash::SHA1& sha1, const hash::TTR& ttr, co
 	return f;
 }
 
-void ShareMgr::findDn(const std::string& dn, share::Container& c, std::size_t maxResults)
+void ShareMgr::findDn(const std::string& dn, Files& c, std::size_t maxResults)
 {
 	std::set<std::string> include;
 	std::set<std::string> exclude;

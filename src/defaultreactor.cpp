@@ -887,7 +887,7 @@ void DefaultReactor::QLog()
 
 void DefaultReactor::QShare()
 {
-	share::Container c;
+	std::vector<SharedFile> c;
 
 	app::share().dump(c);
 

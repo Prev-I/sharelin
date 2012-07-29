@@ -22,7 +22,6 @@
 #include "kwcache.hpp"
 #include "cache.hpp"
 #include "idgen.hpp"
-#include "container.hpp"
 #include "stored_file.hpp"
 
 namespace share {
