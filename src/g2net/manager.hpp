@@ -35,7 +35,6 @@
 #include "../gatekeeper.hpp"
 #include "../g2packet.hpp"
 #include "../io.hpp"
-#include "../netfwd.hpp"
 
 namespace g2 {
 
