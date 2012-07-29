@@ -16,7 +16,6 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <iostream>
 #include "queryhashtable.hpp"
 #include <assert.h>
 
@@ -26,8 +25,6 @@ http://shareaza.sourceforge.com
 
 Sav.
 **************************************************************/
-
-namespace share {
 
 uint QueryHashTable::HashBits() const
 {
@@ -121,5 +118,3 @@ void QueryHashTable::Add(const std::string& s)
 {
 	Add(s.c_str(), s.size());
 }
-
-} //namespace share

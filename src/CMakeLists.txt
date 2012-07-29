@@ -39,7 +39,9 @@ set (SHARELIN_SRC
 
 		logger
 
-		main
+		main.cpp
+
+		queryhashtable.cpp
 
 		sourcehost
 		streamlog
@@ -105,7 +107,6 @@ set (G2NET_SRC
 set (SHARE_SRC
 		share/manager
 		share/cache
-		share/queryhashtable
 		share/localqht
 		share/storage
 		share/hasher

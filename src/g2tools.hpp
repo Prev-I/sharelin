@@ -23,7 +23,7 @@
 
 #include "g2packet.hpp"
 #include "hashes.hpp"
-#include "share/queryhashtable.hpp"
+#include "queryhashtable.hpp"
 #include "zlib.hpp"
 #include "g2defs.hpp"
 #include "guid.hpp"
@@ -32,13 +32,13 @@
 namespace g2 {
 
 void extractUrn(g2::Reader r, hash::SHA1& sha1, hash::TTR& ttr, hash::MD5& md5, hash::ED2K& ed2k);
-void composeQhtReset(g2::Packet&, share::QueryHashTable::BitsSize);
+void composeQhtReset(g2::Packet&, QueryHashTable::BitsSize);
 void composeLni(g2::Packet&, ip::Endpoint, const Guid&, VendorId);
 void composePi(g2::Packet&);
 void addUrn(g2::Writer& w, const std::string& prefix, const char* p, uint size);
 
 template <typename T>
-void composeQht(const share::QueryHashTable& qht, const std::size_t packetSize, T out)
+void composeQht(const QueryHashTable& qht, const std::size_t packetSize, T out)
 {
 	std::vector<char> inverted( qht.Size() );
 	uint count = 0;

@@ -147,7 +147,7 @@ void NodeImpl::updateQht()
 
 	verb2::g2 << "Updating QHT on " << myInfo_.endpoint << std::endl;
 
-	const share::QueryHashTable& qht = app::share().qht();
+	const QueryHashTable& qht = app::share().qht();
 
 	//sending reset
 	Packet reset;

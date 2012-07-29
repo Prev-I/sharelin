@@ -212,7 +212,7 @@ void ShareMgr::findDn(const std::string& dn, share::Container& c, std::size_t ma
 		c.push_back(f.get());
 }
 
-const share::QueryHashTable& ShareMgr::qht()
+const QueryHashTable& ShareMgr::qht()
 {
 	return impl_->qht().get();
 }

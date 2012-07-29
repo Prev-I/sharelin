@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SHARE_QUERYHASHTABLE_HPP
-#define SHARE_QUERYHASHTABLE_HPP
+#ifndef QUERYHASHTABLE_HPP
+#define QUERYHASHTABLE_HPP
 
 /**************************************************************
 Took some of QuerryHashTable code from Shareaza.
@@ -29,8 +29,6 @@ Sav.
 #include <string>
 
 #include "types.hpp"
-
-namespace share {
 
 class QueryHashTable
 {
@@ -56,6 +54,4 @@ private:
 	int hash_bits;
 };
 
-} //namespace share
-
-#endif //SHARE_QUERYHASHTABLE_HPP
+#endif //QUERYHASHTABLE_HPP

@@ -52,7 +52,7 @@ void extractUrn(g2::Reader r, hash::SHA1& sha1, hash::TTR& ttr, hash::MD5& md5, 
  		ed2k.assign(p + 5);
 }
 
-void composeQhtReset(g2::Packet& pk, share::QueryHashTable::BitsSize sz)
+void composeQhtReset(g2::Packet& pk, QueryHashTable::BitsSize sz)
 {
 	g2::Writer w(pk);
 

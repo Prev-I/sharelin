@@ -21,7 +21,7 @@
 
 #include <boost/noncopyable.hpp>
 
-#include "share/queryhashtable.hpp"
+#include "queryhashtable.hpp"
 #include "share/container.hpp"
 #include "sharedfile.hpp"
 
@@ -57,7 +57,7 @@ public:
 	SharedFile findHashes(const hash::SHA1&, const hash::TTR&, const hash::ED2K&, hash::MD5&);
 	void findDn(const std::string&, share::Container&, std::size_t maxResults = 0);
 
-	const share::QueryHashTable& qht();
+	const QueryHashTable& qht();
 	std::time_t qhtTime();
 
 private:
