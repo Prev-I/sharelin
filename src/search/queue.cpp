@@ -35,6 +35,12 @@ SearcherImpl* Queue::pop()
 	return p;
 }
 
+void Queue::clear()
+{
+	while(!queue_.empty())
+		queue_.pop();
+}
+
 void Queue::remove(SearcherImpl* p)
 {
 	Container tmp;

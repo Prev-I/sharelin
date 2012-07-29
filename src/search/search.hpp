@@ -36,12 +36,12 @@ class Search
 public:
 	Search(KeyKeeper&, KeyGather&);
 
-	//Searcher create(const Criteria&, Initiator);
 	void attach(SearcherImpl*);
 	void detach(SearcherImpl*);
 	void tick();
 	void onQH2(const g2::Packet&, ip::Endpoint);
 	void onQA(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
+	void detach_all();
 
 	void debug() const;
 

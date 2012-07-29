@@ -38,6 +38,12 @@ Search::Search(KeyKeeper& k, KeyGather& g):
 {
 }
 
+void Search::detach_all()
+{
+	holder_.clear();
+	queue_.clear();
+}
+
 void Search::detach(SearcherImpl* s) 
 { 
 	verb1::sr << "Detaching search" << std::endl;

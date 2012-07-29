@@ -31,23 +31,15 @@ class Holder
 public:
 	void attach(SearcherImpl* p) { searchers_[p->guid()] = p; }
 	void detach(SearcherImpl* p) { searchers_.erase(p->guid()); }
-//	void detach(Guid g) { searchers_.erase(g); }
 	std::size_t size() const { return searchers_.size(); }
+	void clear() { searchers_.clear(); }
 
 	SearcherImpl* get(Guid) const;
 
-	/*
-	template <typename T> void dump(T begin) const 
-	{
-		for(Container::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-			*begin++ = i->second;
-	}
-	*/
-
 private:
-	typedef std::map<Guid, SearcherImpl*> Container;
+	typedef std::map<Guid, SearcherImpl*> Searchers;
 
-	Container searchers_;
+	Searchers searchers_;
 };
 
 } // namespace srch

@@ -23,25 +23,13 @@ namespace srch {
 
 SearcherImpl* Holder::get(Guid g) const
 {
-	Container::const_iterator i = searchers_.find(g);
+	Searchers::const_iterator i = searchers_.find(g);
 
 	SearcherImpl* p(0);
 	if (i != searchers_.end()) p = i->second;
 
 	return p;
 }
-
-/*
-SearcherPtr SearchersHolder::get(Id id) const
-{
-	SearcherPtr p;
-
-	for(Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
-		if(i->second->id() == id) p = i->second;
-
-	return p;
-}
-*/
 
 } // namespace srch
 

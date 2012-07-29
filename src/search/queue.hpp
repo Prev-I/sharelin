@@ -37,6 +37,7 @@ public:
 	bool empty() const { return queue_.empty(); }
 	std::time_t after() const;
 	std::size_t size() const { return queue_.size(); }
+	void clear();
 
 private:
 	typedef std::pair <SearcherImpl*, std::time_t> Element;

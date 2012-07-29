@@ -43,7 +43,7 @@ void Manager::start()
 void Manager::shutdown()
 {
 	ticker_.cancel();
-#warning "clear everything"
+	search_.detach_all();
 }
 
 void Manager::onPacketQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
