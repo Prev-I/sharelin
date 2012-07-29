@@ -22,7 +22,7 @@
 #include <cstddef>
 
 #include "ip.hpp"
-#include "dl/states.hpp"
+#include "download/states.hpp"
 #include "types.hpp"
 #include "byterange.hpp"
 #include "fileinfo.hpp"

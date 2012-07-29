@@ -149,7 +149,6 @@ set(COMMON_SRC
 		common/idgen
 		common/net_err.cpp
 		common/foreach
-		common/filemapptr
 		common/tigertree
 		common/hash/ed2khash
 		common/hash/hash
@@ -190,25 +189,25 @@ set (SETTINGS_SRC
 		settings/manager.cpp
     )
 
-set (DL_SRC
-		dl/download.cpp
-		dl/manager.cpp
-		dl/downloader.cpp
-		dl/bytes_receive_buffer.cpp
-		dl/file_receive_buffer.cpp
-		dl/range_destribute.cpp
-		dl/fetcher.cpp
-		dl/sources.cpp
-		dl/connector.cpp
-		dl/validator.cpp
-		dl/transfer.cpp
-		dl/tools.cpp
+set (DOWNLOAD_SRC
+		download/download.cpp
+		download/manager.cpp
+		download/downloader.cpp
+		download/bytes_receive_buffer.cpp
+		download/file_receive_buffer.cpp
+		download/range_destribute.cpp
+		download/fetcher.cpp
+		download/sources.cpp
+		download/connector.cpp
+		download/validator.cpp
+		download/transfer.cpp
+		download/tools.cpp
     )
 
 add_executable (sharelin 
 		${SHARELIN_SRC} 
 		${G2NET_SRC} 
-		${DL_SRC} 
+		${DOWNLOAD_SRC} 
 		${SHARE_SRC} 
 		${SEARCH_SRC} 
 		${COMMON_SRC} 

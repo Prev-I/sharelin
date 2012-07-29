@@ -17,7 +17,7 @@
 */
 
 #include "download_mgr.hpp"
-#include "dl/manager.hpp"
+#include "download/manager.hpp"
 
 DownloadMgr::DownloadMgr(): impl_(new dl::Manager) { }
 DownloadMgr::~DownloadMgr() { delete impl_; }

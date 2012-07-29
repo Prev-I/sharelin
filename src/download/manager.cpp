@@ -35,13 +35,11 @@
 #include "../verb.hpp"
 #include "tools.hpp"
 
-namespace dl {
-
 using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
 using boost::starts_with;
 
-namespace {
+namespace dl {
 
 inline int GetWeight(DownloadPtr p)
 {
@@ -96,7 +94,6 @@ bool CompareDownloads(DownloadPtr p1, DownloadPtr p2)
 	*/
 }
 
-} //namespace 
 
 Manager::Manager()
 {
