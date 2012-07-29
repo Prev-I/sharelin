@@ -29,10 +29,6 @@ namespace srch {
 class SearchedHubs
 {
 public:
-#warning "brush"
-//	SearchedHubs(std::time_t rest): rest_(rest) {}
-	SearchedHubs(): rest_(3600) {}
-
 	void searched(ip::Address addr, std::time_t t) { hubs_[addr] = t; }
 	void purge();
 
@@ -43,7 +39,6 @@ private:
 	typedef std::map <ip::Address, std::time_t> Hubs;
 
 	Hubs hubs_;
-	std::time_t rest_;
 };
 
 } // namespace srch

@@ -24,10 +24,11 @@ namespace srch {
 void SearchedHubs::purge()
 {
 	const std::time_t now = util::now();
+	const std::time_t rest_time = 60 * 60;
 
 	for(Hubs::iterator i = hubs_.begin(); i != hubs_.end();)
 	{
-		if(util::since(i->second, now) >= rest_)
+		if(util::since(i->second, now) >= rest_time)
 		{
 			Hubs::iterator next = i;
 			++next;
