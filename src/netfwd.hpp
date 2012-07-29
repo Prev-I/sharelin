@@ -23,11 +23,6 @@
 
 class NetClient;
 
-namespace download_details 
-{ 
-class Download; 
-typedef boost::shared_ptr<Download> DownloadPtr;
-}
 typedef boost::shared_ptr<NetClient> NetClientPtr;
 
 #endif //G2NETDEFS_HPP

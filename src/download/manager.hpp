@@ -24,7 +24,7 @@
 
 #include "types.hpp"
 #include "idgen.hpp"
-#include "../netfwd.hpp"
+#include "download_ptr.hpp"
 #include "io.hpp"
 #include "ip.hpp"
 #include "inf/download.hpp"
