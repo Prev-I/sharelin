@@ -30,7 +30,7 @@
 #include "ticker.hpp"
 #include "../sharedfile.hpp"
 
-namespace dl {
+namespace download_details {
 
 class Transfer
 {
@@ -68,7 +68,7 @@ private:
 	Searcher searcher_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_TRANSFER_HPP
 

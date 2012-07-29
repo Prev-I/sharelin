@@ -23,7 +23,7 @@
 
 #include "../sourcehost.hpp"
 
-namespace dl {
+namespace download_details {
 
 typedef std::map<ip::Endpoint, SourceHost> Sources;
 
@@ -62,7 +62,7 @@ private:
 };
 */
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_SOURCES_HPP
 

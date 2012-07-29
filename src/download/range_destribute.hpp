@@ -25,7 +25,7 @@
 #include "downloaders.hpp"
 #include "../sharedfile.hpp"
 
-namespace dl {
+namespace download_details {
 
 class RangeDestribute
 {
@@ -60,7 +60,7 @@ private:
 	Cache cache_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_RANGEDESTRIBUTE_HPP
 

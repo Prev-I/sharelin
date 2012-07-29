@@ -23,7 +23,7 @@
 
 #include "../sharedfile.hpp"
 
-namespace dl {
+namespace download_details {
 
 void sync_incomplete_folder();	
 void fix_missing_info(const std::string&);

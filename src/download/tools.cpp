@@ -31,7 +31,7 @@ using FileSystem::FileSize;
 using boost::starts_with;
 using boost::istarts_with;
 
-namespace dl {
+namespace download_details {
 
 void fix_missing_info(const std::string& path)
 {
@@ -103,5 +103,5 @@ void sync_incomplete_folder()
 	sync_missing_files(files);
 }
 
-} // namespace dl
+} // namespace download_details
 

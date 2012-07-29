@@ -33,14 +33,14 @@
 #include "../asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
-#include "../sourcehost.hpp"
+#include "sourcehost.hpp"
 #include "inf/download.hpp"
 #include "states.hpp"
 #include "../io.hpp"
 #include "ticker.hpp"
 #include "../sharedfile.hpp"
 
-namespace dl {
+namespace download_details {
 
 class Manager;
 class Transfer;
@@ -97,7 +97,7 @@ private:
 	Ticker ticker_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif //DL_DOWNLOAD_HPP
 

@@ -39,7 +39,7 @@ using FileSystem::ScanDirectory;
 using FileSystem::IsRegularFile;
 using boost::starts_with;
 
-namespace dl {
+namespace download_details {
 
 inline int GetWeight(DownloadPtr p)
 {
@@ -291,5 +291,5 @@ void Manager::Shutdown()
 	downloads_.clear();
 }
 
-} // namespace dl
+} // namespace download_details
 

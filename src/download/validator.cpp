@@ -27,7 +27,7 @@
 
 using boost::bind;
 
-namespace dl {
+namespace download_details {
 
 Validator::Validator(SharedFile& f):  
 	file_(f),
@@ -114,5 +114,5 @@ ByteRange Validator::select_range() const
 	return r;
 }
 
-} // namespace dl
+} // namespace download_details
 

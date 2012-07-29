@@ -23,7 +23,7 @@
 
 class NetClient;
 
-namespace dl 
+namespace download_details 
 { 
 class Download; 
 typedef boost::shared_ptr<Download> DownloadPtr;

@@ -32,7 +32,7 @@ using util::now;
 using util::since;
 using boost::bind;
 
-namespace dl {
+namespace download_details {
 
 Connector::Connector(Fetcher& f, Sources& s):
 	fetcher_(f),
@@ -193,5 +193,5 @@ ip::Endpoint Connector::select_endpoint()
 	return ip::Endpoint();
 }
 
-} // namespace dl
+} // namespace download_details
 

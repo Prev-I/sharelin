@@ -24,7 +24,7 @@
 #include "../sharedfile.hpp"
 #include "byterange.hpp"
 
-namespace dl {
+namespace download_details {
 	
 class FileReceiveBuffer
 {
@@ -41,7 +41,7 @@ private:
 	std::size_t offset_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_FILE_RECEIVE_BUFFER
 

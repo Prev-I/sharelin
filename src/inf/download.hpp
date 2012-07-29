@@ -33,7 +33,7 @@ struct Downloader
 {
 	bool pushed;
 	ip::Endpoint endpoint;
-	dl::dlr_state::state_t state;
+	download_details::dlr_state::state_t state;
 	ByteRange range;
 	file_offset_t total;
 	std::size_t rate;
@@ -48,7 +48,7 @@ struct Download
 	std::size_t rate;
 	std::size_t sources_count;
 	int priority;
-	dl::dl_state::state_t state;
+	download_details::dl_state::state_t state;
 };
 
 struct DownloadManager

@@ -28,7 +28,7 @@
 
 using boost::bind;
 
-namespace dl {
+namespace download_details {
 
 Transfer::Transfer(SharedFile f):
 	file_(f),
@@ -165,5 +165,5 @@ bool Transfer::is_idle() const
 }
 
 
-} // namespace dl
+} // namespace download_details
 

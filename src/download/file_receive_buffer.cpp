@@ -20,7 +20,7 @@
 
 #include "file_receive_buffer.hpp"
 
-namespace dl {
+namespace download_details {
 
 FileReceiveBuffer::FileReceiveBuffer(SharedFile f): file_(f), offset_(0)
 {
@@ -34,4 +34,4 @@ void FileReceiveBuffer::put(const char* buf, std::size_t len)
 	offset_ += len;
 }
 
-} // namespace dl
+} // namespace download_details

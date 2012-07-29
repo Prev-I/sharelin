@@ -19,7 +19,8 @@
 #ifndef DL_STATES_HPP
 #define DL_STATES_HPP
 
-namespace dl {
+namespace download_details {
+
 namespace dlr_state {
 
 enum state_t { IDLE, CONNECT, TRANSFER, CLOSED, QUEUED, CHAT };
@@ -32,7 +33,7 @@ enum state_t {TRANSFER, HASH, MOVE, PAUSE, STOP, ERROR};
 
 } // namespace dl_state
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_STATES_HPP
 

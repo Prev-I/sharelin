@@ -32,7 +32,7 @@ using util::since;
 using util::now;
 using boost::bind;
 
-namespace dl {
+namespace download_details {
 
 Fetcher::Fetcher(SharedFile& f, Validator& v, Sources& s):
 	file_(f), 
@@ -205,4 +205,4 @@ void Fetcher::assign_task(Downloader::Ptr p)
 	}
 }
 
-} // namespace dl
+} // namespace download_details

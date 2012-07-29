@@ -40,7 +40,7 @@
 #include "downloader.hpp"
 #include "transfer.hpp"
 
-namespace dl {
+namespace download_details {
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -438,5 +438,5 @@ void Download::add_source(const SourceHost& source)
 	transfer_->add_source(source);
 }
 
-} // namespace dl
+} // namespace download_details
 	

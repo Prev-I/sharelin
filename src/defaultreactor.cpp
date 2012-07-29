@@ -670,7 +670,7 @@ void DefaultReactor::QUploadsHistory()
 
 void DefaultReactor::QDownloads()
 {
-	using namespace dl::dl_state;
+	using namespace download_details::dl_state;
 
 	Ui::Template tplDlrs = GetTemplate("downloaders");
 
@@ -725,7 +725,7 @@ void DefaultReactor::QDownloads()
 
 void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& download)
 {
-	using namespace dl::dlr_state;
+	using namespace download_details::dlr_state;
 
 	foreach(const inf::Downloader& info, download.downloaders)
 	{

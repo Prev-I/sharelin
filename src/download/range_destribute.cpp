@@ -23,7 +23,7 @@
 #include "../filemap.hpp"
 #include "downloader.hpp"
 
-namespace dl {
+namespace download_details {
 
 void RangeDestribute::rebuild_cache()
 {
@@ -127,5 +127,5 @@ ByteRange RangeDestribute::select_range(Downloader::Ptr p)
 	return r;
 }
 
-} // namespace dl
+} // namespace download_details
 

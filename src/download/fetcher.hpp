@@ -37,7 +37,7 @@
 #include "sources.hpp"
 #include "ticker.hpp"
 
-namespace dl {
+namespace download_details {
 
 class Fetcher: public boost::enable_shared_from_this<Fetcher>, public boost::noncopyable
 {
@@ -72,7 +72,7 @@ private:
 	Ticker ticker_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_FETCHER_HPP
 

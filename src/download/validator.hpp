@@ -28,7 +28,7 @@
 #include "ticker.hpp"
 #include "../sharedfile.hpp"
 
-namespace dl {
+namespace download_details {
 
 class Validator
 {
@@ -49,7 +49,7 @@ private:
 	Ticker ticker_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_VALIDATOR_HPP
 

@@ -23,11 +23,11 @@
 
 #include "downloader.hpp"
 
-namespace dl {
+namespace download_details {
 
 typedef std::set<Downloader::Ptr> Downloaders;
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_DOWNLOADERS_HPP
 

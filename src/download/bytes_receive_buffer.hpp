@@ -24,7 +24,7 @@
 
 #include "byterange.hpp"
 
-namespace dl {
+namespace download_details {
 
 class BytesReceiveBuffer
 {
@@ -48,7 +48,7 @@ private:
 	ByteRange range_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_BYTES_RECEIVE_BUFFER
 

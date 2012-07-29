@@ -34,7 +34,7 @@
 #include "../settings.hpp"
 #include "../traf.hpp"
 
-namespace dl {
+namespace download_details {
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -45,7 +45,7 @@ using boost::bind;
 using util::since;
 using util::now;
 
-using namespace dl::dlr_state;
+using namespace download_details::dlr_state;
 
 std::size_t Downloader::instances_ = 0;
 
@@ -331,4 +331,4 @@ void Downloader::compose_common_headers(std::ostream& ostr)
 	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
 }
 
-} // namespace dl
+} // namespace download_details

@@ -20,7 +20,7 @@
 
 #include "bytes_receive_buffer.hpp"
 
-namespace dl {
+namespace download_details {
 
 void BytesReceiveBuffer::range(ByteRange r)
 {
@@ -37,4 +37,4 @@ void BytesReceiveBuffer::put(const char* buf, std::size_t len)
 	offset_ += len;
 }
 
-} // namespace dl
+} // namespace download_details

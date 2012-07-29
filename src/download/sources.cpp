@@ -20,7 +20,7 @@
 
 #include "sources.hpp"
 
-namespace dl {
+namespace download_details {
 
 	/*
 void Sources::add(const SourceHost& s)
@@ -34,4 +34,4 @@ void Sources::connect_after(ip::Endpoint e, std::time_t t)
 }
 */
 
-} // namespace dl
+} // namespace download_details

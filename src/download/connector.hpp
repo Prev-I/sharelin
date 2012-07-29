@@ -27,7 +27,7 @@
 #include "downloaders.hpp"
 #include "ticker.hpp"
 
-namespace dl {
+namespace download_details {
 
 class Connector: public boost::enable_shared_from_this<Connector>, public boost::noncopyable
 {
@@ -55,7 +55,7 @@ private:
 	Ticker ticker_;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_CONNECTOR_HPP
 

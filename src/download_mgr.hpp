@@ -27,7 +27,7 @@
 #include "ip.hpp"
 #include "io.hpp"
 
-namespace dl { class Manager; }
+namespace download_details { class Manager; }
 
 class DownloadMgr
 {
@@ -46,7 +46,7 @@ public:
 	inf::DownloadManager info() const;
 
 private:
-	dl::Manager* impl_;
+	download_details::Manager* impl_;
 };
 
 #endif // DOWNLOAD_MGR

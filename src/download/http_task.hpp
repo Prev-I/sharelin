@@ -23,7 +23,7 @@
 
 #include "byterange.hpp"
 
-namespace dl {
+namespace download_details {
 
 struct HttpTask
 {
@@ -38,7 +38,7 @@ struct HttpTask
 	std::string accept_type;
 };
 
-} // namespace dl
+} // namespace download_details
 
 #endif // DL_HTTP_TASK_HPP
 

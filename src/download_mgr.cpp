@@ -19,7 +19,7 @@
 #include "download_mgr.hpp"
 #include "download/manager.hpp"
 
-DownloadMgr::DownloadMgr(): impl_(new dl::Manager) { }
+DownloadMgr::DownloadMgr(): impl_(new download_details::Manager) { }
 DownloadMgr::~DownloadMgr() { delete impl_; }
 
 Id DownloadMgr::create(const DownloadRecipe& r) { return impl_-> create(r); }
