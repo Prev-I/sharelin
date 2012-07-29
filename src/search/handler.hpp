@@ -16,7 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#pragma once
+#ifndef SRCH_HANDLER_HPP
+#define SRCH_HANDLER_HPP
 
 #include <boost/function.hpp>
 
@@ -27,4 +28,6 @@ namespace srch {
 typedef boost::function<void(const Result&)> Handler;
 
 } // namespace srch
+
+#endif // SRCH_HANDLER_HPP
 
