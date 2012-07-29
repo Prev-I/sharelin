@@ -60,65 +60,11 @@ Download::Download(Manager& m, SharedFile f):
 	transfer_(new Transfer(f)),
 	state_(STOP),
 	priority_(0),
-	work_(app::GetTaskServer()),
-	ticker_(app::io())
+	work_(app::GetTaskServer())
 {
 }
 
 Download::~Download() {}
-
-/*
-void Download::Open(const std::string& path)
-{
-	const std::string fileName = FileName(path);
-
-	hash::SHA1 sha1;
-	hash::TTR ttr;
-	hash::MD5 md5;
-	hash::ED2K ed2k;
-
-	try
-	{
-		if(starts_with(fileName, "sha1_"))
-			sha1.fromString(fileName.substr(5));
-		else if(starts_with(fileName, "ttr_"))
-			ttr.fromString(fileName.substr(4));
-		else if(starts_with(fileName, "md5_"))
-			md5.fromString(fileName.substr(4));
-		else if(starts_with(fileName, "ed2k_"))
-			ed2k.fromString(fileName.substr(5));
-		else throw std::runtime_error("temp file name");
-	}
-	catch (HashConversionError&)
-	{
-		throw std::runtime_error("temp file name conversion");
-	}
-
-	assert( !(sha1.empty() && ttr.empty() && md5.empty() && ed2k.empty()) );
-
-	const file_offset_t fileSize = FileSize(path);
-
-	fileInfo_ = app::share().findPath(path);
-	if (!fileInfo_)
-	{
-		verb1::dl << "No shared info for " << path << " creating" << std::endl;
-		share::FileInfo info;
-		info.name = FileName(path);
-		info.path = path;
-		info.size = fileSize;
-		info.sha1 = sha1;
-		info.ttr = ttr;
-		info.md5 = md5;
-		info.ed2k = ed2k;
-		fileInfo_ = app::share().add(info); 
-		assert(fileInfo_);
-	}
-	
-	init_file(fileInfo_->size);
-
-	LoadParams();
-}
-*/
 
 void Download::pause()
 {
@@ -169,29 +115,6 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 	if(state_ != TRANSFER) return;
 	transfer_->accept(pSock, endpoint);
 }
-
-/*
-void Download::init_file(file_offset_t size)
-{
-	if(pFileMap_->empty())
-	{
-		try 
-		{ 
-			char empty = 0;
-			fio::AsyncFile file;
-			file.open(fileInfo_->path, fio::RW); 
-			file.write(&empty, 1, size - 1);
-		}
-		catch(std::exception&)
-		{
-			verb1::dl << "Can't resize file: " << fileInfo_->path << " to " << size << " bytes" << std::endl;
-			state_ = ERROR;
-			return;
-		}
-		pFileMap_->init(size);
-	}
-}
-*/
 
 void Download::DetachMe()
 {
@@ -247,7 +170,6 @@ void Download::Copied(const async_copy::Result& result)
 			verb1::dl << "File moving error. Transfer problem: " << e.what() << std::endl;
 			DetachMe();
 		}
-		//fileInfo_.Path(result.to);
 		DetachMe();
 	}
 	else
@@ -353,12 +275,6 @@ void Download::load()
 	}
 }
 
-void Download::tick()
-{
-	//save();
-	//ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
-}
-
 void Download::save()
 {
 	std::ofstream f(InfPath().c_str());
@@ -387,25 +303,13 @@ void Download::save()
 	f.close();
 }
 
-/*
-uint Download::AvrRate() const
-{
-	return transfer_->rate();
-}
-*/
-
 void Download::resume()
 {
 	if( !(state_ == STOP || state_ == PAUSE) ) 
 		throw BadStatus("Download is not stopped or paused");
 
 	//assert(state_ == STOP || state_ == PAUSE);
-	try
-	{ 
-	//	file_ = app::GetFileMgr()->Open(fileInfo_->path, fio::RW); 
-		file_.open();
-
-	}
+	try { file_.open(); }
 	catch (std::exception& e)
 	{
 		verb1::dl << "Download resume error: " << e.what() << std::endl;
@@ -415,14 +319,12 @@ void Download::resume()
 
 	state_ = TRANSFER;
 	transfer_->start(boost::bind(&Download::on_transferred, this));
-	ticker_.tick(boost::posix_time::minutes(3), boost::bind(&Download::tick, this));
 }
 
 void Download::stop()
 {
 	file_.close();
 	transfer_->stop();
-	ticker_.cancel();
 	work_.Abort();
 	state_ = STOP;
 }

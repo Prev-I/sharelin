@@ -37,7 +37,6 @@
 #include "inf/download.hpp"
 #include "states.hpp"
 #include "../io.hpp"
-#include "ticker.hpp"
 #include "../sharedfile.hpp"
 
 namespace download_details {
@@ -83,7 +82,6 @@ private:
 	void Copied(const async_copy::Result&);
 	void DetachMe();
 	void on_transferred();
-	void tick();
 	void init_file(file_offset_t size);
 
 	std::string InfPath();
@@ -94,7 +92,6 @@ private:
 	dl_state::state_t state_;
 	int priority_;
 	async_task::Work work_;
-	Ticker ticker_;
 };
 
 } // namespace download_details
