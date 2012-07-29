@@ -21,7 +21,7 @@
 
 #include <set>
 
-#include "search/criteria.hpp"
+#include "search_criteria.hpp"
 #include "user_search.hpp"
 #include "idgen.hpp"
 
@@ -34,7 +34,7 @@ public:
 
 	iterator begin() const { return searches_.begin(); }
 	iterator end() const { return searches_.end(); }
-	Id create(const srch::Criteria&);
+	Id create(const SearchCriteria&);
 	UserSearch::Ptr get(Id) const;
 	void remove(UserSearch::Ptr);
 	std::size_t count() const { return searches_.size(); }

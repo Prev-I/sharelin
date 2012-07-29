@@ -25,7 +25,7 @@
 
 #include "search/handler.hpp"
 #include "search/defs.hpp"
-#include "search/criteria.hpp"
+#include "search_criteria.hpp"
 
 class SearchMgr;
 
@@ -41,7 +41,7 @@ public:
 	Searcher(SearchMgr&);
 	~Searcher();
 
-	void search(const srch::Criteria&, srch::Handler);
+	void search(const SearchCriteria&, srch::Handler);
 	void cancel();
 
 private:

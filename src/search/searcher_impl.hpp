@@ -29,7 +29,7 @@
 #include "guid.hpp"
 #include "../g2packet.hpp"
 #include "defs.hpp"
-#include "criteria.hpp"
+#include "search_criteria.hpp"
 #include "searchedhubs.hpp"
 #include "handler.hpp"
 
@@ -43,17 +43,17 @@ public:
 
 	Guid guid()			const { return guid_; }
 	void generate_guid() { guid_.generate(); }
-	const Criteria& criteria() 	const { return criteria_; }
+	const SearchCriteria& criteria() 	const { return criteria_; }
 	bool searched(ip::Address addr) const { return hubs_.searched(addr); }
 	std::size_t fame()		const { return hubs_.size(); }
-	void attach(const Criteria&, Handler);
+	void attach(const SearchCriteria&, Handler);
 	void detach();
 
 	void buildQuery(g2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
 	void buildQuery(g2::Packet& packet) const;
 
 private:
-	Criteria criteria_;
+	SearchCriteria criteria_;
 	Guid guid_;
 	SearchedHubs hubs_;
 	std::set<Guid> guids_;

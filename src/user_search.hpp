@@ -32,20 +32,20 @@ public:
 	typedef boost::shared_ptr<UserSearch> Ptr;
 	typedef std::vector<srch::Result> Results;
 
-	UserSearch(SearchMgr&, Id, const srch::Criteria&);
+	UserSearch(SearchMgr&, Id, const SearchCriteria&);
 	void search();
 	void cancel();
 	Id id() const { return id_; }
 	const Results& results() const { return results_; }
 	const srch::Result& result(Id id) const;
-	const srch::Criteria& criteria() const { return criteria_; }
+	const SearchCriteria& criteria() const { return criteria_; }
 
 private:
 	void on_result(const srch::Result&);
 
 	Searcher searcher_;
 	Id id_;
-	srch::Criteria criteria_;
+	SearchCriteria criteria_;
 	std::vector<srch::Result> results_;
 };
 

@@ -46,7 +46,7 @@ void Transfer::start(Handler h)
 	file_.open();
 	handler_ = h;
 
-	srch::Criteria crt;
+	SearchCriteria crt;
 	crt.sha1 = file_.sha1();
 	crt.ttr = file_.ttr();
 	crt.md5 = file_.md5();

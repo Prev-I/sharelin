@@ -75,7 +75,7 @@ bool ValidateName(const std::string& name, const std::string& test)
 	return 2 * good > bad;
 }
 
-bool ValidateHit(const srch::Hit& hit, const srch::Criteria& criteria)
+bool ValidateHit(const srch::Hit& hit, const SearchCriteria& criteria)
 {
 	const file_offset_t min = criteria.minSize;
 	const file_offset_t max = criteria.maxSize;
@@ -192,7 +192,7 @@ void SearcherImpl::buildQuery(g2::Packet& q2) const
 	buildQuery(q2, ip::Endpoint(), 0);
 }
 
-void SearcherImpl::attach(const Criteria& c, Handler h)
+void SearcherImpl::attach(const SearchCriteria& c, Handler h)
 {
 	if(handler_) throw std::logic_error("Searcher is already attached");
 

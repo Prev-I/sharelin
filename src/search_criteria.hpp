@@ -26,23 +26,19 @@
 #include "media.hpp"
 #include "hashes.hpp"
 
-namespace srch {
-
-struct Criteria
+struct SearchCriteria
 {
-	Criteria(): mediaType(0), minSize(0), maxSize(0) {}
+	SearchCriteria(): mediaType(0), minSize(0), maxSize(0) {}
 	std::string dn;
 	media::Type mediaType;
-	uint64 minSize;
-	uint64 maxSize;
+	file_offset_t minSize;
+	file_offset_t maxSize;
 	hash::SHA1 sha1;
 	hash::TTR ttr;
 	hash::MD5 md5;
 	hash::ED2K ed2k;
 	std::set <std::string> extensions;
 };
-
-} //namespace srch
 
 #endif //SEARCH_CRITERIA_HPP
 

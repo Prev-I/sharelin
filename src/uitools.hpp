@@ -29,7 +29,7 @@
 #include "fileinfo.hpp"
 #include "sharedfile.hpp"
 #include "search/defs.hpp"
-#include "search/criteria.hpp"
+#include "search_criteria.hpp"
 
 namespace Ui {
 
@@ -44,7 +44,7 @@ uint DownloadProgress(const FileMap&);
 uint64 GetSizeValue(const std::string& s);
 std::string RankedNumber(uint64 x, const std::string& separator);
 uint CountPages(uint elements, uint perPage);
-std::string NameFromCriteria(const srch::Criteria& criteria);
+std::string NameFromCriteria(const SearchCriteria& criteria);
 std::string FindStyle(const std::string& style, const std::string& parent);
 file_offset_t count_bytes(const FileMap&, Integrity::Color);
 

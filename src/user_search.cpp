@@ -25,7 +25,7 @@
 
 using boost::bind;
 
-UserSearch::UserSearch(SearchMgr& m, Id id, const srch::Criteria& c):
+UserSearch::UserSearch(SearchMgr& m, Id id, const SearchCriteria& c):
 	searcher_(m), id_(id), criteria_(c)
 {
 }

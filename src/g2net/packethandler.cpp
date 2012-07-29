@@ -31,7 +31,7 @@
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "../g2tools.hpp"
-#include "../search/criteria.hpp"
+#include "search_criteria.hpp"
 
 namespace g2 {
 
@@ -142,7 +142,7 @@ void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::proto
 
 void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)
 {
-	srch::Criteria criteria;
+	SearchCriteria criteria;
 	ip::Endpoint returnEndpoint;
 	Guid guid;
 	std::string dn;

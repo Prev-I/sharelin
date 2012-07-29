@@ -22,7 +22,7 @@
 #include "searches.hpp"
 #include "foreach.hpp"
 
-Id UiSearches::create(const srch::Criteria& c)
+Id UiSearches::create(const SearchCriteria& c)
 {
 	UserSearch::Ptr p(new UserSearch(app::searches(), idgen_.get(), c));
 	p->search();

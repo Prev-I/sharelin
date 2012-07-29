@@ -7,6 +7,7 @@ find_package(ZLIB REQUIRED)
 
 include_directories(${Boost_INCLUDE_DIRS})
 include_directories(src/common)
+include_directories(src)
 
 set (CMAKE_BUILD_TYPE debug)
 set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -O0 -Wall -ansi")

@@ -532,7 +532,7 @@ void DefaultReactor::QSearchResults()
 	UserSearch::Ptr s = manager_.searches().get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
-	const srch::Criteria& criteria = s->criteria();
+	const SearchCriteria& criteria = s->criteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
@@ -584,7 +584,7 @@ void DefaultReactor::QRemoveSearch()
 
 void DefaultReactor::QNewSearch()
 {
-	srch::Criteria criteria;
+	SearchCriteria criteria;
 
 	const Ui::Query& q = CurrentQuery();
 
@@ -931,7 +931,7 @@ void DefaultReactor::QSearches()
 	{
 		UserSearch::Ptr s = *i;
 
-		const srch::Criteria& crit = s->criteria();
+		const SearchCriteria& crit = s->criteria();
 		Put("id", s->id());
 		std::stringstream scrit;
 		scrit << Ui::NameFromCriteria(crit);
