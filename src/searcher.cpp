@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009-2011  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -21,7 +21,6 @@
 #include "searcher.hpp"
 #include "search_mgr.hpp"
 #include "search/searcher_impl.hpp"
-#include "verb.hpp"
 
 using namespace srch;
 
@@ -39,6 +38,8 @@ Searcher::~Searcher()
 
 void Searcher::search(const Criteria& c, Handler h)
 {
+	if(attached_) throw std::logic_error("Search is already attached");
+
 	impl_->attach(c, h);
 	manager_.attach(impl_);
 	attached_ = true;
@@ -48,7 +49,6 @@ void Searcher::cancel()
 {
 	if(attached_)
 	{
-		verb1::sr << "Initiating detach" << std::endl;
 		impl_->detach();
 		manager_.detach(impl_);
 		attached_ = false;

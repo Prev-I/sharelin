@@ -192,8 +192,6 @@ void Search::attach(SearcherImpl* s)
 	verb2::sr << "Creating new search" << std::endl;
 
 	s->generate_guid();
-#warning "error check"
-#warning "clear s"
 	holder_.attach(s);
 	queue_.push(s, 0);
 }
