@@ -23,16 +23,17 @@
 
 #include <boost/bind.hpp>
 
-#include "search/privatesearcher.hpp"
 #include "ui/template.hpp"
 #include "ui/sortoption.hpp"
 #include "filemap.hpp"
 #include "fileinfo.hpp"
 #include "sharedfile.hpp"
+#include "search/defs.hpp"
+#include "search/criteria.hpp"
 
 namespace Ui {
 
-typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
+//typedef boost::shared_ptr<srch::PrivateSearcher> SearcherPtr;
 
 std::string HumanReadable(uint64 x);
 std::string TimeRange(std::time_t);

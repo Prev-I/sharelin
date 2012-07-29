@@ -37,8 +37,6 @@ namespace app
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
 	async_task::Server* GetTaskServer();
-	WebuiServer* GetWebui();
-	TelnetServer* GetTelnet();
 
 	void debug();
 	void shutdown();

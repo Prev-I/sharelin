@@ -16,8 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_PRIVATESEARCHER_HPP 
-#define SEARCH_PRIVATESEARCHER_HPP
+#pragma once
 
 #include <vector>
 #include <set>
@@ -32,48 +31,34 @@
 #include "defs.hpp"
 #include "criteria.hpp"
 #include "searchedhubs.hpp"
+#include "handler.hpp"
 
 namespace srch {
 
-class PrivateSearcher
+class SearcherImpl
 {
 public:
-	typedef boost::shared_ptr <PrivateSearcher> Ptr;
-
-	PrivateSearcher(const srch::Criteria& criteria, Guid guid, Id id);
-
-	void clear() { results_.clear(); }
 	void hit(const g2::Packet& pk, ip::Endpoint from);
 	void done(ip::Address, std::time_t);
 
-	Id id() 			const { return id_; }
 	Guid guid()			const { return guid_; }
-	std::size_t count() 		const { return results_.size(); }
+	void generate_guid() { guid_.generate(); }
 	const Criteria& criteria() 	const { return criteria_; }
 	bool searched(ip::Address addr) const { return hubs_.searched(addr); }
 	std::size_t fame()		const { return hubs_.size(); }
+	void attach(const Criteria&, Handler);
+	void detach();
 
-	const Result& result(Id) const;
 	void buildQuery(g2::Packet& packet, ip::Endpoint endpoint, uint32 qkey) const;
 	void buildQuery(g2::Packet& packet) const;
 
-	template <typename T> void dumpResults(T begin) const
-	{
-		std::copy(results_.begin(), results_.end(), begin);
-	}
-
 private:
-	typedef std::vector<Result> ResultsContainer;
-
 	Criteria criteria_;
 	Guid guid_;
-	Id id_;
 	SearchedHubs hubs_;
-	ResultsContainer results_;
 	std::set<Guid> guids_;
+	Handler handler_;
 };
 
 } //namespace srch
-
-#endif //PRIVATESEARCHER_HPP
 

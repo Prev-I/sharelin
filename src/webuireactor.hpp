@@ -21,8 +21,13 @@
 
 #include "defaultreactor.hpp"
 
+class UiMgr;
+
 class WebuiReactor: public DefaultReactor
 {
+public:
+	WebuiReactor(UiMgr&);
+
 protected:
 	void ProcessQuery();
 	uint PageSize() const;

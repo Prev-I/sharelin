@@ -18,77 +18,72 @@
 
 #include <assert.h>
 
+#include <boost/bind.hpp>
+
 #include "manager.hpp"
-#include "privatesearcher.hpp"
-#include "search.hpp"
-#include "keykeeper.hpp"
-#include "keygather.hpp"
+#include "searcher_impl.hpp"
+#include "../io.hpp"
+
+using boost::bind;
 
 namespace srch {
 
 Manager::Manager():
-	pKeeper_	(new KeyKeeper),
-	pGather_	(new KeyGather(pKeeper_.get())),
-	pSearch_	(new Search(pKeeper_.get(), pGather_.get()))
+	ticker_(app::io()), 
+	gather_(keeper_),
+	search_(keeper_, gather_)
 {
 }
 
-Manager::~Manager()
+void Manager::start()
 {
+	ticker_.tick(boost::posix_time::milliseconds(100), bind(&Manager::tick, this));
+}
+
+void Manager::shutdown()
+{
+	ticker_.cancel();
+#warning "clear everything"
 }
 
 void Manager::onPacketQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	pSearch_->onQA(pk, endpoint, proto);
+	search_.onQA(pk, endpoint, proto);
 }
 
-void Manager::detach(Searcher s) 
+void Manager::detach(SearcherImpl* s) 
 { 
-	pSearch_->remove(s);
-}
-
-Searcher Manager::get(Guid guid) const 
-{ 
-	return pSearch_->get(guid);
-}
-
-Searcher Manager::get(Id id) const 
-{ 
-	return pSearch_->get(id); 
-}
-
-void Manager::dump(Container& c) const
-{
-	pSearch_->dump(c);
+	search_.detach(s);
 }
 
 void Manager::debug() const
 {
-	pKeeper_->debug();
-	pGather_->debug();
-	pSearch_->debug();
+	keeper_.debug();
+	gather_.debug();
+	search_.debug();
 }
 
 void Manager::onPacketQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	pSearch_->onQH2(qh2, endpoint);
+	search_.onQH2(qh2, endpoint);
 }
 
 void Manager::onPacketQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto)
 {
-	pGather_->onQKA(qka, endpoint, proto);
+	gather_.onQKA(qka, endpoint, proto);
 }
 
 void Manager::tick()
 {
-	pSearch_->tick();
-	pGather_->tick();
-	pKeeper_->tick();
+	search_.tick();
+	gather_.tick();
+	keeper_.tick();
+	ticker_.tick(boost::posix_time::milliseconds(100), boost::bind(&Manager::tick, this));
 }
 
-Searcher Manager::create(const Criteria& c, Initiator t)
+void Manager::attach(SearcherImpl* s)
 {
-	return pSearch_->create(c, t);
+	search_.attach(s);
 }
 
 } //namespace srch

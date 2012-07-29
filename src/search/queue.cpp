@@ -16,29 +16,45 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "searchersholder.hpp"
-#include "util.hpp"
+#include <limits>
+
+#include "queue.hpp"
 
 namespace srch {
 
-SearcherPtr SearchersHolder::get(Guid g) const
+SearcherImpl* Queue::pop()
 {
-	Container::const_iterator i = searchers_.find(g);
+	SearcherImpl* p(0);
 
-	PrivateSearcher::Ptr p;
-	if (i != searchers_.end()) p = i->second;
+	if (!queue_.empty())
+	{
+		p = queue_.top().first;
+		queue_.pop();
+	}
 
 	return p;
 }
 
-SearcherPtr SearchersHolder::get(Id id) const
+void Queue::remove(SearcherImpl* p)
 {
-	SearcherPtr p;
+	Container tmp;
 
-	for(Container::const_iterator i = searchers_.begin(); !p && i != searchers_.end(); ++i)
-		if(i->second->id() == id) p = i->second;
+	while (!queue_.empty())
+	{
+		if (queue_.top().first != p)
+			tmp.push(queue_.top());
 
-	return p;
+		queue_.pop();
+	}
+
+	std::swap(queue_, tmp);
+}
+
+std::time_t Queue::after() const 
+{
+	if (queue_.empty()) return std::numeric_limits <std::time_t>::max();
+
+	return queue_.top().second;
 }
 
 } // namespace srch

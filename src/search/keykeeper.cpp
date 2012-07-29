@@ -60,7 +60,7 @@ void KeyKeeper::tick()
 		erase_if(hubs_, OldKey(util::now(), KEY_TTL));
 }
 
-QueriableHub KeyKeeper::selectFor(SearcherPtr p) const
+QueriableHub KeyKeeper::selectFor(SearcherImpl* p) const
 {
 	const std::time_t now = util::now();
 

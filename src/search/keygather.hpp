@@ -36,7 +36,7 @@ class KeyGather
 	enum { MAX_ISSUE = 10 };
 
 public:
-	KeyGather(KeyKeeper*);
+	KeyGather(KeyKeeper&);
 
 	void fresh(ip::Endpoint);
 	void tick();
@@ -50,7 +50,7 @@ private:
 
 	void query(ip::Endpoint);
 
-	KeyKeeper* pKeeper_;
+	KeyKeeper& keeper_;
 	IssuedHubs issued_;
 	util::Period periodPurge_;
 

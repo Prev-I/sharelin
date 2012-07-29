@@ -141,7 +141,7 @@ void TelnetClient::DetachMe()
 {
 	boost::shared_ptr<TelnetClient> me(shared_from_this());
 	stop();
-	app::GetTelnet()->Detach(me);
+	pServer_->Detach(me);
 }
 
 void TelnetClient::ProcessQuery(const std::string& sq)

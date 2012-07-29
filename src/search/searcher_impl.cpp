@@ -17,11 +17,11 @@
 */
 
 #include <limits>
-#include <iostream>
+#include <stdexcept>
 
 #include <boost/algorithm/string.hpp>
 
-#include "privatesearcher.hpp"
+#include "searcher_impl.hpp"
 #include "../g2packet.hpp"
 #include "../app.hpp"
 #include "../g2tools.hpp"
@@ -137,15 +137,8 @@ template <typename T> void InsertHash(g2::Writer& w, const T& hash, const std::s
 	w.Close(g2::URN);
 }
 
-PrivateSearcher::PrivateSearcher(const Criteria& criteria, Guid guid, Id id):
-	criteria_(criteria),
-	guid_(guid),
-	id_(id),
-	hubs_(3600)
-{
-}
-
-const Result& PrivateSearcher::result(Id id) const
+/*
+const Result& SearcherImpl::result(Id id) const
 {
 	std::size_t i = 0;
 	for (i = 0; i < results_.size(); ++i)
@@ -155,6 +148,7 @@ const Result& PrivateSearcher::result(Id id) const
 
 	return results_[i];
 }	
+*/
 
 void TranslateHit(g2::Reader r, Hit& hit)
 {
@@ -188,17 +182,31 @@ void TranslateHit(g2::Reader r, Hit& hit)
 	}
 }
 
-void PrivateSearcher::done(ip::Address addr, std::time_t now)
+void SearcherImpl::done(ip::Address addr, std::time_t now)
 {
 	hubs_.searched(addr, now);
 }
 
-void PrivateSearcher::buildQuery(g2::Packet& q2) const
+void SearcherImpl::buildQuery(g2::Packet& q2) const
 {
 	buildQuery(q2, ip::Endpoint(), 0);
 }
 
-void PrivateSearcher::buildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey) const
+void SearcherImpl::attach(const Criteria& c, Handler h)
+{
+	if(handler_) throw std::logic_error("Searcher is already attached");
+
+	criteria_ = c;
+	handler_ = h;
+}
+
+void SearcherImpl::detach()
+{
+	Handler h;
+	h.swap(handler_);
+}
+
+void SearcherImpl::buildQuery(g2::Packet& q2, ip::Endpoint endpoint, uint32 qkey) const
 {
 	g2::Writer w(q2);
 
@@ -266,7 +274,7 @@ void fun(const g2::Packet& pk)
 }
 */
 
-void PrivateSearcher::hit(const g2::Packet& qh2, ip::Endpoint from)
+void SearcherImpl::hit(const g2::Packet& qh2, ip::Endpoint from)
 {
 //	fun(qh2);
 	std::vector <Hit> hits;
@@ -349,13 +357,12 @@ void PrivateSearcher::hit(const g2::Packet& qh2, ip::Endpoint from)
 	{
 		Result sr;
 		sr.host.rate = rate;
-		sr.id = results_.size();
 		sr.host.guid = senderGuid;
 		sr.host.nick = nick;
 		sr.host.endpoint = senderEndpoint;
 		sr.host.hubs = hubs;
 		sr.hit = hits[i];
-		results_.push_back(sr);
+		handler_(sr);
 	}
 }
 

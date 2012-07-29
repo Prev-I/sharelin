@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009-2011  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2009-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,16 +16,38 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "searcher.hpp"
+#ifndef DOWNLOAD_MGR
+#define DOWNLOAD_MGR
 
-namespace srch {
+#include <string>
 
-PrivateSearcher::Ptr Searcher::lock() const
+#include "dl/recipe.hpp"
+#include "dl/inf.hpp"
+#include "types.hpp"
+#include "ip.hpp"
+#include "io.hpp"
+
+namespace dl { class Manager; }
+
+class DownloadMgr
 {
-	if (searcher_.expired()) throw LockError();
+public:
+	DownloadMgr();
+	~DownloadMgr();
+	Id create(const dl::Recipe&);
+	void Start();
+	void Shutdown();
+	void onGiv(TcpSocketPtr, ip::Endpoint, const std::string&);
+	void set_priority(Id, uint);
+	void pause(Id);
+	void resume(Id);
+	void cancel(Id);
+	dl::inf::Download info_download(Id) const ;
+	dl::inf::Manager info() const;
 
-	return searcher_.lock();
-}
+private:
+	dl::Manager* impl_;
+};
 
-} // namespace srch
+#endif // DOWNLOAD_MGR
 

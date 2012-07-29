@@ -28,12 +28,14 @@
 #include "types.hpp"
 #include <limits>
 
+class UiMgr;
+
 namespace Ui {
 
 class Reactor
 {
 public:
-	Reactor(): pTpl_(0) {}
+	Reactor(UiMgr&);
 	virtual ~Reactor() {}
 	void Root(const std::string& root);
 	std::string Root() const;
@@ -89,6 +91,7 @@ protected:
 	std::string root_;
 	SortOptionContainer sortOptions_;
 	OptionsContainer options_;
+	UiMgr& manager_;
 
 private:
 //	void Finilize(std::string&);

@@ -18,13 +18,16 @@
 
 #include "webuiserver.hpp"
 #include "webuireactor.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 #include "webuiclient.hpp"
 #include "debug.hpp"
+#include "io.hpp"
+#include "app.hpp"
+#include "settings.hpp"
+#include "ui_mgr.hpp"
 
-WebuiServer::WebuiServer(ba::io_service& io):
-	Ui::Server(io, new WebuiReactor())
+WebuiServer::WebuiServer(UiMgr& m):
+	Ui::Server(app::io(), new WebuiReactor(m))
 {
 //	pReactor_ = new WebuiReactor;
 }

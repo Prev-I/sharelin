@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -26,12 +26,8 @@
 #include "downloads.hpp"
 #include "io.hpp"
 #include "settings.hpp"
-#include "search.hpp"
-#include "telnetserver.hpp"
 #include "trafmanager.hpp"
-#include "webuiserver.hpp"
 #include "g2net.hpp"
-#include "share.hpp"
 #include "asynctaskserver.hpp"
 #include "uploadmanager.hpp"
 #include "history.hpp"
@@ -39,6 +35,9 @@
 #include "gate.hpp"
 #include "updateswatch.hpp"
 #include "ticker.hpp"
+#include "ui_mgr.hpp"
+#include "share_mgr.hpp"
+#include "search_mgr.hpp"
 
 namespace {
 
@@ -92,38 +91,15 @@ void Application::updateSettings()
 	pSettingsMgr->Save();
 	traf_in_->quota(getSettings()->net.maxBwIn * 0.95);
 	traf_out_->quota(getSettings()->net.maxBwOut * 0.95);
-	pWebui->UpdateSettings();
+	ui_->update_settings();
 	share_->updateSettings();
-}
-
-void Application::startWebui()
-{
-	const uint port = getSettings()->webui.port;
-	if(port == 0) return;
-
-	verb1::app << "Starting web ui on port " << port << std::endl;
-	pWebui->Start();
-	//pWebui->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
-}
-
-void Application::startTelnet()
-{
-	const uint port = getSettings()->telnet.port;
-	if(port == 0) return;
-
-	verb1::app << "Starting telnet on port " << port << std::endl;
-	pTelnet->Start();
-	//pTelnet->GetPrefs().sorting.Update(Ui::Tags::sres, Ui::Tags::sources);
 }
 
 void Application::debug() const
 {
-	SearchMan::inst().debug();
-	pWebui->debug();
 	pGate->debug();
 	pNet->debug();
 	pUploadManager->debug();
-
 }
 
 void Application::create_modules()
@@ -131,8 +107,6 @@ void Application::create_modules()
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
-	pWebui.reset(new WebuiServer(app::io()));
-	pTelnet.reset(new TelnetServer(app::io()));
 	pTaskServer.reset(new async_task::Server(app::io(), 5));
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
@@ -142,8 +116,10 @@ void Application::create_modules()
 	ticker_.reset(new Ticker(app::io()));
 	downloads_.reset(new DownloadMgr);
 	share_.reset(new ShareMgr);
+	search_.reset(new SearchMgr);
 	traf_in_.reset(new TrafManager);
 	traf_out_.reset(new TrafManager);
+	ui_.reset(new UiMgr);
 }
 
 void Application::init()
@@ -166,14 +142,14 @@ void Application::init()
 
 	pSecurity->Start();
 	share_->start();
+	search_->start();
 
 	if(getSettings()->net.firewalled == Settings::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
 	pNet->start();
-	startWebui();
-	startTelnet();
+	ui_->start();
 	downloads_->Start();
 
 	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
@@ -201,7 +177,6 @@ void Application::tick()
 {
 	const std::time_t now = util::now();
 
-	SearchMan::inst().tick();
 	pNet->tick();
 	traf_in_->tick(now);
 	traf_out_->tick(now);
@@ -219,6 +194,7 @@ void Application::shutdown()
 
 DownloadMgr& Application::downloads() { return *downloads_; }
 ShareMgr& Application::share() { return *share_; }
+SearchMgr& Application::search() { return *search_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
 TrafManager& Application::traf_out() { return *traf_out_; }
 
@@ -227,6 +203,9 @@ void Application::stop()
 	verb1::app << "Shutting down" << std::endl;
 
 	ticker_->cancel();
+
+	verb1::app << "Stopping searches" << std::endl;
+	search_->shutdown();
 
 	verb1::app << "Shutting down connections acceptor" << std::endl;
 	pGate->shutdown();
@@ -237,11 +216,8 @@ void Application::stop()
 	verb1::app << "Aborting async tasks" << std::endl;
 	pTaskServer->AbortAll();
 
-	verb1::app << "Shutting down web ui server" << std::endl;
-	pWebui->stop();
-
-	verb1::app << "Shutting down telnet server" << std::endl;
-	pTelnet->stop();
+	verb1::app << "Shutting down ui" << std::endl;
+	ui_->shutdown();
 
 	verb1::app << "Shutting down G2 network" << std::endl;
 	pNet->shutdown();

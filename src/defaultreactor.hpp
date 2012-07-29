@@ -26,10 +26,12 @@
 #include <algorithm>
 #include "dl/inf.hpp"
 
+class UiMgr;
+
 class DefaultReactor: public Ui::Reactor
 {
 protected:
-	DefaultReactor();
+	DefaultReactor(UiMgr&);
 //	virtual void Query(const Ui::Command&, std::string&);
 	virtual void ProcessQuery();
 	virtual void QNewSearch();
@@ -64,7 +66,6 @@ protected:
 	virtual void QUiset();
 	virtual void QSyncShare();
 	void DumpDownloaders(Ui::Template&, const dl::inf::Download&);
-	std::size_t CountUserSearches();
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)

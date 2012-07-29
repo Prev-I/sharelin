@@ -25,7 +25,7 @@
 class TelnetServer: public Ui::Server
 {
 public:
-	TelnetServer(ba::io_service&);
+	TelnetServer(UiMgr&);
 	void Start();
 private:
 	std::string StylePrefix() const;

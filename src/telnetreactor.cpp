@@ -19,6 +19,13 @@
 #include "telnetreactor.hpp"
 #include "app.hpp"
 #include "settings.hpp"
+#include "ui_mgr.hpp"
+
+TelnetReactor::TelnetReactor(UiMgr& m):
+	DefaultReactor(m)
+{
+}
+
 
 uint TelnetReactor::PageSize() const
 {

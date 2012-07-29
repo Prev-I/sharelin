@@ -22,8 +22,13 @@
 #include "defaultreactor.hpp"
 #include "ui/query.hpp"
 
+class UiMgr;
+
 class TelnetReactor: public DefaultReactor
 {
+public:
+	TelnetReactor(UiMgr&);
+
 protected:
 	void ProcessQuery();
 	Ui::Query lastQuery_;

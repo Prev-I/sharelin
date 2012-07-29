@@ -22,8 +22,8 @@
 #include <map>
 
 #include "defs.hpp"
-#include "searcherptr.hpp"
 #include "period.hpp"
+#include "searcher_impl.hpp"
 
 namespace srch {
 
@@ -39,7 +39,7 @@ public:
 	void tick();
 
 	bool has(ip::Address addr) const { return hubs_.find(addr) != hubs_.end(); }
-	QueriableHub selectFor(SearcherPtr) const;
+	QueriableHub selectFor(SearcherImpl*) const;
 
 	void debug() const;
 

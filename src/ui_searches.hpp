@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2009-2011 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,46 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <limits>
+#ifndef UI_SEARCHES_HPP
+#define UI_SEARCHES_HPP
 
-#include "searchersqueue.hpp"
+#include <set>
 
-namespace srch {
+#include "search/criteria.hpp"
+#include "user_search.hpp"
+#include "idgen.hpp"
 
-PrivateSearcher::Ptr SearchersQueue::pop()
+class UiSearches
 {
-	PrivateSearcher::Ptr p;
+	typedef std::set<UserSearch::Ptr> Searches;
 
-	if (!queue_.empty())
-	{
-		p = queue_.top().first;
-		queue_.pop();
-	}
+public:
+	typedef Searches::const_iterator iterator;
 
-	return p;
-}
+	iterator begin() const { return searches_.begin(); }
+	iterator end() const { return searches_.end(); }
+	Id create(const srch::Criteria&);
+	UserSearch::Ptr get(Id) const;
+	void remove(UserSearch::Ptr);
+	std::size_t count() const { return searches_.size(); }
+	void clear();
 
-void SearchersQueue::remove(PrivateSearcher::Ptr p)
-{
-	Container tmp;
+private:
 
-	while (!queue_.empty())
-	{
-		if (queue_.top().first == p) continue;
-		
-		tmp.push(queue_.top());
-		queue_.pop();
-	}
+	Searches searches_;
+	Misc::IdGenerator idgen_;
+};
 
-	std::swap(queue_, tmp);
-}
-
-std::time_t SearchersQueue::after() const 
-{
-	if (queue_.empty()) return std::numeric_limits <std::time_t>::max();
-
-	return queue_.top().second;
-}
-
-} // namespace srch
+#endif // UI_SEARCHES_HPP
 

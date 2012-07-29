@@ -25,6 +25,9 @@
 #include "../io.hpp"
 #include "../traf.hpp"
 #include "../verb.hpp"
+#include "../search.hpp"
+
+using boost::bind;
 
 namespace dl {
 
@@ -34,7 +37,8 @@ Transfer::Transfer(SharedFile f):
 	validator_(file_),
 	traf_(app::traf_in()),
 	connector_(new Connector(*fetcher_, sources_)),
-	ticker_(app::io())
+	ticker_(app::io()),
+	searcher_(app::search())
 	{
 	}	
 
@@ -49,7 +53,8 @@ void Transfer::start(Handler h)
 	crt.md5 = file_.md5();
 	crt.ed2k = file_.ed2k();
 
-	searcher_ = SearchMan::inst().create(crt, srch::AUTO);
+	searcher_.search(crt, bind(&Transfer::on_search_result, this, _1));
+	//searcher_ = SearchMan::inst().create(crt, srch::AUTO);
 
 	validator_.start();
 	fetcher_->start();
@@ -59,7 +64,8 @@ void Transfer::start(Handler h)
 
 void Transfer::stop_work()
 {
-	SearchMan::inst().detach(searcher_);
+	searcher_.cancel();
+//	SearchMan::inst().detach(searcher_);
 	validator_.stop();
 	fetcher_->stop();
 	connector_->stop();
@@ -113,12 +119,12 @@ void Transfer::tick()
 
 	ticker_.tick(boost::posix_time::seconds(1), boost::bind(&Transfer::tick, this));
 	
-	assert(searcher_.attached());
-	std::vector<srch::Result> results;
-	searcher_.dumpResults(std::back_inserter(results));
-	searcher_.clear();
-	foreach(const srch::Result& r, results)
-		on_search_result(r);
+//	assert(searcher_.attached());
+//	std::vector<srch::Result> results;
+//	searcher_.dumpResults(std::back_inserter(results));
+//	searcher_.clear();
+//	foreach(const srch::Result& r, results)
+//		on_search_result(r);
 }
 
 void Transfer::on_search_result(const srch::Result& r)

@@ -25,11 +25,12 @@
 #include "ui/tag.hpp"
 
 class WebUIClient;
+class UiMgr;
 
 class WebuiServer: public Ui::Server
 {
 public:
-	WebuiServer(ba::io_service&);
+	WebuiServer(UiMgr&);
 	~WebuiServer();
 
 //	void SetReloadRate(Ui::Tags::Type, uint);

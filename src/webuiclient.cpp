@@ -193,7 +193,7 @@ void WebUIClient::DetachMe()
 {
 	boost::shared_ptr<WebUIClient> me(shared_from_this());
 	stop();
-	app::GetWebui()->Detach(me);
+	pServer_->Detach(me);
 }
 
 void WebUIClient::OnContent(const bs::error_code& err)
@@ -217,7 +217,7 @@ void WebUIClient::HandleRequest()
 	{
 		if(method_ == GET && starts_with(object_, "/img"))
 		{
-			object_.insert(0, app::GetWebui()->StyleRoot());
+			object_.insert(0, pServer_->StyleRoot());
 			ServeFile();
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))

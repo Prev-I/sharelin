@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,7 +17,7 @@
 */
 
 #include "search.hpp"
-#include "searchersholder.hpp"
+#include "holder.hpp"
 #include "util.hpp"
 #include "neighbors.hpp"
 #include "keygather.hpp"
@@ -31,16 +31,18 @@
 
 namespace srch {
 
-Search::Search(KeyKeeper* kp, KeyGather* kg):
-	pKeeper_(kp),
-	pGather_(kg),
+Search::Search(KeyKeeper& k, KeyGather& g):
+	keeper_(k),
+	gather_(g),
 	tick_(boost::posix_time::milliseconds(250))
 {
 }
 
-void Search::remove(Searcher s) 
+void Search::detach(SearcherImpl* s) 
 { 
-	holder_.detach(s.lock()->guid()); 
+	verb1::sr << "Detaching search" << std::endl;
+	holder_.detach(s);
+	queue_.remove(s);
 }
 
 void Search::debug() const 
@@ -60,7 +62,7 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 	Guid guid;
 	r.read(guid.begin(), 16);
 
-	SearcherPtr p = holder_.get(guid);
+	SearcherImpl* p = holder_.get(guid);
 	if(!p) return;
 
 	const std::time_t now = util::now();
@@ -109,8 +111,8 @@ void Search::onQH2(const g2::Packet& qh2, ip::Endpoint ep)
 	r.advance(1);
 	r.read(guid.begin(), 16);
 
-	PrivateSearcher::Ptr p = holder_.get(guid);
-	if (p) p->hit(qh2, ep);
+	SearcherImpl* p = holder_.get(guid);
+	if(p) p->hit(qh2, ep);
 }
 
 void Search::tick()
@@ -119,10 +121,10 @@ void Search::tick()
 
 	if (!hasWork) return;
 
-	SearcherPtr p = queue_.pop();
+	SearcherImpl* p = queue_.pop();
 	assert(p);
 
-	verb3::sr << "Initiating search id:" << p->id() << " fame: " << p->fame() << std::endl;
+//	verb3::sr << "Initiating search id:" << p->id() << " fame: " << p->fame() << std::endl;
 	std::time_t delay = 0;
 	const double scale = 0.3;
 
@@ -131,14 +133,14 @@ void Search::tick()
 	else 
 	{
 		delay = 60;
-		pGather_->requestKeys();
+		gather_.requestKeys();
 	}
-	verb3::sr << "Delaying search id: " << p->id() << " for: " << delay << std::endl;
+	//verb3::sr << "Delaying search id: " << p->id() << " for: " << delay << std::endl;
 
 	queue_.push(p, util::now() + delay);
 }
 
-bool Search::localSearch(SearcherPtr p)
+bool Search::localSearch(SearcherImpl* p)
 {
 	ip::Address addr;
 
@@ -162,13 +164,13 @@ bool Search::localSearch(SearcherPtr p)
 	return !addr.empty();
 }
 
-bool Search::foreignSearch(SearcherPtr p)
+bool Search::foreignSearch(SearcherImpl* p)
 {
-	const QueriableHub hub = pKeeper_->selectFor(p);
+	const QueriableHub hub = keeper_.selectFor(p);
 	if(!hub.qkey) return false;
 
 	p->done(hub.endpoint.address, util::now());
-	pKeeper_->rest(hub.endpoint.address, util::now() + HUB_REST_TIME);
+	keeper_.rest(hub.endpoint.address, util::now() + HUB_REST_TIME);
 
 	verb2::sr << "Sending search request to " << hub.endpoint << " proxy: " << hub.proxy << " qkey: " << hub.qkey << std::endl;
 
@@ -179,6 +181,18 @@ bool Search::foreignSearch(SearcherPtr p)
 	return true;
 }
 
+void Search::attach(SearcherImpl* s)
+{
+	verb2::sr << "Creating new search" << std::endl;
+
+	s->generate_guid();
+#warning "error check"
+#warning "clear s"
+	holder_.attach(s);
+	queue_.push(s, 0);
+}
+
+/*
 Searcher Search::create(const Criteria& criteria, Initiator t)
 {
 	verb2::sr << "Creating new search. Initiator: " << (t == AUTO ? "auto" : "user") << std::endl;
@@ -191,6 +205,7 @@ Searcher Search::create(const Criteria& criteria, Initiator t)
 
 	return p;
 }
+*/
 
 } // namespace srch
 

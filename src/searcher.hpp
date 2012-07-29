@@ -16,42 +16,40 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_SEARCHERSQUEUE_HPP
-#define SEARCH_SEARCHERSQUEUE_HPP
+#ifndef SEARCHER_HPP
+#define SEARCHER_HPP
 
-#include <queue>
-#include <ctime>
-#include <utility>
+#include <stdexcept>
 
-#include "privatesearcher.hpp"
+#include <boost/noncopyable.hpp>
+
+#include "search/handler.hpp"
+#include "search/defs.hpp"
+#include "search/criteria.hpp"
+
+class SearchMgr;
 
 namespace srch {
 
-class SearchersQueue
-{
-public:
-	PrivateSearcher::Ptr pop();
-	void push(PrivateSearcher::Ptr p, std::time_t a) { queue_.push(std::make_pair(p, a)); }
-	void remove(PrivateSearcher::Ptr); 
-
-	bool empty() const { return queue_.empty(); }
-	std::time_t after() const;
-	std::size_t size() const { return queue_.size(); }
-
-private:
-	typedef std::pair <PrivateSearcher::Ptr, std::time_t> Element;
-
-	struct Comparer
-	{
-		bool operator()(const Element& e1, const Element& e2) const { return e2.second < e1.second; }
-	};
-
-	typedef std::priority_queue <Element, std::vector <Element>, Comparer> Container;
-	Container queue_;
-};
-
+class SearcherImpl;
 
 } // namespace srch
 
-#endif // SEARCH_SEARCHERSQUEUE_HPP
+class Searcher: public boost::noncopyable
+{
+public:
+	Searcher(SearchMgr&);
+	~Searcher();
+
+	void search(const srch::Criteria&, srch::Handler);
+	void cancel();
+
+private:
+	srch::SearcherImpl* impl_;
+	SearchMgr& manager_;
+	bool attached_;
+};
+
+
+#endif //SEARCHER_HPP
 

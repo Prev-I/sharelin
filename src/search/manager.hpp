@@ -24,42 +24,39 @@
 #include <boost/noncopyable.hpp>
 
 #include "ip.hpp"
-#include "container.hpp"
 #include "../g2packet.hpp"
-#include "period.hpp"
+#include "ticker.hpp"
+#include "searcher_impl.hpp"
+#include "keykeeper.hpp"
+#include "keygather.hpp"
+#include "search.hpp"
 
 namespace srch {
-
-class KeyGather;
-class KeyKeeper;
-class Search;
 
 class Manager: public boost::noncopyable
 {
 public:
 	Manager();
-	~Manager();
 
-	Searcher create(const Criteria& criteria, Initiator);
-	void detach(Searcher s); 
-	void tick();
+	void start();
+	void shutdown();
 
-	Searcher get(Guid guid) const;
-	Searcher get(Id id) const;
+	void attach(SearcherImpl* s);
+	void detach(SearcherImpl* s); 
 
 	void onPacketQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
 	void onPacketQA(const g2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
 
-	void dump(Container&) const;
-
 	void debug() const;
 
 private:
+	void tick();
 
-	std::auto_ptr <KeyKeeper> pKeeper_;
-	std::auto_ptr <KeyGather> pGather_;
-	std::auto_ptr <Search> pSearch_;
+	Ticker ticker_;
+	KeyKeeper keeper_;
+	KeyGather gather_;
+	Search search_;
 };
 
 } //namespace srch

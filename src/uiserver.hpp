@@ -32,6 +32,9 @@
 #include "ui/sortoption.hpp"
 #include "ui/tag.hpp"
 #include "uiclient.hpp"
+#include "ui_searches.hpp"
+
+class UiMgr;
 
 namespace Ui {
 

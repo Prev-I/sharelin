@@ -18,6 +18,7 @@
 
 #include "uireactor.hpp"
 #include "ui/template.hpp"
+#include "ui_mgr.hpp"
 
 namespace Ui {
 
@@ -29,6 +30,12 @@ void Reactor::Root(const std::string& root)
 std::string Reactor::Root() const
 {
 	return root_;
+}
+
+Reactor::Reactor(UiMgr& m):
+	manager_(m),
+	pTpl_(0)
+{
 }
 
 void Reactor::SetOption(const std::string& opt, const std::string& value)

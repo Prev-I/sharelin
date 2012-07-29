@@ -29,10 +29,16 @@
 #include "webuiserver.hpp"
 #include "downloads.hpp"
 #include "verb.hpp"
+#include "ui_mgr.hpp"
 
 using boost::istarts_with;
 using boost::lexical_cast;
 using boost::iequals;
+
+WebuiReactor::WebuiReactor(UiMgr& m):
+	DefaultReactor(m)
+{
+}
 
 void WebuiReactor::ProcessQuery()
 {

@@ -19,10 +19,13 @@
 #ifndef SEARCH_HPP
 #define SEARCH_HPP
 
-#include "search/manager.hpp"
-#include "singleton.hpp"
+#include "search_mgr.hpp"
 
-typedef Singleton<srch::Manager> SearchMan;
+namespace app {
+
+SearchMgr& search();
+
+} // namespace app
 
 #endif //SEARCH_HPP
 

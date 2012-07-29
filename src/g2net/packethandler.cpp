@@ -31,6 +31,7 @@
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "../g2tools.hpp"
+#include "../search/criteria.hpp"
 
 namespace g2 {
 
@@ -49,9 +50,9 @@ void PacketHandler::handle(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::
 		case g2::PUSH: onPacketPUSH(pk, ep, proto); break;
 		case g2::Q2: onPacketQ2(pk, ep, proto); break;
 		case g2::KHL: onPacketKHL(pk, ep, proto); break;
-		case g2::QKA: SearchMan::inst().onPacketQKA(pk, ep, proto); break;
-		case g2::QH2: SearchMan::inst().onPacketQH2(pk, ep, proto); break;
-		case g2::QA: SearchMan::inst().onPacketQA(pk, ep, proto); break;
+		case g2::QKA: app::search().onPacketQKA(pk, ep, proto); break;
+		case g2::QH2: app::search().onPacketQH2(pk, ep, proto); break;
+		case g2::QA: app::search().onPacketQA(pk, ep, proto); break;
 
 		/*
 		default: 

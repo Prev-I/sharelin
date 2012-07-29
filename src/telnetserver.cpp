@@ -18,12 +18,14 @@
 
 #include "telnetclient.hpp"
 #include "settings.hpp"
-#include "app.hpp"
+#include "io.hpp"
 #include "telnetreactor.hpp"
 #include "telnetserver.hpp"
+#include "app.hpp"
+#include "ui_mgr.hpp"
 
-TelnetServer::TelnetServer(ba::io_service& io):
-	Ui::Server(io, new TelnetReactor())
+TelnetServer::TelnetServer(UiMgr& m):
+	Ui::Server(app::io(), new TelnetReactor(m))
 {
 }
 

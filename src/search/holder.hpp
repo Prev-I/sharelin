@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2009-2011  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,19 +16,40 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <vector>
+#ifndef SEARCH_HOLDER_HPP
+#define SEARCH_HOLDER_HPP
 
-#include "searcher.hpp"
+#include <map>
 
-#ifndef SEARCH_CONTAINER_HPP
-#define SEARCH_CONTAINER_HPP
+#include "searcher_impl.hpp"
+#include "guid.hpp"
 
 namespace srch {
 
-typedef std::vector <Searcher> Container;
+class Holder
+{
+public:
+	void attach(SearcherImpl* p) { searchers_[p->guid()] = p; }
+	void detach(SearcherImpl* p) { searchers_.erase(p->guid()); }
+//	void detach(Guid g) { searchers_.erase(g); }
+	std::size_t size() const { return searchers_.size(); }
+
+	SearcherImpl* get(Guid) const;
+
+	/*
+	template <typename T> void dump(T begin) const 
+	{
+		for(Container::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
+			*begin++ = i->second;
+	}
+	*/
+
+private:
+	typedef std::map<Guid, SearcherImpl*> Container;
+
+	Container searchers_;
+};
 
 } // namespace srch
 
-#endif // SEARCH_CONTAINER_HPP
-
-
+#endif // SEARCH_HOLDER_HPP

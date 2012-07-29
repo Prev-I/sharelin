@@ -53,8 +53,6 @@ namespace app
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
 	async_task::Server* GetTaskServer() { return inst().pTaskServer.get(); }
-	WebuiServer* GetWebui() { return inst().pWebui.get(); }
-	TelnetServer* GetTelnet() { return inst().pTelnet.get(); }
 
 	void debug()	{ inst().debug(); }
 	void shutdown() { return inst().shutdown(); }

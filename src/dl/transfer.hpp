@@ -26,7 +26,7 @@
 #include "guid.hpp"
 #include "../traf_client.hpp"
 #include "validator.hpp"
-#include "../search/searcher.hpp"
+#include "../searcher.hpp"
 #include "ticker.hpp"
 #include "../sharedfile.hpp"
 
@@ -60,12 +60,12 @@ private:
 	SharedFile file_;
 	Fetcher::Ptr fetcher_;
 	Validator validator_;
-	srch::Searcher searcher_;
 	TrafClient traf_;
 	Sources sources_;
 	boost::shared_ptr<Connector> connector_;
 	Ticker ticker_;
 	Handler handler_;
+	Searcher searcher_;
 };
 
 } // namespace dl

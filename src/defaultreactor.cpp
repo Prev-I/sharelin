@@ -41,6 +41,7 @@
 #include "verb.hpp"
 #include "util.hpp"
 #include "traf.hpp"
+#include "ui_mgr.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -52,7 +53,8 @@ using FileSystem::Unlink;
 using util::now;
 using util::since;
 
-DefaultReactor::DefaultReactor()
+DefaultReactor::DefaultReactor(UiMgr& m):
+	Ui::Reactor(m)
 {
 	InitSortOption(Ui::Tags::sres, Ui::Tags::sources, false);
 }
@@ -370,17 +372,19 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	srch::Searcher s = SearchMan::inst().get(CurrentQuery().Get<Id>(Ui::Tags::sr));
+	const Id sid = CurrentQuery().Get<Id>(Ui::Tags::sr);
+	UserSearch::Ptr s = manager_.searches().get(sid);
+
 	if (!s) 
 	{
 		Put("status", "Bad search");
 		return;
 	}
 
-	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
+	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
 
 	srch::Result r;
-	try { r = s.result(id); }
+	try { r = s->result(id); }
 	catch (std::runtime_error&)
 	{
 		Put("status", "Bad result");
@@ -395,11 +399,11 @@ void DefaultReactor::QDownloadCreateFromSearch()
 	req.size = r.hit.size;
 	req.name = r.hit.dn;
 
-	std::vector<srch::Result> results;
-	s.dumpResults(std::back_inserter(results));
-	for(std::size_t i = 0; i < results.size(); ++i)
+	for(std::size_t i = 0; i < s->results().size(); ++i)
 	{
-		const srch::Hit& tmp = results[i].hit;
+		const srch::Result& r = s->results().at(i);
+
+		const srch::Hit& tmp = r.hit;
 		if(
 			(!tmp.sha1.empty() && tmp.sha1 == req.sha1) || 
 			(!tmp.ttr.empty() && tmp.ttr == req.ttr) || 
@@ -407,7 +411,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 			(!tmp.ed2k.empty() && tmp.ed2k == req.ed2k)
 		  )
 		{
-			req.sources.push_back(results[i].host);
+			req.sources.push_back(r.host);
 		}
 	}
 
@@ -526,10 +530,10 @@ void DefaultReactor::QDownloadInfo()
 void DefaultReactor::QSearchResults()
 {
 	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
-	srch::Searcher s = SearchMan::inst().get(id);
+	UserSearch::Ptr s = manager_.searches().get(id);
 
 	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
-	srch::Criteria criteria = s.criteria();
+	const srch::Criteria& criteria = s->criteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
@@ -540,11 +544,11 @@ void DefaultReactor::QSearchResults()
 	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
 
-	typedef std::vector<srch::Result> ResultsContainer;
-	ResultsContainer results;
-	s.dumpResults(std::back_inserter(results));
+	//typedef std::vector<srch::Result> ResultsContainer;
+	//ResultsContainer results;
+	//s.dumpResults(std::back_inserter(results));
 	std::vector<Ui::SearchResultGroup> groups;
-	Ui::CreateOrderedSRGroups(results.begin(), results.end(), std::back_inserter(groups));
+	Ui::CreateOrderedSRGroups(s->results().begin(), s->results().end(), std::back_inserter(groups));
 	const SortOption sopt = GetSortOption(Ui::Tags::sres);
 	std::sort(groups.begin(), groups.end(), Ui::SRGSortPredicate(sopt.SortBy()));
 	if(!sopt.Forward()) std::reverse(groups.begin(), groups.end());
@@ -555,21 +559,6 @@ void DefaultReactor::QSearchResults()
 			groups.end(), 
 			Ui::SearchResultWriter(CurrentTemplate(), GetTemplate("resultsgroup"), id)
 			);
-
-	/*
-	if(results.empty()) return;
-
-	const uint perPage = app::settings()->webui.pageLines;
-	const uint pagen = command_.Has(Ui::Tags::page) ? command_.Get<uint>(Ui::Tags::page) - 1 : 0;
-	const uint totalPages = CountPages(groups.size(), perPage);
-
-	for(uint i = 1; i <= totalPages; ++i) Put("pagen", i);
-	Put("page_cur", pagen + 1);
-	Put("page_total", totalPages);
-
-	PagedOutput(pagen, Controller::LinesPerPage(), groups.begin(), groups.end(), 
-			SearchResultWriter(tpl_, Controller::StyleRoot() + "/resultsgroup.tpl", id));
-			*/
 }
 
 /*
@@ -588,8 +577,9 @@ void DefaultReactor::QResumeSearch()
 
 void DefaultReactor::QRemoveSearch()
 {
-	srch::Searcher s = SearchMan::inst().get(CurrentQuery().Get<Id>(Ui::Tags::id));
-	SearchMan::inst().detach(s);
+	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
+	UserSearch::Ptr s = manager_.searches().get(id);
+	manager_.searches().remove(s);
 	Put("status", "done");
 }
 
@@ -624,7 +614,7 @@ void DefaultReactor::QNewSearch()
 
 	try 
 	{
-		SearchMan::inst().create(criteria, srch::USER);
+		manager_.searches().create(criteria);
 		Put("status", "New search created");
 	}
 	catch (std::exception& e)
@@ -633,24 +623,12 @@ void DefaultReactor::QNewSearch()
 	}
 }
 
-std::size_t DefaultReactor::CountUserSearches()
-{
-	srch::Container v;
-	SearchMan::inst().dump(v);
-	
-	std::size_t n = 0;
-	for (std::size_t i = 0; i < v.size(); ++i)
-		if (v[i].id()) ++n;
-
-	return n;
-}
-
 void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
 	Put("total_downloads", app::downloads().info().downloads.size());
 	Put("total_uploads", app::uploads()->Count());
-	Put("total_searches", CountUserSearches());
+	Put("total_searches", manager_.searches().count());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::traf_out().rate()));
 	Put("address", (app::endpoint().address.toString()));
@@ -948,18 +926,14 @@ void DefaultReactor::QShare()
 
 void DefaultReactor::QSearches()
 {
-	srch::Container searchers;
-	SearchMan::inst().dump(searchers);
+	Put("total_searches", manager_.searches().count());
 
-	Put("total_searches", CountUserSearches());
-
-	for (std::size_t i = 0; i < searchers.size(); ++i)
+	for (UiSearches::iterator i = manager_.searches().begin(); i != manager_.searches().end(); ++i)
 	{
-		srch::Searcher s = searchers[i];
-		if (s.id() == INVALID_ID) continue;
+		UserSearch::Ptr s = *i;
 
-		srch::Criteria crit = s.criteria();
-		Put("id", s.id());
+		const srch::Criteria& crit = s->criteria();
+		Put("id", s->id());
 		std::stringstream scrit;
 		scrit << Ui::NameFromCriteria(crit);
 		if(crit.minSize) scrit << ", Min: " << Ui::HumanReadable(crit.minSize);
@@ -970,9 +944,8 @@ void DefaultReactor::QSearches()
 		foreach(const std::string& str, crit.extensions) exts += str + " ";
 		Put("extensions", exts);
 
-		Put("hits", s.count());
+		Put("hits", s->results().size());
 	}
-
 }
 
 

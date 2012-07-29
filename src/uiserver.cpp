@@ -28,6 +28,7 @@
 #include "uireactor.hpp"
 #include "appdefs.hpp"
 #include "verb.hpp"
+#include "ui_mgr.hpp"
 
 using FileSystem::Exists;
 

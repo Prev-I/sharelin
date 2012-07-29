@@ -20,11 +20,11 @@
 #define SEARCH_SEARCH_HPP
 
 #include "idgen.hpp"
-#include "searchersholder.hpp"
-#include "searchersqueue.hpp"
-#include "container.hpp"
+#include "holder.hpp"
+#include "queue.hpp"
 #include "period.hpp"
 #include "../g2packet.hpp"
+#include "searcher_impl.hpp"
 
 namespace srch {
 
@@ -34,30 +34,28 @@ class KeyGather;
 class Search
 {
 public:
-	Search(KeyKeeper*, KeyGather*);
+	Search(KeyKeeper&, KeyGather&);
 
-	Searcher create(const Criteria&, Initiator);
-	void remove(Searcher);
+	//Searcher create(const Criteria&, Initiator);
+	void attach(SearcherImpl*);
+	void detach(SearcherImpl*);
 	void tick();
 	void onQH2(const g2::Packet&, ip::Endpoint);
 	void onQA(const g2::Packet&, ip::Endpoint, ip::protocol::Type);
 
-	Searcher get(Guid guid) const { return holder_.get(guid); }
-	Searcher get(Id id) const { return holder_.get(id); }
-	void dump(Container& c) const { holder_.dump(std::back_inserter(c)); }
 	void debug() const;
 
 private:
 	enum { HUB_REST_TIME = 60 };
-	bool localSearch(SearcherPtr);
-	bool foreignSearch(SearcherPtr);
+	bool localSearch(SearcherImpl*);
+	bool foreignSearch(SearcherImpl*);
 
-	KeyKeeper* pKeeper_;
-	KeyGather* pGather_;
+	KeyKeeper& keeper_;
+	KeyGather& gather_;
 
 	Misc::IdGenerator idgen_;
-	SearchersHolder holder_;
-	SearchersQueue queue_;
+	Holder holder_;
+	Queue queue_;
 	util::Period tick_;
 };	
 

@@ -16,40 +16,42 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef SEARCH_SEARCHERSHOLDER_HPP
-#define SEARCH_SEARCHERSHOLDER_HPP
+#ifndef SEARCH_QUEUE_HPP
+#define SEARCH_QUEUE_HPP
 
-#include <map>
+#include <queue>
+#include <ctime>
+#include <utility>
 
-#include "searcherptr.hpp"
-#include "guid.hpp"
+#include "searcher_impl.hpp"
 
 namespace srch {
 
-class SearchersHolder
+class Queue
 {
 public:
-	~SearchersHolder() {} 
+	SearcherImpl* pop();
+	void push(SearcherImpl* p, std::time_t a) { queue_.push(std::make_pair(p, a)); }
+	void remove(SearcherImpl*); 
 
-	void attach(SearcherPtr p) { searchers_[p->guid()] = p; }
-	void detach(Guid g) { searchers_.erase(g); }
-	std::size_t size() const { return searchers_.size(); }
-
-	SearcherPtr get(Guid) const;
-	SearcherPtr get(Id) const;
-
-	template <typename T> void dump(T begin) const 
-	{
-		for(Container::const_iterator i = searchers_.begin(); i != searchers_.end(); ++i)
-			*begin++ = i->second;
-	}
+	bool empty() const { return queue_.empty(); }
+	std::time_t after() const;
+	std::size_t size() const { return queue_.size(); }
 
 private:
-	typedef std::map<Guid, SearcherPtr> Container;
+	typedef std::pair <SearcherImpl*, std::time_t> Element;
 
-	Container searchers_;
+	struct Comparer
+	{
+		bool operator()(const Element& e1, const Element& e2) const { return e2.second < e1.second; }
+	};
+
+	typedef std::priority_queue <Element, std::vector <Element>, Comparer> Container;
+	Container queue_;
 };
+
 
 } // namespace srch
 
-#endif // SEARCH_SEARCHERSHOLDER_HPP
+#endif // SEARCH_QUEUE_HPP
+

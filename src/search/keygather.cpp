@@ -28,8 +28,8 @@
 
 namespace srch {
 
-KeyGather::KeyGather(KeyKeeper* kk):
-	pKeeper_(kk),
+KeyGather::KeyGather(KeyKeeper& k):
+	keeper_(k),
 	periodPurge_(boost::posix_time::seconds(1)),
 	needKeys_(20)
 {
@@ -89,7 +89,7 @@ void KeyGather::onQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol
 	hub.proxy = proxy;
 	hub.qkey = qkey;
 	hub.keyIssued = util::now();
-	pKeeper_->add(hub);
+	keeper_.add(hub);
 
 	verb2::sr << "Got query key " << qkey << " for " << hub.endpoint;
 	if(hub.proxy.empty()) verb2::sr << " Issued for self" << std::endl;
@@ -112,7 +112,7 @@ void KeyGather::tick()
 	const bool bad = 
 		e.empty() || 
 		issued_.find(e.address) != issued_.end() ||
-		pKeeper_->has(e.address) || 
+		keeper_.has(e.address) || 
 		app::g2net()->isConnected(e.address);
 
 	if (!bad) query(e);

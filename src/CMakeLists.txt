@@ -48,6 +48,9 @@ set (SHARELIN_SRC
 		sourcehost
 		share.cpp
 		share_mgr.cpp
+		search.cpp
+		search_mgr.cpp
+		searcher.cpp
 		sharedfile.cpp
 
 		trafmanager.cpp
@@ -67,6 +70,9 @@ set (SHARELIN_SRC
 		uploadmanager
 		uploader_impl
 		uiserver
+		ui_mgr.cpp
+		ui_searches.cpp
+		user_search.cpp
 
 		verb
 
@@ -110,18 +116,17 @@ set (SHARE_SRC
 
 set (SEARCH_SRC
 		search/manager.cpp
-		search/privatesearcher
-		search/searcher
 		search/defs
 		search/freshhubs
 		search/searchedhubs
-		search/searchersholder
-		search/searchersqueue
+		search/holder.cpp
+		search/queue.cpp
 		search/keykeeper
 		search/keygather
 		search/search
 		search/neighbors
 		search/tools
+		search/searcher_impl.cpp
     )
 
 set(COMMON_SRC
