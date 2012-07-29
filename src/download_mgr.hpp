@@ -21,7 +21,7 @@
 
 #include <string>
 
-#include "dl/recipe.hpp"
+#include "download_recipe.hpp"
 #include "inf/download.hpp"
 #include "types.hpp"
 #include "ip.hpp"
@@ -34,7 +34,7 @@ class DownloadMgr
 public:
 	DownloadMgr();
 	~DownloadMgr();
-	Id create(const dl::Recipe&);
+	Id create(const DownloadRecipe&);
 	void Start();
 	void Shutdown();
 	void onGiv(TcpSocketPtr, ip::Endpoint, const std::string&);

@@ -32,7 +32,6 @@
 #include "download.hpp"
 #include "foreach.hpp"
 #include "../trafmanager.hpp"
-#include "recipe.hpp"
 #include "../verb.hpp"
 #include "tools.hpp"
 
@@ -143,7 +142,7 @@ inf::DownloadManager Manager::info() const
 	return i;
 }
 
-Id Manager::create(const Recipe& r)
+Id Manager::create(const DownloadRecipe& r)
 {
 	for(Downloads::iterator i = downloads_.begin(); i != downloads_.end(); ++i)
 	{

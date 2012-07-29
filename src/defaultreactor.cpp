@@ -36,7 +36,7 @@
 #include "url.hpp"
 #include "settings.hpp"
 #include "share.hpp"
-#include "dl/recipe.hpp"
+#include "download_recipe.hpp"
 #include "verb.hpp"
 #include "util.hpp"
 #include "traf.hpp"
@@ -276,7 +276,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 {
 	std::stringstream s(link.substr(8));
 	std::string line;
-	dl::Recipe req;
+	DownloadRecipe req;
 	std::map<ip::Endpoint, std::string> sources;
 	while(std::getline(s, line, '&'))
 	{
@@ -348,7 +348,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 	std::string part;
 	while(std::getline(s, part, '|') && part != "file");
 
-	dl::Recipe req;
+	DownloadRecipe req;
 
 	if(!(std::getline(s, req.name, '|'))) 
 		throw std::runtime_error("Can't parse file name");
@@ -390,7 +390,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 		return;
 	}
 
-	dl::Recipe req;
+	DownloadRecipe req;
 	req.sha1 = r.hit.sha1;
 	req.ttr = r.hit.ttr;
 	req.md5 = r.hit.md5;

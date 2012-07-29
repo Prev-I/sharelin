@@ -22,7 +22,7 @@
 DownloadMgr::DownloadMgr(): impl_(new dl::Manager) { }
 DownloadMgr::~DownloadMgr() { delete impl_; }
 
-Id DownloadMgr::create(const dl::Recipe& r) { return impl_-> create(r); }
+Id DownloadMgr::create(const DownloadRecipe& r) { return impl_-> create(r); }
 void DownloadMgr::Start() { impl_->Start(); }
 void DownloadMgr::Shutdown() { impl_->Shutdown(); }
 void DownloadMgr::set_priority(Id i, uint p) { impl_->set_priority(i, p); }

@@ -16,19 +16,17 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef DL_RECIPE_HPP
-#define DL_RECIPE_HPP
+#ifndef DOWNLOAD_RECIPE_HPP
+#define DOWNLOAD_RECIPE_HPP
 
 #include <string>
 #include <vector>
 
 #include "types.hpp"
 #include "hashes.hpp"
-#include "../sourcehost.hpp"
+#include "sourcehost.hpp"
 
-namespace dl {
-
-struct Recipe
+struct DownloadRecipe
 {
 	hash::SHA1 sha1;
 	hash::TTR ttr;
@@ -39,6 +37,4 @@ struct Recipe
 	std::vector<SourceHost> sources;
 };
 
-} // namespace dl
-
-#endif //DL_RECIPE_HPP
+#endif //DOWNLOAD_RECIPE_HPP

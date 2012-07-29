@@ -28,16 +28,15 @@
 #include "../io.hpp"
 #include "ip.hpp"
 #include "inf/download.hpp"
+#include "download_recipe.hpp"
 
 namespace dl {
-
-struct Recipe;
 
 class Manager
 {
 public:
 	Manager();
-	Id create(const Recipe&);
+	Id create(const DownloadRecipe&);
 	void Start();
 	void Shutdown();
 	void Detach(DownloadPtr);
