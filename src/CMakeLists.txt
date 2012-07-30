@@ -7,7 +7,7 @@ set (SHARELIN_SRC
 		appdefs
 		asynchash2
 		asyncwork
-		asynctaskserver.cpp
+		async_task_server.cpp
 		asynctask.cpp
 		asynchash.cpp
 		asynccopy.cpp

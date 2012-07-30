@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ASYNCTASKSERVER_HPP
-#define ASYNCTASKSERVER_HPP
+#ifndef ASYNC_TASK_SERVER_HPP
+#define ASYNC_TASK_SERVER_HPP
 
 #include <list>
 #include <map>
@@ -77,5 +77,5 @@ private:
 } //namespace async_task
 
 
-#endif //ASYNCTASKSERVHER_HPP
+#endif //ASYNC_TASK_SERVHER_HPP
 
