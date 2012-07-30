@@ -40,11 +40,11 @@ class DownloadMgr;
 class ShareMgr;
 class SearchMgr;
 class UiMgr;
+class AsyncTaskServer;
 
 namespace History 	{ class Keeper; }
 namespace Settings 	{ class Manager; }
 namespace Settings 	{ class Storage; }
-namespace async_task 	{ class Server; }
 
 class Application: public boost::noncopyable
 {
@@ -66,7 +66,7 @@ public:
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <UploadManager> pUploadManager;
-	boost::scoped_ptr <async_task::Server> pTaskServer;
+	boost::scoped_ptr <AsyncTaskServer> pTaskServer;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;

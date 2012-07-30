@@ -40,7 +40,7 @@ void Work::Abort()
 	pServer_->Abort(pTask_.lock());
 }
 
-void Work::Attach(Server* pServ)
+void Work::Attach(AsyncTaskServer* pServ)
 {
 	if(pServer_ && Busy()) throw WorkerIsBusy();
 	pServer_ = pServ;

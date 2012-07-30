@@ -24,9 +24,9 @@
 #include <string>
 #include <stdexcept>
 
-namespace async_task {
+class AsyncTaskServer;
 
-class Server;
+namespace async_task {
 
 class WorkerIsBusy: public std::exception
 {
@@ -70,8 +70,8 @@ class Work
 {
 public:
 	Work(): pServer_(0) {}
-	Work(Server* pServer): pServer_(pServer) {}
-	void Attach(Server*);
+	Work(AsyncTaskServer* pServer): pServer_(pServer) {}
+	void Attach(AsyncTaskServer*);
 	bool Busy() const; 
 	void Abort();
 
@@ -86,7 +86,7 @@ public:
 private:
 	void Start(Task::Ptr);
 	Task::WeakPtr pTask_;
-	Server* pServer_;
+	AsyncTaskServer* pServer_;
 };
 
 } // namespace async_task

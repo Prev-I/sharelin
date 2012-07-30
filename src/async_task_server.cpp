@@ -21,15 +21,15 @@
 #include "async_task_server.hpp"
 #include "io.hpp"
 
-namespace async_task {
+using namespace async_task;
 
-void Server::Add(Task::Ptr p)
+void AsyncTaskServer::Add(Task::Ptr p)
 {
 	tasks_.push_back(p);
 	Update();
 }
 
-void Server::Update()
+void AsyncTaskServer::Update()
 {
 	if(tasks_.empty()) return;
 	if(threads_.size() == size_) return;
@@ -43,14 +43,14 @@ void Server::Update()
 	threads_[p] = ThreadPtr(new boost::thread(Job(p, this)));
 }
 
-void Server::AbortAll()
+void AsyncTaskServer::AbortAll()
 {
 	tasks_.clear();
 	for(std::map<Task::Ptr, ThreadPtr>::iterator i = threads_.begin(); i != threads_.end(); ++i)
 		Abort(i->first);
 }
 
-void Server::Abort(Task::Ptr p)
+void AsyncTaskServer::Abort(Task::Ptr p)
 {
 	if(threads_.find(p) != threads_.end())
 	{
@@ -68,17 +68,17 @@ void Server::Abort(Task::Ptr p)
 	}
 }
 
-void Server::Done(Task::Ptr p)
+void AsyncTaskServer::Done(Task::Ptr p)
 {
-	io_.post(boost::bind(&Server::Complete, this, p));
+	io_.post(boost::bind(&AsyncTaskServer::Complete, this, p));
 }
 
-bool Server::Has(Task::Ptr p) const
+bool AsyncTaskServer::Has(Task::Ptr p) const
 {
 	return threads_.find(p) != threads_.end() || std::find(tasks_.begin(), tasks_.end(), p) != tasks_.end();
 }
 
-void Server::Complete(Task::Ptr p)
+void AsyncTaskServer::Complete(Task::Ptr p)
 {
 	assert(threads_.find(p) != threads_.end());
 	threads_[p]->join();
@@ -87,5 +87,4 @@ void Server::Complete(Task::Ptr p)
 	Update();
 }
 
-} //namespace async_task
 

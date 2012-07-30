@@ -55,6 +55,7 @@ set (SHARELIN_SRC
 		searcher.cpp
 		sharedfile.cpp
 
+		task_server.cpp
 		trafmanager.cpp
 		traf_client.cpp
 		telnetclient

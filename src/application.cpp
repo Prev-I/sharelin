@@ -107,7 +107,7 @@ void Application::create_modules()
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
-	pTaskServer.reset(new async_task::Server(app::io(), 5));
+	pTaskServer.reset(new AsyncTaskServer(app::io(), 5));
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(app::io()));

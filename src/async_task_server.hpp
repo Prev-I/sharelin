@@ -28,28 +28,20 @@
 #include <boost/thread.hpp>
 #include <boost/asio.hpp>
 
-namespace async_task {
-
-class Server: public boost::noncopyable
+class AsyncTaskServer: public boost::noncopyable
 {
 public:
-	Server(boost::asio::io_service& io, unsigned int sz): io_(io), size_(sz) {} 
+	AsyncTaskServer(boost::asio::io_service& io, unsigned int sz): io_(io), size_(sz) {} 
 
-	void Add(Task::Ptr);
-	void Abort(Task::Ptr); 
-	bool Has(Task::Ptr) const;
+	void Add(async_task::Task::Ptr);
+	void Abort(async_task::Task::Ptr); 
+	bool Has(async_task::Task::Ptr) const;
 	void AbortAll();
-
-	//Handle Add(async_function::Worker w, async_function::Handler h)
-	//{
-	//	return Add(async_function::Task(w, h));
-	//}
-
 
 private:
 	struct Job
 	{
-		Job(Task::Ptr p, Server* pServ): 
+		Job(async_task::Task::Ptr p, AsyncTaskServer* pServ): 
 			pTask(p), pServer(pServ) {} 
 
 		void operator()()
@@ -58,24 +50,21 @@ private:
 			pServer->Done(pTask);
 		}
 
-		Task::Ptr pTask;
-		Server* pServer;
+		async_task::Task::Ptr pTask;
+		AsyncTaskServer* pServer;
 	};
 
 	typedef boost::shared_ptr<boost::thread> ThreadPtr;
 	void Update();
-	void Done(Task::Ptr);
-	void Complete(Task::Ptr);
+	void Done(async_task::Task::Ptr);
+	void Complete(async_task::Task::Ptr);
 
 	boost::asio::io_service& io_;
-	std::list <Task::Ptr> tasks_;
-	std::map<Task::Ptr, ThreadPtr> threads_;
+	std::list <async_task::Task::Ptr> tasks_;
+	std::map<async_task::Task::Ptr, ThreadPtr> threads_;
 	unsigned int size_;
 	
 };
-
-} //namespace async_task
-
 
 #endif //ASYNC_TASK_SERVHER_HPP
 

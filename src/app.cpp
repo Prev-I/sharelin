@@ -51,7 +51,7 @@ namespace app
 	Gate* gate() { return inst().pGate.get(); }
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
-	async_task::Server* GetTaskServer() { return inst().pTaskServer.get(); }
+	AsyncTaskServer* GetTaskServer() { return inst().pTaskServer.get(); }
 
 	void debug()	{ inst().debug(); }
 	void shutdown() { return inst().shutdown(); }
