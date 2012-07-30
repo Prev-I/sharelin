@@ -58,7 +58,6 @@ private:
 	bool save();
 	void hash_something();
 	void on_synced();
-	void on_loaded(FileInfo);
 
 	LocalQht qht_;
 	Storage storage_;

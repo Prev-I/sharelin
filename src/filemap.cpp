@@ -69,7 +69,8 @@ void FileMap::init(file_offset_t size)
 
 	file_size_ = size;
 
-	map_.add(Fragment(ByteRange(0, size), Integrity::EMPTY));
+	if(size)
+		map_.add(Fragment(ByteRange(0, size), Integrity::EMPTY));
 }
 
 void FileMap::modify(const ByteRange& range, Integrity::Color st)

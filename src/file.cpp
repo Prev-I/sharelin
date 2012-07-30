@@ -24,6 +24,19 @@ using util::now;
 File::File(const FileInfo& info, CacheNotifier notify):
 	impl_(new AsyncFile), info_(info), refs_(0), notify_(notify)
 {
+	if(info_.size == 0) 
+		info_.hashed = 0;
+
+	if(info_.partial)
+	{
+		if(info_.map.empty() || info_.size != info_.map.file_size())
+		{
+			info_.map.clear();
+			info_.map.init(info_.size);
+		}
+	}
+	else
+		info_.map.clear();
 }
 
 void File::resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k)

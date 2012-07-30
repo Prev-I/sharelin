@@ -146,30 +146,6 @@ void Manager::shutdown()
 
 	save();
 }
-void Manager::on_loaded(FileInfo inf)
-{
-	if(inf.path.empty()) 
-		throw std::runtime_error("Path is empty");
-
-	if(inf.size == 0) 
-		inf.hashed = 0;
-
-	inf.partial = boost::istarts_with(inf.path, app::settings()->general.incomplete);
-
-	if(inf.partial)
-	{
-		if(inf.map.empty() || inf.size != inf.map.file_size())
-		{
-			inf.map.clear();
-			inf.map.init(inf.size);
-		}
-	}
-	else
-		inf.map.clear();
-
-	storage_.add(inf);
-	qht_.update(inf);
-}
 
 bool Manager::load()
 {
@@ -185,8 +161,13 @@ bool Manager::load()
 		{
 			if(!(fin >> inf)) break;
 			
+			if(inf.path.empty()) 
+				throw std::runtime_error("Path is empty");
 
-			on_loaded(inf);
+			inf.partial = boost::istarts_with(inf.path, app::settings()->general.incomplete);
+
+			storage_.add(inf);
+			qht_.update(inf);
 		}
 		catch(std::exception& e)
 		{
