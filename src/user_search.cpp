@@ -40,8 +40,9 @@ void UserSearch::cancel()
 	searcher_.cancel();
 }
 
-void UserSearch::on_result(const SearchResult& r)
+void UserSearch::on_result(SearchResult r)
 {
+	r.id = results_.size() + 1;
 	results_.push_back(r);
 }
 

@@ -42,7 +42,7 @@ public:
 	const SearchCriteria& criteria() const { return criteria_; }
 
 private:
-	void on_result(const SearchResult&);
+	void on_result(SearchResult);
 
 	Searcher searcher_;
 	Id id_;
