@@ -25,7 +25,6 @@
 #include "webuiserver.hpp"
 #include "g2net.hpp"
 #include "share.hpp"
-#include "async_task_server.hpp"
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security.hpp"
@@ -50,8 +49,6 @@ namespace app
 	Security* security() { return inst().pSecurity.get(); }
 	Gate* gate() { return inst().pGate.get(); }
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
-
-	AsyncTaskServer* GetTaskServer() { return inst().pTaskServer.get(); }
 
 	void debug()	{ inst().debug(); }
 	void shutdown() { return inst().shutdown(); }

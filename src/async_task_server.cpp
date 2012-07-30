@@ -19,7 +19,6 @@
 #include <cassert>
 
 #include "async_task_server.hpp"
-#include "io.hpp"
 
 using namespace async_task;
 

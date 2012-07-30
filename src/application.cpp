@@ -107,7 +107,6 @@ void Application::create_modules()
 	pSettingsMgr.reset(new Settings::Manager);
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
-	pTaskServer.reset(new AsyncTaskServer(app::io(), 5));
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(app::io()));
@@ -120,6 +119,7 @@ void Application::create_modules()
 	traf_in_.reset(new TrafManager);
 	traf_out_.reset(new TrafManager);
 	ui_.reset(new UiMgr);
+	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 }
 
 void Application::init()
@@ -197,6 +197,7 @@ ShareMgr& Application::share() { return *share_; }
 SearchMgr& Application::searches() { return *searches_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
 TrafManager& Application::traf_out() { return *traf_out_; }
+AsyncTaskServer& Application::task_server() { return *task_server_; }
 
 void Application::stop()
 {
@@ -214,7 +215,7 @@ void Application::stop()
 	pSettingsMgr->Save();
 
 	verb1::app << "Aborting async tasks" << std::endl;
-	pTaskServer->AbortAll();
+	task_server_->AbortAll();
 
 	verb1::app << "Shutting down ui" << std::endl;
 	ui_->shutdown();

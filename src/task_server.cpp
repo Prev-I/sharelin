@@ -17,13 +17,13 @@
 */
 
 #include "task_server.hpp"
-#include "app.hpp"
+#include "application.hpp"
 
 namespace app {
 
 AsyncTaskServer& task_server()
 {
-	return *app::GetTaskServer();
+	return Application::inst().task_server();
 }
 
 } // namespace app

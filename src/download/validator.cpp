@@ -19,11 +19,10 @@
 #include <boost/bind.hpp>
 
 #include "validator.hpp"
-#include "../filemap.hpp"
-#include "../verb.hpp"
-#include "../async_task_server.hpp"
-#include "../app.hpp"
-#include "../io.hpp"
+#include "filemap.hpp"
+#include "verb.hpp"
+#include "task_server.hpp"
+#include "io.hpp"
 
 using boost::bind;
 
@@ -31,7 +30,7 @@ namespace download_details {
 
 Validator::Validator(SharedFile& f):  
 	file_(f),
-	work_(app::GetTaskServer()),
+	work_(&app::task_server()),
 	ticker_(app::io())
 	{}
 

@@ -29,7 +29,6 @@
 #include "../share.hpp"
 #include "../settings.hpp"
 #include "conv/conv.hpp"
-#include "async_task_server.hpp"
 #include "foreach.hpp"
 #include "../asynchash.hpp"
 #include "manager.hpp"
@@ -39,6 +38,7 @@
 #include "util.hpp"
 #include "downloader.hpp"
 #include "transfer.hpp"
+#include "task_server.hpp"
 
 namespace download_details {
 
@@ -60,7 +60,7 @@ Download::Download(Manager& m, SharedFile f):
 	transfer_(new Transfer(f)),
 	state_(STOP),
 	priority_(0),
-	work_(app::GetTaskServer())
+	work_(&app::task_server())
 {
 }
 

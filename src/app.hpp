@@ -36,7 +36,6 @@ namespace app
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
-	AsyncTaskServer* GetTaskServer();
 
 	void debug();
 	void shutdown();

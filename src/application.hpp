@@ -66,7 +66,6 @@ public:
 	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
 	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <UploadManager> pUploadManager;
-	boost::scoped_ptr <AsyncTaskServer> pTaskServer;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
@@ -77,6 +76,7 @@ public:
 	SearchMgr& searches();
 	TrafManager& traf_in();
 	TrafManager& traf_out();
+	AsyncTaskServer& task_server();
 
 private:
 	Application();
@@ -96,6 +96,7 @@ private:
 	boost::scoped_ptr <TrafManager> traf_out_;
 	boost::scoped_ptr <SearchMgr> searches_;
 	boost::scoped_ptr <UiMgr> ui_;
+	boost::scoped_ptr <AsyncTaskServer> task_server_;;
 };
 
 #endif //APPLICATION_HPP
