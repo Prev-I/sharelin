@@ -69,7 +69,6 @@ private:
 class Work 
 {
 public:
-	Work(): pServer_(0) {}
 	Work(AsyncTaskServer* pServer): pServer_(pServer) {}
 	void Attach(AsyncTaskServer*);
 	bool Busy() const; 
