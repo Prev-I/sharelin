@@ -60,7 +60,7 @@ Download::Download(Manager& m, SharedFile f):
 	transfer_(new Transfer(f)),
 	state_(STOP),
 	priority_(0),
-	work_(&app::task_server())
+	work_(app::task_server())
 {
 }
 

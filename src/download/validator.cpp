@@ -30,7 +30,7 @@ namespace download_details {
 
 Validator::Validator(SharedFile& f):  
 	file_(f),
-	work_(&app::task_server()),
+	work_(app::task_server()),
 	ticker_(app::io())
 	{}
 

@@ -23,21 +23,18 @@ namespace async_task {
 
 bool Work::Busy() const
 {
-	if(!pServer_) throw ServerNotConnected();
-	return pServer_->Has(pTask_.lock());
+	return server_.Has(pTask_.lock());
 }
 
 void Work::Start(Task::Ptr p)
 {
-	if(!pServer_) throw ServerNotConnected();
 	pTask_ = p;
-	pServer_->Add(p);
+	server_.Add(p);
 }
 
 void Work::Abort()
 {
-	if(!pServer_) throw ServerNotConnected();
-	pServer_->Abort(pTask_.lock());
+	server_.Abort(pTask_.lock());
 }
 
 } //namespace async_task

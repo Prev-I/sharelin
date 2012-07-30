@@ -69,8 +69,7 @@ private:
 class Work 
 {
 public:
-	Work(AsyncTaskServer* pServer): pServer_(pServer) {}
-	void Attach(AsyncTaskServer*);
+	Work(AsyncTaskServer& server): server_(server) {}
 	bool Busy() const; 
 	void Abort();
 
@@ -85,7 +84,7 @@ public:
 private:
 	void Start(Task::Ptr);
 	Task::WeakPtr pTask_;
-	AsyncTaskServer* pServer_;
+	AsyncTaskServer& server_;
 };
 
 } // namespace async_task
