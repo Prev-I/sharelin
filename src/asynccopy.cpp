@@ -16,25 +16,51 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/bind.hpp>
+
 #include "asynccopy.hpp"
 #include "filesystem.hpp"
-#include <stdexcept>
+#include "async_task_server.hpp"
 
-namespace async_copy {
+using boost::bind;
 
-void Task::Run()
+AsyncCopy::AsyncCopy(AsyncTaskServer& s):
+	work_(s)
+{
+}
+
+void AsyncCopy::async_run()
 {
 	try 
 	{ 
 		FileSystem::CopyFile(from_, to_); 
-		result_.status = GOOD;
-		return;
 	}
-	catch ( std::exception& e )
+	catch ( boost::system::system_error& e )
 	{
-		result_.message = e.what();
+		error_ = e.code();
 	}
-	result_.status = FILE_ERROR;
 }
 
-} //namespace async_copy
+void AsyncCopy::cancel()
+{
+	Handler h;
+	h.swap(handler_);
+	work_.cancel();
+}
+
+void AsyncCopy::done()
+{
+	Handler h;
+	h.swap(handler_);
+	h(error_);
+}
+
+void AsyncCopy::copy(const std::string& f, const std::string& t, Handler h)
+{
+	from_ = f;
+	to_ = t;
+	handler_ = h;
+	error_.clear();
+	work_.run(bind(&AsyncCopy::async_run, this), bind(&AsyncCopy::done, this), "Copy file: " + f + " => " + t);
+}
+

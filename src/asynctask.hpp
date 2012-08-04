@@ -19,10 +19,12 @@
 #ifndef ASYNCTASK_HPP
 #define ASYNCTASK_HPP
 
+/*
 #include <boost/shared_ptr.hpp>
 #include <boost/weak_ptr.hpp>
 #include <string>
 #include <stdexcept>
+#include "async_task/wrap_ptr.hpp"
 
 class AsyncTaskServer;
 
@@ -34,36 +36,11 @@ public:
 	WorkerIsBusy(): std::exception() {}
 };
 
-class ServerNotConnected: public std::exception
-{
-public:
-	ServerNotConnected(): std::exception() {}
-};
-
 struct Result
 {
 	Result(): status(0) {}
 	unsigned int status;
 	std::string message;
-};
-
-class Task
-{
-public:
-	typedef boost::shared_ptr <Task> Ptr;
-	typedef boost::weak_ptr <Task> WeakPtr;
-
-	Task(): aborted_(false) {}
-	virtual ~Task() {} 
-
-	bool Aborted() { return aborted_; }
-	void Abort() { aborted_ = true; }
-
-	virtual void Run() = 0;
-	virtual void Complete() = 0;
-
-private:
-	bool aborted_;
 };
 
 class Work 
@@ -77,17 +54,18 @@ public:
 	void Run(const T& t)
 	{
 		if(Busy()) throw WorkerIsBusy();
-		Task::Ptr p(new T(t));
+		WrapPtr p(new T(t));
 		Start(p);
 	}
 
 private:
-	void Start(Task::Ptr);
-	Task::WeakPtr pTask_;
+	void Start(WrapPtr);
+	Wrap::WeakPtr pTask_;
 	AsyncTaskServer& server_;
 };
 
 } // namespace async_task
+*/
 
 #endif //ASYNCTASK_HPP
 

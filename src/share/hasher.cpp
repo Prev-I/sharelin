@@ -24,14 +24,15 @@
 #include "hasher.hpp"
 #include "storage.hpp"
 #include "localqht.hpp"
-#include "../verb.hpp"
-#include "../filesystem.hpp"
+#include "verb.hpp"
+#include "filesystem.hpp"
 #include "util.hpp"
+#include "task_server.hpp"
 
 namespace share_details {
 
-Hasher::Hasher(ba::io_service& io, Storage& s, LocalQht& q):
-	ahash_(io),
+Hasher::Hasher(Storage& s, LocalQht& q):
+	ahash_(app::task_server()),
 	storage_(s),
 	qht_(q),
 	rate_(0)
@@ -50,12 +51,12 @@ void Hasher::run(const std::string& path)
 
 	verb2::shr << "Running async hash for: " << path << std::endl;
 
-	ahash_.run(path, ByteRange(0, FileSystem::FileSize(path)), hash::Mask::ANY, rate_, boost::bind(&Hasher::done, this, _1));
+	ahash_.run(path, hash::Mask::ANY, ByteRange(0, FileSystem::FileSize(path)), rate_, boost::bind(&Hasher::done, this, _1));
 
 	path_ = path;
 }
 
-void Hasher::done(boost::system::error_code& err)
+void Hasher::done(const boost::system::error_code& err)
 {
 	StoredFile f;
 

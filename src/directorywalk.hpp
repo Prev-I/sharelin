@@ -23,44 +23,30 @@
 #include <string>
 #include <boost/function.hpp>
 
-#include "io.hpp"
-#include "asyncwork.hpp"
-
-class DirectoryWalk: public AsyncWork
+class DirectoryWalk
 {
 public:
-	typedef boost::function <void ()> Handler;
 	typedef boost::function <bool (const std::string&)> Predicate;
+	typedef std::vector<std::string> Found;
+	typedef Found::const_iterator iterator;
 
-	DirectoryWalk(ba::io_service&);
+	iterator found_begin() const { return found_.begin(); }
+	iterator found_end() const { return found_.end(); }
 
 	template <typename T>
-	void run(T begin, T end, Handler h, Predicate pred)
+	void assign(T begin, T end, Predicate pred)
 	{
-		test();
-
 		folders_.assign(begin, end);
-		items_.clear();
-		handler_ = h;
+		found_.clear();
 		predicate_ = pred;
-		AsyncWork::run();
 	}
 
-	template <typename T>
-	void getItems(T begin)
-	{
-		test();
-		std::copy(items_.begin(), items_.end(), begin);
-	}
+	void async_run();
 
 private:
-	void work();
-	void done() { handler_(); }
-
 	Predicate predicate_;
 	std::vector <std::string> folders_;
-	std::vector <std::string> items_;
-	Handler handler_;
+	Found found_;
 };
 
 #endif //DIRECTORYWALK_HPP

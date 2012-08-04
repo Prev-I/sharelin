@@ -16,56 +16,62 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ASYNCHASH_HPP
-#define ASYNCHASH_HPP
+#ifndef HASHER_HPP
+#define HASHER_HPP
 
 #include <string>
 
 #include <boost/function.hpp>
+#include <boost/system/error_code.hpp>
 
-#include "asynctask.hpp"
 #include "hashes.hpp"
 #include "types.hpp"
 #include "byterange.hpp"
+#include "async_work.hpp"
 
-namespace async_hash {
+class AsyncTaskServer;
 
-enum {GOOD, FILE_ERROR};
-
-struct Result: public async_task::Result
-{
-	hash::SHA1 sha1;
-	hash::TTR ttr;
-	hash::MD5 md5;
-	hash::ED2K ed2k;
-	ByteRange range;
-	std::string path;
-	uint rate;
-};
-
-class Task: public async_task::Task
+class AsyncHash
 {
 public:
-	typedef boost::function< void(Result) > Handler;
-	Task(const std::string& path, hash::Mask::Type m, ByteRange r, Handler h, uint rate = 0):
-		path_(path), mask_(m), range_(r), handler_ (h), rate_(rate) 
-	{
-		result_.range = r;
-		result_.path = path;
-	}
-protected:
-	void Run();
-	void Complete() { handler_(result_); }
+	typedef boost::function<void(const boost::system::error_code&)> Handler;
+
+	AsyncHash(AsyncTaskServer&);
+
+	void run(const std::string&, hash::Mask::Type, ByteRange, size_t rate, Handler);
+	void cancel();
+	bool active() const { return work_.has_task(); }
+
+	std::string path() const { return path_; }
+	hash::Mask::Type mask() const { return mask_; }
+	ByteRange range() const { return range_; }
+	size_t rate() const { return actual_rate_; }
+	hash::SHA1 sha1() const { return sha1_; }
+	hash::MD5 md5() const { return md5_; }
+	hash::TTR ttr() const { return ttr_; }
+	hash::ED2K ed2k() const { return ed2k_; }
+
+private:
+	void done();
+	void async_run();
+	void async_safe_run();
+
+	AsyncWork work_;
+	Handler handler_;
+	bool cancel_;
+	boost::system::error_code error_;
 
 	std::string path_;
 	hash::Mask::Type mask_;
 	ByteRange range_;
-	Handler handler_;
-	Result result_;
-	uint rate_; //bps
+	size_t rate_; //bps
+	hash::SHA1 sha1_;
+	hash::TTR ttr_;
+	hash::MD5 md5_;
+	hash::ED2K ed2k_;
+	size_t actual_rate_;
+
 };
 
-} //namespace async_hash
-
-#endif //ASYNCHASH_HPP
+#endif //HASHER_HPP
 

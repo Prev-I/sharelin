@@ -17,6 +17,7 @@
 */
 
 #include "asynctask.hpp"
+/*
 #include "async_task_server.hpp"
 
 namespace async_task {
@@ -26,7 +27,7 @@ bool Work::Busy() const
 	return server_.Has(pTask_.lock());
 }
 
-void Work::Start(Task::Ptr p)
+void Work::Start(WrapPtr p)
 {
 	pTask_ = p;
 	server_.Add(p);
@@ -38,3 +39,4 @@ void Work::Abort()
 }
 
 } //namespace async_task
+*/

@@ -19,44 +19,37 @@
 #ifndef ASYNCCOPY_HPP
 #define ASYNCCOPY_HPP
 
-#include "asynctask.hpp"
-#include "types.hpp"
-#include "file.hpp"
-#include <boost/function.hpp>
 #include <string>
 
-namespace async_copy {
+#include <boost/function.hpp>
+#include <boost/system/error_code.hpp>
 
-enum {ERROR, GOOD, FILE_ERROR};
+#include "async_work.hpp"
 
-struct Result: public async_task::Result
-{
-	std::string from;
-	std::string to;
-};
+class AsyncTaskServer;
 
-class Task: public async_task::Task
+class AsyncCopy
 {
 public:
-	typedef boost::function< void(Result) > Handler;
-	Task(const std::string& from, const std::string& to, Handler h):
-		from_(from), to_(to), handler_ (h) 
-	{
-		result_.from = from;
-		result_.to = to;
-	}
+	typedef boost::function< void(const boost::system::error_code&) > Handler;
 
-protected:
-	void Run();
-	void Complete() { handler_(result_); }
+	AsyncCopy(AsyncTaskServer&);
 
+	void copy(const std::string&, const std::string&, Handler);
+	std::string from() const { return from_; }
+	std::string to() const { return to_; }
+	void cancel();
+
+private:
+	void async_run();
+	void done();
+
+	AsyncWork work_;
 	std::string from_;
 	std::string to_;
+	boost::system::error_code error_;
 	Handler handler_;
-	Result result_;
 };
-
-} //namespace async_copy
 
 #endif //ASYNCCOPY_HPP
 

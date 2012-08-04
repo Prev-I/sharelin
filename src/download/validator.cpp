@@ -30,7 +30,7 @@ namespace download_details {
 
 Validator::Validator(SharedFile& f):  
 	file_(f),
-	work_(app::task_server()),
+	ahash_(app::task_server()),
 	ticker_(app::io())
 	{}
 
@@ -39,24 +39,22 @@ void Validator::tick()
 	ticker_.tick(boost::posix_time::seconds(5), bind(&Validator::tick, this));
 	if(!file_) return;
 	if(file_.tiger_tree().empty()) return;
-	if(work_.Busy()) return;
+	if(ahash_.active()) return;
 
 	validate();
 }
 
-void Validator::on_hashed(const async_hash::Result& result)
+void Validator::on_hashed(const boost::system::error_code& err)
 {
-	assert(!work_.Busy());
+	ByteRange r = ahash_.range();
 
-	ByteRange r = result.range;
-
-	if(result.status == async_hash::FILE_ERROR)
+	if(err)
 	{
 		verb1::dl << "ERROR during part hash " << r.first() << "-" << r.last() << std::endl;
 		return;
 	}
 
-	if( result.ttr == hash::TTR(file_.tiger_tree().get(r.offset(), r.length())) )
+	if( ahash_.ttr() == hash::TTR(file_.tiger_tree().get(r.offset(), r.length())) )
 		file_.set_valid(r);
 	else
 	{
@@ -74,7 +72,7 @@ void Validator::start()
 
 void Validator::stop()
 {
-	work_.Abort();
+	ahash_.cancel();
 	ticker_.cancel();
 }
 
@@ -83,7 +81,7 @@ void Validator::validate()
 	ByteRange r = select_range();
 	if(r.empty()) return;
 
-	work_.Run(async_hash::Task(file_.path(), hash::Mask::TTR, r, bind(&Validator::on_hashed, this, _1)));
+	ahash_.run(file_.path(), hash::Mask::TTR, r, 0, bind(&Validator::on_hashed, this, _1));
 }
 
 ByteRange Validator::select_range() const

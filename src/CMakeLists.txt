@@ -5,8 +5,7 @@ set (SHARELIN_SRC
 		app.cpp	
 		io.cpp
 		appdefs
-		asynchash2
-		asyncwork
+		async_work.cpp
 		async_task_server.cpp
 		asynctask.cpp
 		asynchash.cpp
@@ -82,6 +81,8 @@ set (SHARELIN_SRC
 		webuireactor
 		webuiclient
 		webuiserver
+
+		async_task/task.cpp
     )
 
 set (G2NET_SRC

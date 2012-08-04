@@ -16,74 +16,64 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <cassert>
-
+#include "foreach.hpp"
 #include "async_task_server.hpp"
+#include "verb.hpp"
 
-using namespace async_task;
-
-void AsyncTaskServer::Add(Task::Ptr p)
+AsyncTaskServer::AsyncTaskServer(boost::asio::io_service& io, std::size_t m):
+	io_(io), max_threads_(m)
 {
-	tasks_.push_back(p);
-	Update();
 }
 
-void AsyncTaskServer::Update()
+void AsyncTaskServer::attach(TaskPtr p)
 {
-	if(tasks_.empty()) return;
-	if(threads_.size() == size_) return;
+	verb1::asy << "Attaching task: " << p->name() << std::endl;
+	queue_.push_back(p);
 
-	assert(threads_.size() < size_);
-
-	Task::Ptr p = tasks_.front();
-	tasks_.pop_front();
-	assert(!p->Aborted());
-
-	threads_[p] = ThreadPtr(new boost::thread(Job(p, this)));
+	run_next_task();
 }
 
-void AsyncTaskServer::AbortAll()
+
+void AsyncTaskServer::cancel_all()
 {
+	foreach(TaskPtr p, tasks_)
+	{
+		verb1::asy << "Stopping task: " << p->name() << std::endl;
+		p->cancel();
+	}
+
 	tasks_.clear();
-	for(std::map<Task::Ptr, ThreadPtr>::iterator i = threads_.begin(); i != threads_.end(); ++i)
-		Abort(i->first);
+	queue_.clear();
 }
 
-void AsyncTaskServer::Abort(Task::Ptr p)
+void AsyncTaskServer::async_done(TaskPtr p)
 {
-	if(threads_.find(p) != threads_.end())
+	io_.post(bind(&AsyncTaskServer::done, this, p));
+}
+
+void AsyncTaskServer::done(TaskPtr p)
+{
+	verb1::asy << "Finished task: " << p->name() << std::endl;
+	tasks_.erase(p);
+	p->done();
+	run_next_task();
+}
+
+void AsyncTaskServer::run_next_task()
+{
+	while(tasks_.size() < max_threads_ && !queue_.empty())
 	{
-		p->Abort();
-		threads_[p]->join();
+		TaskPtr p = queue_.front();
+		queue_.pop_front();
+		if(p->cancelled()) 
+		{
+			verb1::asy << "Skipping cancelled task: " << p->name() << std::endl;
+			continue;
+		}
+
+		verb1::asy << "Starting task: " << p->name() << std::endl;
+		tasks_.insert(p);
+		p->run(bind(&AsyncTaskServer::async_done, this, p));
 	}
-	else
-	{
-		for(std::list<Task::Ptr>::iterator i = tasks_.begin(); i != tasks_.end(); ++i)
-			if(*i == p)
-			{
-				tasks_.erase(i);
-				break;
-			}
-	}
 }
-
-void AsyncTaskServer::Done(Task::Ptr p)
-{
-	io_.post(boost::bind(&AsyncTaskServer::Complete, this, p));
-}
-
-bool AsyncTaskServer::Has(Task::Ptr p) const
-{
-	return threads_.find(p) != threads_.end() || std::find(tasks_.begin(), tasks_.end(), p) != tasks_.end();
-}
-
-void AsyncTaskServer::Complete(Task::Ptr p)
-{
-	assert(threads_.find(p) != threads_.end());
-	threads_[p]->join();
-	threads_.erase(p); //BEFORE Complete() so now work is not busy
-	if(!p->Aborted()) p->Complete();
-	Update();
-}
-
 

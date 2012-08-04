@@ -29,7 +29,7 @@ namespace async_function {
 typedef boost::function< int() > Worker;
 typedef boost::function< void(int) > Handler;
 
-class Task: public async_task::Task
+class Task: public async_task::Wrap
 {
 public:
 	Task(Worker w, Handler h):

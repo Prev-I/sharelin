@@ -21,8 +21,7 @@
 
 #include <boost/noncopyable.hpp>
 
-#include "../io.hpp"
-#include "../asynchash2.hpp"
+#include "asynchash.hpp"
 #include "stored_file.hpp"
 
 namespace share_details {
@@ -33,16 +32,16 @@ class LocalQht;
 class Hasher: public boost::noncopyable
 {
 public:
-	Hasher(ba::io_service&, Storage&, LocalQht&);
+	Hasher(Storage&, LocalQht&);
 	~Hasher();
 	void run(const std::string&);
 	std::string path() const { return path_; };
 	bool active() const { return ahash_.active(); }
-	void stop() { ahash_.stop(); }
+	void stop() { ahash_.cancel(); }
 	void rate(file_offset_t r) { rate_ = r * 1024 * 1024; }
 
 private:
-	void done(boost::system::error_code&);
+	void done(const boost::system::error_code&);
 
 	AsyncHash ahash_;
 	Storage& storage_;

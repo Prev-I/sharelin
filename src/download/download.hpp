@@ -27,10 +27,9 @@
 #include <boost/enable_shared_from_this.hpp>
 
 #include "types.hpp"
-#include "../asynctask.hpp"
 #include "../file.hpp"
-#include "../asynchash.hpp"
-#include "../asynccopy.hpp"
+#include "asynchash.hpp"
+#include "asynccopy.hpp"
 #include "ip.hpp"
 #include "guid.hpp"
 #include "sourcehost.hpp"
@@ -78,8 +77,8 @@ public:
 
 private:
 	void finalize();
-	void Hashed(const async_hash::Result&);
-	void Copied(const async_copy::Result&);
+	void on_hashed(const boost::system::error_code&);
+	void on_copied(const boost::system::error_code&);
 	void DetachMe();
 	void on_transferred();
 	void init_file(file_offset_t size);
@@ -91,7 +90,8 @@ private:
 	std::auto_ptr<Transfer> transfer_;
 	dl_state::state_t state_;
 	int priority_;
-	async_task::Work work_;
+	AsyncHash async_hash_;
+	AsyncCopy async_copy_;
 };
 
 } // namespace download_details

@@ -28,6 +28,7 @@ StreamLog app(1, "(app) ");
 StreamLog net(1, "(net) ");
 StreamLog shr(1, "(shr) ");
 StreamLog upl(1, "(upl) ");
+StreamLog asy(1, "(asy) ");
 
 } //namespace verb1
 
@@ -41,6 +42,7 @@ StreamLog app(2, "(app) ");
 StreamLog net(2, "(net) ");
 StreamLog shr(2, "(shr) ");
 StreamLog upl(2, "(upl) ");
+StreamLog asy(2, "(asy) ");
 
 } //namespace verb2
 
@@ -54,6 +56,7 @@ StreamLog app(3, "(app) ");
 StreamLog net(3, "(net) ");
 StreamLog shr(3, "(shr) ");
 StreamLog upl(3, "(upl) ");
+StreamLog asy(3, "(asy) ");
 
 } //namespace verb3
 

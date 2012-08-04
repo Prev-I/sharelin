@@ -108,6 +108,7 @@ void File::create()
 	{
 		char tmp = 0;
 		f.write(&tmp, 1, info_.size - 1);
+		info_.map.clear();
 		info_.map.init(info_.size);
 	}
 	f.close();

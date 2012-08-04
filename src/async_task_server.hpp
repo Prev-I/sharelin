@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -20,51 +20,38 @@
 #define ASYNC_TASK_SERVER_HPP
 
 #include <list>
-#include <map>
-#include "asynctask.hpp"
-#include "asyncfunction.hpp"
-#include <boost/function.hpp>
-#include <boost/shared_ptr.hpp>
-#include <boost/thread.hpp>
-#include <boost/asio.hpp>
+#include <set>
 
-class AsyncTaskServer: public boost::noncopyable
+#include <boost/asio/io_service.hpp>
+
+#include "async_task/task.hpp"
+
+class AsyncTaskServer
 {
-public:
-	AsyncTaskServer(boost::asio::io_service& io, unsigned int sz): io_(io), size_(sz) {} 
+	typedef async_task::TaskPtr TaskPtr;
 
-	void Add(async_task::Task::Ptr);
-	void Abort(async_task::Task::Ptr); 
-	bool Has(async_task::Task::Ptr) const;
-	void AbortAll();
+public:
+	AsyncTaskServer(boost::asio::io_service& io, std::size_t m = 5);
+
+	void attach(TaskPtr);
+	void detach(TaskPtr);
+	void cancel_all();
 
 private:
-	struct Job
-	{
-		Job(async_task::Task::Ptr p, AsyncTaskServer* pServ): 
-			pTask(p), pServer(pServ) {} 
+	void async_done(TaskPtr);
+	void done(TaskPtr);
+	void run_next_task();
+	void remove(TaskPtr);
 
-		void operator()()
-		{
-			pTask->Run();
-			pServer->Done(pTask);
-		}
-
-		async_task::Task::Ptr pTask;
-		AsyncTaskServer* pServer;
-	};
-
-	typedef boost::shared_ptr<boost::thread> ThreadPtr;
-	void Update();
-	void Done(async_task::Task::Ptr);
-	void Complete(async_task::Task::Ptr);
+	typedef std::list<TaskPtr> Queue;
+	typedef std::set<TaskPtr> Tasks;
 
 	boost::asio::io_service& io_;
-	std::list <async_task::Task::Ptr> tasks_;
-	std::map<async_task::Task::Ptr, ThreadPtr> threads_;
-	unsigned int size_;
-	
+	std::size_t max_threads_;
+	Tasks tasks_;
+	Queue queue_;	
 };
 
-#endif //ASYNC_TASK_SERVHER_HPP
+
+#endif // ASYNC_TASK_SERVER_HPP
 

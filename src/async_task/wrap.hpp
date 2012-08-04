@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,48 +16,43 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef ASYNCWORK_HPP
-#define ASYNCWORK_HPP
-
-#include <stdexcept>
+#ifndef NSASYNC_TASK_WRAP_HPP
+#define NSASYNC_TASK_WRAP_HPP
 
 #include <boost/thread.hpp>
-#include <boost/noncopyable.hpp>
+#include <boost/shared_ptr.hpp>
 
-#include "io.hpp"
+#include "task.hpp"
 
-class AsyncWork: public boost::noncopyable
+namespace async_task {
+
+	/*
+typedef boost::function<void()> Callback;
+
+class Wrap
 {
 public:
-	struct BusyException: public std::logic_error
-	{
-		BusyException(): std::logic_error("I'm busy") {}
-	};
+	Wrap(Callback task, Callback handler): task_(task), handler_(h) {}
 
-	AsyncWork(ba::io_service&);
-	virtual ~AsyncWork() {}
-
-	virtual void stop();
-	virtual bool active() const;
-
-protected:
-	void run();
-	virtual void work() = 0;
-	virtual void done() = 0;
-	bool stopped() const;
-	bool safeStopped();
-	void test() const;
-
-	mutable boost::mutex mutex_;
+	void run(Handler);
+	void join() { thread_.join(); }
+	void cancel() { cancel_ = true; thread_.join(); }
+	void done();
 
 private:
-	void workWrap();
-	void doneWrap();
+	void async_run();
 
-	ba::io_service& io_;
 	boost::thread thread_;
-	bool active_;
+	Callback task_;
+	Callback async_handler_;
+	Callback handler_;
+	bool cancel_;
 };
 
-#endif //ASYNCWORK_HPP
+typedef boost::shared_ptr<Wrap> WrapPtr;
+*/
+
+} // namespace async_task
+
+#endif //NSASYNC_TASK_WRAP_HPP
 

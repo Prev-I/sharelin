@@ -20,21 +20,16 @@
 #include "filesystem.hpp"
 #include "foreach.hpp"
 
-DirectoryWalk::DirectoryWalk(ba::io_service& io):
-	AsyncWork(io)
+void DirectoryWalk::async_run()
 {
-}
+	found_.clear();
 
-void DirectoryWalk::work()
-{
 	foreach(const std::string& f, folders_)
 	{
 		try 
 		{ 
-			FileSystem::ScanDirectory(f, std::back_inserter(items_), predicate_, FileSystem::FOLLOW); 
+			FileSystem::ScanDirectory(f, std::back_inserter(found_), predicate_, FileSystem::FOLLOW); 
 		}
 		catch(std::exception& e) { }
-
-		if (safeStopped()) return;
 	}
 }

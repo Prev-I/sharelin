@@ -22,11 +22,10 @@
 #include <string>
 
 #include "tigertree.hpp"
-#include "../asynctask.hpp"
 #include "byterange.hpp"
-#include "../asynchash.hpp"
+#include "asynchash.hpp"
 #include "ticker.hpp"
-#include "../sharedfile.hpp"
+#include "sharedfile.hpp"
 
 namespace download_details {
 
@@ -36,16 +35,16 @@ public:
 	Validator(SharedFile&);
 	void start();
 	void stop();
-	bool busy() const { return work_.Busy(); }
+	bool busy() const { return ahash_.active(); }
 
 private:
 	ByteRange select_range() const;
 	void validate();
-	void on_hashed(const async_hash::Result&);
+	void on_hashed(const boost::system::error_code&);
 	void tick();
 
 	SharedFile& file_;
-	async_task::Work work_;
+	AsyncHash ahash_;
 	Ticker ticker_;
 };
 

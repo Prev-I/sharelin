@@ -31,6 +31,7 @@ extern StreamLog app;
 extern StreamLog net;
 extern StreamLog shr;
 extern StreamLog upl;
+extern StreamLog asy;
 
 } //namespace verb1
 
@@ -44,6 +45,7 @@ extern StreamLog app;
 extern StreamLog net;
 extern StreamLog shr;
 extern StreamLog upl;
+extern StreamLog asy;
 
 } //namespace verb2
 
@@ -57,6 +59,7 @@ extern StreamLog app;
 extern StreamLog net;
 extern StreamLog shr;
 extern StreamLog upl;
+extern StreamLog asy;
 
 } //namespace verb3
 

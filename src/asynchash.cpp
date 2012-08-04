@@ -16,27 +16,59 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <ctime>
+
+#include <boost/bind.hpp>
+
 #include "asynchash.hpp"
 #include "hash/sha1.h"
 #include "hash/ttr.h"
 #include "hash/md5.h"
 #include "hash/ed2khash.h"
 #include "asyncfile.hpp"
-#include <boost/thread.hpp>
-#include <ctime>
+#include "async_task_server.hpp"
 
-namespace async_hash {
+AsyncHash::AsyncHash(AsyncTaskServer& s):
+	work_(s)
+{
+}
 
-void Task::Run()
+void AsyncHash::run(const std::string& path, hash::Mask::Type mask, ByteRange range, size_t rate, Handler handler)
+{
+	path_ = path;
+	mask_ = mask;
+	range_ = range;
+	rate_ = rate;
+	cancel_ = false;
+	error_.clear();
+	handler_ = handler;
+
+	work_.run(boost::bind(&AsyncHash::async_run, this), boost::bind(&AsyncHash::done, this), "Hash " + path); 
+}
+
+void AsyncHash::done()
+{
+	Handler h;
+	h.swap(handler_);
+	h(error_);
+}
+
+void AsyncHash::async_run()
+{
+	try
+	{ 
+		async_safe_run();
+	}
+	catch( boost::system::system_error& e )
+	{
+		error_ = e.code();
+	}
+}
+
+void AsyncHash::async_safe_run()
 {
 	AsyncFile f;
-	try{ f.open(path_, fio::READ); }
-	catch( std::exception& e )
-	{
-		result_.message = e.what();
-		result_.status = FILE_ERROR;
-		return;
-	}
+	f.open(path_, fio::READ); 
 			
  	SHA1Context 	ctx_sha1;
  	md5_state_t 	ctx_md5;
@@ -54,7 +86,7 @@ void Task::Run()
 	const bool doED2K = mask_ & hash::Mask::ED2K;
 
 	const file_offset_t BUF_SIZE = 1024;
-    	char buf[BUF_SIZE];
+    char buf[BUF_SIZE];
 
 	uint amount = 0;
 	std::time_t now = std::time(0);
@@ -62,17 +94,11 @@ void Task::Run()
  
 	for(file_offset_t i = 0; i < range_.length();)
 	{
-		if(Aborted()) return;
+		if(cancel_) return;
 
 		const file_offset_t n = std::min(BUF_SIZE, range_.length() - i);
 
-		try { f.read(buf, n, range_.offset() + i); }
-		catch (std::exception& e)
-		{
-			result_.message = e.what();
-			result_.status = FILE_ERROR;
-			return;
-		}
+		f.read(buf, n, range_.offset() + i); 
 
  		if(doSHA1) SHA1Input(&ctx_sha1, (uint8_t*)buf, n);
  		if(doMD5) md5_append(&ctx_md5, (md5_byte_t*)buf, n);
@@ -92,7 +118,7 @@ void Task::Run()
 	}
 
 	const std::time_t duration = std::time(0) - startTime;
-	result_.rate = range_.length() / (duration + 1);
+	actual_rate_ = range_.length() / (duration + 1);
 
 	f.close();
 
@@ -101,19 +127,36 @@ void Task::Run()
 	assert(hash::MD5::size() <= BUF_SIZE);
 	assert(hash::ED2K::size() <= BUF_SIZE);
 
-	SHA1Result(&ctx_sha1, (uint8_t*)buf);
-	if(doSHA1) result_.sha1.assign(buf);
- 
-	md5_finish(&ctx_md5, (md5_byte_t*)buf);
- 	if(doMD5) result_.md5.assign(buf);
- 
-	tt_digest(&ctx_ttr, (byte*)buf);
-	if(doTTR) result_.ttr.assign(buf);
- 
- 	ed2k_finish(&ctx_ed2k, (byte*)buf);
-	if(doED2K) result_.ed2k.assign(buf);
+	if(doSHA1)
+	{
+		SHA1Result(&ctx_sha1, (uint8_t*)buf);
+		sha1_.assign(buf);
+	}
 
-	result_.status = GOOD;
+	if(doMD5)
+	{
+		md5_finish(&ctx_md5, (md5_byte_t*)buf);
+ 		md5_.assign(buf);
+	}
+ 
+	if(doTTR)
+	{
+		tt_digest(&ctx_ttr, (byte*)buf);
+		ttr_.assign(buf);
+	}
+ 
+ 	if(doED2K)
+	{
+		ed2k_finish(&ctx_ed2k, (byte*)buf);
+		ed2k_.assign(buf);
+	}
 }
 
-} //namespace async_hash
+void AsyncHash::cancel()
+{
+	cancel_ = true;
+	work_.cancel();
+	Handler h;
+	h.swap(handler_);
+}
+

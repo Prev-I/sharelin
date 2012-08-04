@@ -25,9 +25,9 @@
 
 #include "manager.hpp"
 #include "conv/conv.hpp"
-#include "../app.hpp"
-#include "../appdefs.hpp"
-#include "../verb.hpp"
+#include "app.hpp"
+#include "appdefs.hpp"
+#include "verb.hpp"
 #include "error.hpp"
 #include "storage.hpp"
 #include "localqht.hpp"
@@ -53,7 +53,7 @@ const std::time_t REHASH_RUN_PERIOD = 3600;
 namespace share_details {
 
 Manager::Manager():
-	hasher_(app::io(), storage_, qht_),
+	hasher_(storage_, qht_),
 	syncer_(storage_),
 	periodSave_(boost::posix_time::minutes(10)),
 	period_sync_(boost::posix_time::minutes(30)),

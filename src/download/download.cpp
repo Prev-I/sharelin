@@ -60,7 +60,8 @@ Download::Download(Manager& m, SharedFile f):
 	transfer_(new Transfer(f)),
 	state_(STOP),
 	priority_(0),
-	work_(app::task_server())
+	async_hash_(app::task_server()),
+	async_copy_(app::task_server())
 {
 }
 
@@ -118,7 +119,10 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 
 void Download::DetachMe()
 {
-	work_.Abort();
+	if(file_) verb1::dl << "Detaching download of file " << file_.path() << std::endl;
+	else verb1::dl << "Detaching download" << std::endl;
+	async_hash_.cancel();
+	async_copy_.cancel();
 	transfer_->stop();
 	manager_.Detach(shared_from_this());
 }
@@ -142,28 +146,31 @@ void Download::finalize()
 	file_.sync();
 	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
 	verb1::dl << "Copying file " << file_.path() << " to " << newName << std::endl;
-	work_.Run(async_copy::Task(file_.path(), newName, boost::bind(&Download::Copied, this, _1)));
+	async_copy_.copy(file_.path(), newName, bind(&Download::on_copied, this, _1));
+//	work_.Run(async_copy::Task(file_.path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
-void Download::Copied(const async_copy::Result& result)
+void Download::on_copied(const boost::system::error_code& err)
 {
-	if(result.status == async_copy::GOOD)
+	const std::string to = async_copy_.to();
+	const std::string from = async_copy_.from();
+
+	if(!err)
 	{
-		assert(FileSystem::Exists(result.to));
 		stop();
 		try 
 		{ 
+
 			Unlink(InfPath());
 
-			file_.relink(result.to);
+			file_.relink(to);
 			
-			History::Download hist(result.to, file_.size());
+			History::Download hist(to, file_.size());
 			app::history()->Add(hist);
 
-			verb1::dl << "File " << result.to << " is ready to use" << std::endl;
+			verb1::dl << "File " << to << " is ready to use" << std::endl;
 
-			Unlink(result.from);
-
+			Unlink(from);
 		}
 		catch ( std::exception& e )
 		{
@@ -174,32 +181,34 @@ void Download::Copied(const async_copy::Result& result)
 	}
 	else
 	{
-		verb1::dl << "File copy error. From: " << result.from << " to: " << result.to << " error: " << result.message << std::endl;
+		verb1::dl << "File copy error. From: " << from << " to: " << to << " error: " << err.message() << std::endl;
 		state_ = ERROR;
 	}
 }
 
-void Download::Hashed(const async_hash::Result& result)
+void Download::on_hashed(const boost::system::error_code& err)
 {
-	assert(!work_.Busy());
-	ByteRange r = result.range;
+	ByteRange r = async_hash_.range();
 
-	if(result.status == async_hash::FILE_ERROR)
+	if(err)
 	{
 		file_.set_invalid(r);
 		return;
 	}
 
-	assert(result.status == async_hash::GOOD);
-
-	bool match = false;
 	assert(r.length() == file_.size());
 	assert(r.offset() == 0);
 
-	match |= !result.sha1.empty() && result.sha1 == file_.sha1(); 
-	match |= !result.ttr.empty() && result.ttr == file_.ttr(); 
-	match |= !result.md5.empty() && result.md5 == file_.md5(); 
-	match |= !result.ed2k.empty() && result.ed2k == file_.ed2k(); 
+	const hash::SHA1 sha1 = async_hash_.sha1();
+	const hash::TTR ttr = async_hash_.ttr();
+	const hash::MD5 md5 = async_hash_.md5();
+	const hash::ED2K ed2k = async_hash_.ed2k();
+
+	bool match = false;
+	match |= !sha1.empty() && sha1 == file_.sha1(); 
+	match |= !ttr.empty() && ttr == file_.ttr(); 
+	match |= !md5.empty() && md5 == file_.md5(); 
+	match |= !ed2k.empty() && ed2k == file_.ed2k(); 
 
 	if(match)
 	{
@@ -219,15 +228,14 @@ void Download::Hashed(const async_hash::Result& result)
 
 void Download::on_transferred()
 {
-	assert(!work_.Busy());
-
 	const Integrity s = file_.map().status();
 
 	if(s == Integrity::FULL)
 	{
 		state_ = HASH;
 		file_.sync();
-		work_.Run(async_hash::Task(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
+	//	work_.Run(async_hash::Task(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
+		async_hash_.run(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), 0, bind(&Download::on_hashed, this, _1));
 	}
 	else finalize();
 }
@@ -325,7 +333,8 @@ void Download::stop()
 {
 	file_.close();
 	transfer_->stop();
-	work_.Abort();
+	async_copy_.cancel();
+	async_hash_.cancel();
 	state_ = STOP;
 }
 
