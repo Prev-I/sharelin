@@ -44,7 +44,7 @@ set (SHARELIN_SRC
 		sourcehost
 		streamlog
 		security
-		settings
+		settings_mgr.cpp
 		sourcehost
 		share.cpp
 		share_mgr.cpp
@@ -188,7 +188,6 @@ set (UI_SRC
     )
 
 set (SETTINGS_SRC
-		settings/manager.cpp
     )
 
 set (DOWNLOAD_SRC

@@ -26,8 +26,8 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "settings/manager.hpp"
-#include "settings/defs.hpp"
+#include "settings_mgr.hpp"
+#include "settings_defs.hpp"
 #include "configurer.hpp"
 #include "appdefs.hpp"
 #include "util.hpp"
@@ -77,7 +77,7 @@ void LoadOptions(Options& opts)
 
 void PopulateMessages(Messages& m)
 {
-	using namespace Settings::Options;
+	using namespace settings_details::Options;
 	m[userName] = "User name";
 	m[maxHubs]  = "Maximum number of hubs (2 or 3 is reasonable value)";
 	m[maxBwIn] = "Maximum download rate in kilobytes per second";
@@ -98,7 +98,7 @@ void PopulateMessages(Messages& m)
 	m[incomplete] = "Folder to store incomplete files";
 }
 
-void Setup(Options& opts, Settings::Manager& mgr)
+void Setup(Options& opts, SettingsMgr& mgr)
 {
 	Messages msgs;
 	PopulateMessages(msgs);
@@ -143,7 +143,7 @@ int Run()
 {
 	try
 	{
-		Settings::Manager mgr;
+		SettingsMgr mgr;
 		mgr.Start();
 		mgr.Save();
 

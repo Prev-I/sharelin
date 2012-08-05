@@ -19,7 +19,7 @@
 #ifndef SETTINGSDEFS_HPP
 #define SETTINGSDEFS_HPP
 
-namespace Settings {
+namespace settings_details {
 
 enum {YES, NO, AUTO};
 
@@ -49,7 +49,7 @@ namespace Options {
 	const char telnetPageSize[] = 		"TelnetPageSize";
 } //namespace Options
 
-};
+} // namespace settings_details
 
 #endif //SETTINGSDEFS_HPP
 

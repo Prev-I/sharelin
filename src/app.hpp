@@ -23,13 +23,13 @@
 
 #include "ip.hpp"
 #include "guid.hpp"
-#include "settings/storage.hpp"
+#include "settings_storage.hpp"
 #include "application.hpp"
 
 namespace app 
 {
-	const Settings::Storage* settings();
-	Settings::Manager* settingsMgr();
+	const SettingsStorage* settings();
+	SettingsMgr* settingsMgr();
 	g2::Network* g2net();
 	UploadManager* uploads();
 	Security* security();

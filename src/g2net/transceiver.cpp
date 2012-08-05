@@ -49,7 +49,7 @@ void Transceiver::Start(uint16 port)
 	app::traf_in().attach(&traf_in_);
 	app::traf_out().attach(&traf_out_);
 	timer_.async_wait(boost::bind(&Transceiver::OnTimer, this, ba::placeholders::error));
-	if(app::settings()->net.firewalled != Settings::YES)
+	if(app::settings()->net.firewalled != settings_details::YES)
 	{
 		socket_.bind(ba::ip::udp::endpoint(ba::ip::udp::v4(), port));
 		socket_.async_receive_from(ba::buffer(receiveBuffer_, BUFFER_SIZE), sender_, 

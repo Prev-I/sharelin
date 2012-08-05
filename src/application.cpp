@@ -81,7 +81,7 @@ Guid Application::guid() const
 	return guid_;
 }
 
-const Settings::Storage* Application::getSettings() const
+const SettingsStorage* Application::getSettings() const
 { 
 	return pSettingsMgr->GetStorage(); 
 }
@@ -104,7 +104,7 @@ void Application::debug() const
 
 void Application::create_modules()
 {
-	pSettingsMgr.reset(new Settings::Manager);
+	pSettingsMgr.reset(new SettingsMgr);
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
@@ -144,7 +144,7 @@ void Application::init()
 	share_->start();
 	searches_->start();
 
-	if(getSettings()->net.firewalled == Settings::YES)
+	if(getSettings()->net.firewalled == settings_details::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 

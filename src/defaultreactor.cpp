@@ -806,8 +806,8 @@ void DefaultReactor::QIncoming()
 
 void DefaultReactor::QSettings()
 {
-	using namespace Settings::Options;
-	const Settings::Storage* p = app::settings();
+	using namespace settings_details::Options;
+	const SettingsStorage* p = app::settings();
 	Put(std::string(userName), p->general.userName);
 	Put(webuiPort, p->webui.port);
 	Put(telnetPort, p->telnet.port);
@@ -829,8 +829,8 @@ void DefaultReactor::QSettings()
 	Put(listenPort, p->net.listenPort);
 	switch(p->net.firewalled)
 	{
-		case Settings::YES: s = "yes"; break;
-		case Settings::NO: s = "no"; break;
+		case settings_details::YES: s = "yes"; break;
+		case settings_details::NO: s = "no"; break;
 		default: s = "auto"; break;
 	}
 	Put(firewalled, s);
@@ -840,7 +840,7 @@ void DefaultReactor::QSettings()
 	s.clear();
 	foreach(const std::string& path, p->share.folders)
 		s += path + "; ";
-	Put(Settings::Options::share, s);
+	Put(settings_details::Options::share, s);
 	
 	Put(complete, p->general.complete);
 	Put(incomplete, p->general.incomplete);

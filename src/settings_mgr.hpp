@@ -21,21 +21,21 @@
 
 #include <string>
 
-namespace Settings {
+#include <boost/noncopyable.hpp>
 
-struct Storage;
+#include "settings_storage.hpp"
 
-class Manager
+class SettingsMgr: private boost::noncopyable
 {
 public:
-	Manager();
-	~Manager();
+	SettingsMgr();
+	~SettingsMgr();
 	void Save();
 	void Load();
 	void Start();
 	void SetOption(const std::string&, const std::string&);
-	const Storage* GetStorage() const { return pStorage_; }
-	void SetStorage(const Storage&);
+	const SettingsStorage* GetStorage() const { return pStorage_; }
+	void SetStorage(const SettingsStorage&);
 
 private:
 	void SetDefaultValues();
@@ -45,10 +45,8 @@ private:
 	void SetOptionShare(const std::string&);
 	void SetOptionRemoteRanges(const std::string&);
 
-	Storage* pStorage_;
+	SettingsStorage* pStorage_;
 };
-
-} //namespace Settings
 
 #endif //SETTINGSMANAGER_HPP
 

@@ -41,10 +41,10 @@ class ShareMgr;
 class SearchMgr;
 class UiMgr;
 class AsyncTaskServer;
+class SettingsMgr;
+class SettingsStorage;
 
 namespace History 	{ class Keeper; }
-namespace Settings 	{ class Manager; }
-namespace Settings 	{ class Storage; }
 
 class Application: public boost::noncopyable
 {
@@ -59,11 +59,11 @@ public:
 
 	Guid guid() const;
 	std::time_t started() const { return started_; }
-	const Settings::Storage* getSettings() const;
+	const SettingsStorage* getSettings() const;
 
 	void updateSettings();
 
-	boost::scoped_ptr <Settings::Manager> pSettingsMgr;
+	boost::scoped_ptr <SettingsMgr> pSettingsMgr;
 	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <History::Keeper> pHistory;

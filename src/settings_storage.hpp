@@ -21,14 +21,12 @@
 
 #include <vector>
 
-#include <ipsegment.hpp>
-#include <types.hpp>
+#include "ipsegment.hpp"
+#include "types.hpp"
 
-namespace Settings {
-
-struct Storage
+struct SettingsStorage
 {
-	struct 
+	struct General
 	{
 		std::string userName;
 		std::string incomplete;
@@ -36,7 +34,7 @@ struct Storage
 		std::vector<IpSegment> uisegments;
 	} general;
 	
-	struct  
+	struct Net 
 	{
 		uint maxHubs;
 		uint maxBwIn;
@@ -54,28 +52,26 @@ struct Storage
 		uint qkeyPeriod;
 	} net;
 	
-	struct 
+	struct Share
 	{
 		std::vector<std::string> folders;
 		uint hashRate;
 	} share;
 	
-	struct 
+	struct Telnet
 	{
 		std::string style;
 		uint16 port;
 		uint pageSize;
 	} telnet;
 
-	struct 
+	struct Webui
 	{
 		std::string style;
 		uint16 port;
 		uint pageSize;
 	} webui;
 };
-
-} //namespace Settings
 
 #endif //SETTINGSSTORAGE_HPP
 

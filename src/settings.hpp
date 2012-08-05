@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "settings/defs.hpp"
-#include "settings/manager.hpp"
-#include "settings/storage.hpp"
+#include "settings_defs.hpp"
+#include "settings_mgr.hpp"
+#include "settings_storage.hpp"
 

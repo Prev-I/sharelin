@@ -24,12 +24,13 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "manager.hpp"
-#include "storage.hpp"
-#include "defs.hpp"
+#include "settings_mgr.hpp"
+#include "settings_defs.hpp"
 #include "util.hpp"
-#include "../appdefs.hpp"
+#include "appdefs.hpp"
 #include "env.hpp"
+
+using namespace settings_details;
 
 using boost::lexical_cast;
 using boost::trim;
@@ -40,24 +41,22 @@ using boost::split;
 using boost::trim_right_if;
 using util::split2;
 
-namespace Settings {
-
-Manager::Manager()
+SettingsMgr::SettingsMgr()
 {
-	pStorage_ = new Storage;
+	pStorage_ = new SettingsStorage;
 }
 
-Manager::~Manager()
+SettingsMgr::~SettingsMgr()
 {
 	delete pStorage_;
 }
 
-void Manager::SetStorage(const Storage& s)
+void SettingsMgr::SetStorage(const SettingsStorage& s)
 {
 	*pStorage_ = s;
 }
 
-void Manager::SetDefaultValues()
+void SettingsMgr::SetDefaultValues()
 {
 	pStorage_->general.userName = 		"User";
 	pStorage_->general.incomplete = 	app::home() + "/incomplete";
@@ -90,7 +89,7 @@ void Manager::SetDefaultValues()
 }
 
 
-void Manager::Start()
+void SettingsMgr::Start()
 {
 	SetDefaultValues();
 
@@ -107,7 +106,7 @@ void Manager::Start()
 	}
 }
 
-void Manager::Load()
+void SettingsMgr::Load()
 {
 	std::cout << "Loading settings from " << app::configFile() << std::endl;
 	std::ifstream f(app::configFile().c_str());
@@ -135,7 +134,7 @@ void Manager::Load()
 	}
 }
 
-void Manager::Save()
+void SettingsMgr::Save()
 {
 	std::ofstream f(app::configFile().c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
@@ -192,14 +191,14 @@ void Manager::Save()
 	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
 }
 
-void Manager::SetOptionFirewalled(const std::string& value)
+void SettingsMgr::SetOptionFirewalled(const std::string& value)
 {
 	if(iequals(value, "yes")) pStorage_->net.firewalled = YES;
 	else if(iequals(value, "no")) pStorage_->net.firewalled = NO;
 	else pStorage_->net.firewalled = AUTO;
 }
 
-void Manager::SetOptionComplete(const std::string& value)
+void SettingsMgr::SetOptionComplete(const std::string& value)
 {
 	pStorage_->general.complete = value;
 	if(pStorage_->general.complete.empty()) pStorage_->general.complete = app::home() + "/complete";
@@ -207,7 +206,7 @@ void Manager::SetOptionComplete(const std::string& value)
 		pStorage_->general.complete.replace(0, 1, env::home());
 }
 
-void Manager::SetOptionIncomplete(const std::string& value)
+void SettingsMgr::SetOptionIncomplete(const std::string& value)
 {
 	pStorage_->general.incomplete = value;
 	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = app::home() + "/incomplete";
@@ -215,7 +214,7 @@ void Manager::SetOptionIncomplete(const std::string& value)
 		pStorage_->general.incomplete.replace(0, 1, env::home());
 }
 
-void Manager::SetOptionShare(const std::string& value)
+void SettingsMgr::SetOptionShare(const std::string& value)
 {
 	pStorage_->share.folders.clear();
 	std::vector<std::string> folders;
@@ -230,7 +229,7 @@ void Manager::SetOptionShare(const std::string& value)
 	}
 }
 
-void Manager::SetOptionRemoteRanges(const std::string& value)
+void SettingsMgr::SetOptionRemoteRanges(const std::string& value)
 {
 	std::stringstream s(value);
 	std::string strRange;
@@ -259,7 +258,7 @@ void Manager::SetOptionRemoteRanges(const std::string& value)
 	}
 }
 
-void Manager::SetOption(const std::string& name, const std::string& value)
+void SettingsMgr::SetOption(const std::string& name, const std::string& value)
 {
 	if(iequals(name, Options::userName)) pStorage_->general.userName = value;
 	else if(iequals(name, Options::maxHubs)) pStorage_->net.maxHubs = lexical_cast<uint>(value);
@@ -285,7 +284,4 @@ void Manager::SetOption(const std::string& name, const std::string& value)
 	else if(iequals(name, Options::firewalled)) SetOptionFirewalled(value);
 	else throw std::runtime_error("Unknown option: " + name); 
 }
-
-} //namespace Settings
-
 

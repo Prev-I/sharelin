@@ -41,8 +41,8 @@ Application& inst()
 } // namespace
 namespace app
 {
-	Settings::Manager* settingsMgr() { return inst().pSettingsMgr.get(); }
-	const Settings::Storage* settings() { return settingsMgr()->GetStorage(); }
+	SettingsMgr* settingsMgr() { return inst().pSettingsMgr.get(); }
+	const SettingsStorage* settings() { return settingsMgr()->GetStorage(); }
 	g2::Network* g2net() { return inst().pNet.get(); }
 	UploadManager* uploads() { return inst().pUploadManager.get(); }
 	History::Keeper* history() { return inst().pHistory.get(); }

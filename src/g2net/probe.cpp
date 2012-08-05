@@ -44,9 +44,9 @@ void Probe::start()
 
 	switch(app::settings()->net.firewalled)
 	{       
-		case Settings::YES: firewalled_ = true; break;
-		case Settings::NO: firewalled_ = false; break;
-		case Settings::AUTO: detect_ = true; break;
+		case settings_details::YES: firewalled_ = true; break;
+		case settings_details::NO: firewalled_ = false; break;
+		case settings_details::AUTO: detect_ = true; break;
 	};                          
 }
 
