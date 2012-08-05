@@ -62,13 +62,13 @@ public:
 
 	void update_settings();
 
-	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	std::auto_ptr<Gate> pGate;
 
 	DownloadMgr& downloads();
+	UploadManager& uploads();
 	ShareMgr& share();
 	G2NetMgr& g2net();
 	SearchMgr& searches();
@@ -99,6 +99,7 @@ private:
 	boost::scoped_ptr <AsyncTaskServer> task_server_;;
 	boost::scoped_ptr <SettingsMgr> settings_mgr_;
 	boost::scoped_ptr <G2NetMgr> g2net_;
+	boost::scoped_ptr <UploadManager> uploads_;
 };
 
 #endif //APPLICATION_HPP

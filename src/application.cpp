@@ -93,7 +93,6 @@ void Application::update_settings()
 void Application::debug() const
 {
 	pGate->debug();
-	pUploadManager->debug();
 }
 
 void Application::create_modules()
@@ -101,7 +100,7 @@ void Application::create_modules()
 	settings_mgr_.reset(new SettingsMgr);
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 	g2net_.reset(new G2NetMgr);
-	pUploadManager.reset(new UploadManager);
+	uploads_.reset(new UploadManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
 	pUpdates.reset(new UpdatesWatch(app::io()));
@@ -175,7 +174,7 @@ void Application::tick()
 	traf_in_->tick(now);
 	traf_out_->tick(now);
 	share_->tick();
-	pUploadManager->OnTimer( now );
+	uploads_->OnTimer( now );
 	pUpdates->OnTimer();
 
 	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
@@ -187,6 +186,7 @@ void Application::shutdown()
 }
 
 DownloadMgr& Application::downloads() { return *downloads_; }
+UploadManager& Application::uploads() { return *uploads_; }
 ShareMgr& Application::share() { return *share_; }
 SearchMgr& Application::searches() { return *searches_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
@@ -221,7 +221,7 @@ void Application::stop()
 	downloads_->Shutdown();
 
 	verb1::app << "Shutting down upload manager" << std::endl;
-	pUploadManager->Shutdown();
+	uploads_->Shutdown();
 
 	verb1::app << "Shutting down share manager" << std::endl;
 	share_->shutdown();

@@ -20,8 +20,8 @@
 
 #include "gatereactor.hpp"
 #include "verb.hpp"
-#include "app.hpp"
 #include "downloads.hpp"
+#include "uploads.hpp"
 #include "uploadmanager.hpp"
 
 using boost::istarts_with;
@@ -56,7 +56,7 @@ GateReactor::Result GateReactor::react(Gatekeeper::Ptr p)
 			if(m.find("\r\n\r\n") != npos) 
 			{
 				verb2::net << "Accepting GET request from " << ep << std::endl;
-				app::uploads()->onGet(p->releaseSocket(), ep, m);
+				app::uploads().onGet(p->releaseSocket(), ep, m);
 				r = ACCEPTED;
 			}
 		}

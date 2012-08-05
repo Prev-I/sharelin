@@ -70,10 +70,11 @@ set (SHARELIN_SRC
 		uicomparers
 		uploadbuffer
 		uploadfilebuffer
+		uploads.cpp
 		uitools
 		uireactor
-		uploadmanager
-		uploader_impl
+		uploadmanager.cpp
+		uploader_impl.cpp
 		uiserver
 		ui_mgr.cpp
 		ui_searches.cpp

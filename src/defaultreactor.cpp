@@ -43,6 +43,7 @@
 #include "ui_mgr.hpp"
 #include "settings_defs.hpp"
 #include "settings_control.hpp"
+#include "uploads.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -614,7 +615,7 @@ void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
 	Put("total_downloads", app::downloads().info().downloads.size());
-	Put("total_uploads", app::uploads()->Count());
+	Put("total_uploads", app::uploads().Count());
 	Put("total_searches", manager_.searches().count());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::traf_out().rate()));
@@ -760,7 +761,7 @@ void DefaultReactor::QUploads()
 	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearUploads();
 
 	std::vector<Uploader::Ptr> ptrs;
-	app::uploads()->Dump(std::back_inserter(ptrs));
+	app::uploads().Dump(std::back_inserter(ptrs));
 	Put("total_uploads", ptrs.size());
 	for(unsigned i = 0; i < ptrs.size(); ++i)
 	{

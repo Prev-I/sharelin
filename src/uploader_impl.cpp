@@ -35,6 +35,7 @@
 #include "debug.hpp"
 #include "util.hpp"
 #include "app.hpp"
+#include "uploads.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -416,7 +417,7 @@ void UploaderImp::DetachMe()
 {
 	Close();
 	Ptr me = shared_from_this();
-	app::uploads()->Detach( me );
+	app::uploads().Detach( me );
 }
 
 void UploaderImp::Close()

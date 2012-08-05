@@ -24,7 +24,6 @@
 #include "telnetserver.hpp"
 #include "webuiserver.hpp"
 #include "share.hpp"
-#include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security.hpp"
 #include "gate.hpp"
@@ -42,7 +41,6 @@ Application& inst()
 } // namespace
 namespace app
 {
-	UploadManager* uploads() { return inst().pUploadManager.get(); }
 	History::Keeper* history() { return inst().pHistory.get(); }
 	Security* security() { return inst().pSecurity.get(); }
 	Gate* gate() { return inst().pGate.get(); }

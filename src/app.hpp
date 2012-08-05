@@ -27,7 +27,6 @@
 
 namespace app 
 {
-	UploadManager* uploads();
 	Security* security();
 	Gate* gate();
 	UpdatesWatch* updatesWatch();
