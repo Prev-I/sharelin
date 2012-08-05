@@ -27,12 +27,13 @@
 #include "ui/query.hpp"
 //#include "uicontrol.hpp"
 #include "ui/template.hpp"
-#include "app.hpp"
 #include "ipsegment.hpp"
+#include "settings.hpp"
 #include "foreach.hpp"
 #include "appdefs.hpp"
 #include "telnettools.hpp"
 #include "verb.hpp"
+#include "io.hpp"
 
 using boost::iequals; 
 using boost::trim;
@@ -69,7 +70,7 @@ void TelnetClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::settings()->general.uisegments)
+	foreach(IpSegment s, app::settings().general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)

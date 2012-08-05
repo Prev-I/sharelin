@@ -18,7 +18,6 @@
 
 #include "ui_mgr.hpp"
 #include "verb.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 
 UiMgr::UiMgr():
@@ -34,14 +33,14 @@ void UiMgr::update_settings()
 
 void UiMgr::start()
 {
-	const uint wui_port = app::settings()->webui.port;
+	const uint wui_port = app::settings().webui.port;
 	if(wui_port)
 	{
 		verb1::app << "Starting web ui on port " << wui_port << std::endl;
 		wui_.Start();
 	}
 
-	const uint tui_port = app::settings()->telnet.port;
+	const uint tui_port = app::settings().telnet.port;
 	if(tui_port) 
 	{
 		verb1::app << "Starting telnet on port " << tui_port << std::endl;

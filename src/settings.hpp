@@ -16,7 +16,19 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "settings_defs.hpp"
-#include "settings_mgr.hpp"
+#ifndef SETTINGS_HPP
+#define SETTINGS_HPP
+
 #include "settings_storage.hpp"
+#include "settings_mgr.hpp"
+
+namespace app {
+
+const SettingsStorage& settings();
+SettingsMgr& settings_mgr();
+void update_settings();
+
+} // namespace app
+
+#endif // SETTINGS_HPP
 

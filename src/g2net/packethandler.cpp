@@ -24,13 +24,13 @@
 #include "hubs.hpp"
 #include "transceiver.hpp"
 #include "probe.hpp"
-#include "../verb.hpp"
-#include "../app.hpp"
-#include "../gate.hpp"
-#include "../searches.hpp"
-#include "../share.hpp"
-#include "../settings.hpp"
-#include "../g2tools.hpp"
+#include "verb.hpp"
+#include "gate.hpp"
+#include "searches.hpp"
+#include "share.hpp"
+#include "settings.hpp"
+#include "app.hpp"
+#include "g2tools.hpp"
 #include "search_criteria.hpp"
 
 namespace g2 {
@@ -238,7 +238,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		w.Begin( g2::UPRO );
 			w.Begin( g2::NICK );
-				w.Write( app::settings()->general.userName );
+				w.Write( app::settings().general.userName );
 			w.Close( g2::NICK );
 		w.Close( g2::UPRO );	
 

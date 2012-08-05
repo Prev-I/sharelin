@@ -17,7 +17,6 @@
 */
 
 #include "telnetreactor.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 
@@ -29,7 +28,7 @@ TelnetReactor::TelnetReactor(UiMgr& m):
 
 uint TelnetReactor::PageSize() const
 {
-	const uint n = app::settings()->telnet.pageSize;
+	const uint n = app::settings().telnet.pageSize;
 	return n ? n : 20;
 }
 

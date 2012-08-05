@@ -23,16 +23,15 @@
 
 #include <boost/algorithm/string.hpp>
 
-#include "../app.hpp"
 #include "manager.hpp"
-#include "../settings.hpp"
-#include "../filesystem.hpp"
-#include "../share.hpp"
-#include "../filemap.hpp"
+#include "settings.hpp"
+#include "filesystem.hpp"
+#include "share.hpp"
+#include "filemap.hpp"
 #include "download.hpp"
 #include "foreach.hpp"
-#include "../trafmanager.hpp"
-#include "../verb.hpp"
+#include "trafmanager.hpp"
+#include "verb.hpp"
 #include "tools.hpp"
 
 using FileSystem::ScanDirectory;
@@ -168,7 +167,7 @@ Id Manager::create(const DownloadRecipe& r)
 	else throw std::runtime_error("No hash");
 
 	i.name = r.name.empty() ? name : r.name;
-	i.path = app::settings()->general.incomplete + "/" + name;
+	i.path = app::settings().general.incomplete + "/" + name;
 	i.size = r.size;
 	i.sha1 = r.sha1;
 	i.ttr = r.ttr;
@@ -244,7 +243,7 @@ void Manager::Start()
 	{
 		SharedFile f = v[i];
 		assert(f);
-		if(!starts_with(f.path(), app::settings()->general.incomplete)) continue;
+		if(!starts_with(f.path(), app::settings().general.incomplete)) continue;
 
 		verb1::dl << "Loading: " << f.path() << std::endl;
 		
@@ -265,7 +264,7 @@ void Manager::update_queue()
 	using namespace dl_state;
 
 	std::stable_sort(downloads_.begin(), downloads_.end(), CompareDownloads);
-	uint active = app::settings()->net.maxFiles;
+	uint active = app::settings().net.maxFiles;
 
 	std::size_t i = 0;
 	for(i = 0; i < downloads_.size() && active; ++i)

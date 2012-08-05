@@ -24,7 +24,6 @@
 #include "url.hpp"
 #include "webuireactor.hpp"
 #include "ui/query.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
 #include "downloads.hpp"
@@ -184,7 +183,7 @@ void WebuiReactor::QUiset()
 
 uint WebuiReactor::PageSize() const
 {
-	const uint n = app::settings()->webui.pageSize;
+	const uint n = app::settings().webui.pageSize;
 	return n ? n : 500;
 }
 

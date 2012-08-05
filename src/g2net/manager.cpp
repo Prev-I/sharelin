@@ -34,7 +34,7 @@
 #include "hubs.hpp"
 #include "probe.hpp"
 #include "connectorsmanager.hpp"
-#include "../settings.hpp"
+#include "settings.hpp"
 #include "../appdefs.hpp"
 #include "../verb.hpp"
 //#include "../g2packet.hpp"
@@ -120,7 +120,7 @@ void Manager::start()
 	if (!pHubCache_->load(app::hubsFile()))
 		verb1::net << "Couldn't load hub cache from " << app::hubsFile() << std::endl;
 
-	const uint port = app::settings()->net.listenPort;
+	const uint port = app::settings().net.listenPort;
 	endpoint_.port = port;
 
 	pTransceiver_->Start(port);

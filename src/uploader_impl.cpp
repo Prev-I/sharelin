@@ -22,7 +22,6 @@
 #include <boost/algorithm/string.hpp>
 
 #include "uploader_impl.hpp"
-#include "app.hpp"
 #include "uploadmanager.hpp"
 #include "share.hpp"
 #include "appdefs.hpp"
@@ -35,6 +34,7 @@
 #include "verb.hpp"
 #include "debug.hpp"
 #include "util.hpp"
+#include "app.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -374,7 +374,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "X-Features: g2/1.0" << "\r\n";
 	r << "User-Agent: " << app::fullname << "\r\n";
 	r << "Listen-IP: " << app::endpoint() << "\r\n";
-	r << "X-Nick: " << app::settings()->general.userName << "\r\n";
+	r << "X-Nick: " << app::settings().general.userName << "\r\n";
 }
 
 void UploaderImp::OnTimer( std::time_t now )
@@ -383,7 +383,7 @@ void UploaderImp::OnTimer( std::time_t now )
 
 	try
 	{
-		const std::time_t timeout = (status_ == QUEUED ? app::settings()->net.pollMax : TRANSFER_TIMEOUT);
+		const std::time_t timeout = (status_ == QUEUED ? app::settings().net.pollMax : TRANSFER_TIMEOUT);
 
 		if( now - timestamp_ > timeout )
 		{

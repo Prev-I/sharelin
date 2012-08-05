@@ -31,7 +31,7 @@
 #include "../app.hpp"
 #include "../verb.hpp"
 #include "../appdefs.hpp"
-#include "../settings.hpp"
+#include "settings.hpp"
 #include "../traf.hpp"
 
 namespace download_details {
@@ -328,7 +328,7 @@ void Downloader::compose_common_headers(std::ostream& ostr)
 	ostr << "User-Agent: " << app::fullname << "\r\n";
 	ostr << "Listen-IP: " << app::endpoint() << "\r\n";
 	ostr << "X-Queue: 0.1" << "\r\n";
-	ostr << "X-Nick: " << app::settings()->general.userName << "\r\n";
+	ostr << "X-Nick: " << app::settings().general.userName << "\r\n";
 }
 
 } // namespace download_details

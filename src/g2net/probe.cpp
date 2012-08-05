@@ -20,9 +20,8 @@
 #include "manager.hpp"
 #include "hubs.hpp"
 #include "util.hpp"
-#include "../verb.hpp"
-#include "../settings.hpp"
-#include "../app.hpp"
+#include "verb.hpp"
+#include "settings.hpp"
 
 using util::since;
 using util::now;
@@ -39,14 +38,16 @@ Probe::Probe(Manager& manager):
 
 void Probe::start()
 {
+	using namespace settings_types::firewalled;
+
 	detect_ = false;
 	firewalled_ = true;
 
-	switch(app::settings()->net.firewalled)
+	switch(app::settings().net.firewalled)
 	{       
-		case settings_details::YES: firewalled_ = true; break;
-		case settings_details::NO: firewalled_ = false; break;
-		case settings_details::AUTO: detect_ = true; break;
+		case YES: firewalled_ = true; break;
+		case NO: firewalled_ = false; break;
+		case AUTO: detect_ = true; break;
 	};                          
 }
 

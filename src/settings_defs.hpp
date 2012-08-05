@@ -21,8 +21,6 @@
 
 namespace settings_details {
 
-enum {YES, NO, AUTO};
-
 namespace Options {
 	const char userName[] = 		"UserName";
 	const char maxHubs[] =			"MaxHubs";

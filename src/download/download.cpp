@@ -24,17 +24,17 @@
 #include <boost/algorithm/string.hpp>
 
 #include "download.hpp"
-#include "../filesystem.hpp"
+#include "filesystem.hpp"
 #include "hashes.hpp"
-#include "../share.hpp"
-#include "../settings.hpp"
+#include "share.hpp"
+#include "settings.hpp"
+#include "app.hpp"
 #include "conv/conv.hpp"
 #include "foreach.hpp"
-#include "../asynchash.hpp"
+#include "asynchash.hpp"
 #include "manager.hpp"
-#include "../app.hpp"
-#include "../history.hpp"
-#include "../verb.hpp"
+#include "history.hpp"
+#include "verb.hpp"
 #include "util.hpp"
 #include "downloader.hpp"
 #include "transfer.hpp"
@@ -144,7 +144,7 @@ void Download::finalize()
 
 	state_ = MOVE;
 	file_.sync();
-	std::string newName = MakeAvailableName(app::settings()->general.complete + "/" + name);
+	std::string newName = MakeAvailableName(app::settings().general.complete + "/" + name);
 	verb1::dl << "Copying file " << file_.path() << " to " << newName << std::endl;
 	async_copy_.copy(file_.path(), newName, bind(&Download::on_copied, this, _1));
 //	work_.Run(async_copy::Task(file_.path(), newName, boost::bind(&Download::Copied, this, _1)));
@@ -255,7 +255,7 @@ std::string Download::DefaultURN() const
 
 std::string Download::InfPath()
 {
-	return app::settings()->general.incomplete + "/inf/" + FileName(file_.path()) + ".inf";
+	return app::settings().general.incomplete + "/inf/" + FileName(file_.path()) + ".inf";
 }
 
 void Download::load()

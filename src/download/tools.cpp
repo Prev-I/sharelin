@@ -21,10 +21,10 @@
 #include <boost/algorithm/string.hpp>
 
 #include "tools.hpp"
-#include "../verb.hpp"
-#include "../filesystem.hpp"
-#include "../share.hpp"
-#include "../app.hpp"
+#include "verb.hpp"
+#include "filesystem.hpp"
+#include "share.hpp"
+#include "settings.hpp"
 
 using FileSystem::FileName;
 using FileSystem::FileSize;
@@ -86,7 +86,7 @@ void sync_missing_files(const std::set<std::string>& files)
 	std::vector<SharedFile> v;
 	app::share().dump(v);
 	for(size_t i = 0; i < v.size(); ++i)
-		if(starts_with(v[i].path(), app::settings()->general.incomplete) && files.find(v[i].path()) == files.end())
+		if(starts_with(v[i].path(), app::settings().general.incomplete) && files.find(v[i].path()) == files.end())
 			fix_missing_file(v[i]);
 }
 
@@ -97,7 +97,7 @@ void sync_incomplete_folder()
 
 	typedef std::set<std::string> Files;
 	Files files;
-	ScanDirectory(app::settings()->general.incomplete, std::inserter(files, files.begin()), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
+	ScanDirectory(app::settings().general.incomplete, std::inserter(files, files.begin()), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	sync_missing_info(files);
 	sync_missing_files(files);

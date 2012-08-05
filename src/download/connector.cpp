@@ -26,7 +26,8 @@
 #include "../trafmanager.hpp"
 #include "../verb.hpp"
 #include "../g2net.hpp"
-#include "../app.hpp"
+#include "settings.hpp"
+#include "app.hpp"
 
 using util::now;
 using util::since;
@@ -86,7 +87,7 @@ void Connector::make_connections()
 		const bool allowed = 
 			downloaders_.size() < max_queue && 
 			app::traf_in().moment_connections() < max_per_second &&
-			Downloader::instances() < app::settings()->net.maxDownloads; 
+			Downloader::instances() < app::settings().net.maxDownloads; 
 
 		if(!allowed) break;
 

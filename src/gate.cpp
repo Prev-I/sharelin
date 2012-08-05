@@ -19,7 +19,8 @@
 #include <boost/bind.hpp>
 
 #include "gate.hpp"
-#include "app.hpp"
+#include "io.hpp"
+#include "settings.hpp"
 #include "verb.hpp"
 #include "gatekeeper_impl.hpp"
 #include "uploadmanager.hpp"
@@ -45,7 +46,7 @@ void Gate::debug()
 
 void Gate::start()
 {
-	const uint port = app::settings()->net.listenPort;
+	const uint port = app::settings().net.listenPort;
 
 	verb1::net << "Starting connection acceptor on port " << port << std::endl;
 

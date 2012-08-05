@@ -23,6 +23,7 @@
 
 #include "ipsegment.hpp"
 #include "types.hpp"
+#include "settings_types.hpp"
 
 struct SettingsStorage
 {
@@ -48,7 +49,7 @@ struct SettingsStorage
 		uint pollMin;
 		uint pollMax;
 		uint uploadsPerHost;
-		uint firewalled; //0-auto, 1-yes, 2-no
+		settings_types::firewalled::type firewalled; //0-auto, 1-yes, 2-no
 		uint qkeyPeriod;
 	} net;
 	

@@ -59,11 +59,9 @@ public:
 
 	Guid guid() const;
 	std::time_t started() const { return started_; }
-	const SettingsStorage* getSettings() const;
 
-	void updateSettings();
+	void update_settings();
 
-	boost::scoped_ptr <SettingsMgr> pSettingsMgr;
 	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <History::Keeper> pHistory;
@@ -77,6 +75,8 @@ public:
 	TrafManager& traf_in();
 	TrafManager& traf_out();
 	AsyncTaskServer& task_server();
+	const SettingsStorage& settings() const;
+	SettingsMgr& settings_mgr();
 
 private:
 	Application();
@@ -97,6 +97,7 @@ private:
 	boost::scoped_ptr <SearchMgr> searches_;
 	boost::scoped_ptr <UiMgr> ui_;
 	boost::scoped_ptr <AsyncTaskServer> task_server_;;
+	boost::scoped_ptr <SettingsMgr> settings_mgr_;
 };
 
 #endif //APPLICATION_HPP

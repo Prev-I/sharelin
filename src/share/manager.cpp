@@ -34,6 +34,7 @@
 #include "hasher.hpp"
 #include "util.hpp"
 #include "tools.hpp"
+#include "settings.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -72,7 +73,7 @@ void Manager::start()
 	verb1::shr << "We have " << storage_.size() << " file(s) in share." << std::endl;
 	if(storage_.empty())
 		verb1::shr << "We should share something to support the G2 network." << std::endl; 
-	hasher_.rate(app::settings()->share.hashRate);
+	hasher_.rate(app::settings().share.hashRate);
 }
 
 void Manager::sync()
@@ -82,7 +83,7 @@ void Manager::sync()
 
 void Manager::updateSettings()
 {
-	hasher_.rate(app::settings()->share.hashRate);
+	hasher_.rate(app::settings().share.hashRate);
 	tsRehash_ = 0;
 }
 
@@ -164,7 +165,7 @@ bool Manager::load()
 			if(inf.path.empty()) 
 				throw std::runtime_error("Path is empty");
 
-			inf.partial = boost::istarts_with(inf.path, app::settings()->general.incomplete);
+			inf.partial = boost::istarts_with(inf.path, app::settings().general.incomplete);
 
 			storage_.add(inf);
 			qht_.update(inf);

@@ -41,6 +41,7 @@
 #include "util.hpp"
 #include "traf.hpp"
 #include "ui_mgr.hpp"
+#include "settings_defs.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -240,15 +241,15 @@ void DefaultReactor::QUnlink()
 	const std::string& name = CurrentQuery().Get<std::string>(Tags::name);
 	if(name.find("..") != std::string::npos || name.find("/") != std::string::npos)
 		throw std::runtime_error("Restricted char sequence");
-	Unlink(app::settings()->general.complete + "/" + name);
+	Unlink(app::settings().general.complete + "/" + name);
 	Put("status", "done");
 }
 
 void DefaultReactor::QSet()
 {
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
-		app::settingsMgr()->SetOption(i->first, i->second);
-	app::updateSettings();
+		app::settings_mgr().SetOption(i->first, i->second);
+	app::update_settings();
 	Put("status", "done");
 }
 
@@ -790,7 +791,7 @@ void DefaultReactor::QIncoming()
 {
 	std::vector<std::string> paths;
 
-	FileSystem::ScanDirectory(app::settings()->general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
+	FileSystem::ScanDirectory(app::settings().general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	unsigned n = 0;
 	foreach(const std::string& s, paths)
@@ -807,7 +808,7 @@ void DefaultReactor::QIncoming()
 void DefaultReactor::QSettings()
 {
 	using namespace settings_details::Options;
-	const SettingsStorage* p = app::settings();
+	const SettingsStorage* p = &app::settings();
 	Put(std::string(userName), p->general.userName);
 	Put(webuiPort, p->webui.port);
 	Put(telnetPort, p->telnet.port);
@@ -829,8 +830,8 @@ void DefaultReactor::QSettings()
 	Put(listenPort, p->net.listenPort);
 	switch(p->net.firewalled)
 	{
-		case settings_details::YES: s = "yes"; break;
-		case settings_details::NO: s = "no"; break;
+		case settings_types::firewalled::YES: s = "yes"; break;
+		case settings_types::firewalled::NO: s = "no"; break;
 		default: s = "auto"; break;
 	}
 	Put(firewalled, s);

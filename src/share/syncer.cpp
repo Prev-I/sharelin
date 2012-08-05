@@ -28,7 +28,6 @@
 #include "verb.hpp"
 #include "util.hpp"
 #include "io.hpp"
-#include "app.hpp"
 #include "directorywalk.hpp"
 #include "task_server.hpp"
 
@@ -50,8 +49,8 @@ void Syncer::sync(Handler h)
 	verb2::shr << "Syncing shared files" << std::endl;
 	handler_ = h;
 
-	std::vector<std::string> v(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
-	v.push_back(app::settings()->general.complete);
+	std::vector<std::string> v(app::settings().share.folders.begin(), app::settings().share.folders.end());
+	v.push_back(app::settings().general.complete);
 
 	walk_.assign(v.begin(), v.end(), FileSystem::predicate::FileSizeAtLeast(1));
 	work_.run(bind(&DirectoryWalk::run, &walk_), bind(&Syncer::done, this), "Shared folders scan");

@@ -25,7 +25,7 @@
 #include "util.hpp"
 #include "downloads.hpp"
 #include "io.hpp"
-#include "settings.hpp"
+#include "settings_mgr.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "async_task_server.hpp"
@@ -81,16 +81,11 @@ Guid Application::guid() const
 	return guid_;
 }
 
-const SettingsStorage* Application::getSettings() const
-{ 
-	return pSettingsMgr->GetStorage(); 
-}
-
-void Application::updateSettings()
+void Application::update_settings()
 {
-	pSettingsMgr->Save();
-	traf_in_->quota(getSettings()->net.maxBwIn * 0.95);
-	traf_out_->quota(getSettings()->net.maxBwOut * 0.95);
+	settings_mgr_->Save();
+	traf_in_->quota(settings().net.maxBwIn * 0.95);
+	traf_out_->quota(settings().net.maxBwOut * 0.95);
 	ui_->update_settings();
 	share_->updateSettings();
 }
@@ -104,7 +99,7 @@ void Application::debug() const
 
 void Application::create_modules()
 {
-	pSettingsMgr.reset(new SettingsMgr);
+	settings_mgr_.reset(new SettingsMgr);
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 	pNet.reset(new g2::Network);
 	pUploadManager.reset(new UploadManager);
@@ -131,20 +126,20 @@ void Application::init()
 
 	create_modules();
 
-	pSettingsMgr->Start();
+	settings_mgr_->Start();
 
-	FileSystem::PrepareFolder(getSettings()->general.complete);
-	FileSystem::PrepareFolder(getSettings()->general.incomplete);
-	FileSystem::PrepareFolder(getSettings()->general.incomplete + "/inf");
+	FileSystem::PrepareFolder(settings().general.complete);
+	FileSystem::PrepareFolder(settings().general.incomplete);
+	FileSystem::PrepareFolder(settings().general.incomplete + "/inf");
 
-	traf_in_->quota(getSettings()->net.maxBwIn * 0.95);
-	traf_out_->quota(getSettings()->net.maxBwOut * 0.95);
+	traf_in_->quota(settings().net.maxBwIn * 0.95);
+	traf_out_->quota(settings().net.maxBwOut * 0.95);
 
 	pSecurity->Start();
 	share_->start();
 	searches_->start();
 
-	if(getSettings()->net.firewalled == settings_details::YES)
+	if(settings().net.firewalled == settings_types::firewalled::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
@@ -198,6 +193,8 @@ SearchMgr& Application::searches() { return *searches_; }
 TrafManager& Application::traf_in() { return *traf_in_; }
 TrafManager& Application::traf_out() { return *traf_out_; }
 AsyncTaskServer& Application::task_server() { return *task_server_; }
+const SettingsStorage& Application::settings() const { return settings_mgr_->storage(); }
+SettingsMgr& Application::settings_mgr() { return *settings_mgr_; }
 
 void Application::stop()
 {
@@ -212,7 +209,7 @@ void Application::stop()
 	pGate->shutdown();
 
 	verb1::app << "Saving settings" << std::endl;
-	pSettingsMgr->Save();
+	settings_mgr_->Save();
 
 	verb1::app << "Shutting down ui" << std::endl;
 	ui_->shutdown();

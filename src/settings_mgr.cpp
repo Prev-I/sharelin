@@ -31,6 +31,7 @@
 #include "env.hpp"
 
 using namespace settings_details;
+using namespace settings_types;
 
 using boost::lexical_cast;
 using boost::trim;
@@ -64,7 +65,7 @@ void SettingsMgr::SetDefaultValues()
 	storage_.net.pollMin =		40;
 	storage_.net.pollMax = 		120;
 	storage_.net.uploadsPerHost =		2;
-	storage_.net.firewalled =		AUTO;
+	storage_.net.firewalled =		firewalled::AUTO;
 	storage_.net.qkeyPeriod = 		60 * 60;
 
 	storage_.webui.port =			0; //off if 0
@@ -136,9 +137,9 @@ void SettingsMgr::Save()
 	f << Options::firewalled << " = ";
        	switch(storage_.net.firewalled)
 	{
-		case YES: f << "yes"; break;
-		case NO: f << "no"; break;
-		case AUTO: f << "auto"; break;
+		case firewalled::YES: f << "yes"; break;
+		case firewalled::NO: f << "no"; break;
+		case firewalled::AUTO: f << "auto"; break;
 	}
 	f << std::endl;
 
@@ -183,6 +184,8 @@ void SettingsMgr::Save()
 
 void SettingsMgr::SetOptionFirewalled(const std::string& value)
 {
+	using namespace firewalled;
+
 	if(iequals(value, "yes")) storage_.net.firewalled = YES;
 	else if(iequals(value, "no")) storage_.net.firewalled = NO;
 	else storage_.net.firewalled = AUTO;

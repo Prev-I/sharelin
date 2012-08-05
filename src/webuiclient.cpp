@@ -24,12 +24,12 @@
 #include "uiserver.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
-#include "app.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
 #include "foreach.hpp"
 #include "webuiserver.hpp"
 #include "verb.hpp"
+#include "io.hpp"
 
 #include "ui/query.hpp"
 #include "ui/template.hpp"
@@ -74,7 +74,7 @@ void WebUIClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::settings()->general.uisegments)
+	foreach(IpSegment s, app::settings().general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)
@@ -222,7 +222,7 @@ void WebUIClient::HandleRequest()
 		}
 		else if(method_ == GET && starts_with(object_, "/fetch"))
 		{
-			object_ = app::settings()->general.complete + Url::decode(object_.substr(6));
+			object_ = app::settings().general.complete + Url::decode(object_.substr(6));
 			ServeFile();
 		}
 		else ProcessQuery();

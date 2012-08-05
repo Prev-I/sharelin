@@ -23,13 +23,10 @@
 
 #include "ip.hpp"
 #include "guid.hpp"
-#include "settings_storage.hpp"
 #include "application.hpp"
 
 namespace app 
 {
-	const SettingsStorage* settings();
-	SettingsMgr* settingsMgr();
 	g2::Network* g2net();
 	UploadManager* uploads();
 	Security* security();
@@ -39,7 +36,6 @@ namespace app
 
 	void debug();
 	void shutdown();
-	void updateSettings();
 	void sync_share();
 	std::time_t started();
 	Guid guid();

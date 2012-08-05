@@ -27,10 +27,8 @@
 #include "discovery.hpp"
 #include "connector_impl.hpp"
 #include "hubcache.hpp"
-
-#include "../app.hpp"
-#include "../settings.hpp"
-#include "../verb.hpp"
+#include "settings.hpp"
+#include "verb.hpp"
 
 using boost::bind;
 
@@ -103,7 +101,7 @@ void ConnectorsManager::onConnected(Connector::Ptr p)
 
 //	handshakes_.erase(address);
 
-	if(manager_.hubs().count() == app::settings()->net.maxHubs)
+	if(manager_.hubs().count() == app::settings().net.maxHubs)
 		shutdown();
 		//pConnectors_->closeAll();
 	/*
@@ -119,7 +117,7 @@ void ConnectorsManager::onConnected(Connector::Ptr p)
 void ConnectorsManager::tick()
 {
 	const bool mayConnect = 
-		manager_.hubs().count() < app::settings()->net.maxHubs && count() < 10;
+		manager_.hubs().count() < app::settings().net.maxHubs && count() < 10;
 
 	if(mayConnect) connect(); 
 }

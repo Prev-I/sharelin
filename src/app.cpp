@@ -41,8 +41,6 @@ Application& inst()
 } // namespace
 namespace app
 {
-	SettingsMgr* settingsMgr() { return inst().pSettingsMgr.get(); }
-	const SettingsStorage* settings() { return settingsMgr()->GetStorage(); }
 	g2::Network* g2net() { return inst().pNet.get(); }
 	UploadManager* uploads() { return inst().pUploadManager.get(); }
 	History::Keeper* history() { return inst().pHistory.get(); }
@@ -52,7 +50,6 @@ namespace app
 
 	void debug()	{ inst().debug(); }
 	void shutdown() { return inst().shutdown(); }
-	void updateSettings() { inst().updateSettings(); }
 	void sync_share() { inst().sync_share(); }
 
 	Guid guid() { return inst().guid(); }

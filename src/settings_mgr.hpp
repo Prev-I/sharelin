@@ -32,7 +32,7 @@ public:
 	void Load();
 	void Start();
 	void SetOption(const std::string&, const std::string&);
-	const SettingsStorage* GetStorage() const { return &storage_; }
+	const SettingsStorage& storage() const { return storage_; }
 	void SetStorage(const SettingsStorage&);
 
 private:

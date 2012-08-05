@@ -22,7 +22,6 @@
 #include "webuiclient.hpp"
 #include "debug.hpp"
 #include "io.hpp"
-#include "app.hpp"
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 
@@ -45,13 +44,13 @@ void WebuiServer::debug() const
 
 void WebuiServer::Start()
 {
-	Style(app::settings()->webui.style);
-	Ui::Server::Start(app::settings()->webui.port);
+	Style(app::settings().webui.style);
+	Ui::Server::Start(app::settings().webui.port);
 }
 
 void WebuiServer::UpdateSettings()
 {
-	Style(app::settings()->webui.style);
+	Style(app::settings().webui.style);
 }
 
 Ui::Server::ClientPtr WebuiServer::CreateClient()
