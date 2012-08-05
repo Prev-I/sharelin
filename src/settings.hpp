@@ -20,13 +20,10 @@
 #define SETTINGS_HPP
 
 #include "settings_storage.hpp"
-#include "settings_mgr.hpp"
 
 namespace app {
 
 const SettingsStorage& settings();
-SettingsMgr& settings_mgr();
-void update_settings();
 
 } // namespace app
 

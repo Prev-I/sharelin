@@ -42,6 +42,7 @@
 #include "traf.hpp"
 #include "ui_mgr.hpp"
 #include "settings_defs.hpp"
+#include "settings_control.hpp"
 
 #include "ui/srgroup.hpp"
 #include "ui/tag.hpp"
@@ -248,7 +249,7 @@ void DefaultReactor::QUnlink()
 void DefaultReactor::QSet()
 {
 	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
-		app::settings_mgr().SetOption(i->first, i->second);
+		app::set_value(i->first, i->second);
 	app::update_settings();
 	Put("status", "done");
 }

@@ -45,6 +45,7 @@ set (SHARELIN_SRC
 		streamlog
 		security
 		settings.cpp
+		settings_control.cpp
 		settings_mgr.cpp
 		sourcehost
 		share.cpp
