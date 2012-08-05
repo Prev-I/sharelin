@@ -27,7 +27,7 @@
 #include "guid.hpp"
 
 class Gate;
-namespace g2 { class Network; }
+class G2NetMgr;
 class Security;
 class TrafLimit;
 class Heartbeat;
@@ -62,7 +62,6 @@ public:
 
 	void update_settings();
 
-	boost::scoped_ptr <g2::Network> pNet;
 	boost::scoped_ptr <UploadManager> pUploadManager;
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <Security> pSecurity;
@@ -71,6 +70,7 @@ public:
 
 	DownloadMgr& downloads();
 	ShareMgr& share();
+	G2NetMgr& g2net();
 	SearchMgr& searches();
 	TrafManager& traf_in();
 	TrafManager& traf_out();
@@ -98,6 +98,7 @@ private:
 	boost::scoped_ptr <UiMgr> ui_;
 	boost::scoped_ptr <AsyncTaskServer> task_server_;;
 	boost::scoped_ptr <SettingsMgr> settings_mgr_;
+	boost::scoped_ptr <G2NetMgr> g2net_;
 };
 
 #endif //APPLICATION_HPP

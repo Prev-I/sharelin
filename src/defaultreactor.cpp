@@ -940,10 +940,10 @@ void DefaultReactor::QNeighbors()
 {
 	int counter = 0;
 
-	g2::Endpoints neighbors = app::g2net()->getNeighbors();
+	g2::Endpoints neighbors = app::g2net().getNeighbors();
 	foreach(ip::Endpoint e, neighbors)
 	{
-		const g2::NodeInfoEx h = app::g2net()->getNeighborInfo(e.address);
+		const g2::NodeInfoEx h = app::g2net().getNeighborInfo(e.address);
 		Put("h_num", ++counter);
 		Put("h_address", h.info.endpoint.toString());
 		Put("h_good_packets", h.stats.goodPackets);
@@ -953,11 +953,11 @@ void DefaultReactor::QNeighbors()
 		Put("h_connected_time", Ui::TimeRange(now() - h.stats.startTime));
 	}
 
-	g2::Endpoints connectors = app::g2net()->getConnectors();
+	g2::Endpoints connectors = app::g2net().getConnectors();
 	counter = 0;
 	foreach(ip::Endpoint e, connectors)
 	{
-		const g2::ConnectorInfo h = app::g2net()->getConnectorInfo(e.address);
+		const g2::ConnectorInfo h = app::g2net().getConnectorInfo(e.address);
 		Put("hs_num", ++counter);
 		Put("hs_address", e.toString());
 		Put("hs_agent", h.agent.empty() ? "Unknown" : h.agent);

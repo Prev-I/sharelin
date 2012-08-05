@@ -25,7 +25,7 @@
 #include "util.hpp"
 #include "../trafmanager.hpp"
 #include "../verb.hpp"
-#include "../g2net.hpp"
+#include "g2net.hpp"
 #include "settings.hpp"
 #include "app.hpp"
 
@@ -163,7 +163,7 @@ void Connector::push(ip::Endpoint ep)
 	g2::PacketIterator i = push.packets.add(G2::PacketType::TO);
 	i->payload.write(guid.Get(), guid.Get() + 16);
 	*/
-	app::g2net()->sendUdp(hub, push);
+	app::g2net().sendUdp(hub, push);
 }
 
 ip::Endpoint Connector::select_endpoint()

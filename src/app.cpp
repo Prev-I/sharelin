@@ -23,13 +23,14 @@
 #include "settings.hpp"
 #include "telnetserver.hpp"
 #include "webuiserver.hpp"
-#include "g2net.hpp"
 #include "share.hpp"
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
+
+#include "g2net.hpp"
 
 namespace {
 
@@ -41,7 +42,6 @@ Application& inst()
 } // namespace
 namespace app
 {
-	g2::Network* g2net() { return inst().pNet.get(); }
 	UploadManager* uploads() { return inst().pUploadManager.get(); }
 	History::Keeper* history() { return inst().pHistory.get(); }
 	Security* security() { return inst().pSecurity.get(); }
@@ -54,6 +54,6 @@ namespace app
 
 	Guid guid() { return inst().guid(); }
 	std::time_t started() { return inst().started(); }
-	ip::Endpoint endpoint() { return g2net()->selfEndpoint(); }
-	bool firewalled() { return g2net()->firewalled(); }
+	ip::Endpoint endpoint() { return g2net().selfEndpoint(); }
+	bool firewalled() { return g2net().firewalled(); }
 }

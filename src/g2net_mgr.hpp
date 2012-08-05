@@ -16,26 +16,26 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef G2NET_NETWORK_HPP
-#define G2NET_NETWORK_HPP
+#ifndef G2NET_MGR_HPP
+#define G2NET_MGR_HPP
  
 #include <memory>
 #include <vector>
 
+#include <boost/noncopyable.hpp>
+
 #include "ip.hpp"
-#include "nodeinfo.hpp"
-#include "defs.hpp"
+#include "g2net/nodeinfo.hpp"
+#include "g2net/defs.hpp"
 #include "../g2packet.hpp"
 
-namespace g2 { 
+namespace g2 { class Manager; }
 
-class Manager; 
-
-class Network 
+class G2NetMgr: private boost::noncopyable 
 {
 public:
-	Network();
-	~Network();
+	G2NetMgr();
+	~G2NetMgr();
 
 	void start();
 	void debug();
@@ -47,19 +47,17 @@ public:
 
 	ip::Endpoint selfEndpoint() const;
 	bool firewalled() const;
-	Endpoints getNeighbors() const;
-	Endpoints getConnectors() const;
-	NodeInfoEx getNeighborInfo(ip::Address) const;
-	ConnectorInfo getConnectorInfo(ip::Address) const;
+	g2::Endpoints getNeighbors() const;
+	g2::Endpoints getConnectors() const;
+	g2::NodeInfoEx getNeighborInfo(ip::Address) const;
+	g2::ConnectorInfo getConnectorInfo(ip::Address) const;
 	bool online() const;
 	ip::Endpoint randomHub() const;
 	ip::Endpoint randomNeighborHub() const;
 	bool isConnected(ip::Address) const;
 
 private:
-	std::auto_ptr <Manager> pManager_;
+	std::auto_ptr <g2::Manager> pManager_;
 };
 
-} // namespace g2
-
-#endif //G2NET_NETWORK_HPP
+#endif //G2NET_MGR_HPP

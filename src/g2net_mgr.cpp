@@ -16,92 +16,92 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "network.hpp"
-#include "manager.hpp"
-#include "node.hpp"
+#include "g2net_mgr.hpp"
+#include "g2net/manager.hpp"
+#include "g2net/node.hpp"
 #include "foreach.hpp"
-#include "transceiver.hpp"
-#include "hubs.hpp"
-#include "hubcache.hpp"
-#include "probe.hpp"
-#include "connectorsmanager.hpp"
+#include "g2net/transceiver.hpp"
+#include "g2net/hubs.hpp"
+#include "g2net/hubcache.hpp"
+#include "g2net/probe.hpp"
+#include "g2net/connectorsmanager.hpp"
 
-namespace g2 {
+using namespace g2;
 
-Network::Network():
+G2NetMgr::G2NetMgr():
 	pManager_(new g2::Manager)
 {
 }
 
-Network::~Network()
+G2NetMgr::~G2NetMgr()
 {
 }
 
-void Network::debug()
+void G2NetMgr::debug()
 {
 }
 
-void Network::start()
+void G2NetMgr::start()
 {
 	pManager_->start();
 }
 
-bool Network::online() const
+bool G2NetMgr::online() const
 {
 	return pManager_->hubs().count();
 }
 
-ip::Endpoint Network::randomHub() const
+ip::Endpoint G2NetMgr::randomHub() const
 {
 	return pManager_->hubCache().random().endpoint;
 }
 
-ip::Endpoint Network::randomNeighborHub() const
+ip::Endpoint G2NetMgr::randomNeighborHub() const
 {
 	return pManager_->hubs().random();
 }
 
-bool Network::isConnected(ip::Address addr) const
+bool G2NetMgr::isConnected(ip::Address addr) const
 {
 	return pManager_->hubs().isConnected(addr);
 }
 
-void Network::sendUdp(ip::Endpoint ep, const g2::Packet& pk)
+void G2NetMgr::sendUdp(ip::Endpoint ep, const g2::Packet& pk)
 {
 	pManager_->transceiver()->send(ep, pk);
 }
 
-void Network::sendTcp(ip::Address addr, const g2::Packet& pk)
+void G2NetMgr::sendTcp(ip::Address addr, const g2::Packet& pk)
 {
 	pManager_->hubs().send(addr, pk);
 }
 
-void Network::discovered(ip::Endpoint ep, std::time_t t)
+void G2NetMgr::discovered(ip::Endpoint ep, std::time_t t)
 {
 	pManager_->touch(ep, t);
 }
 
-void Network::tick()
+void G2NetMgr::tick()
 {
 	pManager_->tick();
 }
 
-void Network::shutdown()
+void G2NetMgr::shutdown()
 {
 	pManager_->shutdown();
 }
 
-ip::Endpoint Network::selfEndpoint() const
+ip::Endpoint G2NetMgr::selfEndpoint() const
 {
 	return pManager_->selfEndpoint();
 }
 
-bool Network::firewalled() const
+bool G2NetMgr::firewalled() const
 {
 	return pManager_->probe()->firewalled();
 }
 
-Endpoints Network::getNeighbors() const
+Endpoints G2NetMgr::getNeighbors() const
 {
 	Endpoints v;
 	foreach(Node& node, pManager_->hubs())
@@ -109,7 +109,7 @@ Endpoints Network::getNeighbors() const
 	return v;
 }
 
-Endpoints Network::getConnectors() const
+Endpoints G2NetMgr::getConnectors() const
 {
 	Endpoints v;
 	foreach(Connector& c, pManager_->connectors())
@@ -117,15 +117,14 @@ Endpoints Network::getConnectors() const
 	return v;
 }
 
-NodeInfoEx Network::getNeighborInfo(ip::Address addr) const
+NodeInfoEx G2NetMgr::getNeighborInfo(ip::Address addr) const
 {
 	const Node::Ptr p = pManager_->hubs().get(addr);
 	return g2::NodeInfoEx(p->info(), p->stats());
 }
 
-ConnectorInfo Network::getConnectorInfo(ip::Address addr) const
+ConnectorInfo G2NetMgr::getConnectorInfo(ip::Address addr) const
 {
 	return pManager_->connectors().get(addr)->info();
 }
 
-} // namespace g2

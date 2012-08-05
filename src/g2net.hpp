@@ -19,6 +19,12 @@
 #ifndef G2NET_HPP
 #define G2NET_HPP
  
-#include "g2net/network.hpp"
+#include "g2net_mgr.hpp"
+
+namespace app {
+
+G2NetMgr& g2net();
+
+} // namespace app
 
 #endif //G2NET_HPP

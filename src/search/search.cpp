@@ -22,11 +22,11 @@
 #include "neighbors.hpp"
 #include "keygather.hpp"
 #include "keykeeper.hpp"
-#include "../g2packet.hpp"
+#include "g2packet.hpp"
 #include "tools.hpp"
-#include "../app.hpp"
-#include "../g2net.hpp"
-#include "../verb.hpp"
+#include "app.hpp"
+#include "g2net.hpp"
+#include "verb.hpp"
 #include "debug.hpp"
 
 namespace search_details {
@@ -92,7 +92,7 @@ void Search::onQA(const g2::Packet& pk, ip::Endpoint endpoint, ip::protocol::Typ
 				ip::Endpoint ep;
 				ep.address = rc.pod<uint32>();
 				ep.port = rc.pod<uint16>();
-				app::g2net()->discovered(ep, now); 
+				app::g2net().discovered(ep, now); 
 				break;
 			}
 			case g2::FR:
@@ -150,7 +150,7 @@ bool Search::localSearch(SearcherImpl* p)
 {
 	ip::Address addr;
 
-	g2::Endpoints neighbors = app::g2net()->getNeighbors();
+	g2::Endpoints neighbors = app::g2net().getNeighbors();
 
 	for (std::size_t i = 0; addr.empty() && i < neighbors.size(); ++i)
 	{
@@ -164,7 +164,7 @@ bool Search::localSearch(SearcherImpl* p)
 		p->done(addr, util::now());
 		g2::Packet q2;
 		p->buildQuery(q2);
-		app::g2net()->sendTcp(addr, q2);
+		app::g2net().sendTcp(addr, q2);
 	}
 
 	return !addr.empty();
@@ -183,7 +183,7 @@ bool Search::foreignSearch(SearcherImpl* p)
 	g2::Packet q2;
 	ip::Endpoint returnEndpoint = hub.proxy.empty() ? app::endpoint() : hub.proxy;
 	p->buildQuery(q2, returnEndpoint, hub.qkey);
-	app::g2net()->sendUdp(hub.endpoint, q2);
+	app::g2net().sendUdp(hub.endpoint, q2);
 	return true;
 }
 

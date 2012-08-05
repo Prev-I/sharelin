@@ -27,7 +27,6 @@
 
 namespace app 
 {
-	g2::Network* g2net();
 	UploadManager* uploads();
 	Security* security();
 	Gate* gate();

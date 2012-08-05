@@ -27,6 +27,8 @@ set (SHARELIN_SRC
 		g2tools
 		gatereactor
 		gate
+		g2net_mgr.cpp
+		g2net.cpp
 		g2queueinfo
 		gatekeeper_impl
 
@@ -101,7 +103,6 @@ set (G2NET_SRC
 		g2net/connector_impl
 		g2net/manager
 		g2net/discovery
-		g2net/network
 		g2net/nodeinfo
 		g2net/probe
 		g2net/connectorsmanager

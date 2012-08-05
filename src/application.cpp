@@ -27,7 +27,7 @@
 #include "io.hpp"
 #include "settings_mgr.hpp"
 #include "trafmanager.hpp"
-#include "g2net.hpp"
+#include "g2net_mgr.hpp"
 #include "async_task_server.hpp"
 #include "uploadmanager.hpp"
 #include "history.hpp"
@@ -93,7 +93,6 @@ void Application::update_settings()
 void Application::debug() const
 {
 	pGate->debug();
-	pNet->debug();
 	pUploadManager->debug();
 }
 
@@ -101,7 +100,7 @@ void Application::create_modules()
 {
 	settings_mgr_.reset(new SettingsMgr);
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
-	pNet.reset(new g2::Network);
+	g2net_.reset(new G2NetMgr);
 	pUploadManager.reset(new UploadManager);
 	pHistory.reset(new History::Keeper);
 	pSecurity.reset(new Security);
@@ -143,7 +142,7 @@ void Application::init()
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
 	else pGate->start();
 
-	pNet->start();
+	g2net_->start();
 	ui_->start();
 	downloads_->Start();
 
@@ -172,7 +171,7 @@ void Application::tick()
 {
 	const std::time_t now = util::now();
 
-	pNet->tick();
+	g2net_->tick();
 	traf_in_->tick(now);
 	traf_out_->tick(now);
 	share_->tick();
@@ -195,6 +194,7 @@ TrafManager& Application::traf_out() { return *traf_out_; }
 AsyncTaskServer& Application::task_server() { return *task_server_; }
 const SettingsStorage& Application::settings() const { return settings_mgr_->storage(); }
 SettingsMgr& Application::settings_mgr() { return *settings_mgr_; }
+G2NetMgr& Application::g2net() { return *g2net_; }
 
 void Application::stop()
 {
@@ -215,7 +215,7 @@ void Application::stop()
 	ui_->shutdown();
 
 	verb1::app << "Shutting down G2 network" << std::endl;
-	pNet->shutdown();
+	g2net_->shutdown();
 
 	verb1::app << "Shutting down download manager" << std::endl;
 	downloads_->Shutdown();

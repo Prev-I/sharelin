@@ -18,10 +18,10 @@
 
 #include "keygather.hpp"
 #include "neighbors.hpp"
-#include "../app.hpp"
-#include "../g2packet.hpp"
-#include "../verb.hpp"
-#include "../g2net.hpp"
+#include "app.hpp"
+#include "g2packet.hpp"
+#include "verb.hpp"
+#include "g2net.hpp"
 #include "util.hpp"
 #include "tools.hpp"
 #include "keykeeper.hpp"
@@ -104,16 +104,16 @@ void KeyGather::tick()
 		erase_if(issued_, OldKey(util::now(), 10));
 
 	if (!needKeys_) return;
-	if (!app::g2net()->online()) return;
+	if (!app::g2net().online()) return;
 	if (issued_.size() == MAX_ISSUE) return;
 
-	const ip::Endpoint e = app::g2net()->randomHub();
+	const ip::Endpoint e = app::g2net().randomHub();
 
 	const bool bad = 
 		e.empty() || 
 		issued_.find(e.address) != issued_.end() ||
 		keeper_.has(e.address) || 
-		app::g2net()->isConnected(e.address);
+		app::g2net().isConnected(e.address);
 
 	if (!bad) query(e);
 }
@@ -130,7 +130,7 @@ void KeyGather::query(ip::Endpoint e)
 
 	if(app::firewalled())
 	{
-		hub.proxy = app::g2net()->randomNeighborHub();
+		hub.proxy = app::g2net().randomNeighborHub();
 		if(hub.proxy.empty()) return;
 
 		w.Begin(g2::QKR);
@@ -143,7 +143,7 @@ void KeyGather::query(ip::Endpoint e)
 		verb3::sr << "Requesting query key from " << hub.endpoint << 
 			" Using " << hub.proxy << " as proxy. Need keys: " << needKeys_ << std::endl;
 
-		app::g2net()->sendTcp(hub.proxy.address, qkr);
+		app::g2net().sendTcp(hub.proxy.address, qkr);
 	}
 	else
 	{
@@ -160,7 +160,7 @@ void KeyGather::query(ip::Endpoint e)
 		verb2::sr << "Requesting query key from " << hub.endpoint << 
 			" Expecting direct reply. Want keys: " << needKeys_ << std::endl;
 
-		app::g2net()->sendUdp(hub.endpoint, qkr);
+		app::g2net().sendUdp(hub.endpoint, qkr);
 	}
 
 	issued_[hub.endpoint.address] = hub;
