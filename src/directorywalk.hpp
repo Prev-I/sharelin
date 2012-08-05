@@ -25,23 +25,24 @@
 
 class DirectoryWalk
 {
+	typedef std::vector<std::string> Found;
+
 public:
 	typedef boost::function <bool (const std::string&)> Predicate;
-	typedef std::vector<std::string> Found;
 	typedef Found::const_iterator iterator;
 
 	iterator found_begin() const { return found_.begin(); }
 	iterator found_end() const { return found_.end(); }
+	size_t found_size() const { return found_.size(); }
 
-	template <typename T>
-	void assign(T begin, T end, Predicate pred)
+	template <typename T> void assign(T begin, T end, Predicate pred)
 	{
 		folders_.assign(begin, end);
 		found_.clear();
 		predicate_ = pred;
 	}
 
-	void async_run();
+	void run();
 
 private:
 	Predicate predicate_;

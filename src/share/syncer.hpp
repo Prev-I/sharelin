@@ -24,37 +24,34 @@
 #include <string>
 #include <ctime>
 
-#include <boost/thread.hpp>
 #include <boost/function.hpp>
 
 #include "storage.hpp"
+#include "async_work.hpp"
+#include "directorywalk.hpp"
 
 namespace share_details {
 
 class Syncer
 {
 public:
-	typedef boost::function<void()> CompletionHandler;
+	typedef boost::function<void()> Handler;
 
 	Syncer(Storage&);
 
 	void cancel();
-	void sync(CompletionHandler);
-	bool active() const { return handler_; }
+	void sync(Handler);
+	bool active() const { return work_.has_task(); }
 
 private:
-	void work();
 	void done();
 	void process_results();
 
 	Storage& storage_;
+	AsyncWork work_;
+	DirectoryWalk walk_;
 
-	boost::thread thread_;
-	CompletionHandler handler_;
-	bool cancel_;
-
-	std::vector<std::string> scan_;
-	std::set<std::string> found_;
+	Handler handler_;
 };
 
 } // namespace share_details

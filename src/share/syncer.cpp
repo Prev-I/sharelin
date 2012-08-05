@@ -21,14 +21,16 @@
 #include <boost/bind.hpp>
 
 #include "syncer.hpp"
-#include "../settings.hpp"
+#include "settings.hpp"
 #include "foreach.hpp"
-#include "../filesystem.hpp"
-#include "../share.hpp"
-#include "../verb.hpp"
+#include "filesystem.hpp"
+#include "share.hpp"
+#include "verb.hpp"
 #include "util.hpp"
-#include "../io.hpp"
-#include "../app.hpp"
+#include "io.hpp"
+#include "app.hpp"
+#include "directorywalk.hpp"
+#include "task_server.hpp"
 
 using boost::bind;
 using util::now;
@@ -36,44 +38,29 @@ using util::since;
 
 namespace share_details {
 
-Syncer::Syncer(Storage& s): storage_(s)
+Syncer::Syncer(Storage& s): 
+	storage_(s), work_(app::task_server())
 {
 }
 
-void Syncer::sync(CompletionHandler h)
+void Syncer::sync(Handler h)
 {
 	if(handler_) throw std::logic_error("Syncer is already active");
 
 	verb2::shr << "Syncing shared files" << std::endl;
 	handler_ = h;
-	cancel_ = false;
 
 	std::vector<std::string> v(app::settings()->share.folders.begin(), app::settings()->share.folders.end());
 	v.push_back(app::settings()->general.complete);
-	scan_.assign(v.begin(), v.end());
 
-	thread_ = boost::thread(bind(&Syncer::work, this));
-}
-
-void Syncer::work()
-{
-	foreach(const std::string& f, scan_)
-	{
-		try 
-		{ 
-			FileSystem::ScanDirectory(f, std::inserter(found_, found_.begin()), FileSystem::predicate::FileSizeAtLeast(1), FileSystem::FOLLOW); 
-		}
-		catch(std::exception& e) { }
-
-		if (cancel_) return;
-	}
-
-	app::io().post(bind(&Syncer::done, this));
+	walk_.assign(v.begin(), v.end(), FileSystem::predicate::FileSizeAtLeast(1));
+	work_.run(bind(&DirectoryWalk::run, &walk_), bind(&Syncer::done, this), "Shared folders scan");
 }
 
 void Syncer::process_results()
 {
-	verb1::shr << "Found items: " << found_.size() << std::endl;
+	std::set<std::string> found(walk_.found_begin(), walk_.found_end());
+	verb1::shr << "Found items: " << found.size() << std::endl;
 
 	std::vector<SharedFile> v;
 	app::share().dump(v);
@@ -90,9 +77,9 @@ void Syncer::process_results()
 	std::set <std::string> created;
 	std::set <std::string> removed;
 
-	std::set_intersection(found_.begin(), found_.end(), storing.begin(), storing.end(), std::inserter(intersect, intersect.begin()));
+	std::set_intersection(found.begin(), found.end(), storing.begin(), storing.end(), std::inserter(intersect, intersect.begin()));
 	std::set_symmetric_difference(intersect.begin(), intersect.end(), storing.begin(), storing.end(), std::inserter(removed, removed.begin()));
-	std::set_symmetric_difference(intersect.begin(), intersect.end(), found_.begin(), found_.end(), std::inserter(created, created.begin()));
+	std::set_symmetric_difference(intersect.begin(), intersect.end(), found.begin(), found.end(), std::inserter(created, created.begin()));
 
 	foreach (const std::string& s, removed) 
 	{
@@ -111,20 +98,16 @@ void Syncer::process_results()
 
 void Syncer::done()
 {
-	if(!cancel_) process_results();
+	process_results();
 
-	scan_.clear();
-	found_.clear();
-
-	CompletionHandler h;
+	Handler h;
 	h.swap(handler_);
 	h();
 }
 
 void Syncer::cancel()
 {
-	cancel_ = true;
-	thread_.join();
+	work_.cancel();
 }
 
 } // namespace share_details

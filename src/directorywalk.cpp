@@ -20,7 +20,7 @@
 #include "filesystem.hpp"
 #include "foreach.hpp"
 
-void DirectoryWalk::async_run()
+void DirectoryWalk::run()
 {
 	found_.clear();
 
