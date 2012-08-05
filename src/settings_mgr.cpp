@@ -41,51 +41,41 @@ using boost::split;
 using boost::trim_right_if;
 using util::split2;
 
-SettingsMgr::SettingsMgr()
-{
-	pStorage_ = new SettingsStorage;
-}
-
-SettingsMgr::~SettingsMgr()
-{
-	delete pStorage_;
-}
-
 void SettingsMgr::SetStorage(const SettingsStorage& s)
 {
-	*pStorage_ = s;
+	storage_ = s;
 }
 
 void SettingsMgr::SetDefaultValues()
 {
-	pStorage_->general.userName = 		"User";
-	pStorage_->general.incomplete = 	app::home() + "/incomplete";
-	pStorage_->general.complete = 		app::home() + "/complete";
+	storage_.general.userName = 		"User";
+	storage_.general.incomplete = 	app::home() + "/incomplete";
+	storage_.general.complete = 		app::home() + "/complete";
 
-	pStorage_->net.queueSize =		10;
-	pStorage_->net.maxHubs = 		2;
-	pStorage_->net.maxBwIn = 		32 * 1024;
-	pStorage_->net.maxBwOut = 		32 * 1024;
-	pStorage_->net.listenPort = 		6349;
-	pStorage_->net.listenIp = 		0;
-	pStorage_->net.maxUploads = 		6;
-	pStorage_->net.maxDownloads = 		50;
-	pStorage_->net.maxFiles = 		50;
-	pStorage_->net.pollMin =		40;
-	pStorage_->net.pollMax = 		120;
-	pStorage_->net.uploadsPerHost =		2;
-	pStorage_->net.firewalled =		AUTO;
-	pStorage_->net.qkeyPeriod = 		60 * 60;
+	storage_.net.queueSize =		10;
+	storage_.net.maxHubs = 		2;
+	storage_.net.maxBwIn = 		32 * 1024;
+	storage_.net.maxBwOut = 		32 * 1024;
+	storage_.net.listenPort = 		6349;
+	storage_.net.listenIp = 		0;
+	storage_.net.maxUploads = 		6;
+	storage_.net.maxDownloads = 		50;
+	storage_.net.maxFiles = 		50;
+	storage_.net.pollMin =		40;
+	storage_.net.pollMax = 		120;
+	storage_.net.uploadsPerHost =		2;
+	storage_.net.firewalled =		AUTO;
+	storage_.net.qkeyPeriod = 		60 * 60;
 
-	pStorage_->webui.port =			0; //off if 0
-	pStorage_->webui.style = 		"default";
-	pStorage_->webui.pageSize = 		50;
+	storage_.webui.port =			0; //off if 0
+	storage_.webui.style = 		"default";
+	storage_.webui.pageSize = 		50;
 
-	pStorage_->telnet.port =		0; //off if 0
-	pStorage_->telnet.style = 		"default";
-	pStorage_->telnet.pageSize = 		20;
+	storage_.telnet.port =		0; //off if 0
+	storage_.telnet.style = 		"default";
+	storage_.telnet.pageSize = 		20;
 
-	pStorage_->share.hashRate = 		0; //MBps
+	storage_.share.hashRate = 		0; //MBps
 }
 
 
@@ -139,12 +129,12 @@ void SettingsMgr::Save()
 	std::ofstream f(app::configFile().c_str());
 	if(!f.good()) throw std::runtime_error("Couldn't open file");
 
-	f << Options::userName << " = " << pStorage_->general.userName << std::endl;
-	f << Options::listenPort << " = " << pStorage_->net.listenPort << std::endl;
+	f << Options::userName << " = " << storage_.general.userName << std::endl;
+	f << Options::listenPort << " = " << storage_.net.listenPort << std::endl;
 
 	//firewalled
 	f << Options::firewalled << " = ";
-       	switch(pStorage_->net.firewalled)
+       	switch(storage_.net.firewalled)
 	{
 		case YES: f << "yes"; break;
 		case NO: f << "no"; break;
@@ -152,30 +142,30 @@ void SettingsMgr::Save()
 	}
 	f << std::endl;
 
-	f << Options::complete << " = " << pStorage_->general.complete << std::endl;
-	f << Options::incomplete << " = " << pStorage_->general.incomplete << std::endl;
+	f << Options::complete << " = " << storage_.general.complete << std::endl;
+	f << Options::incomplete << " = " << storage_.general.incomplete << std::endl;
 
 	//share
 	f << Options::share << " = ";
-	foreach(const std::string& folder, pStorage_->share.folders)
+	foreach(const std::string& folder, storage_.share.folders)
 		f << folder << ";";
 	f << std::endl;
 
-	f << Options::maxHubs << " = " << pStorage_->net.maxHubs << std::endl;
-	f << Options::maxBwIn << " = " << pStorage_->net.maxBwIn / 1024 << std::endl;
-	f << Options::maxBwOut << " = " << pStorage_->net.maxBwOut / 1024 << std::endl;
-	f << Options::maxFiles << " = " << pStorage_->net.maxFiles << std::endl;
-	f << Options::maxDownloads << " = " << pStorage_->net.maxDownloads << std::endl;
-	f << Options::maxUploads << " = " << pStorage_->net.maxUploads << std::endl;
-	f << Options::hashRate << " = " << pStorage_->share.hashRate << std::endl;
-	f << Options::webuiPort << " = " << pStorage_->webui.port << std::endl;
-	f << Options::webuiStyle << " = " << pStorage_->webui.style << std::endl;
-	f << Options::telnetPort << " = " << pStorage_->telnet.port << std::endl;
-	f << Options::telnetStyle << " = " << pStorage_->telnet.style << std::endl;
+	f << Options::maxHubs << " = " << storage_.net.maxHubs << std::endl;
+	f << Options::maxBwIn << " = " << storage_.net.maxBwIn / 1024 << std::endl;
+	f << Options::maxBwOut << " = " << storage_.net.maxBwOut / 1024 << std::endl;
+	f << Options::maxFiles << " = " << storage_.net.maxFiles << std::endl;
+	f << Options::maxDownloads << " = " << storage_.net.maxDownloads << std::endl;
+	f << Options::maxUploads << " = " << storage_.net.maxUploads << std::endl;
+	f << Options::hashRate << " = " << storage_.share.hashRate << std::endl;
+	f << Options::webuiPort << " = " << storage_.webui.port << std::endl;
+	f << Options::webuiStyle << " = " << storage_.webui.style << std::endl;
+	f << Options::telnetPort << " = " << storage_.telnet.port << std::endl;
+	f << Options::telnetStyle << " = " << storage_.telnet.style << std::endl;
 
 	//remote ranges
 	f << Options::remoteRanges << " = ";
-	foreach(IpSegment s, pStorage_->general.uisegments)
+	foreach(IpSegment s, storage_.general.uisegments)
 	{
 		if(s.first() == s.last())
 			f << s.first();
@@ -185,38 +175,38 @@ void SettingsMgr::Save()
 	}
 	f << std::endl;
 
-	f << Options::uploadsPerHost << " = " << pStorage_->net.uploadsPerHost << std::endl;
-	f << Options::queueSize << " = " << pStorage_->net.queueSize << std::endl;
-	f << Options::webuiPageSize << " = " << pStorage_->webui.pageSize << std::endl;
-	f << Options::telnetPageSize << " = " << pStorage_->telnet.pageSize << std::endl;
+	f << Options::uploadsPerHost << " = " << storage_.net.uploadsPerHost << std::endl;
+	f << Options::queueSize << " = " << storage_.net.queueSize << std::endl;
+	f << Options::webuiPageSize << " = " << storage_.webui.pageSize << std::endl;
+	f << Options::telnetPageSize << " = " << storage_.telnet.pageSize << std::endl;
 }
 
 void SettingsMgr::SetOptionFirewalled(const std::string& value)
 {
-	if(iequals(value, "yes")) pStorage_->net.firewalled = YES;
-	else if(iequals(value, "no")) pStorage_->net.firewalled = NO;
-	else pStorage_->net.firewalled = AUTO;
+	if(iequals(value, "yes")) storage_.net.firewalled = YES;
+	else if(iequals(value, "no")) storage_.net.firewalled = NO;
+	else storage_.net.firewalled = AUTO;
 }
 
 void SettingsMgr::SetOptionComplete(const std::string& value)
 {
-	pStorage_->general.complete = value;
-	if(pStorage_->general.complete.empty()) pStorage_->general.complete = app::home() + "/complete";
-	if(pStorage_->general.complete[0] == '~')
-		pStorage_->general.complete.replace(0, 1, env::home());
+	storage_.general.complete = value;
+	if(storage_.general.complete.empty()) storage_.general.complete = app::home() + "/complete";
+	if(storage_.general.complete[0] == '~')
+		storage_.general.complete.replace(0, 1, env::home());
 }
 
 void SettingsMgr::SetOptionIncomplete(const std::string& value)
 {
-	pStorage_->general.incomplete = value;
-	if(pStorage_->general.incomplete.empty()) pStorage_->general.incomplete = app::home() + "/incomplete";
-	if(pStorage_->general.incomplete[0] == '~')
-		pStorage_->general.incomplete.replace(0, 1, env::home());
+	storage_.general.incomplete = value;
+	if(storage_.general.incomplete.empty()) storage_.general.incomplete = app::home() + "/incomplete";
+	if(storage_.general.incomplete[0] == '~')
+		storage_.general.incomplete.replace(0, 1, env::home());
 }
 
 void SettingsMgr::SetOptionShare(const std::string& value)
 {
-	pStorage_->share.folders.clear();
+	storage_.share.folders.clear();
 	std::vector<std::string> folders;
 	split(folders, value, is_any_of(";"));
 	foreach(std::string f, folders)
@@ -225,7 +215,7 @@ void SettingsMgr::SetOptionShare(const std::string& value)
 		if(f.empty()) continue;
 		if(f[0] == '~') f.replace(0, 1, env::home());
 		trim_right_if(f, is_any_of("/"));
-		if(!f.empty()) pStorage_->share.folders.push_back(f);
+		if(!f.empty()) storage_.share.folders.push_back(f);
 	}
 }
 
@@ -233,7 +223,7 @@ void SettingsMgr::SetOptionRemoteRanges(const std::string& value)
 {
 	std::stringstream s(value);
 	std::string strRange;
-	pStorage_->general.uisegments.clear();
+	storage_.general.uisegments.clear();
 	while(std::getline(s, strRange, ';'))
 	{
 		trim(strRange);
@@ -254,29 +244,29 @@ void SettingsMgr::SetOptionRemoteRanges(const std::string& value)
 				throw std::runtime_error("Bad ip range: " + strRange);
 		}
 
-		pStorage_->general.uisegments.push_back(IpSegment(ip1, ip2));
+		storage_.general.uisegments.push_back(IpSegment(ip1, ip2));
 	}
 }
 
 void SettingsMgr::SetOption(const std::string& name, const std::string& value)
 {
-	if(iequals(name, Options::userName)) pStorage_->general.userName = value;
-	else if(iequals(name, Options::maxHubs)) pStorage_->net.maxHubs = lexical_cast<uint>(value);
-	else if(iequals(name, Options::maxBwIn)) pStorage_->net.maxBwIn = 1024 * lexical_cast<uint>(value);
-	else if(iequals(name, Options::maxBwOut)) pStorage_->net.maxBwOut = 1024 * lexical_cast<uint>(value);
-	else if(iequals(name, Options::listenPort)) pStorage_->net.listenPort = lexical_cast<uint>(value);
-	else if(iequals(name, Options::queueSize)) pStorage_->net.queueSize = lexical_cast<uint>(value);
-	else if(iequals(name, Options::maxUploads)) pStorage_->net.maxUploads = lexical_cast<uint>(value);
-	else if(iequals(name, Options::maxDownloads)) pStorage_->net.maxDownloads = lexical_cast<uint>(value);
-	else if(iequals(name, Options::maxFiles)) pStorage_->net.maxFiles = lexical_cast<uint>(value);
-	else if(iequals(name, Options::uploadsPerHost)) pStorage_->net.uploadsPerHost = lexical_cast<uint>(value);
-	else if(iequals(name, Options::telnetPort)) pStorage_->telnet.port = lexical_cast<uint>(value);
-	else if(iequals(name, Options::webuiPort)) pStorage_->webui.port = lexical_cast<uint>(value);
-	else if(iequals(name, Options::hashRate)) pStorage_->share.hashRate = lexical_cast<uint>(value);
-	else if(iequals(name, Options::webuiStyle)) pStorage_->webui.style = value.empty() ? "default" : value;
-	else if(iequals(name, Options::webuiPageSize)) pStorage_->webui.pageSize = lexical_cast<uint>(value);
-	else if(iequals(name, Options::telnetStyle)) pStorage_->telnet.style = value.empty() ? "default" : value;
-	else if(iequals(name, Options::telnetPageSize)) pStorage_->telnet.pageSize = lexical_cast<uint>(value);
+	if(iequals(name, Options::userName)) storage_.general.userName = value;
+	else if(iequals(name, Options::maxHubs)) storage_.net.maxHubs = lexical_cast<uint>(value);
+	else if(iequals(name, Options::maxBwIn)) storage_.net.maxBwIn = 1024 * lexical_cast<uint>(value);
+	else if(iequals(name, Options::maxBwOut)) storage_.net.maxBwOut = 1024 * lexical_cast<uint>(value);
+	else if(iequals(name, Options::listenPort)) storage_.net.listenPort = lexical_cast<uint>(value);
+	else if(iequals(name, Options::queueSize)) storage_.net.queueSize = lexical_cast<uint>(value);
+	else if(iequals(name, Options::maxUploads)) storage_.net.maxUploads = lexical_cast<uint>(value);
+	else if(iequals(name, Options::maxDownloads)) storage_.net.maxDownloads = lexical_cast<uint>(value);
+	else if(iequals(name, Options::maxFiles)) storage_.net.maxFiles = lexical_cast<uint>(value);
+	else if(iequals(name, Options::uploadsPerHost)) storage_.net.uploadsPerHost = lexical_cast<uint>(value);
+	else if(iequals(name, Options::telnetPort)) storage_.telnet.port = lexical_cast<uint>(value);
+	else if(iequals(name, Options::webuiPort)) storage_.webui.port = lexical_cast<uint>(value);
+	else if(iequals(name, Options::hashRate)) storage_.share.hashRate = lexical_cast<uint>(value);
+	else if(iequals(name, Options::webuiStyle)) storage_.webui.style = value.empty() ? "default" : value;
+	else if(iequals(name, Options::webuiPageSize)) storage_.webui.pageSize = lexical_cast<uint>(value);
+	else if(iequals(name, Options::telnetStyle)) storage_.telnet.style = value.empty() ? "default" : value;
+	else if(iequals(name, Options::telnetPageSize)) storage_.telnet.pageSize = lexical_cast<uint>(value);
 	else if(iequals(name, Options::remoteRanges)) SetOptionRemoteRanges(value);
 	else if(iequals(name, Options::share)) SetOptionShare(value);
 	else if(iequals(name, Options::complete)) SetOptionComplete(value);

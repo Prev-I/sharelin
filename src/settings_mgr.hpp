@@ -28,13 +28,11 @@
 class SettingsMgr: private boost::noncopyable
 {
 public:
-	SettingsMgr();
-	~SettingsMgr();
 	void Save();
 	void Load();
 	void Start();
 	void SetOption(const std::string&, const std::string&);
-	const SettingsStorage* GetStorage() const { return pStorage_; }
+	const SettingsStorage* GetStorage() const { return &storage_; }
 	void SetStorage(const SettingsStorage&);
 
 private:
@@ -45,7 +43,7 @@ private:
 	void SetOptionShare(const std::string&);
 	void SetOptionRemoteRanges(const std::string&);
 
-	SettingsStorage* pStorage_;
+	SettingsStorage storage_;
 };
 
 #endif //SETTINGSMANAGER_HPP
