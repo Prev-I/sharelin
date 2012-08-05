@@ -26,7 +26,8 @@ set (SHARELIN_SRC
 		g2packet
 		g2tools
 		gatereactor
-		gate
+		gate.cpp
+		gate_mgr.cpp
 		g2net_mgr.cpp
 		g2net.cpp
 		g2queueinfo

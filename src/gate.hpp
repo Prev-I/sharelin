@@ -19,39 +19,13 @@
 #ifndef GATE_HPP
 #define GATE_HPP
 
-#include <set>
-#include <memory>
+#include "gate_mgr.hpp"
 
-#include <boost/shared_ptr.hpp>
-#include <boost/noncopyable.hpp>
+namespace app {
 
-#include "io.hpp"
-#include "ip.hpp"
-#include "connections.hpp"
-#include "gatekeeper.hpp"
-#include "guid.hpp"
+GateMgr& gate();
 
-class GateReactor;
-
-class Gate: public boost::noncopyable
-{
-public:
-	Gate();
-	~Gate();
-
-	void start();
-	void detach(Gatekeeper::Ptr);
-	void push(ip::Endpoint);
-	void shutdown();
-	void debug();
-
-private:
-	void startAccept();
-	void onAccept(Gatekeeper::Ptr, const bs::error_code&);
-
-	ba::ip::tcp::acceptor acceptor_;
-	Connections<ip::Endpoint, Gatekeeper::Ptr> gatekeepers_;
-};
+} // namespace app
 
 #endif //GATE_HPP
 

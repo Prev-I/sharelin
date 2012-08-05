@@ -32,7 +32,7 @@
 #include "uploadmanager.hpp"
 #include "history.hpp"
 #include "security_mgr.hpp"
-#include "gate.hpp"
+#include "gate_mgr.hpp"
 #include "updateswatch.hpp"
 #include "ticker.hpp"
 #include "ui_mgr.hpp"
@@ -92,7 +92,6 @@ void Application::update_settings()
 
 void Application::debug() const
 {
-	pGate->debug();
 }
 
 void Application::create_modules()
@@ -104,7 +103,7 @@ void Application::create_modules()
 	pHistory.reset(new History::Keeper);
 	security_.reset(new SecurityMgr);
 	pUpdates.reset(new UpdatesWatch(app::io()));
-	pGate.reset(new Gate);
+	gate_.reset(new GateMgr);
 
 	ticker_.reset(new Ticker(app::io()));
 	downloads_.reset(new DownloadMgr);
@@ -139,7 +138,7 @@ void Application::init()
 
 	if(settings().net.firewalled == settings_types::firewalled::YES)
 		verb1::app << "Warning! Incomming connections are restricted. Sharelin will be less effective. See sharelin.conf" << std::endl;
-	else pGate->start();
+	else gate_->start();
 
 	g2net_->start();
 	ui_->start();
@@ -196,6 +195,7 @@ const SettingsStorage& Application::settings() const { return settings_mgr_->sto
 SettingsMgr& Application::settings_mgr() { return *settings_mgr_; }
 G2NetMgr& Application::g2net() { return *g2net_; }
 SecurityMgr& Application::security() { return *security_; }
+GateMgr& Application::gate() { return *gate_; }
 
 void Application::stop()
 {
@@ -207,7 +207,7 @@ void Application::stop()
 	searches_->shutdown();
 
 	verb1::app << "Shutting down connections acceptor" << std::endl;
-	pGate->shutdown();
+	gate_->shutdown();
 
 	verb1::app << "Saving settings" << std::endl;
 	settings_mgr_->Save();

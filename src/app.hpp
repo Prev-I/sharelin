@@ -27,7 +27,6 @@
 
 namespace app 
 {
-	Gate* gate();
 	UpdatesWatch* updatesWatch();
 	History::Keeper* history();
 

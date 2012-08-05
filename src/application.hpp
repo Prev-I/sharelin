@@ -26,7 +26,7 @@
 
 #include "guid.hpp"
 
-class Gate;
+class GateMgr;
 class G2NetMgr;
 class SecurityMgr;
 class TrafLimit;
@@ -64,7 +64,6 @@ public:
 
 	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
-	std::auto_ptr<Gate> pGate;
 
 	DownloadMgr& downloads();
 	UploadManager& uploads();
@@ -77,6 +76,7 @@ public:
 	const SettingsStorage& settings() const;
 	SettingsMgr& settings_mgr();
 	SecurityMgr& security();
+	GateMgr& gate();
 
 private:
 	Application();
@@ -101,6 +101,7 @@ private:
 	boost::scoped_ptr <G2NetMgr> g2net_;
 	boost::scoped_ptr <UploadManager> uploads_;
 	boost::scoped_ptr <SecurityMgr> security_;
+	boost::scoped_ptr <GateMgr> gate_;
 };
 
 #endif //APPLICATION_HPP

@@ -90,7 +90,7 @@ void PacketHandler::onPacketPUSH(const g2::Packet& pk, ip::Endpoint ep, ip::prot
 	to.address = r.pod<uint32>();
 	to.port = r.pod<uint16>();
 
-	app::gate()->push(to);
+	app::gate().push(to);
 }
 
 void PacketHandler::onPacketKHL(const g2::Packet& pk, ip::Endpoint ep, ip::protocol::Type proto)

@@ -16,97 +16,15 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include <boost/bind.hpp>
-
 #include "gate.hpp"
-#include "io.hpp"
-#include "settings.hpp"
-#include "verb.hpp"
-#include "gatekeeper_impl.hpp"
-#include "uploadmanager.hpp"
-#include "debug.hpp"
+#include "application.hpp"
 
-using boost::bind;
+namespace app {
 
-Gate::Gate():
-	acceptor_(app::io(), ba::ip::tcp::v4())
+GateMgr& gate()
 {
+	return Application::inst().gate();
 }
 
-Gate::~Gate()
-{
-	shutdown();
-}
-
-void Gate::debug()
-{
-#ifdef DEBUG
-#endif
-}
-
-void Gate::start()
-{
-	const uint port = app::settings().net.listenPort;
-
-	verb1::net << "Starting connection acceptor on port " << port << std::endl;
-
-	ba::socket_base::reuse_address reuse(true);
-
-	acceptor_.set_option(reuse);
-	acceptor_.bind(ba::ip::tcp::endpoint(ba::ip::tcp::v4(), port));
-	acceptor_.listen();
-
-	startAccept();
-}
-
-void Gate::push(ip::Endpoint e)
-{
-	verb2::net << "Initiating GIV to " << e << std::endl;
-	Gatekeeper::Ptr p(new GatekeeperImpl(this));
-	p->push(e);
-	gatekeepers_.attach(e, p);
-}
-
-void Gate::detach(Gatekeeper::Ptr p)
-{
-	verb2::net << "Detaching gatekeeper " << p->endpoint() << std::endl;
-	gatekeepers_.detach(p);
-}
-
-void Gate::startAccept()
-{
-	Gatekeeper::Ptr pGatekeeper(new GatekeeperImpl(this));
-	verb2::net << "Waiting for new connection. Id: " << pGatekeeper.get() << std::endl;
-	acceptor_.async_accept(pGatekeeper->socket(), boost::bind(&Gate::onAccept, this, pGatekeeper, ba::placeholders::error));
-}
-
-void Gate::shutdown()
-{
-	acceptor_.cancel();
-	gatekeepers_.apply(bind(&Gatekeeper::close, _1));
-	gatekeepers_.clear();
-}
-
-void Gate::onAccept(Gatekeeper::Ptr p, const bs::error_code& err)
-{
-	verb3::net << "Acception handler invoked with error " << err.message() << std::endl;
-	if(err != ba::error::operation_aborted)
-	{
-		if(!err)
-		{
-			try
-			{
-				p->start();
-				gatekeepers_.attach(p->endpoint(), p);
-			}
-			catch(std::exception& e)
-			{
-				verb2::net << "Couldn't accept connection: " << e.what() << std::endl;
-			}
-			//logger::bas << "Accepting incomming connection. Total gatekeepers: " << gatekeepers_.Count() << std::endl;
-		}
-		else verb2::net << "Error during accepting connection: " << err.message() << std::endl;
-		startAccept();
-	}
-}
+} // namespace app
 

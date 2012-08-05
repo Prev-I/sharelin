@@ -26,14 +26,14 @@
 #include "conv/conv.hpp"
 #include "guid.hpp"
 #include "ip.hpp"
-#include "gate.hpp"
+#include "gate_mgr.hpp"
 #include "verb.hpp"
 #include "gatereactor.hpp"
 
 using boost::iequals;
 using boost::istarts_with;
 
-GatekeeperImpl::GatekeeperImpl(Gate* pGate):
+GatekeeperImpl::GatekeeperImpl(GateMgr* pGate):
 	pGate_(pGate),
 	pSock_(new TcpSocket(app::io())),
 	timer_(app::io()),
