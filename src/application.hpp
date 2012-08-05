@@ -28,7 +28,7 @@
 
 class Gate;
 class G2NetMgr;
-class Security;
+class SecurityMgr;
 class TrafLimit;
 class Heartbeat;
 class TrafManager;
@@ -63,7 +63,6 @@ public:
 	void update_settings();
 
 	boost::scoped_ptr <History::Keeper> pHistory;
-	boost::scoped_ptr <Security> pSecurity;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 	std::auto_ptr<Gate> pGate;
 
@@ -77,6 +76,7 @@ public:
 	AsyncTaskServer& task_server();
 	const SettingsStorage& settings() const;
 	SettingsMgr& settings_mgr();
+	SecurityMgr& security();
 
 private:
 	Application();
@@ -100,6 +100,7 @@ private:
 	boost::scoped_ptr <SettingsMgr> settings_mgr_;
 	boost::scoped_ptr <G2NetMgr> g2net_;
 	boost::scoped_ptr <UploadManager> uploads_;
+	boost::scoped_ptr <SecurityMgr> security_;
 };
 
 #endif //APPLICATION_HPP

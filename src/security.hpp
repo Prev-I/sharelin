@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,17 +19,14 @@
 #ifndef SECURITY_HPP
 #define SECURITY_HPP
 
-#include <vector>
-#include <string>
+#include "security_mgr.hpp"
 
-class Security
-{
-public:
-	void Start();
-	bool AgentRestricted(const std::string&) const;
-private:
-	std::vector<std::string> restrictedAgents_;
-};
+namespace app {
 
-#endif //SECURITY_HPP
+SecurityMgr& security();
+
+} // namespace app
+
+
+#endif // SECURITY_HPP
 

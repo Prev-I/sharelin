@@ -25,7 +25,6 @@
 #include "webuiserver.hpp"
 #include "share.hpp"
 #include "history.hpp"
-#include "security.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
 
@@ -42,7 +41,6 @@ Application& inst()
 namespace app
 {
 	History::Keeper* history() { return inst().pHistory.get(); }
-	Security* security() { return inst().pSecurity.get(); }
 	Gate* gate() { return inst().pGate.get(); }
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 

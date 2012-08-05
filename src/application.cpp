@@ -31,7 +31,7 @@
 #include "async_task_server.hpp"
 #include "uploadmanager.hpp"
 #include "history.hpp"
-#include "security.hpp"
+#include "security_mgr.hpp"
 #include "gate.hpp"
 #include "updateswatch.hpp"
 #include "ticker.hpp"
@@ -102,7 +102,7 @@ void Application::create_modules()
 	g2net_.reset(new G2NetMgr);
 	uploads_.reset(new UploadManager);
 	pHistory.reset(new History::Keeper);
-	pSecurity.reset(new Security);
+	security_.reset(new SecurityMgr);
 	pUpdates.reset(new UpdatesWatch(app::io()));
 	pGate.reset(new Gate);
 
@@ -133,7 +133,7 @@ void Application::init()
 	traf_in_->quota(settings().net.maxBwIn * 0.95);
 	traf_out_->quota(settings().net.maxBwOut * 0.95);
 
-	pSecurity->Start();
+	security_->Start();
 	share_->start();
 	searches_->start();
 
@@ -195,6 +195,7 @@ AsyncTaskServer& Application::task_server() { return *task_server_; }
 const SettingsStorage& Application::settings() const { return settings_mgr_->storage(); }
 SettingsMgr& Application::settings_mgr() { return *settings_mgr_; }
 G2NetMgr& Application::g2net() { return *g2net_; }
+SecurityMgr& Application::security() { return *security_; }
 
 void Application::stop()
 {

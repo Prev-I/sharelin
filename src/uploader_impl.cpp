@@ -139,7 +139,7 @@ void UploaderImp::TranslateRequest()
 		else if(istarts_with(line, "User-Agent:") && request_.client != value)
 		{
 			request_.client = value;
-			if(app::security()->AgentRestricted(request_.client))
+			if(app::security().AgentRestricted(request_.client))
 				throw Unhandled(403, "Client software is restricted");
 		}
 		else if( istarts_with( line, "Range:" ) )

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -17,21 +17,14 @@
 */
 
 #include "security.hpp"
-#include "foreach.hpp"
+#include "application.hpp"
 
-#include <boost/algorithm/string.hpp>
+namespace app {
 
-using boost::icontains;
-
-void Security::Start()
+SecurityMgr& security()
 {
-	restrictedAgents_.push_back("Foxy");
-	restrictedAgents_.push_back("Wru");
+	return Application::inst().security();
 }
 
-bool Security::AgentRestricted(const std::string& agent) const
-{
-	foreach(const std::string& s, restrictedAgents_)
-		if(icontains(agent, s)) return true;
-	return false;
-}
+} // namespace app
+
