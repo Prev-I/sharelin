@@ -23,7 +23,6 @@
 
 #include "ip.hpp"
 #include "guid.hpp"
-#include "application.hpp"
 
 namespace app 
 {

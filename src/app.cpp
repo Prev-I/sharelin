@@ -18,13 +18,6 @@
 
 #include "app.hpp"
 #include "application.hpp"
-#include "downloads.hpp"
-#include "io.hpp"
-#include "settings.hpp"
-#include "telnetserver.hpp"
-#include "webuiserver.hpp"
-#include "share.hpp"
-
 #include "g2net.hpp"
 
 namespace {
@@ -35,6 +28,7 @@ Application& inst()
 }
 
 } // namespace
+
 namespace app
 {
 	void debug()	{ inst().debug(); }
