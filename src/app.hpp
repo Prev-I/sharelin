@@ -27,8 +27,6 @@
 
 namespace app 
 {
-	UpdatesWatch* updatesWatch();
-
 	void debug();
 	void shutdown();
 	void sync_share();

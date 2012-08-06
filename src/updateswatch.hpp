@@ -30,21 +30,10 @@ public:
 	void OnTimer();
 	void Shutdown();
 
-	uint Birthday() const { return birthday_; }
-	std::string Tag() const { return tag_; }
-	std::string Link() const { return link_; }
-	std::string Text() const { return text_; }
-	bool NewVersion() const;
 private:
 	boost::shared_ptr<HttpAnt> pAnt_;
 	void OnFinished(const HttpAnt::Error&);
 	util::Period periodFetch_;
-
-	uint birthday_;
-	std::string tag_;
-	std::string link_;
-	std::string text_;
-	
 };
 
 #endif //UPDATESWATCH_HPP

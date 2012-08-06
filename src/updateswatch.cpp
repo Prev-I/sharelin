@@ -22,21 +22,18 @@
 #include "appdefs.hpp"
 #include "app.hpp"
 #include "verb.hpp"
+#include "history.hpp"
 
 UpdatesWatch::UpdatesWatch(ba::io_service& io):
 	pAnt_(new HttpAnt(io, 16 * 1024)),
-	periodFetch_(boost::posix_time::hours(3)),
-	birthday_(0)
+	periodFetch_(boost::posix_time::hours(3))
 {
-}
-
-bool UpdatesWatch::NewVersion() const
-{
-	return birthday_ > app::birthday;
 }
 
 void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 {
+	using namespace inf::history;
+
 	if(err)
 	{
 		verb1::app << "Couldn't fetch latest version info ==> " << err.Message() << std::endl;
@@ -48,16 +45,19 @@ void UpdatesWatch::OnFinished(const HttpAnt::Error& err)
 	std::ostream_iterator<char> i(s);
 	pAnt_->CopyContent(i);
 
-	text_.clear();
+	RecentVersion rv;
 	std::string line;
-	if(s >> birthday_ >> tag_ >> link_)
+	if(s >> rv.birthday >> rv.tag >> rv.link)
 	{
-		verb1::app << "Latest version tag: " << Tag() << std::endl;
+		verb1::app << "Latest version tag: " << rv.tag << std::endl;
+
 		while(std::getline(s, line))
 		{
 			if(line.empty()) continue;
-			text_ += line + '\n';
+			rv.comments += line + '\n';
 		}
+
+		app::history().recent_version(rv);
 	}
 	else verb1::app << "Couldn't parse updates host output" << std::endl;
 }

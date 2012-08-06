@@ -32,15 +32,20 @@ public:
 	void Add(const inf::history::Download&);
 	void Add(const inf::history::Upload&);
 
+
 	void ClearDownloads() { downloads_.clear(); }
 	void ClearUploads() { uploads_.clear(); }
 
 	const Downloads& GetDownloads() const { return downloads_; }
 	const Uploads& GetUploads() const { return uploads_; }
 
+	void recent_version(const inf::history::RecentVersion& r) { recent_version_ = r; }
+	const inf::history::RecentVersion recent_version() const { return recent_version_; }
+
 private:
 	Downloads downloads_;
 	Uploads uploads_;
+	inf::history::RecentVersion recent_version_;
 };
 
 #endif //HISTORYMGR_HPP

@@ -29,7 +29,6 @@
 #include "uploadmanager.hpp"
 #include "uitools.hpp"
 #include "foreach.hpp"
-#include "updateswatch.hpp"
 #include "uicomparers.hpp"
 #include "history.hpp"
 #include "filesystem.hpp"
@@ -626,12 +625,15 @@ void DefaultReactor::QStatus()
 
 void DefaultReactor::QVersion()
 {
-	const UpdatesWatch* pUpdate = app::updatesWatch();
-	if(pUpdate->NewVersion())
+	using namespace inf::history;
+
+	RecentVersion rv = app::history().recent_version();
+
+	if(rv.birthday > app::birthday)
 	{
-		Put("version", pUpdate->Tag());
-		Put("vlink", pUpdate->Link());
-		std::string comments = pUpdate->Text();
+		Put("version", rv.tag);
+		Put("vlink", rv.link);
+		std::string comments = rv.comments;
 		boost::replace_all(comments, "\n", "<br>");
 		Put("vcomments", comments);
 	}

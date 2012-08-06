@@ -52,6 +52,18 @@ struct Upload
 	ip::Endpoint endpoint;
 };
 
+struct RecentVersion
+{
+	RecentVersion() {}
+	RecentVersion(unsigned int b, const std::string& t, const std::string& l, const std::string& c):
+		birthday(b), tag(t), link(l), comments(c) {}
+
+	unsigned int birthday;
+	std::string tag;
+	std::string link;
+	std::string comments;
+};
+
 } // namespace history
 } // namespace inf
 

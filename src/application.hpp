@@ -61,8 +61,6 @@ public:
 
 	void update_settings();
 
-	boost::scoped_ptr <UpdatesWatch> pUpdates;
-
 	DownloadMgr& downloads();
 	UploadManager& uploads();
 	ShareMgr& share();
@@ -102,6 +100,7 @@ private:
 	boost::scoped_ptr <SecurityMgr> security_;
 	boost::scoped_ptr <GateMgr> gate_;
 	boost::scoped_ptr <HistoryMgr> history_;
+	boost::scoped_ptr <UpdatesWatch> updates_watch_;
 };
 
 #endif //APPLICATION_HPP

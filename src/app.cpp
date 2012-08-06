@@ -24,7 +24,6 @@
 #include "telnetserver.hpp"
 #include "webuiserver.hpp"
 #include "share.hpp"
-#include "updateswatch.hpp"
 
 #include "g2net.hpp"
 
@@ -38,8 +37,6 @@ Application& inst()
 } // namespace
 namespace app
 {
-	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
-
 	void debug()	{ inst().debug(); }
 	void shutdown() { return inst().shutdown(); }
 	void sync_share() { inst().sync_share(); }

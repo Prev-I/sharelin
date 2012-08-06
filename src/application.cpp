@@ -102,9 +102,8 @@ void Application::create_modules()
 	uploads_.reset(new UploadManager);
 	history_.reset(new HistoryMgr);
 	security_.reset(new SecurityMgr);
-	pUpdates.reset(new UpdatesWatch(app::io()));
+	updates_watch_.reset(new UpdatesWatch(app::io()));
 	gate_.reset(new GateMgr);
-
 	ticker_.reset(new Ticker(app::io()));
 	downloads_.reset(new DownloadMgr);
 	share_.reset(new ShareMgr);
@@ -174,7 +173,7 @@ void Application::tick()
 	traf_out_->tick(now);
 	share_->tick();
 	uploads_->OnTimer( now );
-	pUpdates->OnTimer();
+	updates_watch_->OnTimer();
 
 	ticker_->tick(posix_time::milliseconds(100), bind(&Application::tick, this));
 }
@@ -228,7 +227,7 @@ void Application::stop()
 	verb1::app << "Shutting down share manager" << std::endl;
 	share_->shutdown();
 
-	pUpdates->Shutdown();
+	updates_watch_->Shutdown();
 
 	verb1::app << "Aborting async tasks" << std::endl;
 	task_server_->cancel_all();
