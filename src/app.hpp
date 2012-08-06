@@ -28,7 +28,6 @@
 namespace app 
 {
 	UpdatesWatch* updatesWatch();
-	History::Keeper* history();
 
 	void debug();
 	void shutdown();

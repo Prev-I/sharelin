@@ -639,10 +639,12 @@ void DefaultReactor::QVersion()
 
 void DefaultReactor::QDownloadsHistory()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearDownloads();
+	using namespace inf::history;
 
-	Put("dlhist_total_files", app::history()->GetDownloads().size());
-	foreach(const History::Download& d, app::history()->GetDownloads())
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearDownloads();
+
+	Put("dlhist_total_files", app::history().GetDownloads().size());
+	foreach(const Download& d, app::history().GetDownloads())
 	{
 		Put("dlhist_name", Ui::AdaptString(FileSystem::FileName(d.path)));
 		Put("dlhist_type", Ui::FileType(d.path));
@@ -652,11 +654,13 @@ void DefaultReactor::QDownloadsHistory()
 
 void DefaultReactor::QUploadsHistory()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearUploads();
+	using namespace inf::history;
 
-	Put("uplhist_total_files", app::history()->GetUploads().size());
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearUploads();
+
+	Put("uplhist_total_files", app::history().GetUploads().size());
 	file_offset_t sz = 0;
-	foreach(const History::Upload& u, app::history()->GetUploads())
+	foreach(const Upload& u, app::history().GetUploads())
 	{
 		sz += u.transferred;
 
@@ -758,7 +762,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& dow
 
 void DefaultReactor::QUploads()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history()->ClearUploads();
+	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearUploads();
 
 	std::vector<Uploader::Ptr> ptrs;
 	app::uploads().Dump(std::back_inserter(ptrs));

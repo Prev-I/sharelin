@@ -16,39 +16,18 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef HISTORY_TYPES_HPP
-#define HISTORY_TYPES_HPP
+#include "history.hpp"
 
-#include <string>
-#include "types.hpp"
-#include "ip.hpp"
+using namespace inf::history;
 
-namespace History {
-
-struct Download
+void HistoryMgr::Add(const Download& d)
 {
-	Download(): size(0) {}
-	Download(const std::string& p, file_offset_t s): path(p), size(s) {}
-	std::string path;
-	file_offset_t size;
-};
+	downloads_.push_back(d);
+}
 
-struct Upload
+void HistoryMgr::Add(const Upload& d)
 {
-	Upload() {}
-	Upload(const std::string& nick_, const std::string& object_, 
-			const std::string& client_, uint64 transferred_, ip::Endpoint endpoint_):
-		nick(nick_), object(object_), client(client_), transferred(transferred_), endpoint(endpoint_) {}
-
-	std::string nick;
-	std::string object;
-	std::string client;
-	uint64 transferred;
-	ip::Endpoint endpoint;
-};
-
-} //namespace History
-
-#endif //HISTORY_TYPES_HPP
+	uploads_.push_back(d);
+}
 
 

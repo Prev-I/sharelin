@@ -30,7 +30,7 @@
 #include "g2net_mgr.hpp"
 #include "async_task_server.hpp"
 #include "uploadmanager.hpp"
-#include "history.hpp"
+#include "history_mgr.hpp"
 #include "security_mgr.hpp"
 #include "gate_mgr.hpp"
 #include "updateswatch.hpp"
@@ -100,7 +100,7 @@ void Application::create_modules()
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 	g2net_.reset(new G2NetMgr);
 	uploads_.reset(new UploadManager);
-	pHistory.reset(new History::Keeper);
+	history_.reset(new HistoryMgr);
 	security_.reset(new SecurityMgr);
 	pUpdates.reset(new UpdatesWatch(app::io()));
 	gate_.reset(new GateMgr);
@@ -196,6 +196,7 @@ SettingsMgr& Application::settings_mgr() { return *settings_mgr_; }
 G2NetMgr& Application::g2net() { return *g2net_; }
 SecurityMgr& Application::security() { return *security_; }
 GateMgr& Application::gate() { return *gate_; }
+HistoryMgr& Application::history() { return *history_; }
 
 void Application::stop()
 {

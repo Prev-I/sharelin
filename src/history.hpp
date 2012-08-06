@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2010  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2011 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -19,34 +19,14 @@
 #ifndef HISTORY_HPP
 #define HISTORY_HPP
 
-#include <vector>
-#include "historytypes.hpp"
+#include "history_mgr.hpp"
 
-namespace History {
+namespace app {
 
-class Keeper
-{
-public:
-	typedef std::vector<Download> DownloadsContainer;
-	typedef std::vector<Upload> UploadsContainer;
+HistoryMgr& history();
 
-	void Add(const Download&);
-	void Add(const Upload&);
-
-	void ClearDownloads() { downloads_.clear(); }
-	void ClearUploads() { uploads_.clear(); }
-
-	const DownloadsContainer& GetDownloads() const { return downloads_; }
-	const UploadsContainer& GetUploads() const { return uploads_; }
-
-private:
-	DownloadsContainer downloads_;
-	UploadsContainer uploads_;
-};
-
-} //namespace History
-
-#endif //HISTORY_HPP
+} // namespace app
 
 
+#endif // HISTORY_HPP
 

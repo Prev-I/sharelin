@@ -26,25 +26,24 @@
 
 #include "guid.hpp"
 
+class UiMgr;
+class Ticker;
 class GateMgr;
 class G2NetMgr;
-class SecurityMgr;
+class ShareMgr;
 class TrafLimit;
 class Heartbeat;
-class TrafManager;
-class ShareManager;
-class UpdatesWatch;
-class UploadManager;
-class Ticker;
-class DownloadMgr;
-class ShareMgr;
 class SearchMgr;
-class UiMgr;
-class AsyncTaskServer;
+class HistoryMgr;
+class SecurityMgr;
+class TrafManager;
+class DownloadMgr;
 class SettingsMgr;
+class UpdatesWatch;
+class ShareManager;
+class UploadManager;
 class SettingsStorage;
-
-namespace History 	{ class Keeper; }
+class AsyncTaskServer;
 
 class Application: public boost::noncopyable
 {
@@ -62,7 +61,6 @@ public:
 
 	void update_settings();
 
-	boost::scoped_ptr <History::Keeper> pHistory;
 	boost::scoped_ptr <UpdatesWatch> pUpdates;
 
 	DownloadMgr& downloads();
@@ -77,6 +75,7 @@ public:
 	SettingsMgr& settings_mgr();
 	SecurityMgr& security();
 	GateMgr& gate();
+	HistoryMgr& history();
 
 private:
 	Application();
@@ -102,6 +101,7 @@ private:
 	boost::scoped_ptr <UploadManager> uploads_;
 	boost::scoped_ptr <SecurityMgr> security_;
 	boost::scoped_ptr <GateMgr> gate_;
+	boost::scoped_ptr <HistoryMgr> history_;
 };
 
 #endif //APPLICATION_HPP

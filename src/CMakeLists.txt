@@ -33,7 +33,8 @@ set (SHARELIN_SRC
 		g2queueinfo
 		gatekeeper_impl
 
-		history
+		history.cpp
+		history_mgr.cpp
 		httpant
 
 		integrity

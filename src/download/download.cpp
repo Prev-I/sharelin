@@ -165,8 +165,8 @@ void Download::on_copied(const boost::system::error_code& err)
 
 			file_.relink(to);
 			
-			History::Download hist(to, file_.size());
-			app::history()->Add(hist);
+			inf::history::Download hist(to, file_.size());
+			app::history().Add(hist);
 
 			verb1::dl << "File " << to << " is ready to use" << std::endl;
 

@@ -211,7 +211,7 @@ void UploaderImp::ProcessRequest()
 		trafmet_.reset();
 
 		if(!lastFile.empty() && trafmet_.total())
-			app::history()->Add(History::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.total(), endpoint_));
+			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.total(), endpoint_));
 
 		file_.requested();
 	}
@@ -423,7 +423,7 @@ void UploaderImp::DetachMe()
 void UploaderImp::Close()
 {
 	if(!file_.expired() && trafmet_.total())
-		app::history()->Add(History::Upload(request_.nick, file_.path(), request_.client, trafmet_.total(), endpoint_));
+		app::history().Add(inf::history::Upload(request_.nick, file_.path(), request_.client, trafmet_.total(), endpoint_));
 
 	if(status_ != CLOSED)
 	{

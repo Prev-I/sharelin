@@ -24,7 +24,6 @@
 #include "telnetserver.hpp"
 #include "webuiserver.hpp"
 #include "share.hpp"
-#include "history.hpp"
 #include "updateswatch.hpp"
 
 #include "g2net.hpp"
@@ -39,7 +38,6 @@ Application& inst()
 } // namespace
 namespace app
 {
-	History::Keeper* history() { return inst().pHistory.get(); }
 	UpdatesWatch* updatesWatch() { return inst().pUpdates.get(); }
 
 	void debug()	{ inst().debug(); }
