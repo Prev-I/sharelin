@@ -67,6 +67,20 @@ UploaderImp::~UploaderImp()
 	assert(status_ == CLOSED);
 }
 
+inf::Uploader UploaderImp::info() const
+{
+	inf::Uploader i;
+
+	i.endpoint = endpoint_;
+	i.nick = request_.nick;
+	i.title = file_.title();
+	i.sent = trafmet_.total();
+	i.rate = trafmet_.rate();
+	i.queued = qinfo_.Enqueued();
+
+	return i;
+}
+
 void UploaderImp::Start(const std::string& message)
 {
 	verb3::upl << "Starting uploader " << endpoint_ << std::endl;

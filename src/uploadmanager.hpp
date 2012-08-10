@@ -25,6 +25,7 @@
 #include "io.hpp"
 #include "ip.hpp"
 #include "uploader.hpp"
+#include "inf/upload.hpp"
 
 class UploadManager
 {
@@ -37,13 +38,7 @@ public:
 	void Shutdown();
 	void debug();
 	unsigned Count() const { return uploaders_.size(); }
-
-	template <typename T>
-	void Dump(T out)
-	{
-		for(unsigned i = 0; i < uploaders_.size(); ++i)
-			*out++ = uploaders_[i];
-	}
+	inf::UploadManager info() const;
 
 private:
 	void UpdateQueue();

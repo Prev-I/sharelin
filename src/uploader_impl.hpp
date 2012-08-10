@@ -46,13 +46,8 @@ public:
 	void Close();
 	void Start(const std::string& message);
 
-	std::string Nick() const 	{ return request_.nick; }
-	std::string Client() const 	{ return request_.client; }
 	ip::Endpoint Address() const 	{ return endpoint_; }
-	StatusType Status() const 	{ return status_; }
-	uint AvrRate() const 		{ return trafmet_.rate(); }
-	uint64 Sent() const 		{ return trafmet_.total(); }
-	const FileInfo& file_info() const { return file_.info(); }
+	inf::Uploader info() const;
 
 private:
 	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };

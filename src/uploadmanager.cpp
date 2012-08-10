@@ -58,6 +58,16 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
+inf::UploadManager UploadManager::info() const
+{
+	inf::UploadManager m;
+
+	for(size_t i = 0; i < uploaders_.size(); ++i)
+		m.uploaders.push_back(uploaders_[i]->info());
+
+	return m;
+}
+
 void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	verb1::upl << "Got upload request from " << endpoint << std::endl;

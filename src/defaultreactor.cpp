@@ -766,31 +766,29 @@ void DefaultReactor::QUploads()
 {
 	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearUploads();
 
-	std::vector<Uploader::Ptr> ptrs;
-	app::uploads().Dump(std::back_inserter(ptrs));
-	Put("total_uploads", ptrs.size());
-	for(unsigned i = 0; i < ptrs.size(); ++i)
+	inf::UploadManager m = app::uploads().info();
+	Put("total_uploads", m.uploaders.size());
+	for(size_t i = 0; i < m.uploaders.size(); ++i)
 	{
-		Uploader::Ptr p = ptrs[i];
-		const FileInfo inf = p->file_info();
+		const inf::Uploader& u = m.uploaders[i];
 
-		if(p->Status() != Uploader::QUEUED)
+		if(!u.queued)
 		{
-			Put("a_name", Ui::AdaptString(inf.title()));
-			Put("a_size", Ui::HumanReadable(p->Sent()));
-			Put("a_rate", p->AvrRate() / 1024);
-			Put("a_address", p->Address().address.toString());
-			Put("a_nick", Url::decode(p->Nick()));
-			Put("a_type", Ui::FileType(inf.title()));
-			Put("a_client", Ui::AdaptString(p->Client()));
+			Put("a_name", Ui::AdaptString(u.title));
+			Put("a_size", Ui::HumanReadable(u.sent));
+			Put("a_rate", u.rate / 1024);
+			Put("a_address", u.endpoint.address.toString());
+			Put("a_nick", Url::decode(u.nick));
+			Put("a_type", Ui::FileType(u.title));
+			Put("a_client", Ui::AdaptString(u.client));
 		}
 		else
 		{
-			Put("q_name", Ui::AdaptString(inf.title()));
-			Put("q_address", p->Address().address.toString());
-			Put("q_nick", Url::decode(p->Nick()));
-			Put("q_type", Ui::FileType(inf.title()));
-			Put("q_client", Ui::AdaptString(p->Client()));
+			Put("q_name", Ui::AdaptString(u.title));
+			Put("q_address", u.endpoint.address.toString());
+			Put("q_nick", Url::decode(u.nick));
+			Put("q_type", Ui::FileType(u.title));
+			Put("q_client", Ui::AdaptString(u.client));
 		}
 	}
 }

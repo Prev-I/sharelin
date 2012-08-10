@@ -28,6 +28,7 @@
 #include "fileinfo.hpp"
 #include "types.hpp"
 #include "g2queueinfo.hpp"
+#include "inf/upload.hpp"
 
 class Uploader
 {
@@ -39,13 +40,8 @@ public:
 	virtual void OnTimer(std::time_t) = 0;
 	virtual void Enqueue(const g2::QueueInfo&) = 0;
 	virtual void Close() = 0;
-	virtual const FileInfo& file_info() const = 0;
-	virtual file_offset_t Sent() const = 0;
-	virtual uint AvrRate() const = 0;
-	virtual StatusType Status() const = 0;
 	virtual void Start(const std::string& message) = 0;
-	virtual std::string Nick() const = 0;
-	virtual std::string Client() const = 0;
+	virtual inf::Uploader info() const = 0;
 
 	virtual ~Uploader() {}
 };
