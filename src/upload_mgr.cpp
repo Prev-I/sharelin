@@ -17,7 +17,7 @@
 */
 
 #include "upload_mgr.hpp"
-#include "uploadmanager.hpp"
+#include "upload/uploadmanager.hpp"
 
 UploadMgr::UploadMgr():
 	impl_(new UploadManager)

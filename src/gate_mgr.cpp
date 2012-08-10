@@ -23,7 +23,6 @@
 #include "settings.hpp"
 #include "verb.hpp"
 #include "gatekeeper_impl.hpp"
-#include "uploadmanager.hpp"
 #include "debug.hpp"
 
 using boost::bind;

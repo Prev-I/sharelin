@@ -22,7 +22,6 @@
 #include "verb.hpp"
 #include "downloads.hpp"
 #include "uploads.hpp"
-#include "uploadmanager.hpp"
 
 using boost::istarts_with;
 

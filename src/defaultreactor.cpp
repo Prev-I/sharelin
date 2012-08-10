@@ -26,7 +26,6 @@
 #include "downloads.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
-#include "uploadmanager.hpp"
 #include "uitools.hpp"
 #include "foreach.hpp"
 #include "uicomparers.hpp"

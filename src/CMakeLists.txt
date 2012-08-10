@@ -77,8 +77,6 @@ set (SHARELIN_SRC
 		uitools
 		uireactor
 		upload_mgr.cpp
-		uploadmanager.cpp
-		uploader_impl.cpp
 		uiserver
 		ui_mgr.cpp
 		ui_searches.cpp
@@ -91,6 +89,9 @@ set (SHARELIN_SRC
 		webuiserver
 
 		async_task/task.cpp
+
+		upload/uploadmanager.cpp
+		upload/uploader_impl.cpp
     )
 
 set (G2NET_SRC
