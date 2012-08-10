@@ -210,6 +210,7 @@ void ConnectorImpl::onG2Connected(const bs::error_code& err)
 	if(!err)
 	{
 		assert(!closed_);
+		closed_ = true; // in case there is timeout scheduled
 		timer_.cancel();
 		connectors_.onConnected(shared_from_this());
 	}
