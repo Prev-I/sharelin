@@ -34,6 +34,9 @@
 #include "inf/upload.hpp"
 
 class UploadBuffer;
+
+namespace upload_details {
+
 class UploadManager;
 
 class Uploader: private boost::noncopyable, public boost::enable_shared_from_this<Uploader>
@@ -95,6 +98,8 @@ private:
 	g2::HttpRequest request_;
 	SharedFile file_;
 };
+
+} // namespace upload_details
 
 #endif //UPLOAD_UPLOADER_HPP
 

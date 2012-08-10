@@ -23,6 +23,8 @@
 #include "g2queueinfo.hpp"
 #include "verb.hpp"
 
+namespace upload_details {
+
 UploadManager::UploadManager()
 {
 }
@@ -125,3 +127,4 @@ void UploadManager::UpdateQueue()
 
 }
 
+} // namespace upload_details

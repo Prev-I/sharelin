@@ -41,13 +41,11 @@ using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
 
-namespace {
+namespace upload_details {
 
 const uint BULK_SIZE = 4096;
 const uint MIN_AVERAGE = 10;
 const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
-
-}
 
 Uploader::Uploader(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
 	manager_(m),
@@ -449,3 +447,4 @@ void Uploader::Close()
 	}
 }
 
+} // namespace upload_details

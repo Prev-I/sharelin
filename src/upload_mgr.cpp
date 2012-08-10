@@ -20,7 +20,7 @@
 #include "upload/uploadmanager.hpp"
 
 UploadMgr::UploadMgr():
-	impl_(new UploadManager)
+	impl_(new upload_details::UploadManager)
 {
 }
 

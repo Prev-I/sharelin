@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef UPLOADMANAGER_HPP
-#define UPLOADMANAGER_HPP
+#ifndef UPLOAD_MANAGER_HPP
+#define UPLOAD_MANAGER_HPP
 
 #include <ctime>
 #include <vector>
@@ -26,6 +26,8 @@
 #include "ip.hpp"
 #include "uploader.hpp"
 #include "inf/upload.hpp"
+
+namespace upload_details { 
 
 class UploadManager
 {
@@ -46,5 +48,7 @@ private:
 	std::vector< Uploader::Ptr > uploaders_;
 };
 
-#endif //UPLOADMANAGER_HPP
+} // namespace upload_details
+
+#endif //UPLOAD_MANAGER_HPP
 

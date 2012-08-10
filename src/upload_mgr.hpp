@@ -27,7 +27,7 @@
 #include "inf/upload.hpp"
 #include "io.hpp"
 
-class UploadManager;
+namespace upload_details { class UploadManager; }
 
 class UploadMgr: private boost::noncopyable
 {
@@ -42,7 +42,7 @@ public:
 	inf::UploadManager info() const;
 
 private:
-	UploadManager* impl_;
+	upload_details::UploadManager* impl_;
 };
 
 #endif //UPLOADM_MGR_HPP
