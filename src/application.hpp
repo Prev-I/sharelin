@@ -41,7 +41,7 @@ class DownloadMgr;
 class SettingsMgr;
 class UpdatesWatch;
 class ShareManager;
-class UploadManager;
+class UploadMgr;
 class SettingsStorage;
 class AsyncTaskServer;
 
@@ -62,7 +62,7 @@ public:
 	void update_settings();
 
 	DownloadMgr& downloads();
-	UploadManager& uploads();
+	UploadMgr& uploads();
 	ShareMgr& share();
 	G2NetMgr& g2net();
 	SearchMgr& searches();
@@ -96,7 +96,7 @@ private:
 	boost::scoped_ptr <AsyncTaskServer> task_server_;;
 	boost::scoped_ptr <SettingsMgr> settings_mgr_;
 	boost::scoped_ptr <G2NetMgr> g2net_;
-	boost::scoped_ptr <UploadManager> uploads_;
+	boost::scoped_ptr <UploadMgr> uploads_;
 	boost::scoped_ptr <SecurityMgr> security_;
 	boost::scoped_ptr <GateMgr> gate_;
 	boost::scoped_ptr <HistoryMgr> history_;

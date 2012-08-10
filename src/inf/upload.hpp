@@ -20,6 +20,7 @@
 #define NSINF_UPLOAD_HPP
 
 #include <string>
+#include <vector>
 
 #include "types.hpp"
 

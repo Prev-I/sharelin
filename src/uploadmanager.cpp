@@ -88,7 +88,7 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 		return;
 	}
 
-	Uploader::Ptr p(new UploaderImp(pSock, endpoint));
+	Uploader::Ptr p(new UploaderImp(*this, pSock, endpoint));
 	uploaders_.push_back( p );
 	UpdateQueue();
 

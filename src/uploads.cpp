@@ -21,7 +21,7 @@
 
 namespace app {
 
-UploadManager& uploads()
+UploadMgr& uploads()
 {
 	return Application::inst().uploads();
 }

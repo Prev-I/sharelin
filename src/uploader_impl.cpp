@@ -35,7 +35,6 @@
 #include "debug.hpp"
 #include "util.hpp"
 #include "app.hpp"
-#include "uploads.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -50,7 +49,8 @@ const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
 }
 
-UploaderImp::UploaderImp(TcpSocketPtr pSock, ip::Endpoint endpoint):
+UploaderImp::UploaderImp(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
+	manager_(m),
 	pSock_(pSock),
 	endpoint_(endpoint),
 	requestBuf_(16 * 1024),
@@ -431,7 +431,7 @@ void UploaderImp::DetachMe()
 {
 	Close();
 	Ptr me = shared_from_this();
-	app::uploads().Detach( me );
+	manager_.Detach( me );
 }
 
 void UploaderImp::Close()

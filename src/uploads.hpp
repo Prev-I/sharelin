@@ -19,11 +19,11 @@
 #ifndef UPLOADS_HPP
 #define UPLOADS_HPP
 
-#include "uploadmanager.hpp"
+#include "upload_mgr.hpp"
 
 namespace app {
 
-UploadManager& uploads();
+UploadMgr& uploads();
 
 } // namespace app
 

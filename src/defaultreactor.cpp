@@ -614,7 +614,7 @@ void DefaultReactor::QStatus()
 {
 	Put("full_name", app::fullname);
 	Put("total_downloads", app::downloads().info().downloads.size());
-	Put("total_uploads", app::uploads().Count());
+	Put("total_uploads", app::uploads().count_uploads());
 	Put("total_searches", manager_.searches().count());
 	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
 	Put("hr_avr_bw_out", Ui::HumanReadable(app::traf_out().rate()));

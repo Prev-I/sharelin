@@ -37,7 +37,7 @@ public:
 	void onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message);
 	void Shutdown();
 	void debug();
-	unsigned Count() const { return uploaders_.size(); }
+	size_t count_uploads() const { return uploaders_.size(); }
 	inf::UploadManager info() const;
 
 private:

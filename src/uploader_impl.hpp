@@ -34,11 +34,12 @@
 #include "g2httprequest.hpp"
 
 class UploadBuffer;
+class UploadManager;
 
 class UploaderImp: public Uploader, public boost::enable_shared_from_this<UploaderImp>
 {
 public:
-	UploaderImp(TcpSocketPtr pSock, ip::Endpoint endpoint);
+	UploaderImp(UploadManager&, TcpSocketPtr pSock, ip::Endpoint endpoint);
 	~UploaderImp();
 
 	void OnTimer( std::time_t );
@@ -72,6 +73,7 @@ private:
 	void OnTransfer( const bs::error_code& );
 	void StartSession(std::ostream&);
 
+	UploadManager& manager_;
 	TcpSocketPtr pSock_;
 	ip::Endpoint endpoint_;
 	TrafMeter<uint64> trafmet_;

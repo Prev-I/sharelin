@@ -29,7 +29,7 @@
 #include "trafmanager.hpp"
 #include "g2net_mgr.hpp"
 #include "async_task_server.hpp"
-#include "uploadmanager.hpp"
+#include "upload_mgr.hpp"
 #include "history_mgr.hpp"
 #include "security_mgr.hpp"
 #include "gate_mgr.hpp"
@@ -99,7 +99,7 @@ void Application::create_modules()
 	settings_mgr_.reset(new SettingsMgr);
 	task_server_.reset(new AsyncTaskServer(app::io(), 5));
 	g2net_.reset(new G2NetMgr);
-	uploads_.reset(new UploadManager);
+	uploads_.reset(new UploadMgr);
 	history_.reset(new HistoryMgr);
 	security_.reset(new SecurityMgr);
 	updates_watch_.reset(new UpdatesWatch(app::io()));
@@ -184,7 +184,7 @@ void Application::shutdown()
 }
 
 DownloadMgr& Application::downloads() { return *downloads_; }
-UploadManager& Application::uploads() { return *uploads_; }
+UploadMgr& Application::uploads() { return *uploads_; }
 ShareMgr& Application::share() { return *share_; }
 SearchMgr& Application::searches() { return *searches_; }
 TrafManager& Application::traf_in() { return *traf_in_; }

@@ -76,6 +76,7 @@ set (SHARELIN_SRC
 		uploads.cpp
 		uitools
 		uireactor
+		upload_mgr.cpp
 		uploadmanager.cpp
 		uploader_impl.cpp
 		uiserver
