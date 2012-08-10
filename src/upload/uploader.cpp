@@ -21,7 +21,7 @@
 #include <boost/bind.hpp>
 #include <boost/algorithm/string.hpp>
 
-#include "uploader_impl.hpp"
+#include "uploader.hpp"
 #include "uploadmanager.hpp"
 #include "share.hpp"
 #include "appdefs.hpp"
@@ -49,7 +49,7 @@ const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
 }
 
-UploaderImp::UploaderImp(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
+Uploader::Uploader(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
 	manager_(m),
 	pSock_(pSock),
 	endpoint_(endpoint),
@@ -62,12 +62,12 @@ UploaderImp::UploaderImp(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endp
 	//pGatekeeper->CopyRequest(out);
 }
 
-UploaderImp::~UploaderImp()
+Uploader::~Uploader()
 {
 	assert(status_ == CLOSED);
 }
 
-inf::Uploader UploaderImp::info() const
+inf::Uploader Uploader::info() const
 {
 	inf::Uploader i;
 
@@ -81,7 +81,7 @@ inf::Uploader UploaderImp::info() const
 	return i;
 }
 
-void UploaderImp::Start(const std::string& message)
+void Uploader::Start(const std::string& message)
 {
 	verb3::upl << "Starting uploader " << endpoint_ << std::endl;
 	timestamp_ = util::now();
@@ -90,7 +90,7 @@ void UploaderImp::Start(const std::string& message)
 	HandleRequest();
 }
 
-void UploaderImp::OnRequest( const bs::error_code& err )
+void Uploader::OnRequest( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
@@ -115,7 +115,7 @@ void UploaderImp::OnRequest( const bs::error_code& err )
 	}
 }
 
-void UploaderImp::TranslateRequest()
+void Uploader::TranslateRequest()
 {
 	request_.range.reset();
 
@@ -171,7 +171,7 @@ void UploaderImp::TranslateRequest()
 	if( request_.range.empty() ) throw std::range_error( "Range is empty" );
 }
 
-void UploaderImp::StartSession(std::ostream& r)
+void Uploader::StartSession(std::ostream& r)
 {
 	assert(!pBuffer_);
 
@@ -210,7 +210,7 @@ void UploaderImp::StartSession(std::ostream& r)
 	}
 }
 
-void UploaderImp::ProcessRequest()
+void Uploader::ProcessRequest()
 {
 	const g2::HttpRequest lastRequest = request_;
 	const std::string lastFile = !file_.expired() ? file_.path() : std::string();
@@ -234,7 +234,7 @@ void UploaderImp::ProcessRequest()
 		throw Unhandled(416, "Range is too large" );
 }
 
-void UploaderImp::HandleRequest()
+void Uploader::HandleRequest()
 {
 	//range_.Reset();
 //	offset_ = 0;
@@ -272,10 +272,10 @@ void UploaderImp::HandleRequest()
 
 	r << "\r\n";
 
-	ba::async_write( *pSock_, responseBuf_, boost::bind( &UploaderImp::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
+	ba::async_write( *pSock_, responseBuf_, boost::bind( &Uploader::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 }
 
-void UploaderImp::OnResponseSent( const bs::error_code& err )
+void Uploader::OnResponseSent( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
@@ -297,7 +297,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 					<< request_.range << " of " << file_.title() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
-			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
+			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 	}
 	else if(err != ba::error::operation_aborted)
@@ -312,7 +312,7 @@ void UploaderImp::OnResponseSent( const bs::error_code& err )
 	}
 }
 
-void UploaderImp::Transfer()
+void Uploader::Transfer()
 {
 	timestamp_ = util::now();
 
@@ -334,12 +334,12 @@ void UploaderImp::Transfer()
 		trafmet_.add(outData_.size());
 		//totalSent_ += outData_.size();
 
-		ba::async_write( *pSock_, ba::buffer( outData_ ), boost::bind( &UploaderImp::OnTransfer, shared_from_this(), ba::placeholders::error ) );
+		ba::async_write( *pSock_, ba::buffer( outData_ ), boost::bind( &Uploader::OnTransfer, shared_from_this(), ba::placeholders::error ) );
 	}
 	else bwlimit_ = true;
 }
 
-void UploaderImp::OnTransfer( const bs::error_code& err )
+void Uploader::OnTransfer( const bs::error_code& err )
 {
 	if(status_ == CLOSED) return;
 
@@ -360,7 +360,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 				return;
 			}
 
-			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &UploaderImp::OnRequest, shared_from_this(), ba::placeholders::error ) );
+			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 		else
 		{
@@ -382,7 +382,7 @@ void UploaderImp::OnTransfer( const bs::error_code& err )
 	}
 }
 
-void UploaderImp::ComposeCommonHeaders(std::ostream& r)
+void Uploader::ComposeCommonHeaders(std::ostream& r)
 {
 	r << "Host: " << endpoint_ << "\r\n";
 	if( request_.keepAlive ) r << "Connection: Keep-Alive" << "\r\n";
@@ -392,7 +392,7 @@ void UploaderImp::ComposeCommonHeaders(std::ostream& r)
 	r << "X-Nick: " << app::settings().general.userName << "\r\n";
 }
 
-void UploaderImp::OnTimer( std::time_t now )
+void Uploader::OnTimer( std::time_t now )
 {
 	trafmet_.update();
 
@@ -427,14 +427,14 @@ void UploaderImp::OnTimer( std::time_t now )
 	}
 }
 
-void UploaderImp::DetachMe()
+void Uploader::DetachMe()
 {
 	Close();
 	Ptr me = shared_from_this();
 	manager_.Detach( me );
 }
 
-void UploaderImp::Close()
+void Uploader::Close()
 {
 	if(!file_.expired() && trafmet_.total())
 		app::history().Add(inf::history::Upload(request_.nick, file_.path(), request_.client, trafmet_.total(), endpoint_));

@@ -23,6 +23,7 @@
 #include <vector>
 
 #include "types.hpp"
+#include "ip.hpp"
 
 namespace inf {
 

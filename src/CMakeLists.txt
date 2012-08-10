@@ -91,7 +91,7 @@ set (SHARELIN_SRC
 		async_task/task.cpp
 
 		upload/uploadmanager.cpp
-		upload/uploader_impl.cpp
+		upload/uploader.cpp
     )
 
 set (G2NET_SRC

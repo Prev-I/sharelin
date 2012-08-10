@@ -19,7 +19,6 @@
 #include "uploadmanager.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
-#include "uploader_impl.hpp"
 #include "history.hpp"
 #include "g2queueinfo.hpp"
 #include "verb.hpp"
@@ -88,7 +87,7 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 		return;
 	}
 
-	Uploader::Ptr p(new UploaderImp(*this, pSock, endpoint));
+	Uploader::Ptr p(new Uploader(*this, pSock, endpoint));
 	uploaders_.push_back( p );
 	UpdateQueue();
 

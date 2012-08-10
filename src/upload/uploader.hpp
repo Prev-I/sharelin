@@ -16,35 +16,85 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef UPLOADER_HPP
-#define UPLOADER_HPP
+#ifndef UPLOAD_UPLOADER_HPP
+#define UPLOAD_UPLOADER_HPP
 
-#include <ctime>
+#include <vector>
 #include <string>
 
-#include <boost/shared_ptr.hpp>
+#include <boost/enable_shared_from_this.hpp>
+#include <boost/noncopyable.hpp>
 
-#include "ip.hpp"
-#include "fileinfo.hpp"
+#include "io.hpp"
 #include "types.hpp"
+#include "sharedfile.hpp"
+#include "trafmeter.hpp"
 #include "g2queueinfo.hpp"
+#include "g2httprequest.hpp"
 #include "inf/upload.hpp"
 
-class Uploader
+class UploadBuffer;
+class UploadManager;
+
+class Uploader: private boost::noncopyable, public boost::enable_shared_from_this<Uploader>
 {
 public:
+	typedef boost::shared_ptr<Uploader> Ptr;
+
+	Uploader(UploadManager&, TcpSocketPtr pSock, ip::Endpoint endpoint);
+	~Uploader();
+
+	void OnTimer( std::time_t );
+	void Enqueue(const g2::QueueInfo& q) { qinfo_ = q; }
+	void Close();
+	void Start(const std::string& message);
+
+	ip::Endpoint Address() const 	{ return endpoint_; }
+	inf::Uploader info() const;
+
+private:
 	enum StatusType{IDLE, QUEUED, TRANSFER, CLOSING, CLOSED};
-	typedef boost::shared_ptr< Uploader > Ptr;
+	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
 
-	virtual ip::Endpoint Address() const = 0;
-	virtual void OnTimer(std::time_t) = 0;
-	virtual void Enqueue(const g2::QueueInfo&) = 0;
-	virtual void Close() = 0;
-	virtual void Start(const std::string& message) = 0;
-	virtual inf::Uploader info() const = 0;
+	class Unhandled: public std::runtime_error
+	{
+	public:
+		Unhandled(int status, const std::string& msg): std::runtime_error(msg), status_(status) { }
+		int Status() const { return status_; }
+	private:
+		int status_;
+	}; 
 
-	virtual ~Uploader() {}
+	void DetachMe();
+	void OnRequest( const bs::error_code& );
+	void HandleRequest();
+	void ProcessRequest();
+	void TranslateRequest();
+	void OnResponseSent( const bs::error_code& );
+	void ComposeCommonHeaders( std::ostream& );
+	void Transfer();
+	void OnTransfer( const bs::error_code& );
+	void StartSession(std::ostream&);
+
+	UploadManager& manager_;
+	TcpSocketPtr pSock_;
+	ip::Endpoint endpoint_;
+	TrafMeter<uint64> trafmet_;
+
+	ba::streambuf requestBuf_;
+	ba::streambuf responseBuf_;
+	std::vector< char > outData_;
+
+	boost::scoped_ptr<UploadBuffer> pBuffer_;
+
+	std::time_t timestamp_;
+	std::time_t transferStarted_;
+	bool bwlimit_;
+	StatusType status_;
+	g2::QueueInfo qinfo_;
+	g2::HttpRequest request_;
+	SharedFile file_;
 };
 
-#endif //UPLOADER_HPP
+#endif //UPLOAD_UPLOADER_HPP
 
