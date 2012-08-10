@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "uploadmanager.hpp"
+#include "manager.hpp"
 #include "foreach.hpp"
 #include "settings.hpp"
 #include "history.hpp"
@@ -25,29 +25,29 @@
 
 namespace upload_details {
 
-UploadManager::UploadManager()
+Manager::Manager()
 {
 }
 
-void UploadManager::Shutdown()
+void Manager::Shutdown()
 {
 	foreach(Uploader::Ptr p, uploaders_)
 		p->Close();
 	uploaders_.clear();
 }
 
-void UploadManager::debug()
+void Manager::debug()
 {
 }
 
-void UploadManager::OnTimer( std::time_t now )
+void Manager::OnTimer( std::time_t now )
 {
 	std::vector< Uploader::Ptr > v = uploaders_;
 	foreach( Uploader::Ptr p, v )
 		p->OnTimer( now );
 }
 
-void UploadManager::Detach( Uploader::Ptr p )
+void Manager::Detach( Uploader::Ptr p )
 {
 	for( uint i = 0; i < uploaders_.size(); ++i )
 		if( uploaders_[i] == p )
@@ -59,7 +59,7 @@ void UploadManager::Detach( Uploader::Ptr p )
 	UpdateQueue();
 }
 
-inf::UploadManager UploadManager::info() const
+inf::UploadManager Manager::info() const
 {
 	inf::UploadManager m;
 
@@ -69,7 +69,7 @@ inf::UploadManager UploadManager::info() const
 	return m;
 }
 
-void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
+void Manager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string& message)
 {
 	verb1::upl << "Got upload request from " << endpoint << std::endl;
 
@@ -104,7 +104,7 @@ void UploadManager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::
 	}
 }
 
-void UploadManager::UpdateQueue()
+void Manager::UpdateQueue()
 {
 	const uint max = app::settings().net.maxUploads;
 	const uint queueSize = uploaders_.size() <= max ? 0 : uploaders_.size() - max;

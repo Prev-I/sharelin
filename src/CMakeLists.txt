@@ -90,7 +90,7 @@ set (SHARELIN_SRC
 
 		async_task/task.cpp
 
-		upload/uploadmanager.cpp
+		upload/manager.cpp
 		upload/uploader.cpp
     )
 

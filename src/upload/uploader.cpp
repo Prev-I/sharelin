@@ -22,7 +22,7 @@
 #include <boost/algorithm/string.hpp>
 
 #include "uploader.hpp"
-#include "uploadmanager.hpp"
+#include "manager.hpp"
 #include "share.hpp"
 #include "appdefs.hpp"
 #include "settings.hpp"
@@ -47,7 +47,7 @@ const uint BULK_SIZE = 4096;
 const uint MIN_AVERAGE = 10;
 const std::time_t TRANSFER_TIMEOUT = BULK_SIZE / MIN_AVERAGE;
 
-Uploader::Uploader(UploadManager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
+Uploader::Uploader(Manager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
 	manager_(m),
 	pSock_(pSock),
 	endpoint_(endpoint),

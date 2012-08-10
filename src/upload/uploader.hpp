@@ -37,14 +37,14 @@ class UploadBuffer;
 
 namespace upload_details {
 
-class UploadManager;
+class Manager;
 
 class Uploader: private boost::noncopyable, public boost::enable_shared_from_this<Uploader>
 {
 public:
 	typedef boost::shared_ptr<Uploader> Ptr;
 
-	Uploader(UploadManager&, TcpSocketPtr pSock, ip::Endpoint endpoint);
+	Uploader(Manager&, TcpSocketPtr pSock, ip::Endpoint endpoint);
 	~Uploader();
 
 	void OnTimer( std::time_t );
@@ -79,7 +79,7 @@ private:
 	void OnTransfer( const bs::error_code& );
 	void StartSession(std::ostream&);
 
-	UploadManager& manager_;
+	Manager& manager_;
 	TcpSocketPtr pSock_;
 	ip::Endpoint endpoint_;
 	TrafMeter<uint64> trafmet_;

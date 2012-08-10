@@ -29,10 +29,10 @@
 
 namespace upload_details { 
 
-class UploadManager
+class Manager
 {
 public:
-	UploadManager();
+	Manager();
 	void OnTimer(std::time_t);
 	void Accept(TcpSocketPtr, ip::Endpoint);
 	void Detach(Uploader::Ptr);

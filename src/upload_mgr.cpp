@@ -17,10 +17,10 @@
 */
 
 #include "upload_mgr.hpp"
-#include "upload/uploadmanager.hpp"
+#include "upload/manager.hpp"
 
 UploadMgr::UploadMgr():
-	impl_(new upload_details::UploadManager)
+	impl_(new upload_details::Manager)
 {
 }
 
