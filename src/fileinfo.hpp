@@ -28,8 +28,8 @@
 
 struct FileInfo
 {
-	FileInfo(): hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
-	FileInfo(const std::string& p): path(p), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID) {}
+	FileInfo(): hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID), size(0) {}
+	FileInfo(const std::string& p): path(p), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID), size(0) {}
 
 	std::string title() const
 	{
