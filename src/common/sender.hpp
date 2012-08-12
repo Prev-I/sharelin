@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2011  Andrey Stroganov <savthe@gmail.com>
+    Copyright (C) 2008-2012  Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -28,6 +28,8 @@
 #include <boost/asio.hpp>
 #include <boost/noncopyable.hpp>
 #include <boost/scoped_ptr.hpp>
+
+#include "bandwidth.hpp"
 
 class Sender: private boost::noncopyable
 {
@@ -69,24 +71,6 @@ public:
 	}
 
 private:
-	struct IBandwidth
-	{
-		virtual std::size_t quota() const = 0;
-		virtual void consume(std::size_t) = 0;
-		virtual ~IBandwidth() {}
-	};
-
-	template<typename T> class TBandwidth: public IBandwidth
-	{
-	public:
-		TBandwidth(T& obj): obj_(obj) {}
-		std::size_t quota() const { return obj_.quota(); }
-		void consume(std::size_t n) { obj_.consume(n); }
-
-	private:
-		T& obj_;
-	};
-
 	struct IBuffer
 	{
 		virtual void get(const char*, std::size_t) = 0;

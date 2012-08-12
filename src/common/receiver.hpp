@@ -28,6 +28,8 @@
 #include <boost/asio.hpp>
 #include <boost/noncopyable.hpp>
 
+#include "bandwidth.hpp"
+
 class Receiver: private boost::noncopyable
 {
 public:
@@ -79,24 +81,6 @@ public:
 	}
 
 private:
-	struct IBandwidth
-	{
-		virtual std::size_t quota() const = 0;
-		virtual void consume(std::size_t) = 0;
-		virtual ~IBandwidth() {}
-	};
-
-	template<typename T> class TBandwidth: public IBandwidth
-	{
-	public:
-		TBandwidth(T& obj): obj_(obj) {}
-		std::size_t quota() const { return obj_.quota(); }
-		void consume(std::size_t n) { obj_.consume(n); }
-
-	private:
-		T& obj_;
-	};
-
 	struct IBuffer
 	{
 		virtual void put(const char*, std::size_t) = 0;
