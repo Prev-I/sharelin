@@ -36,11 +36,13 @@
 #include "util.hpp"
 #include "app.hpp"
 #include "traf.hpp"
+#include "util.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
 using boost::trim_copy;
 using boost::iequals;
+using util::since;
 
 namespace upload_details {
 
@@ -55,8 +57,6 @@ Uploader::Uploader(Manager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
 	traf_(app::traf_out()),
 	sender_(*pSock_, traf_),
 	requestBuf_(16 * 1024),
-	transferStarted_(0),
-	bwlimit_(false),
 	status_(IDLE)
 {
 	timestamp_ = time(0);
@@ -89,6 +89,7 @@ void Uploader::Start(const std::string& message)
 	std::ostreambuf_iterator<char> out(&requestBuf_);
 	std::copy(message.begin(), message.end(), out);
 	HandleRequest();
+	traf_.consume(message.size());
 }
 
 void Uploader::OnRequest( const bs::error_code& err )
@@ -97,6 +98,7 @@ void Uploader::OnRequest( const bs::error_code& err )
 
 	if( !err )
 	{
+		traf_.consume(requestBuf_.size());
 		try
 		{
 			HandleRequest();
@@ -174,8 +176,6 @@ void Uploader::TranslateRequest()
 
 void Uploader::StartSession(std::ostream& r)
 {
-	assert(!pBuffer_);
-
 	if( qinfo_.Enqueued() )
 	{
 		status_ = QUEUED;
@@ -193,8 +193,11 @@ void Uploader::StartSession(std::ostream& r)
 		{
 			//File f = app::GetFileMgr()->Open( fileInfo_->path, fio::READ );
 			file_.open();
+			buffer_.reset(file_, request_.range);
+			/*
 			pBuffer_.reset(new UploadFileBuffer(file_, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
+			*/
 		}
 
 		bool partial = request_.range.length() < file_.size();
@@ -206,8 +209,6 @@ void Uploader::StartSession(std::ostream& r)
 
 		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << file_.size() << "\r\n"; 
 		r << "Content-Length: " << (request_.method == g2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
-
-		transferStarted_ = util::now();
 	}
 }
 
@@ -282,9 +283,8 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
 		{
-			verb3::upl << "Sending range " << pBuffer_->GetRange() << " of " << file_.title() << " to " << endpoint_ << std::endl;
-			Transfer();
-
+			verb3::upl << "Sending range " << buffer_.range() << " of " << file_.title() << " to " << endpoint_ << std::endl;
+			sender_.send(buffer_, bind(&Uploader::on_data_sent, shared_from_this(), _1));
 		}
 		else 
 		{
@@ -311,6 +311,7 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	}
 }
 
+/*
 void Uploader::Transfer()
 {
 	timestamp_ = util::now();
@@ -337,40 +338,26 @@ void Uploader::Transfer()
 	}
 	else bwlimit_ = true;
 }
+*/
 
-void Uploader::OnTransfer( const bs::error_code& err )
+void Uploader::on_data_sent(const bs::error_code& err)
 {
 	if(status_ == CLOSED) return;
 
 	if(!err && !file_.expired())
 	{
 		timestamp_ = util::now();
-		assert(pBuffer_);
-		if(pBuffer_->AtEnd())
-		{
-			status_ = IDLE;
-			verb3::upl << "Range " << request_.range << " of " << file_.title() << " has been transferred to " << endpoint_ << std::endl;
-			pBuffer_.reset();
+		status_ = IDLE;
+		verb3::upl << "Range " << buffer_.range() << " of " << file_.title() << " has been transferred to " << endpoint_ << std::endl;
 
-			if(!request_.keepAlive)
-			{
-				verb1::upl << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
-				DetachMe();
-				return;
-			}
-
-			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
-		}
-		else
+		if(!request_.keepAlive)
 		{
-			//assert( offset_ < range_.Length() );
-			try { Transfer(); }
-			catch( std::exception& )
-			{
-				DetachMe();
-				return;
-			}
+			verb1::upl << "Disconnecting uploader " << endpoint_ << " => connection: close" << std::endl;
+			DetachMe();
+			return;
 		}
+
+		ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -397,24 +384,20 @@ void Uploader::OnTimer( std::time_t now )
 	{
 		const std::time_t timeout = (status_ == QUEUED ? app::settings().net.pollMax : TRANSFER_TIMEOUT);
 
-		if( now - timestamp_ > timeout )
+		if(since(traf_.last_activity()) > timeout )
 		{
 			verb1::upl 
 				<< "Uploader " << endpoint_ << " stalled (" << timeout << "). "  
 				<< "Status: " << (status_ == QUEUED ? "queued" : "transfer") << ". ";
 			if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
-			{
-				assert(pBuffer_);
 				verb1::upl << "Range: " << request_.range << ". ";
-			}
+
 			verb1::upl << std::endl;
 
 			Close();
 			DetachMe();
 			return;
 		}
-
-		if(bwlimit_ && status_ == TRANSFER) Transfer();
 	}
 	catch(std::exception& err)
 	{

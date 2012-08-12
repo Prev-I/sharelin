@@ -42,18 +42,14 @@ public:
 		bandwidth_(new TBandwidth<T>(bandwidth)),
 		chunk_size_(1024),
 		cancel_(false),
-		resting_(false),
-		offset_(0),
-		length_(0)
+		resting_(false)
 	{ }
 
 	void chunk_size(std::size_t s) { chunk_size_ = s; }
 
-	template<typename T> void send(std::size_t length, T& buffer, Handler handler)
+	template<typename T> void send(T& buffer, Handler handler)
 	{
-		offset_ = 0;
 		cancel_ = false;
-		length_ = length;
 		buffer_.reset(new Buffer<T>(buffer));
 		handler_ = handler;
 
@@ -73,7 +69,9 @@ public:
 private:
 	struct IBuffer
 	{
-		virtual void get(const char*, std::size_t) = 0;
+		virtual void get(char*, std::size_t) = 0;
+		virtual size_t remain() const = 0;
+		virtual bool empty() const = 0;
 		virtual ~IBuffer() {}
 	};
 
@@ -82,10 +80,10 @@ private:
 	public:
 		Buffer(T& obj): obj_(obj) {}
 
-		void get(const char* v, std::size_t len)
-		{
-			obj_.put(v, len);
-		}
+		void get(char* v, std::size_t len) { obj_.get(v, len); }
+		size_t remain() const { return obj_.remain(); }
+		bool empty() const { return remain() == 0; }
+
 	private:
 		T& obj_;
 	};
@@ -107,9 +105,7 @@ private:
 			return;
 		}
 
-		assert(length_ >= offset_);
-		const std::size_t remain = length_ - offset_;
-		const std::size_t size = min3(bandwidth_->quota(), remain, chunk_size_);
+		const std::size_t size = min3(bandwidth_->quota(), buffer_->remain(), chunk_size_);
 		bandwidth_->consume(size);
 		data_.resize(size);
 		buffer_->get(&data_[0], size);
@@ -128,22 +124,13 @@ private:
 
 	void on_sent(const boost::system::error_code& err)
 	{
-		if(!err && !cancel_) 
-			offset_ += data_.size();
-
-		if(err || cancel_ || offset_ == length_) handle(err);
-		else
-		{
-			assert(!err && offset_ < length_);
-			send();
-		}
+		if(err || cancel_ || buffer_->empty()) handle(err);
+		else send();
 	}
 
 	void handle(const boost::system::error_code& err)
 	{
 		buffer_.reset();
-		length_ = 0;
-		offset_ = 0;
 
 		Handler h;
 		h.swap(handler_);
@@ -162,8 +149,6 @@ private:
 
 	bool cancel_;
 	bool resting_;
-	std::size_t offset_;
-	std::size_t length_;
 
 	std::vector<char> data_;
 

@@ -33,6 +33,7 @@
 #include "inf/upload.hpp"
 #include "sender.hpp"
 #include "traf_client.hpp"
+#include "file_send_buffer.hpp"
 
 class UploadBuffer;
 
@@ -76,8 +77,7 @@ private:
 	void TranslateRequest();
 	void OnResponseSent( const bs::error_code& );
 	void ComposeCommonHeaders( std::ostream& );
-	void Transfer();
-	void OnTransfer( const bs::error_code& );
+	void on_data_sent( const bs::error_code& );
 	void StartSession(std::ostream&);
 
 	Manager& manager_;
@@ -90,15 +90,12 @@ private:
 	ba::streambuf responseBuf_;
 	std::vector< char > outData_;
 
-	boost::scoped_ptr<UploadBuffer> pBuffer_;
-
 	std::time_t timestamp_;
-	std::time_t transferStarted_;
-	bool bwlimit_;
 	StatusType status_;
 	g2::QueueInfo qinfo_;
 	g2::HttpRequest request_;
 	SharedFile file_;
+	FileSendBuffer buffer_;
 };
 
 } // namespace upload_details
