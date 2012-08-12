@@ -28,10 +28,11 @@
 #include "io.hpp"
 #include "types.hpp"
 #include "sharedfile.hpp"
-#include "trafmeter.hpp"
 #include "g2queueinfo.hpp"
 #include "g2httprequest.hpp"
 #include "inf/upload.hpp"
+#include "sender.hpp"
+#include "traf_client.hpp"
 
 class UploadBuffer;
 
@@ -82,7 +83,8 @@ private:
 	Manager& manager_;
 	TcpSocketPtr pSock_;
 	ip::Endpoint endpoint_;
-	TrafMeter<uint64> trafmet_;
+	TrafClient traf_;
+	Sender sender_;
 
 	ba::streambuf requestBuf_;
 	ba::streambuf responseBuf_;

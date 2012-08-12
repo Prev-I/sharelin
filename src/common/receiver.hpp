@@ -26,8 +26,9 @@
 #include <boost/function.hpp>
 #include <boost/bind.hpp>
 #include <boost/asio.hpp>
+#include <boost/noncopyable.hpp>
 
-class Receiver
+class Receiver: private boost::noncopyable
 {
 public:
 	typedef boost::function<void (const boost::system::error_code&)> Handler;

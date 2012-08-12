@@ -35,6 +35,7 @@
 #include "debug.hpp"
 #include "util.hpp"
 #include "app.hpp"
+#include "traf.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -51,6 +52,8 @@ Uploader::Uploader(Manager& m, TcpSocketPtr pSock, ip::Endpoint endpoint):
 	manager_(m),
 	pSock_(pSock),
 	endpoint_(endpoint),
+	traf_(app::traf_out()),
+	sender_(*pSock_, traf_),
 	requestBuf_(16 * 1024),
 	transferStarted_(0),
 	bwlimit_(false),
@@ -72,8 +75,8 @@ inf::Uploader Uploader::info() const
 	i.endpoint = endpoint_;
 	i.nick = request_.nick;
 	i.title = file_.title();
-	i.sent = trafmet_.total();
-	i.rate = trafmet_.rate();
+	i.sent = traf_.total();
+	i.rate = traf_.rate();
 	i.queued = qinfo_.Enqueued();
 
 	return i;
@@ -220,10 +223,8 @@ void Uploader::ProcessRequest()
 	{
 		verb1::upl << "Host " << endpoint_ << " requested file: " << file_.title() << std::endl;
 
-		trafmet_.reset();
-
-		if(!lastFile.empty() && trafmet_.total())
-			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, lastRequest.client, trafmet_.total(), endpoint_));
+		if(!lastFile.empty() && traf_.total())
+			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, lastRequest.client, traf_.total(), endpoint_));
 
 		file_.requested();
 	}
@@ -329,7 +330,7 @@ void Uploader::Transfer()
 			throw;
 		}
 
-		trafmet_.add(outData_.size());
+		traf_.consume(outData_.size());
 		//totalSent_ += outData_.size();
 
 		ba::async_write( *pSock_, ba::buffer( outData_ ), boost::bind( &Uploader::OnTransfer, shared_from_this(), ba::placeholders::error ) );
@@ -392,8 +393,6 @@ void Uploader::ComposeCommonHeaders(std::ostream& r)
 
 void Uploader::OnTimer( std::time_t now )
 {
-	trafmet_.update();
-
 	try
 	{
 		const std::time_t timeout = (status_ == QUEUED ? app::settings().net.pollMax : TRANSFER_TIMEOUT);
@@ -434,8 +433,8 @@ void Uploader::DetachMe()
 
 void Uploader::Close()
 {
-	if(!file_.expired() && trafmet_.total())
-		app::history().Add(inf::history::Upload(request_.nick, file_.path(), request_.client, trafmet_.total(), endpoint_));
+	if(!file_.expired() && traf_.total())
+		app::history().Add(inf::history::Upload(request_.nick, file_.path(), request_.client, traf_.total(), endpoint_));
 
 	if(status_ != CLOSED)
 	{
