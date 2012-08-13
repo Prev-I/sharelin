@@ -27,6 +27,7 @@ namespace Ui {
 class Client
 {
 public:
+	virtual ~Client() {}
 	virtual ba::ip::tcp::socket& Socket() = 0;
 	virtual void Start() = 0;
 	virtual void stop() = 0;

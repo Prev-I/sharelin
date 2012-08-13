@@ -34,6 +34,7 @@ class ShareMgr;
 class TrafLimit;
 class Heartbeat;
 class SearchMgr;
+class UploadMgr;
 class HistoryMgr;
 class SecurityMgr;
 class TrafManager;
@@ -41,9 +42,8 @@ class DownloadMgr;
 class SettingsMgr;
 class UpdatesWatch;
 class ShareManager;
-class UploadMgr;
-class SettingsStorage;
 class AsyncTaskServer;
+struct SettingsStorage;
 
 class Application: public boost::noncopyable
 {
