@@ -19,10 +19,11 @@
 #ifndef READER_HPP
 #define READER_HPP
 
+#include <cassert>
+
 #include "error.hpp"
 #include "packet.hpp"
 #include "header.hpp"
-#include <cassert>
 
 namespace g2 {
 
@@ -31,9 +32,10 @@ class Reader
 public:
 	enum OffsetType { root, payload };
 
-	Reader(const char* data, uint length, OffsetType off = root);
-	Reader(const Packet& pk, OffsetType off = root);
-	Reader(const Reader&, OffsetType off = root);
+	explicit Reader(const char* data, uint length, OffsetType off = root);
+	explicit Reader(const Packet& pk, OffsetType off = root);
+	Reader(const Reader&, OffsetType off);
+	Reader(const Reader&);
 
 	bool next();
 	void reset();

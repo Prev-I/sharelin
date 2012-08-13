@@ -55,6 +55,10 @@ Reader::Reader(const Packet& pk, OffsetType off)
 	set(pk.Bytes(), pk.Size(), off); 
 }
 
+Reader::Reader(const Reader& r)
+{
+	*this = r;
+}
 
 const char* Reader::data() const
 {
@@ -68,6 +72,8 @@ void Reader::seekPayload()
 	stateAssert(atRoot() || atChild());
 
 	while (next());
+
+	assert(offset_);
 }
 
 std::size_t Reader::left() const
