@@ -21,79 +21,22 @@
 
 #include <string>
 
-#include <boost/shared_ptr.hpp>
-#include <boost/function.hpp>
-#include <boost/thread.hpp>
+#include "defs.hpp"
 
 namespace async_task {
 
-typedef boost::function<void()> Callback;
-
-class Task
+struct Task
 {
-public:
-	Task(Callback task, Callback handler, const std::string& name): 
-		task_(task), handler_(handler), cancel_(false), name_(name) {}
+	Task(TaskId iid, Callback w, Callback h, const std::string& nm): 
+		id(iid), cb_work(w), cb_handler(h), name(nm) {}
 
-	void run(Callback);
-	void join() { thread_.join(); }
-	bool cancelled() const { return cancel_; }
-	void cancel() { cancel_ = true; thread_.join(); }
-	void done();
-	std::string name() const { return name_; }
-
-private:
-	void async_run();
-
-	boost::thread thread_;
-	Callback task_;
-	Callback async_handler_;
-	Callback handler_;
-	bool cancel_;
-	std::string name_;
+	TaskId id;
+	Callback cb_work;
+	Callback cb_handler;
+	std::string name;
 };
 
-typedef boost::shared_ptr<Task> TaskPtr;
-/*
-class ITask
-{
-public:
-	virtual void run() = 0;
-	virtual void cancel() = 0;
-	virtual void done() = 0;
-};
-
-template <typename T>
-class Task
-{
-public:
-	typedef boost::function<void()> Handler;
-
-	Task(const T& t, Handler h): task_(t), handler_(h) {}
-	void cancel() 
-	{ 
-		Handler h;
-		h.swap(handler_);
-	}
-
-	void run() { task_(); }
-
-	void done()
-	{
-		Handler h;
-		h.swap(handler_);
-		if(h) h();
-	}
-
-private:
-	T& task_;
-	Handler handler_;
-};
-
-typedef boost::shared_ptr<ITask> TaskPtr;
-*/
-
-} // namespace async_task
+}
 
 #endif //NSASYNC_TASK_TASK_HPP
 

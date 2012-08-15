@@ -16,64 +16,19 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "foreach.hpp"
+#include <boost/bind.hpp>
+
+#include "async_task/server.hpp"
 #include "async_task_server.hpp"
-#include "verb.hpp"
+
+using namespace async_task;
 
 AsyncTaskServer::AsyncTaskServer(boost::asio::io_service& io, std::size_t m):
-	io_(io), max_threads_(m)
-{
-}
+	impl_(new Server(io, m))
+{ }
 
-void AsyncTaskServer::attach(TaskPtr p)
-{
-	verb1::asy << "Attaching task: " << p->name() << std::endl;
-	queue_.push_back(p);
-
-	run_next_task();
-}
-
-
-void AsyncTaskServer::cancel_all()
-{
-	foreach(TaskPtr p, tasks_)
-	{
-		verb1::asy << "Stopping task: " << p->name() << std::endl;
-		p->cancel();
-	}
-
-	tasks_.clear();
-	queue_.clear();
-}
-
-void AsyncTaskServer::async_done(TaskPtr p)
-{
-	io_.post(bind(&AsyncTaskServer::done, this, p));
-}
-
-void AsyncTaskServer::done(TaskPtr p)
-{
-	verb1::asy << "Finished task: " << p->name() << std::endl;
-	tasks_.erase(p);
-	p->done();
-	run_next_task();
-}
-
-void AsyncTaskServer::run_next_task()
-{
-	while(tasks_.size() < max_threads_ && !queue_.empty())
-	{
-		TaskPtr p = queue_.front();
-		queue_.pop_front();
-		if(p->cancelled()) 
-		{
-			verb1::asy << "Skipping cancelled task: " << p->name() << std::endl;
-			continue;
-		}
-
-		verb1::asy << "Starting task: " << p->name() << std::endl;
-		tasks_.insert(p);
-		p->run(bind(&AsyncTaskServer::async_done, this, p));
-	}
-}
+AsyncTaskServer::~AsyncTaskServer() { delete impl_; }
+void AsyncTaskServer::attach(const Task& t) { impl_->attach(t); }
+void AsyncTaskServer::cancel_all() { impl_->cancel_all(); }
+void AsyncTaskServer::cancel(TaskId id) { impl_->cancel(id); }
 

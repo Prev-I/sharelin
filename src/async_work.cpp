@@ -24,17 +24,17 @@ using boost::bind;
 
 void AsyncWork::cancel()
 {
-	if(task_)
+	if(id_)
 	{
-		task_->cancel();
-		task_.reset();
+		server_.cancel(id_);
 		handler_.clear();
+		id_ = 0;
 	}
 }
 
 void AsyncWork::done()
 {
-	task_.reset();
+	id_ = 0;
 
 	Callback h;
 	h.swap(handler_);
@@ -43,12 +43,13 @@ void AsyncWork::done()
 
 void AsyncWork::run(Callback w, Callback h, const std::string& name)
 {
-		if(task_) throw std::logic_error("Work in progress");
+	if(id_) throw std::logic_error("Work in progress");
 
-		handler_ = h;
-		task_.reset(new async_task::Task(w, bind(&AsyncWork::done, this), name));
+	id_ = static_cast<async_task::TaskId>(this);
+	handler_ = h;
+	async_task::Task t(id_, w, bind(&AsyncWork::done, this), name);
 
-		server_.attach(task_);
+	server_.attach(t);
 }
 
 

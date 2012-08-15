@@ -23,6 +23,7 @@
 #include "task.hpp"
 
 
+/*
 using boost::bind;
 
 namespace async_task {
@@ -52,4 +53,5 @@ void Task::async_run()
 }
 
 } //namespace async_task
+*/
 

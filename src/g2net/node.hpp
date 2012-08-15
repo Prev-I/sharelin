@@ -22,6 +22,7 @@
 #include <string>
 
 #include <boost/shared_ptr.hpp>
+#include <boost/noncopyable.hpp>
 
 #include "nodeinfo.hpp"
 #include "ip.hpp"
@@ -29,7 +30,7 @@
 
 namespace g2 {
 
-class Node
+class Node: private boost::noncopyable
 {
 public:
 	typedef boost::shared_ptr<Node> Ptr;

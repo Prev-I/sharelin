@@ -174,7 +174,7 @@ void NodeImpl::tick()
 {
 	if(util::since(timestamp_) > ALIVE_TIMEOUT)
 	{
-		verb1::g2 << "Hub " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
+		verb1::g2 << "Hub " << this << " " << myInfo_.endpoint << " timeout. Disconnecting." << std::endl;
 		detachMe();
 		return;
 	}

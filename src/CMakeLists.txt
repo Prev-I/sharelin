@@ -89,6 +89,8 @@ set (SHARELIN_SRC
 		webuiserver
 
 		async_task/task.cpp
+		async_task/server.cpp
+		async_task/thread_pool.cpp
 
 		upload/manager.cpp
 		upload/uploader.cpp

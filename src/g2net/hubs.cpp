@@ -37,6 +37,7 @@ Hubs::Hubs(Manager& manager):
 
 void Hubs::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 {
+	assert(nodes_.isConnected(e.address));
 	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 
@@ -76,7 +77,9 @@ void Hubs::send(ip::Address addr, const Packet& pk)
 
 void Hubs::tick()
 {
+	verb3::g2 << "Ticking hubs" << std::endl;
 	nodes_.apply(bind(&Node::tick, _1));
+	verb3::g2 << "Hubs ticked" << std::endl;
 }
 
 } //namespace g2

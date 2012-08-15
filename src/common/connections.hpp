@@ -67,10 +67,15 @@ public:
 	const_iterator end() const { return container_.end(); }
 	*/
 
-	virtual void attach(const Key& k, Ptr p)
+	void attach(const Key& k, Ptr p)
 	{
-		if(container_.find(k) != container_.end())
-			throw AlreadyConnectedException();
+		bool found = false;
+
+		for(typename Container::iterator i = container_.begin(); i != container_.end(); ++i)
+			found |= i->first == k || i->second == p;
+
+		if(found) throw AlreadyConnectedException();
+
 		container_[k] = p;
 	}
 
@@ -116,7 +121,7 @@ public:
 	std::size_t count() const { return container_.size(); }
 	bool isConnected(Key key) const { return container_.find(key) != container_.end(); }
 
-protected:
+private:
 	Container container_;
 };
 

@@ -10,7 +10,7 @@ include_directories(src/common)
 include_directories(src)
 
 set (CMAKE_BUILD_TYPE debug)
-set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -g3 -O2 -Wall")
+set (CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -g -g3 -ggdb -O0 -Wall -ansi")
 set (CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS_RELEASE} -O2 -Wall -ansi")
 set (CMAKE_CXX_FLAGS "${CMAKE_C_FLAGS} -O2 -Wall -ansi")
 message ("Build type: ${CMAKE_BUILD_TYPE}")

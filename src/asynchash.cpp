@@ -19,6 +19,7 @@
 #include <ctime>
 
 #include <boost/bind.hpp>
+#include <boost/thread.hpp>
 
 #include "asynchash.hpp"
 #include "hash/sha1.h"

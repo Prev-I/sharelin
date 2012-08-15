@@ -22,7 +22,7 @@
 #include <boost/function.hpp>
 #include <boost/bind.hpp>
 
-#include "async_task/task.hpp"
+#include "async_task/defs.hpp"
 
 class AsyncTaskServer;
 
@@ -30,19 +30,18 @@ class AsyncWork
 {
 public:
 	typedef async_task::Callback Callback;
-	typedef async_task::TaskPtr TaskPtr;
 
 	AsyncWork(AsyncTaskServer& server): server_(server) {}
 	void run(Callback, Callback, const std::string&);
 	void cancel();
-	bool has_task() const { return task_; }
+	bool has_task() const { return id_; }
 
 private:
 	void done();
 
 	AsyncTaskServer& server_;
 	Callback handler_;
-	TaskPtr task_;
+	async_task::TaskId id_;
 };
 
 #endif // ASYNC_WORK_HPP

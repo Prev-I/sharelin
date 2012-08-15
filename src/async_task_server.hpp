@@ -19,37 +19,24 @@
 #ifndef ASYNC_TASK_SERVER_HPP
 #define ASYNC_TASK_SERVER_HPP
 
-#include <list>
-#include <set>
-
 #include <boost/asio/io_service.hpp>
 
 #include "async_task/task.hpp"
 
+namespace async_task { class Server; }
+
 class AsyncTaskServer
 {
-	typedef async_task::TaskPtr TaskPtr;
-
 public:
 	AsyncTaskServer(boost::asio::io_service& io, std::size_t m = 5);
+	~AsyncTaskServer();
 
-	void attach(TaskPtr);
-	void detach(TaskPtr);
+	void attach(const async_task::Task&);
+	void cancel(async_task::TaskId);
 	void cancel_all();
 
 private:
-	void async_done(TaskPtr);
-	void done(TaskPtr);
-	void run_next_task();
-	void remove(TaskPtr);
-
-	typedef std::list<TaskPtr> Queue;
-	typedef std::set<TaskPtr> Tasks;
-
-	boost::asio::io_service& io_;
-	std::size_t max_threads_;
-	Tasks tasks_;
-	Queue queue_;	
+	async_task::Server* impl_;
 };
 
 
