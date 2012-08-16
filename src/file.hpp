@@ -56,6 +56,7 @@ public:
 	void md5(const hash::MD5&);
 	void ed2k(const hash::ED2K&);
 	void name(const std::string&);
+	void finalize_partial(const std::string&);
 
 	const FileInfo& info() const { return info_; }
 

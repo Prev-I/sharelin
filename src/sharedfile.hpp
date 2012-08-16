@@ -78,6 +78,7 @@ public:
 	void set_valid(ByteRange r) { lock()->set_valid(r); }
 	void set_invalid(ByteRange r) { lock()->set_invalid(r); }
 	void relink(const std::string&);
+	void finalize_partial(const std::string& f) { lock()->finalize_partial(f); }
 
 	//const File* operator->() const { return lock().get(); }
 	//const File& operator*() const { return *lock().get(); }

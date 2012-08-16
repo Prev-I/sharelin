@@ -172,7 +172,7 @@ void Download::on_copied(const boost::system::error_code& err)
 
 			Unlink(InfPath());
 
-			file_.relink(to);
+			file_.finalize_partial(to);
 			
 			inf::history::Download hist(to, file_.size());
 			app::history().Add(hist);

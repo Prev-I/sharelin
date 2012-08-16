@@ -59,6 +59,15 @@ void File::scanned(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::M
 	recache();
 }
 
+void File::finalize_partial(const std::string& f)
+{
+	assert(info_.partial);
+	info_.partial = 0;
+	info_.map.clear();
+
+	relink(f);
+}
+
 void File::name(const std::string& s)
 {
 	info_.name = s;
