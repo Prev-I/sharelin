@@ -41,7 +41,8 @@ Fetcher::Fetcher(SharedFile& f, Validator& v, Sources& s):
 	active_(false),
 	validator_(v),
 	sources_(s),
-	ticker_(app::io())
+	ticker_(app::io()),
+	priority_(0)
 	{
 	}
 
@@ -55,6 +56,14 @@ void Fetcher::start()
 bool Fetcher::need_sources()
 {
 	return range_destribute_.need_sources();
+}
+
+void Fetcher::priority(int8 n)
+{
+	priority_ = n;
+
+	foreach(Downloader::Ptr p, downloaders_) 
+		p->priority(n);
 }
 
 void Fetcher::tick()
@@ -156,6 +165,7 @@ void Fetcher::insert(Downloader::Ptr p)
 {
 	assert(active_);
 	downloaders_.insert(p);
+	p->priority(priority_);
 	assign_task(p);
 }
 

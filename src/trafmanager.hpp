@@ -19,7 +19,7 @@
 #ifndef TRAFMANAGER_HPP
 #define TRAFMANAGER_HPP
 
-#include <set>
+#include <vector>
 #include <ctime>
 #include <cstddef>
 #include <utility>
@@ -44,16 +44,18 @@ public:
 
 	void attach(TrafClient*);
 	void detach(TrafClient*);
+	void update(TrafClient*);
 
 private:
 	
-	typedef std::set<TrafClient*> Clients;
+	typedef std::vector<TrafClient*> Clients;
 
 	Clients clients_;
 	std::size_t max_quota_;
 	std::time_t timestamp_;
 	TrafMeter<uint64> meter_;
 	std::pair<std::time_t, std::size_t> moment_connections_;
+	bool clients_dirty_;
 };
 
 #endif //TRAFMANAGER_HPP

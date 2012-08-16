@@ -89,6 +89,8 @@ void Transfer::done()
 	h();
 }
 
+int8 Transfer::priority() const { return fetcher_->priority(); }
+void Transfer::priority(int8 n) { fetcher_->priority(n); }
 
 std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
 {

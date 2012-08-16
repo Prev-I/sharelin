@@ -59,7 +59,6 @@ Download::Download(Manager& m, SharedFile f):
 	file_(f), 
 	transfer_(new Transfer(f)),
 	state_(STOP),
-	priority_(0),
 	async_hash_(app::task_server()),
 	async_copy_(app::task_server())
 {
@@ -80,7 +79,7 @@ inf::Download Download::info() const
 
 	i.f = file_.info();
 	i.rate = transfer_->rate();
-	i.priority = priority_;
+	i.priority = transfer_->priority();
 	i.state = state_;
 	i.sources_count = transfer_->sources().size();
 
@@ -99,6 +98,16 @@ void Download::cancel()
 	file_.shutdown();
 	app::share().remove(path);
 	Unlink(path);
+}
+
+void Download::priority(int8 n)
+{
+	transfer_->priority(n);
+}
+
+int8 Download::priority() const 
+{
+	return transfer_->priority();
 }
 
 bool Download::has_source(Guid guid) const
@@ -264,7 +273,12 @@ void Download::load()
 	std::string s;
 	while(f >> s)
 	{
-		if(s == "priority") f >> priority_;
+		if(s == "priority")
+		{
+			int8 n;	
+			f >> n;
+			transfer_->priority(n);
+		}
 		else if(s == "status")
 		{
 			std::string tmp;
@@ -293,7 +307,7 @@ void Download::save()
 		return;
 	}
 
-	f << "priority " << priority_ << std::endl;
+	f << "priority " << transfer_->priority() << std::endl;
 	
 	f << "status ";
 	switch (state_)

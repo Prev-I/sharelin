@@ -25,7 +25,8 @@ TrafClient::TrafClient(TrafManager& m):
 	manager_(&m),
 	used_(0),
 	reserved_(0),
-	throttle_(false)
+	throttle_(false),
+	priority_(0)
 {
 	manager_->attach(this);
 }
@@ -36,4 +37,9 @@ TrafClient::~TrafClient()
 		manager_->detach(this);
 }
 
-
+void TrafClient::priority(char p)
+{
+	priority_ = p;
+	if(manager_)
+		manager_->update(this);
+}

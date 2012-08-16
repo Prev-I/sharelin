@@ -68,6 +68,7 @@ public:
 	bool closed()					const { return state_ == dlr_state::CLOSED; }
 	dlr_state::state_t state()	const { return state_; }
 	inf::Downloader info()			const;
+	void priority(int8 n) { traf_.priority(n); }
 
 	template <typename T> void fetch(const HttpTask& t, T& buf, Handler h)
 	{

@@ -56,8 +56,8 @@ public:
 	Download(Manager&, SharedFile);
 	~Download();
 	dl_state::state_t state() const { return state_; }
-	int priority() const { return priority_; }
-	void priority(int n) { priority_ = n; } 
+	int8 priority() const;
+	void priority(int8); 
 	Id id() const { return file_.partial(); }
 	const FileInfo& GetFileInfo() const { return file_.info(); }
 	std::string DefaultURN() const;
@@ -89,7 +89,6 @@ private:
 	SharedFile file_;
 	std::auto_ptr<Transfer> transfer_;
 	dl_state::state_t state_;
-	int priority_;
 	AsyncHash async_hash_;
 	AsyncCopy async_copy_;
 };

@@ -16,14 +16,34 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <algorithm>
+#include <functional>
+
 #include "trafmanager.hpp"
 #include "traf_client.hpp"
 #include "foreach.hpp"
 
+namespace {
+
+struct PriorityComparer: public std::binary_function<const TrafClient*, const TrafClient*, bool>
+{
+	bool operator()(const TrafClient* c1, const TrafClient* c2) const
+	{
+		return c1->priority() > c2->priority();
+	}
+};
+
+} // namespace 
 TrafManager::TrafManager(std::size_t max_quota):
 	max_quota_(max_quota),
-	timestamp_(0)
+	timestamp_(0),
+	clients_dirty_(true)
 {
+}
+
+void TrafManager::update(TrafClient*)
+{
+	clients_dirty_ = true;
 }
 
 TrafManager::~TrafManager()
@@ -34,13 +54,24 @@ TrafManager::~TrafManager()
 
 void TrafManager::attach(TrafClient* c)
 {
-	clients_.insert(c);
+	for(size_t i = 0; i < clients_.size(); ++i)
+		assert(clients_[i] != c);
+
+	clients_.push_back(c);
+	clients_dirty_ = true;
 	++moment_connections_.second;
 }
 
 void TrafManager::detach(TrafClient* c)
 {
-	clients_.erase(c);
+	for(Clients::iterator i = clients_.begin(); i != clients_.end(); ++i)
+		if(*i == c)
+		{
+			clients_.erase(i);
+			break;
+		}
+
+	clients_dirty_ = true;
 }
 
 
@@ -53,6 +84,12 @@ void TrafManager::tick(std::time_t now)
 	{
 		moment_connections_.first = now;
 		moment_connections_.second = 0;
+	}
+
+	if(clients_dirty_)
+	{
+		std::sort(clients_.begin(), clients_.end(), PriorityComparer());
+		clients_dirty_ = false;
 	}
 
 	const std::size_t minimal_reserved = 32;

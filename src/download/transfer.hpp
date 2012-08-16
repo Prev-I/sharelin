@@ -50,6 +50,9 @@ public:
 	std::vector<Downloader::Ptr> dump_downloaders() const;
 	std::size_t rate() const;
 
+	int8 priority() const;
+	void priority(int8);
+
 private:
 	bool is_idle() const;
 	void tick();

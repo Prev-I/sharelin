@@ -51,6 +51,8 @@ public:
 	const Downloaders& downloaders() const { return downloaders_; }
 	bool active() const { return !downloaders_.empty(); }
 	bool need_sources(); 
+	int8 priority() const { return priority_; }
+	void priority(int8);
 	
 private:
 	typedef boost::shared_ptr<BytesReceiveBuffer> BytesBufferPtr;
@@ -70,6 +72,7 @@ private:
 	Validator& validator_;
 	Sources& sources_;
 	Ticker ticker_;
+	int8 priority_;
 };
 
 } // namespace download_details

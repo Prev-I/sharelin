@@ -29,7 +29,7 @@ class TrafManager;
 class TrafClient
 {
 public:
-	TrafClient(): manager_(0), used_(0), reserved_(0), throttle_(false) {}
+	TrafClient(): manager_(0), used_(0), reserved_(0), throttle_(false), priority_(0) {}
 	TrafClient(TrafManager&);
 	~TrafClient();
 
@@ -47,6 +47,8 @@ public:
 	uint64 total() const { return meter_.total(); }
 	uint64 rate() const { return meter_.rate(); }
 	std::time_t last_activity() const { return meter_.last_activity(); }
+	char priority() const { return priority_; }
+	void priority(char);
 
 private:
 	friend class TrafManager;
@@ -57,6 +59,7 @@ private:
 	std::size_t reserved_;
 	bool throttle_;
 	TrafMeter<uint64> meter_;
+	char priority_;
 };
 
 #endif // TRAFCLIENT_HPP
