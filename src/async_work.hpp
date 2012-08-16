@@ -31,7 +31,7 @@ class AsyncWork
 public:
 	typedef async_task::Callback Callback;
 
-	AsyncWork(AsyncTaskServer& server): server_(server) {}
+	AsyncWork(AsyncTaskServer& server): server_(server), id_(0) {}
 	void run(Callback, Callback, const std::string&);
 	void cancel();
 	bool has_task() const { return id_; }
