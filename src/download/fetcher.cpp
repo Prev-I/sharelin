@@ -140,7 +140,7 @@ void Fetcher::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader
 		t.fromBytes(buf->bytes(), buf->size(), file_.size());
 		file_.tiger_tree(t);
 
-		verb2::dl << "Got valid tiger tree. Minimal range: " << t.minimalRange() << std::endl;
+		verb2::dl << "Got valid tiger tree. Minimal range: " << t.block_size() << std::endl;
 		//pFileMap_->SetVerificationSize(t.minimalRange());
 	}
 	catch (std::exception& err)

@@ -29,13 +29,9 @@ class TigerTree
 {
 public:
 	enum { HASH_SIZE = 24 };
-	enum { BLOCK_SIZE = 1024 };
+	enum { TIGER_BLOCK_SIZE = 1024 };
 
 	typedef file_offset_t size_type;
-	struct BadRange: public std::logic_error
-	{
-		BadRange(const char* s): std::logic_error(s) {}
-	};
 
 	struct Invalid: public std::runtime_error
 	{
@@ -47,13 +43,13 @@ public:
 	TigerTree& operator=(const TigerTree& tt);
 	~TigerTree();
 
-	size_type minimalRange() const;
+	size_type block_size() const;
 	void init(size_type, uint);
 	const char* root() const;
 	const char* get(size_type offset, size_type length) const;
 	void clear();
 
-	bool isValidRange(file_offset_t offset, file_offset_t length, const char* p_hash);
+	bool test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const;
 	bool empty() const;
 	void copyFrom(const TigerTree& tt);
 	std::size_t sizeInBytes() const;

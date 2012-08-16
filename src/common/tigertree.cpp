@@ -46,9 +46,9 @@ std::size_t TigerTree::sizeInBytes() const
 
 const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type length) const
 {
-	if(empty()) throw BadRange("Tree is empty");
+	if(empty()) throw std::range_error("Tree is empty");
 	assert(blockSize_);
-	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
+	if(offset % blockSize_) throw std::range_error("Block size is not a multiplier of offset");
 
 	int64 parent = (tree_.size() / 2 + offset / blockSize_);
 	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
@@ -63,16 +63,16 @@ const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type len
 	
 }
 
-TigerTree::size_type TigerTree::minimalRange() const
+TigerTree::size_type TigerTree::block_size() const
 {
 	return blockSize_;
 }
 
-bool TigerTree::isValidRange(file_offset_t offset, file_offset_t length, const char* p_hash)
+bool TigerTree::test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const
 {
-	if(empty()) throw BadRange("Tree is empty");
+	if(empty()) throw std::range_error("Tree is empty");
 	assert(blockSize_);
-	if(offset % blockSize_) throw BadRange("Block size is not a multiplier of offset");
+	if(offset % blockSize_) throw std::range_error("Block size is not a multiplier of offset");
 
 	int64 parent = (tree_.size() / 2 + offset / blockSize_);
 	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
@@ -94,13 +94,13 @@ TigerTree::Node& TigerTree::Node::operator=(const TigerTree::Node& node)
 
 void TigerTree::init(file_offset_t fileSize, uint maxDepth)
 {
-	totalBlocks_ = (fileSize % BLOCK_SIZE) ? fileSize / BLOCK_SIZE + 1 : fileSize / BLOCK_SIZE;
+	totalBlocks_ = (fileSize % TIGER_BLOCK_SIZE) ? fileSize / TIGER_BLOCK_SIZE + 1 : fileSize / TIGER_BLOCK_SIZE;
 	
 	uint depth = 1;
 	for(uint i = 1; i < totalBlocks_; i *= 2) 
 		++depth; 
 	
-	blockSize_ = BLOCK_SIZE;
+	blockSize_ = TIGER_BLOCK_SIZE;
 	while(maxDepth && maxDepth < depth) 
 	{
 		--depth;
@@ -170,7 +170,7 @@ bool TigerTree::empty() const
 
 bool TigerTree::valid() const
 {
-	if(empty()) throw BadRange("Tree is empty");
+	if(empty()) throw std::range_error("Tree is empty");
 
 	bool valid = true;
 	for(std::size_t parent = 0; valid && parent < tree_.size() / 2; ++parent)

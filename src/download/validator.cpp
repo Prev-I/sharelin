@@ -86,7 +86,7 @@ void Validator::validate()
 
 ByteRange Validator::select_range() const
 {
-	const file_offset_t versize = file_.tiger_tree().minimalRange();
+	const file_offset_t versize = file_.tiger_tree().block_size();
 
 	ByteRange r;
 
