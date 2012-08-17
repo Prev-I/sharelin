@@ -1,0 +1,68 @@
+/* 
+    Sharelin - BSD/Linux terminal gnutella2-client
+    Copyright (C) 2009  Andrey Stroganov <savthe@gmail.com>
+
+    This program is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    This program is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+*/
+
+#ifndef SEARCH_MANAGER_HPP
+#define SEARCH_MANAGER_HPP
+
+#include <memory>
+
+#include <boost/noncopyable.hpp>
+
+#include "ip.hpp"
+#include "container.hpp"
+#include "../g2packet.hpp"
+#include "period.hpp"
+
+namespace srch {
+
+class KeyGather;
+class KeyKeeper;
+class Search;
+
+class Manager: public boost::noncopyable
+{
+public:
+	Manager();
+	~Manager();
+
+	Searcher create(const Criteria& criteria, Initiator);
+	void detach(Searcher s); 
+	void tick();
+
+	Searcher get(Guid guid) const;
+	Searcher get(Id id) const;
+
+	void onPacketQKA(const g2::Packet& qka, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQH2(const g2::Packet& qh2, ip::Endpoint endpoint, ip::protocol::Type proto);
+	void onPacketQA(const g2::Packet& qa, ip::Endpoint endpoint, ip::protocol::Type proto);
+
+	void dump(Container&) const;
+
+	void debug() const;
+
+private:
+
+	std::auto_ptr <KeyKeeper> pKeeper_;
+	std::auto_ptr <KeyGather> pGather_;
+	std::auto_ptr <Search> pSearch_;
+};
+
+} //namespace srch
+
+#endif //SEARCH_MANAGER_HPP
+
