@@ -19,18 +19,14 @@
 #ifndef TIGERTREE_HPP
 #define TIGERTREE_HPP
 
-#include <vector>
 #include <stdexcept>
 #include <iterator>
 	
-#include "types.hpp"
+#include "tiger_tree_base.hpp"
 
-class TigerTree 
+class TigerTree: private TigerTreeBase 
 {
 public:
-	enum { HASH_SIZE = 24 };
-	enum { TIGER_BLOCK_SIZE = 1024 };
-
 	typedef file_offset_t size_type;
 
 	struct Invalid: public std::runtime_error
@@ -38,38 +34,31 @@ public:
 		Invalid(): std::runtime_error("Tree is invalid") {}
 	};
 
-	TigerTree();
-	TigerTree(const TigerTree&);
-	TigerTree& operator=(const TigerTree& tt);
-	~TigerTree();
-
 	size_type block_size() const;
 	void init(size_type, uint);
 	const char* root() const;
 	const char* get(size_type offset, size_type length) const;
-	void clear();
 
 	bool test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const;
 	bool empty() const;
-	void copyFrom(const TigerTree& tt);
 	std::size_t sizeInBytes() const;
 
 	template <typename T>
 	void toBytes(T out) const
 	{
 		for(size_t i = 0; i < tree_.size(); i++)
-			if(tree_[i]) std::copy(tree_[i]->begin(), tree_[i]->end(), out);
+			if(!tree_[i].empty()) std::copy(tree_[i].begin(), tree_[i].end(), out);
 	}
 
 	template <typename T>
 	void fromBytes(T begin, uint nbytes, size_type size)
 	{
-		if(nbytes % HASH_SIZE) throw Invalid();
+		if(nbytes % node_size) throw Invalid();
 	
 		uint height = 1;
 		uint nodes = 1;
 		file_offset_t pwr = 1;
-		while(nodes < nbytes / HASH_SIZE) 
+		while(nodes < nbytes / node_size) 
 		{
 			height ++;
 			pwr *= 2;
@@ -78,15 +67,15 @@ public:
 		init(size, height);
 	
 		uint offset = 0, nd = 0;
-		while(offset + HASH_SIZE <= nbytes && nd < nodes) 
+		while(offset + node_size <= nbytes && nd < nodes) 
 		{
-			if(tree_[nd]) 
+			if(!tree_[nd].empty()) 
 			{
 				T next = begin;
-				std::advance(next, int(HASH_SIZE));
-				std::copy(begin, next, tree_[nd]->begin());
+				std::advance(next, int(node_size));
+				std::copy(begin, next, tree_[nd].begin());
 				begin = next;	
-				offset += HASH_SIZE;
+				offset += node_size;
 			}
 			++nd;
 		}
@@ -100,27 +89,7 @@ public:
 
 
 private:
-	class Node
-	{
-	public:
-		Node() {}
-		Node(const Node& node);
-		Node& operator=(const Node&);
-
-		const char* begin() const { return bytes_; }
-		char* begin() { return bytes_; }
-		const char* end() const { return bytes_ + HASH_SIZE; }
-		char* end() { return bytes_ + HASH_SIZE; }
-
-	private:
-		char bytes_[HASH_SIZE];
-	};
-
 	bool valid() const;
-
-	std::vector <Node*> tree_;
-	uint totalBlocks_;
-	file_offset_t blockSize_;
 };
 
 #endif //TIGERTREE_HPP

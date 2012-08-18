@@ -163,7 +163,9 @@ set(COMMON_SRC
 		common/idgen
 		common/net_err.cpp
 		common/foreach
-		common/tigertree
+		common/tigertree.cpp
+		common/tiger_tree_base.cpp
+		common/tiger_tree_node.cpp
 		common/hash/ed2khash
 		common/hash/hash
 		common/hash/sha1
