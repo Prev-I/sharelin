@@ -33,7 +33,7 @@ public:
 	};
 
 	size_type block_size() const;
-	void init(size_type, uint);
+	void init(size_type, size_t);
 	const char* root() const;
 	const char* get(size_type offset, size_type length) const;
 

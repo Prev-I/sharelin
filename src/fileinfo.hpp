@@ -20,6 +20,7 @@
 #define FILEINFO_HPP
 
 #include <string>
+#include <ctime>
 
 #include "hashes.hpp"
 #include "types.hpp"
@@ -46,7 +47,7 @@ struct FileInfo
 	hash::ED2K ed2k;
 	hash::TTR ttr;
 	hash::BP bp;
-	time_t hashed;
+	std::time_t hashed;
 	uint hits;
 	uint requests;
 	Id id;
