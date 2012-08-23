@@ -27,8 +27,6 @@
 class TigerTree: private TigerTreeBase 
 {
 public:
-	typedef file_offset_t size_type;
-
 	struct Invalid: public std::runtime_error
 	{
 		Invalid(): std::runtime_error("Tree is invalid") {}

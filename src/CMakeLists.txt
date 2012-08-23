@@ -166,6 +166,7 @@ set(COMMON_SRC
 		common/tigertree.cpp
 		common/tiger_tree_base.cpp
 		common/tiger_tree_node.cpp
+		common/tiger_tree_composer.cpp
 		common/hash/ed2khash
 		common/hash/hash
 		common/hash/sha1

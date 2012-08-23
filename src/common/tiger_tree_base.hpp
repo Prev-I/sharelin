@@ -30,6 +30,8 @@ protected:
 	enum { node_size = TigerTreeNode::size };
 	enum { TIGER_BLOCK_SIZE = 1024 };
 
+	typedef file_offset_t size_type;
+
 	TigerTreeBase();
 	void init(file_offset_t, size_t);
 
