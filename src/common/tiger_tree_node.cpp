@@ -21,7 +21,7 @@
 #include "tiger_tree_node.hpp"
 
 TigerTreeNode::TigerTreeNode(const TigerTreeNode& node): 
-	bytes_(0)
+	empty_(0)
 {
 	*this = node;
 }
@@ -30,23 +30,10 @@ TigerTreeNode& TigerTreeNode::operator=(const TigerTreeNode& node)
 {
 	if(this != &node) 
 	{
-		if(node.empty()) clear();
-		else
-		{
-			if(!bytes_) create();
-			std::copy(node.begin(), node.end(), bytes_);
-		}
+		empty_ = node.empty_;
+		std::copy(node.begin(), node.end(), bytes_);
 	}
 
 	return *this;
-}
-
-void TigerTreeNode::clear()
-{
-	if(bytes_) 
-	{ 
-		delete bytes_;
-		bytes_ = 0;
-	}
 }
 

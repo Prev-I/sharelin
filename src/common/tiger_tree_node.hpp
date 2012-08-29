@@ -26,23 +26,25 @@ class TigerTreeNode
 public:
 	enum { size = 24 };
 
-	TigerTreeNode(): bytes_(0) {}
+	TigerTreeNode(): empty_(true) {}
 	TigerTreeNode(const TigerTreeNode&);
 	TigerTreeNode& operator=(const TigerTreeNode&);
-	~TigerTreeNode() { clear(); }
 
-	void create() 				{ assert(!bytes_); bytes_ = new char[size]; }
+	void create() 				{ assert(!empty_); empty_ = false; }
 
 	const char* begin() const 	{ assert(bytes_); return bytes_; }
 	char* begin() 				{ assert(bytes_); return bytes_; }
 	const char* end() const 	{ assert(bytes_); return bytes_ + size; }
 	char* end() 				{ assert(bytes_); return bytes_ + size; }
-	bool empty() const 			{ return !bytes_; }
+	bool empty() const 			{ return empty_; }
 
-	void clear(); 
+	void clear() { empty_ = true; } 
 
 private:
-	char* bytes_;
+	bool operator==(const TigerTreeNode&);
+
+	char bytes_[size];
+	bool empty_;
 };
 
 #endif //TIGER_TREE_NODE_HPP
