@@ -33,11 +33,12 @@ protected:
 	typedef file_offset_t size_type;
 
 	TigerTreeBase();
-	void init(file_offset_t, size_t);
+	void init(size_t, size_t);
+	void create_nodes();
 
 	std::vector <TigerTreeNode> tree_;
 	size_t totalBlocks_;
-	file_offset_t blockSize_;
+	size_t blockSize_;
 	void clear();
 
 private:

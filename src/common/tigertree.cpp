@@ -83,6 +83,7 @@ bool TigerTree::test_range(file_offset_t offset, file_offset_t length, const cha
 void TigerTree::init(file_offset_t size, size_t depth)
 {
 	TigerTreeBase::init(size, depth);
+	create_nodes();
 }
 
 bool TigerTree::empty() const

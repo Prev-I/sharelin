@@ -16,6 +16,9 @@
  */
 #include "tiger.h"
 
+#ifndef TTR_H
+#define TTR_H
+
 /* tiger hash result size, in bytes */
 #define TIGERSIZE 24
 
@@ -54,4 +57,6 @@ void tt_copy(TT_CONTEXT *dest, TT_CONTEXT *src);
 #ifdef __cplusplus
 }
 #endif
+
+#endif // TTR_H
 

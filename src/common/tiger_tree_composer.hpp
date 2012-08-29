@@ -21,15 +21,26 @@
 
 #include <stdexcept>
 #include <iterator>
+#include <cassert>
 	
 #include "tiger_tree_base.hpp"
+#include "hash/ttr.h"
 
 class TigerTreeComposer: private TigerTreeBase 
 {
 public:
+	TigerTreeComposer(): block_offset_(0), block_count_(0) {}
 	void init(size_type, uint);
+	void update(const char*, size_t);
+	void digest();
+	const char* root() const { assert(!tree_.empty()); return tree_[0].begin(); }
 
 private:
+	void submit_block();
+
+	TT_CONTEXT context_;
+	size_type block_offset_;
+	size_type block_count_;
 };
 
 #endif //TIGER_TREE_COMPOSER_HPP
