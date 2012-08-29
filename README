@@ -1,7 +1,7 @@
 1. REQUIREMENTS 
 	g++
 	ZLib
-	Boost C++ libraries >= 1.37
+	Boost C++ libraries >= 1.45
 	cmake >= 2.6
 
 1.1 Ubuntu packets (for Ubuntu users)
