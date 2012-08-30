@@ -36,18 +36,18 @@ std::size_t TigerTree::sizeInBytes() const
 {
 	std::size_t sz = 0;
 	for(uint i = 0; i < tree_.size(); ++i)
-		sz += tree_[i].empty() ? 0 : node_size;
+		sz += tree_[i].empty() ? 0 : hash_size;
 	return sz;
 }
 
 const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type length) const
 {
 	if(empty()) throw std::range_error("Tree is empty");
-	assert(blockSize_);
-	if(offset % blockSize_) throw std::range_error("Block size is not a multiplier of offset");
+	assert(block_size_);
+	if(offset % block_size_) throw std::range_error("Block size is not a multiplier of offset");
 
-	int64 parent = (tree_.size() / 2 + offset / blockSize_);
-	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
+	int64 parent = (tree_.size() / 2 + offset / block_size_);
+	int64 len = length / block_size_ + (length % block_size_ ? 1 : 0);
 	while(len > 1) 
 	{
 		parent /= 2;
@@ -60,17 +60,17 @@ const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type len
 
 TigerTree::size_type TigerTree::block_size() const
 {
-	return blockSize_;
+	return block_size_;
 }
 
 bool TigerTree::test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const
 {
 	if(empty()) throw std::range_error("Tree is empty");
-	assert(blockSize_);
-	if(offset % blockSize_) throw std::range_error("Block size is not a multiplier of offset");
+	assert(block_size_);
+	if(offset % block_size_) throw std::range_error("Block size is not a multiplier of offset");
 
-	int64 parent = (tree_.size() / 2 + offset / blockSize_);
-	int64 len = length / blockSize_ + (length % blockSize_ ? 1 : 0);
+	int64 parent = (tree_.size() / 2 + offset / block_size_);
+	int64 len = length / block_size_ + (length % block_size_ ? 1 : 0);
 	while(len > 1) {
 		parent /= 2;
 		len = len % 2 ? len / 2 + 1 : len / 2;
@@ -110,13 +110,13 @@ bool TigerTree::valid() const
 		else
 		{
 			assert(left < tree_.size() && right < tree_.size());
-			char tmp[1 + 2 * node_size];
+			char tmp[1 + 2 * hash_size];
 			tmp[0] = 0x01;
 			std::copy(tree_[left].begin(), tree_[left].end(), tmp + 1);
-			std::copy(tree_[right].begin(), tree_[right].end(), tmp + 1 + node_size);
+			std::copy(tree_[right].begin(), tree_[right].end(), tmp + 1 + hash_size);
 
-			char hash[node_size];
-			tiger(tmp, 1 + 2 * node_size, hash);
+			char hash[hash_size];
+			tiger(tmp, 1 + 2 * hash_size, hash);
 			valid = std::equal(tree_[parent].begin(), tree_[parent].end(), hash);
 		}
 	}

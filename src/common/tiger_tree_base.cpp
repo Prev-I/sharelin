@@ -20,32 +20,32 @@
 #include <iostream>
 
 TigerTreeBase::TigerTreeBase(): 
-	totalBlocks_(0),
-	blockSize_(0)
+	total_blocks_(0),
+	block_size_(0)
 {
 }
 
 void TigerTreeBase::clear()
 {
 	tree_.clear();
-	totalBlocks_ = 0;
-	blockSize_ = 0;
+	total_blocks_ = 0;
+	block_size_ = 0;
 }
 
-void TigerTreeBase::init(size_t fileSize, size_t maxDepth)
+void TigerTreeBase::init(size_type file_size, size_t max_depth)
 {
-	totalBlocks_ = (fileSize % TIGER_BLOCK_SIZE) ? fileSize / TIGER_BLOCK_SIZE + 1 : fileSize / TIGER_BLOCK_SIZE;
+	total_blocks_ = (file_size % tiger_block_size) ? file_size / tiger_block_size + 1 : file_size / tiger_block_size;
 	
 	size_t depth = 1;
-	for(size_t i = 1; i < totalBlocks_; i *= 2) 
+	for(size_t i = 1; i < total_blocks_; i *= 2) 
 		++depth; 
 	
-	blockSize_ = TIGER_BLOCK_SIZE;
-	while(maxDepth && maxDepth < depth) 
+	block_size_ = tiger_block_size;
+	while(max_depth && max_depth < depth) 
 	{
 		--depth;
-		blockSize_ *= 2;
-		totalBlocks_ = totalBlocks_ % 2 ? (totalBlocks_ + 1) / 2 : totalBlocks_ / 2;
+		block_size_ *= 2;
+		total_blocks_ = total_blocks_ % 2 ? (total_blocks_ + 1) / 2 : total_blocks_ / 2;
 	}
 
 	size_t nodes = 0;
@@ -59,7 +59,7 @@ void TigerTreeBase::init(size_t fileSize, size_t maxDepth)
 void TigerTreeBase::create_nodes()
 {
 	tree_[0].create();	
-	for(size_t i = 0; i < totalBlocks_; ++i)
+	for(size_t i = 0; i < total_blocks_; ++i)
 	{
 		size_t node = tree_.size() / 2 + i;
 		while(node)
@@ -68,7 +68,6 @@ void TigerTreeBase::create_nodes()
 				tree_[node].create();
 
 			node = (node - 1) / 2;
-			//std::cout << tree_.size() << " === " << node << std::endl;
 		}
 	}
 }

@@ -27,21 +27,19 @@
 class TigerTreeBase
 {
 protected:
-	enum { node_size = TigerTreeNode::size };
-	enum { TIGER_BLOCK_SIZE = 1024 };
+	enum { hash_size = TigerTreeNode::size };
+	enum { tiger_block_size = 1024 };
 
 	typedef file_offset_t size_type;
 
 	TigerTreeBase();
-	void init(size_t, size_t);
+	void init(size_type, size_t);
 	void create_nodes();
-
-	std::vector <TigerTreeNode> tree_;
-	size_t totalBlocks_;
-	size_t blockSize_;
 	void clear();
 
-private:
+	std::vector <TigerTreeNode> tree_;
+	size_t total_blocks_;
+	size_type block_size_;
 };
 
 #endif //TIGER_TREE_BASE_HPP

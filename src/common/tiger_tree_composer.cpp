@@ -42,10 +42,10 @@ void TigerTreeComposer::update(const char* buf, size_t len)
 {
 	while(len)
 	{
-		if(block_offset_ == blockSize_)
+		if(block_offset_ == block_size_)
 			submit_block();
 
-		const size_type left = blockSize_ - block_offset_;
+		const size_type left = block_size_ - block_offset_;
 		const size_type n = std::min(left, static_cast<size_type>(len));
 
 		tt_update(&context_, (unsigned char*)buf, n);
@@ -75,7 +75,7 @@ void TigerTreeComposer::digest()
 {
 	submit_block();
 
-	const size_t cache_size = 1 + 2 * node_size;
+	const size_t cache_size = 1 + 2 * hash_size;
 	char cache[cache_size];
 
 	cache[0] = 1;
@@ -93,7 +93,7 @@ void TigerTreeComposer::digest()
 			else
 			{
 				std::copy(parent.begin(), parent.end(), cache + 1);
-				std::copy(child.begin(), child.end(), cache + 1 + node_size);
+				std::copy(child.begin(), child.end(), cache + 1 + hash_size);
 				tiger(cache, cache_size, parent.begin());
 			}
 		}

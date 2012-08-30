@@ -51,12 +51,12 @@ public:
 	template <typename T>
 	void fromBytes(T begin, uint nbytes, size_type size)
 	{
-		if(nbytes % node_size) throw Invalid();
+		if(nbytes % hash_size) throw Invalid();
 	
 		uint height = 1;
 		uint nodes = 1;
 		file_offset_t pwr = 1;
-		while(nodes < nbytes / node_size) 
+		while(nodes < nbytes / hash_size) 
 		{
 			height ++;
 			pwr *= 2;
@@ -65,15 +65,15 @@ public:
 		init(size, height);
 	
 		uint offset = 0, nd = 0;
-		while(offset + node_size <= nbytes && nd < nodes) 
+		while(offset + hash_size <= nbytes && nd < nodes) 
 		{
 			if(!tree_[nd].empty()) 
 			{
 				T next = begin;
-				std::advance(next, int(node_size));
+				std::advance(next, int(hash_size));
 				std::copy(begin, next, tree_[nd].begin());
 				begin = next;	
-				offset += node_size;
+				offset += hash_size;
 			}
 			++nd;
 		}
