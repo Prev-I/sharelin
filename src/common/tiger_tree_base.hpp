@@ -36,6 +36,7 @@ protected:
 	void init(size_type, size_t);
 	void create_nodes();
 	void clear();
+	virtual void copy_from(const TigerTreeBase& other) { *this = other; }
 
 	std::vector <TigerTreeNode> tree_;
 	size_t total_blocks_;

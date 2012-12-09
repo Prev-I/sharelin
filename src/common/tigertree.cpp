@@ -16,14 +16,13 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <cassert>
+
 #include "tigertree.hpp"
-#include <assert.h>
 #include "hash/tiger.h"
 #include "hash/ttr.h"
 
 namespace {
-
-const int INVALID_NODE = 0;
 
 void tiger(const char* buf, std::size_t len, char* hash)
 {
@@ -56,11 +55,6 @@ const char* TigerTree::get(TigerTree::size_type offset, TigerTree::size_type len
 	
 	return tree_[parent].begin();
 	
-}
-
-TigerTree::size_type TigerTree::block_size() const
-{
-	return block_size_;
 }
 
 bool TigerTree::test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const

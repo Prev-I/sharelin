@@ -71,9 +71,9 @@ void TigerTreeComposer::submit_block()
 	++block_count_;
 }
 
-void TigerTreeComposer::digest()
+void TigerTreeComposer::digest(TigerTree& tt_out)
 {
-	submit_block();
+	if(block_offset_) submit_block();
 
 	const size_t cache_size = 1 + 2 * hash_size;
 	char cache[cache_size];
@@ -81,7 +81,7 @@ void TigerTreeComposer::digest()
 	cache[0] = 1;
 
 	size_t level_offset = tree_.size() / 2;
-	while(level_offset)
+	while(level_offset && tree_[0].empty())
 	{
 		const size_t level_length = level_offset + 1;
 		for(size_t i = level_offset; (i < level_offset + level_length) && !tree_[i].empty(); ++i)
@@ -100,6 +100,7 @@ void TigerTreeComposer::digest()
 
 		level_offset /= 2;
 	}
+	tt_out.copy_from(*this);
 }
 
 

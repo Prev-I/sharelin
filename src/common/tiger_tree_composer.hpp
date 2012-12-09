@@ -24,6 +24,7 @@
 	
 #include "tiger_tree_base.hpp"
 #include "hash/ttr.h"
+#include "tigertree.hpp"
 
 class TigerTreeComposer: private TigerTreeBase 
 {
@@ -31,7 +32,7 @@ public:
 	TigerTreeComposer(): block_offset_(0), block_count_(0) {}
 	void init(size_type, size_t);
 	void update(const char*, size_t);
-	void digest();
+	void digest(TigerTree&);
 	const char* root() const { assert(!tree_.empty()); return tree_[0].begin(); }
 
 private:

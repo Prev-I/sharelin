@@ -32,7 +32,8 @@ public:
 		Invalid(): std::runtime_error("Tree is invalid") {}
 	};
 
-	size_type block_size() const;
+	void copy_from(const TigerTreeBase& other) { TigerTreeBase::copy_from(other); }
+	size_type block_size() const { return block_size_; }
 	void init(size_type, size_t);
 	const char* root() const;
 	const char* get(size_type offset, size_type length) const;
