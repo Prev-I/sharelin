@@ -24,18 +24,18 @@
 class TigerTreeNode 
 {
 public:
-	enum { size = 24 };
+	enum { hash_size = 24 };
 
 	TigerTreeNode(): empty_(true) {}
 	TigerTreeNode(const TigerTreeNode&);
 	TigerTreeNode& operator=(const TigerTreeNode&);
 
-	void create() 				{ assert(!empty_); empty_ = false; }
+	void create() 				{ empty_ = false; }
 
-	const char* begin() const 	{ assert(bytes_); return bytes_; }
-	char* begin() 				{ assert(bytes_); return bytes_; }
-	const char* end() const 	{ assert(bytes_); return bytes_ + size; }
-	char* end() 				{ assert(bytes_); return bytes_ + size; }
+	const char* begin() const 	{ return bytes_; }
+	char* begin() 				{ return bytes_; }
+	const char* end() const 	{ return bytes_ + hash_size; }
+	char* end() 				{ return bytes_ + hash_size; }
 	bool empty() const 			{ return empty_; }
 
 	void clear() { empty_ = true; } 
@@ -43,7 +43,7 @@ public:
 private:
 	bool operator==(const TigerTreeNode&);
 
-	char bytes_[size];
+	char bytes_[hash_size];
 	bool empty_;
 };
 

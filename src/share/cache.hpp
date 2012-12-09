@@ -78,12 +78,12 @@ public:
 
 	void update(const T& v)
 	{
-		cache_.get<tag::st>().replace(get_iterator<tag::st>(v), CachedItem(v));
+		cache_.template get<tag::st>().replace(get_iterator<tag::st>(v), CachedItem(v));
 	}
 
 	void remove(const T& v)
 	{
-		cache_.get<tag::st>().erase(v);
+		cache_.template get<tag::st>().erase(v);
 	}
 
 	bool empty() const { return cache_.empty(); }
@@ -104,8 +104,8 @@ private:
 	template <typename Tag, typename Key> 
 	typename Container::template index_iterator<Tag>::type get_iterator(const Key& key) const
 	{
-		typename Container::template index_iterator<Tag>::type i = cache_.get<Tag>().find(key);
-		if(i != cache_.get<Tag>().end()) 
+		typename Container::template index_iterator<Tag>::type i = cache_.template get<Tag>().find(key);
+		if(i != cache_.template get<Tag>().end()) 
 			return i;
 		throw error::NotFound();
 	}

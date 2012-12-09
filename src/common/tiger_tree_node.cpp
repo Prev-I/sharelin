@@ -21,7 +21,7 @@
 #include "tiger_tree_node.hpp"
 
 TigerTreeNode::TigerTreeNode(const TigerTreeNode& node): 
-	empty_(0)
+	empty_(true)
 {
 	*this = node;
 }

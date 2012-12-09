@@ -39,7 +39,7 @@ public:
 
 	template <typename Tag, typename Key> StoredFile find(Key key)
 	{
-		try { return cache_.get<Tag>(key); }
+		try { return cache_.template get<Tag>(key); }
 		catch(std::exception&) {}
 		return StoredFile();
 	}

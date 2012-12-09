@@ -20,7 +20,6 @@
 #define TIGER_TREE_COMPOSER_HPP
 
 #include <stdexcept>
-#include <iterator>
 #include <cassert>
 	
 #include "tiger_tree_base.hpp"
@@ -30,7 +29,7 @@ class TigerTreeComposer: private TigerTreeBase
 {
 public:
 	TigerTreeComposer(): block_offset_(0), block_count_(0) {}
-	void init(size_type, uint);
+	void init(size_type, size_t);
 	void update(const char*, size_t);
 	void digest();
 	const char* root() const { assert(!tree_.empty()); return tree_[0].begin(); }

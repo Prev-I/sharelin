@@ -27,7 +27,7 @@
 class TigerTreeBase
 {
 protected:
-	enum { hash_size = TigerTreeNode::size };
+	enum { hash_size = TigerTreeNode::hash_size };
 	enum { tiger_block_size = 1024 };
 
 	typedef file_offset_t size_type;

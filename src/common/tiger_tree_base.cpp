@@ -58,6 +58,7 @@ void TigerTreeBase::init(size_type file_size, size_t max_depth)
 
 void TigerTreeBase::create_nodes()
 {
+	assert(tree_[0].empty());
 	tree_[0].create();	
 	for(size_t i = 0; i < total_blocks_; ++i)
 	{
