@@ -65,6 +65,8 @@ public:
 	file_offset_t size;
 
 private:
+	void notify_observers();
+
 	typedef std::set<Observer> Observers;
 
 	Observers observers_;

@@ -59,6 +59,7 @@ public:
 	void finalize_partial(const std::string&);
 
 	const FileInfo& info() const { return info_; }
+	FileInfo& info() { return info_; }
 
 private:
 	inline AsyncFile& impl()
