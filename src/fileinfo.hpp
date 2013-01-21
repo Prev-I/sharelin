@@ -21,14 +21,22 @@
 
 #include <string>
 #include <ctime>
+#include <set>
+
+#include <boost/function.hpp>
 
 #include "hashes.hpp"
 #include "types.hpp"
 #include "tigertree.hpp"
 #include "filemap.hpp"
 
-struct FileInfo
+class FileInfo
 {
+public:
+	typedef boost::function<void()> Observer;
+	void add_observer(const Observer&);
+	void remove_observer(const Observer&);
+
 	FileInfo(): hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID), size(0) {}
 	FileInfo(const std::string& p): path(p), hashed(0), hits(0), requests(0), id(0), partial(INVALID_ID), size(0) {}
 
@@ -55,6 +63,11 @@ struct FileInfo
 	TigerTree tigerTree; 
 	FileMap map;
 	file_offset_t size;
+
+private:
+	typedef std::set<Observer> Observers;
+
+	Observers observers_;
 };
 
 #endif //FILEINFO_HPP

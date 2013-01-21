@@ -68,6 +68,7 @@ void AsyncHash::async_run()
 
 void AsyncHash::async_safe_run()
 {
+	const int max_depth = 9;
 	AsyncFile f;
 	f.open(path_, fio::READ); 
 			
@@ -75,16 +76,19 @@ void AsyncHash::async_safe_run()
  	md5_state_t 	ctx_md5;
  	TT_CONTEXT 	ctx_ttr;
  	ed2k_ctx_t	ctx_ed2k;
+	TigerTreeComposer tt;
  
  	SHA1Reset	( &ctx_sha1 );
  	md5_init	( &ctx_md5 );
  	tt_init		( &ctx_ttr );
  	ed2k_init 	( &ctx_ed2k );
+	tt.init(f.size(), max_depth);
 
 	const bool doSHA1 = mask_ & hash::Mask::SHA1;
 	const bool doTTR = mask_ & hash::Mask::TTR;
 	const bool doMD5 = mask_ & hash::Mask::MD5;
 	const bool doED2K = mask_ & hash::Mask::ED2K;
+	const bool doTigerTree = mask_ & hash::Mask::TT;
 
 	const file_offset_t BUF_SIZE = 1024;
     char buf[BUF_SIZE];
@@ -105,6 +109,7 @@ void AsyncHash::async_safe_run()
  		if(doMD5) md5_append(&ctx_md5, (md5_byte_t*)buf, n);
  		if(doTTR) tt_update(&ctx_ttr, (byte*)buf, n);
  		if(doED2K) ed2k_update(&ctx_ed2k, (unsigned char*)buf, n);
+		if(doTigerTree) tt.update(buf, n);
 
 		i += n;
 		amount += n;
@@ -150,6 +155,11 @@ void AsyncHash::async_safe_run()
 	{
 		ed2k_finish(&ctx_ed2k, (byte*)buf);
 		ed2k_.assign(buf);
+	}
+
+	if(doTigerTree)
+	{
+		tt.digest(tiger_tree_);
 	}
 }
 

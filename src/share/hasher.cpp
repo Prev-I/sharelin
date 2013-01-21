@@ -18,6 +18,7 @@
 
 #include <stdexcept>
 #include <iomanip>
+#include <cassert>
 
 #include <boost/bind.hpp>
 
@@ -82,6 +83,8 @@ void Hasher::done(const boost::system::error_code& err)
 
 		const file_offset_t size = ahash_.range().length();
 
+		assert(std::equal(ahash_.ttr().begin(), ahash_.ttr().end(), ahash_.tiger_tree().root()));
+		verb1::shr << "HASH OK" << std::endl;
 		f.scanned(ahash_.sha1(), ahash_.ttr(), ahash_.md5(), ahash_.ed2k(), size);
 		qht_.update(f.info());
 	}

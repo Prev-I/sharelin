@@ -61,6 +61,17 @@ void AsyncFile::open(const std::string& fileName, fio::mode_t mode)
 	else throw system_error(errno, system_category());
 }
 
+int64 AsyncFile::size()
+{
+	const int64 offset = lseek(fd_, 0, SEEK_CUR);
+	if(offset == -1) 
+		throw system_error(errno, system_category());
+
+	const int64 s = lseek(fd_, 0, SEEK_END);
+	lseek(fd_, offset, SEEK_SET);
+	return s;
+}
+
 void AsyncFile::sync()
 {
 	fsync(fd_);

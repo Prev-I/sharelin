@@ -33,6 +33,7 @@ protected:
 	typedef file_offset_t size_type;
 
 	TigerTreeBase();
+	virtual ~TigerTreeBase() {}
 	void init(size_type, size_t);
 	void create_nodes();
 	void clear();

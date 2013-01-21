@@ -40,6 +40,7 @@ public:
 	bool opened() const;
 	fio::mode_t mode() const { return mode_; }
 	void sync();
+	int64 size();
 
 private:
 	int fd_;

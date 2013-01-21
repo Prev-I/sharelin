@@ -28,6 +28,8 @@
 #include "types.hpp"
 #include "byterange.hpp"
 #include "async_work.hpp"
+#include "tigertree.hpp"
+#include "tiger_tree_composer.hpp"
 
 class AsyncTaskServer;
 
@@ -50,6 +52,7 @@ public:
 	hash::MD5 md5() const { return md5_; }
 	hash::TTR ttr() const { return ttr_; }
 	hash::ED2K ed2k() const { return ed2k_; }
+	TigerTree tiger_tree() const { return tiger_tree_; }
 
 private:
 	void done();
@@ -69,6 +72,7 @@ private:
 	hash::TTR ttr_;
 	hash::MD5 md5_;
 	hash::ED2K ed2k_;
+	TigerTree tiger_tree_;
 	size_t actual_rate_;
 
 };
