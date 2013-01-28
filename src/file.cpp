@@ -48,14 +48,15 @@ void File::resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const 
 	recache();
 }
 
-void File::scanned(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
+void File::scanned(const hash::SHA1& hsha1, const TigerTree& htt, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
 {
 	info_.sha1 = hsha1;
-	info_.ttr = httr;
+	info_.ttr = htt.root();
 	info_.md5 = hmd5;
 	info_.ed2k = hed2k;
 	info_.size = sz;
 	info_.hashed = now();
+	info_.tiger_tree = htt;
 	recache();
 }
 

@@ -468,7 +468,7 @@ void DefaultReactor::QDownloadInfo()
 	Put("md5", inf.f.md5.empty() ? "n/a" : inf.f.md5.toString());
 	Put("ed2k", inf.f.ed2k.empty() ? "n/a" : inf.f.ed2k.toString());
 	Put("bp", (inf.f.sha1.empty() || inf.f.ttr.empty()) ? "n/a" : inf.f.sha1.toString() + "." + inf.f.ttr.toString());
-	Put("tiger_min", inf.f.tigerTree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.f.tigerTree.block_size()));
+	Put("tiger_min", inf.f.tiger_tree.empty() ? "n/a" : boost::lexical_cast<std::string>(inf.f.tiger_tree.block_size()));
 	
 
 //	std::vector<fio::Fragment> ranges;

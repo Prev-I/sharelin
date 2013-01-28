@@ -72,7 +72,7 @@ std::ostream& operator<<(std::ostream& os, const FileInfo& inf)
 	os << "hashed: " << inf.hashed << "\n";
 	os << "hits: " << inf.hits << "\n";
 	os << "requests: " << inf.requests << "\n";
-	if(!inf.tigerTree.empty()) os << "tigertree: " << inf.size << " " << inf.tigerTree << "\n"; //small workaround. FIXME
+	if(!inf.tiger_tree.empty()) os << "tigertree: " << inf.size << " " << inf.tiger_tree << "\n"; //small workaround. FIXME
 	if(!inf.map.empty()) os << "map: " << inf.map << "\n";
 	os << "[/file]" << std::endl;
 	
@@ -177,7 +177,7 @@ std::istream& operator>>(std::istream& istr, FileInfo& f)
 		else if(iequals(s, "size") && !(is >> f.size)) f.size = 0;
 		else if(iequals(s, "requests") && !(is >> f.requests)) f.requests = 0;
 		else if(iequals(s, "hashed") && !(is >> f.hashed)) f.hashed = 0;
-		else if(iequals(s, "tigertree")) is >> f.tigerTree;
+		else if(iequals(s, "tigertree")) is >> f.tiger_tree;
 		else if(iequals(s, "map")) is >> f.map;
 
 	}

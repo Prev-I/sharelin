@@ -44,11 +44,11 @@ public:
 	void sync();
 	void requested() { ++info_.requests; }
 	void hit() { ++info_.hits; }
-	void tiger_tree(const TigerTree& t) { info_.tigerTree = t; }
+	void tiger_tree(const TigerTree& t) { info_.tiger_tree = t; }
 	void partial(Id id) { info_.partial = id; }
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
-	void scanned(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&, file_offset_t);
+	void scanned(const hash::SHA1&, const TigerTree&, const hash::MD5&, const hash::ED2K&, file_offset_t);
 	void resolve_hashes(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&);
 	void shutdown();
 	void sha1(const hash::SHA1&);

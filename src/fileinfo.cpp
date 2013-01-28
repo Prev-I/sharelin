@@ -18,18 +18,3 @@
 
 #include "fileinfo.hpp"
 
-void FileInfo::add_observer(const Observer& o)
-{
-	observers_.insert(o);
-}
-
-void FileInfo::remove_observer(const Observer& o)
-{
-	observers_.erase(o);
-}
-
-void FileInfo::notify_observers()
-{
-	for(Observers::iterator i = observers_.begin(); i != observers_.end(); ++i)
-		(*i)();
-}

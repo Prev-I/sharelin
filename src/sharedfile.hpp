@@ -72,7 +72,7 @@ public:
 	void resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k) { lock()->resolve_hashes(hsha1, httr, hmd5, hed2k); }
 	const FileMap& map() const { return info().map; }
 	void tiger_tree(const TigerTree& t) { lock()->tiger_tree(t); }
-	const TigerTree tiger_tree() const { return info().tigerTree; }
+	const TigerTree tiger_tree() const { return info().tiger_tree; }
 	void release();
 	void sync() { lock()->sync(); }
 	void set_valid(ByteRange r) { lock()->set_valid(r); }

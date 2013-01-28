@@ -37,9 +37,9 @@ std::time_t StoredFile::hashed() const { return file_->info().hashed; }
 Id StoredFile::partial() const { return file_->info().partial; }
 const FileInfo& StoredFile::info() const { return file_->info(); }
 
-void StoredFile::scanned(const hash::SHA1& hsha1, const hash::TTR& httr, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
+void StoredFile::scanned(const hash::SHA1& hsha1, const TigerTree& htt, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
 {
-	file_->scanned(hsha1, httr, hmd5, hed2k, sz);
+	file_->scanned(hsha1, htt, hmd5, hed2k, sz);
 }
 
 StoredFile::FilePtr StoredFile::get() const { return file_; }

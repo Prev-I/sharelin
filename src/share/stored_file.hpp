@@ -50,7 +50,7 @@ public:
 	std::time_t hashed() const;
 	Id partial() const;
 	const FileInfo& info() const;
-	void scanned(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&, file_offset_t);
+	void scanned(const hash::SHA1&, const TigerTree&, const hash::MD5&, const hash::ED2K&, file_offset_t);
 
 	FilePtr get() const;
 
