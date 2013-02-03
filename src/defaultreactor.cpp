@@ -899,7 +899,7 @@ void DefaultReactor::QShare()
 
 	std::vector<const FileInfo*> v;
 	foreach(const SharedFile& f, c)
-		v.push_back(&f.info());
+		v.push_back(&(f->info()));
 
 	WritePage(
 			v.begin(), 

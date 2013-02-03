@@ -33,7 +33,7 @@ void FileSendBuffer::get(char* buf, std::size_t len)
 {
 	if(offset_ + len > range_.length()) throw std::logic_error("FileSendBuffer::put size error");
 
-	file_.read(buf, len, range_.offset() + file_offset_t(offset_));
+	file_->read(buf, len, range_.offset() + file_offset_t(offset_));
 	offset_ += len;
 }
 

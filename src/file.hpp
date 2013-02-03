@@ -35,17 +35,18 @@ public:
 
 	File(const FileInfo&, CacheNotifier);
 
-	void open();
 	void read(char* buffer, int64 length, int64 offset);
 	void write(const char* buffer, int64 length, int64 offset);
-	void close();
 	void create();
 	void relink(const std::string&);
 	void sync();
 	void requested() { ++info_.requests; }
 	void hit() { ++info_.hits; }
 	void tiger_tree(const TigerTree& t) { info_.tiger_tree = t; }
+	const TigerTree& tiger_tree() const { return info_.tiger_tree; }
 	void partial(Id id) { info_.partial = id; }
+	Id partial() const { return info_.partial; }
+	file_offset_t size() const { return info_.size; }
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
 	void scanned(const hash::SHA1&, const TigerTree&, const hash::MD5&, const hash::ED2K&, file_offset_t);
@@ -57,11 +58,24 @@ public:
 	void ed2k(const hash::ED2K&);
 	void name(const std::string&);
 	void finalize_partial(const std::string&);
+	std::string path() const { return info_.path; }
+	std::string title() const { return info_.title(); }
+	hash::SHA1 sha1() const { return info_.sha1; }
+	hash::TTR ttr() const { return info_.ttr; }
+	hash::MD5 md5() const { return info_.md5; }
+	hash::ED2K ed2k() const { return info_.ed2k; }
+	std::string name() const { return info_.name; }
+	const FileMap& map() const { return info_.map; }
 
 	const FileInfo& info() const { return info_; }
 	FileInfo& info() { return info_; }
 
 private:
+	friend class SharedFile;
+
+	void open();
+	void close();
+
 	inline AsyncFile& impl()
 	{
 		if(impl_) return *impl_;

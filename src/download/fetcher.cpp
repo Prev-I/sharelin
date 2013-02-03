@@ -36,7 +36,7 @@ namespace download_details {
 
 Fetcher::Fetcher(SharedFile& f, Validator& v, Sources& s):
 	file_(f), 
-	range_destribute_(file_.map(), downloaders_),
+	range_destribute_(file_->map(), downloaders_),
 	traf_(app::traf_in()),
 	active_(false),
 	validator_(v),
@@ -109,7 +109,7 @@ void Fetcher::on_file(const bs::error_code& err, FileBufferPtr buf, Downloader::
 
 	if(!err && active_)
 	{
-		file_.sync();
+		file_->sync();
 		assign_task(p);
 	}
 	else
@@ -137,8 +137,8 @@ void Fetcher::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader
 	try
 	{
 		TigerTree t;
-		t.fromBytes(buf->bytes(), buf->size(), file_.size());
-		file_.tiger_tree(t);
+		t.fromBytes(buf->bytes(), buf->size(), file_->size());
+		file_->tiger_tree(t);
 
 		verb2::dl << "Got valid tiger tree. Minimal range: " << t.block_size() << std::endl;
 		//pFileMap_->SetVerificationSize(t.minimalRange());
@@ -175,7 +175,7 @@ void Fetcher::assign_task(Downloader::Ptr p)
 
 	bool assigned = false;
 
-	if(!p->tiger_uri().empty() && file_.tiger_tree().empty())
+	if(!p->tiger_uri().empty() && file_->tiger_tree().empty())
 	{
 		verb2::dl << "Assigning tiger fetch: " << p->endpoint() << std::endl;
 
@@ -192,7 +192,7 @@ void Fetcher::assign_task(Downloader::Ptr p)
 		Sources::iterator i = sources_.find(p->endpoint());
 		std::string uri;
 		if(i != sources_.end()) uri = i->second.uri;
-		else uri = "/uri-res/N2R?urn:sha1:" + file_.sha1().toString();
+		else uri = "/uri-res/N2R?urn:sha1:" + file_->sha1().toString();
 
 		HttpTask t(HttpTask::FETCH_FILE, uri);
 		ByteRange r = range_destribute_.select_range(p);

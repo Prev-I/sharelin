@@ -58,8 +58,8 @@ public:
 	dl_state::state_t state() const { return state_; }
 	int8 priority() const;
 	void priority(int8); 
-	Id id() const { return file_.partial(); }
-	const FileInfo& GetFileInfo() const { return file_.info(); }
+	Id id() const { return file_->partial(); }
+	const FileInfo& GetFileInfo() const { return file_->info(); }
 	std::string DefaultURN() const;
 
 	bool has_source(Guid guid) const;

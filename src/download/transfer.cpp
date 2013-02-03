@@ -47,10 +47,10 @@ void Transfer::start(Handler h)
 	handler_ = h;
 
 	SearchCriteria crt;
-	crt.sha1 = file_.sha1();
-	crt.ttr = file_.ttr();
-	crt.md5 = file_.md5();
-	crt.ed2k = file_.ed2k();
+	crt.sha1 = file_->sha1();
+	crt.ttr = file_->ttr();
+	crt.md5 = file_->md5();
+	crt.ed2k = file_->ed2k();
 
 	searcher_.search(crt, bind(&Transfer::on_search_result, this, _1));
 	//searcher_ = SearchMan::inst().create(crt, srch::AUTO);
@@ -131,8 +131,8 @@ void Transfer::tick()
 void Transfer::on_search_result(const SearchResult& r)
 {
 	const SearchHit& h = r.hit;
-	if(file_.name().empty()) file_.name(h.dn);
-	file_.resolve_hashes(h.sha1, h.ttr, h.md5, h.ed2k);
+	if(file_->name().empty()) file_->name(h.dn);
+	file_->resolve_hashes(h.sha1, h.ttr, h.md5, h.ed2k);
 
 	add_source(r.host);
 }
@@ -162,7 +162,7 @@ bool Transfer::is_idle() const
 			validator_.busy() || 
 			fetcher_->active() || 
 			connector_->active() || 
-			( file_.map().status() != Integrity::FULL && file_.map().status() != Integrity::VALID ) 
+			( file_->map().status() != Integrity::FULL && file_->map().status() != Integrity::VALID ) 
 		);
 }
 

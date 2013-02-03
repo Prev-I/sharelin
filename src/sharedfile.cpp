@@ -37,36 +37,11 @@ SharedFile& SharedFile::operator=(const SharedFile& f)
 	return *this;
 }
 
-void SharedFile::shutdown()
-{
-	lock()->shutdown();
-}
-
-void SharedFile::relink(const std::string& s)
-{
-	lock()->relink(s);
-}
-
 void SharedFile::release()
 {
 	close();
 	file_.reset();
 }
-
-void SharedFile::read(char* buffer, int64 length, int64 offset)
-{
-	lock()->read(buffer, length, offset);
-}
-
-void SharedFile::write(const char* buffer, int64 length, int64 offset)
-{
-	lock()->write(buffer, length, offset);
-}
-
-void SharedFile::sha1(const hash::SHA1& h) { lock()->sha1(h); }
-void SharedFile::ttr(const hash::TTR& h) { lock()->ttr(h); }
-void SharedFile::md5(const hash::MD5& h) { lock()->md5(h); }
-void SharedFile::ed2k(const hash::ED2K& h) { lock()->ed2k(h); }
 
 void SharedFile::open()
 {
@@ -82,11 +57,6 @@ void SharedFile::close()
 		if(file_.lock()) file_.lock()->close();
 		opened_ = false;
 	}
-}
-
-void SharedFile::create()
-{
-	lock()->create();
 }
 
 SharedFile::~SharedFile()

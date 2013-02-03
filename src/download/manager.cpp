@@ -176,7 +176,7 @@ Id Manager::create(const DownloadRecipe& r)
 	i.partial = idgen_.get();
 
 	SharedFile f = app::share().add(i);
-	f.create();
+	f->create();
 
 	DownloadPtr d(new Download(*this, f));
 	downloads_.push_back(d);
@@ -243,11 +243,11 @@ void Manager::Start()
 	{
 		SharedFile f = v[i];
 		assert(f);
-		if(!starts_with(f.path(), app::settings().general.incomplete)) continue;
+		if(!starts_with(f->path(), app::settings().general.incomplete)) continue;
 
-		verb1::dl << "Loading: " << f.path() << std::endl;
+		verb1::dl << "Loading: " << f->path() << std::endl;
 		
-		f.partial(idgen_.get());
+		f->partial(idgen_.get());
 		
 		DownloadPtr d(new Download(*this, f));
 		d->load();

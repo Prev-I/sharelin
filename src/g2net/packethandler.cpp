@@ -188,9 +188,9 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		SharedFile f = app::share().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (f)
 		{ 
-			f.hit();
+			f->hit();
 			results.push_back(f);
-			verb2::g2 << "Successful hit: " << f.title() << " ";
+			verb2::g2 << "Successful hit: " << f->title() << " ";
 			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;
 		}
 	}
@@ -244,7 +244,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		for(uint i = 0; i < results.size(); ++i)
 		{
-			const FileInfo& inf = results[i].info();
+			const FileInfo& inf = results[i]->info();
 
 			w.Begin( g2::H );
 			if( !inf.sha1.empty() && !inf.ttr.empty() )

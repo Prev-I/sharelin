@@ -75,8 +75,8 @@ void sync_missing_info(const std::set<std::string>& files)
 
 void fix_missing_file(SharedFile f)
 {
-	verb1::dl << "Missing file " << f.path() << " . Creating." << std::endl;
-	f.create();
+	verb1::dl << "Missing file " << f->path() << " . Creating." << std::endl;
+	f->create();
 }
 
 void sync_missing_files(const std::set<std::string>& files)
@@ -86,7 +86,7 @@ void sync_missing_files(const std::set<std::string>& files)
 	std::vector<SharedFile> v;
 	app::share().dump(v);
 	for(size_t i = 0; i < v.size(); ++i)
-		if(starts_with(v[i].path(), app::settings().general.incomplete) && files.find(v[i].path()) == files.end())
+		if(starts_with(v[i]->path(), app::settings().general.incomplete) && files.find(v[i]->path()) == files.end())
 			fix_missing_file(v[i]);
 }
 

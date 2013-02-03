@@ -68,8 +68,8 @@ void Syncer::process_results()
 
 	foreach(SharedFile f, v) 
 	{
-		if (!f.partial())
-			storing.insert(f.path());
+		if (!f->partial())
+			storing.insert(f->path());
 	}
 
 	std::set <std::string> intersect;

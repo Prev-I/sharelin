@@ -77,7 +77,7 @@ inf::Download Download::info() const
 {
 	inf::Download i;
 
-	i.f = file_.info();
+	i.f = file_->info();
 	i.rate = transfer_->rate();
 	i.priority = transfer_->priority();
 	i.state = state_;
@@ -94,8 +94,8 @@ void Download::cancel()
 {
 	stop();
 	Unlink(InfPath());
-	const std::string path(file_.path());
-	file_.shutdown();
+	const std::string path(file_->path());
+	file_->shutdown();
 	app::share().remove(path);
 	Unlink(path);
 }
@@ -128,7 +128,7 @@ void Download::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint)
 
 void Download::DetachMe()
 {
-	if(file_) verb1::dl << "Detaching download of file " << file_.path() << std::endl;
+	if(file_) verb1::dl << "Detaching download of file " << file_->path() << std::endl;
 	else verb1::dl << "Detaching download" << std::endl;
 	async_hash_.cancel();
 	async_copy_.cancel();
@@ -138,24 +138,24 @@ void Download::DetachMe()
 
 void Download::finalize()
 {
-	std::string name = file_.title();
+	std::string name = file_->title();
 	if(name.empty()) name = DefaultURN();
-	if(file_.map().status() == Integrity::INVALID)
+	if(file_->map().status() == Integrity::INVALID)
 	{
 		verb1::dl << "File " << name << " has been downloaded, but may be corrupted. Moving." << std::endl;
 		name = "CORRUPTED_" + name;
 	}
 	else
 	{
-		assert(file_.map().status() == Integrity::VALID);
+		assert(file_->map().status() == Integrity::VALID);
 		verb1::dl << "File " << name << " has been successfully downloaded. Moving." << std::endl;
 	}
 
 	state_ = MOVE;
-	file_.sync();
+	file_->sync();
 	std::string newName = MakeAvailableName(app::settings().general.complete + "/" + name);
-	verb1::dl << "Copying file " << file_.path() << " to " << newName << std::endl;
-	async_copy_.copy(file_.path(), newName, bind(&Download::on_copied, this, _1));
+	verb1::dl << "Copying file " << file_->path() << " to " << newName << std::endl;
+	async_copy_.copy(file_->path(), newName, bind(&Download::on_copied, this, _1));
 //	work_.Run(async_copy::Task(file_.path(), newName, boost::bind(&Download::Copied, this, _1)));
 }
 
@@ -172,9 +172,9 @@ void Download::on_copied(const boost::system::error_code& err)
 
 			Unlink(InfPath());
 
-			file_.finalize_partial(to);
+			file_->finalize_partial(to);
 			
-			inf::history::Download hist(to, file_.size());
+			inf::history::Download hist(to, file_->size());
 			app::history().Add(hist);
 
 			verb1::dl << "File " << to << " is ready to use" << std::endl;
@@ -201,11 +201,11 @@ void Download::on_hashed(const boost::system::error_code& err)
 
 	if(err)
 	{
-		file_.set_invalid(r);
+		file_->set_invalid(r);
 		return;
 	}
 
-	assert(r.length() == file_.size());
+	assert(r.length() == file_->size());
 	assert(r.offset() == 0);
 
 	const hash::SHA1 sha1 = async_hash_.sha1();
@@ -214,22 +214,22 @@ void Download::on_hashed(const boost::system::error_code& err)
 	const hash::ED2K ed2k = async_hash_.ed2k();
 
 	bool match = false;
-	match |= !sha1.empty() && sha1 == file_.sha1(); 
-	match |= !ttr.empty() && ttr == file_.ttr(); 
-	match |= !md5.empty() && md5 == file_.md5(); 
-	match |= !ed2k.empty() && ed2k == file_.ed2k(); 
+	match |= !sha1.empty() && sha1 == file_->sha1(); 
+	match |= !ttr.empty() && ttr == file_->ttr(); 
+	match |= !md5.empty() && md5 == file_->md5(); 
+	match |= !ed2k.empty() && ed2k == file_->ed2k(); 
 
 	if(match)
 	{
 	//	verb.bas << "Setting range VALID: " << r.First() << "-" << r.Last() << verb.flush;
-		file_.set_valid(r);
+		file_->set_valid(r);
 	}
 	else
 	{
-		verb2::dl << "Invalidating " << file_.path() << " Range: " << r.first() << "-" << r.last() << std::endl;
+		verb2::dl << "Invalidating " << file_->path() << " Range: " << r.first() << "-" << r.last() << std::endl;
 	//	verb.bas << result.ttr.ToString() << verb.flush;
 	//	verb.bas << fileInfo_.tigerTree.Get(r).ToString() << verb.flush;
-		file_.set_invalid(r);
+		file_->set_invalid(r);
 	}
 
 	finalize();
@@ -237,34 +237,34 @@ void Download::on_hashed(const boost::system::error_code& err)
 
 void Download::on_transferred()
 {
-	const Integrity s = file_.map().status();
+	const Integrity s = file_->map().status();
 
 	if(s == Integrity::FULL)
 	{
 		state_ = HASH;
-		file_.sync();
+		file_->sync();
 	//	work_.Run(async_hash::Task(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), boost::bind(&Download::Hashed, this, _1)));
-		async_hash_.run(file_.path(), hash::Mask::ANY, ByteRange(0, file_.size()), 0, bind(&Download::on_hashed, this, _1));
+		async_hash_.run(file_->path(), hash::Mask::ANY, ByteRange(0, file_->size()), 0, bind(&Download::on_hashed, this, _1));
 	}
 	else finalize();
 }
 
 std::string Download::DefaultURN() const
 {
-	if(!file_.sha1().empty() )
-		return "sha1:" + file_.sha1().toString();
-	if(!file_.ed2k().empty())
-		return "ed2k:" + file_.ed2k().toString();
-	if(!file_.ttr().empty())
-		return "ttr:" + file_.ttr().toString();
-	if(!file_.md5().empty())
-		return "md5:" + file_.md5().toString();
+	if(!file_->sha1().empty() )
+		return "sha1:" + file_->sha1().toString();
+	if(!file_->ed2k().empty())
+		return "ed2k:" + file_->ed2k().toString();
+	if(!file_->ttr().empty())
+		return "ttr:" + file_->ttr().toString();
+	if(!file_->md5().empty())
+		return "md5:" + file_->md5().toString();
 	return std::string();
 }
 
 std::string Download::InfPath()
 {
-	return app::settings().general.incomplete + "/inf/" + FileName(file_.path()) + ".inf";
+	return app::settings().general.incomplete + "/inf/" + FileName(file_->path()) + ".inf";
 }
 
 void Download::load()
