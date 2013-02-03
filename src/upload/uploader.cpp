@@ -227,7 +227,7 @@ void Uploader::ProcessRequest()
 		if(!lastFile.empty() && traf_.total())
 			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, lastRequest.client, traf_.total(), endpoint_));
 
-		file_->requested();
+		file_->increase_requests();
 	}
 
 	if( request_.range.last() >= file_->size() ) 

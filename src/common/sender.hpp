@@ -88,11 +88,9 @@ private:
 		T& obj_;
 	};
 
-	template <class T> T min3(const T& a, const T& b, const T& c)
+	template <class T> T min(const T& a, const T& b, const T& c)
 	{
-		if(a <= b && a <= c) return a;
-		if(b <= a && b <= c) return b;
-		return c;
+		return std::min(std::min(a, b), c);
 	}
 
 	void send()
@@ -105,7 +103,7 @@ private:
 			return;
 		}
 
-		const std::size_t size = min3(bandwidth_->quota(), buffer_->remain(), chunk_size_);
+		const std::size_t size = min(bandwidth_->quota(), buffer_->remain(), chunk_size_);
 		bandwidth_->consume(size);
 		data_.resize(size);
 		buffer_->get(&data_[0], size);

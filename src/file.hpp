@@ -35,40 +35,47 @@ public:
 
 	File(const FileInfo&, CacheNotifier);
 
+	void create();
 	void read(char* buffer, int64 length, int64 offset);
 	void write(const char* buffer, int64 length, int64 offset);
-	void create();
 	void relink(const std::string&);
+	void finalize_partial(const std::string&);
 	void sync();
-	void requested() { ++info_.requests; }
-	void hit() { ++info_.hits; }
+	void shutdown();
+
+	file_offset_t size() const { return info_.size; }
+
+	void increase_requests() { ++info_.requests; }
+	void increase_hits() { ++info_.hits; }
+
 	void tiger_tree(const TigerTree& t) { info_.tiger_tree = t; }
 	const TigerTree& tiger_tree() const { return info_.tiger_tree; }
+
 	void partial(Id id) { info_.partial = id; }
 	Id partial() const { return info_.partial; }
-	file_offset_t size() const { return info_.size; }
+
 	void set_valid(ByteRange r) { info_.map.set_valid(r); }
 	void set_invalid(ByteRange r) { info_.map.set_invalid(r); }
+
 	void scanned(const hash::SHA1&, const TigerTree&, const hash::MD5&, const hash::ED2K&, file_offset_t);
 	void resolve_hashes(const hash::SHA1&, const hash::TTR&, const hash::MD5&, const hash::ED2K&);
-	void shutdown();
 	void sha1(const hash::SHA1&);
 	void ttr(const hash::TTR&);
 	void md5(const hash::MD5&);
 	void ed2k(const hash::ED2K&);
 	void name(const std::string&);
-	void finalize_partial(const std::string&);
-	std::string path() const { return info_.path; }
-	std::string title() const { return info_.title(); }
 	hash::SHA1 sha1() const { return info_.sha1; }
 	hash::TTR ttr() const { return info_.ttr; }
 	hash::MD5 md5() const { return info_.md5; }
 	hash::ED2K ed2k() const { return info_.ed2k; }
+
+	std::string path() const { return info_.path; }
+	std::string title() const { return info_.title(); }
 	std::string name() const { return info_.name; }
 	const FileMap& map() const { return info_.map; }
 
 	const FileInfo& info() const { return info_; }
-	FileInfo& info() { return info_; }
+	//FileInfo& info() { return info_; }
 
 private:
 	friend class SharedFile;

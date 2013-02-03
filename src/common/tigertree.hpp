@@ -40,10 +40,9 @@ public:
 
 	bool test_range(file_offset_t offset, file_offset_t length, const char* p_hash) const;
 	bool empty() const;
-	std::size_t sizeInBytes() const;
+	std::size_t size_in_bytes() const;
 
-	template <typename T>
-	void toBytes(T out) const
+	template <typename T> void to_bytes(T out) const
 	{
 		for(size_t i = 0; i < tree_.size(); i++)
 			if(!tree_[i].empty()) std::copy(tree_[i].begin(), tree_[i].end(), out);

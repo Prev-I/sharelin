@@ -188,7 +188,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		SharedFile f = app::share().findHashes(criteria.sha1, criteria.ttr, criteria.ed2k, criteria.md5); 
 		if (f)
 		{ 
-			f->hit();
+			f->increase_hits();
 			results.push_back(f);
 			verb2::g2 << "Successful hit: " << f->title() << " ";
 			verb2::g2 << "from " << ep << " return: " << returnEndpoint << std::endl;

@@ -31,10 +31,10 @@ void tiger(const char* buf, std::size_t len, char* hash)
 
 } //namespace 
 
-std::size_t TigerTree::sizeInBytes() const
+std::size_t TigerTree::size_in_bytes() const
 {
-	std::size_t sz = 0;
-	for(uint i = 0; i < tree_.size(); ++i)
+	size_t sz = 0;
+	for(size_t i = 0; i < tree_.size(); ++i)
 		sz += tree_[i].empty() ? 0 : hash_size;
 	return sz;
 }

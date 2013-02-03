@@ -47,9 +47,8 @@ std::ostream& operator<<(std::ostream& os, const FileMap& m)
 
 std::ostream& operator<<(std::ostream& os, const TigerTree& t)
 {
-	std::vector <char> v; 
-	v.reserve(t.sizeInBytes());
-	t.toBytes(std::back_inserter(v));
+	std::vector <char> v(t.size_in_bytes());
+	t.to_bytes(v.begin());
 
 	std::string s;
 	conv::Base32::encode(v.begin(), v.end(), std::back_inserter(s));
