@@ -34,6 +34,7 @@
 #include "sender.hpp"
 #include "traf_client.hpp"
 #include "file_send_buffer.hpp"
+#include "bytes_send_buffer.hpp"
 
 class UploadBuffer;
 
@@ -95,7 +96,8 @@ private:
 	g2::QueueInfo qinfo_;
 	g2::HttpRequest request_;
 	SharedFile file_;
-	FileSendBuffer buffer_;
+	FileSendBuffer file_buffer_;
+	BytesSendBuffer bytes_buffer_;
 };
 
 } // namespace upload_details

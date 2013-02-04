@@ -142,8 +142,10 @@ void Uploader::TranslateRequest()
 	
 	if (!file_) throw Unhandled(404, "Not found");
 
+	/*
 	if( file_->partial() ) 
 		throw Unhandled(500, "Partial uploads not implemented");
+		*/
 
 	while( std::getline( s, line ) && line != "\r" )
 	{
@@ -171,15 +173,24 @@ void Uploader::TranslateRequest()
 		}
 	}
 
-	if( request_.range.empty() ) throw std::range_error( "Range is empty" );
+	if( request_.range.empty() ) 
+		request_.range.set_bound(0, file_->size() - 1);
+
+	if( file_->partial() && file_->map().status(request_.range) != Integrity::VALID )
+			throw Unhandled(416, "Requested Range Not Satisfiable");
+
+	//if( request_.range.empty() ) throw std::range_error( "Range is empty" );
 }
 
 void Uploader::StartSession(std::ostream& r)
 {
 	if( qinfo_.Enqueued() )
 	{
+		verb2::upl << "Queuing uploader " << endpoint_ << ": " 
+			<< qinfo_.position << " of " << qinfo_.length << std::endl;
+
 		status_ = QUEUED;
-		verb2::upl << "Queuing uploader " << endpoint_ << ": " << qinfo_.position << " of " << qinfo_.length << std::endl;
+
 		r << "HTTP/1.1 503 Busy queued\r\n";
 		ComposeCommonHeaders(r);
 		r << qinfo_.Header() << "\r\n";
@@ -193,7 +204,7 @@ void Uploader::StartSession(std::ostream& r)
 		{
 			//File f = app::GetFileMgr()->Open( fileInfo_->path, fio::READ );
 			file_.open();
-			buffer_.reset(file_, request_.range);
+			file_buffer_.reset(file_, request_.range);
 			/*
 			pBuffer_.reset(new UploadFileBuffer(file_, request_.range));
 			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
@@ -225,7 +236,8 @@ void Uploader::ProcessRequest()
 		verb1::upl << "Host " << endpoint_ << " requested file: " << file_->title() << std::endl;
 
 		if(!lastFile.empty() && traf_.total())
-			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, lastRequest.client, traf_.total(), endpoint_));
+			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, 
+						lastRequest.client, traf_.total(), endpoint_));
 
 		file_->increase_requests();
 	}
@@ -272,7 +284,8 @@ void Uploader::HandleRequest()
 
 	r << "\r\n";
 
-	ba::async_write( *pSock_, responseBuf_, boost::bind( &Uploader::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
+	ba::async_write( *pSock_, responseBuf_, 
+			boost::bind( &Uploader::OnResponseSent, shared_from_this(), ba::placeholders::error ) );
 }
 
 void Uploader::OnResponseSent( const bs::error_code& err )
@@ -283,8 +296,10 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	{
 		if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
 		{
-			verb3::upl << "Sending range " << buffer_.range() << " of " << file_->title() << " to " << endpoint_ << std::endl;
-			sender_.send(buffer_, bind(&Uploader::on_data_sent, shared_from_this(), _1));
+			verb3::upl << "Sending range " << file_buffer_.range() 
+				<< " of " << file_->title() << " to " << endpoint_ << std::endl;
+
+			sender_.send(file_buffer_, bind(&Uploader::on_data_sent, shared_from_this(), _1));
 		}
 		else 
 		{
@@ -296,7 +311,9 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 					<< request_.range << " of " << file_->title() << " to " << endpoint_ << std::endl;
 			}
 			else assert(status_ == QUEUED);
-			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+
+			ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", 
+					boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 		}
 	}
 	else if(err != ba::error::operation_aborted)
@@ -348,7 +365,9 @@ void Uploader::on_data_sent(const bs::error_code& err)
 	{
 		timestamp_ = util::now();
 		status_ = IDLE;
-		verb3::upl << "Range " << buffer_.range() << " of " << file_->title() << " has been transferred to " << endpoint_ << std::endl;
+
+		verb3::upl << "Range " << file_buffer_.range() << " of " 
+			<< file_->title() << " has been transferred to " << endpoint_ << std::endl;
 
 		if(!request_.keepAlive)
 		{
@@ -357,7 +376,8 @@ void Uploader::on_data_sent(const bs::error_code& err)
 			return;
 		}
 
-		ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
+		ba::async_read_until( *pSock_, requestBuf_, "\r\n\r\n", 
+				boost::bind( &Uploader::OnRequest, shared_from_this(), ba::placeholders::error ) );
 	}
 	else if( err != ba::error::operation_aborted )
 	{
@@ -417,7 +437,8 @@ void Uploader::DetachMe()
 void Uploader::Close()
 {
 	if(!file_.expired() && traf_.total())
-		app::history().Add(inf::history::Upload(request_.nick, file_->path(), request_.client, traf_.total(), endpoint_));
+		app::history().Add(inf::history::Upload(request_.nick, 
+					file_->path(), request_.client, traf_.total(), endpoint_));
 
 	if(status_ != CLOSED)
 	{
