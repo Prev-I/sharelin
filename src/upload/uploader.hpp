@@ -33,8 +33,7 @@
 #include "inf/upload.hpp"
 #include "sender.hpp"
 #include "traf_client.hpp"
-#include "file_send_buffer.hpp"
-#include "bytes_send_buffer.hpp"
+#include "uploader_state.hpp"
 
 class UploadBuffer;
 
@@ -59,6 +58,9 @@ public:
 	inf::Uploader info() const;
 
 private:
+	friend class UploaderStateFile;
+	friend class UploaderStateTiger;
+
 	enum StatusType{IDLE, QUEUED, TRANSFER, CLOSING, CLOSED};
 	enum { RESERVED_BUFFER_SIZE = 256 * 1024 };
 
@@ -74,12 +76,15 @@ private:
 	void DetachMe();
 	void OnRequest( const bs::error_code& );
 	void HandleRequest();
-	void ProcessRequest();
+	void process_request(std::ostream&);
 	void TranslateRequest();
 	void OnResponseSent( const bs::error_code& );
 	void ComposeCommonHeaders( std::ostream& );
 	void on_data_sent( const bs::error_code& );
 	void StartSession(std::ostream&);
+	void setup_file();
+	void process_queued(std::ostream&);
+	Ptr ptr();
 
 	Manager& manager_;
 	TcpSocketPtr pSock_;
@@ -96,8 +101,7 @@ private:
 	g2::QueueInfo qinfo_;
 	g2::HttpRequest request_;
 	SharedFile file_;
-	FileSendBuffer file_buffer_;
-	BytesSendBuffer bytes_buffer_;
+	boost::scoped_ptr<UploaderState> state_;
 };
 
 } // namespace upload_details

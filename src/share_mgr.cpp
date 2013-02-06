@@ -152,7 +152,7 @@ void ShareMgr::finalize(Id id, const std::string& path)
 }
 */
 
-SharedFile ShareMgr::findUrn(const std::string& urn)
+SharedFile ShareMgr::find_urn(const std::string& urn)
 {
 	const std::size_t pos = urn.find_last_of( ':' );
 	if( pos == std::string::npos ) return SharedFile();
@@ -162,7 +162,8 @@ SharedFile ShareMgr::findUrn(const std::string& urn)
 		if( istarts_with( urn, "urn:sha1:" ) || istarts_with( urn, "sha1:" ) )
 			return findHash( hash::SHA1( urn.substr( pos + 1 ) ) );
 
-		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) )
+		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) ||
+				istarts_with( urn, "urn:tree:tiger:"))
 			return findHash( hash::TTR( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )

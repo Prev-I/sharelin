@@ -26,15 +26,18 @@ namespace g2 {
 struct HttpRequest
 {
 	enum MethodType {GET, HEAD};
+	enum ObjectType {SHARED_FILE, TIGER_TREE};
 
 	HttpRequest(): keepAlive(false), method(GET) {}
 
 	bool keepAlive;
 	MethodType method;
+	ObjectType object;
 	std::string urn;
 	std::string nick;
 	std::string client;
 	ByteRange range;
+
 };
 
 } //namespace G2

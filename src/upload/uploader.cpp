@@ -37,6 +37,8 @@
 #include "app.hpp"
 #include "traf.hpp"
 #include "util.hpp"
+#include "uploader_state_file.hpp"
+#include "uploader_state_tiger.hpp"
 
 using boost::istarts_with;
 using boost::starts_with;
@@ -118,9 +120,24 @@ void Uploader::OnRequest( const bs::error_code& err )
 	}
 }
 
-void Uploader::TranslateRequest()
+Uploader::Ptr Uploader::ptr()
 {
+	return shared_from_this();
+}
+
+void Uploader::setup_file()
+{
+	const size_t first_separator = request_.urn.find('&');
+	file_ = app::share().find_urn( request_.urn.substr(0, first_separator)); 
+}
+
+void Uploader::process_request(std::ostream& ostr)
+{
+	verb3::upl << "Processing uploading request from " << endpoint_ << std::endl;
+
 	request_.range.reset();
+	const std::string last_file = !file_.expired() ? file_->path() : std::string();
+	const g2::HttpRequest last_request = request_;
 
 	std::istream s( &requestBuf_ );
 
@@ -133,19 +150,27 @@ void Uploader::TranslateRequest()
 	else throw Unhandled(400, "Unknown method" );
 
 	s >> line; //object
-	if( !starts_with( line, "/uri-res/N2R?" ) ) 
-		throw Unhandled(400, "Requested uri type is not supported");
+	if( starts_with( line, "/uri-res/N2R?" ) ) 
+		state_.reset(new UploaderStateFile(this));
+	else if( starts_with( line, "/gnutella/tigertree/v3?" ) ) 
+		state_.reset(new UploaderStateTiger(this));
+	else throw Unhandled(400, "Requested uri type is not supported");
 
 	request_.urn = line.substr(line.find('?') + 1);
+	setup_file();
+	if( !file_ || !state_->is_found() )
+		throw Unhandled(404, "Not found");
 
-	file_ = app::share().findUrn( request_.urn ); 
-	
-	if (!file_) throw Unhandled(404, "Not found");
+	state_->print_request();
 
-	/*
-	if( file_->partial() ) 
-		throw Unhandled(500, "Partial uploads not implemented");
-		*/
+	if(last_file != file_->path())
+	{
+		if(!last_file.empty() && traf_.total())
+			app::history().Add(inf::history::Upload(last_request.nick, last_file, 
+					last_request.client, traf_.total(), endpoint_));
+		file_->increase_requests();
+	}
+
 
 	while( std::getline( s, line ) && line != "\r" )
 	{
@@ -168,82 +193,43 @@ void Uploader::TranslateRequest()
 
 			int result = sscanf( value.c_str(), "bytes=%llu-%llu", &first, &last );
 			if( result == 0 ) throw Unhandled(416, "Couldn't parse range");
-			if( result == 1 ) request_.range.set_bound( first, file_->size() - 1);
+			if( result == 1 ) request_.range.set_bound( first, state_->size() - 1);
 			if( result == 2 ) request_.range.set_bound( first, last );
 		}
 	}
 
+	if( qinfo_.Enqueued() ) 
+		process_queued(ostr);
+	else
+	{
+		verb3::upl << "Starting data transfer to " << endpoint_ << std::endl;
+		status_ = TRANSFER;
+		state_->process_transfer(ostr);
+
+		ostr << "Content-Length: " << (request_.method == g2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
+	}
+	/*
 	if( request_.range.empty() ) 
 		request_.range.set_bound(0, file_->size() - 1);
 
 	if( file_->partial() && file_->map().status(request_.range) != Integrity::VALID )
 			throw Unhandled(416, "Requested Range Not Satisfiable");
+			*/
 
 	//if( request_.range.empty() ) throw std::range_error( "Range is empty" );
 }
 
-void Uploader::StartSession(std::ostream& r)
+void Uploader::process_queued(std::ostream& r)
 {
-	if( qinfo_.Enqueued() )
-	{
-		verb2::upl << "Queuing uploader " << endpoint_ << ": " 
-			<< qinfo_.position << " of " << qinfo_.length << std::endl;
+	verb2::upl << "Queuing uploader " << endpoint_ << ": " 
+		<< qinfo_.position << " of " << qinfo_.length << std::endl;
 
-		status_ = QUEUED;
+	status_ = QUEUED;
 
-		r << "HTTP/1.1 503 Busy queued\r\n";
-		ComposeCommonHeaders(r);
-		r << qinfo_.Header() << "\r\n";
-		r << "Content-Length: 0\r\n";
-	}
-	else
-	{
-		verb3::upl << "Starting data transfer to " << endpoint_ << std::endl;
-		status_ = TRANSFER;
-		if(request_.method == g2::HttpRequest::GET)
-		{
-			//File f = app::GetFileMgr()->Open( fileInfo_->path, fio::READ );
-			file_.open();
-			file_buffer_.reset(file_, request_.range);
-			/*
-			pBuffer_.reset(new UploadFileBuffer(file_, request_.range));
-			pBuffer_->Reserve(RESERVED_BUFFER_SIZE);
-			*/
-		}
-
-		bool partial = request_.range.length() < file_->size();
-		if( !partial ) r << "HTTP/1.1 200 OK";
-		else r << "HTTP/1.1 206 Partial content";
-		r << "\r\n";
-
-		ComposeCommonHeaders( r );
-
-		if( partial ) r << "Content-Range: bytes=" << request_.range << "/" << file_->size() << "\r\n"; 
-		r << "Content-Length: " << (request_.method == g2::HttpRequest::GET ? request_.range.length() : 0) << "\r\n"; 
-	}
-}
-
-void Uploader::ProcessRequest()
-{
-	const g2::HttpRequest lastRequest = request_;
-	const std::string lastFile = !file_.expired() ? file_->path() : std::string();
-	verb3::upl << "Processing uploading request from " << endpoint_ << std::endl;
- 
-	TranslateRequest(); 
-
-	if(lastRequest.urn != request_.urn)
-	{
-		verb1::upl << "Host " << endpoint_ << " requested file: " << file_->title() << std::endl;
-
-		if(!lastFile.empty() && traf_.total())
-			app::history().Add(inf::history::Upload(lastRequest.nick, lastFile, 
-						lastRequest.client, traf_.total(), endpoint_));
-
-		file_->increase_requests();
-	}
-
-	if( request_.range.last() >= file_->size() ) 
-		throw Unhandled(416, "Range is too large" );
+	r << "HTTP/1.1 503 Busy queued\r\n";
+	ComposeCommonHeaders(r);
+	r << qinfo_.Header() << "\r\n";
+	r << "Content-Length: 0\r\n";
 }
 
 void Uploader::HandleRequest()
@@ -261,9 +247,7 @@ void Uploader::HandleRequest()
 			if(status_ == QUEUED && util::now() - timestamp_ < std::time_t(qinfo_.pollMin))
 				throw Unhandled(503, "Polling too often");
 
-
-			ProcessRequest();
-			StartSession( r );
+			process_request(r);
 		}
 		catch(Unhandled& e)
 		{
@@ -295,12 +279,7 @@ void Uploader::OnResponseSent( const bs::error_code& err )
 	if(!err && status_ != CLOSING && !file_.expired())
 	{
 		if(status_ == TRANSFER && request_.method == g2::HttpRequest::GET)
-		{
-			verb3::upl << "Sending range " << file_buffer_.range() 
-				<< " of " << file_->title() << " to " << endpoint_ << std::endl;
-
-			sender_.send(file_buffer_, bind(&Uploader::on_data_sent, shared_from_this(), _1));
-		}
+			state_->start_transfer();
 		else 
 		{
 			if(status_ == TRANSFER)
@@ -366,8 +345,8 @@ void Uploader::on_data_sent(const bs::error_code& err)
 		timestamp_ = util::now();
 		status_ = IDLE;
 
-		verb3::upl << "Range " << file_buffer_.range() << " of " 
-			<< file_->title() << " has been transferred to " << endpoint_ << std::endl;
+		state_->on_sent();
+		state_.reset();
 
 		if(!request_.keepAlive)
 		{

@@ -52,7 +52,7 @@ public:
 
 	SharedFile get(Id);
 	SharedFile findPath(const std::string& path);
-	SharedFile findUrn(const std::string&);
+	SharedFile find_urn(const std::string&);
 	SharedFile findHash(const hash::SHA1&);
 	SharedFile findHash(const hash::TTR&);
 	SharedFile findHash(const hash::MD5&);

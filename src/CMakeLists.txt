@@ -95,6 +95,9 @@ set (SHARELIN_SRC
 		upload/manager.cpp
 		upload/uploader.cpp
 		upload/file_send_buffer.cpp
+		upload/bytes_send_buffer.cpp
+		upload/uploader_state_file.cpp
+		upload/uploader_state_tiger.cpp
     )
 
 set (G2NET_SRC
