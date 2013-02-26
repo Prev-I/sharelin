@@ -26,6 +26,7 @@
 #include "querylang.hpp"
 #include "app.hpp"
 #include "share/tag.hpp"
+#include "../verb.hpp"
 
 using namespace share_details;
 
@@ -163,7 +164,7 @@ SharedFile ShareMgr::find_urn(const std::string& urn)
 			return findHash( hash::SHA1( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ttr:" ) || istarts_with( urn, "ttr:" ) ||
-				istarts_with( urn, "urn:tree:tiger:"))
+				istarts_with( urn, "urn:tree:tiger/:"))
 			return findHash( hash::TTR( urn.substr( pos + 1 ) ) );
 
 		if( istarts_with( urn, "urn:ed2k:" ) || istarts_with( urn, "ed2k:" ) )
@@ -172,7 +173,10 @@ SharedFile ShareMgr::find_urn(const std::string& urn)
 		if( istarts_with( urn, "urn:md5:" ) || istarts_with( urn, "md5:" ) )
 			return findHash( hash::MD5( urn.substr( pos + 1 ) ) );
 	}
-	catch(std::exception&){}
+	catch(std::exception&)
+	{
+		verb1::shr << "Couldn't find urn: " << urn << std::endl;
+	}
 
 	return SharedFile();
 }

@@ -31,6 +31,19 @@ void tiger(const char* buf, std::size_t len, char* hash)
 
 } //namespace 
 
+std::size_t TigerTree::depth() const
+{
+	size_t p = 1;
+	size_t d = 0;
+	while(p <= tree_.size())
+	{
+		p <<= 1;
+		++d;
+	}
+
+	return d;
+}
+
 std::size_t TigerTree::size_in_bytes() const
 {
 	size_t sz = 0;

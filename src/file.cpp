@@ -18,6 +18,7 @@
 
 #include "file.hpp"
 #include "util.hpp"
+#include "debug.hpp"
 
 using util::now;
 
@@ -50,6 +51,7 @@ void File::resolve_hashes(const hash::SHA1& hsha1, const hash::TTR& httr, const 
 
 void File::scanned(const hash::SHA1& hsha1, const TigerTree& htt, const hash::MD5& hmd5, const hash::ED2K& hed2k, file_offset_t sz)
 {
+	assert(!htt.empty());
 	info_.sha1 = hsha1;
 	info_.ttr = htt.root();
 	info_.md5 = hmd5;

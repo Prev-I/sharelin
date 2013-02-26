@@ -45,8 +45,10 @@ public:
 	template <typename T> void to_bytes(T out) const
 	{
 		for(size_t i = 0; i < tree_.size(); i++)
-			if(!tree_[i].empty()) std::copy(tree_[i].begin(), tree_[i].end(), out);
+			if(!tree_[i].empty()) out = std::copy(tree_[i].begin(), tree_[i].end(), out);
 	}
+
+	size_t depth() const;
 
 	template <typename T>
 	void fromBytes(T begin, uint nbytes, size_type size)

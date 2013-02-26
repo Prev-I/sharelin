@@ -33,11 +33,15 @@ ThreadPool::ThreadPool(boost::asio::io_service& io, TaskQueue& q, size_t sz):
 void ThreadPool::cancel_all()
 {
 	for(Jobs::iterator i = jobs_.begin(); i != jobs_.end(); ++i)
-	{
-		Job* j = *i;
-		j->cancel = true;
-		j->thread.join();
-	}
+		cancel(*i);
+}
+
+void ThreadPool::cancel(Job* j)
+{
+	verb1::asy << "Cancelling async task: " << j->name() << " (ps: " << jobs_.size() << ")" << std::endl;
+	j->cancel = true;
+	j->thread.join();
+	verb1::asy << "Task cancelled: " << j->name() << std::endl;
 }
 
 void ThreadPool::grab_tasks()
@@ -64,8 +68,7 @@ void ThreadPool::cancel(TaskId id)
 
 	assert(j);
 
-	j->cancel = true;
-	j->thread.join();
+	cancel(j);
 }
 
 void ThreadPool::async_run(Job* j)

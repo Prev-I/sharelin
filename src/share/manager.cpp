@@ -35,6 +35,7 @@
 #include "util.hpp"
 #include "tools.hpp"
 #include "settings.hpp"
+#include "debug.hpp"
 
 using boost::lexical_cast;
 using boost::bad_lexical_cast;
@@ -192,6 +193,7 @@ bool Manager::save()
 
 	for(uint i = 0; i < v.size(); ++i)
 		f << v[i].info();
+
 	f.close();
 
 	return true;

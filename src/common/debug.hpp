@@ -11,7 +11,7 @@
 #define PRINT3(s1, s2, s3) std::cout << s1 << " " << s2 << " " << s3 << std::endl;
 
 template <typename T> 
-void printHex(T begin, T end)
+void print_hex(T begin, T end)
 {
 	for(T i = begin; i != end; ++i)
 	{

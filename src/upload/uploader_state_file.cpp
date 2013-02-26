@@ -59,6 +59,12 @@ void UploaderStateFile::process_transfer(std::ostream& r)
 	r << "\r\n";
 	uploader_.ComposeCommonHeaders( r );
 	if( partial ) r << "Content-Range: bytes=" << range << "/" << file_size << "\r\n"; 
+
+	const TigerTree& t = uploader_.file_->tiger_tree();
+	if( !t.empty() )
+		r << "X-Thex-URI: /gnutella/thex/v3?urn:tree:tiger/:"
+			<< uploader_.file_->ttr().toString() << "&depth=" << t.depth() << ";" << "\r\n";
+
 }
 
 void UploaderStateFile::print_request() const

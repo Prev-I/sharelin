@@ -44,11 +44,13 @@ private:
 	{
 		Job(const Task& t): task(t), cancel(false) {}
 
+		const std::string name() const { return task.name; }
 		Task task;
 		bool cancel;
 		boost::thread thread;
 	};
 
+	void cancel(Job*);
 	void async_run(Job*);
 	void done(Job*);
 
