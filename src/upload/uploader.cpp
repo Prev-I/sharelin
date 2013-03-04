@@ -153,7 +153,7 @@ void Uploader::process_request(std::ostream& ostr)
 	verb1::upl << "Got request: " << line << std::endl;
 	if( starts_with( line, "/uri-res/N2R?" ) ) 
 		state_.reset(new UploaderStateFile(this));
-	else if( starts_with( line, "/gnutella/thex/v3?" ) ) 
+	else if( starts_with( line, "/gnutella/thex/v3?" ) || starts_with( line, "/gnutella/tirgertree/v3?" )) 
 	{
 		verb1::upl << "Switching to tiger tree upload state: " << line << std::endl;
 		state_.reset(new UploaderStateTiger(this));
