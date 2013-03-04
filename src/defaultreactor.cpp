@@ -305,6 +305,7 @@ void DefaultReactor::QDownloadCreateFromMagnet(const std::string& link)
 			try
 			{
 				std::size_t pos = line.find("http://");
+				//fixme what if there is no http://
 				line.erase(0, pos + 7);
 				pos = line.find("/");
 				const std::string ep = line.substr(0, pos);

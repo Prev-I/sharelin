@@ -192,7 +192,7 @@ void Fetcher::assign_task(Downloader::Ptr p)
 		Sources::iterator i = sources_.find(p->endpoint());
 		std::string uri;
 		if(i != sources_.end()) uri = i->second.uri;
-		else uri = "/uri-res/N2R?urn:sha1:" + file_->sha1().toString();
+		if(uri.empty()) uri = "/uri-res/N2R?urn:sha1:" + file_->sha1().toString(); //FIXME what if we don't have sha1?
 
 		HttpTask t(HttpTask::FETCH_FILE, uri);
 		ByteRange r = range_destribute_.select_range(p);
