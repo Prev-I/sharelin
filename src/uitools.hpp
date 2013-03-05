@@ -23,8 +23,8 @@
 
 #include <boost/bind.hpp>
 
-#include "ui/template.hpp"
-#include "ui/sortoption.hpp"
+#include "ui/common/template.hpp"
+#include "ui/common/sortoption.hpp"
 #include "filemap.hpp"
 #include "fileinfo.hpp"
 #include "sharedfile.hpp"

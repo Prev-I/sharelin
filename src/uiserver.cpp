@@ -22,7 +22,7 @@
 #include "webuiclient.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "ui/tag.hpp"
+#include "ui/common/tag.hpp"
 #include "filesystem.hpp"
 #include "foreach.hpp"
 #include "uireactor.hpp"

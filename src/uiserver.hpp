@@ -29,8 +29,8 @@
 
 #include "io.hpp"
 #include "env.hpp"
-#include "ui/sortoption.hpp"
-#include "ui/tag.hpp"
+#include "ui/common/sortoption.hpp"
+#include "ui//common/tag.hpp"
 #include "uiclient.hpp"
 #include "ui_searches.hpp"
 

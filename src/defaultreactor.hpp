@@ -22,8 +22,8 @@
 #include <algorithm>
 
 #include "uireactor.hpp"
-#include "ui/template.hpp"
-#include "ui/tag.hpp"
+#include "ui/common/template.hpp"
+#include "ui/common/tag.hpp"
 #include "types.hpp"
 #include "inf/download.hpp"
 

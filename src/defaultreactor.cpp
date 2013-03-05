@@ -43,8 +43,8 @@
 #include "settings_control.hpp"
 #include "uploads.hpp"
 
-#include "ui/srgroup.hpp"
-#include "ui/tag.hpp"
+#include "ui/common/srgroup.hpp"
+#include "ui/common/tag.hpp"
 
 using namespace Ui;
 using boost::istarts_with;

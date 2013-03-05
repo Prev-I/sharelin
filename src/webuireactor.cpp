@@ -23,7 +23,7 @@
 
 #include "url.hpp"
 #include "webuireactor.hpp"
-#include "ui/query.hpp"
+#include "ui/common/query.hpp"
 #include "settings.hpp"
 #include "webuiserver.hpp"
 #include "downloads.hpp"

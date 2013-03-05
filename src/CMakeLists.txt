@@ -199,10 +199,10 @@ set (FIO_SRC
 		fio/common
     )
 set (UI_SRC
-		ui/query
-		ui/tag
-		ui/template
-		ui/sortprefs
+		ui/common/query
+		ui/common/tag
+		ui/common/template
+		ui/common/sortprefs
     )
 
 set (SETTINGS_SRC

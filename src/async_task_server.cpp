@@ -18,8 +18,8 @@
 
 #include <boost/bind.hpp>
 
-#include "async_task/server.hpp"
 #include "async_task_server.hpp"
+#include "async_task/server.hpp"
 
 using namespace async_task;
 

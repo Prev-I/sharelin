@@ -31,8 +31,8 @@
 #include "verb.hpp"
 #include "io.hpp"
 
-#include "ui/query.hpp"
-#include "ui/template.hpp"
+#include "ui/common/query.hpp"
+#include "ui/common/template.hpp"
 #include "util.hpp"
 
 using boost::iequals;

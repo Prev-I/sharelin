@@ -21,7 +21,7 @@
 
 #include <functional>
 
-#include "ui/sortoption.hpp"
+#include "ui/common/sortoption.hpp"
 #include "inf/download.hpp"
 
 namespace Ui {

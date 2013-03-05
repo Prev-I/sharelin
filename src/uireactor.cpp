@@ -17,7 +17,7 @@
 */
 
 #include "uireactor.hpp"
-#include "ui/template.hpp"
+#include "ui/common/template.hpp"
 #include "ui_mgr.hpp"
 
 namespace Ui {

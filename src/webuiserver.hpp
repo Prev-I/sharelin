@@ -22,7 +22,7 @@
 #include <map>
 
 #include "uiserver.hpp"
-#include "ui/tag.hpp"
+#include "ui/common/tag.hpp"
 
 class WebUIClient;
 class UiMgr;

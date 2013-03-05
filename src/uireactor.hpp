@@ -20,13 +20,14 @@
 #define UI_REACTOR_HPP
 
 #include <string>
-#include "ui/query.hpp"
-#include "ui/tag.hpp"
-#include "ui/sortoption.hpp"
-#include "ui/template.hpp"
 #include <stdexcept>
-#include "types.hpp"
 #include <limits>
+
+#include "ui/common/query.hpp"
+#include "ui/common/tag.hpp"
+#include "ui/common/sortoption.hpp"
+#include "ui/common/template.hpp"
+#include "types.hpp"
 
 class UiMgr;
 
