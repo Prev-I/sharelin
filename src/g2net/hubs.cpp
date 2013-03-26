@@ -37,7 +37,7 @@ Hubs::Hubs(Manager& manager):
 
 void Hubs::onPacket(const g2::Packet& pk, const ip::Endpoint& e)
 {
-	assert(nodes_.isConnected(e.address));
+	assert(nodes_.is_connected(e.address));
 	manager_.packetHandler()->handle(pk, e, ip::protocol::TCP);
 }
 

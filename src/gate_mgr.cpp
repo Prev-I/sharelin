@@ -61,6 +61,12 @@ void GateMgr::start()
 void GateMgr::push(ip::Endpoint e)
 {
 	verb2::net << "Initiating GIV to " << e << std::endl;
+	if(gatekeepers_.is_connected(e))
+	{
+		verb2::net << "Cancelling GIV (already connected) to " << e << std::endl;
+		return;
+	}
+		
 	Gatekeeper::Ptr p(new GatekeeperImpl(this));
 	p->push(e);
 	gatekeepers_.attach(e, p);

@@ -113,7 +113,7 @@ void KeyGather::tick()
 		e.empty() || 
 		issued_.find(e.address) != issued_.end() ||
 		keeper_.has(e.address) || 
-		app::g2net().isConnected(e.address);
+		app::g2net().is_connected(e.address);
 
 	if (!bad) query(e);
 }

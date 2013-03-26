@@ -39,7 +39,7 @@ public:
 
 	Ptr get(const Key& key) const { return nodes_.get(key); }
 	std::size_t count() const { return nodes_.count(); }
-	bool isConnected(const Key& key) const { return nodes_.isConnected(key); }
+	bool is_connected(const Key& key) const { return nodes_.is_connected(key); }
 
 	void shutdown()
 	{

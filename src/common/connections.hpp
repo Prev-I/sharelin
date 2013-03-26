@@ -119,7 +119,7 @@ public:
 	bool empty() const { return container_.empty(); }
 	void clear() { container_.clear(); }
 	std::size_t count() const { return container_.size(); }
-	bool isConnected(Key key) const { return container_.find(key) != container_.end(); }
+	bool is_connected(Key key) const { return container_.find(key) != container_.end(); }
 
 private:
 	Container container_;

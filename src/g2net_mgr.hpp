@@ -54,7 +54,7 @@ public:
 	bool online() const;
 	ip::Endpoint randomHub() const;
 	ip::Endpoint randomNeighborHub() const;
-	bool isConnected(ip::Address) const;
+	bool is_connected(ip::Address) const;
 
 private:
 	std::auto_ptr <g2::Manager> pManager_;

@@ -56,7 +56,7 @@ void ConnectorsManager::connect()
 		return;
 	}
 
-	const bool connected = manager_.hubs().isConnected(e.address) || isConnected(e.address);
+	const bool connected = manager_.hubs().is_connected(e.address) || is_connected(e.address);
 
 	if(!connected)
 	{
@@ -85,8 +85,8 @@ void ConnectorsManager::onConnected(Connector::Ptr p)
 	
 	nodes_.detach(p);
 
-	assert(!manager_.hubs().isConnected(address));
-	assert(!nodes_.isConnected(address));
+	assert(!manager_.hubs().is_connected(address));
+	assert(!nodes_.is_connected(address));
 
 	try
 	{

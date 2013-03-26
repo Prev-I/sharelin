@@ -61,9 +61,9 @@ ip::Endpoint G2NetMgr::randomNeighborHub() const
 	return pManager_->hubs().random();
 }
 
-bool G2NetMgr::isConnected(ip::Address addr) const
+bool G2NetMgr::is_connected(ip::Address addr) const
 {
-	return pManager_->hubs().isConnected(addr);
+	return pManager_->hubs().is_connected(addr);
 }
 
 void G2NetMgr::sendUdp(ip::Endpoint ep, const g2::Packet& pk)
