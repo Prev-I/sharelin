@@ -17,8 +17,8 @@
 */
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
-#include "foreach.hpp"
 #include "server.hpp"
 #include "verb.hpp"
 

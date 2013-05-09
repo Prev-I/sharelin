@@ -17,8 +17,8 @@
 */
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
-#include "foreach.hpp"
 #include "connector.hpp"
 #include "downloader.hpp"
 #include "../traf.hpp"
@@ -48,7 +48,7 @@ void Connector::start()
 
 void Connector::stop()
 {
-	foreach(Downloader::Ptr p, downloaders_)
+	BOOST_FOREACH(Downloader::Ptr p, downloaders_)
 		p->close();
 
 	downloaders_.clear();
@@ -59,7 +59,7 @@ void Connector::tick()
 {
 	Downloaders dlrs(downloaders_);
 
-	foreach(Downloader::Ptr p, dlrs)
+	BOOST_FOREACH(Downloader::Ptr p, dlrs)
 	{
 		const std::time_t timestamp = p->traf().last_activity();
 
@@ -172,10 +172,10 @@ ip::Endpoint Connector::select_endpoint()
 
 	std::set<ip::Endpoint> online;
 
-	foreach(Downloader::Ptr p, downloaders_)
+	BOOST_FOREACH(Downloader::Ptr p, downloaders_)
 		online.insert(p->endpoint());
 
-	foreach(Downloader::Ptr p, fetcher_.downloaders())
+	BOOST_FOREACH(Downloader::Ptr p, fetcher_.downloaders())
 		online.insert(p->endpoint());
 
 	const std::time_t now = std::time(0);

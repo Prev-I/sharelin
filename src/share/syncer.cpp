@@ -19,10 +19,10 @@
 #include <stdexcept>
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
 #include "syncer.hpp"
 #include "settings.hpp"
-#include "foreach.hpp"
 #include "filesystem.hpp"
 #include "share.hpp"
 #include "verb.hpp"
@@ -66,7 +66,7 @@ void Syncer::process_results()
 
 	std::set<std::string> storing;
 
-	foreach(SharedFile f, v) 
+	BOOST_FOREACH(SharedFile f, v) 
 	{
 		if (!f->partial())
 			storing.insert(f->path());
@@ -80,13 +80,13 @@ void Syncer::process_results()
 	std::set_symmetric_difference(intersect.begin(), intersect.end(), storing.begin(), storing.end(), std::inserter(removed, removed.begin()));
 	std::set_symmetric_difference(intersect.begin(), intersect.end(), found.begin(), found.end(), std::inserter(created, created.begin()));
 
-	foreach (const std::string& s, removed) 
+	BOOST_FOREACH (const std::string& s, removed) 
 	{
 		verb1::shr << "Removing file: " << s << std::endl;
 		app::share().remove(s);
 	}
 
-	foreach (const std::string& s, created) 
+	BOOST_FOREACH (const std::string& s, created) 
 	{
 		verb1::shr << "Adding file: " << s << std::endl;
 		app::share().add(s);

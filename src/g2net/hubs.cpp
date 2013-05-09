@@ -17,11 +17,11 @@
 */
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
 #include "hubs.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
-#include "foreach.hpp"
 #include "node_impl.hpp"
 
 #include "../verb.hpp"

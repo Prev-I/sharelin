@@ -18,6 +18,8 @@
 
 #include <boost/bind.hpp>
 
+#include <boost/foreach.hpp>
+
 #include "fetcher.hpp"
 #include "../traf.hpp"
 #include "../io.hpp"
@@ -25,7 +27,6 @@
 #include "../verb.hpp"
 #include "http_task.hpp"
 #include "util.hpp"
-#include "foreach.hpp"
 #include "../share.hpp"
 
 using util::since;
@@ -62,7 +63,7 @@ void Fetcher::priority(int8 n)
 {
 	priority_ = n;
 
-	foreach(Downloader::Ptr p, downloaders_) 
+	BOOST_FOREACH(Downloader::Ptr p, downloaders_) 
 		p->priority(n);
 }
 
@@ -70,7 +71,7 @@ void Fetcher::tick()
 {
 	Downloaders ptrs(downloaders_);
 
-	foreach(Downloader::Ptr p, ptrs) 
+	BOOST_FOREACH(Downloader::Ptr p, ptrs) 
 	{
 		const std::time_t timestamp = p->traf().last_activity();
 
@@ -153,7 +154,7 @@ void Fetcher::on_tiger(const bs::error_code& err, BytesBufferPtr buf, Downloader
 
 void Fetcher::stop()
 {
-	foreach(Downloader::Ptr p, downloaders_) 
+	BOOST_FOREACH(Downloader::Ptr p, downloaders_) 
 		p->close();
 
 	ticker_.cancel();

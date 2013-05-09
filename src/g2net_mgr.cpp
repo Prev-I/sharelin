@@ -16,10 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/foreach.hpp>
+
 #include "g2net_mgr.hpp"
 #include "g2net/manager.hpp"
 #include "g2net/node.hpp"
-#include "foreach.hpp"
 #include "g2net/transceiver.hpp"
 #include "g2net/hubs.hpp"
 #include "g2net/hubcache.hpp"
@@ -104,7 +105,7 @@ bool G2NetMgr::firewalled() const
 Endpoints G2NetMgr::getNeighbors() const
 {
 	Endpoints v;
-	foreach(Node& node, pManager_->hubs())
+	BOOST_FOREACH(Node& node, pManager_->hubs())
 		v.push_back(node.info().endpoint);
 	return v;
 }
@@ -112,7 +113,7 @@ Endpoints G2NetMgr::getNeighbors() const
 Endpoints G2NetMgr::getConnectors() const
 {
 	Endpoints v;
-	foreach(Connector& c, pManager_->connectors())
+	BOOST_FOREACH(Connector& c, pManager_->connectors())
 		v.push_back(c.endpoint());
 	return v;
 }

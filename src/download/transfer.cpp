@@ -18,10 +18,11 @@
 
 #include <boost/bind.hpp>
 
+#include <boost/foreach.hpp>
+
 #include "transfer.hpp"
 #include "../searches.hpp"
 #include "../app.hpp"
-#include "foreach.hpp"
 #include "../io.hpp"
 #include "../traf.hpp"
 #include "../verb.hpp"
@@ -96,9 +97,9 @@ std::vector<Downloader::Ptr> Transfer::dump_downloaders() const
 {
 	std::vector<Downloader::Ptr> v;
 
-	foreach(Downloader::Ptr p, fetcher_->downloaders())
+	BOOST_FOREACH(Downloader::Ptr p, fetcher_->downloaders())
 		v.push_back(p);
-	foreach(Downloader::Ptr p, connector_->downloaders())
+	BOOST_FOREACH(Downloader::Ptr p, connector_->downloaders())
 		v.push_back(p);
 
 	return v;
@@ -124,7 +125,7 @@ void Transfer::tick()
 //	std::vector<SearchResult> results;
 //	searcher_.dumpResults(std::back_inserter(results));
 //	searcher_.clear();
-//	foreach(const SearchResult& r, results)
+//	BOOST_FOREACH(const SearchResult& r, results)
 //		on_search_result(r);
 }
 
@@ -141,9 +142,9 @@ std::size_t Transfer::rate() const
 {
 	std::size_t r = 0;
 
-	foreach(Downloader::Ptr p, fetcher_->downloaders())
+	BOOST_FOREACH(Downloader::Ptr p, fetcher_->downloaders())
 		r += p->traf().rate();
-	foreach(Downloader::Ptr p, connector_->downloaders())
+	BOOST_FOREACH(Downloader::Ptr p, connector_->downloaders())
 		r += p->traf().rate();
 
 	return r;

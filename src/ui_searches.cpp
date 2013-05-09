@@ -18,9 +18,10 @@
 
 #include <stdexcept>
 
+#include <boost/foreach.hpp>
+
 #include "ui_searches.hpp"
 #include "searches.hpp"
-#include "foreach.hpp"
 
 Id UiSearches::create(const SearchCriteria& c)
 {
@@ -33,7 +34,7 @@ Id UiSearches::create(const SearchCriteria& c)
 
 void UiSearches::clear()
 {
-	foreach(UserSearch::Ptr p, searches_)
+	BOOST_FOREACH(UserSearch::Ptr p, searches_)
 		p->cancel();
 
 	searches_.clear();
@@ -41,7 +42,7 @@ void UiSearches::clear()
 
 UserSearch::Ptr UiSearches::get(Id id) const
 {
-	foreach(UserSearch::Ptr p, searches_)
+	BOOST_FOREACH(UserSearch::Ptr p, searches_)
 		if(p->id() == id)
 			return p;
 

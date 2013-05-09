@@ -19,8 +19,9 @@
 #include <ctime>
 #include <cassert>
 
+#include <boost/foreach.hpp>
+
 #include "zlib.hpp"
-#include "foreach.hpp"
 #include "arrivalcache.hpp"
 
 bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g2::Packet& pk)
@@ -80,10 +81,10 @@ bool ArrivalCache::Put(const char* buffer, uint length, ip::Endpoint endpoint, g
 bool ArrivalCache::OnCompleted(const ArrivalCache::Packet& pk, g2::Packet& g2pk)
 {
 	std::size_t size = 0;
-	foreach(ByteVector* p, pk.parts) size += p->size();
+	BOOST_FOREACH(ByteVector* p, pk.parts) size += p->size();
 
 	zbuf_.clear();
-	foreach(ByteVector* p, pk.parts) zbuf_.append(p->data(), p->size());
+	BOOST_FOREACH(ByteVector* p, pk.parts) zbuf_.append(p->data(), p->size());
 
 	if(pk.header.deflate)
 	{

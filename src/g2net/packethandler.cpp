@@ -16,10 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/foreach.hpp>
+
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "hubcache.hpp"
-#include "foreach.hpp"
 #include "util.hpp"
 #include "hubs.hpp"
 #include "transceiver.hpp"
@@ -215,7 +216,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 
 		//Endpoints hubs = app::g2net()->getNeighbors();
 //		app::g2net()->CopyHubs(std::back_inserter(hubs));
-		foreach (const Node& node, manager_.hubs())
+		BOOST_FOREACH (const Node& node, manager_.hubs())
 		{
 			const ip::Endpoint e = node.info().endpoint;
 			w.Begin(g2::NH);
@@ -226,7 +227,7 @@ void PacketHandler::onPacketQ2(const g2::Packet& pk, ip::Endpoint ep, ip::protoc
 		/*
 		std::vector<G2Node::Ptr> neighbors;
 		manager_.neighbors()->dump(std::back_inserter(neighbors));
-		foreach (const G2Node::Ptr p, neighbors)
+		BOOST_FOREACH (const G2Node::Ptr p, neighbors)
 		{
 			const ip::Endpoint e = p->info().endpoint;
 			w.Begin(g2::NH);

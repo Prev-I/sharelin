@@ -16,8 +16,9 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <boost/foreach.hpp>
+
 #include "manager.hpp"
-#include "foreach.hpp"
 #include "settings.hpp"
 #include "history.hpp"
 #include "g2queueinfo.hpp"
@@ -31,7 +32,7 @@ Manager::Manager()
 
 void Manager::Shutdown()
 {
-	foreach(Uploader::Ptr p, uploaders_)
+	BOOST_FOREACH(Uploader::Ptr p, uploaders_)
 		p->Close();
 	uploaders_.clear();
 }
@@ -43,7 +44,7 @@ void Manager::debug()
 void Manager::OnTimer( std::time_t now )
 {
 	std::vector< Uploader::Ptr > v = uploaders_;
-	foreach( Uploader::Ptr p, v )
+	BOOST_FOREACH( Uploader::Ptr p, v )
 		p->OnTimer( now );
 }
 
@@ -74,7 +75,7 @@ void Manager::onGet(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 	verb1::upl << "Got upload request from " << endpoint << std::endl;
 
 	uint count = 0;
-	foreach( Uploader::Ptr p, uploaders_ )
+	BOOST_FOREACH( Uploader::Ptr p, uploaders_ )
 		if(endpoint == p->Address()) ++count;
 
 	if( count >= app::settings().net.uploadsPerHost ) 

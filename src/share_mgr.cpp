@@ -17,12 +17,14 @@
 */
 
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "share_mgr.hpp"
 #include "share/manager.hpp"
 #include "share/localqht.hpp"
 #include "share/storage.hpp"
 #include "share/hasher.hpp"
+#include "share/stored_file.hpp"
 #include "querylang.hpp"
 #include "app.hpp"
 #include "share/tag.hpp"
@@ -93,7 +95,7 @@ void ShareMgr::dump(Files& c)
 {
 	std::vector<StoredFile> v;
 	impl_->storage().dump(std::back_inserter(v));
-	foreach(StoredFile& f, v)
+	BOOST_FOREACH(StoredFile& f, v)
 		c.push_back(f.get());
 }
 
@@ -214,7 +216,7 @@ void ShareMgr::findDn(const std::string& dn, Files& c, std::size_t maxResults)
 
 	std::vector<StoredFile> v;
 	impl_->storage().findDn(include.begin(), include.end(), exclude.begin(), exclude.end(), std::back_inserter(v), maxResults);
-	foreach(StoredFile& f, v)
+	BOOST_FOREACH(StoredFile& f, v)
 		c.push_back(f.get());
 }
 

@@ -18,8 +18,9 @@
 
 #include <vector>
 
+#include <boost/foreach.hpp>
+
 #include "range_destribute.hpp"
-#include "foreach.hpp"
 #include "../filemap.hpp"
 #include "downloader.hpp"
 
@@ -67,7 +68,7 @@ ByteRange RangeDestribute::find_range(Downloader::Ptr p) const
 	{
 		if(i->color() == Color::BLACK) continue;
 
-		foreach(const ByteRange& r, p->ranges())
+		BOOST_FOREACH(const ByteRange& r, p->ranges())
 		{
 			if(r.intersects(*i)) 
 			{

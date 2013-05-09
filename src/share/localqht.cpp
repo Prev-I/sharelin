@@ -18,8 +18,9 @@
 
 #include <set>
 
+#include <boost/foreach.hpp>
+
 #include "localqht.hpp"
-#include "foreach.hpp"
 #include "util.hpp"
 #include "../querylang.hpp"
 
@@ -37,7 +38,7 @@ void LocalQht::update(const FileInfo& f)
 
 	std::set<std::string> kws;
 	G2::ExtractKeywords(f.name, std::inserter(kws, kws.begin()));
-	foreach(const std::string& kw, kws) 
+	BOOST_FOREACH(const std::string& kw, kws) 
 		qht_.Add(kw);
 }
 

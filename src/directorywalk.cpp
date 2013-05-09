@@ -18,13 +18,13 @@
 
 #include "directorywalk.hpp"
 #include "filesystem.hpp"
-#include "foreach.hpp"
+#include "boost/foreach.hpp"
 
 void DirectoryWalk::run()
 {
 	found_.clear();
 
-	foreach(const std::string& f, folders_)
+	BOOST_FOREACH(const std::string& f, folders_)
 	{
 		try 
 		{ 

@@ -18,10 +18,10 @@
 
 #include <algorithm>
 #include <functional>
+#include <boost/foreach.hpp>
 
 #include "trafmanager.hpp"
 #include "traf_client.hpp"
-#include "foreach.hpp"
 
 namespace {
 
@@ -48,7 +48,7 @@ void TrafManager::update(TrafClient*)
 
 TrafManager::~TrafManager()
 {
-	foreach(TrafClient* c, clients_)
+	BOOST_FOREACH(TrafClient* c, clients_)
 		c->manager_ = 0;
 }
 
@@ -96,7 +96,7 @@ void TrafManager::tick(std::time_t now)
 
 	std::size_t quota = max_quota_;
 
-	foreach(TrafClient* c, clients_)
+	BOOST_FOREACH(TrafClient* c, clients_)
 	{
 		meter_.add(c->used_);
 
@@ -120,7 +120,7 @@ void TrafManager::tick(std::time_t now)
 	if(quota)
 	{
 		const std::size_t q = quota / clients_.size();
-		foreach(TrafClient* c, clients_)
+		BOOST_FOREACH(TrafClient* c, clients_)
 			c->reserved_ += q;
 	}
 

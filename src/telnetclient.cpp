@@ -19,6 +19,7 @@
 #include <algorithm>
 
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "telnetclient.hpp"
 #include "telnetserver.hpp"
@@ -28,7 +29,6 @@
 #include "ui/common/template.hpp"
 #include "ipsegment.hpp"
 #include "settings.hpp"
-#include "foreach.hpp"
 #include "appdefs.hpp"
 #include "telnettools.hpp"
 #include "verb.hpp"
@@ -69,7 +69,7 @@ void TelnetClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::settings().general.uisegments)
+	BOOST_FOREACH(IpSegment s, app::settings().general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)

@@ -27,7 +27,7 @@
 #include <algorithm>
 #include <cassert>
 
-#include "foreach.hpp"
+#include <boost/foreach.hpp>
 
 template <class KeyType>
 class KeywordCache
@@ -79,7 +79,7 @@ public:
 		std::copy(begin, end, std::inserter(i->second, i->second.begin()));
 
 		if(i->second.empty()) remove(key);
-		else foreach(const std::string& kw, i->second) cache_[kw].insert(key);
+		else BOOST_FOREACH(const std::string& kw, i->second) cache_[kw].insert(key);
 	}
 
 	void remove(const KeyType& key)
@@ -87,7 +87,7 @@ public:
 		typename Table::iterator i = table_.find(key);
 		if(i == table_.end()) return;
 
-		foreach(const std::string& kw, i->second)
+		BOOST_FOREACH(const std::string& kw, i->second)
 		{
 			typename Cache::iterator ikw = cache_.find(kw);
 			assert(ikw != cache_.end());

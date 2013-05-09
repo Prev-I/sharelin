@@ -22,6 +22,7 @@
 #include <fstream>
 
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "download.hpp"
 #include "filesystem.hpp"
@@ -30,7 +31,6 @@
 #include "settings.hpp"
 #include "app.hpp"
 #include "conv/conv.hpp"
-#include "foreach.hpp"
 #include "asynchash.hpp"
 #include "manager.hpp"
 #include "history.hpp"
@@ -84,7 +84,7 @@ inf::Download Download::info() const
 	i.sources_count = transfer_->sources().size();
 
 	std::vector<Downloader::Ptr> tmp(transfer_->dump_downloaders());
-	foreach(Downloader::Ptr p, tmp)
+	BOOST_FOREACH(Downloader::Ptr p, tmp)
 		i.downloaders.push_back(p->info());
 
 	return i;

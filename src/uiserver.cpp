@@ -17,6 +17,7 @@
 */
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
 #include "uiserver.hpp"
 #include "webuiclient.hpp"
@@ -24,7 +25,6 @@
 #include "settings.hpp"
 #include "ui/common/tag.hpp"
 #include "filesystem.hpp"
-#include "foreach.hpp"
 #include "uireactor.hpp"
 #include "appdefs.hpp"
 #include "verb.hpp"
@@ -102,7 +102,7 @@ void Server::stop()
 {
 	acceptor_.cancel();
 
-	foreach(ClientPtr p, clients_)
+	BOOST_FOREACH(ClientPtr p, clients_)
 		p->stop();
 
 	clients_.clear();
@@ -117,7 +117,7 @@ void Server::Accept(ClientPtr p, const bs::error_code& err)
 		Ip::Address addr = p->GetEndpoint().address;
 
 		bool found = false;
-		foreach(IpSegment s, System::GetSettings()->general.uisegments)
+		BOOST_FOREACH(IpSegment s, System::GetSettings()->general.uisegments)
 			found |= s.Contains(addr);
 
 		if(found)

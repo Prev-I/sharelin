@@ -20,6 +20,7 @@
 #include <fstream>
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
 
@@ -99,7 +100,7 @@ void Manager::hash_something()
 
 	verb2::shr << "Looking for something to hash" << std::endl;
 	const std::time_t now = util::now();
-	foreach (StoredFile f, v)
+	BOOST_FOREACH (StoredFile f, v)
 	{
 		if(f.partial()) continue;
 
@@ -118,7 +119,7 @@ void Manager::hash_something()
 
 		verb2::shr << "Rebuilding qht" << std::endl;
 		qht_.clear();
-		foreach (StoredFile f, v)
+		BOOST_FOREACH (StoredFile f, v)
 			qht_.update(f.info());
 	}
 

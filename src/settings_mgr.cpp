@@ -19,10 +19,10 @@
 #include <iostream>
 #include <string>
 #include <fstream>
-#include <foreach.hpp>
 
 #include <boost/lexical_cast.hpp>
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "settings_mgr.hpp"
 #include "settings_defs.hpp"
@@ -148,7 +148,7 @@ void SettingsMgr::Save()
 
 	//share
 	f << Options::share << " = ";
-	foreach(const std::string& folder, storage_.share.folders)
+	BOOST_FOREACH(const std::string& folder, storage_.share.folders)
 		f << folder << ";";
 	f << std::endl;
 
@@ -166,7 +166,7 @@ void SettingsMgr::Save()
 
 	//remote ranges
 	f << Options::remoteRanges << " = ";
-	foreach(IpSegment s, storage_.general.uisegments)
+	BOOST_FOREACH(IpSegment s, storage_.general.uisegments)
 	{
 		if(s.first() == s.last())
 			f << s.first();
@@ -212,7 +212,7 @@ void SettingsMgr::SetOptionShare(const std::string& value)
 	storage_.share.folders.clear();
 	std::vector<std::string> folders;
 	split(folders, value, is_any_of(";"));
-	foreach(std::string f, folders)
+	BOOST_FOREACH(std::string f, folders)
 	{
 		trim(f);
 		if(f.empty()) continue;

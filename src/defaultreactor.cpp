@@ -16,9 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
+#include <stdexcept>
+
 #include <boost/algorithm/string.hpp>
 #include <boost/lexical_cast.hpp>
-#include <stdexcept>
+#include <boost/foreach.hpp>
 
 #include "defaultreactor.hpp"
 #include "appdefs.hpp"
@@ -27,7 +29,6 @@
 #include "trafmanager.hpp"
 #include "g2net.hpp"
 #include "uitools.hpp"
-#include "foreach.hpp"
 #include "uicomparers.hpp"
 #include "history.hpp"
 #include "filesystem.hpp"
@@ -171,6 +172,12 @@ void DefaultReactor::ProcessQuery()
 		{
 			SelectTemplate("status");
 			QDownloadCreate();
+			break;
+		}
+		case Tags::status:
+		{
+			SelectTemplate("appstatus");
+			QStatus();
 			break;
 		}
 		case Tags::set:
@@ -512,7 +519,7 @@ void DefaultReactor::QDownloadInfo()
 	std::vector<SourceHostEx> sources;
 	pdl->CopySources(std::back_inserter(sources));
 	uint nsource = 0;
-	foreach(const SourceHostEx& host, sources)
+	BOOST_FOREACH(const SourceHostEx& host, sources)
 	{
 		++nsource;
 		Put("source_number", nsource);
@@ -646,7 +653,7 @@ void DefaultReactor::QDownloadsHistory()
 	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearDownloads();
 
 	Put("dlhist_total_files", app::history().GetDownloads().size());
-	foreach(const Download& d, app::history().GetDownloads())
+	BOOST_FOREACH(const Download& d, app::history().GetDownloads())
 	{
 		Put("dlhist_name", Ui::AdaptString(FileSystem::FileName(d.path)));
 		Put("dlhist_type", Ui::FileType(d.path));
@@ -662,7 +669,7 @@ void DefaultReactor::QUploadsHistory()
 
 	Put("uplhist_total_files", app::history().GetUploads().size());
 	file_offset_t sz = 0;
-	foreach(const Upload& u, app::history().GetUploads())
+	BOOST_FOREACH(const Upload& u, app::history().GetUploads())
 	{
 		sz += u.transferred;
 
@@ -736,7 +743,7 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& dow
 {
 	using namespace download_details::dlr_state;
 
-	foreach(const inf::Downloader& info, download.downloaders)
+	BOOST_FOREACH(const inf::Downloader& info, download.downloaders)
 	{
 		tpl.Put("dlr_address", info.endpoint.toString());
 		tpl.Put("dlr_pushed", info.pushed);
@@ -800,7 +807,7 @@ void DefaultReactor::QIncoming()
 	FileSystem::ScanDirectory(app::settings().general.complete, std::back_inserter(paths), FileSystem::REGULAR_FILE, FileSystem::NOT_FOLLOW);
 
 	unsigned n = 0;
-	foreach(const std::string& s, paths)
+	BOOST_FOREACH(const std::string& s, paths)
 	{
 		++n;
 		Put("name", Ui::AdaptString(FileSystem::FileName(s)));
@@ -822,7 +829,7 @@ void DefaultReactor::QSettings()
 	Put(telnetPageSize, p->telnet.pageSize);
 	
 	std::string s;
-	foreach(IpSegment seg, p->general.uisegments)
+	BOOST_FOREACH(IpSegment seg, p->general.uisegments)
 	{
 		s += seg.first().toString();
 		if(seg.first() != seg.last())
@@ -845,7 +852,7 @@ void DefaultReactor::QSettings()
 	Put("max_bw_out_kb", p->net.maxBwOut / 1024);
 	
 	s.clear();
-	foreach(const std::string& path, p->share.folders)
+	BOOST_FOREACH(const std::string& path, p->share.folders)
 		s += path + "; ";
 	Put(settings_details::Options::share, s);
 	
@@ -878,7 +885,7 @@ void DefaultReactor::QLog()
 
 	std::reverse(lines.begin(), lines.end());
 
-	foreach(const std::string& msg, lines)
+	BOOST_FOREACH(const std::string& msg, lines)
 	{
 		std::stringstream ss(msg);
 		int level;
@@ -899,7 +906,7 @@ void DefaultReactor::QShare()
 	app::share().dump(c);
 
 	std::vector<const FileInfo*> v;
-	foreach(const SharedFile& f, c)
+	BOOST_FOREACH(const SharedFile& f, c)
 		v.push_back(&(f->info()));
 
 	WritePage(
@@ -933,7 +940,7 @@ void DefaultReactor::QSearches()
 		Put("criteria", scrit.str());
 
 		std::string exts;
-		foreach(const std::string& str, crit.extensions) exts += str + " ";
+		BOOST_FOREACH(const std::string& str, crit.extensions) exts += str + " ";
 		Put("extensions", exts);
 
 		Put("hits", s->results().size());
@@ -946,7 +953,7 @@ void DefaultReactor::QNeighbors()
 	int counter = 0;
 
 	g2::Endpoints neighbors = app::g2net().getNeighbors();
-	foreach(ip::Endpoint e, neighbors)
+	BOOST_FOREACH(ip::Endpoint e, neighbors)
 	{
 		const g2::NodeInfoEx h = app::g2net().getNeighborInfo(e.address);
 		Put("h_num", ++counter);
@@ -960,7 +967,7 @@ void DefaultReactor::QNeighbors()
 
 	g2::Endpoints connectors = app::g2net().getConnectors();
 	counter = 0;
-	foreach(ip::Endpoint e, connectors)
+	BOOST_FOREACH(ip::Endpoint e, connectors)
 	{
 		const g2::ConnectorInfo h = app::g2net().getConnectorInfo(e.address);
 		Put("hs_num", ++counter);

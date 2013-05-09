@@ -22,6 +22,7 @@
 #include <stdexcept>
 
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "manager.hpp"
 #include "settings.hpp"
@@ -29,7 +30,6 @@
 #include "share.hpp"
 #include "filemap.hpp"
 #include "download.hpp"
-#include "foreach.hpp"
 #include "trafmanager.hpp"
 #include "verb.hpp"
 #include "tools.hpp"
@@ -133,7 +133,7 @@ void Manager::onGiv(TcpSocketPtr pSock, ip::Endpoint endpoint, const std::string
 inf::DownloadManager Manager::info() const
 {
 	inf::DownloadManager i;
-	foreach(DownloadPtr p, downloads_)
+	BOOST_FOREACH(DownloadPtr p, downloads_)
 		i.downloads.push_back(p->id());
 	return i;
 }
@@ -181,7 +181,7 @@ Id Manager::create(const DownloadRecipe& r)
 	DownloadPtr d(new Download(*this, f));
 	downloads_.push_back(d);
 
-	foreach(const SourceHost& h, r.sources)
+	BOOST_FOREACH(const SourceHost& h, r.sources)
 		d->add_source(h);
 
 	update_queue();
@@ -192,7 +192,7 @@ Id Manager::create(const DownloadRecipe& r)
 DownloadPtr Manager::get(Id id) const 
 {
 	DownloadPtr p;
-	foreach(DownloadPtr p, downloads_)
+	BOOST_FOREACH(DownloadPtr p, downloads_)
 		if(p->GetFileInfo().partial == id) return p;
 
 	throw std::runtime_error("Bad Id");
@@ -286,7 +286,7 @@ void Manager::update_queue()
 
 void Manager::Shutdown()
 {
-	foreach(DownloadPtr p, downloads_) p->shutdown();
+	BOOST_FOREACH(DownloadPtr p, downloads_) p->shutdown();
 	downloads_.clear();
 }
 

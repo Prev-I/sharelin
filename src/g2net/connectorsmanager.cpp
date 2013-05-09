@@ -17,13 +17,13 @@
 */
 
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
 #include "connectorsmanager.hpp"
 #include "hubs.hpp"
 #include "packethandler.hpp"
 #include "manager.hpp"
 #include "hubs.hpp"
-#include "foreach.hpp"
 #include "discovery.hpp"
 #include "connector_impl.hpp"
 #include "hubcache.hpp"

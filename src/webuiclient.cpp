@@ -19,6 +19,7 @@
 #include <algorithm>
 
 #include <boost/algorithm/string.hpp>
+#include <boost/foreach.hpp>
 
 #include "webuiclient.hpp"
 #include "uiserver.hpp"
@@ -26,7 +27,6 @@
 #include "filesystem.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
-#include "foreach.hpp"
 #include "webuiserver.hpp"
 #include "verb.hpp"
 #include "io.hpp"
@@ -74,7 +74,7 @@ void WebUIClient::Start()
 	const ip::Address addr = GetEndpoint().address;
 
 	bool found = false;
-	foreach(IpSegment s, app::settings().general.uisegments)
+	BOOST_FOREACH(IpSegment s, app::settings().general.uisegments)
 		found |= s.contains(addr);
 
 	if(!found)

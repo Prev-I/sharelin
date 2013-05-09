@@ -16,10 +16,10 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "security_mgr.hpp"
-#include "foreach.hpp"
-
+#include <boost/foreach.hpp>
 #include <boost/algorithm/string.hpp>
+
+#include "security_mgr.hpp"
 
 using boost::icontains;
 
@@ -31,7 +31,7 @@ void SecurityMgr::Start()
 
 bool SecurityMgr::AgentRestricted(const std::string& agent) const
 {
-	foreach(const std::string& s, restrictedAgents_)
+	BOOST_FOREACH(const std::string& s, restrictedAgents_)
 		if(icontains(agent, s)) return true;
 	return false;
 }

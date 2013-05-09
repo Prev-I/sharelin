@@ -21,8 +21,8 @@
 
 #include <boost/algorithm/string.hpp>
 #include <boost/bind.hpp>
+#include <boost/foreach.hpp>
 
-#include "foreach.hpp"
 #include "staticname.hpp"
 #include "hubs.hpp"
 #include "node_impl.hpp"
@@ -166,7 +166,7 @@ void NodeImpl::updateQht()
 	}
 
 	//sending QHT
-	foreach (const Packet& pk, qhtPackets) send(pk);
+	BOOST_FOREACH (const Packet& pk, qhtPackets) send(pk);
 }
 
 

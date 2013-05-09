@@ -19,9 +19,9 @@
 #include <iterator>
 
 #include <boost/bind/apply.hpp>
+#include <boost/foreach.hpp>
 
 #include "manager.hpp"
-#include "foreach.hpp"
 #include "discovery.hpp"
 #include "node.hpp"
 #include "transceiver.hpp"

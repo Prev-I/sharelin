@@ -231,6 +231,8 @@ void Application::stop()
 
 	verb1::app << "Aborting async tasks" << std::endl;
 	task_server_->cancel_all();
+
+	app::io().stop();
 }
 
 void Application::sync_share()
