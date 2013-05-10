@@ -22,7 +22,7 @@
 #include <boost/foreach.hpp>
 
 #include "webuiclient.hpp"
-#include "uiserver.hpp"
+#include "../common/uiserver.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
 #include "url.hpp"
@@ -31,8 +31,8 @@
 #include "verb.hpp"
 #include "io.hpp"
 
-#include "ui/common/query.hpp"
-#include "ui/common/template.hpp"
+#include "../common/query.hpp"
+#include "../common/template.hpp"
 #include "util.hpp"
 
 using boost::iequals;

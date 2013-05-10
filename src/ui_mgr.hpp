@@ -19,9 +19,9 @@
 #ifndef UI_MGR_HPP
 #define UI_MGR_HPP
 
-#include "webuiserver.hpp"
-#include "telnetserver.hpp"
-#include "ui_searches.hpp"
+#include "ui/web/webuiserver.hpp"
+#include "ui/telnet/telnetserver.hpp"
+#include "ui/common/ui_searches.hpp"
 
 class UiMgr
 {

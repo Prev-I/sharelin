@@ -20,7 +20,6 @@
 #include <boost/foreach.hpp>
 
 #include "uiserver.hpp"
-#include "webuiclient.hpp"
 #include "app.hpp"
 #include "settings.hpp"
 #include "ui/common/tag.hpp"

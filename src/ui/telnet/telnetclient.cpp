@@ -23,10 +23,10 @@
 
 #include "telnetclient.hpp"
 #include "telnetserver.hpp"
-#include "uiserver.hpp"
+#include "../common/uiserver.hpp"
 #include "settings.hpp"
-#include "ui/common/query.hpp"
-#include "ui/common/template.hpp"
+#include "../common/query.hpp"
+#include "../common/template.hpp"
 #include "ipsegment.hpp"
 #include "settings.hpp"
 #include "appdefs.hpp"

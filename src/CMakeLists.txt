@@ -14,7 +14,6 @@ set (SHARELIN_SRC
 		contenttype.cpp
 		configurer.cpp
 
-		defaultreactor.cpp
 		directorywalk.cpp
 		downloads.cpp
 		download_mgr.cpp
@@ -63,30 +62,17 @@ set (SHARELIN_SRC
 		task_server.cpp
 		trafmanager.cpp
 		traf_client.cpp
-		telnetclient
-		telnetserver
-		telnettools
-		telnetreactor
 		traf.cpp
 
 		updateswatch
-		uicomparers
 		uploadbuffer
 		uploadfilebuffer
 		uploads.cpp
-		uitools
-		uireactor
 		upload_mgr.cpp
-		uiserver
 		ui_mgr.cpp
-		ui_searches.cpp
 		user_search.cpp
 
 		verb
-
-		webuireactor
-		webuiclient
-		webuiserver
 
 		async_task/task.cpp
 		async_task/server.cpp
@@ -165,7 +151,6 @@ set(COMMON_SRC
 		common/increment
 		common/idgen
 		common/net_err.cpp
-		common/foreach
 		common/tigertree.cpp
 		common/tiger_tree_base.cpp
 		common/tiger_tree_node.cpp
@@ -203,6 +188,19 @@ set (UI_SRC
 		ui/common/tag
 		ui/common/template
 		ui/common/sortprefs
+		ui/common/uiserver
+		ui/common/defaultreactor.cpp
+		ui/common/uicomparers.cpp
+		ui/common/uitools.cpp
+		ui/common/uireactor.cpp
+		ui/common/ui_searches.cpp
+		ui/telnet/telnetclient.cpp
+		ui/telnet/telnetserver.cpp
+		ui/telnet/telnettools
+		ui/telnet/telnetreactor.cpp
+		ui/web/webuireactor.cpp
+		ui/web/webuiclient.cpp
+		ui/web/webuiserver.cpp
     )
 
 set (SETTINGS_SRC

@@ -16,57 +16,43 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef WEBUICLIENT_HPP
-#define WEBUICLIENT_HPP
+#ifndef TELNETCLIENT_HPP
+#define TELNETCLIENT_HPP
 
 #include <string>
 
-#include <boost/enable_shared_from_this.hpp>
+#include "boost/enable_shared_from_this.hpp"
 
 #include "io.hpp"
 #include "ip.hpp"
-#include "byterange.hpp"
-#include "asyncfile.hpp"
-#include "uiclient.hpp"
+#include "../common/uiclient.hpp"
 
-class WebuiServer;
+class TelnetServer;
 
-class WebUIClient: public Ui::Client, public boost::enable_shared_from_this<WebUIClient>
+class TelnetClient: public Ui::Client, public boost::enable_shared_from_this<TelnetClient>
 {
 public:
-	WebUIClient(WebuiServer*);
-	virtual ~WebUIClient();
+	TelnetClient(TelnetServer*);
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
 	void stop();
 	ip::Endpoint GetEndpoint();
+	virtual ~TelnetClient() {}
 
 private:
-	enum Method {GET, POST};
-	void OnHeadersReceived(const bs::error_code&);
-	void OnContent(const bs::error_code&);
-	void OnFileTransfer(const bs::error_code&);
-	void OnPageHeaderSent(const bs::error_code&);
-	void OnTransferCompleted(const bs::error_code&);
+	void OnReplySent(const bs::error_code&);
+	void OnData(const bs::error_code&);
 	void OnFinal(const bs::error_code&);
-	void TranslateHeaders();
-	void HandleRequest();
-	void ServeFile();
-	void ProcessQuery();
+	void ProcessQuery(const std::string&);
 	void DetachMe();
+	std::string GetPromt() const;
 
 	ba::ip::tcp::socket socket_;
 	ba::streambuf message_;
-	std::vector<char> buffer_;
-	std::string content_;
-	bool keepAlive_;
-	std::string object_;
-	file_offset_t offset_;
-	ByteRange fileRange_;
 	bool closed_;
-	AsyncFile file_;
-	Method method_;
-	WebuiServer* pServer_;
+	std::string reply_;
+	TelnetServer* pServer_;
 };
 
-#endif //WEBUICLIENT_HPP
+#endif //TELNETCLIENT_HPP
+

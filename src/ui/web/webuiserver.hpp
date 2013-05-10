@@ -16,24 +16,39 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TELNETREACTOR_HPP
-#define TELNETREACTOR_HPP
+#ifndef WEBUISERVER_HPP
+#define WEBUISERVER_HPP
 
-#include "defaultreactor.hpp"
-#include "ui/common/query.hpp"
+#include <map>
 
+#include "../common/uiserver.hpp"
+#include "../common/tag.hpp"
+
+class WebUIClient;
 class UiMgr;
 
-class TelnetReactor: public DefaultReactor
+class WebuiServer: public Ui::Server
 {
 public:
-	TelnetReactor(UiMgr&);
+	WebuiServer(UiMgr&);
+	~WebuiServer();
 
-protected:
-	void ProcessQuery();
-	Ui::Query lastQuery_;
-	virtual uint PageSize() const;
-	virtual std::string SpaceString() const { return " "; }
+//	void SetReloadRate(Ui::Tags::Type, uint);
+//	uint GetReloadRate(Ui::Tags::Type) const;
+//	void ExpandDownloads(bool);
+//	bool ExpandDownloads() const;
+	void UpdateSettings();
+	virtual void Start();
+	void debug() const;
+
+private:
+	typedef boost::shared_ptr<WebUIClient> WebuiClientPtr;
+	Ui::Server::ClientPtr CreateClient();
+	std::string StylePrefix() const;
+//	std::map<Ui::Tags::Type, uint> reloadRates_;
+//	bool expandDownloads_;
+//	WebuiReactor* pReactor_;
 };
 
-#endif //TELNETREACTOR_HPP
+#endif //WEBUISERVER_HPP
+

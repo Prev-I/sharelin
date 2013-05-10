@@ -16,43 +16,21 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef TELNETCLIENT_HPP
-#define TELNETCLIENT_HPP
+#ifndef TELNETSERVER_HPP
+#define TELNETSERVER_HPP
 
-#include <string>
-
-#include "boost/enable_shared_from_this.hpp"
-
+#include "../common/uiserver.hpp"
 #include "io.hpp"
-#include "ip.hpp"
-#include "uiclient.hpp"
 
-class TelnetServer;
-
-class TelnetClient: public Ui::Client, public boost::enable_shared_from_this<TelnetClient>
+class TelnetServer: public Ui::Server
 {
 public:
-	TelnetClient(TelnetServer*);
-	ba::ip::tcp::socket& Socket() { return socket_; }
+	TelnetServer(UiMgr&);
 	void Start();
-	void stop();
-	ip::Endpoint GetEndpoint();
-	virtual ~TelnetClient() {}
-
 private:
-	void OnReplySent(const bs::error_code&);
-	void OnData(const bs::error_code&);
-	void OnFinal(const bs::error_code&);
-	void ProcessQuery(const std::string&);
-	void DetachMe();
-	std::string GetPromt() const;
-
-	ba::ip::tcp::socket socket_;
-	ba::streambuf message_;
-	bool closed_;
-	std::string reply_;
-	TelnetServer* pServer_;
+	std::string StylePrefix() const;
+	Ui::Server::ClientPtr CreateClient();
 };
 
-#endif //TELNETCLIENT_HPP
+#endif //TELNETSERVER_HPP
 

@@ -19,7 +19,7 @@
 #ifndef WEBUIREACTOR_HPP
 #define WEBUIREACTOR_HPP
 
-#include "defaultreactor.hpp"
+#include "../common/defaultreactor.hpp"
 
 class UiMgr;
 
