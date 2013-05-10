@@ -20,10 +20,11 @@
 
 #include <boost/foreach.hpp>
 
+#include <io.hpp>
+
 #include "transfer.hpp"
 #include "../searches.hpp"
 #include "../app.hpp"
-#include "../io.hpp"
 #include "../traf.hpp"
 #include "../verb.hpp"
 

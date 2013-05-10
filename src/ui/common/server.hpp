@@ -29,10 +29,10 @@
 
 #include "io.hpp"
 #include "env.hpp"
-#include "ui/common/sortoption.hpp"
-#include "ui//common/tag.hpp"
-#include "uiclient.hpp"
-#include "ui_searches.hpp"
+#include "sortoption.hpp"
+#include "tag.hpp"
+#include "client.hpp"
+#include "searches.hpp"
 
 class UiMgr;
 

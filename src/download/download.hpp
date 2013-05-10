@@ -35,7 +35,7 @@
 #include "sourcehost.hpp"
 #include "inf/download.hpp"
 #include "states.hpp"
-#include "../io.hpp"
+#include "io.hpp"
 #include "../sharedfile.hpp"
 
 namespace download_details {

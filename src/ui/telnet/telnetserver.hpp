@@ -19,7 +19,7 @@
 #ifndef TELNETSERVER_HPP
 #define TELNETSERVER_HPP
 
-#include "../common/uiserver.hpp"
+#include "../common/server.hpp"
 #include "io.hpp"
 
 class TelnetServer: public Ui::Server

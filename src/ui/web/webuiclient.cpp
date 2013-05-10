@@ -22,7 +22,7 @@
 #include <boost/foreach.hpp>
 
 #include "webuiclient.hpp"
-#include "../common/uiserver.hpp"
+#include "../common/server.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
 #include "url.hpp"

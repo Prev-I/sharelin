@@ -22,10 +22,11 @@
 #include <cstddef>
 
 #include "ip.hpp"
-#include "download/states.hpp"
 #include "types.hpp"
 #include "byterange.hpp"
-#include "fileinfo.hpp"
+
+#include "../download/states.hpp"
+#include "../fileinfo.hpp"
 
 namespace inf {
 

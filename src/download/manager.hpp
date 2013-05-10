@@ -27,7 +27,7 @@
 #include "download_ptr.hpp"
 #include "io.hpp"
 #include "ip.hpp"
-#include "inf/download.hpp"
+#include "../inf/download.hpp"
 #include "download_recipe.hpp"
 
 namespace download_details {

@@ -25,7 +25,7 @@
 
 #include "io.hpp"
 #include "ip.hpp"
-#include "../common/uiclient.hpp"
+#include "../common/client.hpp"
 
 class TelnetServer;
 

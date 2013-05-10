@@ -21,7 +21,7 @@
 
 #include <boost/function.hpp>
 
-#include "search_result.hpp"
+#include "../search_result.hpp"
 
 namespace search_details {
 

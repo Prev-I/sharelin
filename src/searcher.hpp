@@ -24,7 +24,7 @@
 #include <boost/noncopyable.hpp>
 
 #include "search/handler.hpp"
-#include "search_criteria.hpp"
+#include "search/search_criteria.hpp"
 
 class SearchMgr;
 

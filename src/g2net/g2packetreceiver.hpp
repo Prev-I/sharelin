@@ -23,7 +23,7 @@
 
 #include <boost/function.hpp>
 
-#include "../io.hpp"
+#include "io.hpp"
 #include "../g2packet.hpp"
 
 class G2PacketReceiver

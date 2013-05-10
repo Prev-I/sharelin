@@ -19,7 +19,7 @@
 #ifndef TELNETREACTOR_HPP
 #define TELNETREACTOR_HPP
 
-#include "../common/defaultreactor.hpp"
+#include "../common/default_reactor.hpp"
 #include "../common/query.hpp"
 
 class UiMgr;

@@ -21,11 +21,11 @@
 
 #include <algorithm>
 
-#include "uireactor.hpp"
-#include "ui/common/template.hpp"
-#include "ui/common/tag.hpp"
+#include "reactor.hpp"
+#include "template.hpp"
+#include "tag.hpp"
 #include "types.hpp"
-#include "inf/download.hpp"
+#include "../../inf/download.hpp"
 
 class UiMgr;
 

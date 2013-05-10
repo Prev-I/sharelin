@@ -32,7 +32,7 @@
 #include "../traf_client.hpp"
 #include "downloader.hpp"
 #include "../sharedfile.hpp"
-#include "../io.hpp"
+#include "io.hpp"
 #include "validator.hpp"
 #include "sources.hpp"
 #include "ticker.hpp"

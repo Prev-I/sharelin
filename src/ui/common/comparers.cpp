@@ -19,8 +19,8 @@
 #include <stdexcept>
 #include <algorithm>
 
-#include "uicomparers.hpp"
-#include "uitools.hpp"
+#include "comparers.hpp"
+#include "tools.hpp"
 
 namespace Ui {
 namespace Comparers {

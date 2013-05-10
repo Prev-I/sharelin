@@ -22,7 +22,7 @@
 
 #include "fetcher.hpp"
 #include "../traf.hpp"
-#include "../io.hpp"
+#include "io.hpp"
 #include "../trafmanager.hpp"
 #include "../verb.hpp"
 #include "http_task.hpp"

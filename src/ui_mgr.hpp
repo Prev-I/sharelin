@@ -21,7 +21,7 @@
 
 #include "ui/web/webuiserver.hpp"
 #include "ui/telnet/telnetserver.hpp"
-#include "ui/common/ui_searches.hpp"
+#include "ui/common/searches.hpp"
 
 class UiMgr
 {

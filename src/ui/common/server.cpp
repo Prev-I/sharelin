@@ -19,12 +19,12 @@
 #include <boost/bind.hpp>
 #include <boost/foreach.hpp>
 
-#include "uiserver.hpp"
+#include "server.hpp"
 #include "app.hpp"
 #include "settings.hpp"
-#include "ui/common/tag.hpp"
+#include "tag.hpp"
 #include "filesystem.hpp"
-#include "uireactor.hpp"
+#include "reactor.hpp"
 #include "appdefs.hpp"
 #include "verb.hpp"
 #include "ui_mgr.hpp"

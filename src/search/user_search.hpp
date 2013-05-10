@@ -16,35 +16,39 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#ifndef UI_SEARCHES_HPP
-#define UI_SEARCHES_HPP
+#ifndef USER_SEARCH_HPP
+#define USER_SEARCH_HPP
 
-#include <set>
+#include <vector>
 
-#include "search_criteria.hpp"
-#include "user_search.hpp"
-#include "idgen.hpp"
+#include <boost/shared_ptr.hpp>
 
-class UiSearches
+#include "types.hpp"
+#include "../searcher.hpp"
+#include "../search_result.hpp"
+
+class UserSearch
 {
-	typedef std::set<UserSearch::Ptr> Searches;
-
 public:
-	typedef Searches::const_iterator iterator;
+	typedef boost::shared_ptr<UserSearch> Ptr;
+	typedef std::vector<SearchResult> Results;
 
-	iterator begin() const { return searches_.begin(); }
-	iterator end() const { return searches_.end(); }
-	Id create(const SearchCriteria&);
-	UserSearch::Ptr get(Id) const;
-	void remove(UserSearch::Ptr);
-	std::size_t count() const { return searches_.size(); }
-	void clear();
+	UserSearch(SearchMgr&, Id, const SearchCriteria&);
+	void search();
+	void cancel();
+	Id id() const { return id_; }
+	const Results& results() const { return results_; }
+	const SearchResult& result(Id id) const;
+	const SearchCriteria& criteria() const { return criteria_; }
 
 private:
+	void on_result(SearchResult);
 
-	Searches searches_;
-	Misc::IdGenerator idgen_;
+	Searcher searcher_;
+	Id id_;
+	SearchCriteria criteria_;
+	std::vector<SearchResult> results_;
 };
 
-#endif // UI_SEARCHES_HPP
+#endif // USER_SEARCH_HPP
 

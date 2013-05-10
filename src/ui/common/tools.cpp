@@ -21,7 +21,7 @@
 
 #include <boost/lexical_cast.hpp>
 
-#include "uitools.hpp"
+#include "tools.hpp"
 #include "hashes.hpp"
 #include "app.hpp"
 #include "filesystem.hpp"

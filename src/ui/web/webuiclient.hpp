@@ -27,7 +27,7 @@
 #include "ip.hpp"
 #include "byterange.hpp"
 #include "asyncfile.hpp"
-#include "../common/uiclient.hpp"
+#include "../common/client.hpp"
 
 class WebuiServer;
 

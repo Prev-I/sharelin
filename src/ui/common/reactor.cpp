@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "uireactor.hpp"
-#include "ui/common/template.hpp"
+#include "reactor.hpp"
+#include "template.hpp"
 #include "ui_mgr.hpp"
 
 namespace Ui {

@@ -23,13 +23,14 @@
 
 #include <boost/bind.hpp>
 
+#include <search/search_criteria.hpp>
+
 #include "ui/common/template.hpp"
 #include "ui/common/sortoption.hpp"
 #include "filemap.hpp"
 #include "fileinfo.hpp"
 #include "sharedfile.hpp"
 #include "search/defs.hpp"
-#include "search_criteria.hpp"
 
 namespace Ui {
 

@@ -1,6 +1,6 @@
 /* 
     Sharelin - BSD/Linux terminal gnutella2-client
-    Copyright (C) 2008-2009 Andrew Stroganov
+    Copyright (C) 2008-2012 Andrey Stroganov <savthe@gmail.com>
 
     This program is free software: you can redistribute it and/or modify
     it under the terms of the GNU General Public License as published by
@@ -16,16 +16,35 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "io.hpp"
-#include "application.hpp"
+#ifndef UI_SEARCHES_HPP
+#define UI_SEARCHES_HPP
 
-namespace app {
+#include <set>
 
-ba::io_service& io()
+#include "../../search/search_criteria.hpp"
+#include "../../search/user_search.hpp"
+#include "idgen.hpp"
+
+class UiSearches
 {
-	static ba::io_service i;
-	return i;
-}
+	typedef std::set<UserSearch::Ptr> Searches;
 
-} // namespace app
+public:
+	typedef Searches::const_iterator iterator;
+
+	iterator begin() const { return searches_.begin(); }
+	iterator end() const { return searches_.end(); }
+	Id create(const SearchCriteria&);
+	UserSearch::Ptr get(Id) const;
+	void remove(UserSearch::Ptr);
+	std::size_t count() const { return searches_.size(); }
+	void clear();
+
+private:
+
+	Searches searches_;
+	Misc::IdGenerator idgen_;
+};
+
+#endif // UI_SEARCHES_HPP
 

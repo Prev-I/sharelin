@@ -17,6 +17,7 @@
 */
 
 #include <boost/foreach.hpp>
+#include <search/search_criteria.hpp>
 
 #include "packethandler.hpp"
 #include "manager.hpp"
@@ -32,7 +33,6 @@
 #include "settings.hpp"
 #include "app.hpp"
 #include "g2tools.hpp"
-#include "search_criteria.hpp"
 
 namespace g2 {
 

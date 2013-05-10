@@ -22,14 +22,14 @@
 #include <boost/lexical_cast.hpp>
 #include <boost/foreach.hpp>
 
-#include "defaultreactor.hpp"
+#include "default_reactor.hpp"
 #include "appdefs.hpp"
 #include "app.hpp"
 #include "downloads.hpp"
 #include "trafmanager.hpp"
 #include "g2net.hpp"
-#include "uitools.hpp"
-#include "uicomparers.hpp"
+#include "tools.hpp"
+#include "comparers.hpp"
 #include "history.hpp"
 #include "filesystem.hpp"
 #include "url.hpp"
@@ -44,8 +44,8 @@
 #include "settings_control.hpp"
 #include "uploads.hpp"
 
-#include "ui/common/srgroup.hpp"
-#include "ui/common/tag.hpp"
+#include "srgroup.hpp"
+#include "tag.hpp"
 
 using namespace Ui;
 using boost::istarts_with;

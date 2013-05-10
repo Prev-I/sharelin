@@ -20,8 +20,8 @@
 
 #include <boost/foreach.hpp>
 
-#include "ui_searches.hpp"
 #include "searches.hpp"
+#include "../../searches.hpp"
 
 Id UiSearches::create(const SearchCriteria& c)
 {

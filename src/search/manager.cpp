@@ -20,9 +20,10 @@
 
 #include <boost/bind.hpp>
 
+#include <io.hpp>
+
 #include "manager.hpp"
 #include "searcher_impl.hpp"
-#include "../io.hpp"
 
 using boost::bind;
 

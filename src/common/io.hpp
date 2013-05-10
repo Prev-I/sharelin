@@ -20,6 +20,7 @@
 #define IO_HPP
 
 #include <memory>
+
 #include <boost/asio.hpp>
 
 namespace ba = boost::asio;

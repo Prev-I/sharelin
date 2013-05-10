@@ -3,7 +3,6 @@ link_directories ( ${Boost_LIBRARY_DIRS} )
 set (SHARELIN_SRC
 		application.cpp	
 		app.cpp	
-		io.cpp
 		appdefs
 		async_work.cpp
 		async_task_server.cpp
@@ -70,7 +69,6 @@ set (SHARELIN_SRC
 		uploads.cpp
 		upload_mgr.cpp
 		ui_mgr.cpp
-		user_search.cpp
 
 		verb
 
@@ -130,6 +128,7 @@ set (SEARCH_SRC
 		search/neighbors
 		search/tools
 		search/searcher_impl.cpp
+		search/user_search.cpp
     )
 
 set(COMMON_SRC
@@ -150,6 +149,7 @@ set(COMMON_SRC
 		common/url
 		common/increment
 		common/idgen
+		common/io.cpp
 		common/net_err.cpp
 		common/tigertree.cpp
 		common/tiger_tree_base.cpp
@@ -188,12 +188,12 @@ set (UI_SRC
 		ui/common/tag
 		ui/common/template
 		ui/common/sortprefs
-		ui/common/uiserver
-		ui/common/defaultreactor.cpp
-		ui/common/uicomparers.cpp
-		ui/common/uitools.cpp
-		ui/common/uireactor.cpp
-		ui/common/ui_searches.cpp
+		ui/common/server
+		ui/common/default_reactor.cpp
+		ui/common/comparers.cpp
+		ui/common/tools.cpp
+		ui/common/reactor.cpp
+		ui/common/searches.cpp
 		ui/telnet/telnetclient.cpp
 		ui/telnet/telnetserver.cpp
 		ui/telnet/telnettools

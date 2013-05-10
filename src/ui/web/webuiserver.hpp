@@ -21,7 +21,7 @@
 
 #include <map>
 
-#include "../common/uiserver.hpp"
+#include "../common/server.hpp"
 #include "../common/tag.hpp"
 
 class WebUIClient;

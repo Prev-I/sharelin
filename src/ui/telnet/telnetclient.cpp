@@ -23,7 +23,7 @@
 
 #include "telnetclient.hpp"
 #include "telnetserver.hpp"
-#include "../common/uiserver.hpp"
+#include "../common/server.hpp"
 #include "settings.hpp"
 #include "../common/query.hpp"
 #include "../common/template.hpp"
