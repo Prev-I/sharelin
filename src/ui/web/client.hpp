@@ -31,11 +31,13 @@
 
 class WebuiServer;
 
-class WebUIClient: public Ui::Client, public boost::enable_shared_from_this<WebUIClient>
+namespace ui { namespace web {
+
+class Client: public Ui::Client, public boost::enable_shared_from_this<Client>
 {
 public:
-	WebUIClient(WebuiServer*);
-	virtual ~WebUIClient();
+	Client(WebuiServer*);
+	virtual ~Client();
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
 	void stop();
@@ -68,5 +70,8 @@ private:
 	Method method_;
 	WebuiServer* pServer_;
 };
+
+} // namespace web
+} // namespace ui
 
 #endif //WEBUICLIENT_HPP

@@ -21,7 +21,7 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
 
-#include "webuiclient.hpp"
+#include "client.hpp"
 #include "../common/server.hpp"
 #include "settings.hpp"
 #include "filesystem.hpp"
@@ -43,14 +43,12 @@ using FileSystem::Extension;
 
 typedef boost::shared_ptr <AsyncFile> AsyncFilePtr;
 
-namespace {
+namespace ui { namespace web {
 
 const unsigned int CONTENT_MAX_SIZE = 32 * 1024 * 1024;
 const std::time_t ALIVE_TIME = 180;
 
-}
-
-WebUIClient::WebUIClient(WebuiServer* pServer):
+Client::Client(WebuiServer* pServer):
 	socket_(app::io()), 
 	message_(64 * 1024),
 	closed_(false),
@@ -58,18 +56,18 @@ WebUIClient::WebUIClient(WebuiServer* pServer):
 {
 }
 
-WebUIClient::~WebUIClient()
+Client::~Client()
 {
 }
 
-ip::Endpoint WebUIClient::GetEndpoint()
+ip::Endpoint Client::GetEndpoint()
 {
 	ip::Endpoint e(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
 	e.address.reverse();
 	return e;
 }
 
-void WebUIClient::Start()
+void Client::Start()
 {
 	const ip::Address addr = GetEndpoint().address;
 
@@ -81,12 +79,12 @@ void WebUIClient::Start()
 	{
 		std::ostream r(&message_);
 		r << "IP not allowed" << "\r\n\r\n";
-		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, shared_from_this(), ba::placeholders::error));
+		ba::async_write(socket_, message_, boost::bind(&Client::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
-	else ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
+	else ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&Client::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
 }
 
-void WebUIClient::OnHeadersReceived(const bs::error_code& err)
+void Client::OnHeadersReceived(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -108,7 +106,7 @@ void WebUIClient::OnHeadersReceived(const bs::error_code& err)
 	}
 }
 
-void WebUIClient::TranslateHeaders()
+void Client::TranslateHeaders()
 {
 	fileRange_.reset();
 	keepAlive_ = 0;
@@ -174,12 +172,12 @@ void WebUIClient::TranslateHeaders()
 	if(length)
 	{
 		buffer_.resize(length);
-		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&WebUIClient::OnContent, shared_from_this(), ba::placeholders::error));
+		ba::async_read(socket_, ba::buffer(buffer_), ba::transfer_all(), boost::bind(&Client::OnContent, shared_from_this(), ba::placeholders::error));
 	}
 	else HandleRequest();
 }
 
-void WebUIClient::stop()
+void Client::stop()
 {
 	if(!closed_)
 	{
@@ -189,14 +187,14 @@ void WebUIClient::stop()
 	}
 }
 
-void WebUIClient::DetachMe()
+void Client::DetachMe()
 {
-	boost::shared_ptr<WebUIClient> me(shared_from_this());
+	boost::shared_ptr<Client> me(shared_from_this());
 	stop();
 	pServer_->Detach(me);
 }
 
-void WebUIClient::OnContent(const bs::error_code& err)
+void Client::OnContent(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -209,7 +207,7 @@ void WebUIClient::OnContent(const bs::error_code& err)
 		DetachMe();
 }
 
-void WebUIClient::HandleRequest()
+void Client::HandleRequest()
 {
 	verb2::ui << "WebUI request: " << object_ << std::endl;
 
@@ -233,11 +231,11 @@ void WebUIClient::HandleRequest()
 		verb1::ui << "WebUI error: " << e.what() << std::endl;
 		std::ostream r(&message_);
 		r << "503 Internal Error\r\n\r\n";
-		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, shared_from_this(), ba::placeholders::error));
+		ba::async_write(socket_, message_, boost::bind(&Client::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
 }
 
-void WebUIClient::ServeFile()
+void Client::ServeFile()
 {
 	std::ostream r(&message_);
 
@@ -250,7 +248,7 @@ void WebUIClient::ServeFile()
 	{
 		verb1::ui << "Webui requested object has not been found: " << object_ << std::endl;
 		r << "404 Not Found\r\n";
-		ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFinal, this, ba::placeholders::error));
+		ba::async_write(socket_, message_, boost::bind(&Client::OnFinal, this, ba::placeholders::error));
 		return;
 	}
 
@@ -272,10 +270,10 @@ void WebUIClient::ServeFile()
 	if(keepAlive_) r << "Keep-Alive: " << ALIVE_TIME << "\r\n";
 	r << "\r\n";
 	
-	ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnFileTransfer, shared_from_this(), ba::placeholders::error));
+	ba::async_write(socket_, message_, boost::bind(&Client::OnFileTransfer, shared_from_this(), ba::placeholders::error));
 }
 
-void WebUIClient::OnFileTransfer(const bs::error_code& err)
+void Client::OnFileTransfer(const bs::error_code& err)
 {
 	if(closed_) return;
 	if(err == ba::error::operation_aborted) return;
@@ -295,12 +293,12 @@ void WebUIClient::OnFileTransfer(const bs::error_code& err)
 
 	buffer_.resize(length);
 	file_.read(&buffer_[0], buffer_.size(), fileRange_.offset());
-	ba::async_write(socket_, ba::buffer(buffer_), boost::bind( &WebUIClient::OnFileTransfer, shared_from_this(), ba::placeholders::error));
+	ba::async_write(socket_, ba::buffer(buffer_), boost::bind( &Client::OnFileTransfer, shared_from_this(), ba::placeholders::error));
 	fileRange_.offset(fileRange_.offset() + length);
 	fileRange_.length(fileRange_.length() - length);
 }
 
-void WebUIClient::ProcessQuery()
+void Client::ProcessQuery()
 {
 	if(content_.size() > 0)
 	{
@@ -343,10 +341,10 @@ void WebUIClient::ProcessQuery()
 		r << "Keep-Alive: " << ALIVE_TIME << "\r\n";
 	r << "\r\n";
 
-	ba::async_write(socket_, message_, boost::bind(&WebUIClient::OnPageHeaderSent, this, ba::placeholders::error));
+	ba::async_write(socket_, message_, boost::bind(&Client::OnPageHeaderSent, this, ba::placeholders::error));
 }
 
-void WebUIClient::OnFinal(const bs::error_code& err)
+void Client::OnFinal(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -354,20 +352,20 @@ void WebUIClient::OnFinal(const bs::error_code& err)
 		DetachMe();
 }
 
-void WebUIClient::OnPageHeaderSent(const bs::error_code& err)
+void Client::OnPageHeaderSent(const bs::error_code& err)
 {
 	if(closed_) return;
 
 	if(!err)
 	{
 		if(content_.empty()) OnTransferCompleted(err);
-		else ba::async_write(socket_, ba::buffer(content_), boost::bind(&WebUIClient::OnTransferCompleted, this, ba::placeholders::error));
+		else ba::async_write(socket_, ba::buffer(content_), boost::bind(&Client::OnTransferCompleted, this, ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 		DetachMe();
 }
 
-void WebUIClient::OnTransferCompleted(const bs::error_code& err)
+void Client::OnTransferCompleted(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -379,9 +377,11 @@ void WebUIClient::OnTransferCompleted(const bs::error_code& err)
 			return;
 		}
 
-		ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&WebUIClient::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
+		ba::async_read_until(socket_, message_, "\r\n\r\n", boost::bind(&Client::OnHeadersReceived, shared_from_this(), ba::placeholders::error));
 	}
 	else if(err != ba::error::operation_aborted)
 		DetachMe();
 }
 
+} // namespace web
+} // namespace ui

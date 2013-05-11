@@ -19,7 +19,7 @@
 #include "webuiserver.hpp"
 #include "webuireactor.hpp"
 #include "settings.hpp"
-#include "webuiclient.hpp"
+#include "client.hpp"
 #include "debug.hpp"
 #include "io.hpp"
 #include "settings.hpp"
@@ -55,7 +55,7 @@ void WebuiServer::UpdateSettings()
 
 Ui::Server::ClientPtr WebuiServer::CreateClient()
 {
-	return WebuiClientPtr(new WebUIClient(this));
+	return boost::shared_ptr<ui::web::Client>(new ui::web::Client(this));
 }
 
 std::string WebuiServer::StylePrefix() const

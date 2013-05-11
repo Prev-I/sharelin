@@ -24,7 +24,6 @@
 #include "../common/server.hpp"
 #include "../common/tag.hpp"
 
-class WebUIClient;
 class UiMgr;
 
 class WebuiServer: public Ui::Server
@@ -42,7 +41,6 @@ public:
 	void debug() const;
 
 private:
-	typedef boost::shared_ptr<WebUIClient> WebuiClientPtr;
 	Ui::Server::ClientPtr CreateClient();
 	std::string StylePrefix() const;
 //	std::map<Ui::Tags::Type, uint> reloadRates_;
