@@ -44,7 +44,7 @@ class Query;
 class Server
 {
 public:
-	typedef boost::shared_ptr<Ui::Client> ClientPtr;
+	typedef boost::shared_ptr<Ui::IClient> ClientPtr;
 	Server(ba::io_service&, Reactor*);
 	virtual ~Server();
 	void Start(uint port);

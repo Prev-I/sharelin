@@ -29,7 +29,7 @@
 
 class TelnetServer;
 
-class TelnetClient: public Ui::Client, public boost::enable_shared_from_this<TelnetClient>
+class TelnetClient: public Ui::IClient, public boost::enable_shared_from_this<TelnetClient>
 {
 public:
 	TelnetClient(TelnetServer*);

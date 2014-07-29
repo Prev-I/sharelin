@@ -33,7 +33,7 @@ class WebuiServer;
 
 namespace ui { namespace web {
 
-class Client: public Ui::Client, public boost::enable_shared_from_this<Client>
+class Client: public Ui::IClient, public boost::enable_shared_from_this<Client>
 {
 public:
 	Client(WebuiServer*);

@@ -24,10 +24,10 @@
 
 namespace Ui {
 
-class Client
+class IClient
 {
 public:
-	virtual ~Client() {}
+	virtual ~IClient() {}
 	virtual ba::ip::tcp::socket& Socket() = 0;
 	virtual void Start() = 0;
 	virtual void stop() = 0;
