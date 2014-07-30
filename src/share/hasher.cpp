@@ -84,11 +84,9 @@ void Hasher::done(const boost::system::error_code& err)
 
 		const file_offset_t size = ahash_.range().length();
 
-		assert(std::equal(ahash_.ttr().begin(), ahash_.ttr().end(), ahash_.tiger_tree().root()));
-//		verb1::shr << "HASH OK" << std::endl;
-		//std::vector<char> v;
-		//ahash_.tiger_tree().to_bytes(std::back_inserter(v));
-		//print_hex(v.begin(), v.end());
+		hash::TTR root(ahash_.tiger_tree().root());
+		assert(ahash_.ttr() == root);
+
 		f.scanned(ahash_.sha1(), ahash_.tiger_tree(), ahash_.md5(), ahash_.ed2k(), size);
 		qht_.update(f.info());
 	}
