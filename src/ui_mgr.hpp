@@ -20,7 +20,7 @@
 #define UI_MGR_HPP
 
 #include "ui/web/webuiserver.hpp"
-#include "ui/telnet/telnetserver.hpp"
+#include "ui/telnet/server.hpp"
 #include "ui/common/searches.hpp"
 
 class UiMgr

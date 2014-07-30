@@ -194,10 +194,10 @@ set (UI_SRC
 		ui/common/tools.cpp
 		ui/common/reactor.cpp
 		ui/common/searches.cpp
-		ui/telnet/telnetclient.cpp
-		ui/telnet/telnetserver.cpp
-		ui/telnet/telnettools
-		ui/telnet/telnetreactor.cpp
+		ui/telnet/client.cpp
+		ui/telnet/server.cpp
+		ui/telnet/tools.cpp
+		ui/telnet/reactor.cpp
 		ui/web/webuireactor.cpp
 		ui/web/client.cpp
 		ui/web/webuiserver.cpp

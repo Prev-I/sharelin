@@ -20,7 +20,7 @@
 
 #include <boost/algorithm/string.hpp>
 
-#include "telnettools.hpp"
+#include "tools.hpp"
 #include <iostream>
 
 using boost::iequals;

@@ -16,7 +16,7 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "telnetreactor.hpp"
+#include "reactor.hpp"
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 

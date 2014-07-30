@@ -16,11 +16,11 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "telnetclient.hpp"
+#include "client.hpp"
 #include "settings.hpp"
 #include "io.hpp"
-#include "telnetreactor.hpp"
-#include "telnetserver.hpp"
+#include "reactor.hpp"
+#include "server.hpp"
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 

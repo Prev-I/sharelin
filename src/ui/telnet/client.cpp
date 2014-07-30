@@ -21,8 +21,8 @@
 #include <boost/algorithm/string.hpp>
 #include <boost/foreach.hpp>
 
-#include "telnetclient.hpp"
-#include "telnetserver.hpp"
+#include "client.hpp"
+#include "server.hpp"
 #include "../common/server.hpp"
 #include "settings.hpp"
 #include "../common/query.hpp"
@@ -30,7 +30,7 @@
 #include "ipsegment.hpp"
 #include "settings.hpp"
 #include "appdefs.hpp"
-#include "telnettools.hpp"
+#include "tools.hpp"
 #include "verb.hpp"
 #include "io.hpp"
 
