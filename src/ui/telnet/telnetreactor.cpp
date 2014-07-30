@@ -34,7 +34,7 @@ uint TelnetReactor::PageSize() const
 
 void TelnetReactor::ProcessQuery()
 {
-	using namespace Ui;
+	using namespace ui;
 
 //	for(Ui::Command::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 //		std::cout << i->first << " : " << i->second << std::endl;

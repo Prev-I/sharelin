@@ -20,7 +20,7 @@
 #include <boost/algorithm/string.hpp>
 #include "url.hpp"
 
-namespace Ui {
+namespace ui {
 
 inline std::string ReadStringItem(const char*& p, char sep) 
 {

@@ -31,7 +31,7 @@
 using FileSystem::Exists;
 using boost::lexical_cast;
 
-namespace Ui {
+namespace ui {
 
 //typedef std::vector<SearchResultList::iterator> ResultIterators;
 
@@ -248,4 +248,4 @@ std::string NameFromCriteria(const SearchCriteria& criteria)
 		dn = "MD5 hash: " + criteria.md5.toString();
 	return dn;
 }
-} //namespace UiTools
+} //namespace ui

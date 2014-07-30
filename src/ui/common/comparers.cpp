@@ -22,7 +22,7 @@
 #include "comparers.hpp"
 #include "tools.hpp"
 
-namespace Ui {
+namespace ui {
 namespace Comparers {
 
 bool Download::operator()(const inf::Download& p1, const inf::Download& p2) const
@@ -61,4 +61,4 @@ bool SharedFiles::operator()(const FileInfo* e1, const FileInfo* e2) const
 }
 
 } //namespace Comparers
-} //namespace UiTools
+} //namespace ui

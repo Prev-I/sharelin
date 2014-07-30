@@ -28,7 +28,7 @@
 
 #include "tag.hpp"
 
-namespace Ui {
+namespace ui {
 
 class Query
 {

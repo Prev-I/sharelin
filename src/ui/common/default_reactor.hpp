@@ -29,7 +29,7 @@
 
 class UiMgr;
 
-class DefaultReactor: public Ui::Reactor
+class DefaultReactor: public ui::Reactor
 {
 protected:
 	DefaultReactor(UiMgr&);
@@ -67,13 +67,13 @@ protected:
 	virtual void QUiset();
 	virtual void QSyncShare();
 
-	void DumpDownloaders(Ui::Template&, const inf::Download&);
+	void DumpDownloaders(ui::Template&, const inf::Download&);
 
 	template <typename T, typename Writer>
 	void WritePage(T begin, T end, Writer w)
 	{
-		const uint pageSize = CurrentQuery().Has(Ui::Tags::ps) ? CurrentQuery().Get<uint>(Ui::Tags::ps) : PageSize();
-		const uint page = CurrentQuery().Has(Ui::Tags::p) ? CurrentQuery().Get<uint>(Ui::Tags::p) - 1 : 0;
+		const uint pageSize = CurrentQuery().Has(ui::Tags::ps) ? CurrentQuery().Get<uint>(ui::Tags::ps) : PageSize();
+		const uint page = CurrentQuery().Has(ui::Tags::p) ? CurrentQuery().Get<uint>(ui::Tags::p) - 1 : 0;
 
 		const uint size = std::distance(begin, end);
 	//	pageSize = pageSize ? pageSize : size;
@@ -113,30 +113,30 @@ struct DefaultReactor
 		Unhandled(const std::string& err): std::runtime_error(err) {}
 	};
 
-	static void React(const Ui::Command& cmd, Ui::Template& tpl)
+	static void React(const ui::Command& cmd, ui::Template& tpl)
 	{
-		typedef UiCategories<Details> Cat;
+		typedef uiCategories<Details> Cat;
 
 		switch(cmd.Cmd())
 		{
-			case Ui::Tags::kill:
+			case ui::Tags::kill:
 			{
 				System::Shutdown();
 				break;
 			}
-			case Ui::Tags::dlnew:
+			case ui::Tags::dlnew:
 			{
 
-				if(cmd.Has(Ui::Tags::link)) CreateDownloadFromLink(Url::Decode(cmd.Get<std::string>(Ui::Tags::link)));
-				else if(cmd.Has(Ui::Tags::sr) && cmd.Has(Ui::Tags::id))
-					CreateDownloadFromSearch(cmd.Get<ID>(Ui::Tags::sr), cmd.Get<ID>(Ui::Tags::id));
+				if(cmd.Has(ui::Tags::link)) CreateDownloadFromLink(Url::Decode(cmd.Get<std::string>(ui::Tags::link)));
+				else if(cmd.Has(ui::Tags::sr) && cmd.Has(ui::Tags::id))
+					CreateDownloadFromSearch(cmd.Get<ID>(ui::Tags::sr), cmd.Get<ID>(ui::Tags::id));
 				else throw Unhandled("No parameters");
 			}
-			case Ui::Tags::dl:
+			case ui::Tags::dl:
 			{
 				DownloadManager* mgr = System::GetDownloadMgr();
-				if(cmd.Has(Ui::Tags::selected)) OnSelectedDownloads(cmd);
-				else if(cmd.Has(Ui::Tags::del)) mgr->Get(cmd.Get<ID>(Ui::Tags::del))->Cancel();
+				if(cmd.Has(ui::Tags::selected)) OnSelectedDownloads(cmd);
+				else if(cmd.Has(ui::Tags::del)) mgr->Get(cmd.Get<ID>(ui::Tags::del))->Cancel();
 				else if(cmd.Has(Ui::Tags::stop)) mgr->Get(cmd.Get<ID>(Ui::Tags::stop))->Pause();
 				else if(cmd.Has(Ui::Tags::resume)) mgr->Get(cmd.Get<ID>(Ui::Tags::resume))->Resume();
 				else if(cmd.Has(Ui::Tags::priority)) 

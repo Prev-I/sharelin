@@ -31,7 +31,7 @@
 
 class UiMgr;
 
-namespace Ui {
+namespace ui {
 
 class Reactor
 {
@@ -100,7 +100,7 @@ private:
 	Query query_;
 };
 
-} //namespace Ui
+} //namespace ui
 
 #endif //UI_REACTOR_HPP
 

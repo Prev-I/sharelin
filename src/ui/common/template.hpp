@@ -33,7 +33,7 @@
 
 #include "types.hpp"
 	
-namespace Ui {
+namespace ui {
 
 class Template 
 {
@@ -110,7 +110,7 @@ private:
 	friend std::ostream& operator<<(std::ostream&, const Template&);
 };
 
-} //namespace Ui
+} //namespace ui
 
 /*
 template <typename Elem, typename Traits > 

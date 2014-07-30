@@ -48,7 +48,7 @@ TelnetClient::TelnetClient(TelnetServer* pServer):
 
 std::string TelnetClient::GetPromt() const
 {
-	Ui::Template t;
+	ui::Template t;
 	std::string promt = std::string(app::name) + ": ";
 	t.Load(pServer_->StyleRoot() + "/promt.tpl");
 	t.Format(promt);
@@ -148,7 +148,7 @@ void TelnetClient::ProcessQuery(const std::string& sq)
 {
 	//cmd.FromString(scmd_, ' ');
 
-	Ui::Query query;
+	ui::Query query;
 	std::string result;
 
 	try 

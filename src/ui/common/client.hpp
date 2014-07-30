@@ -22,7 +22,7 @@
 #include "io.hpp"
 #include "ip.hpp"
 
-namespace Ui {
+namespace ui {
 
 class IClient
 {
@@ -34,7 +34,7 @@ public:
 	virtual ip::Endpoint GetEndpoint() = 0;
 };
 
-} //namespace Ui
+} //namespace ui
 
 #endif //UICLIENT_HPP
 

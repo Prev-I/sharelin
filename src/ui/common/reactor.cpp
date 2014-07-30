@@ -20,7 +20,7 @@
 #include "template.hpp"
 #include "ui_mgr.hpp"
 
-namespace Ui {
+namespace ui {
 
 void Reactor::Root(const std::string& root)
 {
@@ -57,7 +57,7 @@ std::pair<std::string, bool> Reactor::GetOption(const std::string& opt) const
 	return result;
 }
 
-void Reactor::ProcessQuery(const Ui::Query& q, std::string& r)
+void Reactor::ProcessQuery(const Query& q, std::string& r)
 {
 	if(q.Has(Tags::sortby) && q.Has(Tags::sort)) 
 		UpdateSortOption(StaticName::fromString(q.Get<std::string>(Tags::sort)), StaticName::fromString(q.Get<std::string>(Tags::sortby)));
@@ -123,7 +123,7 @@ SortOption Reactor::GetSortOption(Tags::Type key)
 {
 	SortOptionContainer::const_iterator i = sortOptions_.find(key);
 	if(i != sortOptions_.end()) return i->second;
-	return Ui::SortOption();
+	return SortOption();
 }
 
 void Reactor::InitSortOption(Tags::Type key, Tags::Type sortby, bool forward)
@@ -141,5 +141,5 @@ void Reactor::UpdateSortOption(Tags::Type key, Tags::Type sortby)
 	if(sortOptions_.size() > 500) sortOptions_.erase(sortOptions_.begin());
 }
 
-} //namespace Ui
+} //namespace ui
 

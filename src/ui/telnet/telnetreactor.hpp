@@ -31,7 +31,7 @@ public:
 
 protected:
 	void ProcessQuery();
-	Ui::Query lastQuery_;
+	ui::Query lastQuery_;
 	virtual uint PageSize() const;
 	virtual std::string SpaceString() const { return " "; }
 };

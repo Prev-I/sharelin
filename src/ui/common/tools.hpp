@@ -32,7 +32,7 @@
 #include "sharedfile.hpp"
 #include "search/defs.hpp"
 
-namespace Ui {
+namespace ui {
 
 std::string HumanReadable(uint64 x);
 std::string TimeRange(std::time_t);
@@ -63,27 +63,27 @@ std::string FormatExtensions(T begin, T end)
 
 struct Writer
 {
-	Writer(Ui::Template* p): p_(p) {}
+	Writer(Template* p): p_(p) {}
 	template <typename T1, typename T2>
 	void Put(const T1& key, const T2& value)
 	{
 		p_->Put(key, value);
 	}
-	Ui::Template* p_;
+	Template* p_;
 };
 
 	
 struct ShareWriter: public Writer
 {
-	ShareWriter(Ui::Template* p): Writer(p) {}
+	ShareWriter(Template* p): Writer(p) {}
 
 	void operator()(const FileInfo* i)
 	{
 		Put("name", i->title());
 		Put("path", i->path);
-		Put("size", Ui::HumanReadable(i->size));
+		Put("size", HumanReadable(i->size));
 		Put("actual_size", i->size);
-		Put("type", Ui::FileType(i->title()));
+		Put("type", FileType(i->title()));
 		Put("hits", i->hits);
 		Put("requests", i->requests);
 		Put("sha1", i->sha1.toString());
@@ -102,7 +102,7 @@ template <typename Iter, typename Output> void PagedOutput(uint page, uint perPa
 		if(count >= lower && count < upper) out(*i);
 }
 
-} //namespace Ui
+} //namespace ui
 
 #endif //UICONTROLTOOLS_HPP
 

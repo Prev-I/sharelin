@@ -24,7 +24,7 @@
 #include "ui/common/sortoption.hpp"
 #include "inf/download.hpp"
 
-namespace Ui {
+namespace ui {
 namespace Comparers {
 
 struct Download: public std::binary_function<const inf::Download&, const inf::Download&, bool>
@@ -42,7 +42,7 @@ struct SharedFiles: public std::binary_function<const FileInfo*, const FileInfo*
 };
 
 } //namespace Comparers
-} //namespace Ui
+} //namespace ui
 
 #endif //UI_COMPARERS_HPP
 

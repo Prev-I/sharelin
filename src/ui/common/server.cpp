@@ -64,7 +64,7 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 
 } //namespace 
 
-namespace Ui {
+namespace ui {
 
 Server::Server(ba::io_service& io, Reactor* pReactor):
 	acceptor_(io, ba::ip::tcp::v4()),
@@ -77,7 +77,7 @@ Server::~Server()
 	delete pReactor_;
 }
 
-void Server::ProcessQuery(const Ui::Query& q, std::string& reply)
+void Server::ProcessQuery(const Query& q, std::string& reply)
 {
 	pReactor_->ProcessQuery(q, reply);
 }
@@ -172,5 +172,5 @@ std::string Server::StyleRoot() const
 	return styleRoot_;
 }
 
-} //namespace Ui
+} //namespace ui
 

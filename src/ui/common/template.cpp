@@ -45,7 +45,7 @@ uint SkipNot(const std::string& s, uint i, char c)
 
 } //namespace 
 
-namespace Ui {
+namespace ui {
 
 Template::Template(const std::string& fname)
 {
@@ -333,6 +333,6 @@ std::ostream& operator<<(std::ostream& s, const Template& t)
 
 }
 
-} //namespace Ui
+} //namespace ui
 
 

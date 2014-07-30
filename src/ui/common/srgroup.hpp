@@ -21,7 +21,7 @@
 
 #include <list>
 
-namespace Ui {
+namespace ui {
 
 class RatedId
 {
@@ -178,11 +178,11 @@ struct SRGSortPredicate
 
 struct SearchResultWriter: public Writer
 {
-	SearchResultWriter(Ui::Template* p, const Ui::Template& grp, Id sid): Writer(p), tplGroup_(grp), sid_(sid) 
+	SearchResultWriter(Template* p, const Template& grp, Id sid): Writer(p), tplGroup_(grp), sid_(sid) 
 	{
 	}
 
-	void operator()(const Ui::SearchResultGroup& g)
+	void operator()(const SearchResultGroup& g)
 	{
 		typedef std::pair<std::string, Id> NamePair;
 
@@ -195,35 +195,35 @@ struct SearchResultWriter: public Writer
 		std::string fileType;
 		for(std::vector<NamePair>::iterator i = names.begin(); i != names.end() && showNames--; ++i)
 		{
- 			tplGroup_.Put("name", Ui::AdaptString(i->first));
+ 			tplGroup_.Put("name", AdaptString(i->first));
  			tplGroup_.Put("rid", i->second);
  			tplGroup_.Put("sid", sid_);
  			if(fileType.empty())
-				fileType = Ui::FileType(i->first);
+				fileType = FileType(i->first);
  
  		}
  
- 		tplGroup_.Put("size", Ui::HumanReadable(g.FileSize()));
+ 		tplGroup_.Put("size", HumanReadable(g.FileSize()));
  		tplGroup_.Put("type", fileType);
 		tplGroup_.Put("sources", g.Sources());
 
  		Put("name", tplGroup_);
- 		Put("size", Ui::HumanReadable(g.FileSize()));
- 		Put("actual_size", Ui::RankedNumber(g.FileSize(), " "));
+ 		Put("size", HumanReadable(g.FileSize()));
+ 		Put("actual_size", RankedNumber(g.FileSize(), " "));
  		Put("type", fileType);
 		Put("sources", g.Sources());
-		Put("rate", Ui::HumanReadable(g.Rate()));
+		Put("rate", HumanReadable(g.Rate()));
 		Put("sha1", g.Sha1().toString());
 		Put("ttr", g.Ttr().toString());
 		Put("ed2k", g.Ed2k().toString());
 		Put("md5", g.Md5().toString());
 	}
 
-	Ui::Template tplGroup_;
+	Template tplGroup_;
 	Id sid_;
 };
 
-} //namespace Ui
+} //namespace ui
 
 #endif //SRGROUP_HPP
 

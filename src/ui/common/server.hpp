@@ -36,7 +36,7 @@
 
 class UiMgr;
 
-namespace Ui {
+namespace ui {
 
 class Reactor;
 class Query;
@@ -44,7 +44,7 @@ class Query;
 class Server
 {
 public:
-	typedef boost::shared_ptr<Ui::IClient> ClientPtr;
+	typedef boost::shared_ptr<ui::IClient> ClientPtr;
 	Server(ba::io_service&, Reactor*);
 	virtual ~Server();
 	void Start(uint port);
@@ -87,7 +87,7 @@ protected:
 	//SortOptionContainer sortOptions_;
 };
 
-} //namespace Ui
+} //namespace ui
 
 #endif //UISERVER_HPP
 

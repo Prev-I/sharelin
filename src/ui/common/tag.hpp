@@ -22,7 +22,7 @@
 #include <staticname.hpp>
 #include <types.hpp>
 
-namespace Ui 
+namespace ui 
 {
 	namespace Tags
 	{
@@ -92,8 +92,8 @@ namespace Ui
 		const Type redirect = StaticName::Encoder<'r', 'e', 'd', 'i', 'r', 'e', 'c', 't'>::result;
 		const Type sync = StaticName::Encoder<'s', 'y', 'n', 'c'>::result;
 		const Type debug = StaticName::Encoder<'d', 'e', 'b', 'u', 'g'>::result;
-	}
-}
+	} // namespace Tags
+} // namespace ui
 
 #endif //TAG_HPP
 

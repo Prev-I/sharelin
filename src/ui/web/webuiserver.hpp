@@ -26,7 +26,7 @@
 
 class UiMgr;
 
-class WebuiServer: public Ui::Server
+class WebuiServer: public ui::Server
 {
 public:
 	WebuiServer(UiMgr&);
@@ -41,7 +41,7 @@ public:
 	void debug() const;
 
 private:
-	Ui::Server::ClientPtr CreateClient();
+	ui::Server::ClientPtr CreateClient();
 	std::string StylePrefix() const;
 //	std::map<Ui::Tags::Type, uint> reloadRates_;
 //	bool expandDownloads_;

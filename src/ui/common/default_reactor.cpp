@@ -47,7 +47,7 @@
 #include "srgroup.hpp"
 #include "tag.hpp"
 
-using namespace Ui;
+using namespace ui;
 using boost::istarts_with;
 using boost::lexical_cast;
 using FileSystem::Unlink;
@@ -55,9 +55,9 @@ using util::now;
 using util::since;
 
 DefaultReactor::DefaultReactor(UiMgr& m):
-	Ui::Reactor(m)
+	ui::Reactor(m)
 {
-	InitSortOption(Ui::Tags::sres, Ui::Tags::sources, false);
+	InitSortOption(ui::Tags::sres, ui::Tags::sources, false);
 }
 
 void DefaultReactor::ProcessQuery()
@@ -233,7 +233,7 @@ void DefaultReactor::ProcessQuery()
 
 void DefaultReactor::QUiset()
 {
-	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		SetOption(i->first, i->second);
 }
 
@@ -254,7 +254,7 @@ void DefaultReactor::QUnlink()
 
 void DefaultReactor::QSet()
 {
-	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 		app::set_value(i->first, i->second);
 	app::update_settings();
 	Put("status", "done");
@@ -262,7 +262,7 @@ void DefaultReactor::QSet()
 
 void DefaultReactor::QDownloadCreate()
 {
-	const Ui::Query& q = CurrentQuery();
+	const ui::Query& q = CurrentQuery();
 
 	if(q.Has(Tags::link)) 
 		QDownloadCreateFromLink();
@@ -272,7 +272,7 @@ void DefaultReactor::QDownloadCreate()
 
 void DefaultReactor::QDownloadCreateFromLink()
 {
-	const std::string link = Url::decode(CurrentQuery().Get<std::string>(Ui::Tags::link));
+	const std::string link = Url::decode(CurrentQuery().Get<std::string>(ui::Tags::link));
 	if(istarts_with(link, "ed2k://")) 
 		QDownloadCreateFromEd2k(link);
 	else if(istarts_with(link, "magnet:?")) 
@@ -380,7 +380,7 @@ void DefaultReactor::QDownloadCreateFromEd2k(const std::string& link)
 
 void DefaultReactor::QDownloadCreateFromSearch()
 {
-	const Id sid = CurrentQuery().Get<Id>(Ui::Tags::sr);
+	const Id sid = CurrentQuery().Get<Id>(ui::Tags::sr);
 	UserSearch::Ptr s = manager_.searches().get(sid);
 
 	if (!s) 
@@ -389,7 +389,7 @@ void DefaultReactor::QDownloadCreateFromSearch()
 		return;
 	}
 
-	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
+	const Id id = CurrentQuery().Get<Id>(ui::Tags::id);
 
 	SearchResult r;
 	try { r = s->result(id); }
@@ -435,42 +435,42 @@ void DefaultReactor::QDownloadCreateFromSearch()
 
 void DefaultReactor::QDownloadPriority()
 {
-	app::downloads().set_priority(CurrentQuery().Get<Id>(Ui::Tags::id), CurrentQuery().Get<int>(Ui::Tags::priority));
+	app::downloads().set_priority(CurrentQuery().Get<Id>(ui::Tags::id), CurrentQuery().Get<int>(ui::Tags::priority));
 //	app::downloads().Update();
 	Put("status", "done");
 }
 
 void DefaultReactor::QStopDownload()
 {
-	app::downloads().pause(CurrentQuery().Get<Id>(Ui::Tags::id));
+	app::downloads().pause(CurrentQuery().Get<Id>(ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QResumeDownload()
 {
-	app::downloads().resume(CurrentQuery().Get<Id>(Ui::Tags::id));
+	app::downloads().resume(CurrentQuery().Get<Id>(ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QRemoveDownload()
 {
-	app::downloads().cancel(CurrentQuery().Get<Id>(Ui::Tags::id));
+	app::downloads().cancel(CurrentQuery().Get<Id>(ui::Tags::id));
 	Put("status", "done");
 }
 
 void DefaultReactor::QDownloadInfo()
 {
-	inf::Download inf(app::downloads().info_download(CurrentQuery().Get<Id>(Ui::Tags::id)));
+	inf::Download inf(app::downloads().info_download(CurrentQuery().Get<Id>(ui::Tags::id)));
 //	share::FileInfo inf = *pdl->GetFileInfo();
 	
 	Put("id", inf.f.partial);
 	Put("name", inf.f.title());
 	Put("path", inf.f.path);
 	Put("size", inf.f.size);
-	Put("hrsize", Ui::HumanReadable(inf.f.size));
-	Put("progress", Ui::DownloadProgress(inf.f.map));
+	Put("hrsize", ui::HumanReadable(inf.f.size));
+	Put("progress", ui::DownloadProgress(inf.f.map));
 	Put("downloaders", inf.downloaders.size());
-	Put("rate", Ui::HumanReadable(inf.rate));
+	Put("rate", ui::HumanReadable(inf.rate));
 	Put("sha1", inf.f.sha1.empty() ? "n/a" : inf.f.sha1.toString());
 	Put("ttr", inf.f.ttr.empty() ? "n/a" : inf.f.ttr.toString());
 	Put("md5", inf.f.md5.empty() ? "n/a" : inf.f.md5.toString());
@@ -503,15 +503,15 @@ void DefaultReactor::QDownloadInfo()
 	}
 
 	Put("parts_empty", table[Integrity::EMPTY].first);
-	Put("parts_empty_p", Ui::Progress(table[Integrity::EMPTY].second, inf.f.size));
+	Put("parts_empty_p", ui::Progress(table[Integrity::EMPTY].second, inf.f.size));
 	Put("parts_full", table[Integrity::FULL].first);
-	Put("parts_full_p", Ui::Progress(table[Integrity::FULL].second, inf.f.size));
+	Put("parts_full_p", ui::Progress(table[Integrity::FULL].second, inf.f.size));
 	Put("parts_valid", table[Integrity::VALID].first);
-	Put("parts_valid_p", Ui::Progress(table[Integrity::VALID].second, inf.f.size));
+	Put("parts_valid_p", ui::Progress(table[Integrity::VALID].second, inf.f.size));
 	Put("parts_invalid", table[Integrity::INVALID].first);
-	Put("parts_invalid_p", Ui::Progress(table[Integrity::INVALID].second, inf.f.size));
+	Put("parts_invalid_p", ui::Progress(table[Integrity::INVALID].second, inf.f.size));
 //	Put("parts_active", table[Integrity::WRITE].first);
-//	Put("parts_active_p", Ui::Progress(table[Integrity::WRITE].second, inf.size));
+//	Put("parts_active_p", ui::Progress(table[Integrity::WRITE].second, inf.size));
 
 	DumpDownloaders(*CurrentTemplate(), inf);
 
@@ -537,41 +537,41 @@ void DefaultReactor::QDownloadInfo()
 
 void DefaultReactor::QSearchResults()
 {
-	Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
+	Id id = CurrentQuery().Get<Id>(ui::Tags::id);
 	UserSearch::Ptr s = manager_.searches().get(id);
 
-	//std::sort(results.begin(), results.end(), Ui::ResultsComparer());
+	//std::sort(results.begin(), results.end(), ui::ResultsComparer());
 	const SearchCriteria& criteria = s->criteria();
 	//Put("endless", criteria.endless);
 	Put("dn", NameFromCriteria(criteria));
 	Put("id", id);
 
-	if (criteria.minSize) Put("min", Ui::HumanReadable(criteria.minSize));
-	if (criteria.maxSize) Put("max", Ui::HumanReadable(criteria.maxSize));
+	if (criteria.minSize) Put("min", ui::HumanReadable(criteria.minSize));
+	if (criteria.maxSize) Put("max", ui::HumanReadable(criteria.maxSize));
 
-	Put("extensions", Ui::FormatExtensions(criteria.extensions.begin(), 
+	Put("extensions", ui::FormatExtensions(criteria.extensions.begin(), 
 			criteria.extensions.end()));
 
 	//typedef std::vector<SearchResult> ResultsContainer;
 	//ResultsContainer results;
 	//s.dumpResults(std::back_inserter(results));
-	std::vector<Ui::SearchResultGroup> groups;
-	Ui::CreateOrderedSRGroups(s->results().begin(), s->results().end(), std::back_inserter(groups));
-	const SortOption sopt = GetSortOption(Ui::Tags::sres);
-	std::sort(groups.begin(), groups.end(), Ui::SRGSortPredicate(sopt.SortBy()));
+	std::vector<ui::SearchResultGroup> groups;
+	ui::CreateOrderedSRGroups(s->results().begin(), s->results().end(), std::back_inserter(groups));
+	const SortOption sopt = GetSortOption(ui::Tags::sres);
+	std::sort(groups.begin(), groups.end(), ui::SRGSortPredicate(sopt.SortBy()));
 	if(!sopt.Forward()) std::reverse(groups.begin(), groups.end());
-	//Ui::SRGSort(groups.begin(), groups.end(), GetSortOption(Ui::Tags::sres));
+	//ui::SRGSort(groups.begin(), groups.end(), GetSortOption(ui::Tags::sres));
 
 	WritePage(
 			groups.begin(), 
 			groups.end(), 
-			Ui::SearchResultWriter(CurrentTemplate(), GetTemplate("resultsgroup"), id)
+			ui::SearchResultWriter(CurrentTemplate(), GetTemplate("resultsgroup"), id)
 			);
 }
 
 void DefaultReactor::QRemoveSearch()
 {
-	const Id id = CurrentQuery().Get<Id>(Ui::Tags::id);
+	const Id id = CurrentQuery().Get<Id>(ui::Tags::id);
 	UserSearch::Ptr s = manager_.searches().get(id);
 	manager_.searches().remove(s);
 	Put("status", "done");
@@ -581,27 +581,27 @@ void DefaultReactor::QNewSearch()
 {
 	SearchCriteria criteria;
 
-	const Ui::Query& q = CurrentQuery();
+	const ui::Query& q = CurrentQuery();
 
-	const std::string dn = q.Get<std::string>(Ui::Tags::dn);
+	const std::string dn = q.Get<std::string>(ui::Tags::dn);
 	if(istarts_with(dn, "urn:sha1:")) criteria.sha1.fromString(dn.substr(9));
 	else if(istarts_with(dn, "urn:ttr:")) criteria.ttr.fromString(dn.substr(8));
 	else if(istarts_with(dn, "urn:ed2k:")) criteria.ed2k.fromString(dn.substr(9));
 	else if(istarts_with(dn, "urn:md5:")) criteria.md5.fromString(dn.substr(8));
 	else criteria.dn = dn;
 
-	if(q.Has(Ui::Tags::min))
-		criteria.minSize = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::min));
-	if(q.Has(Ui::Tags::max))
-		criteria.maxSize = Ui::GetSizeValue(q.Get<std::string>(Ui::Tags::max));
-	if(q.Has(Ui::Tags::media))
+	if(q.Has(ui::Tags::min))
+		criteria.minSize = ui::GetSizeValue(q.Get<std::string>(ui::Tags::min));
+	if(q.Has(ui::Tags::max))
+		criteria.maxSize = ui::GetSizeValue(q.Get<std::string>(ui::Tags::max));
+	if(q.Has(ui::Tags::media))
 	{
-		if(q.Get<std::string>(Ui::Tags::media) != "any")
-			criteria.mediaType = StaticName::fromString(q.Get<std::string>(Ui::Tags::media));
+		if(q.Get<std::string>(ui::Tags::media) != "any")
+			criteria.mediaType = StaticName::fromString(q.Get<std::string>(ui::Tags::media));
 	}
-	if(q.Has(Ui::Tags::ext))
+	if(q.Has(ui::Tags::ext))
 	{
-		std::stringstream s(q.Get<std::string>(Ui::Tags::ext));
+		std::stringstream s(q.Get<std::string>(ui::Tags::ext));
 		std::string ext;
 		while(s >> ext) criteria.extensions.insert(boost::to_lower_copy(ext));
 	}
@@ -623,11 +623,11 @@ void DefaultReactor::QStatus()
 	Put("total_downloads", app::downloads().info().downloads.size());
 	Put("total_uploads", app::uploads().count_uploads());
 	Put("total_searches", manager_.searches().count());
-	Put("hr_avr_bw_in", Ui::HumanReadable(app::traf_in().rate()));
-	Put("hr_avr_bw_out", Ui::HumanReadable(app::traf_out().rate()));
+	Put("hr_avr_bw_in", ui::HumanReadable(app::traf_in().rate()));
+	Put("hr_avr_bw_out", ui::HumanReadable(app::traf_out().rate()));
 	Put("address", (app::endpoint().address.toString()));
 	Put("firewalled", (app::firewalled() ? "yes" : "no"));
-	Put("uptime", Ui::TimeRange(now() - app::started()));
+	Put("uptime", ui::TimeRange(now() - app::started()));
 }
 
 void DefaultReactor::QVersion()
@@ -650,14 +650,14 @@ void DefaultReactor::QDownloadsHistory()
 {
 	using namespace inf::history;
 
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearDownloads();
+	if(CurrentQuery().Has(ui::Tags::purge)) app::history().ClearDownloads();
 
 	Put("dlhist_total_files", app::history().GetDownloads().size());
 	BOOST_FOREACH(const Download& d, app::history().GetDownloads())
 	{
-		Put("dlhist_name", Ui::AdaptString(FileSystem::FileName(d.path)));
-		Put("dlhist_type", Ui::FileType(d.path));
-		Put("dlhist_size", Ui::HumanReadable(d.size));
+		Put("dlhist_name", ui::AdaptString(FileSystem::FileName(d.path)));
+		Put("dlhist_type", ui::FileType(d.path));
+		Put("dlhist_size", ui::HumanReadable(d.size));
 	}
 }
 
@@ -665,7 +665,7 @@ void DefaultReactor::QUploadsHistory()
 {
 	using namespace inf::history;
 
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearUploads();
+	if(CurrentQuery().Has(ui::Tags::purge)) app::history().ClearUploads();
 
 	Put("uplhist_total_files", app::history().GetUploads().size());
 	file_offset_t sz = 0;
@@ -673,29 +673,29 @@ void DefaultReactor::QUploadsHistory()
 	{
 		sz += u.transferred;
 
-		Put("uplhist_name", Ui::AdaptString(FileSystem::FileName(u.object)));
-		Put("uplhist_size", Ui::HumanReadable(u.transferred));
+		Put("uplhist_name", ui::AdaptString(FileSystem::FileName(u.object)));
+		Put("uplhist_size", ui::HumanReadable(u.transferred));
 		Put("uplhist_address", u.endpoint.address.toString());
 		Put("uplhist_nick", Url::decode(u.nick));
-		Put("uplhist_type", Ui::FileType(u.object));
-		Put("uplhist_client", Ui::AdaptString(u.client));
+		Put("uplhist_type", ui::FileType(u.object));
+		Put("uplhist_client", ui::AdaptString(u.client));
 	}
 
-	Put("uplhist_total_size", Ui::HumanReadable(sz));
+	Put("uplhist_total_size", ui::HumanReadable(sz));
 }
 
 void DefaultReactor::QDownloads()
 {
 	using namespace download_details::dl_state;
 
-	Ui::Template tplDlrs = GetTemplate("downloaders");
+	ui::Template tplDlrs = GetTemplate("downloaders");
 
 	inf::DownloadManager minf(app::downloads().info());
 	std::vector<inf::Download> dls;
 	for(uint i = 0; i < minf.downloads.size(); ++i)
 		dls.push_back(app::downloads().info_download(minf.downloads[i]));
 
-	Ui::Comparers::Download comparer(GetSortOption(Ui::Tags::adl));
+	ui::Comparers::Download comparer(GetSortOption(ui::Tags::adl));
 	std::sort(dls.begin(), dls.end(), comparer);
 
 	Put("total_downloads", dls.size());
@@ -703,12 +703,12 @@ void DefaultReactor::QDownloads()
 	{
 		const inf::Download& inf = dls[i];
 
-		Put("download_name", Ui::AdaptString(inf.f.title()));
-		Put("download_size", Ui::HumanReadable(inf.f.size));
-		Put("download_rate", Ui::HumanReadable(inf.rate));
+		Put("download_name", ui::AdaptString(inf.f.title()));
+		Put("download_size", ui::HumanReadable(inf.f.size));
+		Put("download_rate", ui::HumanReadable(inf.rate));
 		Put("sources", inf.sources_count);
 		Put("active_sources", inf.downloaders.size());
-		Put("progress", Ui::DownloadProgress(inf.f.map));
+		Put("progress", ui::DownloadProgress(inf.f.map));
 		Put("download_id", inf.f.partial);
 		Put("priority", int(inf.priority));
 		Put("dl_paused", inf.state == PAUSE);
@@ -739,7 +739,7 @@ void DefaultReactor::QDownloads()
 	}
 }
 
-void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& download)
+void DefaultReactor::DumpDownloaders(ui::Template& tpl, const inf::Download& download)
 {
 	using namespace download_details::dlr_state;
 
@@ -759,19 +759,19 @@ void DefaultReactor::DumpDownloaders(Ui::Template& tpl, const inf::Download& dow
 		};
 //			case Downloader::TRANSFER: tpl.Put("dlr_status", loader::FETCH_FILE ? "file" : "tiger"); break;
 			
-		tpl.Put("dlr_left", Ui::RankedNumber(info.range.first(), SpaceString()));
-		tpl.Put("dlr_right", Ui::RankedNumber(info.range.last(), SpaceString()));
-		tpl.Put("dlr_length", Ui::RankedNumber(info.range.length(), SpaceString()));
-		tpl.Put("dlr_total", Ui::HumanReadable(info.total));
+		tpl.Put("dlr_left", ui::RankedNumber(info.range.first(), SpaceString()));
+		tpl.Put("dlr_right", ui::RankedNumber(info.range.last(), SpaceString()));
+		tpl.Put("dlr_length", ui::RankedNumber(info.range.length(), SpaceString()));
+		tpl.Put("dlr_total", ui::HumanReadable(info.total));
 		tpl.Put("dlr_qnum", info.q_pos);
 		tpl.Put("dlr_qsize", info.q_length);
-		tpl.Put("dlr_rate", Ui::HumanReadable(info.rate));
+		tpl.Put("dlr_rate", ui::HumanReadable(info.rate));
 	}
 }
 
 void DefaultReactor::QUploads()
 {
-	if(CurrentQuery().Has(Ui::Tags::purge)) app::history().ClearUploads();
+	if(CurrentQuery().Has(ui::Tags::purge)) app::history().ClearUploads();
 
 	inf::UploadManager m = app::uploads().info();
 	Put("total_uploads", m.uploaders.size());
@@ -781,21 +781,21 @@ void DefaultReactor::QUploads()
 
 		if(!u.queued)
 		{
-			Put("a_name", Ui::AdaptString(u.title));
-			Put("a_size", Ui::HumanReadable(u.sent));
+			Put("a_name", ui::AdaptString(u.title));
+			Put("a_size", ui::HumanReadable(u.sent));
 			Put("a_rate", u.rate / 1024);
 			Put("a_address", u.endpoint.address.toString());
 			Put("a_nick", Url::decode(u.nick));
-			Put("a_type", Ui::FileType(u.title));
-			Put("a_client", Ui::AdaptString(u.client));
+			Put("a_type", ui::FileType(u.title));
+			Put("a_client", ui::AdaptString(u.client));
 		}
 		else
 		{
-			Put("q_name", Ui::AdaptString(u.title));
+			Put("q_name", ui::AdaptString(u.title));
 			Put("q_address", u.endpoint.address.toString());
 			Put("q_nick", Url::decode(u.nick));
-			Put("q_type", Ui::FileType(u.title));
-			Put("q_client", Ui::AdaptString(u.client));
+			Put("q_type", ui::FileType(u.title));
+			Put("q_client", ui::AdaptString(u.client));
 		}
 	}
 }
@@ -810,9 +810,9 @@ void DefaultReactor::QIncoming()
 	BOOST_FOREACH(const std::string& s, paths)
 	{
 		++n;
-		Put("name", Ui::AdaptString(FileSystem::FileName(s)));
-		Put("size", Ui::HumanReadable(FileSystem::FileSize(s)));
-		Put("type", Ui::FileType(s));
+		Put("name", ui::AdaptString(FileSystem::FileName(s)));
+		Put("size", ui::HumanReadable(FileSystem::FileSize(s)));
+		Put("type", ui::FileType(s));
 	}
 
 	Put("total_files", n);
@@ -912,14 +912,14 @@ void DefaultReactor::QShare()
 	WritePage(
 			v.begin(), 
 			v.end(), 
-			Ui::ShareWriter(CurrentTemplate()), 
-			Ui::Comparers::SharedFiles(GetSortOption(Ui::Tags::sfl))
+			ui::ShareWriter(CurrentTemplate()), 
+			ui::Comparers::SharedFiles(GetSortOption(ui::Tags::sfl))
 			);
 
 	/*
 	WritePageInfo(page, pageSize, v.size());
-	Ui::Comparers::Files comparer(GetSortOption(Ui::Tags::sfl));
-	WritePage(v.begin(), v.end(), page, pageSize, Ui::ShareWriter(*CurrentTemplate()));
+	ui::Comparers::Files comparer(GetSortOption(ui::Tags::sfl));
+	WritePage(v.begin(), v.end(), page, pageSize, ui::ShareWriter(*CurrentTemplate()));
 	*/
 }
 
@@ -934,9 +934,9 @@ void DefaultReactor::QSearches()
 		const SearchCriteria& crit = s->criteria();
 		Put("id", s->id());
 		std::stringstream scrit;
-		scrit << Ui::NameFromCriteria(crit);
-		if(crit.minSize) scrit << ", Min: " << Ui::HumanReadable(crit.minSize);
-		if(crit.maxSize) scrit << ", Max: " << Ui::HumanReadable(crit.maxSize);
+		scrit << ui::NameFromCriteria(crit);
+		if(crit.minSize) scrit << ", Min: " << ui::HumanReadable(crit.minSize);
+		if(crit.maxSize) scrit << ", Max: " << ui::HumanReadable(crit.maxSize);
 		Put("criteria", scrit.str());
 
 		std::string exts;
@@ -962,7 +962,7 @@ void DefaultReactor::QNeighbors()
 		Put("h_bad_packets", h.stats.badPackets);
 		Put("h_sent_packets", h.stats.sentPackets);
 		Put("h_agent", h.info.agent.empty() ? "Unknown" : h.info.agent);
-		Put("h_connected_time", Ui::TimeRange(now() - h.stats.startTime));
+		Put("h_connected_time", ui::TimeRange(now() - h.stats.startTime));
 	}
 
 	g2::Endpoints connectors = app::g2net().getConnectors();

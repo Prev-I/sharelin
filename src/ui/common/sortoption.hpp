@@ -22,7 +22,7 @@
 #include "types.hpp"
 #include "tag.hpp"
 
-namespace Ui {
+namespace ui {
 
 typedef Tags::Type SortID;
 
@@ -53,7 +53,7 @@ private:
 	bool forward_;
 };
 
-} //namespace Ui
+} //namespace ui
 
 #endif //UI_SORTOPTION_HPP
 

@@ -308,9 +308,9 @@ void Client::ProcessQuery()
 
 	if(!object_.empty()) object_.erase(0, 1);
 
-	if(object_.empty()) object_ = StaticName::toString(Ui::Tags::home);
+	if(object_.empty()) object_ = StaticName::toString(ui::Tags::home);
 
-	Ui::Query q;
+	ui::Query q;
 	
 	std::string::size_type qSepPos = object_.find('?');
 	if(qSepPos != std::string::npos)

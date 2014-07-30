@@ -41,7 +41,7 @@ WebuiReactor::WebuiReactor(UiMgr& m):
 
 void WebuiReactor::ProcessQuery()
 {
-	using namespace Ui;
+	using namespace ui;
 
 	const std::string strQuery = StaticName::toString(CurrentQuery().GetType());
 	const std::string strReload = "webui_" + strQuery + "_reload";
@@ -171,13 +171,13 @@ void WebuiReactor::ProcessQuery()
 
 void WebuiReactor::QUiset()
 {
-	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 	{
 		if(!iequals(i->first, "redirect")) 
 			SetOption(i->first, i->second);
 	}
 
-	const std::string& redirect = Url::decode(CurrentQuery().Get<std::string>(Ui::Tags::redirect));
+	const std::string& redirect = Url::decode(CurrentQuery().Get<std::string>(ui::Tags::redirect));
 	Put("redirect", redirect);
 }
 
@@ -189,9 +189,9 @@ uint WebuiReactor::PageSize() const
 
 void WebuiReactor::QGroupAction() const
 {
-	const std::string q = CurrentQuery().Get<std::string>(Ui::Tags::selected);
+	const std::string q = CurrentQuery().Get<std::string>(ui::Tags::selected);
 
-	for(Ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 	{
 		if(!istarts_with(i->first, "id")) continue;
 
