@@ -65,6 +65,7 @@ std::string FindStyle(const std::string& style, const std::string& parent)
 } //namespace 
 
 namespace ui {
+namespace base {
 
 Server::Server(ba::io_service& io, Reactor* pReactor):
 	acceptor_(io, ba::ip::tcp::v4()),
@@ -172,5 +173,6 @@ std::string Server::StyleRoot() const
 	return styleRoot_;
 }
 
-} //namespace ui
+} // namespace base 
+} // namespace ui
 

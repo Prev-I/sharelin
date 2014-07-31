@@ -34,7 +34,7 @@ public:
 
 private:
 	WebuiServer wui_;
-	TelnetServer tui_;
+	ui::telnet::Server tui_;
 	UiSearches searches_;
 };
 

@@ -22,15 +22,21 @@
 #include "../common/server.hpp"
 #include "io.hpp"
 
-class TelnetServer: public ui::Server
+namespace ui {
+namespace telnet {
+
+class Server: public base::Server
 {
 public:
-	TelnetServer(UiMgr&);
+	Server(UiMgr&);
 	void Start();
 private:
 	std::string StylePrefix() const;
-	ui::Server::ClientPtr CreateClient();
+	base::Server::ClientPtr CreateClient();
 };
+
+} // namespace telnet
+} // namespace ui
 
 #endif //TELNETSERVER_HPP
 

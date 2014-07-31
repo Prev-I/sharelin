@@ -36,9 +36,10 @@
 
 using boost::iequals; 
 using boost::trim;
-using TelnetTools::FormatAscii;
+namespace ui {
+namespace telnet {
 
-TelnetClient::TelnetClient(TelnetServer* pServer):
+Client::Client(Server* pServer):
 	socket_(app::io()), 
 	message_(64 * 1024),
 	closed_(false),
@@ -46,7 +47,7 @@ TelnetClient::TelnetClient(TelnetServer* pServer):
 {
 }
 
-std::string TelnetClient::GetPromt() const
+std::string Client::GetPromt() const
 {
 	ui::Template t;
 	std::string promt = std::string(app::name) + ": ";
@@ -57,14 +58,14 @@ std::string TelnetClient::GetPromt() const
 	return promt;
 }
 
-ip::Endpoint TelnetClient::GetEndpoint()
+ip::Endpoint Client::GetEndpoint()
 {
 	ip::Endpoint e(socket_.remote_endpoint().address().to_v4().to_ulong(), socket_.remote_endpoint().port());
 	e.address.reverse();
 	return e;
 }
 
-void TelnetClient::Start()
+void Client::Start()
 {
 	const ip::Address addr = GetEndpoint().address;
 
@@ -77,18 +78,18 @@ void TelnetClient::Start()
 		std::ostream r(&message_);
 		r << "IP not allowed" << "\r\n";
 		ba::async_write(socket_, message_, 
-				boost::bind(&TelnetClient::OnFinal, shared_from_this(), ba::placeholders::error));
+				boost::bind(&Client::OnFinal, shared_from_this(), ba::placeholders::error));
 	}
 	else 
 	{
 		reply_ += GetPromt();
-		ba::async_write(socket_, ba::buffer(reply_), boost::bind(&TelnetClient::OnReplySent, shared_from_this(), ba::placeholders::error));
+		ba::async_write(socket_, ba::buffer(reply_), boost::bind(&Client::OnReplySent, shared_from_this(), ba::placeholders::error));
 	}
 	//	ba::async_read_until(socket_, message_, "\r\n", 
 	//		boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
 }
 
-void TelnetClient::OnData(const bs::error_code& err)
+void Client::OnData(const bs::error_code& err)
 {
 	if(closed_) return;
 
@@ -116,10 +117,10 @@ void TelnetClient::OnData(const bs::error_code& err)
 
 }
 
-void TelnetClient::OnReplySent(const bs::error_code& err)
+void Client::OnReplySent(const bs::error_code& err)
 {
 	if(closed_) return;
-	if(!err) ba::async_read_until(socket_, message_, "\r\n", boost::bind(&TelnetClient::OnData, shared_from_this(), ba::placeholders::error));
+	if(!err) ba::async_read_until(socket_, message_, "\r\n", boost::bind(&Client::OnData, shared_from_this(), ba::placeholders::error));
 	else if(err != ba::error::operation_aborted)
 	{
 		verb1::ui << "Telnet client " << GetEndpoint() << " => " << err.message() << std::endl;
@@ -128,7 +129,7 @@ void TelnetClient::OnReplySent(const bs::error_code& err)
 	}
 }
 
-void TelnetClient::stop()
+void Client::stop()
 {
 	if(!closed_)
 	{
@@ -137,14 +138,14 @@ void TelnetClient::stop()
 	}
 }
 
-void TelnetClient::DetachMe()
+void Client::DetachMe()
 {
-	boost::shared_ptr<TelnetClient> me(shared_from_this());
+	boost::shared_ptr<Client> me(shared_from_this());
 	stop();
 	pServer_->Detach(me);
 }
 
-void TelnetClient::ProcessQuery(const std::string& sq)
+void Client::ProcessQuery(const std::string& sq)
 {
 	//cmd.FromString(scmd_, ' ');
 
@@ -174,14 +175,17 @@ void TelnetClient::ProcessQuery(const std::string& sq)
 	reply_.reserve(result.size());
 	std::copy(result.begin(), result.end(), std::back_inserter(reply_));
 
-	ba::async_write(socket_, ba::buffer(reply_), boost::bind(&TelnetClient::OnReplySent, shared_from_this(), ba::placeholders::error));
+	ba::async_write(socket_, ba::buffer(reply_), boost::bind(&Client::OnReplySent, shared_from_this(), ba::placeholders::error));
 }
 
-void TelnetClient::OnFinal(const bs::error_code& err)
+void Client::OnFinal(const bs::error_code& err)
 {
 	if(closed_) return;
 
 	if(err != ba::error::operation_aborted)
 		DetachMe();
 }
+
+} // namespace telnet
+} // namespace ui
 

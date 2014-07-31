@@ -24,16 +24,22 @@
 
 class UiMgr;
 
-class TelnetReactor: public DefaultReactor
+namespace ui{
+namespace telnet{
+
+class Reactor: public DefaultReactor
 {
 public:
-	TelnetReactor(UiMgr&);
+	Reactor(UiMgr&);
 
 protected:
 	void ProcessQuery();
-	ui::Query lastQuery_;
+	Query lastQuery_;
 	virtual uint PageSize() const;
 	virtual std::string SpaceString() const { return " "; }
 };
+
+} // namespace telnet
+} // namespace ui
 
 #endif //TELNETREACTOR_HPP

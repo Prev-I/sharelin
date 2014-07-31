@@ -26,7 +26,7 @@
 #include "ui_mgr.hpp"
 
 WebuiServer::WebuiServer(UiMgr& m):
-	ui::Server(app::io(), new WebuiReactor(m))
+	ui::base::Server(app::io(), new WebuiReactor(m))
 {
 //	pReactor_ = new WebuiReactor;
 }
@@ -45,7 +45,7 @@ void WebuiServer::debug() const
 void WebuiServer::Start()
 {
 	Style(app::settings().webui.style);
-	ui::Server::Start(app::settings().webui.port);
+	ui::base::Server::Start(app::settings().webui.port);
 }
 
 void WebuiServer::UpdateSettings()
@@ -53,7 +53,7 @@ void WebuiServer::UpdateSettings()
 	Style(app::settings().webui.style);
 }
 
-ui::Server::ClientPtr WebuiServer::CreateClient()
+ui::base::Server::ClientPtr WebuiServer::CreateClient()
 {
 	return boost::shared_ptr<ui::web::Client>(new ui::web::Client(this));
 }

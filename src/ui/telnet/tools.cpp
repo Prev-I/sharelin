@@ -70,7 +70,9 @@ std::string TranslateTags(const std::string& tags)
 }
 
 } //namespace 
-namespace TelnetTools {
+
+namespace ui {
+namespace telnet { 
 
 void FormatAscii(std::string& s)
 {
@@ -95,7 +97,7 @@ void FormatAscii(std::string& s)
 	}
 }
 
-
-} //namespace TelnetTools
+} // namespace telnet 
+} // namespace ui
 
 

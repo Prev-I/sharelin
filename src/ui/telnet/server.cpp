@@ -24,23 +24,29 @@
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 
-TelnetServer::TelnetServer(UiMgr& m):
-	ui::Server(app::io(), new TelnetReactor(m))
+namespace ui {
+namespace telnet {
+
+Server::Server(UiMgr& m):
+	base::Server(app::io(), new Reactor(m))
 {
 }
 
-void TelnetServer::Start()
+void Server::Start()
 {
 	Style(app::settings().telnet.style);
-	ui::Server::Start(app::settings().telnet.port);
+	base::Server::Start(app::settings().telnet.port);
 }
 
-std::string TelnetServer::StylePrefix() const
+std::string Server::StylePrefix() const
 {
 	return "telnet";
 }
 
-ui::Server::ClientPtr TelnetServer::CreateClient()
+base::Server::ClientPtr Server::CreateClient()
 {
-	return boost::shared_ptr<TelnetClient>(new TelnetClient(this));
+	return boost::shared_ptr<Client>(new Client(this));
 }
+
+} // namespace telnet
+} // namespace ui

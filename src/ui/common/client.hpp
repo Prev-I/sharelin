@@ -23,18 +23,20 @@
 #include "ip.hpp"
 
 namespace ui {
+namespace base {	
 
-class IClient
+class Client
 {
 public:
-	virtual ~IClient() {}
+	virtual ~Client() {}
 	virtual ba::ip::tcp::socket& Socket() = 0;
 	virtual void Start() = 0;
 	virtual void stop() = 0;
 	virtual ip::Endpoint GetEndpoint() = 0;
 };
 
-} //namespace ui
+} // namespace base
+} // namespace ui
 
 #endif //UICLIENT_HPP
 

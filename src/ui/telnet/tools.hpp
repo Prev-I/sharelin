@@ -21,11 +21,13 @@
 
 #include <string>
 
-namespace TelnetTools {
+namespace ui {
+namespace telnet {
 	
 void FormatAscii(std::string&);
 
-} //namespace TelnetTools
+} // namespace telnet
+} // namespace ui
 
 #endif //TELNETTOOLS_HPP
 

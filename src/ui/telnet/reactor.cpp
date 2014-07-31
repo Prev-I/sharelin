@@ -20,19 +20,22 @@
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 
-TelnetReactor::TelnetReactor(UiMgr& m):
+namespace ui {
+namespace telnet {
+
+Reactor::Reactor(UiMgr& m):
 	DefaultReactor(m)
 {
 }
 
 
-uint TelnetReactor::PageSize() const
+uint Reactor::PageSize() const
 {
 	const uint n = app::settings().telnet.pageSize;
 	return n ? n : 20;
 }
 
-void TelnetReactor::ProcessQuery()
+void Reactor::ProcessQuery()
 {
 	using namespace ui;
 
@@ -158,4 +161,7 @@ void TelnetReactor::ProcessQuery()
 	*/
 
 }
+
+} // namespace telnet
+} // namespace ui
 
