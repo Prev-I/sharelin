@@ -26,11 +26,14 @@
 
 class UiMgr;
 
-class WebuiServer: public ui::base::Server
+namespace ui {
+namespace web {
+
+class Server: public base::Server
 {
 public:
-	WebuiServer(UiMgr&);
-	~WebuiServer();
+	Server(UiMgr&);
+	~Server();
 
 //	void SetReloadRate(Ui::Tags::Type, uint);
 //	uint GetReloadRate(Ui::Tags::Type) const;
@@ -41,12 +44,15 @@ public:
 	void debug() const;
 
 private:
-	ui::base::Server::ClientPtr CreateClient();
+	base::Server::ClientPtr CreateClient();
 	std::string StylePrefix() const;
 //	std::map<Ui::Tags::Type, uint> reloadRates_;
 //	bool expandDownloads_;
 //	WebuiReactor* pReactor_;
 };
+
+} // namespace web
+} // namespace ui
 
 #endif //WEBUISERVER_HPP
 

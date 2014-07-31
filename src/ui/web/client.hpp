@@ -29,15 +29,16 @@
 #include "asyncfile.hpp"
 #include "../common/client.hpp"
 
-class WebuiServer;
 
 namespace ui { 
 namespace web {
 
+class Server;
+
 class Client: public base::Client, public boost::enable_shared_from_this<Client>
 {
 public:
-	Client(WebuiServer*);
+	Client(Server*);
 	virtual ~Client();
 	ba::ip::tcp::socket& Socket() { return socket_; }
 	void Start();
@@ -69,7 +70,7 @@ private:
 	bool closed_;
 	AsyncFile file_;
 	Method method_;
-	WebuiServer* pServer_;
+	Server* pServer_;
 };
 
 } // namespace web

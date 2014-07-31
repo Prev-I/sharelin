@@ -19,7 +19,7 @@
 #ifndef UI_MGR_HPP
 #define UI_MGR_HPP
 
-#include "ui/web/webuiserver.hpp"
+#include "ui/web/server.hpp"
 #include "ui/telnet/server.hpp"
 #include "ui/common/searches.hpp"
 
@@ -33,7 +33,7 @@ public:
 	UiSearches& searches() { return searches_; }
 
 private:
-	WebuiServer wui_;
+	ui::web::Server wui_;
 	ui::telnet::Server tui_;
 	UiSearches searches_;
 };

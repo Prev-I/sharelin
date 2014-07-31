@@ -198,9 +198,9 @@ set (UI_SRC
 		ui/telnet/server.cpp
 		ui/telnet/tools.cpp
 		ui/telnet/reactor.cpp
-		ui/web/webuireactor.cpp
+		ui/web/reactor.cpp
 		ui/web/client.cpp
-		ui/web/webuiserver.cpp
+		ui/web/server.cpp
     )
 
 set (SETTINGS_SRC

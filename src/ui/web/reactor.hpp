@@ -23,10 +23,13 @@
 
 class UiMgr;
 
-class WebuiReactor: public DefaultReactor
+namespace ui {
+namespace web {
+
+class Reactor: public DefaultReactor
 {
 public:
-	WebuiReactor(UiMgr&);
+	Reactor(UiMgr&);
 
 protected:
 	void ProcessQuery();
@@ -35,5 +38,8 @@ protected:
 	virtual void QUiset();
 	virtual std::string SpaceString() const { return "&nbsp;"; }
 };
+
+} // namespace web
+} // namespace ui
 
 #endif //WEBUIREACTOR_HPP

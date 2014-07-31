@@ -22,7 +22,7 @@
 //class WebUIClient;
 //template <typename T> class UiServer;
 //typedef UiServer<WebUIClient> WebuiServer;
-class WebuiServer;
+//class WebuiServer;
 
 #endif //WEBUISERVERFWD_HPP
 

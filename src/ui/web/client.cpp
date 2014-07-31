@@ -27,7 +27,7 @@
 #include "filesystem.hpp"
 #include "url.hpp"
 #include "contenttype.hpp"
-#include "webuiserver.hpp"
+#include "server.hpp"
 #include "verb.hpp"
 #include "io.hpp"
 
@@ -48,7 +48,7 @@ namespace ui { namespace web {
 const unsigned int CONTENT_MAX_SIZE = 32 * 1024 * 1024;
 const std::time_t ALIVE_TIME = 180;
 
-Client::Client(WebuiServer* pServer):
+Client::Client(Server* pServer):
 	socket_(app::io()), 
 	message_(64 * 1024),
 	closed_(false),

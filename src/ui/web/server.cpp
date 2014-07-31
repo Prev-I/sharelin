@@ -16,8 +16,8 @@
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
-#include "webuiserver.hpp"
-#include "webuireactor.hpp"
+#include "server.hpp"
+#include "reactor.hpp"
 #include "settings.hpp"
 #include "client.hpp"
 #include "debug.hpp"
@@ -25,40 +25,43 @@
 #include "settings.hpp"
 #include "ui_mgr.hpp"
 
-WebuiServer::WebuiServer(UiMgr& m):
-	ui::base::Server(app::io(), new WebuiReactor(m))
+namespace ui {
+namespace web {
+
+Server::Server(UiMgr& m):
+	base::Server(app::io(), new Reactor(m))
 {
 //	pReactor_ = new WebuiReactor;
 }
 
-WebuiServer::~WebuiServer()
+Server::~Server()
 {
 //	delete pReactor_;
 }
 
-void WebuiServer::debug() const
+void Server::debug() const
 {
 #ifdef DEBUG
 #endif
 }
 
-void WebuiServer::Start()
+void Server::Start()
 {
 	Style(app::settings().webui.style);
-	ui::base::Server::Start(app::settings().webui.port);
+	base::Server::Start(app::settings().webui.port);
 }
 
-void WebuiServer::UpdateSettings()
+void Server::UpdateSettings()
 {
 	Style(app::settings().webui.style);
 }
 
-ui::base::Server::ClientPtr WebuiServer::CreateClient()
+base::Server::ClientPtr Server::CreateClient()
 {
-	return boost::shared_ptr<ui::web::Client>(new ui::web::Client(this));
+	return boost::shared_ptr<Client>(new Client(this));
 }
 
-std::string WebuiServer::StylePrefix() const
+std::string Server::StylePrefix() const
 {
 	return "webui";
 }
@@ -86,4 +89,7 @@ bool WebuiServer::ExpandDownloads() const
 	return expandDownloads_;
 }
 */
+
+} // namespace web
+} // namespace ui
 

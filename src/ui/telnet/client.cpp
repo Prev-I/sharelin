@@ -49,7 +49,7 @@ Client::Client(Server* pServer):
 
 std::string Client::GetPromt() const
 {
-	ui::Template t;
+	Template t;
 	std::string promt = std::string(app::name) + ": ";
 	t.Load(pServer_->StyleRoot() + "/promt.tpl");
 	t.Format(promt);
@@ -149,7 +149,7 @@ void Client::ProcessQuery(const std::string& sq)
 {
 	//cmd.FromString(scmd_, ' ');
 
-	ui::Query query;
+	Query query;
 	std::string result;
 
 	try 

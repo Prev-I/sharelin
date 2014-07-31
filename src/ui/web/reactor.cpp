@@ -22,10 +22,10 @@
 #include <boost/lexical_cast.hpp>
 
 #include "url.hpp"
-#include "webuireactor.hpp"
+#include "reactor.hpp"
 #include "ui/common/query.hpp"
 #include "settings.hpp"
-#include "webuiserver.hpp"
+#include "server.hpp"
 #include "downloads.hpp"
 #include "verb.hpp"
 #include "ui_mgr.hpp"
@@ -34,15 +34,16 @@ using boost::istarts_with;
 using boost::lexical_cast;
 using boost::iequals;
 
-WebuiReactor::WebuiReactor(UiMgr& m):
+namespace ui {
+namespace web {
+
+Reactor::Reactor(UiMgr& m):
 	DefaultReactor(m)
 {
 }
 
-void WebuiReactor::ProcessQuery()
+void Reactor::ProcessQuery()
 {
-	using namespace ui;
-
 	const std::string strQuery = StaticName::toString(CurrentQuery().GetType());
 	const std::string strReload = "webui_" + strQuery + "_reload";
 	const std::string strExpandDownloads = "webui_expand_downloads";
@@ -169,29 +170,29 @@ void WebuiReactor::ProcessQuery()
 	Put(strExpandDownloads, GetOption(strExpandDownloads).first);
 }
 
-void WebuiReactor::QUiset()
+void Reactor::QUiset()
 {
-	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 	{
 		if(!iequals(i->first, "redirect")) 
 			SetOption(i->first, i->second);
 	}
 
-	const std::string& redirect = Url::decode(CurrentQuery().Get<std::string>(ui::Tags::redirect));
+	const std::string& redirect = Url::decode(CurrentQuery().Get<std::string>(Tags::redirect));
 	Put("redirect", redirect);
 }
 
-uint WebuiReactor::PageSize() const
+uint Reactor::PageSize() const
 {
 	const uint n = app::settings().webui.pageSize;
 	return n ? n : 500;
 }
 
-void WebuiReactor::QGroupAction() const
+void Reactor::QGroupAction() const
 {
-	const std::string q = CurrentQuery().Get<std::string>(ui::Tags::selected);
+	const std::string q = CurrentQuery().Get<std::string>(Tags::selected);
 
-	for(ui::Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
+	for(Query::Iterator i = CurrentQuery().Begin(); i != CurrentQuery().End(); ++i)
 	{
 		if(!istarts_with(i->first, "id")) continue;
 
@@ -217,4 +218,8 @@ void WebuiReactor::QGroupAction() const
 	}
 	
 }
+
+} // namespace web
+} // namespace ui
+
 
